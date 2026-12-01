@@ -20,7 +20,7 @@
 ## Checkpoint
 
 - Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : (1) ouverture ✔ ; (2) parcours et écrans ✔ (`docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md`, commit fffe265) ; prochaine : (3) contrat final du moteur BORD. Tests : aucun lancé encore (documents seulement). Risques : aucun.
+- Avancement phase 9 : (1) ouverture ✔ ; (2) parcours ✔ (01) ; (3) contrat du moteur BORD ✔ (02, AP-01 à AP-13, à décider par Félix) ; prochaine : (4) moteur environnemental et journal (03). Tests : aucun lancé encore. Risques : aucun.
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
