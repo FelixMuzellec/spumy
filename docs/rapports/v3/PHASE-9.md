@@ -129,7 +129,7 @@ L'application ne change pas. Les spécifications consolident ce qui est validé,
 
 ## 6. Git et état du dépôt
 
-- **Commits** : 21 commits atomiques, tous poussés. `main` est inchangée et rien n'est fusionné.
+- **Commits** : 21 commits atomiques, rapport compris, tous poussés. `main` est inchangée et rien n'est fusionné.
 - **Proposition** : n° 30, en brouillon vers la branche de la phase 8.
 - **`src/`** : aucun fichier touché.
 - **Données** : aucun spot touché, aucun secret, rien du journal de Félix.
@@ -150,7 +150,20 @@ Contrôles pendant la phase :
 
 ### 7 bis. Suite complète et CI
 
-Résultats ajoutés à la fin de la phase, ci-dessous.
+`npm run -s verifier`, lancé le 1er déc. sur 216acf9 (avant les corrections de la revue, qui ne touchent que des documents et le test des spécifications, relancé ensuite à 354/354) : **7 suites sur 8 au vert**.
+
+| Suite | Code | Résultat |
+| --- | --- | --- |
+| construction sans écart | 0 | — |
+| npm test | **1** | une seule vérification en échec, dans l'e2e du site V2 gelé : « carte de l'accueil : toucher un spot donne sa note » (848/849). Le clic au centre de la pastille de Trévignon tombe sur celle de l'Aven et du Bélon. **Échec antérieur à la phase** : reproduit à l'identique sur le dernier commit de la phase 8 (e1e446c), relancé seul deux fois ; il dépend du jour, pas de ce travail (aucun fichier de `src/` ni du site V2 touché). Non corrigé : ce test protège le site en ligne, et le changer demanderait l'accord de Félix |
+| accessibilité | 0 | 0 violation |
+| mise à jour sans perte | 0 | 12/12 |
+| prototype V2 | 0 | 244/244 |
+| prototype V3 | 0 | 227/227 |
+| marque | 0 | 35/35 |
+| indicateurs | 0 | aucun recul |
+
+**CI de la proposition n° 30** : « contrat » et « ign » au vert ; « tests » **en échec** dès l'étape des bibliothèques. Une faille **critique** a été publiée fin novembre sur `cross-spawn` 7.0.6 ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) : injection de commande sous Windows, en lançant des fichiers batch). C'est une dépendance de développement (ESLint, c8), jamais publiée dans l'application. Les versions corrigées (7.1.x) datent du 29 nov. 2026 : la règle des 7 jours (PF-47) les refuse jusqu'au 6 déc. Accepter la faille d'ici là est une décision de sécurité : elle revient à Félix (§ 12), et rien n'a été contourné.
 
 ## 8. Résultats fonctionnels et qualité
 
@@ -254,6 +267,8 @@ Sources (lues le 1er déc. 2026) :
 - validation d'ensemble des documents 01 et 04 à 08 ;
 - fiches à revoir (02 § 3) : Pointe du Raz, Sainte-Marguerite, Goury, Paluden.
 
+**Pour que la CI repasse au vert** (sans urgence, aucune mise en ligne n'est en jeu) : la faille `cross-spawn` (§ 7 bis). Deux voies : (1) l'accepter jusqu'au 7 déc., avec sa raison écrite, puis mettre à jour ; (2) attendre le 6 déc. et mettre à jour sans l'accepter. Recommandée : (2), puisque rien ne presse. Et le test e2e du site V2 qui échoue selon le jour : le laisser tel quel ou le rendre indépendant du jour.
+
 **Déjà ouvertes, non reposées** : confirmation des phases 6 et 7 ; Q7-01 à Q7-03 ; niveaux d'engagement ; seuils BATEAU (questions 16 à 25).
 
 ## 13. Prochaine phase proposée
@@ -270,4 +285,4 @@ Sources (lues le 1er déc. 2026) :
 
 ## 14. Arrêt
 
-Phase 9 close : **TESTED, en attente de la validation de Félix** (sous réserve de la suite complète et de la CI, § 7 bis). Il n'y a ni phase 10 sans son propre jeton, ni rien de planifié au-delà. Aucun changement du moteur dans `src/` avant les approbations de cette phase.
+Livrables de la phase 9 terminés. Statut : **IN PROGRESS, en attente de Félix**. TESTED n'est pas revendiqué : `npm test` sort en code 1 (un échec antérieur à la phase, § 7 bis) et la CI est rouge (faille `cross-spawn` à arbitrer). La validation reste à Félix lui-même. Il n'y a ni phase 10 sans son propre jeton, ni rien de planifié au-delà. Aucun changement du moteur dans `src/` avant les approbations de cette phase.

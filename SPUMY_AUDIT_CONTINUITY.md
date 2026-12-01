@@ -14,13 +14,13 @@
 | 6. Conception et validation du moteur BORD | VALIDATED (par délégation de Félix, 23 nov., 23 h 15 ; à confirmer par Félix) | `docs/rapports/v3/PHASE-6.md` |
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (par délégation de Félix, 23 nov., 23 h 15 ; à confirmer par Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
-| 9. Spécifications fonctionnelles et techniques finales | TESTED, en attente de la validation de Félix (sous réserve de la suite complète et de la CI) ; ouverte le 1er déc. 2026, 17 h 44 ; 19 points d'approbation soumis (AP-01 à AP-13, AE-01 à AE-06), AP-09 bloquant | `docs/rapports/v3/PHASE-9.md` |
+| 9. Spécifications fonctionnelles et techniques finales | IN PROGRESS, livrables terminés, en attente de Félix (AP-09 d'abord ; faille `cross-spawn` à arbitrer pour la CI ; e2e V2 en échec selon le jour, antérieur) ; ouverte le 1er déc. 2026, 17 h 44 | `docs/rapports/v3/PHASE-9.md` |
 | 10 à 15 | NOT STARTED ; jamais de phase 10 sans son propre jeton | — |
 
 ## Checkpoint
 
 - Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : sous-tâches 1 à 10 faites (voir rapport § 3) ; revue indépendante faite (1 MAJEUR corrigé) ; contrôles : specifications-v3 354/354, pare-feux 2127/2127, lint et typecheck code 0 ; suite complète et CI : rapport § 7 bis.
+- Avancement phase 9 : sous-tâches 1 à 10 faites (rapport § 3) ; revue indépendante faite ; specifications-v3 354/354, pare-feux 2127/2127 ; verifier 7/8 (npm test code 1 : e2e V2 « carte de l'accueil », reproduit sur e1e446c) ; CI « tests » rouge : faille critique cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m), correctif de moins de 7 jours ; acceptation refusée à Claude (décision de Félix) ; dernier commit : voir git log.
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
