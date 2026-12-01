@@ -26,6 +26,7 @@ Contrôle automatique : `node tests/specifications-v3.mjs` (lancé par `npm test
 | AE-01 à AE-06 — moteur 1, probabilité de capture, réglages de la note ajustée, BATEAU | 03 | non |
 | Libellés et unités (vent en nœuds, force Beaufort dans les raisons) | 04 § 7 | non |
 | Validation d'ensemble des documents 01, 04 à 08 | — | non |
+| Déjà ouvertes, non reposées : confirmation des phases 6 et 7 (validées par délégation) ; Q7-01 (poste de Mousterlin), Q7-02 (Penmarc'h), Q7-03 (marée des 23 spots), Q7-04 (repris en AP-12) ; niveaux d'engagement ; seuils BATEAU (questions 16 à 25) | registres des phases 6 à 8 | non : rappelées, pas reposées |
 
 ## Registre des contradictions (référentiel : « toute contradiction doit être résolue avant développement »)
 
@@ -35,7 +36,7 @@ Contrôle automatique : `node tests/specifications-v3.mjs` (lancé par `npm test
 | X-02 | Contrats JSDoc de la phase 4 (sécurité à 3 états, paliers 1 à 5, 3 niveaux de précision) contre contrat du moteur (5 états, 6 classes, 7 niveaux de publication) | 06 § 2 | contrats cibles écrits ; remplacement à la phase 10 | résolue (spécification) |
 | X-03 | « La somme des poids égale la note » (prototype V6) alors que la note vaut P × somme | 01 AC-P5-02, 05 C-29 | afficher les points, leur somme, P et la formule ; le calcul redonne la note (décision du 24 nov. 2026) | résolue |
 | X-04 | Vent : force Beaufort (Design System) contre nœuds (version 6) | 04 § 7 | nœuds partout ; force Beaufort dans les raisons de sécurité, avec son équivalent | **proposée à Félix** |
-| X-05 | Pastille : « score toujours écrit » (Design System) contre publication sans nombre (Confiance faible, fourchette) | 04 § 2.1, 05 C-20 | la règle de publication prévaut : mot court ou « ≥ N », anneau neutre sans valeur unique | résolue (règle du moteur) |
+| X-05 | Pastille : « score toujours écrit » (Design System) contre publication sans nombre (Confiance faible, fourchette) | 04 § 2.1, 05 C-20 | la règle de publication prévaut : mot court ou « ≥ N », anneau neutre sans valeur unique ; touche un rendu validé (V3-025) | **proposée à Félix** |
 | X-06 | Conflit de synchronisation : « garder la plus récente » (architecture) contre « garder l'une, l'autre ou les deux » (UX) | 06 § 7 | fusion sans perte, la personne choisit ce qui s'affiche | résolue |
 | X-07 | Garde-fou de la phase 6 « aucun effet de θ sur la Favorabilité avant approbation » contre décision du 27 nov. (note ajustée seule) | 03 § 4 | la décision de Félix prévaut ; ses limites sont soumises ici (AE-03) | à approuver (AE-03) |
 | X-08 | Conseil de leurres V2 : le grammage part d'un leurre de la boîte de Félix | 04 § 9.1 | grammage générique tiré de la cible seule ; boîte réservée à la sélection personnelle | résolue (référentiel § 7.4.1) |

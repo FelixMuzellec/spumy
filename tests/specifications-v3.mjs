@@ -83,7 +83,8 @@ for (const c of M.composants) {
 for (let i = 1; i <= 13; i++) t(`AP-${String(i).padStart(2, "0")} présent (02)`, sectionExiste("02", `AP-${String(i).padStart(2, "0")}`));
 for (let i = 1; i <= 6; i++) t(`AE-${String(i).padStart(2, "0")} présent (03)`, sectionExiste("03", `AE-${String(i).padStart(2, "0")}`));
 t("02 et 03 restent « À DÉCIDER par Félix »", /Statut : \*\*À DÉCIDER par Félix\*\*/.test(docs["02"]) && /Statut : \*\*À DÉCIDER par Félix\*\*/.test(docs["03"]));
-t("aucun point marqué approuvé dans 02 ou 03", !/\b(APPROUVÉ|VALIDÉ) PAR FÉLIX\b/.test(docs["02"] + docs["03"]));
+t("aucun point marqué approuvé dans 02 ou 03", !/(approuvée?s?|validée?s?) par félix/i.test(docs["02"] + docs["03"]));
+t("AP-09 et AP-10 : aucun défaut permissif en cas de refus", /Exception de sécurité/.test(docs["02"]) && /n'est jamais le comportement par défaut/.test(docs["02"]));
 
 // ——— 4. Étude de la note ajustée ———
 const fichier = lire("data/moteur-bord/ajustement-phase-9.json");
@@ -110,6 +111,33 @@ t("note ajustée dans [0 ; 100]", appliquer(95, 2, null).note === 100 && appliqu
   t("lecture du document 03 : sur un spot sans effet, (B) bouge moins que (A)", B.ecartMedianPoints < A.ecartMedianPoints && B.partEcartAuMoins10 < A.partEcartAuMoins10);
   t("lecture du document 03 : biais d'activation (θ 0,6, 5 sorties, activé moins d'une fois sur deux)", cas(0.6, 5, 2, null).partActive < 0.5);
   t("lecture du document 03 : chiffres cités (A) 14 points, (B) 6 points à 10 sorties", A.ecartMedianPoints === 14 && B.ecartMedianPoints === 6);
+}
+
+// Chiffres de 03 § 4.3 comparés au fichier de l'étude, cellule par cellule.
+{
+  const R = JSON.parse(fichier).resultats;
+  const cas = (th, n, b0, bornes) => R.find((r) => r.thetaVrai === th && r.sorties === n && r.b0 === b0 && JSON.stringify(r.bornes) === JSON.stringify(bornes));
+  const REG = [[2, null], [10, [0.8, 1.25]], [5, [0.67, 1.5]]];
+  const txt = docs["03"];
+  const bloc1 = txt.slice(txt.indexOf("**Spot sans vrai effet"), txt.indexOf("**Spot vraiment meilleur"));
+  const bloc2 = txt.slice(txt.indexOf("**Spot vraiment meilleur"), txt.indexOf("**Lecture.**", txt.indexOf("**Spot vraiment meilleur")));
+  const virg = (x) => Number(x.replace(",", "."));
+  for (const n of [5, 10, 40, 80]) {
+    const l1 = bloc1.split("\n").find((l) => l.startsWith(`| ${n} |`)) || "";
+    const v1 = [...l1.slice(l1.indexOf("|", 2)).matchAll(/(\d+) (?:points )?; (\d+) %/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const att1 = REG.map(([b0, bo]) => { const r = cas(1, n, b0, bo); return [r.ecartMedianPoints, Math.round(r.partEcartAuMoins10 * 100)]; });
+    t(`03 § 4.3, θ = 1, ${n} sorties : chiffres conformes à l'étude`, JSON.stringify(v1) === JSON.stringify(att1), `${JSON.stringify(v1)} contre ${JSON.stringify(att1)}`);
+    const l2 = bloc2.split("\n").find((l) => l.startsWith(`| ${n} |`)) || "";
+    const v2 = [...l2.slice(l2.indexOf("|", 2)).matchAll(/\d,\d+/g)].map((m) => virg(m[0]));
+    const att2 = [1.5, 0.6].flatMap((th) => REG.map(([b0, bo]) => Math.round(cas(th, n, b0, bo).multiplicateurMedian * 100) / 100));
+    t(`03 § 4.3, θ 1,5 et 0,6, ${n} sorties : multiplicateurs conformes`, JSON.stringify(v2) === JSON.stringify(att2), `${JSON.stringify(v2)} contre ${JSON.stringify(att2)}`);
+  }
+}
+// Tableau de couverture de 08 recalculé depuis la matrice.
+{
+  const ex = Object.values(M.exigences);
+  const avec = ex.filter((e) => e.acceptation.length + e.tests.length > 0).length;
+  t("08 § 2 : totaux recalculés depuis la matrice", docs["08"].includes(`| **Total** | **${ex.length}** | **${avec}** | **${ex.length - avec} reports écrits** |`), `${ex.length}/${avec}`);
 }
 
 console.log(`[specifications-v3] ${pass}/${pass + fail}`);

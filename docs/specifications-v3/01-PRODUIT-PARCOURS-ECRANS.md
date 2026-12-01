@@ -172,7 +172,7 @@ Repris de UX-V3 § 10 et du référentiel § 6.7.5.3.
 
 ### P9 — Partager des sorties entre pêcheurs (NOUVEAU, phase 9 ; décision du 27 nov. 2026, 6 h 05)
 
-1. Export : choix « retirer les coordonnées de mes spots personnels » proposé, coché par défaut (PF-16).
+1. Export : choix « retirer les coordonnées de mes spots personnels » proposé (décision du 27 nov.) ; **coché par défaut : proposition de cette phase**, dans le sens de la vie privée (PF-16).
 2. Import : les sorties d'un autre pêcheur restent à part, affichées « d'après les sorties de [nom] » ; elles ne touchent pas la note ajustée.
 3. Sauvegarde GitHub : une par personne ; avertissement si deux pêcheurs visent le même dépôt.
 

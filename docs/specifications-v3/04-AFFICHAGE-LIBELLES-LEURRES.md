@@ -34,7 +34,7 @@ Règles :
 | Carte de recommandation | « 72/100 — Bon » puis, en petit, « modèle seul : 66 » |
 | Pastille, liste, bande 24 h | la note affichée (ajustée) seulement |
 | Fiche, bloc des scores | « Favorabilité 72/100 — Bon · modèle seul : 66 · ajustée par tes 12 sorties » |
-| « Pourquoi ? » | ligne « Ajustement par tes sorties : ×1,09 (intervalle 0,94 à 1,25), version 4 du 30 nov. » après la formule du modèle |
+| « Pourquoi ? » | ligne, par exemple « Ajustement par tes sorties : ×1,09 (intervalle 0,94 à 1,25), version 4 du 30 nov. » (valeurs d'exemple) après la formule du modèle |
 | Comparaison | les deux notes de chaque spot ; l'écart porte sur les notes affichées et dit « dont ajustement » |
 
 Sous le seuil d'activation, aucune mention « modèle seul » : la note affichée est la note du modèle.
@@ -54,8 +54,8 @@ Sous le seuil d'activation, aucune mention « modèle seul » : la note affiché
 
 | État du moteur | Libellé au premier niveau | Signe | Couleur | Où il apparaît |
 | --- | --- | --- | --- | --- |
-| BLOCKED | Non recommandé | octogone | rouge (réservé à ce qui bloque) | carte « non recommandés » (liste à part), pastille barrée, fiche |
-| DANGER | Non recommandé | octogone | rouge | idem |
+| BLOCKED | Non recommandé | octogone | signe rouge dans la fiche et la liste (réservé à ce qui bloque) ; pastille de carte grise, score barré | carte « non recommandés » (liste à part), pastille barrée, fiche |
+| DANGER | Non recommandé | octogone | idem (rouge dans la fiche, pastille grise) | idem |
 | INSUFFICIENT_DATA | À vérifier | « ? » | ambre | zone « À vérifier », pastille ⚠, fiche |
 | CAUTION | À vérifier | triangle | ambre | idem |
 | SAFE avec prudence | Prudence | triangle discret | ambre clair, texte | cartes, fiche |

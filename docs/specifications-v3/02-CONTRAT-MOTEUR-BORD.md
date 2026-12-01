@@ -8,6 +8,7 @@ Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTR
 
 - Une réponse suffit pour tout : « J'approuve les recommandations du document 02 », ou point par point (« AP-05 : plafond plutôt que veto »).
 - Un point non approuvé reste au comportement actuel : le moteur V2 en ligne ne change pas.
+- **Exception de sécurité** : pour AP-09 et AP-10, aucun défaut permissif. Sans approbation d'AP-09 (a), le moteur V3 n'est pas implémenté (l'application en ligne garde son moteur actuel) ; l'option (b) n'est jamais le comportement par défaut de la V3, puisqu'elle ferait passer une donnée de sécurité inconnue en « Aucune alerte connue » (SEC-02).
 - **Le point qui bloque est AP-09** (règle de sécurité stricte) : il décide si le Top 3 BORD peut afficher un spot avant que les fiches soient documentées. C'est la première question posée (rapport de phase 9, § 12).
 
 ## 1. Ce qui est déjà validé et repris tel quel
@@ -19,9 +20,9 @@ Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTR
 | Place réservée à un spot admissible à 15 min ou moins | V3-016 |
 | « Favorables » : 75 et plus, sécurité permise, pas « à vérifier » | V3-021 |
 | Note sur 10 retirée | V3-015 |
-| Seuils de vent BORD : « à vérifier » dès force 6 ou 60 km/h de rafales, « non recommandé » dès force 8 ou 90 km/h | Félix, 13 nov. 2026 (PF-36) ; revus en phase 6 (D6-10) |
+| Seuils de vent BORD : « à vérifier » dès force 6 ou 60 km/h de rafales, « non recommandé » dès force 8 ou 90 km/h | Félix, 13 nov. 2026 (PF-36) ; leur revue de la phase 6 (D6-10) reste à confirmer : AP-10 |
 | Le bar seul en BORD | PF-35 |
-| Ordre des étapes du classement (§ 9.1.6) | verrouillé en phase 6 |
+| Ordre des étapes du classement (§ 9.1.6) | verrouillé en phase 6 (phase validée par délégation, à confirmer par Félix : README) |
 | Note d'un spot affinée par les sorties, à côté du modèle seul, mise à jour seule et réversible | Félix, 27 nov. 2026, 5 h 46 à 5 h 55 (spécifiée au document 03) |
 
 ## 2. Points d'approbation
@@ -118,7 +119,9 @@ Avec (a), les points liés :
 - **D6-16 (a)** : les facteurs non évalués (période et direction de houle, exposition, ressac, rochers glissants, mouvements de terrain, repli, visibilité, limite de courant non documentée) sont des limites déclarées, listées à côté de l'état. Écart déclaré à la lettre de SEC-02 pour la visibilité : elle n'est pas évaluée en BORD, aucun état n'est jamais vert ;
 - **D6-19 (a)** : les prudences V2 (consigne active, poste engagé, nuit sur un poste de niveau 2) donnent le libellé « Prudence », sans changer l'état ni le rang ; l'autre option retirerait du Top les 16 spots engagés.
 
-### AP-10 — Désaccord des modèles, vigilance (D6-14, D6-20)
+### AP-10 — Seuils de vent, désaccord des modèles, vigilance (D6-10, D6-14, D6-20)
+
+- **Recommandée : D6-10 (a)** — garder les seuils de vent de Félix (13 nov. 2026) : aucune preuve trouvée pour les changer ; la non-recommandation suit Météo-France ; la prudence fait passer 1 % des spots praticables en « à vérifier » sur l'année, 13 % en février (phase 8 V2).
 
 - **Recommandée : D6-14 (a)** — la sécurité lit le plus fort des deux modèles (AROME, ECMWF), à la pire heure du créneau.
 - **Recommandée : D6-20 (a)**, applicable seulement quand le relais de vigilance existe (V3-011) : orange ou rouge (vent, vagues-submersion) → DANGER ; jaune → CAUTION. Avant le relais : rappel toujours affiché, jamais « aucune vigilance » (SEC-03).
@@ -180,5 +183,5 @@ Proposées par la phase 8, non faites d'office parce qu'elles touchent des donn�
 ## 7. Après l'approbation
 
 - Les points approuvés deviennent le contrat de la phase 10 (moteur V3 dans `src/`, avec ses tests et ses essais de sabotage).
-- Les points refusés gardent le comportement actuel, consigné au journal.
+- Les points refusés gardent le comportement actuel, consigné au journal, sauf les points de sécurité (AP-09, AP-10) : sans leur approbation, le moteur V3 n'est pas implémenté (§ 0).
 - Les décisions sont consignées au journal (`docs/DECISIONS_LOG.md`), avec l'heure de la réponse de Félix, puis V3-031 passe de « À DÉCIDER » à « VALIDÉE » point par point.

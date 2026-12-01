@@ -106,9 +106,10 @@ Journaux tirés d'un modèle connu (ψ = 0,6 ; k = 2 ; 0,45 bar par heure ; effo
 
 **Lecture.**
 - Sous quelques dizaines de sorties par spot, le réglage réactif (A) déplace la note de 14 points en médiane **sur un spot qui n'a rien de particulier** : il ferait monter ou descendre des spots au hasard.
-- (B) suit la consigne « rapprochement vers le modèle général tant que les sorties sont peu nombreuses » : le bruit tombe à 5 ou 6 points, et un vrai écart apparaît quand même, plafonné (la note bouge de −20 % à +25 % au plus).
+- (B) suit la consigne « rapprochement vers le modèle général tant que les sorties sont peu nombreuses » : le bruit tombe à 5 à 8 points selon le nombre de sorties (8 à 20 et à 40 sorties), et un vrai écart apparaît quand même, plafonné (la note bouge de −20 % à +25 % au plus).
 - **Biais d'activation, à connaître** : exiger 2 sorties avec prise sélectionne, sur un spot moins bon, les journaux chanceux. À 5 sorties, un spot à θ = 0,6 n'est activé que 43 fois sur 100, et alors avec un multiplicateur proche de 1. Un spot moins bon met donc plus longtemps à descendre qu'un meilleur à monter.
-- Ce sont des chiffres sur du bruit connu, avec un λ₀ connu : ils ne disent pas que la note ajustée prédit mieux. Le journal le dira (K-01 à K-03, phase 13).
+- Limites de l'étude : λ₀ est connu et la note du modèle fixée à 70 ; l'étude n'éprouve donc ni H9-01 ni l'estimation de λ₀ sur les mêmes sorties. Sa grille (jusqu'à 10, pas de 0,005) est plus grossière que celle de la phase 6 (jusqu'à 12, pas de 0,001) ; l'écart de moyenne est contrôlé (moins de 0,01, test).
+- Ce sont des chiffres sur du bruit connu : ils ne disent pas que la note ajustée prédit mieux. Le journal le dira (K-01 à K-03, phase 13).
 
 **Recommandée : (B), b₀ = 10 et bornes 0,8 à 1,25**, avec revue des réglages à 40 sorties complètes au total (première mesure de K-01 à K-03), présentée à Félix comme un changement.
 
