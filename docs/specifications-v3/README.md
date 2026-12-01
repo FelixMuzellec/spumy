@@ -19,6 +19,8 @@ Contrôle automatique : `node tests/specifications-v3.mjs` (lancé par `npm test
 
 ## Points soumis à Félix
 
+Explication de chaque point en langage simple (contexte, enjeu, recommandation, risques) : [GUIDE-DECISIONS.md](GUIDE-DECISIONS.md).
+
 | Points | Où | Bloquant |
 | --- | --- | --- |
 | AP-09 — règle de sécurité stricte (Top vide tant que les fiches ne sont pas documentées) | 02 | **oui** : c'est la première question |
