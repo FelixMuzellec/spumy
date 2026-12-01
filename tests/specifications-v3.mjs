@@ -1,0 +1,116 @@
+// Phase 9 V3 — spécifications finales (docs/specifications-v3/) : contrôle automatique de la cohérence.
+//   1. Matrice de traçabilité (data/specifications-v3/tracabilite.json) : chaque exigence du registre y est, chaque
+//      référence pointe vers un document, une section, un critère d'acceptation ou un test qui existe.
+//   2. Composants : mêmes identifiants dans la spécification (05) et la matrice ; chaque référence au prototype désigne une
+//      fonction qui existe ; chaque test cité existe (prototype ou catalogue du document 07).
+//   3. Points d'approbation : AP-01 à AP-13 (02) et AE-01 à AE-06 (03) présents ; aucun n'est marqué approuvé sans Félix.
+//   4. Étude de la note ajustée : à jour, même posterior que la phase 6, seuil d'activation et bornes tenus.
+// Usage : node tests/specifications-v3.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { calculer, logVraisemblance, posterieur, actif, appliquer, SEUIL } from "../scripts/specifications-v3/ajustement-note.mjs";
+import { thetaPosterieur } from "../scripts/etude-moteur-bord/zinb.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const lire = (f) => fs.readFileSync(path.join(root, f), "utf8");
+let pass = 0, fail = 0;
+const t = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
+
+const M = JSON.parse(lire("data/specifications-v3/tracabilite.json"));
+const docs = Object.fromEntries(Object.entries(M.documents).map(([k, f]) => [k, fs.existsSync(path.join(root, f)) ? lire(f) : null]));
+
+// ——— 1. Documents et matrice des exigences ———
+for (const [k, f] of Object.entries(M.documents)) t(`document ${k} présent (${f})`, docs[k] != null);
+const registre = [...lire("docs/REQUIREMENTS.md").matchAll(/^\| *([A-Z]{2,4}-\d{2}) /gm)].map((m) => m[1]);
+t("registre des exigences lu (98)", registre.length === 98, String(registre.length));
+const manquantes = registre.filter((id) => !M.exigences[id]);
+t("chaque exigence du registre est dans la matrice", manquantes.length === 0, manquantes.join(", "));
+const enTrop = Object.keys(M.exigences).filter((id) => !registre.includes(id));
+t("la matrice ne cite aucune exigence inconnue", enTrop.length === 0, enTrop.join(", "));
+
+const defini = (re, txt) => new Set([...(txt || "").matchAll(re)].map((m) => m[1]));
+const AC = defini(/^\| (AC-[A-Z0-9]+-\d{2}) \|/gm, docs["01"]);
+const TESTS = defini(/^\| (T-[A-Z]+-\d{2}) \|/gm, docs["07"]);
+t("critères d'acceptation définis (01)", AC.size >= 50, String(AC.size));
+t("tests définis (07)", TESTS.size >= 50, String(TESTS.size));
+
+function sectionExiste(doc, ref) {
+  const txt = docs[doc];
+  if (!txt) return false;
+  if (!ref) return true;
+  if (/^(AP|AE|C)-\d{2}$/.test(ref)) return new RegExp(`(^#{2,4} (.* )?${ref} )|(^\\| ${ref} \\|)`, "m").test(txt);
+  if (/^P\d{1,2}$/.test(ref)) return new RegExp(`^### ${ref} — `, "m").test(txt);
+  const m = ref.match(/^§(\d+(?:\.\d+)*)$/);
+  if (m) return new RegExp(`^#{2,4} ${m[1].replace(/\./g, "\\.")}[ .]`, "m").test(txt);
+  return false;
+}
+const refsFausses = [], acFaux = [], testsFaux = [];
+for (const [id, e] of Object.entries(M.exigences)) {
+  t(`${id} : au moins une référence de spécification`, e.spec.length > 0);
+  for (const s of e.spec) { const [doc, ref] = s.split(" "); if (!sectionExiste(doc, ref)) refsFausses.push(`${id} → ${s}`); }
+  for (const a of e.acceptation) if (!AC.has(a)) acFaux.push(`${id} → ${a}`);
+  for (const x of e.tests) if (!TESTS.has(x)) testsFaux.push(`${id} → ${x}`);
+  t(`${id} : un critère, un test ou un report écrit (autre que « phase 10 »)`, e.acceptation.length + e.tests.length > 0 || (e.realisation !== "phase 10" && /phase|approbation|fait|clôture|étudier|étude|lot|toutes/i.test(e.realisation)));
+}
+t("chaque référence de section existe", refsFausses.length === 0, refsFausses.join(" ; "));
+t("chaque critère cité existe (01)", acFaux.length === 0, acFaux.join(" ; "));
+t("chaque test cité existe (07)", testsFaux.length === 0, testsFaux.join(" ; "));
+
+// Exigences propres à la phase 9 (registre) : spécifiées.
+for (const id of ["REC-12", "SEC-03", "SEC-05", "SPOT-04", "BAT-03", "BAT-04", "BAT-05", "BAT-06", "BAT-07", "BAT-09", "MET-02"])
+  t(`${id} (phase 9) spécifiée`, (M.exigences[id]?.spec || []).length > 0);
+
+// ——— 2. Composants ———
+const composantsDoc = defini(/^\| (C-\d{2}) \|/gm, docs["05"]);
+const composantsMatrice = new Set(M.composants.map((c) => c.id));
+t("mêmes composants dans 05 et dans la matrice", composantsDoc.size === composantsMatrice.size && [...composantsDoc].every((c) => composantsMatrice.has(c)),
+  [...composantsDoc].filter((c) => !composantsMatrice.has(c)).concat([...composantsMatrice].filter((c) => !composantsDoc.has(c))).join(", "));
+const protoTests = lire("tests/prototype-v3.mjs");
+for (const c of M.composants) {
+  if (c.prototype) {
+    const [f, fn] = c.prototype.split("#");
+    const src = fs.existsSync(path.join(root, f)) ? lire(f) : "";
+    t(`${c.id} : ${c.prototype} existe`, new RegExp(`function ${fn}\\b`).test(src));
+  }
+  for (const x of c.tests) {
+    if (x.startsWith("proto:")) t(`${c.id} : test du prototype « ${x.slice(6, 50)} » existe`, protoTests.includes(x.slice(6)));
+    else t(`${c.id} : test ${x} défini (07)`, TESTS.has(x));
+  }
+}
+
+// ——— 3. Points d'approbation ———
+for (let i = 1; i <= 13; i++) t(`AP-${String(i).padStart(2, "0")} présent (02)`, sectionExiste("02", `AP-${String(i).padStart(2, "0")}`));
+for (let i = 1; i <= 6; i++) t(`AE-${String(i).padStart(2, "0")} présent (03)`, sectionExiste("03", `AE-${String(i).padStart(2, "0")}`));
+t("02 et 03 restent « À DÉCIDER par Félix »", /Statut : \*\*À DÉCIDER par Félix\*\*/.test(docs["02"]) && /Statut : \*\*À DÉCIDER par Félix\*\*/.test(docs["03"]));
+t("aucun point marqué approuvé dans 02 ou 03", !/\b(APPROUVÉ|VALIDÉ) PAR FÉLIX\b/.test(docs["02"] + docs["03"]));
+
+// ——— 4. Étude de la note ajustée ———
+const fichier = lire("data/moteur-bord/ajustement-phase-9.json");
+t("étude de la note ajustée à jour (recalcul identique)", JSON.stringify(calculer(), null, 1) + "\n" === fichier);
+{
+  const sessions = [2, 0, 1, 0, 3, 0, 1, 0].map((y, i) => ({ y, E: 2, Lbase: 0.6 + 0.125 * i }));
+  const a = posterieur(logVraisemblance(sessions, { psi: 0.6, k: 2 }), 2);
+  const b = thetaPosterieur(2, sessions, { psi: 0.6, k: 2 });
+  t("posterior de l'étude = thetaPosterieur de la phase 6 (moyenne à 0,01 près)", Math.abs(a.moyenne - b.moyenne) < 0.01, `${a.moyenne} contre ${b.moyenne}`);
+  t("contrôle de troncature négligeable", a.densiteAuBord < 1e-5);
+}
+const s = (y) => ({ y, E: 2, Lbase: 0.9 });
+t("seuil : 4 sorties → aucun ajustement", !actif([s(1), s(1), s(0), s(0)]));
+t("seuil : 5 sorties dont 1 avec prise → aucun ajustement", !actif([s(1), s(0), s(0), s(0), s(0)]));
+t("seuil : 5 sorties dont 2 avec prise → ajustement", actif([s(1), s(2), s(0), s(0), s(0)]));
+t("seuil : un résultat inconnu ne compte pas", !actif([s(1), s(2), s(0), s(0), { y: null, E: 2, Lbase: 0.9 }]));
+t("seuil repris de la décision du 27 nov. (5 dont 2)", SEUIL.sorties === 5 && SEUIL.avecPrise === 2);
+t("bornes : 0,8 à 1,25", appliquer(70, 3, [0.8, 1.25]).multiplicateur === 1.25 && appliquer(70, 0.1, [0.8, 1.25]).multiplicateur === 0.8);
+t("note ajustée dans [0 ; 100]", appliquer(95, 2, null).note === 100 && appliquer(10, 0, null).note === 0);
+{
+  const R = JSON.parse(fichier).resultats;
+  const cas = (th, n, b0, bornes) => R.find((r) => r.thetaVrai === th && r.sorties === n && r.b0 === b0 && JSON.stringify(r.bornes) === JSON.stringify(bornes));
+  const A = cas(1, 10, 2, null), B = cas(1, 10, 10, [0.8, 1.25]);
+  t("lecture du document 03 : sur un spot sans effet, (B) bouge moins que (A)", B.ecartMedianPoints < A.ecartMedianPoints && B.partEcartAuMoins10 < A.partEcartAuMoins10);
+  t("lecture du document 03 : biais d'activation (θ 0,6, 5 sorties, activé moins d'une fois sur deux)", cas(0.6, 5, 2, null).partActive < 0.5);
+  t("lecture du document 03 : chiffres cités (A) 14 points, (B) 6 points à 10 sorties", A.ecartMedianPoints === 14 && B.ecartMedianPoints === 6);
+}
+
+console.log(`[specifications-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);
