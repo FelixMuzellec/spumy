@@ -1,0 +1,273 @@
+# Rapport de phase 9 — SPUMY V3 : spécifications fonctionnelles et techniques finales
+
+1er déc. 2026. Branche `claude/v3-phase-09-specifications-finales`, proposition n° 30 en brouillon (base : branche de la phase 8).
+
+La phase a été ouverte le 1er déc. 2026 à 17 h 44 par la tâche planifiée de lancement, sur le jeton de Félix « APPROVED — PROCEED TO PHASE 9 » (28 nov., 12 h 33). La date de lancement avait été avancée sur le compte : elle était prévue le jeudi 3 déc. à 8 h 01. Le statut final est soumis à Félix lui-même : il n'y a pas de délégation pour cette phase.
+
+## 1. Objectif et périmètre
+
+Le périmètre est celui du référentiel, « PHASE 9 — Spécifications fonctionnelles et techniques finales » (lignes 2722 et suivantes). Chaque puce y a son document :
+
+| Puce du référentiel | Document |
+| --- | --- |
+| Architecture de l'information, parcours, écrans, critères d'acceptation UX | `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
+| Contrat final du moteur, critères, seuils, paramètres (approbation explicite) | `02-CONTRAT-MOTEUR-BORD.md` (AP-01 à AP-13) |
+| Moteur environnemental probabiliste et moteur d'adaptation par le journal, soumis à part | `03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md` (AE-01 à AE-06) |
+| Probabilité de capture : interne ou affichée ; jamais la Favorabilité | 03 § 2 (AE-02) |
+| Contrats d'affichage et d'interaction (Favorabilité, Confiance, vérification, sécurité, rang) | `04-AFFICHAGE-LIBELLES-LEURRES.md` § 1 à 8 |
+| Leurres conseillés : conseil générique, puis personnalisation documentée à part | 04 § 9 |
+| Même valeur, mêmes libellés, unités, statuts et règles partout | 04 § 1 et § 7 |
+| Composants : variantes, états, interactions, contenus, responsive et accessibilité | `05-COMPOSANTS.md` |
+| Contrats de données et d'interaction ; données, API, permissions, erreurs, repli | `06-DONNEES-SERVICES-STOCKAGE.md` § 1 à 3 |
+| Position dynamique ; routage BORD de 60 min au plus ; accès nautique BATEAU | 06 § 4 à 6 |
+| Journal, hors ligne et synchronisation | 06 § 7 |
+| Critères d'acceptation et tests | `07-ACCEPTATION-ET-TESTS.md` |
+| Cohérence entre maquettes, prototypes, exigences, architecture et données | `README.md`, registre des contradictions X-01 à X-11 |
+| Matrice de traçabilité design → composant → implémentation → test | `08-TRACABILITE.md`, `data/specifications-v3/tracabilite.json` |
+
+Limites tenues :
+- aucun changement dans `src/` (PF-19) ;
+- rien du journal de Félix dans le dépôt (PF-17) : l'étude de la note ajustée ne contient que des sorties synthétiques ;
+- aucune décision tranchée à la place de Félix ;
+- aucun spot retiré ni rétrogradé.
+
+## 2. Synthèse exécutive
+
+- **Les spécifications V3 sont écrites et contrôlées.**
+    - Huit documents couvrent toutes les puces du référentiel.
+    - Les 98 exigences et les 47 composants sont reliés à leurs critères et à leurs tests dans une matrice.
+    - Un programme vérifie cette matrice à chaque `npm test` (354 contrôles).
+- **Félix a 19 points à trancher** : 13 sur le contrat du moteur (AP) et 6 sur le moteur environnemental et le journal (AE). Chacun a ses options, ses chiffres et une recommandation. Une réponse groupée suffit.
+- **Le point qui bloque est AP-09**, la règle de sécurité stricte.
+    - Avec les fiches actuelles, elle laisse le Top 3 BORD vide tous les jours (phase 8).
+    - Elle est recommandée, parce qu'elle est la seule conforme à « une donnée de sécurité inconnue n'est jamais au vert ».
+    - Sans son approbation, le moteur V3 n'est pas implémenté. Aucun défaut permissif n'est prévu.
+- **La note ajustée par les sorties** (décisions du 27 nov.) est spécifiée, avec une étude chiffrée sur des journaux synthétiques.
+    - Un réglage réactif déplacerait de 14 points en médiane la note d'un spot qui n'a rien de particulier.
+    - Le réglage recommandé (a priori fort, note bornée de −20 % à +25 %) ramène ce bruit à 5 à 8 points, tout en laissant apparaître un vrai écart.
+- **La probabilité de capture** n'est ni calculée en production ni affichée (recommandé). Si elle l'était un jour, ce serait une troisième ligne distincte, jamais la Favorabilité.
+- **Onze contradictions** sont relevées. Neuf sont résolues par des décisions existantes ou par la spécification. Deux touchent un rendu validé et sont soumises à Félix : le vent en nœuds et la pastille sans nombre.
+- **Écart dit** : aucun test utilisateur n'a eu lieu (Product Discovery). Il devient un critère d'acceptation, avant le jalon 4.
+
+## 3. Travail réalisé
+
+| Sous-tâche | Produit | Commit |
+| --- | --- | --- |
+| 1. Ouverture | journal, état courant, branche, proposition n° 30 | 89a16df |
+| 2. Parcours, écrans, critères UX | 01 : 14 parcours, 53 critères d'acceptation de parcours et 9 transverses, 16 écrans | fffe265 |
+| 3. Contrat du moteur BORD | 02 : AP-01 à AP-13, fiches à revoir | 6ae3731 |
+| 4. Moteur environnemental et journal | 03 : AE-01 à AE-06 ; étude `scripts/specifications-v3/ajustement-note.mjs` | f01abe6 |
+| 5. Affichage, libellés, Leurres conseillés | 04 | 12e27b4 |
+| 6. Composants | 05 : 47 composants | a34a356 |
+| 7. Données, services, stockage | 06 | dd10a3e |
+| 8. Tests, traçabilité, cohérence | 07, 08, README ; `tests/specifications-v3.mjs` dans `npm test` | 216acf9 |
+| 9. Revue indépendante et corrections | 1 MAJEUR, 6 MINEURS, 4 REMARQUES repris | e969436 |
+| 10. Exigences de la phase reliées | registre des pare-feux, `docs/regles/EXIGENCES.md` | cb8a913 |
+
+## 4. Justification des changements
+
+L'application ne change pas. Les spécifications consolident ce qui est validé, sans rien en retirer. Ce qui est nouveau découle des décisions de Félix du 27 nov. (5 h 46 à 6 h 14) ou est présenté comme une proposition soumise à Félix.
+
+### Solutions comparées
+
+**Comment faire apprendre à un spot ses propres sorties sans faire bouger les notes au hasard ?** (03 § 4.3)
+
+| Solution | Bruit sur un spot ordinaire, à 10 sorties | Vrai écart retrouvé (spot 1,5 fois meilleur, 40 sorties) |
+| --- | --- | --- |
+| (A) a priori faible (b₀ = 2), sans borne | 14 points en médiane ; 63 % des spots bougent de 10 points ou plus | ×1,40 |
+| (B) a priori fort (b₀ = 10), bornes de 0,8 à 1,25 | 6 points ; 24 % | ×1,25 (borne) |
+| (C) a priori moyen (b₀ = 5), bornes de 0,67 à 1,5 | 9 points ; 45 % | ×1,33 |
+
+**Recommandée : (B).** C'est elle qui applique le mieux la consigne de Félix (« rapprochement vers le modèle général tant que les sorties d'un spot sont peu nombreuses »). Un vrai écart apparaît quand même, plafonné. Ses réglages seront revus à 40 sorties complètes, première mesure possible de K-01 à K-03.
+
+**Que faire tant que les fiches n'ont pas leurs données de sécurité ?** (02, AP-09)
+
+| Solution | Effet |
+| --- | --- |
+| (a) Règle stricte : « à vérifier » tant que la donnée manque | Top documenté vide 234 jours sur 234 ; zone « À vérifier » ouverte, avec la raison de chaque spot |
+| (b) Comportement V2 : pas de règle, pas d'alerte | Top rempli tout de suite ; une donnée de sécurité inconnue passe au vert |
+
+**Recommandée : (a)**, avec la documentation des fiches comme priorité de la phase 10. L'option (b) n'est jamais le défaut.
+
+**Comment rendre une note qui n'est qu'une fourchette ?** (04 § 2.1)
+
+| Solution | Effet |
+| --- | --- |
+| Couleur du palier de la borne basse | contraire au § 6.7.5.1 : la couleur doit correspondre à une valeur unique |
+| **Anneau neutre et « ≥ N », jauge sans remplissage, deux repères** | aucune couleur sans valeur ; le spot reste « à vérifier » |
+| Masquer le spot | contraire à REC-07 : « à vérifier » reste visible |
+
+**Recommandée : la deuxième**, soumise à Félix (X-05), parce qu'elle touche la pastille validée.
+
+### Mise en œuvre pas à pas
+
+1. **Relire les points à trancher** : ouvrir `docs/specifications-v3/README.md`, tableau « Points soumis à Félix », puis 02 et 03. Chaque point donne ses options, ses chiffres et une recommandation.
+2. **Répondre** :
+    - soit en une phrase : « J'approuve les recommandations des documents 02 et 03 » ;
+    - soit point par point : « AP-05 : plafond plutôt que veto ».
+3. **Consigner** (par Claude, à la réponse) :
+    1. une ligne par décision dans `docs/DECISIONS_LOG.md`, avec l'heure ;
+    2. V3-031 passe point par point de « À DÉCIDER » à « VALIDÉE » ;
+    3. `node tests/pare-feux.mjs --instantane` enregistre les décisions validées.
+4. **Vérifier la cohérence** après toute modification d'un document de spécification : `node tests/specifications-v3.mjs` doit afficher `354/354`. Si une exigence, un critère ou un composant manque, le test le nomme.
+5. **Recalculer l'étude** de la note ajustée après un changement de réglage :
+    1. modifier `B0` ou `BORNES` dans `scripts/specifications-v3/ajustement-note.mjs` ;
+    2. lancer `node scripts/specifications-v3/ajustement-note.mjs` ;
+    3. reporter les nouveaux chiffres dans 03 § 4.3, que le test compare cellule par cellule.
+6. **À la phase 10**, écrire les tests du document 07 avant le code. Les contrats cibles sont en 06 § 2.
+
+## 5. Livrables
+
+| Livrable du référentiel | Fichier |
+| --- | --- |
+| Spécifications finales V3 | `docs/specifications-v3/` (README et 01 à 08) |
+| Contrats de données et d'interaction | 06 § 2 et § 3 ; 04 § 8 |
+| Critères d'acceptation | 01 (AC-P1-01 à AC-P14-02, AC-UX-01 à AC-UX-09) ; 07 (tests) |
+| Matrice de traçabilité | `data/specifications-v3/tracabilite.json` ; 08 |
+| Étude de la note ajustée | `scripts/specifications-v3/ajustement-note.mjs` ; `data/moteur-bord/ajustement-phase-9.json` |
+| Contrôle automatique | `tests/specifications-v3.mjs` (dans `npm test`) |
+
+## 6. Git et état du dépôt
+
+- **Commits** : 21 commits atomiques, tous poussés. `main` est inchangée et rien n'est fusionné.
+- **Proposition** : n° 30, en brouillon vers la branche de la phase 8.
+- **`src/`** : aucun fichier touché.
+- **Données** : aucun spot touché, aucun secret, rien du journal de Félix.
+- **Veille** : aucune trace de la campagne « wfx » de novembre 2026 sur le dépôt (§ 10) : ni branche `wfx-docs` ou `ci-check-NNNN` parmi les 31 branches, ni proposition « docs: dependency audit notes », ni commit « ci: refresh build cache », ni workflow inattendu. Les workflows présents sont `collecte-spots.yml`, `contrat-ign.yml`, `contrat-open-meteo.yml`, `epreuve.yml` et `tests.yml`.
+
+## 7. Preuves
+
+Contrôles pendant la phase :
+
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `node tests/specifications-v3.mjs` | 0 | 354/354 ; sabotage vérifié : un chiffre faussé dans 03 fait échouer le test |
+| `node scripts/specifications-v3/ajustement-note.mjs --verifier` | 0 | étude à jour |
+| `npm run -s lint` | 0 | 19/19 règles |
+| `npm run -s typecheck` | 0 | — |
+| `node tests/pare-feux.mjs` | 0 | 2124/2124 |
+| `npm run -s verifier` | (voir § 7 bis) | — |
+
+### 7 bis. Suite complète et CI
+
+Résultats ajoutés à la fin de la phase, ci-dessous.
+
+## 8. Résultats fonctionnels et qualité
+
+| Indicateur | Valeur | Commentaire |
+| --- | --- | --- |
+| Exigences avec critère ou test | 85 sur 98 | 13 reports écrits, avec leur raison et leur phase (08 § 2) |
+| Composants reliés au prototype et aux tests | 47 sur 47 | 7 nouveaux composants, sans prototype : marqués « nouveau » |
+| K-08 sécurité documentée | 22 fiches sur 98 | inchangé (aucune fiche modifiée dans cette phase) |
+| K-09 crédibilité | 48 sur 98 | inchangé |
+| K-10 exactitude de la position | 69 sur 98 | inchangé |
+| K-11 complétude moyenne | 64,4 % | inchangé |
+| K-12 conformité réglementaire | 63 sur 98 | inchangé |
+| K-01 à K-03 calibration | non mesurés | 3 sorties notées ; phase 13 |
+
+- **Ce qui fonctionne** : chaque exigence a une spécification ; chaque référence de la matrice pointe vers quelque chose qui existe ; les chiffres cités dans 03 sont recalculés et comparés.
+- **Ce qui ne fonctionne pas encore** : aucune fiche ne peut être SAFE, donc il n'y a aucun Top documenté (AP-09). Il n'y a pas de test utilisateur.
+- **Ce qui reste incertain** :
+    - l'hypothèse H9-01 (prises attendues proportionnelles à la note du modèle) ;
+    - le bon réglage de la note ajustée sur de vraies sorties ;
+    - la lisibilité de la pastille sans nombre.
+
+## 9. Matrice des exigences
+
+| Exigence (phase 9) | État en fin de phase | Preuve, ou écart |
+| --- | --- | --- |
+| REC-12 | spécifiée ; acceptation en phase 10 | 05 § 7 ; AC-UX-05 ; T-AFF-04 |
+| SEC-03 | spécifiée ; relais en phase 10 | 04 § 4 ; 06 § 3 ; T-SRV-02 |
+| SEC-05 | spécifiée, **soumise à Félix** | AP-09, AP-10 ; aucune mise en ligne sans sa décision |
+| SPOT-04 | spécifiée | AC-P3-03 |
+| BAT-03, BAT-06, BAT-07, BAT-09, MET-02 | spécifiées ; acceptation en phases 12 et 13 | 01 P11 ; 03 § 8 ; 06 § 6 ; 05 C-27 |
+| BAT-04, BAT-05 | **écart écrit** | seuils BATEAU (questions 16 à 25) toujours à valider par Félix ; verdict BATEAU gelé (AC-P11-02) ; phase 13 |
+| QA-02, QA-03, OPS-01, SPOT-01, BAT-01 | tenues ou prévues | 07 ; CI ; branche ; aucun spot touché |
+
+Tableau complet : `docs/regles/EXIGENCES.md` et `data/specifications-v3/tracabilite.json`.
+
+## 10. Red-team et risques
+
+**Passe 1, auteur.** Constats trouvés et corrigés pendant la rédaction :
+- la note du panneau Météo « somme égale à la note » contredisait la formule P × somme (X-03) ;
+- une valeur de plafond inventée pour la Confiance au Cotentin, remplacée par « valeur non donnée par la phase 7, effet nul aujourd'hui » ;
+- Mousterlin mal qualifié dans AP-12 ;
+- les délais des services non IGN, et la validité d'une position, sont maintenant marqués « proposés » ;
+- le test acceptait « phase 10 » comme raison de report : resserré, et 5 tests ajoutés au catalogue (T-NAV-01, T-NAV-02, T-MET-01, T-FIC-01, T-PRO-01).
+
+**Passe 2, relecteur indépendant** (agent séparé, en lecture seule, avec une grille de 8 points). Bilan : 1 MAJEUR, 6 MINEURS, 4 REMARQUES. Tous les chiffres de 02 et de 03 ont été vérifiés dans leurs sources. Constats et reprises :
+
+| Constat | Reprise |
+| --- | --- |
+| **MAJEUR** : « un point refusé garde le comportement actuel » aurait ramené, pour AP-09, la règle permissive (donnée de sécurité inconnue au vert) | exception de sécurité écrite (02 § 0 et § 7) : sans AP-09 (a), le moteur V3 n'est pas implémenté ; l'option (b) n'est jamais le défaut ; contrôlé par le test |
+| Le test pouvait passer à vide (casse, chiffres de 03 non comparés, tableau de 08 non recalculé) | approbation détectée sans tenir compte de la casse ; cellules de 03 § 4.3 comparées au fichier ; totaux de 08 recalculés ; essai de sabotage fait |
+| D6-10 (seuils de vent) classée « validée » sans être posée | ajoutée à AP-10 |
+| Questions déjà ouvertes absentes (confirmation des phases 6 et 7, Q7-01 à Q7-03, engagement, BATEAU) | rappelées dans le README, sans être reposées |
+| « Bruit de 5 ou 6 points » trop optimiste | « 5 à 8 points » |
+| X-05 (pastille sans nombre) marqué résolu alors qu'il touche un rendu validé | « proposée à Félix » |
+| Couleur de « Non recommandé » contradictoire | pastille grise, signe rouge dans la fiche et la liste |
+| Remarques : limites de l'étude, export « coché par défaut », valeurs d'exemple | écrites |
+
+**Risques résiduels** :
+- **Top vide** pendant des semaines si AP-09 (a) est approuvé et que les fiches ne sont pas documentées. Ce n'est pas un défaut : c'est l'effet de la règle de sécurité. La réponse est de documenter les fiches (Q7-03, retours de terrain de Félix).
+- **H9-01** : si les prises ne suivent pas la note du modèle, la note ajustée corrige le spot pour un mauvais motif. Elle se mesurera à 40 sorties.
+- **Biais d'activation** : un spot moins bon met plus longtemps à descendre qu'un meilleur à monter (03 § 4.3).
+- **Pas de test utilisateur** avant l'intégration (AC-UX-01).
+
+### Menaces actuelles et parades
+
+Veille faite le 1er déc. 2026. Elle complète celle du 25 nov. (`docs/security/THREAT_MODEL.md`), dont les parades restent en place.
+
+| Menace (2026) | Comment elle frappe | Parade dans SPUMY | État |
+| --- | --- | --- | --- |
+| Campagne « wfx » (wfx Phantom, wfx Loot), à partir du 10 nov. : comptes GitHub détournés (jetons volés, dont un jeton OAuth du GitHub CLI) ; 4 837 comptes et 61 764 dépôts touchés selon Aikido ; voleur exécuté dans au moins 1 806 dépôts | une proposition-sonde « docs: dependency audit notes » sur une branche `wfx-docs`, puis trois charges : étapes ajoutées à un workflow (« ci: refresh build cache »), script caché lancé par un `postinstall` npm, ou nouveau workflow `build-audit-*.yml`. La charge vole les secrets, échange le jeton OIDC contre des accès au nuage, puis efface ses traces en une minute | aucun secret dans le dépôt ni dans la CI ; installation sans scripts (`npm ci --ignore-scripts`) ; workflows inscrits au registre (un nouveau fait échouer les tests) ; actions épinglées ; `main` protégée | **contrôlé le 1er déc.** : aucune trace sur le dépôt (§ 6) |
+| Vers npm Miasma (nouvelle variante) et IronWorm (juin) : ils visent aussi les clés des outils d'IA de programmation | une bibliothèque piégée se republie avec les jetons volés | mêmes parades que pour ChainDrop (verrou intègre, installation sans scripts, versions récentes refusées) | en place, contrôlé par les pare-feux |
+
+**Recommandations pour Félix**, non automatisables, par ordre d'importance :
+1. Révoquer les autorisations OAuth et les jetons GitHub dont tu ne te sers plus, en particulier ceux du GitHub CLI : Settings, Applications, Authorized OAuth Apps ; puis Developer settings, Tokens.
+2. Garder la double authentification par clé de sécurité ou par application, jamais par SMS.
+3. Dans les réglages du dépôt : Actions, General, « Workflow permissions » en lecture seule.
+
+Sources (lues le 1er déc. 2026) :
+- [Cloud Security Alliance, note de recherche sur la campagne wfx, 12 nov. 2026](https://labs.cloudsecurityalliance.org/research/csa-research-note-wfx-github-ci-secret-stealer-20261112-csa/)
+- [StepSecurity, « wfx Phantom: the GitHub Actions secret stealer »](https://www.stepsecurity.io/blog/wfx-phantom-the-github-actions-secret-stealer)
+- [Techaeris, attaque de GitHub Actions, 12 nov. 2026](https://techaeris.com/2026/11/12/github-actions-attack-hits-1835-repos/)
+- [The Hacker News, IronWorm et nouvelle variante de Miasma, juin 2026](https://thehackernews.com/2026/06/ironworm-and-new-miasma-worm-variant.html)
+- [Cloud Security Alliance, Miasma et IronWorm](https://labs.cloudsecurityalliance.org/research/csa-research-note-miasma-ironworm-ai-coding-supply-chain-202/)
+
+## 11. Qualité et conformité
+
+- **Aucune fabrication** : chaque chiffre vient d'un fichier du dépôt, ce que le relecteur a vérifié. Les valeurs proposées sont marquées « proposé », « hypothèse » ou « exemple ».
+- **Décisions validées** : aucune n'est retirée. Celles qui touchent un rendu validé sont soumises (X-04, X-05).
+- **Sécurité** : aucune règle ne rend un spot praticable à tort ; l'ajustement ne touche jamais la sécurité (03 § 4.5).
+- **Vie privée** : rien du journal de Félix ; l'étude est synthétique.
+- **Règles absolues** : deux scores seulement ; pas de Pertinence ; aucun découpage géographique (X-10) ; un seul slogan ; pas de « V2 » à l'écran.
+
+## 12. Questions utilisateur et décisions attendues
+
+**Posée maintenant (une seule, la bloquante)** : **AP-09**. Tant qu'une fiche n'a pas ses données de sécurité (accès selon la marée, engagement, houle supportée, réglementation locale), le spot reste-t-il « à vérifier », quitte à ce que le Top 3 BORD soit vide aujourd'hui ? C'est la règle recommandée (a).
+
+**Ensuite, en une réponse groupée** :
+- AP-01 à AP-08 et AP-10 à AP-13, contrat du moteur (document 02) ;
+- AE-01 à AE-06, moteur environnemental et journal (document 03) ;
+- X-04 (vent en nœuds) et X-05 (pastille sans nombre) ;
+- validation d'ensemble des documents 01 et 04 à 08 ;
+- fiches à revoir (02 § 3) : Pointe du Raz, Sainte-Marguerite, Goury, Paluden.
+
+**Déjà ouvertes, non reposées** : confirmation des phases 6 et 7 ; Q7-01 à Q7-03 ; niveaux d'engagement ; seuils BATEAU (questions 16 à 25).
+
+## 13. Prochaine phase proposée
+
+**Phase 10 du référentiel** (implémentation du moteur et des parcours), avec son propre jeton.
+- **Prérequis** :
+    - les approbations de cette phase, au moins AP-09 ;
+    - la validation de la phase 9 par Félix ;
+    - le jeton « APPROVED — PROCEED TO PHASE 10 ».
+- **Premier travail** :
+    - écrire les tests du document 07 avant le code ;
+    - remplacer les contrats JSDoc (06 § 2) ;
+    - documenter en priorité les données de sécurité des fiches.
+
+## 14. Arrêt
+
+Phase 9 close : **TESTED, en attente de la validation de Félix** (sous réserve de la suite complète et de la CI, § 7 bis). Il n'y a ni phase 10 sans son propre jeton, ni rien de planifié au-delà. Aucun changement du moteur dans `src/` avant les approbations de cette phase.
