@@ -15,6 +15,17 @@
 const P3 = "tests/prototype-v3.mjs", ET = "tests/etude-moteur-bord.mjs";
 
 export const EXIGENCES = {
+  // Phase 9 (1er déc. 2026) : spécifications finales, soumises à Félix ; acceptation sur l'application intégrée.
+  "REC-12": { etat: "specifie", phase: 10, gardes: [["docs/specifications-v3/05-COMPOSANTS.md", "## 7. Composants retirés"], ["docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md", "AC-UX-05"]] },
+  "SEC-05": { etat: "specifie", phase: 10, gardes: [["docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md", "### AP-09 —"], ["docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md", "### AP-10 —"]],
+    note: "seuils BORD soumis à Félix (AP-09, AP-10) ; aucune mise en ligne sans sa décision" },
+  "SPOT-04": { etat: "specifie", phase: 10, gardes: [["docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md", "AC-P3-03"]] },
+  "BAT-04": { etat: "ecart", phase: 13, raison: "seuils BATEAU (questions 16 à 25) toujours à valider par Félix ; verdict BATEAU gelé d'ici là (AC-P11-02)" },
+  "BAT-05": { etat: "ecart", phase: 13, raison: "espèces BATEAU spécifiées après la validation des seuils BATEAU (BAT-04)" },
+  "BAT-06": { etat: "specifie", phase: 13, gardes: [["docs/specifications-v3/03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md", "## 8. AE-06"]] },
+  "BAT-07": { etat: "specifie", phase: 13, gardes: [["docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md", "## 6. Accès nautique"]] },
+  "BAT-09": { etat: "specifie", phase: 13, gardes: [["docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md", "AC-P11-01"]] },
+  "MET-02": { etat: "specifie", phase: 12, gardes: [["docs/specifications-v3/05-COMPOSANTS.md", "| C-27 |"], ["docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md", "T-MET-01"]] },
   "REC-03": { etat: "specifie", phase: 11, gardes: [[ET, "ne lit jamais la Confiance, la Pertinence ni la boîte"], [P3, "Fiche : Confiance ne change pas le rang"]] },
   "REC-06": { etat: "specifie", phase: 11, gardes: [[ET, "place réservée à un spot à"]] },
   "REC-08": { etat: "specifie", phase: 11, gardes: [[ET, "un vent inconnu ne publie jamais un nombre"]] },
