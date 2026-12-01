@@ -37,7 +37,7 @@
 
 ## Prochaine action
 
-**Phase 9 rédigée** (rapport `docs/rapports/v3/PHASE-9.md`, spécifications `docs/specifications-v3/`). En attente de Félix : d'abord AP-09 (règle de sécurité stricte), puis AP-01 à AP-13 et AE-01 à AE-06 en une réponse groupée, X-04 et X-05, validation d'ensemble. À sa réponse : consigner chaque décision au journal (heure), V3-031 point par point, `node tests/pare-feux.mjs --instantane`. Aucune phase 10 sans « APPROVED — PROCEED TO PHASE 10 » ; rien de planifié ; aucun changement dans `src/` avant ces approbations.
+**Phase 9 rédigée** (rapport `docs/rapports/v3/PHASE-9.md`, spécifications `docs/specifications-v3/`). En attente de Félix : d'abord AP-09 (règle de sécurité stricte), puis AP-01 à AP-13 et AE-01 à AE-06 en une réponse groupée, X-04 et X-05, validation d'ensemble. À sa réponse : consigner chaque décision au journal (heure), V3-031 point par point, `node tests/pare-feux.mjs --instantane`. CI : à partir du 6 déc. 2026, `cross-spawn` 7.1.x passe la règle des 7 jours ; mise à jour seulement avec l'accord de Félix (ou acceptation écrite par lui). Aucune phase 10 sans « APPROVED — PROCEED TO PHASE 10 » ; rien de planifié ; aucun changement dans `src/` avant ces approbations.
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 
