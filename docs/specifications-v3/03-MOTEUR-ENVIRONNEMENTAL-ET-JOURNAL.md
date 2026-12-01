@@ -1,0 +1,168 @@
+# 03 — Moteur environnemental probabiliste et adaptation par le journal : soumis à part à Félix
+
+Phase 9 V3, 1er déc. 2026. Statut : **À DÉCIDER par Félix**, séparément du contrat du moteur (document 02), comme le demande le référentiel (phase 9 : « soumettre séparément les spécifications du moteur environnemental probabiliste et du moteur d'adaptation par journal, avec leurs hypothèses, domaines de validité, méthodes d'estimation, incertitudes et critères d'activation »).
+
+Points d'approbation : **AE-01 à AE-06**. Bases : `docs/moteur-bord/04-PROBABILISTE.md` (phase 6), `docs/validation/CALIBRATION-PHASE-8.md` (phase 8), décisions de Félix du 27 nov. 2026 (5 h 46 à 6 h 14), et l'étude synthétique de cette phase (`scripts/specifications-v3/ajustement-note.mjs`, résultats dans `data/moteur-bord/ajustement-phase-9.json`, contrôlés par `tests/specifications-v3.mjs`).
+
+## 1. Moteur 1 — modèle environnemental probabiliste (§ 9.1.8)
+
+| Élément | Spécification |
+| --- | --- |
+| Hypothèse de modèle | nombre de bars d'une sortie : ZINB ; état actif avec probabilité ψ ; comptage NB2 de moyenne Λ = θ_x · λ_env(conditions) · E · e^{a_p} et de taille k ; π_zero = 1 − ψ (convention vérifiée, phase 6) |
+| Méthode d'estimation cible | GAMM-ZINB : effets lisses des variables environnementales, effet aléatoire de poste, offset d'effort ; modèle le plus parcimonieux qui tient hors échantillon (Poisson, ZIP, NB, puis ZINB) |
+| Domaine de validité | le bar (*Dicentrarchus labrax*), depuis le bord, de la Bretagne au Cotentin jusqu'à Cherbourg (PF-33) ; températures de l'eau de 7 à 21,5 °C (au-delà : hors domaine, dit dans la Confiance) ; un seul pêcheur à la fois (a_p = 0, usage individuel) |
+| Données nécessaires | des dizaines à des centaines de sorties complètes par groupe homogène (mode, espèce, saison, postes semblables) : ψ estimé 8 fois sur 10 entre 40 et 120 sorties selon le taux de prise, davantage quand θ est aussi à estimer (phase 6, E3) |
+| Données disponibles | 3 sorties notées (phase 8) : **rien n'est estimable** |
+| Incertitudes | ψ et θ se confondent (corrélation −0,45 à −0,72) ; k est presque invisible sous 40 sorties ; les bredouilles non notées font paraître un poste 60 % meilleur (phase 8) |
+
+### AE-01 — Statut du moteur 1 et critères d'activation
+
+**Recommandée : moteur 1 inactif dans l'application**, gardé comme objet d'étude hors application. La Favorabilité reste l'échelle A1 (document 02, AP-01).
+
+Il ne pourra s'activer que si **toutes** ces conditions sont réunies, dans cet ordre :
+1. au moins 40 sorties complètes par groupe homogène, avec la note figée avant la sortie et la bredouille déclarée ; au moins 10 avec prise et 10 bredouilles (garde-fous de l'outil de la phase 8) ;
+2. le modèle bat la baseline B-simple et A1 hors échantillon, par le temps (sorties les plus récentes mises de côté) et par poste ;
+3. la calibration est mesurée (K-01 à K-03), avec la règle d'AP-13 pour K-02 ;
+4. Félix approuve la version, qui est gardée et réversible (boucle du § 9.3.1, inchangée pour le modèle général : décision du 27 nov. 2026, 5 h 55).
+
+## 2. Probabilité de capture
+
+### AE-02 — Interne seulement, ou affichable ?
+
+| Option | Effet |
+| --- | --- |
+| (a) **Ni calculée en production, ni affichée** tant que AE-01 n'est pas activé ; elle reste un objet d'étude | rien à l'écran ne ressemble à une chance de prise |
+| (b) Calculée en interne seulement (pour la mesure K-01) | aucune utilité sans données ; risque de fuite à l'écran |
+| (c) Affichée comme métrique distincte (« chance d'au moins un bar ») | interdit tant qu'elle n'est pas calibrée (§ 9.1.8) |
+
+**Recommandée : (a)** (D6-12 de la phase 6), et, **dans tous les cas, confirmé ici** :
+- la probabilité de capture ne remplace jamais la Favorabilité /100 et n'est jamais convertie en Favorabilité ;
+- si un jour elle est affichée (option c, après AE-01 et une nouvelle approbation), ce sera une **troisième ligne distincte**, nommée « chance d'au moins un bar », avec son intervalle, sans couleur de palier et sans effet sur le rang ;
+- aucun écran n'écrit « % de chances » à propos de la Favorabilité ou de la Confiance (AC-UX-05).
+
+## 3. Moteur 2 — journal factuel (§ 9.1.9)
+
+### 3.1 Ce qu'une sortie apporte
+
+Repris de la phase 6 (04 § 6.1), sans assouplissement :
+
+| Enregistrement | Apprentissage du spot (θ_x) |
+| --- | --- |
+| Sortie complète, effort mesuré, prises ≥ 1 | oui |
+| Sortie complète, 0 déclaré explicitement | oui (bredouille vraie) |
+| Résultat inconnu, sortie interrompue, effort inexploitable | non ; compté à part |
+| Prise isolée ajoutée après coup | non (pas d'effort) ; seulement descriptive |
+| Sortie marquée « dérangement manifeste » | non ; comptée à part |
+| Autre espèce | non pour le bar |
+| Note du modèle absente au départ (fourchette, qualitatif, « — ») ou nulle | non ; comptée à part (le rapport à la note n'existe pas) |
+| Sortie d'un autre pêcheur (importée) | jamais pour la note ajustée (décision du 27 nov., 6 h 05) |
+
+- **Effort** : durée du chrono, de Start à Stop, pauses exclues. Un effort de moins de 15 min (cas limite de la phase 6) ou qui passe minuit demande une confirmation, sans valeur corrigée d'office.
+- **Bilan** : demandé au Stop ; jamais de 0 par défaut (JRN-01).
+- **Correction d'une saisie** : la version corrigée remplace l'ancienne, jamais comptée deux fois.
+
+## 4. Note ajustée d'un spot (décisions du 27 nov. 2026, 5 h 46 à 5 h 55)
+
+### 4.1 Ce qui est décidé (rappel)
+
+- La Favorabilité affichée est la note ajustée par les sorties du spot ; la note du modèle seul est affichée à côté (« Favorabilité 72 · modèle seul : 66 ») ; le classement suit la note ajustée.
+- Les deux sont égales, et seul le modèle s'affiche, tant que le spot n'a pas 5 sorties dont 2 avec prise.
+- Mise à jour seule après chaque sortie notée, sans approbation, réversible ; chaque version est gardée ; un spot peut être remis à zéro.
+- Jamais en sécurité.
+- Apprentissage spot par spot (multiplicateur θ_x), à partir des sorties de son pêcheur ; rapprochement vers le modèle général tant que les sorties sont peu nombreuses.
+
+### 4.2 Calcul proposé
+
+1. Pour chaque sortie complète i du pêcheur sur le spot x : `Λᵢ = λ₀ · Eᵢ · Fᵢ / 100`, où Fᵢ est la note du modèle seul **figée au départ** (JRN-06) et Eᵢ l'effort en heures.
+   - **Hypothèse H9-01 (niveau 4)** : à effort égal, le nombre de bars attendu est proportionnel à la note du modèle. Elle est la plus simple qui relie une échelle /100 à un comptage ; le journal la mettra à l'épreuve (K-01 à K-03).
+   - La saison et les conditions sont déjà dans Fᵢ : θ_x ne peut pas les apprendre une seconde fois (D6-13 ; phase 8 : θ vaut 1,77 au lieu de 1,01 si la saison est oubliée).
+2. **λ₀**, taux de base du pêcheur, estimé sur toutes ses sorties complètes, tous spots confondus (maximum de vraisemblance ZINB à ψ et k fixés). Limite dite : θ_x mesure un spot **par rapport aux autres spots du même pêcheur** ; un pêcheur qui ne pêche qu'un spot n'a pas d'ajustement possible (θ = 1 par construction).
+3. **θ_x** : posterior exact sur une grille (de 0,005 à 10, pas de 0,005), a priori Gamma(b₀, b₀), vraisemblance ZINB de chaque sortie (`thetaPosterieur`, phase 6). La moyenne a posteriori est le multiplicateur. Contrôle de troncature au bord de la grille (moins de 10⁻⁵ de la densité maximale dans toute l'étude).
+4. **ψ et k** fixés par hypothèse documentée tant qu'ils ne sont pas identifiables : ψ par un a priori Beta de moyenne inférieure à 1, jamais tiré de la présence P ; k par hypothèse, avec analyse de sensibilité (k de 0,5 à l'infini).
+5. **Note ajustée** = `arrondi(F_modèle × min(max(θ_x, borne basse), borne haute))`, dans [0 ; 100], calculée seulement quand la note du modèle est publiée en nombre ; sinon, aucun ajustement (une fourchette n'est pas ajustée).
+6. **Poids des sorties** : tous égaux à 1 au départ (aucune demi-vie : trop peu de sorties pour l'estimer). Un **changement daté du poste** (aménagement, ensablement), saisi dans la fiche, remet son ajustement à zéro, l'historique gardé.
+
+### 4.3 AE-03 — Réglages : ce que montre l'étude synthétique
+
+Journaux tirés d'un modèle connu (ψ = 0,6 ; k = 2 ; 0,45 bar par heure ; effort de 1 à 4 h ; valeurs d'essai de la phase 6), 120 journaux par case, note du modèle 70. « Écart » = |note ajustée − 70|. Le seuil validé (5 sorties dont 2 avec prise) est appliqué.
+
+**Spot sans vrai effet (θ vrai = 1) : ce qui bouge est du bruit.**
+
+| Sorties sur le spot | (A) b₀ = 2, sans borne : écart médian ; part ≥ 10 points | (B) b₀ = 10, bornes 0,8–1,25 | (C) b₀ = 5, bornes 0,67–1,5 |
+| --- | --- | --- | --- |
+| 5 | 14 points ; 65 % | **5 points ; 18 %** | 8 points ; 42 % |
+| 10 | 14 ; 63 % | **6 ; 24 %** | 9 ; 45 % |
+| 40 | 12 ; 57 % | **8 ; 37 %** | 9 ; 49 % |
+| 80 | 8 ; 43 % | **6 ; 32 %** | 7 ; 41 % |
+
+**Spot vraiment meilleur (θ vrai = 1,5) ou moins bon (θ vrai = 0,6) : ce que chaque réglage retrouve** (multiplicateur médian).
+
+| Sorties | θ vrai 1,5 : (A) ; (B) ; (C) | θ vrai 0,6 : (A) ; (B) ; (C) |
+| --- | --- | --- |
+| 5 | 1,36 ; 1,11 ; 1,19 | 0,99 ; 0,98 ; 0,98 |
+| 10 | 1,33 ; 1,12 ; 1,20 | 0,79 ; 0,91 ; 0,86 |
+| 40 | 1,40 ; 1,25 (borne) ; 1,33 | 0,64 ; 0,80 (borne) ; 0,69 |
+| 80 | 1,51 ; 1,25 (borne) ; 1,46 | 0,62 ; 0,80 (borne) ; 0,67 |
+
+**Lecture.**
+- Sous quelques dizaines de sorties par spot, le réglage réactif (A) déplace la note de 14 points en médiane **sur un spot qui n'a rien de particulier** : il ferait monter ou descendre des spots au hasard.
+- (B) suit la consigne « rapprochement vers le modèle général tant que les sorties sont peu nombreuses » : le bruit tombe à 5 ou 6 points, et un vrai écart apparaît quand même, plafonné (la note bouge de −20 % à +25 % au plus).
+- **Biais d'activation, à connaître** : exiger 2 sorties avec prise sélectionne, sur un spot moins bon, les journaux chanceux. À 5 sorties, un spot à θ = 0,6 n'est activé que 43 fois sur 100, et alors avec un multiplicateur proche de 1. Un spot moins bon met donc plus longtemps à descendre qu'un meilleur à monter.
+- Ce sont des chiffres sur du bruit connu, avec un λ₀ connu : ils ne disent pas que la note ajustée prédit mieux. Le journal le dira (K-01 à K-03, phase 13).
+
+**Recommandée : (B), b₀ = 10 et bornes 0,8 à 1,25**, avec revue des réglages à 40 sorties complètes au total (première mesure de K-01 à K-03), présentée à Félix comme un changement.
+
+### 4.4 AE-04 — Où l'ajustement apparaît
+
+- Cartes, liste, pastille : la note ajustée (c'est la Favorabilité affichée) ; la carte de recommandation ajoute « modèle seul : 66 » en petit ; la pastille de carte ne porte que la note affichée.
+- Fiche et « Pourquoi ? » : « Ajustée par tes 12 sorties sur ce spot : ×1,09 (modèle seul 66) », avec l'intervalle à 90 % de θ_x, la version et la date de mise à jour.
+- Confiance : **sa valeur ne change pas** ; son détail dit « l'ajustement porte sur N sorties ». (Décision du 27 nov. : « la Confiance dit combien de sorties portent l'ajustement ».) **Recommandée** : une ligne de texte, pas une septième dimension, pour ne pas toucher l'agrégation (AP-08).
+- Filtre « Favorables » et rang : la note ajustée (décision « le classement suit la note ajustée »).
+- Comparaison et détour : les deux notes sont montrées ; l'écart de Favorabilité se calcule sur les notes affichées, et la comparaison dit si l'une est ajustée.
+
+### 4.5 Ce que l'ajustement ne touche jamais
+
+État de sécurité et ses raisons ; groupe « à vérifier » ; filtres opérationnels ; Confiance (valeur) ; niveau de publication ; place réservée (elle reste réservée à un spot documenté à 15 min ou moins, sans bonus) ; toute fiche commune (PF-17). Un test d'invariance le vérifiera à la phase 10 (document 07, T-AJ-03).
+
+### 4.6 Versions et retour arrière
+
+- Chaque mise à jour crée une version : `{ spotId, pecheur, version, at, sorties, theta, q05, q95, b0, bornes, modeleVersion }`, gardée sur l'appareil, exportée avec le journal.
+- « Remettre à zéro ce spot » : la note ajustée redevient la note du modèle seul ; les versions restent consultables ; une nouvelle sortie relance l'apprentissage depuis zéro (historique conservé, non compté).
+- Un changement du moteur (nouvelle version de la note du modèle) ne réécrit pas les notes figées des sorties passées : θ_x se recalcule sur les notes figées.
+
+## 5. AE-05 — Les notes de SPUMY face à tes sorties (indicateurs agrégés)
+
+Écran E11 (JRN-06), sur l'appareil seulement :
+- nombre de sorties complètes, avec prise, bredouilles déclarées ; résultats inconnus **à part** ;
+- prises par heure par classe de note du modèle (0–39, 40–59, 60–74, 75–100), avec le nombre de sorties de chaque classe ;
+- sous 40 sorties complètes (dont 10 avec prise et 10 bredouilles) : aucune conclusion, seulement le nombre de sorties qui manquent ;
+- à partir de 40 : BSS, aire ROC et pente de fiabilité avec son intervalle, sans verdict sur la pente avant 400 sorties (AP-13) ;
+- la part des sorties sans bilan est affichée : elle mesure le biais de sélection.
+
+Rien de ces chiffres n'entre dans le dépôt, sauf des agrégats que Félix choisit de transmettre (PF-17).
+
+## 6. Rubrique « D'après tes sorties » de la fiche (décision du 27 nov., 6 h 14)
+
+- Contenu : pour les sorties avec prise sur ce spot, la répartition des conditions enregistrées : phase de marée (montante, haute, descendante, basse), coefficient (par tranche de 20), lumière (aube, jour, crépuscule, nuit), vent (force et secteur par rapport à la côte du spot) ; et les mêmes pour les bredouilles déclarées, à côté.
+- Rien avant 5 sorties complètes dont 2 avec prise sur ce spot ; ensuite, des comptes, jamais un pourcentage sur moins de 10 sorties.
+- Descriptif seulement : aucune règle, aucun effet sur la note, la sécurité ou la fiche commune.
+- Sur l'appareil seulement, avec les sorties du pêcheur de l'appareil.
+
+## 7. Plusieurs pêcheurs (décision du 27 nov., 6 h 05)
+
+1. Chaque sortie porte le nom de son pêcheur (saisi une fois dans Profil).
+2. La note ajustée d'un spot n'apprend que des sorties du pêcheur de l'appareil.
+3. Les sorties importées restent à part, affichées « d'après les sorties de … », sans toucher la note ajustée.
+4. Plus tard, en option seulement : les compter spot par spot avec un poids plus faible, si le pêcheur le choisit. **Non spécifié ici** : demandera sa propre décision (poids, consentement de l'autre pêcheur).
+5. Une sauvegarde GitHub par personne ; avertissement si deux pêcheurs visent le même dépôt.
+6. L'export partagé propose de retirer les coordonnées des spots personnels (PF-16).
+
+## 8. AE-06 — BATEAU : modèle « d'après tes sorties »
+
+Le modèle V2 (régression de Poisson pénalisée, `src/bateau/offshore.js`) est gelé. Il donne des notes de 0,1 à 9,9 sur du bruit à 8 sorties (phase 8).
+
+**Recommandée** : en V3, ne montrer un effet « d'après tes sorties » que lorsque son intervalle exclut zéro ; aucune note sur 10 (V3-015) ; « pas encore d'effet établi » sinon. Le modèle BATEAU n'entre ni dans la Favorabilité par espèce, ni dans la sécurité.
+
+## 9. Tests à écrire avant l'implémentation (phase 10 et 13)
+
+Repris de la phase 6 (04 § 8) : prise isolée ; zéro explicite ; résultat inconnu ; pauses ; efforts très courts et très longs ; dérangement ; changement d'habitat daté ; correction d'une saisie ; inversion ψ et π_zero ; k très faible ; poids nuls ; sortie sans conditions reconstructibles. Ajoutés en phase 9 : seuil d'activation (4 sorties, ou 5 dont 1 avec prise : aucun ajustement) ; bornes ; remise à zéro ; sortie importée sans effet ; invariance de la sécurité, du groupe « à vérifier » et de la Confiance ; note figée jamais recalculée ; λ₀ avec un seul spot (pas d'ajustement). Liste et identifiants : document 07.
