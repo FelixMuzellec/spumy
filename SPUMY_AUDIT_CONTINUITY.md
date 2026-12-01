@@ -20,7 +20,7 @@
 ## Checkpoint
 
 - Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : (1) ouverture ✔ ; (2) parcours ✔ (01) ; (3) moteur BORD ✔ (02) ; (4) moteur environnemental et journal ✔ (03 ; étude `scripts/specifications-v3/ajustement-note.mjs`, `data/moteur-bord/ajustement-phase-9.json`) ; prochaine : (5) contrats d'affichage, libellés, Leurres conseillés (04). Tests : étude recalculée (code 0). Risques : test de l'étude à écrire (sous-tâche 8).
+- Avancement phase 9 : (1)–(4) ✔ (01, 02, 03 et étude) ; (5) affichage, libellés, Leurres conseillés ✔ (04) ; prochaine : (6) composants (05). Tests : étude recalculée (code 0). Risques : test de l'étude à écrire (sous-tâche 8).
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
