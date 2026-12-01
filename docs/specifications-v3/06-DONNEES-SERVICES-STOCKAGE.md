@@ -78,7 +78,7 @@ Règles de contrat :
 | Sauvegarde GitHub | `api.github.com` | contenu du journal, vers le dépôt privé de la personne | 10 s ; un essai | — | `SERVICE_AUTH`, `SERVICE_CONFLIT` | « N sorties à sauvegarder » ; rien n'est perdu |
 | Archive de prévisions (épreuves seulement) | `historical-forecast-api.open-meteo.com` | coordonnées, dates | — | — | — | hors de l'application à l'écran |
 
-Règles IGN (décision du 23 nov. 2026, 19 h 07, reprises telles quelles) : délais 5, 8 et 10 s ; un seul nouvel essai après 1 s plus 0 à 0,5 s, sur erreur réseau ou 502, 503, 504 ; `Retry-After` suivi s'il est de 10 s au plus ; 4 appels par seconde au plus ; annulation au changement de position ; réponses validées par `src/core/ign/reponses.js`.
+Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici, à éprouver à la phase 10 ; ceux de l'IGN sont validés. Règles IGN (décision du 23 nov. 2026, 19 h 07, reprises telles quelles) : délais 5, 8 et 10 s ; un seul nouvel essai après 1 s plus 0 à 0,5 s, sur erreur réseau ou 502, 503, 504 ; `Retry-After` suivi s'il est de 10 s au plus ; 4 appels par seconde au plus ; annulation au changement de position ; réponses validées par `src/core/ign/reponses.js`.
 
 **Permissions du navigateur**
 
@@ -98,7 +98,7 @@ Règles IGN (décision du 23 nov. 2026, 19 h 07, reprises telles quelles) : dél
 - **Deux sources** : `DEVICE` (géolocalisation du navigateur, avec la précision qu'il donne, qu'elle vienne du GPS ou du réseau de l'appareil) et `MANUAL` (saisie, coordonnées collées, épingle).
 - **Contradiction résolue** : le référentiel (phase 9) cite une « localisation réseau/IP uniquement approximative ». La décision V3-010 (« pas de localisation par l'adresse IP », validée le 20 nov. 2026), PRV-03 et PF-22 l'excluent, et le journal passe avant le référentiel hors sécurité. La localisation « réseau » du référentiel reste couverte par la géolocalisation du navigateur, qui peut utiliser le Wi-Fi ou le réseau mobile, avec sa précision annoncée. SPUMY n'appelle **aucun** service de localisation par l'adresse IP.
 - **Précision** : au-delà de 1 km, les temps de route sont « approximatifs » et la puce dit « ±2 km ».
-- **Validité** : une position `DEVICE` vaut 15 min, puis « il y a N min » ; une position `MANUAL` vaut jusqu'à ce que la personne la change.
+- **Validité** (proposée, sans source : à régler à l'usage) : une position `DEVICE` vaut 15 min, puis « il y a N min » ; une position `MANUAL` vaut jusqu'à ce que la personne la change.
 - **Confidentialité** : la position précise n'est gardée qu'en mémoire ; seule la position arrondie à 100 m sert de clé de cache (PRV-01) ; les dernières positions manuelles sont sur l'appareil, effaçables.
 - **États** : les 9 de UX-V3 § 5 (POS-07).
 
