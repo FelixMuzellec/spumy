@@ -20,7 +20,7 @@
 ## Checkpoint
 
 - Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : (1)–(6) ✔ (01 à 05 et étude) ; (7) données, services, stockage ✔ (06) ; prochaine : (8) critères d'acceptation et tests (07), traçabilité (08), cohérence, contrôle automatique `tests/specifications-v3.mjs`. Tests : étude recalculée (code 0). Risques : aucun.
+- Avancement phase 9 : (1)–(7) ✔ ; (8) acceptation et tests (07), traçabilité (08 et `data/specifications-v3/tracabilite.json`), index et 11 contradictions résolues ou soumises (README), contrôle `tests/specifications-v3.mjs` 344/344 (code 0), ajouté à npm test ; prochaine : (9) revue indépendante, veille des menaces, suite complète, CI, rapport. Lint, pare-feux 2079/2079 et typecheck : code 0.
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
