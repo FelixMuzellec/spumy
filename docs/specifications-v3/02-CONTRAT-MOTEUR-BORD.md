@@ -1,6 +1,6 @@
 # 02 — Contrat final du moteur BORD : soumis à l'approbation de Félix
 
-Phase 9 V3, 1er déc. 2026 ; décisions de Félix des 2 déc. 2026 reportées au § 0 bis. Statut : **DÉCIDÉ EN GRANDE PARTIE par Félix** ; restent à préciser les seuils de rafales et la recherche sur la lumière (AP-06). Rien n'est tranché à sa place (référentiel, phase 9 : « soumettre à l'utilisateur pour approbation explicite le contrat final du moteur, les critères, seuils et paramètres justifiés après les Phases 5 à 8 »). Rien n'est changé dans `src/` (PF-19).
+Phase 9 V3, 1er déc. 2026 ; décisions de Félix des 2 déc. 2026 reportées au § 0 bis. Statut : **DÉCIDÉ EN GRANDE PARTIE par Félix** ; reste la recherche sur la lumière (AP-06). Rien n'est tranché à sa place (référentiel, phase 9 : « soumettre à l'utilisateur pour approbation explicite le contrat final du moteur, les critères, seuils et paramètres justifiés après les Phases 5 à 8 »). Rien n'est changé dans `src/` (PF-19).
 
 Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTRAT.md`) et du registre D6-01 à D6-21 (`docs/moteur-bord/06-PLAN-VALIDATION.md`). Il y ajoute ce que les phases 7 et 8 ont mesuré, et regroupe les questions en **13 points d'approbation (AP-01 à AP-13)**. Le moteur environnemental probabiliste et l'adaptation par le journal sont soumis à part (document 03), comme le demande le référentiel.
 
@@ -26,7 +26,7 @@ Ce tableau fait foi ; les sections suivantes gardent les options et les chiffres
 | AP-07 | approuvée | — |
 | AP-08 | Confiance = toutes les données collectées et une interprétation certaine ; justifiée dans l'application | six dimensions inchangées ; dimension limitante écrite à l'écran |
 | AP-09 | approuvée ; signe « ! » quand les conditions sont jugées dangereuses | « ! » sur la pastille et la carte pour DANGER et CAUTION, toujours avec un mot (document 04 § 4) ; règle à ajouter : orientation de la houle croisée avec l'exposition du poste (exemple de Félix : la pointe du Raz) |
-| AP-10 | vent BORD « à vérifier » à force 5, « non recommandé » dès force 6 ; le reste approuvé | **seuils de rafales à préciser par Félix** : sans eux, la règle de vent V3 n'est pas implémentable (§ 0, exception de sécurité) |
+| AP-10 | vent BORD « à vérifier » à force 5, « non recommandé » dès force 6 ; la limite se lit **sur les rafales** quand elles sont connues (converties en force Beaufort) ; rafales inconnues : force du vent moyen + 1 ; le reste approuvé | la règle de vent V3 lit la plus forte des rafales prévues sur le créneau (des deux modèles, AP-10) ; à mesurer en phase 10 sur les journées archivées : part des créneaux « à vérifier » et « non recommandé » avec cette règle |
 | AP-11 | approuvée | — |
 | AP-12 | deux phases de marée : refusé ; consigne propre au spot, ou départementale si son application au spot est vérifiée | qualification TOP_TIER inchangée ; K-08 compté selon la nouvelle règle |
 | AP-13 | approuvée | — |
@@ -40,7 +40,7 @@ Ce tableau fait foi ; les sections suivantes gardent les options et les chiffres
 | Place réservée à un spot admissible à 15 min ou moins | V3-016 |
 | « Favorables » : 75 et plus, sécurité permise, pas « à vérifier » | V3-021 |
 | Note sur 10 retirée | V3-015 |
-| Seuils de vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; rafales à préciser | Félix, 2 déc. 2026, 9 h 33 et 10 h 23 (remplacent force 6 et 8 du 13 nov. pour la V3 ; l'application en ligne garde 6 et 8 jusqu'à la migration) |
+| Seuils de vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6, lus sur les rafales quand elles sont connues, sinon sur le vent moyen + 1 force | Félix, 2 déc. 2026, 9 h 33, 10 h 23 et 10 h 53 (remplacent force 6 et 8 du 13 nov. pour la V3 ; l'application en ligne garde 6 et 8 jusqu'à la migration) |
 | Le bar seul en BORD | PF-35 |
 | Ordre des étapes du classement (§ 9.1.6) | verrouillé en phase 6 (phase validée par délégation, à confirmer par Félix : README) |
 | Note d'un spot affinée par les sorties, mise à jour seule et réversible ; un seul chiffre affiché, théorique, mixte ou pratique selon le nombre de sorties du spot | Félix, 27 nov. 2026, 5 h 46 à 5 h 55 ; 2 déc. 2026, 9 h 50 et 9 h 52 (spécifiée au document 03) |

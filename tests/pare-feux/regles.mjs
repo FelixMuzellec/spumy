@@ -105,7 +105,7 @@ export const REGLES = [
         aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
     } },
   { id: "PF-12", titre: "Poser tout de suite une question qui bloque, une à la fois",
-    sources: ["CLAUDE.md « Poser tout de suite une question »", "2 déc. 2026, 9 h 24", "2 déc. 2026, 9 h 50", "2 déc. 2026, 9 h 52", "2 déc. 2026, 9 h 57", "2 déc. 2026, 10 h 01", "2 déc. 2026, 10 h 23"], portee: "depot",
+    sources: ["CLAUDE.md « Poser tout de suite une question »", "2 déc. 2026, 9 h 24", "2 déc. 2026, 9 h 50", "2 déc. 2026, 9 h 52", "2 déc. 2026, 9 h 57", "2 déc. 2026, 10 h 01", "2 déc. 2026, 10 h 23", "2 déc. 2026, 10 h 53"], portee: "depot",
     versions: { toutes: { etat: "manuel", raison: "conduite de la conversation avec Félix : aucun programme ne peut la contrôler" } } },
   { id: "PF-13", titre: "Jamais de commit ni de push sur main ; une branche par phase au modèle claude/v3-phase-NN-sujet, « v » minuscule ; fusion seulement avec l'accord de Félix ; branches gardées",
     sources: ["CLAUDE.md « Jamais de commit ni de push sur `main`. »", "24 nov. 2026, 21 h 45", "24 nov. 2026, 22 h 52", "V3-019", "23 nov. 2026, 14 h 54"], portee: "depot",

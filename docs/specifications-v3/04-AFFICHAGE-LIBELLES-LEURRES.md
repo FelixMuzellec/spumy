@@ -31,13 +31,13 @@ Règles :
 
 | Surface | Rendu |
 | --- | --- |
-| Carte de recommandation | un seul chiffre, « 72/100 — Bon », avec son libellé en petit : « théorique », « mixte · 40 % tes sorties » ou « pratique » (AE-04) |
+| Carte de recommandation | un seul chiffre, « 72/100 — Bon », sans libellé (AE-04, Félix, 2 déc. 2026, 10 h 53) |
 | Pastille, liste, bande 24 h | la note affichée (ajustée) seulement |
-| Fiche, bloc des scores | « Favorabilité 72/100 — Bon · mixte · 40 % tes 12 sorties » ; le chiffre théorique dans le détail |
+| Fiche, bloc des scores | « Favorabilité 72/100 — Bon » ; dans le détail : chiffre théorique, part de tes sorties (« 40 % de tes 12 sorties »), version |
 | « Pourquoi ? » | ligne, par exemple « Ajustement par tes sorties : ×1,09 (intervalle 0,94 à 1,25), version 4 du 30 nov. » (valeurs d'exemple) après la formule du modèle |
-| Comparaison | un seul chiffre par spot, avec son libellé ; l'écart porte sur les chiffres affichés |
+| Comparaison | un seul chiffre par spot ; l'écart porte sur les chiffres affichés |
 
-Sous le seuil d'activation, le libellé est « théorique » : la note affichée est la note du modèle.
+Sous le seuil d'activation, la note affichée est la note du modèle.
 
 ## 3. Confiance
 

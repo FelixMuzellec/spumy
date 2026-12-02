@@ -11,7 +11,7 @@ Points d'approbation : **AE-01 à AE-06**. Bases : `docs/moteur-bord/04-PROBABIL
 | AE-03 | (B) approuvée |
 | AE-04 | un seul chiffre, théorique, mixte ou pratique (§ 4.4), part pratique fixée par Claude sur délégation |
 | AE-05 | approuvée |
-| AE-06 | approuvée, avec une note sur 100 en BATEAU (§ 8 : à préciser) |
+| AE-06 | approuvée, avec une note sur 100 en BATEAU : la Favorabilité BATEAU ajustée par les sorties, un seul chiffre sans libellé (confirmé le 2 déc., 10 h 53) |
 
 ## 1. Moteur 1 — modèle environnemental probabiliste (§ 9.1.8)
 
@@ -128,7 +128,8 @@ Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est ar
 
 - **Le chiffre affiché** est la note ajustée de 4.2 : il est déjà un mélange. Avec l'a priori Gamma(b₀, b₀), la moyenne a posteriori de θ vaut, dans le cas sans excès de zéros, `w × (Σy / ΣΛ) + (1 − w) × 1`, avec **`w = ΣΛ / (b₀ + ΣΛ)`** : w est la **part pratique**, c'est-à-dire le poids des sorties du spot face au modèle. Elle croît avec le nombre de sorties et l'effort, de façon continue au-delà du seuil d'activation.
 - **Compté sur le spot** (choix de Claude) : chaque spot a sa part pratique, calculée sur ses propres sorties. Un total tous spots confondus ferait reposer un spot sur 2 ou 3 sorties.
-- **Libellé du chiffre** :
+- **Aucun libellé à l'écran** (Félix, 2 déc. 2026, 10 h 53 : « je ne veux pas de libellé, que ce soit au bord ou en bateau ») : la carte, la pastille et la liste montrent le chiffre seul. Le classement interne ci-dessous ne sert que dans le détail de la fiche et de « Pourquoi ? », pour justifier la note (AP-08).
+- **Classement interne de la part pratique** (détail de la fiche seulement) :
   - **« théorique »** sous le seuil d'activation validé (5 sorties complètes dont 2 avec prise) : w n'est pas appliqué ;
   - **« mixte · N % tes sorties »** ensuite, N = arrondi(100 × w) ;
   - **« pratique »** à partir de w ≥ 0,9, sauf si le multiplicateur touche une borne (0,8 ou 1,25) : le libellé reste alors « mixte » et la fiche dit « limité par la borne de prudence ».
@@ -184,7 +185,7 @@ Le modèle V2 (régression de Poisson pénalisée, `src/bateau/offshore.js`) est
 
 **Recommandée** : en V3, ne montrer un effet « d'après tes sorties » que lorsque son intervalle exclut zéro ; aucune note sur 10 (V3-015) ; « pas encore d'effet établi » sinon. Le modèle BATEAU n'entre ni dans la Favorabilité par espèce, ni dans la sécurité.
 
-**Décision de Félix (2 déc. 2026)** : d'accord, « mais je veux aussi une note sur 100 ». **Lecture proposée, à confirmer par Félix** pour rester dans la règle des deux scores (V3-006) : cette note est la **Favorabilité BATEAU** de chaque espèce sur une zone (sur 100, déjà prévue par `docs/SPEC-MOTEUR-BATEAU.md` § 4), ajustée par tes sorties exactement comme en BORD (un seul chiffre, libellé théorique, mixte ou pratique, § 4.4). Ce n'est pas un troisième score. Les effets « d'après tes sorties » (« le vent te réussit moins ») restent des phrases, montrées seulement quand ils sont établis. Rien n'est mis en ligne en BATEAU avant la validation de ses seuils (BAT-04).
+**Décision de Félix (2 déc. 2026)** : d'accord, « mais je veux aussi une note sur 100 ». **Lecture confirmée par Félix le 2 déc. à 10 h 53, sans libellé** pour rester dans la règle des deux scores (V3-006) : cette note est la **Favorabilité BATEAU** de chaque espèce sur une zone (sur 100, déjà prévue par `docs/SPEC-MOTEUR-BATEAU.md` § 4), ajustée par tes sorties exactement comme en BORD (un seul chiffre, libellé théorique, mixte ou pratique, § 4.4). Ce n'est pas un troisième score. Les effets « d'après tes sorties » (« le vent te réussit moins ») restent des phrases, montrées seulement quand ils sont établis. Rien n'est mis en ligne en BATEAU avant la validation de ses seuils (BAT-04).
 
 ## 9. Tests à écrire avant l'implémentation (phase 10 et 13)
 
