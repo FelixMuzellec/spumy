@@ -232,10 +232,11 @@ export const REGLES = [
       v3: { etat: "prevu", phase: 10, raison: "le moteur BORD V3 entre dans le code en phase 10" },
     } },
   { id: "PF-36", titre: "Vent BORD : « à vérifier » dès force 6 ou rafales de 60 km/h ; « non recommandé » dès force 8 ou 90 km/h",
-    sources: ["V2 « Vent BORD »"], portee: "produit",
+    sources: ["V2 « Vent BORD »", "2 déc. 2026, 9 h 33"], portee: "produit",
     versions: {
       v2: { etat: "controle", gardes: [["tests/v2.mjs", "NE force 9, rafales 90 km/h → non recommandé"]] },
-      v3: { etat: "controle", gardes: [["tests/etude-moteur-bord.mjs", "force 8 ou rafales 90 km/h : DANGER ; force 6 ou rafales 60 km/h : CAUTION"]] },
+      v3: { etat: "controle", gardes: [["tests/etude-moteur-bord.mjs", "force 8 ou rafales 90 km/h : DANGER ; force 6 ou rafales 60 km/h : CAUTION"]],
+        note: "seuils de l'étude de la phase 6 ; Félix, 2 déc. 2026, 9 h 33 : V3 « à vérifier » dès force 5, « non recommandé » dès force 6, rafales à préciser ; appliqué au moteur V3 en phase 10 (PF-19)" },
     } },
   { id: "PF-37", titre: "Seuils BATEAU (vent, mer, marges) : à valider par Félix",
     sources: ["V2 « Seuils BATEAU »"], portee: "produit",
