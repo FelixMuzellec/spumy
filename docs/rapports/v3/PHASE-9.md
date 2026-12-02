@@ -286,3 +286,39 @@ Sources (lues le 1er déc. 2026) :
 ## 14. Arrêt
 
 Livrables de la phase 9 terminés. Statut : **IN PROGRESS, en attente de Félix**. TESTED n'est pas revendiqué : `npm test` sort en code 1 (un échec antérieur à la phase, § 7 bis) et la CI est rouge (faille `cross-spawn` à arbitrer). La validation reste à Félix lui-même. Il n'y a ni phase 10 sans son propre jeton, ni rien de planifié au-delà. Aucun changement du moteur dans `src/` avant les approbations de cette phase.
+
+## Complément du 2 déc. 2026 (réponses de Félix et travaux qui en découlent)
+
+**Décisions de Félix** (journal des décisions, 2 déc. 2026, de 9 h 24 à 10 h 57 ; tableau complet : `docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md` § 0 bis et document 03) :
+- tous les points AP-01 à AP-13 et AE-01 à AE-06 ont une réponse ; X-04 (vent en nœuds) et X-05 (pastille neutre) approuvés ;
+- **vent** : au bord, « à vérifier » quand les rafales atteignent force 5, « non recommandé » au-dessus ; en bateau, force 4 et au-dessus ; rafales inconnues : vent moyen + 1 force ;
+- **note d'un spot** : un seul chiffre, sans libellé, au bord comme en bateau ; part de la pratique fixée par Claude sur délégation (`w = ΣΛ / (b₀ + ΣΛ)`, comptée sur le spot) ;
+- **moteur** : forme « régression » retenue (régression sur le logarithme du taux de prise), poids théoriques puis affinés ;
+- **AP-12** : deux phases de marée refusé ; consigne propre au spot, ou départementale si son application au spot est vérifiée ;
+- **phases 6 et 7** : VALIDATED par Félix, sous condition d'architecture inchangée, vérifiée (paramètres et affichage changés, architecture inchangée).
+
+**Travaux ajoutés** :
+
+| Livrable | Fichier |
+| --- | --- |
+| Facteurs et poids théoriques, forme mathématique, recherche des facteurs majeurs | `docs/moteur-bord/FACTEURS-ET-POIDS.md` |
+| Recherche sur la lumière en milieu naturel ; proposition AP-06 bis | `docs/moteur-bord/08-LUMIERE-PHASE-9.md` |
+| Effet mesuré de la règle des rafales | `scripts/specifications-v3/effet-rafales.mjs`, `data/moteur-bord/rafales-phase-9.json` |
+| Sécurisation des données des API, signe « ! », chiffre unique | documents 03, 04 et 06 |
+| Contrôle de cohérence des décisions (relecteur indépendant) | constats repris dans les documents et le journal |
+
+**Ce que mesure l'effet des rafales** (252 journées archivées, de 6 h à 21 h, aux points de prévision des spots ; rafales du premier modèle seulement) :
+
+| Règle | Heures sans alerte de vent | « À vérifier » | « Non recommandé » | Journées sans aucune heure libre |
+| --- | --- | --- | --- | --- |
+| 13 nov. (vent moyen 6 et 8, rafales 60 et 90 km/h) | 90,3 % | 9,6 % | 0,1 % | 1 sur 252 |
+| 2 déc., bord (rafales force 5 et au-dessus) | 51,5 % | 23,5 % | 25,0 % | 20 sur 252 |
+| 2 déc., bateau, aux mêmes points côtiers (rafales force 4 et au-dessus) | 27,3 % | 24,3 % | 48,5 % | 58 sur 252 |
+
+La nouvelle règle est beaucoup plus prudente : au bord, une heure sur deux porte une alerte de vent, et en février 81 % des heures sont « non recommandé ». C'est la décision de Félix ; la mesure lui est présentée pour qu'il la juge en connaissance de cause.
+
+**Contrôles** : `node tests/specifications-v3.mjs` 360/360 (code 0) ; `node tests/pare-feux.mjs` 2137/2137 (code 0). La CI reste rouge pour la seule faille `cross-spawn` (mise à jour approuvée par Félix, après le 6 déc.). Le test e2e de Trévignon, antérieur à la phase, attend l'accord explicite de Félix pour être corrigé.
+
+**Encore à décider par Félix** : AP-06 bis (poids de la lumière) ; garder ou adoucir la règle des rafales au vu de la mesure ; validation d'ensemble de la phase 9.
+
+**Statut** : IN PROGRESS, en attente de Félix ; TESTED n'est pas revendiqué tant que `npm test` et la CI ne sont pas au vert.
