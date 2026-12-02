@@ -13,7 +13,7 @@
 
 ## Économie de jetons (Félix, 25 nov. 2026, 20 h 36 : mêmes résultats, mêmes exigences, mêmes contrôles, moins de jetons)
 
-Les règles vivent dans les tests : ne pas les recopier dans les messages ni les relire en prose. Lire les sorties filtrées (dernières lignes, échecs), jamais en entier. Lancer la suite complète une fois avant la proposition, puis laisser la CI juger ; attendre la CI en un seul appel. Une phase démarre de préférence dans une session neuve : l'état est dans le dépôt. Sous-agents : contexte minimal (le diff et la grille à vérifier), sans réduire leur indépendance ni leur rigueur. Messages à Félix courts.
+Les règles vivent dans les tests : ne pas les recopier dans les messages ni les relire en prose. Lire les sorties filtrées (dernières lignes, échecs), jamais en entier. Lancer la suite complète une fois avant la proposition, puis laisser la CI juger ; attendre la CI en un seul appel. Une phase démarre de préférence dans une session neuve : l'état est dans le dépôt. Sous-agents : contexte minimal (le diff et la grille à vérifier), sans réduire leur indépendance ni leur rigueur. Messages à Félix courts. Chaque demande à Félix donne le contexte, l'enjeu, la recommandation et les risques, avec un lien cliquable vers le passage concerné (Félix, 2 déc. 2026).
 
 ## Règles absolues (résumé du § 0.2)
 
