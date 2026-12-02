@@ -80,6 +80,13 @@ Règles de contrat :
 
 Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici, à éprouver à la phase 10 ; ceux de l'IGN sont validés. Règles IGN (décision du 23 nov. 2026, 19 h 07, reprises telles quelles) : délais 5, 8 et 10 s ; un seul nouvel essai après 1 s plus 0 à 0,5 s, sur erreur réseau ou 502, 503, 504 ; `Retry-After` suivi s'il est de 10 s au plus ; 4 appels par seconde au plus ; annulation au changement de position ; réponses validées par `src/core/ign/reponses.js`.
 
+**Sécuriser les données (Félix, 2 déc. 2026, AP-04 : « il faut absolument sécuriser les données API »)** :
+1. **Second fournisseur en secours** pour la prévision : si AROME manque, ECMWF (déjà lu pour l'accord des modèles) remplace la valeur, avec sa source écrite et la Confiance baissée (un seul modèle) ; pour la mer, la source de secours reste à trouver (licence et accès sans clé à vérifier en phase 10).
+2. **Dernière valeur connue** gardée sur l'appareil avec son âge, utilisée tant qu'elle reste valable (1 h pour la prévision), puis marquée « ancienne ».
+3. **Contrôle quotidien** des services réels (contrat Open-Meteo et contrat IGN, déjà en place) : une panne ou un changement de format est vu le jour même.
+4. **Validation de chaque réponse** (valeurs bornées, unités, heures) avant usage ; une réponse invalide vaut « inconnue ».
+5. En dernier recours seulement, la fourchette de note (AP-04).
+
 **Permissions du navigateur**
 
 | Permission | Quand | Refus |

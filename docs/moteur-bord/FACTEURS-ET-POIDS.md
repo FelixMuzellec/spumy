@@ -1,0 +1,47 @@
+# Facteurs du moteur BORD et leurs poids théoriques
+
+2 déc. 2026, phase 9. Demandé par Félix (AP-01, 2 déc. 2026) : « documenter les facteurs choisis comme pertinents et leurs poids théoriques », avec un moteur « mathématique, comme une régression linéaire », dont les poids partent de la théorie et s'affinent avec l'expérience.
+
+Ce document est la référence courte. Le détail des variables écartées ou candidates est dans [02-VARIABLES-ET-FACTEURS.md](02-VARIABLES-ET-FACTEURS.md) ; les barèmes exacts de chaque critère sont dans `docs/SPEC-MOTEUR-BORD-V2.md` § 4. Les niveaux de preuve vont de N1 (étude scientifique) à N5 (avis de pêcheurs, sans étude).
+
+## 1. La note aujourd'hui : une somme pondérée, multipliée par la présence
+
+```
+Favorabilité = arrondi( P × (fenêtre + coefficient + lumière + vent et mer) )
+```
+
+| Facteur | Poids théorique (points maximum sur 100) | Ce qui le fait varier | Preuve de la règle | Preuve du poids |
+| --- | --- | --- | --- | --- |
+| Fenêtre de marée du poste | 25 (fenêtre « prime ») ou 15 (« bonne ») ; hors fenêtre, pas de créneau | l'heure par rapport aux fenêtres de la fiche | N2 : signal de marée sur environ 35 % des bars marqués (Edwards 2025, de Pontual 2023) | N4 (estimé) |
+| Coefficient | 20 | la place du coefficient dans la plage utile du poste (trapèze) | N2 : le courant croît avec le coefficient (SHOM) ; plage du poste N4 | N4 |
+| Lumière | 25 | aube et crépuscule au plus haut, jour au plus bas (5 à 11 selon le ciel et la mer) | N2 : bar plus actif en lumière basse, mais en bassin et en cage (Millot et Bégout 2009, Chen 2023) ; recherche en milieu naturel demandée (AP-06) | N4 |
+| Vent et mer | 30 | force et direction par rapport à l'exposition du poste | N2 : vent de mer modéré favorable, vent de terre défavorable de jour (pêcheurs) | N4 |
+| **Présence P** (multiplicateur de 0,3 à 1) | — | la plus restrictive de la saison (mois) et de la température de l'eau | N1 pour le cycle saisonnier et le frai ; N4 pour les valeurs mensuelles et les paliers de température | N4 |
+
+Facteurs **écartés** de la note, faute de preuve ou de donnée : pression atmosphérique, phase de la lune, proies, fréquentation, salinité, oxygène. Les rafales ne jouent que sur la sécurité.
+
+## 2. De la théorie à la pratique : la forme mathématique proposée
+
+Une régression linéaire « pure » ne convient pas à un nombre de bars : il ne peut pas être négatif, il vaut souvent 0, et il varie beaucoup d'une sortie à l'autre. La forme juste est une **régression linéaire sur le logarithme du taux de prise** (modèle de comptage, Poisson puis ZINB) :
+
+```
+log(prises attendues) = log(durée de pêche) + log θ_spot + β₀ + Σ βₖ × facteurₖ
+```
+
+- Chaque **βₖ** est le poids d'un facteur. Il se lit simplement : « +1 point de ce facteur = +x % de prises attendues ».
+- **Au départ**, les βₖ sont fixés par les poids théoriques du § 1 (hypothèse H9-01 : à effort égal, les prises suivent la note du modèle).
+- **Avec l'expérience**, chaque βₖ est ré-estimé sur toutes tes sorties complètes, en partant du poids théorique (a priori bayésien) : la théorie pèse beaucoup quand les sorties sont peu nombreuses, la pratique de plus en plus ensuite. C'est l'arbitrage voulu par Félix entre modèle théorique et modèle pratique (AE-01).
+- **Par spot**, le multiplicateur θ_spot est appris sur les sorties de ce spot (note ajustée, AE-03 et AE-04). Des poids propres à un spot (par exemple l'effet du vent sur un poste exposé) ne seront estimés que lorsque ce spot aura des dizaines de sorties, et toujours rapprochés du poids général (modèle hiérarchique). Avec 5 à 40 sorties, estimer tous les poids d'un spot reviendrait à apprendre du hasard (phase 8 : sous quelques dizaines de sorties par spot, classer des spots, c'est classer du bruit).
+
+## 3. Comment trouver les facteurs qui comptent vraiment
+
+1. **Comparer hors échantillon** : on met de côté les sorties les plus récentes, on ajuste le modèle avec et sans un facteur, et on garde le facteur seulement s'il prédit mieux les sorties mises de côté.
+2. **Lire l'intervalle de chaque poids** : un facteur dont l'intervalle contient zéro n'a pas d'effet établi ; il n'est pas montré comme tel.
+3. **Régulariser** : les poids qui n'apportent rien sont tirés vers zéro (ou vers le poids théorique), pour ne pas sur-apprendre.
+4. **Par zone ou par type de poste** (abri, côte ouverte) avant le spot : on regroupe les postes semblables, ce qui demande beaucoup moins de sorties par groupe.
+
+Calendrier réaliste : rien de mesurable avant 40 sorties complètes (bredouilles comprises) ; des poids généraux fiables vers quelques centaines ; des poids propres à un spot seulement pour les spots très pratiqués.
+
+## 4. Ce que l'application montre
+
+Dans « Pourquoi ? », en une ligne par facteur, la règle générale puis le cas du spot : points obtenus sur le maximum, raison courte, niveau de preuve. Puis la présence P et la formule, puis la part de tes sorties dans le chiffre (théorique, mixte ou pratique).

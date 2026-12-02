@@ -1,6 +1,6 @@
 # 02 — Contrat final du moteur BORD : soumis à l'approbation de Félix
 
-Phase 9 V3, 1er déc. 2026. Statut : **À DÉCIDER par Félix**. Rien n'est tranché à sa place (référentiel, phase 9 : « soumettre à l'utilisateur pour approbation explicite le contrat final du moteur, les critères, seuils et paramètres justifiés après les Phases 5 à 8 »). Rien n'est changé dans `src/` (PF-19).
+Phase 9 V3, 1er déc. 2026 ; décisions de Félix des 2 déc. 2026 reportées au § 0 bis. Statut : **DÉCIDÉ EN GRANDE PARTIE par Félix** ; restent à préciser les seuils de rafales et la recherche sur la lumière (AP-06). Rien n'est tranché à sa place (référentiel, phase 9 : « soumettre à l'utilisateur pour approbation explicite le contrat final du moteur, les critères, seuils et paramètres justifiés après les Phases 5 à 8 »). Rien n'est changé dans `src/` (PF-19).
 
 Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTRAT.md`) et du registre D6-01 à D6-21 (`docs/moteur-bord/06-PLAN-VALIDATION.md`). Il y ajoute ce que les phases 7 et 8 ont mesuré, et regroupe les questions en **13 points d'approbation (AP-01 à AP-13)**. Le moteur environnemental probabiliste et l'adaptation par le journal sont soumis à part (document 03), comme le demande le référentiel.
 
@@ -11,6 +11,26 @@ Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTR
 - **Exception de sécurité** : pour AP-09 et AP-10, aucun défaut permissif. Sans approbation d'AP-09 (a), le moteur V3 n'est pas implémenté (l'application en ligne garde son moteur actuel) ; l'option (b) n'est jamais le comportement par défaut de la V3, puisqu'elle ferait passer une donnée de sécurité inconnue en « Aucune alerte connue » (SEC-02).
 - **Le point qui bloque est AP-09** (règle de sécurité stricte) : il décide si le Top 3 BORD peut afficher un spot avant que les fiches soient documentées. C'est la première question posée (rapport de phase 9, § 12).
 
+## 0 bis. Décisions de Félix (2 déc. 2026, `docs/DECISIONS_LOG.md`)
+
+Ce tableau fait foi ; les sections suivantes gardent les options et les chiffres qui ont servi à décider.
+
+| Point | Décision | Ce qui change dans ce contrat |
+| --- | --- | --- |
+| AP-01 | A1 approuvée ; à terme un moteur statistique ou mixte ; moteur « comme une régression linéaire », poids théoriques puis affinés par l'expérience ; facteurs et poids documentés ; note justifiée succinctement | forme mathématique : régression sur le logarithme du taux de prise, poids généraux affinés sur toutes les sorties, poids propres à un spot seulement pour les spots très pratiqués, rapprochés du général (`docs/moteur-bord/FACTEURS-ET-POIDS.md`) |
+| AP-02 | approuvée | tables V2 gardées |
+| AP-03 | « ne rien changer » | table de saison V2 partout ; la table nord reste une hypothèse non appliquée |
+| AP-04 | approuvée ; « sécuriser les données des API » | exigence ajoutée : second fournisseur en secours, dernière valeur en mémoire avec son âge, contrôle quotidien des services (document 06 § 3) ; fourchette en dernier recours |
+| AP-05 | pas de note seulement si c'est certain ; la sécurité se règle par la sécurité ; sinon explication dans la fiche ; Confiance baissée si incertain | veto seulement si la plage utile du poste est sourcée ; plage incertaine : note gardée et Confiance (preuves du poste) baissée |
+| AP-06 | « fais plus de recherche » ; Confiance baissée si l'effet est incertain | recherche à faire avant la phase 10 ; classes V2 gardées d'ici là (N4, Confiance déjà limitée) |
+| AP-07 | approuvée | — |
+| AP-08 | Confiance = toutes les données collectées et une interprétation certaine ; justifiée dans l'application | six dimensions inchangées ; dimension limitante écrite à l'écran |
+| AP-09 | approuvée ; signe « ! » quand les conditions sont jugées dangereuses | « ! » sur la pastille et la carte pour DANGER et CAUTION, toujours avec un mot (document 04 § 4) ; règle à ajouter : orientation de la houle croisée avec l'exposition du poste (exemple de Félix : la pointe du Raz) |
+| AP-10 | vent BORD « à vérifier » à force 5, « non recommandé » dès force 6 ; le reste approuvé | **seuils de rafales à préciser par Félix** : sans eux, la règle de vent V3 n'est pas implémentable (§ 0, exception de sécurité) |
+| AP-11 | approuvée | — |
+| AP-12 | deux phases de marée : refusé ; consigne propre au spot, ou départementale si son application au spot est vérifiée | qualification TOP_TIER inchangée ; K-08 compté selon la nouvelle règle |
+| AP-13 | approuvée | — |
+
 ## 1. Ce qui est déjà validé et repris tel quel
 
 | Règle | Décision |
@@ -20,7 +40,7 @@ Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTR
 | Place réservée à un spot admissible à 15 min ou moins | V3-016 |
 | « Favorables » : 75 et plus, sécurité permise, pas « à vérifier » | V3-021 |
 | Note sur 10 retirée | V3-015 |
-| Seuils de vent BORD : « à vérifier » dès force 6 ou 60 km/h de rafales, « non recommandé » dès force 8 ou 90 km/h | Félix, 13 nov. 2026 (PF-36) ; leur revue de la phase 6 (D6-10) reste à confirmer : AP-10 |
+| Seuils de vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; rafales à préciser | Félix, 2 déc. 2026, 9 h 33 et 10 h 23 (remplacent force 6 et 8 du 13 nov. pour la V3 ; l'application en ligne garde 6 et 8 jusqu'à la migration) |
 | Le bar seul en BORD | PF-35 |
 | Ordre des étapes du classement (§ 9.1.6) | verrouillé en phase 6 (phase validée par délégation, à confirmer par Félix : README) |
 | Note d'un spot affinée par les sorties, mise à jour seule et réversible ; un seul chiffre affiché, théorique, mixte ou pratique selon le nombre de sorties du spot | Félix, 27 nov. 2026, 5 h 46 à 5 h 55 ; 2 déc. 2026, 9 h 50 et 9 h 52 (spécifiée au document 03) |

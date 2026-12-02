@@ -110,7 +110,8 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
 - Moins de 1 Beaufort ou moins de 20 % de vagues sous la limite : **à vérifier** (marge HYPOTHÈSE).
 
 ### SEC_VENT et SEC_MER — tes limites
-- Valeurs de départ proposées, **À DÉCIDER par Félix** :
+- **Décidé par Félix le 2 déc. 2026 (10 h 23)** : vent « à vérifier » à force 4, « non recommandé » dès force 5 (remplace les valeurs ci-dessous) ; rafales et mer toujours à décider.
+- Valeurs de départ proposées à l'origine :
   - à vérifier dès la force 5 ou 50 km/h de rafales ;
   - non recommandé dès la force 6 ou 60 km/h de rafales ;
   - jamais au-delà de la catégorie du bateau.

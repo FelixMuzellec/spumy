@@ -1,8 +1,17 @@
 # 03 — Moteur environnemental probabiliste et adaptation par le journal : soumis à part à Félix
 
-Phase 9 V3, 1er déc. 2026. Statut : **À DÉCIDER par Félix**, séparément du contrat du moteur (document 02), comme le demande le référentiel (phase 9 : « soumettre séparément les spécifications du moteur environnemental probabiliste et du moteur d'adaptation par journal, avec leurs hypothèses, domaines de validité, méthodes d'estimation, incertitudes et critères d'activation »).
+Phase 9 V3, 1er déc. 2026. Statut : **DÉCIDÉ par Félix** (2 déc. 2026 : AE-01 à AE-06, voir le tableau ci-dessous), après avoir été soumis séparément du contrat du moteur (document 02), comme le demande le référentiel (phase 9 : « soumettre séparément les spécifications du moteur environnemental probabiliste et du moteur d'adaptation par journal, avec leurs hypothèses, domaines de validité, méthodes d'estimation, incertitudes et critères d'activation »).
 
 Points d'approbation : **AE-01 à AE-06**. Bases : `docs/moteur-bord/04-PROBABILISTE.md` (phase 6), `docs/validation/CALIBRATION-PHASE-8.md` (phase 8), décisions de Félix du 27 nov. 2026 (5 h 46 à 6 h 14), et l'étude synthétique de cette phase (`scripts/specifications-v3/ajustement-note.mjs`, résultats dans `data/moteur-bord/ajustement-phase-9.json`, contrôlés par `tests/specifications-v3.mjs`).
+
+| Point | Décision de Félix (2 déc. 2026) |
+| --- | --- |
+| AE-01 | approuvée : moteur 1 inactif tant que ses conditions ne sont pas réunies ; but : trouver le poids de chaque facteur et arbitrer entre théorie et pratique (`docs/moteur-bord/FACTEURS-ET-POIDS.md`) |
+| AE-02 | approuvée (a) ; Félix : « je ne calcule pas la chance de prendre un bar mais la favorabilité que le poisson se trouve sur site » (définition, § 2) |
+| AE-03 | (B) approuvée |
+| AE-04 | un seul chiffre, théorique, mixte ou pratique (§ 4.4), part pratique fixée par Claude sur délégation |
+| AE-05 | approuvée |
+| AE-06 | approuvée, avec une note sur 100 en BATEAU (§ 8 : à préciser) |
 
 ## 1. Moteur 1 — modèle environnemental probabiliste (§ 9.1.8)
 
@@ -111,18 +120,20 @@ Journaux tirés d'un modèle connu (ψ = 0,6 ; k = 2 ; 0,45 bar par heure ; effo
 - Limites de l'étude : λ₀ est connu et la note du modèle fixée à 70 ; l'étude n'éprouve donc ni H9-01 ni l'estimation de λ₀ sur les mêmes sorties. Sa grille (jusqu'à 10, pas de 0,005) est plus grossière que celle de la phase 6 (jusqu'à 12, pas de 0,001) ; l'écart de moyenne est contrôlé (moins de 0,01, test).
 - Ce sont des chiffres sur du bruit connu : ils ne disent pas que la note ajustée prédit mieux. Le journal le dira (K-01 à K-03, phase 13).
 
-**Recommandée : (B), b₀ = 10 et bornes 0,8 à 1,25**, avec revue des réglages à 40 sorties complètes au total (première mesure de K-01 à K-03), présentée à Félix comme un changement.
+**Décidée par Félix (2 déc. 2026) : (B), b₀ = 10 et bornes 0,8 à 1,25**, avec revue des réglages à 40 sorties complètes au total (première mesure de K-01 à K-03), présentée à Félix comme un changement.
 
 ### 4.4 AE-04 — Un seul chiffre : théorique, mixte ou pratique (Félix, 2 déc. 2026, 9 h 50 et 9 h 52)
 
 Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est arbitrée par la loi des grands nombres, et il a laissé Claude fixer le partage « en fonction de ce que tu penses être juste ». Cela remplace l'affichage côte à côte décidé le 27 nov. à 5 h 52.
 
-- **Le chiffre affiché** est la note ajustée de 4.2 : il est déjà un mélange. Avec l'a priori Gamma(b₀, b₀), la moyenne a posteriori de θ vaut, dans le cas sans excès de zéros, `w × (Σy / ΣΛ) + (1 − w) × 1`, avec **`w = ΣΛ / (b₀ + ΣΛ)`** : w est la **part pratique**, c'est-à-dire le poids des sorties du spot face au modèle. Elle croît avec le nombre de sorties et l'effort, sans saut.
+- **Le chiffre affiché** est la note ajustée de 4.2 : il est déjà un mélange. Avec l'a priori Gamma(b₀, b₀), la moyenne a posteriori de θ vaut, dans le cas sans excès de zéros, `w × (Σy / ΣΛ) + (1 − w) × 1`, avec **`w = ΣΛ / (b₀ + ΣΛ)`** : w est la **part pratique**, c'est-à-dire le poids des sorties du spot face au modèle. Elle croît avec le nombre de sorties et l'effort, de façon continue au-delà du seuil d'activation.
 - **Compté sur le spot** (choix de Claude) : chaque spot a sa part pratique, calculée sur ses propres sorties. Un total tous spots confondus ferait reposer un spot sur 2 ou 3 sorties.
 - **Libellé du chiffre** :
   - **« théorique »** sous le seuil d'activation validé (5 sorties complètes dont 2 avec prise) : w n'est pas appliqué ;
   - **« mixte · N % tes sorties »** ensuite, N = arrondi(100 × w) ;
-  - **« pratique »** à partir de w ≥ 0,9.
+  - **« pratique »** à partir de w ≥ 0,9, sauf si le multiplicateur touche une borne (0,8 ou 1,25) : le libellé reste alors « mixte » et la fiche dit « limité par la borne de prudence ».
+- **Ce que vaut le pourcentage** : w est exact pour un modèle de Poisson ; avec le modèle ZINB utilisé (beaucoup de bredouilles), c'est une approximation, dite comme telle dans la fiche.
+- **Au passage du seuil d'activation**, le libellé passe de « théorique » à « mixte » avec la part déjà acquise (environ 35 % après 5 sorties, d'après les valeurs d'essai) : c'est la seule marche, voulue, puisque rien n'est appliqué sous le seuil validé.
 - **Ordre de grandeur** (valeurs d'essai de 4.3, b₀ = 10, environ 1,1 bar attendu par sortie) : part pratique de 50 % vers 9 sorties sur le spot, de 90 % vers 80. Ce sont des estimations : les vraies valeurs dépendront de tes sorties.
 - **Bornes** 0,8 à 1,25 (AE-03) : gardées jusqu'à la revue des réglages à 40 sorties complètes au total ; à cette revue, Claude proposera de les élargir quand la part pratique dépasse 90 %, pour qu'un chiffre « pratique » le soit vraiment.
 - **Où on le voit** : la carte, la pastille, la liste et la bande de 24 h montrent ce seul chiffre. La fiche et « Pourquoi ? » donnent le détail : chiffre théorique, part pratique, nombre de sorties, intervalle, version.
@@ -172,6 +183,8 @@ Rien de ces chiffres n'entre dans le dépôt, sauf des agrégats que Félix choi
 Le modèle V2 (régression de Poisson pénalisée, `src/bateau/offshore.js`) est gelé. Il donne des notes de 0,1 à 9,9 sur du bruit à 8 sorties (phase 8).
 
 **Recommandée** : en V3, ne montrer un effet « d'après tes sorties » que lorsque son intervalle exclut zéro ; aucune note sur 10 (V3-015) ; « pas encore d'effet établi » sinon. Le modèle BATEAU n'entre ni dans la Favorabilité par espèce, ni dans la sécurité.
+
+**Décision de Félix (2 déc. 2026)** : d'accord, « mais je veux aussi une note sur 100 ». **Lecture proposée, à confirmer par Félix** pour rester dans la règle des deux scores (V3-006) : cette note est la **Favorabilité BATEAU** de chaque espèce sur une zone (sur 100, déjà prévue par `docs/SPEC-MOTEUR-BATEAU.md` § 4), ajustée par tes sorties exactement comme en BORD (un seul chiffre, libellé théorique, mixte ou pratique, § 4.4). Ce n'est pas un troisième score. Les effets « d'après tes sorties » (« le vent te réussit moins ») restent des phrases, montrées seulement quand ils sont établis. Rien n'est mis en ligne en BATEAU avant la validation de ses seuils (BAT-04).
 
 ## 9. Tests à écrire avant l'implémentation (phase 10 et 13)
 

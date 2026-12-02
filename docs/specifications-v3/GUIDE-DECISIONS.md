@@ -83,7 +83,7 @@ Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et
 
 ### AP-10 — Seuils de vent, désaccord des modèles, vigilance
 - **Contexte.** Trois règles de sécurité :
-  1. tes seuils de vent du 13 nov. : « à vérifier » dès la force 6 ou des rafales de 60 km/h, « non recommandé » dès la force 8 ou 90 km/h ;
+  1. (décidé le 2 déc. : force 5 « à vérifier », force 6 « non recommandé ») tes seuils de vent du 13 nov. : « à vérifier » dès la force 6 ou des rafales de 60 km/h, « non recommandé » dès la force 8 ou 90 km/h ;
   2. que faire quand les deux modèles météo (AROME et ECMWF) ne sont pas d'accord ;
   3. comment lire la vigilance Météo-France, une fois qu'elle sera branchée.
 - **Enjeu.** Ce sont des règles de sécurité : elles ne se compensent jamais.

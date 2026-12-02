@@ -20,7 +20,7 @@
 ## Checkpoint
 
 - Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : sous-tâches 1 à 10 faites (rapport § 3) ; revue indépendante faite ; specifications-v3 354/354, pare-feux 2127/2127 ; verifier 7/8 (npm test code 1 : e2e V2 « carte de l'accueil », reproduit sur e1e446c) ; CI « tests » rouge : faille critique cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m), correctif de moins de 7 jours ; acceptation refusée à Claude (décision de Félix) ; dernier commit : voir git log.
+- Avancement phase 9 : décisions de Félix du 2 déc. 2026 consignées et reportées (02 § 0 bis, 03, 04, 06, SPEC BATEAU, FACTEURS-ET-POIDS.md) ; contrôle de cohérence indépendant fait ; restent : seuils de rafales (bloquant pour le vent V3), confirmation de la lecture d'AE-06, recherche lumière (AP-06), validation d'ensemble ; CI rouge (cross-spawn, mise à jour après le 6 déc. approuvée par Félix).
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.

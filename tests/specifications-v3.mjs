@@ -82,7 +82,7 @@ for (const c of M.composants) {
 // ——— 3. Points d'approbation ———
 for (let i = 1; i <= 13; i++) t(`AP-${String(i).padStart(2, "0")} présent (02)`, sectionExiste("02", `AP-${String(i).padStart(2, "0")}`));
 for (let i = 1; i <= 6; i++) t(`AE-${String(i).padStart(2, "0")} présent (03)`, sectionExiste("03", `AE-${String(i).padStart(2, "0")}`));
-t("02 et 03 restent « À DÉCIDER par Félix »", /Statut : \*\*À DÉCIDER par Félix\*\*/.test(docs["02"]) && /Statut : \*\*À DÉCIDER par Félix\*\*/.test(docs["03"]));
+t("02 et 03 : décisions de Félix datées et reportées (tableaux)", /## 0 bis\. Décisions de Félix \(2 déc\. 2026/.test(docs["02"]) && /\| AE-06 \| approuvée/.test(docs["03"]));
 t("aucun point marqué approuvé dans 02 ou 03", !/(approuvée?s?|validée?s?) par félix/i.test(docs["02"] + docs["03"]));
 t("AP-09 et AP-10 : aucun défaut permissif en cas de refus", /Exception de sécurité/.test(docs["02"]) && /n'est jamais le comportement par défaut/.test(docs["02"]));
 

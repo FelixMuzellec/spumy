@@ -126,7 +126,7 @@ Repris de PROTOTYPE-V6 § 4 et UX-V3 § 8.
 | Id | Critère d'acceptation |
 | --- | --- |
 | AC-P5-01 | Le panneau commence par la sécurité ; chaque valeur a sa source et son heure ; aucune ligne en double |
-| AC-P5-02 | « Comment la météo a pesé dans la note » : les points de chaque critère sur leur maximum, leur somme, le facteur de présence P et la formule ; `arrondi(P × somme)` redonne exactement la note du modèle seul (MET-05 ; décision du 24 nov. 2026 sur la note du panneau). Quand la note n'est publiée qu'en fourchette ou en qualitatif, les critères connus et inconnus sont listés, sans somme inventée. Quand l'ajustement par les sorties s'applique, il est une ligne à part, après la formule |
+| AC-P5-02 | « Comment la météo a pesé dans la note » : les points de chaque critère sur leur maximum, leur somme, le facteur de présence P et la formule ; `arrondi(P × somme)` redonne exactement la note théorique (modèle seul) (MET-05 ; décision du 24 nov. 2026 sur la note du panneau). Quand la note n'est publiée qu'en fourchette ou en qualitatif, les critères connus et inconnus sont listés, sans somme inventée. Quand l'ajustement par les sorties s'applique, il est une ligne à part, après la formule |
 | AC-P5-03 | Aucune zone nommée ; la couleur du vent ne reprend jamais celle des paliers (MET-03) |
 | AC-P5-04 | Mouvement réduit : image fixe ; animation en pause quand l'écran est caché (CR-16) |
 
@@ -166,7 +166,7 @@ Repris de UX-V3 § 10 et du référentiel § 6.7.5.3.
 | --- | --- |
 | AC-P8-01 | Sous 5 sorties complètes dont 2 avec prise sur le spot, aucune note ajustée ni rubrique : seul le nombre de sorties qui manquent est dit |
 | AC-P8-02 | Un seul chiffre par spot à l'écran ; son libellé dit sa part pratique, calculée sur les sorties du spot ; le chiffre théorique reste consultable dans la fiche |
-| AC-P8-03 | Remettre un spot à zéro rend exactement la note du modèle seul ; les versions précédentes restent consultables |
+| AC-P8-03 | Remettre un spot à zéro rend exactement la note théorique ; les versions précédentes restent consultables |
 | AC-P8-04 | L'ajustement ne touche jamais la sécurité, l'état « à vérifier », la Confiance ni la publication (document 03 § 4.5) |
 | AC-P8-05 | Seules les sorties du pêcheur de l'appareil entrent dans sa note ajustée |
 

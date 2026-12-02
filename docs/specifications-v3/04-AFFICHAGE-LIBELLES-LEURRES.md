@@ -61,6 +61,8 @@ Sous le seuil d'activation, le libellé est « théorique » : la note affichée
 | SAFE avec prudence | Prudence | triangle discret | ambre clair, texte | cartes, fiche |
 | SAFE sans prudence | Aucune alerte connue | aucun | neutre (jamais vert) | cartes, fiche, avec « vérifie sur place » |
 
+**Signe « ! »** (Félix, 2 déc. 2026, AP-09) : sur la pastille et la carte de tout spot « Non recommandé » ou « À vérifier » pour une condition jugée dangereuse (vent, houle, marée), toujours accompagné de son mot ; jamais seul, jamais une couleur seule.
+
 Chaque libellé est suivi de sa raison la plus déterminante, au mot précis (« Accès coupé par la marée après 11:40 »). Les facteurs non évalués sont listés dans la fiche sous l'état (D6-16). La vigilance Météo-France : « Vigilance orange vent (Météo-France, 06:00) », ou « Vigilance non lue : consulte vigilance.meteofrance.fr » tant que le relais n'existe pas ; jamais « aucune vigilance ».
 
 ## 5. État « À vérifier » et ses raisons
@@ -74,7 +76,7 @@ Libellés uniques des raisons (AP-11), repris tels quels partout :
 | Engagement inconnu | « Engagement du poste non documenté » |
 | Houle maximale inconnue (côte ouverte) | « Houle supportée par le poste non documentée » |
 | Réglementation locale non lue | « Réglementation locale non lue » |
-| Sécurité CAUTION (vent, houle) | la règle, au mot précis : « Vent de force 6 à 10:00 » |
+| Sécurité CAUTION (vent, houle) | la règle, au mot précis : « Vent de force 5 à 10:00 » |
 | Note en intervalle | « Données incomplètes : [critère] inconnu » |
 | Position non contrôlée | « Position du poste à confirmer » |
 | Fenêtre non déterminable | « Fenêtre non déterminable : [raison] » |
