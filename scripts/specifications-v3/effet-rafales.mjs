@@ -18,8 +18,10 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SORTIE = path.join(root, "data/moteur-bord/rafales-phase-9.json");
 const GUIDES = ["audierne", "carantec", "concarneau", "crozon", "logonna", "pirou", "plouguerneau"];
-// Échelle de Beaufort en km/h (bornes basses des forces 1 à 12, Organisation météorologique mondiale).
-const BORNES_KMH = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
+// Échelle de Beaufort : bornes basses des forces 1 à 12 en m/s (Organisation météorologique mondiale), converties en km/h
+// sans arrondi (force 5 dès 28,8 km/h, force 6 dès 38,88 km/h).
+const BORNES_MS = [0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
+const BORNES_KMH = BORNES_MS.map((v) => v * 3.6);
 export const force = (kmh) => { let f = 0; for (let i = 0; i < BORNES_KMH.length; i++) if (kmh >= BORNES_KMH[i]) f = i + 1; return f; };
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const heureParis = (t) => Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date(t * 1000)));

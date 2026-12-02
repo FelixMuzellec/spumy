@@ -28,7 +28,7 @@ Le critère « lumière » vaut **25 points sur 100**, autant que la fenêtre de
 | Option | Effet |
 | --- | --- |
 | (a) Statu quo : classes V2, 25 points | un quart de la note repose sur une règle qu'aucune étude de terrain ne soutient |
-| (b) **Lumière ramenée à 5 points sur 100**, en fonction continue de la hauteur du soleil (léger bonus du crépuscule civil au soleil bas, de −6° à +10°), sans pénalité la nuit ; les 20 points libérés sont répartis entre la fenêtre de marée et le coefficient, mieux étayés (N2) ; nébulosité et lune sans effet sur la note | la note ne fait plus de saut à l'aube ; la marée pèse davantage, comme le montrent les études |
+| (b) **Lumière ramenée à 5 points sur 100**, en fonction continue de la hauteur du soleil (léger bonus du crépuscule civil au soleil bas, de −6° à +10°), sans pénalité la nuit ; les 20 points libérés sont répartis entre la fenêtre de marée et le coefficient, dont les règles sont mieux étayées (N2 ; leurs poids restent N4) ; nébulosité et lune sans effet sur la note | la note ne fait plus de saut à l'aube ; la marée pèse davantage, comme le montrent les études |
 | (c) Lumière retirée de la note, affichée en information | plus de bonus du tout, alors que le savoir de pêcheurs n'est pas contredit pour les touches |
 
 **Recommandée : (b).** C'est la seule option qui suit les preuves sans jeter le savoir de pêcheurs. La répartition exacte des 20 points (par exemple marée 35, coefficient 30) est à éprouver sur les journées archivées en phase 10 avant toute mise en ligne, et le journal dira ensuite si la lumière mérite plus ou moins (régression, `FACTEURS-ET-POIDS.md`).

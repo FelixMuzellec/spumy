@@ -295,7 +295,7 @@ Livrables de la phase 9 terminés. Statut : **IN PROGRESS, en attente de Félix*
 - **note d'un spot** : un seul chiffre, sans libellé, au bord comme en bateau ; part de la pratique fixée par Claude sur délégation (`w = ΣΛ / (b₀ + ΣΛ)`, comptée sur le spot) ;
 - **moteur** : forme « régression » retenue (régression sur le logarithme du taux de prise), poids théoriques puis affinés ;
 - **AP-12** : deux phases de marée refusé ; consigne propre au spot, ou départementale si son application au spot est vérifiée ;
-- **phases 6 et 7** : VALIDATED par Félix, sous condition d'architecture inchangée, vérifiée (paramètres et affichage changés, architecture inchangée).
+- **phases 6 et 7** : validées par Félix sous condition d'architecture inchangée ; la vérification de la condition est faite par Claude (INFÉRÉ : paramètres et affichage changés, architecture inchangée) et soumise à Félix.
 
 **Travaux ajoutés** :
 
@@ -307,17 +307,17 @@ Livrables de la phase 9 terminés. Statut : **IN PROGRESS, en attente de Félix*
 | Sécurisation des données des API, signe « ! », chiffre unique | documents 03, 04 et 06 |
 | Contrôle de cohérence des décisions (relecteur indépendant) | constats repris dans les documents et le journal |
 
-**Ce que mesure l'effet des rafales** (252 journées archivées, de 6 h à 21 h, aux points de prévision des spots ; rafales du premier modèle seulement) :
+**Ce que mesure l'effet des rafales** (252 journées-guides archivées, soit 36 dates × 7 guides, de 6 h à 21 h, bornes de Beaufort de l'OMM, aux points de prévision des spots ; rafales du premier modèle seulement) :
 
 | Règle | Heures sans alerte de vent | « À vérifier » | « Non recommandé » | Journées sans aucune heure libre |
 | --- | --- | --- | --- | --- |
-| 13 nov. (vent moyen 6 et 8, rafales 60 et 90 km/h) | 90,3 % | 9,6 % | 0,1 % | 1 sur 252 |
-| 2 déc., bord (rafales force 5 et au-dessus) | 51,5 % | 23,5 % | 25,0 % | 20 sur 252 |
-| 2 déc., bateau, aux mêmes points côtiers (rafales force 4 et au-dessus) | 27,3 % | 24,3 % | 48,5 % | 58 sur 252 |
+| 13 nov. (vent moyen 6 et 8, rafales 60 et 90 km/h) | 90,2 % | 9,7 % | 0,1 % | 1 sur 252 |
+| 2 déc., bord (rafales force 5 et au-dessus) | 50,5 % | 24,0 % | 25,6 % | 20 sur 252 |
+| 2 déc., bateau, aux mêmes points côtiers (rafales force 4 et au-dessus) | 26,3 % | 24,1 % | 49,5 % | 60 sur 252 |
 
-La nouvelle règle est beaucoup plus prudente : au bord, une heure sur deux porte une alerte de vent, et en février 81 % des heures sont « non recommandé ». C'est la décision de Félix ; la mesure lui est présentée pour qu'il la juge en connaissance de cause.
+La conversion des rafales en force Beaufort, comparée aux mêmes seuils, est une lecture de Claude (INFÉRÉ), soumise à Félix. La nouvelle règle est beaucoup plus prudente : au bord, une heure sur deux porte une alerte de vent, et en février 81,5 % des heures sont « non recommandé ». C'est la décision de Félix ; la mesure lui est présentée pour qu'il la juge en connaissance de cause.
 
-**Contrôles** : `node tests/specifications-v3.mjs` 360/360 (code 0) ; `node tests/pare-feux.mjs` 2137/2137 (code 0). La CI reste rouge pour la seule faille `cross-spawn` (mise à jour approuvée par Félix, après le 6 déc.). Le test e2e de Trévignon, antérieur à la phase, attend l'accord explicite de Félix pour être corrigé.
+**Contrôles** : `node tests/specifications-v3.mjs` 365/365 après correction de l'échelle de Beaufort (code 0) ; `node tests/pare-feux.mjs` 2137/2137 (code 0). La CI reste rouge pour la seule faille `cross-spawn` (mise à jour approuvée par Félix, après le 6 déc.). Le test e2e de Trévignon, antérieur à la phase, attend l'accord explicite de Félix pour être corrigé.
 
 **Encore à décider par Félix** : AP-06 bis (poids de la lumière) ; garder ou adoucir la règle des rafales au vu de la mesure ; validation d'ensemble de la phase 9.
 

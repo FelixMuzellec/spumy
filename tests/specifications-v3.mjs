@@ -142,12 +142,15 @@ t("note ajustée dans [0 ; 100]", appliquer(95, 2, null).note === 100 && appliqu
 }
 
 // Règle de vent du 2 déc. 2026 (rafales) : échelle de Beaufort, seuils, rafale inconnue, étude à jour.
-t("Beaufort : 28 km/h force 4, 29 force 5, 38 force 5, 39 force 6, 62 force 8", force(28) === 4 && force(29) === 5 && force(38) === 5 && force(39) === 6 && force(62) === 8);
+t("Beaufort (bornes OMM en m/s) : 28,7 km/h force 4, 28,8 force 5, 38,8 force 5, 38,9 force 6, 62 force 8", force(28.7) === 4 && force(28.8) === 5 && force(38.8) === 5 && force(38.9) === 6 && force(62) === 8);
 t("BORD : rafales force 5 → à vérifier, force 6 → non recommandé, force 4 → aucune alerte", nouvelle(10, 30, 5) === 1 && nouvelle(10, 40, 5) === 2 && nouvelle(10, 25, 5) === 0);
 t("BATEAU : rafales force 4 → à vérifier, force 5 → non recommandé", nouvelle(10, 21, 4) === 1 && nouvelle(10, 30, 4) === 2);
 t("rafale inconnue : vent moyen + 1 force (force 4 → à vérifier au bord)", nouvelle(25, NaN, 5) === 1 && nouvelle(NaN, NaN, 5) === null);
 t("règle du 13 nov. : force 6 ou 60 km/h → à vérifier ; 90 km/h → non recommandé", ancienne(40, 30) === 1 && ancienne(10, 60) === 1 && ancienne(10, 90) === 2 && ancienne(10, 30) === 0);
 t("étude des rafales à jour (recalcul identique)", JSON.stringify(calculerRafales(), null, 1) + "\n" === lire("data/moteur-bord/rafales-phase-9.json"));
+
+// Chiffre unique sans libellé à l'écran (Félix, 2 déc. 2026, 10 h 53) : aucun document ne le contredit.
+for (const k of ["01", "03", "04", "05", "07"]) t(`${k} : aucun libellé théorique, mixte ou pratique sur la carte`, !/avec son libellé|libellé théorique, mixte ou pratique|son libellé en petit/.test(docs[k]));
 
 console.log(`[specifications-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

@@ -9,7 +9,7 @@ Points d'approbation : **AE-01 à AE-06**. Bases : `docs/moteur-bord/04-PROBABIL
 | AE-01 | approuvée : moteur 1 inactif tant que ses conditions ne sont pas réunies ; but : trouver le poids de chaque facteur et arbitrer entre théorie et pratique (`docs/moteur-bord/FACTEURS-ET-POIDS.md`) |
 | AE-02 | approuvée (a) ; Félix : « je ne calcule pas la chance de prendre un bar mais la favorabilité que le poisson se trouve sur site » (définition, § 2) |
 | AE-03 | (B) approuvée |
-| AE-04 | un seul chiffre, théorique, mixte ou pratique (§ 4.4), part pratique fixée par Claude sur délégation |
+| AE-04 | un seul chiffre, sans libellé à l'écran (10 h 53) ; part pratique fixée par Claude sur délégation (§ 4.4), visible dans le détail de la fiche seulement |
 | AE-05 | approuvée |
 | AE-06 | approuvée, avec une note sur 100 en BATEAU : la Favorabilité BATEAU ajustée par les sorties, un seul chiffre sans libellé (confirmé le 2 déc., 10 h 53) |
 
@@ -122,7 +122,7 @@ Journaux tirés d'un modèle connu (ψ = 0,6 ; k = 2 ; 0,45 bar par heure ; effo
 
 **Décidée par Félix (2 déc. 2026) : (B), b₀ = 10 et bornes 0,8 à 1,25**, avec revue des réglages à 40 sorties complètes au total (première mesure de K-01 à K-03), présentée à Félix comme un changement.
 
-### 4.4 AE-04 — Un seul chiffre : théorique, mixte ou pratique (Félix, 2 déc. 2026, 9 h 50 et 9 h 52)
+### 4.4 AE-04 — Un seul chiffre, sans libellé (Félix, 2 déc. 2026, 9 h 50, 9 h 52 et 10 h 53)
 
 Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est arbitrée par la loi des grands nombres, et il a laissé Claude fixer le partage « en fonction de ce que tu penses être juste ». Cela remplace l'affichage côte à côte décidé le 27 nov. à 5 h 52.
 
@@ -140,7 +140,7 @@ Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est ar
 - **Où on le voit** : la carte, la pastille, la liste et la bande de 24 h montrent ce seul chiffre. La fiche et « Pourquoi ? » donnent le détail : chiffre théorique, part pratique, nombre de sorties, intervalle, version.
 - **Confiance** : sa valeur ne change pas ; son détail dit « le chiffre repose à N % sur tes sorties ».
 - **Rang et filtre « Favorables »** : le chiffre affiché.
-- **Comparaison** : un seul chiffre par spot, avec son libellé.
+- **Comparaison** : un seul chiffre par spot, sans libellé.
 
 ### 4.5 Ce que l'ajustement ne touche jamais
 
@@ -185,7 +185,7 @@ Le modèle V2 (régression de Poisson pénalisée, `src/bateau/offshore.js`) est
 
 **Recommandée** : en V3, ne montrer un effet « d'après tes sorties » que lorsque son intervalle exclut zéro ; aucune note sur 10 (V3-015) ; « pas encore d'effet établi » sinon. Le modèle BATEAU n'entre ni dans la Favorabilité par espèce, ni dans la sécurité.
 
-**Décision de Félix (2 déc. 2026)** : d'accord, « mais je veux aussi une note sur 100 ». **Lecture confirmée par Félix le 2 déc. à 10 h 53, sans libellé** pour rester dans la règle des deux scores (V3-006) : cette note est la **Favorabilité BATEAU** de chaque espèce sur une zone (sur 100, déjà prévue par `docs/SPEC-MOTEUR-BATEAU.md` § 4), ajustée par tes sorties exactement comme en BORD (un seul chiffre, libellé théorique, mixte ou pratique, § 4.4). Ce n'est pas un troisième score. Les effets « d'après tes sorties » (« le vent te réussit moins ») restent des phrases, montrées seulement quand ils sont établis. Rien n'est mis en ligne en BATEAU avant la validation de ses seuils (BAT-04).
+**Décision de Félix (2 déc. 2026)** : d'accord, « mais je veux aussi une note sur 100 ». **Lecture confirmée par Félix le 2 déc. à 10 h 53, sans libellé** pour rester dans la règle des deux scores (V3-006) : cette note est la **Favorabilité BATEAU** de chaque espèce sur une zone (sur 100, déjà prévue par `docs/SPEC-MOTEUR-BATEAU.md` § 4), ajustée par tes sorties exactement comme en BORD (un seul chiffre, sans libellé, § 4.4). Ce n'est pas un troisième score. Les effets « d'après tes sorties » (« le vent te réussit moins ») restent des phrases, montrées seulement quand ils sont établis. Rien n'est mis en ligne en BATEAU avant la validation de ses seuils (BAT-04).
 
 ## 9. Tests à écrire avant l'implémentation (phase 10 et 13)
 

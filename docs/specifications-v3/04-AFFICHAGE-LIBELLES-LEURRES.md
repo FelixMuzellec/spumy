@@ -76,7 +76,7 @@ Libellés uniques des raisons (AP-11), repris tels quels partout :
 | Engagement inconnu | « Engagement du poste non documenté » |
 | Houle maximale inconnue (côte ouverte) | « Houle supportée par le poste non documentée » |
 | Réglementation locale non lue | « Réglementation locale non lue » |
-| Sécurité CAUTION (vent, houle) | la règle, au mot précis : « Vent de force 5 à 10:00 » |
+| Sécurité CAUTION (vent, houle) | la règle, au mot précis : « Rafales de force 5 (20 nœuds) à 10:00 » |
 | Note en intervalle | « Données incomplètes : [critère] inconnu » |
 | Position non contrôlée | « Position du poste à confirmer » |
 | Fenêtre non déterminable | « Fenêtre non déterminable : [raison] » |
@@ -110,7 +110,7 @@ Raison du rang (une ligne par carte) : la composante qui la distingue le plus, a
 | Temps de route estimé | `~N min, estimation` | « ~25 min, estimation » |
 | Distance et temps (bulle) | `D,D km · N min` | « 3,4 km · 8 min » |
 | Vent moyen et rafales | **nœuds** partout (V6) ; direction en points cardinaux | « 14 nœuds de NO, rafales 22 » |
-| Seuils de vent dans une raison | force Beaufort, puis nœuds, puis km/h de la règle validée | « force 6 (22 à 27 nœuds) » ; « rafales de 32 nœuds (60 km/h) » |
+| Seuils de vent dans une raison | force Beaufort des rafales (ou du vent moyen + 1 si les rafales manquent), puis nœuds | « rafales de force 6 (23 nœuds) » ; « vent moyen force 5 + 1, rafales inconnues » |
 | Houle | hauteur en m (virgule), période en s, direction | « 1,4 m · 9 s · O » |
 | Eau | °C, une décimale | « 12,5 °C » |
 | Pression | hPa et tendance | « 1 018 hPa, en baisse » |

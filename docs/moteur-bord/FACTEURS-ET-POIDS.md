@@ -14,7 +14,7 @@ Favorabilité = arrondi( P × (fenêtre + coefficient + lumière + vent et mer) 
 | --- | --- | --- | --- | --- |
 | Fenêtre de marée du poste | 25 (fenêtre « prime ») ou 15 (« bonne ») ; hors fenêtre, pas de créneau | l'heure par rapport aux fenêtres de la fiche | N2 : signal de marée sur environ 35 % des bars marqués (Edwards 2025, de Pontual 2023) | N4 (estimé) |
 | Coefficient | 20 | la place du coefficient dans la plage utile du poste (trapèze) | N2 : le courant croît avec le coefficient (SHOM) ; plage du poste N4 | N4 |
-| Lumière | 25 | aube et crépuscule au plus haut, jour au plus bas (5 à 11 selon le ciel et la mer) | N2 : bar plus actif en lumière basse, mais en bassin et en cage (Millot et Bégout 2009, Chen 2023) ; recherche faite (AP-06, `08-LUMIERE-PHASE-9.md`) : aucun effet démontré en milieu naturel ; poids ramené à 5 points proposé (AP-06 bis, à décider) | N4 |
+| Lumière | 25 | aube et crépuscule au plus haut (25), nuit 15, jour au plus bas (5 à 11 selon le ciel et la mer) | N2 : bar plus actif en lumière basse, mais en bassin et en cage (Millot et Bégout 2009, Chen 2023) ; recherche faite (AP-06, `08-LUMIERE-PHASE-9.md`) : aucun effet démontré en milieu naturel ; poids ramené à 5 points proposé (AP-06 bis, à décider) | N4 |
 | Vent et mer | 30 | force et direction par rapport à l'exposition du poste | N2 : vent de mer modéré favorable, vent de terre défavorable de jour (pêcheurs) | N4 |
 | **Présence P** (multiplicateur de 0,3 à 1) | — | la plus restrictive de la saison (mois) et de la température de l'eau | N1 pour le cycle saisonnier et le frai ; N4 pour les valeurs mensuelles et les paliers de température | N4 |
 
@@ -25,12 +25,12 @@ Facteurs **écartés** de la note, faute de preuve ou de donnée : pression atmo
 Une régression linéaire « pure » ne convient pas à un nombre de bars : il ne peut pas être négatif, il vaut souvent 0, et il varie beaucoup d'une sortie à l'autre. La forme juste est une **régression linéaire sur le logarithme du taux de prise** (modèle de comptage, Poisson puis ZINB) :
 
 ```
-log(prises attendues) = log(durée de pêche) + log θ_spot + β₀ + Σ βₖ × facteurₖ
+log(prises attendues) = log(durée de pêche) + log λ₀ + log(Favorabilité théorique / 100) + log θ_spot + Σ βₖ × écartₖ
 ```
 
-- Chaque **βₖ** est le poids d'un facteur. Il se lit simplement : « +1 point de ce facteur = +x % de prises attendues ».
-- **Au départ**, les βₖ sont fixés par les poids théoriques du § 1 (hypothèse H9-01 : à effort égal, les prises suivent la note du modèle).
-- **Avec l'expérience**, chaque βₖ est ré-estimé sur toutes tes sorties complètes, en partant du poids théorique (a priori bayésien) : la théorie pèse beaucoup quand les sorties sont peu nombreuses, la pratique de plus en plus ensuite. C'est l'arbitrage voulu par Félix entre modèle théorique et modèle pratique (AE-01).
+- La **Favorabilité théorique** (§ 1, une somme pondérée) entre telle quelle comme point de départ fixe (« décalage ») : c'est elle qui porte les poids théoriques. Une somme ne se traduit pas exactement en poids d'un modèle logarithmique ; on ne prétend donc pas convertir 25, 20, 25 et 30 en βₖ.
+- Chaque **βₖ** mesure l'**écart** à la théorie pour un facteur (par exemple « le vent compte plus que prévu »). Au départ, tous les βₖ valent 0, avec un a priori qui les retient près de 0 : la théorie seule décide.
+- **Avec l'expérience**, les βₖ sont estimés sur toutes tes sorties complètes : un βₖ ne s'écarte de 0 que si tes sorties le justifient. C'est l'arbitrage voulu par Félix entre modèle théorique et modèle pratique (AE-01). Un βₖ se lit simplement : « +1 point de ce facteur = +x % de prises en plus de ce que prévoit la théorie ».
 - **Par spot**, le multiplicateur θ_spot est appris sur les sorties de ce spot (note ajustée, AE-03 et AE-04). Des poids propres à un spot (par exemple l'effet du vent sur un poste exposé) ne seront estimés que lorsque ce spot aura des dizaines de sorties, et toujours rapprochés du poids général (modèle hiérarchique). Avec 5 à 40 sorties, estimer tous les poids d'un spot reviendrait à apprendre du hasard (phase 8 : sous quelques dizaines de sorties par spot, classer des spots, c'est classer du bruit).
 
 ## 3. Comment trouver les facteurs qui comptent vraiment

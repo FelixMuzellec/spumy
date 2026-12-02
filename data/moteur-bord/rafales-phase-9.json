@@ -14,75 +14,75 @@
  "total": {
   "ancienne": {
    "heures": 57024,
-   "aucuneAlerte": 0.903,
-   "aVerifier": 0.096,
+   "aucuneAlerte": 0.902,
+   "aVerifier": 0.097,
    "nonRecommande": 0.001,
    "inconnues": 0
   },
   "bord": {
    "heures": 57024,
-   "aucuneAlerte": 0.515,
-   "aVerifier": 0.235,
-   "nonRecommande": 0.25,
+   "aucuneAlerte": 0.505,
+   "aVerifier": 0.24,
+   "nonRecommande": 0.256,
    "inconnues": 0
   },
   "bateau": {
    "heures": 57024,
-   "aucuneAlerte": 0.273,
-   "aVerifier": 0.243,
-   "nonRecommande": 0.485,
+   "aucuneAlerte": 0.263,
+   "aVerifier": 0.241,
+   "nonRecommande": 0.495,
    "inconnues": 0
   }
  },
  "journeesSansAucuneHeureLibre": {
   "ancienne": 1,
   "bord": 20,
-  "bateau": 58
+  "bateau": 60
  },
  "parMois": {
   "10": {
    "ancienne": {
     "heures": 4752,
-    "aucuneAlerte": 0.912,
-    "aVerifier": 0.088,
+    "aucuneAlerte": 0.91,
+    "aVerifier": 0.09,
     "nonRecommande": 0,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.37,
-    "aVerifier": 0.246,
-    "nonRecommande": 0.384,
+    "aucuneAlerte": 0.361,
+    "aVerifier": 0.243,
+    "nonRecommande": 0.396,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.132,
-    "aVerifier": 0.238,
-    "nonRecommande": 0.63,
+    "aucuneAlerte": 0.125,
+    "aVerifier": 0.236,
+    "nonRecommande": 0.639,
     "inconnues": 0
    }
   },
   "11": {
    "ancienne": {
     "heures": 4752,
-    "aucuneAlerte": 0.969,
-    "aVerifier": 0.031,
+    "aucuneAlerte": 0.967,
+    "aVerifier": 0.033,
     "nonRecommande": 0,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.677,
-    "aVerifier": 0.18,
-    "nonRecommande": 0.143,
+    "aucuneAlerte": 0.671,
+    "aVerifier": 0.181,
+    "nonRecommande": 0.148,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.509,
-    "aVerifier": 0.168,
-    "nonRecommande": 0.323,
+    "aucuneAlerte": 0.501,
+    "aVerifier": 0.17,
+    "nonRecommande": 0.329,
     "inconnues": 0
    }
   },
@@ -96,16 +96,16 @@
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.295,
-    "aVerifier": 0.269,
-    "nonRecommande": 0.436,
+    "aucuneAlerte": 0.283,
+    "aVerifier": 0.274,
+    "nonRecommande": 0.443,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.118,
-    "aVerifier": 0.177,
-    "nonRecommande": 0.705,
+    "aucuneAlerte": 0.112,
+    "aVerifier": 0.171,
+    "nonRecommande": 0.717,
     "inconnues": 0
    }
   },
@@ -113,68 +113,68 @@
    "ancienne": {
     "heures": 4752,
     "aucuneAlerte": 0.89,
-    "aVerifier": 0.106,
+    "aVerifier": 0.107,
     "nonRecommande": 0.003,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.495,
-    "aVerifier": 0.253,
-    "nonRecommande": 0.251,
+    "aucuneAlerte": 0.485,
+    "aVerifier": 0.258,
+    "nonRecommande": 0.257,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.266,
-    "aVerifier": 0.23,
-    "nonRecommande": 0.505,
+    "aucuneAlerte": 0.258,
+    "aVerifier": 0.227,
+    "nonRecommande": 0.515,
     "inconnues": 0
    }
   },
   "02": {
    "ancienne": {
     "heures": 4752,
-    "aucuneAlerte": 0.599,
-    "aVerifier": 0.4,
+    "aucuneAlerte": 0.596,
+    "aVerifier": 0.403,
     "nonRecommande": 0.001,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.06,
-    "aVerifier": 0.131,
-    "nonRecommande": 0.809,
+    "aucuneAlerte": 0.057,
+    "aVerifier": 0.128,
+    "nonRecommande": 0.815,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.021,
-    "aVerifier": 0.039,
-    "nonRecommande": 0.94,
+    "aucuneAlerte": 0.019,
+    "aVerifier": 0.037,
+    "nonRecommande": 0.943,
     "inconnues": 0
    }
   },
   "03": {
    "ancienne": {
     "heures": 4752,
-    "aucuneAlerte": 0.904,
-    "aVerifier": 0.096,
+    "aucuneAlerte": 0.9,
+    "aVerifier": 0.099,
     "nonRecommande": 0,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.269,
-    "aVerifier": 0.355,
-    "nonRecommande": 0.376,
+    "aucuneAlerte": 0.257,
+    "aVerifier": 0.353,
+    "nonRecommande": 0.39,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.097,
-    "aVerifier": 0.172,
-    "nonRecommande": 0.731,
+    "aucuneAlerte": 0.092,
+    "aVerifier": 0.165,
+    "nonRecommande": 0.743,
     "inconnues": 0
    }
   },
@@ -188,16 +188,16 @@
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.62,
-    "aVerifier": 0.305,
-    "nonRecommande": 0.075,
+    "aucuneAlerte": 0.604,
+    "aVerifier": 0.315,
+    "nonRecommande": 0.081,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.285,
-    "aVerifier": 0.335,
-    "nonRecommande": 0.38,
+    "aucuneAlerte": 0.27,
+    "aVerifier": 0.334,
+    "nonRecommande": 0.396,
     "inconnues": 0
    }
   },
@@ -211,39 +211,39 @@
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.778,
-    "aVerifier": 0.212,
-    "nonRecommande": 0.01,
+    "aucuneAlerte": 0.76,
+    "aVerifier": 0.229,
+    "nonRecommande": 0.011,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.372,
-    "aVerifier": 0.406,
-    "nonRecommande": 0.222,
+    "aucuneAlerte": 0.356,
+    "aVerifier": 0.404,
+    "nonRecommande": 0.24,
     "inconnues": 0
    }
   },
   "06": {
    "ancienne": {
     "heures": 4752,
-    "aucuneAlerte": 0.794,
-    "aVerifier": 0.205,
+    "aucuneAlerte": 0.79,
+    "aVerifier": 0.208,
     "nonRecommande": 0.002,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.556,
-    "aVerifier": 0.134,
-    "nonRecommande": 0.31,
+    "aucuneAlerte": 0.544,
+    "aVerifier": 0.144,
+    "nonRecommande": 0.312,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.279,
+    "aucuneAlerte": 0.267,
     "aVerifier": 0.277,
-    "nonRecommande": 0.444,
+    "nonRecommande": 0.456,
     "inconnues": 0
    }
   },
@@ -257,39 +257,39 @@
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.601,
-    "aVerifier": 0.255,
-    "nonRecommande": 0.144,
+    "aucuneAlerte": 0.597,
+    "aVerifier": 0.25,
+    "nonRecommande": 0.153,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.432,
-    "aVerifier": 0.169,
-    "nonRecommande": 0.399,
+    "aucuneAlerte": 0.423,
+    "aVerifier": 0.174,
+    "nonRecommande": 0.403,
     "inconnues": 0
    }
   },
   "08": {
    "ancienne": {
     "heures": 4752,
-    "aucuneAlerte": 0.997,
-    "aVerifier": 0.003,
+    "aucuneAlerte": 0.996,
+    "aVerifier": 0.004,
     "nonRecommande": 0,
     "inconnues": 0
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.685,
-    "aVerifier": 0.278,
-    "nonRecommande": 0.037,
+    "aucuneAlerte": 0.672,
+    "aVerifier": 0.288,
+    "nonRecommande": 0.04,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.341,
-    "aVerifier": 0.344,
-    "nonRecommande": 0.315,
+    "aucuneAlerte": 0.326,
+    "aVerifier": 0.346,
+    "nonRecommande": 0.328,
     "inconnues": 0
    }
   },
@@ -303,16 +303,16 @@
    },
    "bord": {
     "heures": 4752,
-    "aucuneAlerte": 0.779,
-    "aVerifier": 0.202,
-    "nonRecommande": 0.019,
+    "aucuneAlerte": 0.765,
+    "aVerifier": 0.214,
+    "nonRecommande": 0.021,
     "inconnues": 0
    },
    "bateau": {
     "heures": 4752,
-    "aucuneAlerte": 0.421,
-    "aVerifier": 0.358,
-    "nonRecommande": 0.221,
+    "aucuneAlerte": 0.411,
+    "aVerifier": 0.354,
+    "nonRecommande": 0.235,
     "inconnues": 0
    }
   }
