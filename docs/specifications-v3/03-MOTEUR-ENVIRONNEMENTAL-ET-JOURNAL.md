@@ -65,7 +65,7 @@ Repris de la phase 6 (04 § 6.1), sans assouplissement :
 
 ### 4.1 Ce qui est décidé (rappel)
 
-- La Favorabilité affichée est la note ajustée par les sorties du spot ; la note du modèle seul est affichée à côté (« Favorabilité 72 · modèle seul : 66 ») ; le classement suit la note ajustée.
+- (Remplacé le 2 déc. 2026 par un seul chiffre, § 4.4.) La Favorabilité affichée est la note ajustée par les sorties du spot ; la note du modèle seul était affichée à côté (« Favorabilité 72 · modèle seul : 66 ») ; le classement suit la note ajustée.
 - Les deux sont égales, et seul le modèle s'affiche, tant que le spot n'a pas 5 sorties dont 2 avec prise.
 - Mise à jour seule après chaque sortie notée, sans approbation, réversible ; chaque version est gardée ; un spot peut être remis à zéro.
 - Jamais en sécurité.
@@ -113,13 +113,22 @@ Journaux tirés d'un modèle connu (ψ = 0,6 ; k = 2 ; 0,45 bar par heure ; effo
 
 **Recommandée : (B), b₀ = 10 et bornes 0,8 à 1,25**, avec revue des réglages à 40 sorties complètes au total (première mesure de K-01 à K-03), présentée à Félix comme un changement.
 
-### 4.4 AE-04 — Où l'ajustement apparaît
+### 4.4 AE-04 — Un seul chiffre : théorique, mixte ou pratique (Félix, 2 déc. 2026, 9 h 50 et 9 h 52)
 
-- Cartes, liste, pastille : la note ajustée (c'est la Favorabilité affichée) ; la carte de recommandation ajoute « modèle seul : 66 » en petit ; la pastille de carte ne porte que la note affichée.
-- Fiche et « Pourquoi ? » : « Ajustée par tes 12 sorties sur ce spot : ×1,09 (modèle seul 66) », avec l'intervalle à 90 % de θ_x, la version et la date de mise à jour.
-- Confiance : **sa valeur ne change pas** ; son détail dit « l'ajustement porte sur N sorties ». (Décision du 27 nov. : « la Confiance dit combien de sorties portent l'ajustement ».) **Recommandée** : une ligne de texte, pas une septième dimension, pour ne pas toucher l'agrégation (AP-08).
-- Filtre « Favorables » et rang : la note ajustée (décision « le classement suit la note ajustée »).
-- Comparaison et détour : les deux notes sont montrées ; l'écart de Favorabilité se calcule sur les notes affichées, et la comparaison dit si l'une est ajustée.
+Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est arbitrée par la loi des grands nombres, et il a laissé Claude fixer le partage « en fonction de ce que tu penses être juste ». Cela remplace l'affichage côte à côte décidé le 27 nov. à 5 h 52.
+
+- **Le chiffre affiché** est la note ajustée de 4.2 : il est déjà un mélange. Avec l'a priori Gamma(b₀, b₀), la moyenne a posteriori de θ vaut, dans le cas sans excès de zéros, `w × (Σy / ΣΛ) + (1 − w) × 1`, avec **`w = ΣΛ / (b₀ + ΣΛ)`** : w est la **part pratique**, c'est-à-dire le poids des sorties du spot face au modèle. Elle croît avec le nombre de sorties et l'effort, sans saut.
+- **Compté sur le spot** (choix de Claude) : chaque spot a sa part pratique, calculée sur ses propres sorties. Un total tous spots confondus ferait reposer un spot sur 2 ou 3 sorties.
+- **Libellé du chiffre** :
+  - **« théorique »** sous le seuil d'activation validé (5 sorties complètes dont 2 avec prise) : w n'est pas appliqué ;
+  - **« mixte · N % tes sorties »** ensuite, N = arrondi(100 × w) ;
+  - **« pratique »** à partir de w ≥ 0,9.
+- **Ordre de grandeur** (valeurs d'essai de 4.3, b₀ = 10, environ 1,1 bar attendu par sortie) : part pratique de 50 % vers 9 sorties sur le spot, de 90 % vers 80. Ce sont des estimations : les vraies valeurs dépendront de tes sorties.
+- **Bornes** 0,8 à 1,25 (AE-03) : gardées jusqu'à la revue des réglages à 40 sorties complètes au total ; à cette revue, Claude proposera de les élargir quand la part pratique dépasse 90 %, pour qu'un chiffre « pratique » le soit vraiment.
+- **Où on le voit** : la carte, la pastille, la liste et la bande de 24 h montrent ce seul chiffre. La fiche et « Pourquoi ? » donnent le détail : chiffre théorique, part pratique, nombre de sorties, intervalle, version.
+- **Confiance** : sa valeur ne change pas ; son détail dit « le chiffre repose à N % sur tes sorties ».
+- **Rang et filtre « Favorables »** : le chiffre affiché.
+- **Comparaison** : un seul chiffre par spot, avec son libellé.
 
 ### 4.5 Ce que l'ajustement ne touche jamais
 

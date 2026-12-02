@@ -61,7 +61,7 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-AFF-03 | U | bornes 0, 19, 20, 39, 40, 59, 60, 74, 75, 89, 90, 100 ; 19,5 → 20 | § 6.7.5 |
 | T-AFF-04 | E | termes interdits absents de tous les écrans (AC-UX-05) | UX-03, REC-12 |
 | T-AFF-05 | U | formats et unités du document 04 § 7 (nœuds, `HH:MM–HH:MM`, virgule décimale, « estimation ») | 04 § 7 |
-| T-AFF-06 | C | « modèle seul » visible seulement quand l'ajustement s'applique | AE-04 |
+| T-AFF-06 | C | un seul chiffre par spot ; libellé « théorique » sous le seuil, « mixte · N % » ensuite (N = arrondi de 100 × w), « pratique » à partir de w ≥ 0,9 | AE-04 |
 | T-AFF-07 | E | Top vide : phrase, zone « À vérifier » ouverte, bande de 24 h neutre | AC-P1-06 |
 | T-AFF-08 | U | raisons « à vérifier » : libellés uniques du document 04 § 5 | REC-07 |
 

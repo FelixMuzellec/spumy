@@ -35,7 +35,7 @@ SPUMY
 ├─ Carte (vue pêche) : carte → bulle → « pourquoi ce spot est bon aujourd'hui » → détail sourcé
 ├─ Météo (vue conditions) : carte du vent → panneau du spot → « comment la météo a pesé » → détail sourcé
 ├─ Fiche spot
-│   ├─ identité, scores (Favorabilité, **et « modèle seul » quand l'ajustement s'applique**), Confiance, sécurité
+│   ├─ identité, scores (Favorabilité, **un seul chiffre, avec son libellé théorique, mixte ou pratique (AE-04)**), Confiance, sécurité
 │   ├─ courbe de marée et heures favorables ; indicateurs du jour
 │   ├─ approche ; stratégie ; Leurres conseillés (générique, puis inventaire plus tard)
 │   ├─ **« D'après tes sorties »** (sur l'appareil seulement ; rien sous 5 sorties dont 2 avec prise)
@@ -158,14 +158,14 @@ Repris de UX-V3 § 10 et du référentiel § 6.7.5.3.
 ### P8 — La note s'affine avec mes sorties (NOUVEAU, phase 9 ; décisions du 27 nov. 2026)
 
 1. Après chaque sortie notée complète, la note ajustée du spot se met à jour seule (document 03 § 4).
-2. Fiche et cartes : « Favorabilité 72 · modèle seul : 66 » quand l'ajustement s'applique ; sinon la note du modèle seule.
+2. Fiche et cartes : un seul chiffre, avec son libellé « théorique », « mixte · N % tes sorties » ou « pratique » (AE-04, Félix, 2 déc. 2026) ; le chiffre théorique reste dans le détail de la fiche.
 3. Profil, Ajustement des notes : chaque spot ajusté, son nombre de sorties, ses versions, « Remettre à zéro ce spot ».
 4. Fiche : rubrique « D'après tes sorties » (conditions des sorties avec prise sur ce spot), rien sous le seuil.
 
 | Id | Critère d'acceptation |
 | --- | --- |
 | AC-P8-01 | Sous 5 sorties complètes dont 2 avec prise sur le spot, aucune note ajustée ni rubrique : seul le nombre de sorties qui manquent est dit |
-| AC-P8-02 | La note du modèle seul reste toujours affichée à côté de la note ajustée |
+| AC-P8-02 | Un seul chiffre par spot à l'écran ; son libellé dit sa part pratique, calculée sur les sorties du spot ; le chiffre théorique reste consultable dans la fiche |
 | AC-P8-03 | Remettre un spot à zéro rend exactement la note du modèle seul ; les versions précédentes restent consultables |
 | AC-P8-04 | L'ajustement ne touche jamais la sécurité, l'état « à vérifier », la Confiance ni la publication (document 03 § 4.5) |
 | AC-P8-05 | Seules les sorties du pêcheur de l'appareil entrent dans sa note ajustée |
@@ -224,7 +224,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 
 | Id | Écran | Spécification de référence | Ce que la phase 9 fixe en plus |
 | --- | --- | --- | --- |
-| E01 | Home BORD | UX-V3 § 6 ; PROTOTYPE-V6 § 2 | Top vide (AC-P1-06) ; « modèle seul » sur la carte quand l'ajustement s'applique (document 04 § 2) |
+| E01 | Home BORD | UX-V3 § 6 ; PROTOTYPE-V6 § 2 | Top vide (AC-P1-06) ; libellé théorique, mixte ou pratique du chiffre (document 04 § 2) |
 | E02 | Home BATEAU | UX-V3 § 6 (BATEAU) | gel tant que BAT-04 n'est pas validé (AC-P11-02) |
 | E03 | Carte BORD, vue pêche | PROTOTYPE-V6 § 3 ; UX-V3 § 7 | pastille « fourchette » et « qualitatif » (document 04 § 3) |
 | E04 | Carte BATEAU | UX-V3 § 2 (B4) ; V3-024 à étudier | — |

@@ -25,9 +25,9 @@ Colonne « Prototype » : fichier et fonction qui servent de référence visuell
 | Id | Composant (prototype) | Variantes et états | Interactions et contenu | Responsive et accessibilité | Δ phase 9 |
 | --- | --- | --- | --- | --- | --- |
 | C-10 | Jauge de score (`ui.jsx` `Gauge`) | grande (fiche), moyenne (carte), fine (Confiance) ; nombre, classe seule, fourchette, qualitatif, sans note, chargement | toucher ouvre « Pourquoi ? » | `role="meter"` avec `aria-valuenow` en nombre ; en fourchette, `aria-valuetext` « de 60 à 75 » ; bornes 0, 19, 20, 39, 40, 59, 60, 74, 75, 89, 90, 100 | **états fourchette, qualitatif, classe seule** (04 § 2.1) |
-| C-11 | Score « modèle seul » (nouveau) | visible seulement quand l'ajustement s'applique | — | texte secondaire, contraste AA | **nouveau** (03 § 4.4) |
+| C-11 | Libellé de la part pratique (nouveau) | « théorique », « mixte · N % tes sorties », « pratique » | — | texte secondaire, contraste AA | **nouveau** (03 § 4.4, AE-04) |
 | C-12 | Pastille de statut (`ui.jsx` `Safety`) | Non recommandé, À vérifier (« ? » ou triangle), Prudence, Aucune alerte connue, information | toucher ouvre les raisons | le mot est le nom accessible | libellés du document 04 § 4 |
-| C-13 | Carte de recommandation (`home.jsx` `RecCard`) | BORD ; BATEAU ; « Le plus proche » ; ex æquo ; chargée, incomplète, périmée, hors ligne | ouvrir la fiche ; « sur la carte » | `article` ; nom = lien ; 3 tailles de texte au plus | ligne « modèle seul » ; Top vide (04 § 6) |
+| C-13 | Carte de recommandation (`home.jsx` `RecCard`) | BORD ; BATEAU ; « Le plus proche » ; ex æquo ; chargée, incomplète, périmée, hors ligne | ouvrir la fiche ; « sur la carte » | `article` ; nom = lien ; 3 tailles de texte au plus | libellé théorique, mixte ou pratique ; Top vide (04 § 6) |
 | C-14 | Zone « À vérifier » (`home.jsx` `HomeBord`) | repliée, ouverte ; ouverte d'office quand le Top est vide | liste sans rang, raison de chaque spot | `details` / `summary` | ouverture d'office ; libellés des raisons (04 § 5) |
 | C-15 | Listes à part : non recommandés, hors plage utile | repliées | raison de chaque spot | `details` / `summary` | « hors plage utile » si AP-05 est approuvé |
 | C-16 | Phrase de synthèse (`home.jsx` `HomeTop`) | BORD, BATEAU, sans position, Top vide | — | titre ; contraste mesuré sur le voile | phrase du Top vide |
@@ -54,7 +54,7 @@ Colonne « Prototype » : fichier et fonction qui servent de référence visuell
 
 | Id | Composant (prototype) | Variantes et états | Interactions et contenu | Responsive et accessibilité | Δ phase 9 |
 | --- | --- | --- | --- | --- | --- |
-| C-40 | Bloc des scores (`ui.jsx` `Score`) | nombre, classe seule, fourchette, qualitatif, sans note, non recommandé ; ajusté | Favorabilité, Confiance « ne change pas le rang », statut | disposition lisible, pas de grille à trois colonnes (UX-04) | « modèle seul », « ajustée par N sorties » |
+| C-40 | Bloc des scores (`ui.jsx` `Score`) | nombre, classe seule, fourchette, qualitatif, sans note, non recommandé ; ajusté | Favorabilité, Confiance « ne change pas le rang », statut | disposition lisible, pas de grille à trois colonnes (UX-04) | un seul chiffre et son libellé ; chiffre théorique dans le détail |
 | C-41 | Courbe de marée (`spot.jsx` `TideCurve`) | heures favorables au palier ; hachurées (fourchette) ; nuit ; « maintenant » | glisser : heure, hauteur, conditions | description textuelle des horaires | état hachuré |
 | C-42 | Indicateurs du jour | chacun : valeur, source, heure ; inconnu écrit | — | — | unités du document 04 § 7 |
 | C-43 | Approche, stratégie (onglets de niveau) | Vue rapide, Détails, Expert | choix gardé par spot | `tablist` | — |

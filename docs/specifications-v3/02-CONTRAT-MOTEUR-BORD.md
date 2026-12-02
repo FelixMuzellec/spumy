@@ -23,7 +23,7 @@ Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTR
 | Seuils de vent BORD : « à vérifier » dès force 6 ou 60 km/h de rafales, « non recommandé » dès force 8 ou 90 km/h | Félix, 13 nov. 2026 (PF-36) ; leur revue de la phase 6 (D6-10) reste à confirmer : AP-10 |
 | Le bar seul en BORD | PF-35 |
 | Ordre des étapes du classement (§ 9.1.6) | verrouillé en phase 6 (phase validée par délégation, à confirmer par Félix : README) |
-| Note d'un spot affinée par les sorties, à côté du modèle seul, mise à jour seule et réversible | Félix, 27 nov. 2026, 5 h 46 à 5 h 55 (spécifiée au document 03) |
+| Note d'un spot affinée par les sorties, mise à jour seule et réversible ; un seul chiffre affiché, théorique, mixte ou pratique selon le nombre de sorties du spot | Félix, 27 nov. 2026, 5 h 46 à 5 h 55 ; 2 déc. 2026, 9 h 50 et 9 h 52 (spécifiée au document 03) |
 
 ## 2. Points d'approbation
 

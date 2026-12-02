@@ -156,7 +156,7 @@ Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et
 ### AE-04 — Où tu vois l'ajustement
 - **Contexte.** La note ajustée doit rester transparente.
 - **Ce que je recommande :**
-  - les cartes affichent « 72/100 — Bon · modèle seul : 66 » ;
+  - les cartes affichent « 72/100 — Bon · modèle seul : 66 » (remplacé le 2 déc. : un seul chiffre, théorique, mixte ou pratique) ;
   - la fiche affiche « ajustée par tes 12 sorties » ;
   - la Confiance garde sa valeur et dit sur combien de sorties repose l'ajustement ;
   - le classement et le filtre « Favorables » suivent la note ajustée, comme tu l'as décidé.

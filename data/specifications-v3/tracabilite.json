@@ -1171,7 +1171,7 @@
   },
   {
    "id": "C-11",
-   "nom": "Score modèle seul",
+   "nom": "Libellé de la part pratique",
    "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
    "prototype": null,
    "implementation": "src/app/ (phase 10)",
