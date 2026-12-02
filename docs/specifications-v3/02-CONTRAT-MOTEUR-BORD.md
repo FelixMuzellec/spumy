@@ -144,7 +144,9 @@ Avec (a), les points liés :
 | Q7-04 : TOP_TIER seulement avec deux phases de marée documentées au moins | Mousterlin (une seule phase documentée, la montante) passerait « à vérifier » (audit de la phase 8) ; Penmarc'h (montante et jusant) reste TOP_TIER |
 | QUAL-5 : une règle générale (dépliant départemental) ne suffit plus seule à documenter la sécurité d'une fiche | Surtainville : −1 fiche à K-08 ; Granville, Pirou et Portbail gardent leur consigne propre |
 
-**Recommandées : les deux.** Elles rendent un critère plus strict, jamais un spot praticable à tort. La qualification de la phase 5 étant validée, ce sont des changements (PF-04) : ils attendent l'accord.
+**Décision de Félix (2 déc. 2026, 9 h 57 et 10 h 01)** : le critère des deux phases de marée est refusé ; le second est approuvé, avec une précision : à défaut de consigne propre au spot, une consigne départementale compte si son application au spot est vérifiée.
+
+**Recommandées à l'origine : les deux.** Elles rendent un critère plus strict, jamais un spot praticable à tort. La qualification de la phase 5 étant validée, ce sont des changements (PF-04) : ils attendent l'accord.
 
 ### AP-13 — Seuils de mesure du journal (K-02) et paliers
 
