@@ -59,7 +59,7 @@ C'est une proposition sérieuse. La biologie est largement juste, avec des trans
 Chaque point est présenté avec son contexte, son enjeu, la recommandation et les risques, et un lien vers ce document.
 - **D1, apprentissage sur les seules sorties suivies en direct.** **Refusé par Félix** (3 déc. 2026, 17 h 53 : « Non, tout compte »). Recommandé à l'origine. Enjeu : des poids sans biais de bredouilles oubliées. Risque : apprentissage plus lent, et les saisies faites après coup ne comptent pas.
 - **D2, probabilité de capture interne seulement.** **Sans objet** : AE-02 (a), approuvée le 2 déc. 2026, va plus loin (ni calculée en production, ni affichée tant qu'AE-01 n'est pas activé) ; rien à demander (passe 2). Recommandé, dans la ligne d'AE-02. Enjeu : aucun chiffre trompeur à l'écran. Risque : aucun pour l'utilisateur.
-- **D3, lumière × saison** (bars plus nocturnes en hiver) comme a priori de faible poids. Recommandé si la revue de la lumière le confirme. Risque : transposition d'un résultat obtenu en bassin.
+- **D3, lumière × saison** — **accepté par Félix** (3 déc. 2026, 18 h 00 : « Oui, avec un faible poids ») (bars plus nocturnes en hiver) comme a priori de faible poids. Recommandé si la revue de la lumière le confirme. Risque : transposition d'un résultat obtenu en bassin.
 - **D4, vent rapporté à la côte**, qui demande l'azimut de chaque spot. Recommandé. Coût : une donnée par fiche, sourcée.
 
 ## 6. Références citées par Gemini (à vérifier une à une à la relance)
