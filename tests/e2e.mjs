@@ -621,7 +621,9 @@ for (const site of (process.env.ONLY ? process.env.ONLY.split(",").filter((x) =>
     await btn(page, /Ce que mange le bar ce mois-ci/).click();
     if (site === "logonna") ok(/Ici, pas de pêche (au fond|à mi-eau)/.test(await T(page)) && /Moulin Mer/.test(await page.inputValue('select[aria-label="Spot"]').then(() => T(page))), L("Moulin Mer : proie de fond réécrite (pas de grattage)"));
     const lt = await T(page);
-    ok(/Dans ta boîte, pour ce créneau/.test(lt) && /Poids\n[^\n]*\d/.test(lt) && /Famille de leurre/.test(lt) && /Couleur/.test(lt) && /Taille et poids/.test(lt) && /Animation/.test(lt), L("onglet Leurres : conseil complet"));
+    // Poids : un grammage chiffré, ou « sans plomb » quand la fiche conseille un montage sans lest (cas de juin à Logonna,
+    // relance de la phase 9, passe 3 : le leurre conseillé est un souple nagé sans plomb au-dessus du goémon).
+    ok(/Dans ta boîte, pour ce créneau/.test(lt) && /Poids\n[^\n]*(\d|sans plomb)/.test(lt) && /Famille de leurre/.test(lt) && /Couleur/.test(lt) && /Taille et poids/.test(lt) && /Animation/.test(lt), L("onglet Leurres : conseil complet"));
     ok(/(vent (de face|de dos|de travers) F\d)/.test(lt) && /(très peu d'eau|peu d'eau|tombant)/.test(lt), L("onglet Leurres : vent par rapport au pêcheur et profondeur estimée affichés"));
     await page.getByText("Toute ta boîte, classée pour ce créneau").click();
     await page.getByText("Fiches techniques de ta boîte").click();

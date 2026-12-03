@@ -350,3 +350,20 @@ Organisation en quatre passes (Félix, 3 déc. 2026, 8 h 44 ; `docs/phases/PHASE
 **Méthode** : trois recherches faites par des agents séparés, sur des sources lues, puis une relecture indépendante en lecture seule (13 affirmations revérifiées, calculs refaits, spécifications confrontées au journal), dont les constats sont corrigés (facteur 1,25 sur Hm0 à la côte, PMC9374223, X-04 et X-05 validés, prévisions archivées rattachées à D1). La passe 3 finit cette relecture. e2e : le toucher de Trévignon passe aux quatre dates essayées ; au 21 juin 2027, un autre contrôle échoue (onglet Leurres de Logonna), à analyser. Aucun changement dans `src/`.
 
 **Décidé le 3 déc. 2026, 14 h 22** : AP-06 bis, lumière à 15 points au départ ; à 17 h 43, seuils de houle en BATEAU validés ; à 17 h 46, filtres de faisabilité en BATEAU validés (route à part) ; à 17 h 53, D1 refusé (toute sortie complète compte). **Encore à décider par Félix, une question à la fois** : (D1 à D4 tranchés : D1 refusé, D2 sans objet, D3 accepté avec un faible poids, D4 accepté à 17 h 59) ; prévisions archivées validées (3 déc. 2026, 18 h 25) ; validation d'ensemble.
+
+## Relance de la phase 9 — revue complète et passe 3 (3 déc. 2026, 19 h 01)
+
+Demande de Félix (3 déc. 2026, 18 h 58) : revue complète de cohérence, puis passe 3. Rapport de la revue : `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` (39 constats, 36 corrigés, 3 acceptés).
+
+| Point | Fait | Où | Statut |
+|---|---|---|---|
+| `cross-spawn` | 7.0.6 → 7.1.0 (décision de Félix, 3 déc., 8 h 50) ; changement lu, signature vérifiée, exception datée au délai de 7 jours | `package-lock.json`, `tests/pare-feux/failles-acceptees.json` | fait ; `npm audit` sans faille ; CI verte sur `b72e9c3` |
+| Relecture n° 1, points restants | 8 affirmations de SEC_HOULE et de l'archive Open-Meteo revérifiées sur les sources primaires par un agent séparé : toutes confirmées ; liens reportés ; couverture d'AROME France (hors HD) seulement depuis janvier 2024 | `data/knowledge/bateau.json` (`sec-houle`), `10-EXAMEN-PROPOSITION-GEMINI.md` § 7, document 03 | fait |
+| Autres paramètres du moteur | marée, coefficient, vent, présence, température remis en question sur leurs sources ; niveaux de preuve corrigés (marée N4, coefficient : SHOM) ; trois propositions de changement de tables V2 | `docs/moteur-bord/12-PARAMETRES-RELANCE.md` | P-1 à P-3 **à décider par Félix** (passe 4, une question à la fois) |
+| Relecture n° 2 (produit et technique) | agent séparé ; contre-vérifiée ; corrigés : contrats manquants (`Spot`, `Fiche`, `JournalVue`, `ConseilLeurres`, `ApresSorties`), part des sorties dans `Ajustement`, budget d'appels et quota, stockage plein et photos, fusion des versions, identité du pêcheur, format d'export, politique de sécurité de la page, groupe de pastilles (AC-UX-10), écarts du prototype nommés, liens profonds, libellés, renvois | documents 01, 03, 04, 05, 06, 07, matrice | fait ; restes listés ci-dessous |
+| e2e de juin | l'échec du 21 juin 2027 venait du test : à Logonna, le leurre conseillé est un souple nagé « sans plomb », et le test exigeait un chiffre sur la ligne « Poids ». Le test accepte désormais un grammage ou « sans plomb » ; rien d'autre n'est affaibli | `tests/e2e.mjs` l. 624-626 | corrigé ; e2e 848/848 au 21 juin 2027 et 850/850 au 3 déc. 2026 (codes 0) |
+
+**Restes pour la passe 4** (relecture n° 2) :
+- matrice : 16 exigences sans test, 19 critères et 25 tests hors matrice ; liens exigence → test qui ne prouvent pas l'exigence (SPOT-06, BAT-01, DAT-02) ; MAP-05 (attribution) et RTE-04 (« jusqu'au poste ») à spécifier ;
+- indicateurs : K-02 (seuil à 40 sorties contre « aucun verdict avant 400 », AP-13), K-15 à K-17 (5 personnes contre 3 à 5 en AC-UX-01), K-22 et K-23 (aucune source de mesure réelle), K-34 (hors ligne non mesuré) : protocoles à aligner, sans changer de seuil validé sans Félix ;
+- composants : `aria-valuenow` de C-10 sans note, état « indisponible » de C-02, états vides de C-50 et C-56.
