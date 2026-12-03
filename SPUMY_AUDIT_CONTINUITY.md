@@ -68,7 +68,9 @@ Lancée le 3 déc. 2026 à 19 h 01 (tâche planifiée ; demande de Félix du 3 d
 - **Fait** :
   - étape 1 : décision du 3 déc. (8 h 50) au journal et dans PF-14 ; `cross-spawn` 7.0.6 → 7.1.0 (changement lu, éditeur et signature vérifiés, exception datée), `npm audit` sans faille (commit 3e58c04) ;
   - étape 2 en cours : trois relectures par agents séparés (décisions et spécifications ; règles, rapports et continuité ; données des spots), contre-vérifiées ; corrections commitées (b3e585e à 9b5f286) : CI rouge (SEC_HOULE sans connaissance), spécifications, BATEAU, pare-feux PF-36 et PF-37, CI qui ne lançait pas les tests des spécifications, sécurité, rapports, documents périmés.
-- **Prochaine action** : CI verte sur GitHub (un seul appel d'attente) ; rapport `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` ; message à Félix ; puis passe 3 (suite de la passe 2 : relecture n° 1 sur les points non revérifiés, autres paramètres du moteur, échec e2e de juin, relecture n° 2 produit et technique, guide d'architecture).
+  - rapport de la revue : `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` (39 constats ; 36 corrigés, 3 acceptés ; 1 lecture présentée à Félix : nuit et seul à bord en BATEAU) ; `npm test` local code 0 (e2e 850/850) sur `a95448a` ;
+  - incident : l'étape de CI ajoutée cassait le YAML (« : » dans un nom) ; corrigé par une **autre session Claude** qui travaille en parallèle sur la branche (`ada2a1d`, 18 h 29 UTC). Avant chaque envoi : `git fetch` et avance rapide seulement.
+- **Prochaine action** : CI verte sur GitHub (un seul appel d'attente) ; message à Félix ; puis passe 3 (suite de la passe 2 : relecture n° 1 sur les points non revérifiés, autres paramètres du moteur, échec e2e de juin, relecture n° 2 produit et technique, guide d'architecture).
 
 ## Règle de passation (limite de crédits, référentiel § 3.6)
 

@@ -80,6 +80,12 @@ Décision de Félix (3 déc. 2026, 8 h 50, « Mettre à jour aujourd'hui (Recomm
 | 37 | Contrat `Spot` absent du document 06 ; correspondance des champs de fiche (`safety.acces_maree`…) vers `SpotSecurite` non écrite ; nom de `azimutCoteDeg` à aligner sur le schéma des fiches (snake_case, `additionalProperties: false`) | `06:25-56, 67` ; `data/schema/spot-v3.schema.json:7` | **accepté** pour la passe 4 : à écrire avant la phase 10, sans changer de décision (le champ est décidé, sa forme ne l'est pas) |
 | 38 | Sources de SEC_HOULE (OMM n° 702, fiche Cerema-Shom, Wolfson 2900) lues en passe 2 mais sans lien consigné | `bateau.json`, connaissance `sec-houle` | **accepté** : liens à reporter par la contre-vérification de SEC_HOULE (passe 3) |
 
+### 4.4 Incident de la revue elle-même
+
+| # | Constat | Preuve | Statut |
+|---|---|---|---|
+| 39 | L'étape ajoutée à la CI (constat 2) avait un nom contenant « : » sans guillemets : le fichier de flux devenait invalide et **aucun test ne démarrait** sur GitHub depuis `d8616ec`. Le garde-fou existait (`tests/actions-epinglees.mjs:22-25`, lancé par `npm test`) ; la session a poussé sans le relancer. | passage « .github/workflows/tests.yml » en échec sur `7385cc9` (n° 47174300462) | corrigé `ada2a1d` par une autre session Claude (session_01FiSzXpfu8ZADRrJgvPqQrv), qui travaillait en parallèle sur la branche ; leçon : relancer `node tests/actions-epinglees.mjs` avant tout envoi qui touche `.github/` |
+
 ## 5. Vérifié sans écart (extrait)
 
 - **Aucun spot V2 supprimé ni renommé** : 66 spots au tag `v2-final` (audierne 11, carantec 7, concarneau 10, crozon 7, logonna 11, pirou 10, plouguerneau 10), tous présents dans `data/spots/fiches/` avec `origin: v2_preserved` ; `node scripts/inventaire-spots-v2.mjs --verifier` : identiques ; `node tests/spots-v3.mjs` : 98 fiches, 1266/1266.
@@ -104,4 +110,4 @@ Décision de Félix (3 déc. 2026, 8 h 50, « Mettre à jour aujourd'hui (Recomm
 
 ## 7. Synthèse
 
-38 constats : 2 bloquants (la CI rouge pour une cause non consignée, et deux suites de tests que la CI ne lançait pas), 20 importants, 16 mineurs. 35 sont corrigés et commités, 3 acceptés avec leur raison. **Un point est présenté à Félix** : la lecture de sa réponse du 2 déc. (10 h 53) pour la nuit et le cas seul à bord en BATEAU (constat 5). Aucune décision validée n'a été changée. La cause commune des écarts est la vitesse des décisions des 2 et 3 déc. : elles étaient reportées dans le journal et dans le document le plus proche, pas toujours dans les documents voisins, et les statuts « À DÉCIDER » restaient en place. Parade : les tests d'acceptation ajoutés (T-MOT-14 à 16, T-BAT-01 à 03, T-JRN-04 et 05) et les contrôles de PF-36 et PF-37 lient désormais ces décisions à un test.
+39 constats : 2 bloquants (la CI rouge pour une cause non consignée, et deux suites de tests que la CI ne lançait pas), 20 importants, 16 mineurs, et un incident causé par la revue elle-même (constat 39), corrigé. 36 sont corrigés et commités, 3 acceptés avec leur raison. **Un point est présenté à Félix** : la lecture de sa réponse du 2 déc. (10 h 53) pour la nuit et le cas seul à bord en BATEAU (constat 5). Aucune décision validée n'a été changée. La cause commune des écarts est la vitesse des décisions des 2 et 3 déc. : elles étaient reportées dans le journal et dans le document le plus proche, pas toujours dans les documents voisins, et les statuts « À DÉCIDER » restaient en place. Parade : les tests d'acceptation ajoutés (T-MOT-14 à 16, T-BAT-01 à 03, T-JRN-04 et 05) et les contrôles de PF-36 et PF-37 lient désormais ces décisions à un test.
