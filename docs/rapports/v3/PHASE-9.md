@@ -322,3 +322,24 @@ La conversion des rafales en force Beaufort, comparée aux mêmes seuils, est un
 **Encore à décider par Félix** : AP-06 bis (poids de la lumière) ; garder ou adoucir la règle des rafales au vu de la mesure ; validation d'ensemble de la phase 9.
 
 **Statut** : IN PROGRESS, en attente de Félix ; TESTED n'est pas revendiqué tant que `npm test` et la CI ne sont pas au vert.
+
+## Relance de la phase 9 — passe 2 (3 déc. 2026, 13 h 31)
+
+Organisation en quatre passes (Félix, 3 déc. 2026, 8 h 44 ; `docs/phases/PHASE-9-PASSES.md`). La passe 1 (8 h 24) n'a laissé ni commit ni état : la passe 2 a repris son travail. Le rapport complet en 14 parties sera refait par la passe 4 (samedi 6 déc.).
+
+| Point du cadrage | Fait | Où | Statut |
+|---|---|---|---|
+| 1. Deux scores | la « Pertinence (0 à 100) » du BATEAU, troisième score contraire à V3-006, devient des filtres de faisabilité | `docs/SPEC-MOTEUR-BATEAU.md` § 5 | retrait : décision validée ; forme des filtres : à confirmer |
+| 2. Vent | seuils, exemples en nœuds et bornes de Beaufort cohérents (02, 04, tests) | — | conforme |
+| 3. Houle en BATEAU | hauteur significative, cambrure, raz : seuils par catégorie, chacun VÉRIFIÉ, INFÉRÉ ou HYPOTHÈSE | `docs/SPEC-MOTEUR-BATEAU.md`, SEC_HOULE | À DÉCIDER |
+| 4. Lumière | les deux réponses de Félix vérifiées une à une : deux sources citées hors sujet (larves d'élevage, truite), aucune affirmation confirmée telle quelle chez le bar sauvage ; interdiction de la lumière : nationale pour la chasse sous-marine, régionale (Bretagne, DIRM NAMO) pour la ligne | `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` | recommandation (b) d'AP-06 bis maintenue, À DÉCIDER |
+| 6. Trévignon | e2e : toucher d'un point réellement visible de la pastille (`document.elementFromPoint`), zoom au besoin ; rejouable à toute date (`E2E_DATE`) ; V3 : AC-UX-10 et T-AFF-09 | `tests/e2e.mjs`, 01, 07 | e2e 850/850 le 3 déc., 851/851 au 2 déc. ; autres dates en cours |
+| 7. Gemini | références vérifiées : 2 introuvables (Cerezo Valverde 2005, Montgomery 2021), chiffres BARGIP mal attribués (2023, pas 2019), « 4,7 km² » absent de la source, optimum thermique 22 à 24 °C ; apports retenus intégrés (sorties suivies en direct, prévisions archivées, vent rapporté à la côte, blocs chronologiques pour K-01 à K-03) | `10-EXAMEN-PROPOSITION-GEMINI.md` § 7 ; 03 § 3.2 ; 06 | D1 à D4 À DÉCIDER |
+| Guide d'architecture | rédigé ; 8 schémas Mermaid rendus sans erreur | `docs/architecture/GUIDE-ARCHITECTURE.md` | relecture en passe 3, publication en passe 4 |
+| Cohérence avec le journal | AP-09, approuvé par Félix le 2 déc. (option stricte, signe « ! »), était encore présenté comme « le point qui bloque » dans 02, le README et la continuité : corrigé | 02, README, GUIDE-DECISIONS, continuité | corrigé |
+
+**Nouveau point pour Félix** : la licence gratuite d'Open-Meteo couvre un usage non commercial ; une application avec abonnement ou publicité devrait prendre un plan payant (sans effet tant que V3-005 tient : usage privé, gratuit).
+
+**Méthode** : trois recherches faites par des agents séparés, sur des sources lues ; leur contre-vérification indépendante est faite par la passe 3 (relecture n° 1, faits et sources). Aucun changement dans `src/`.
+
+**Encore à décider par Félix, dans l'ordre** : AP-06 bis (lumière) ; seuils de houle en BATEAU ; filtres de faisabilité en BATEAU ; D1 à D4 ; validation d'ensemble.

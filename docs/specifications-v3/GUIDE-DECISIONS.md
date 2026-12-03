@@ -12,7 +12,7 @@ Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et
 
 ## Le point qui bloque
 
-### AP-09 — Un spot dont la fiche ne dit pas tout sur la sécurité
+### AP-09 — Un spot dont la fiche ne dit pas tout sur la sécurité (décidé le 2 déc. 2026 : option stricte, avec le signe « ! »)
 
 - **Contexte.** Pour dire qu'un spot est sans alerte, SPUMY a besoin de quatre informations dans sa fiche :
   - peut-on y aller ou en revenir selon la marée ;

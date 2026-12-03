@@ -23,7 +23,7 @@ Explication de chaque point en langage simple (contexte, enjeu, recommandation, 
 
 | Points | Où | Bloquant |
 | --- | --- | --- |
-| AP-09 — règle de sécurité stricte (Top vide tant que les fiches ne sont pas documentées) | 02 | **oui** : c'est la première question |
+| AP-09 — règle de sécurité stricte (Top vide tant que les fiches ne sont pas documentées) | 02 | **décidé** (Félix, 2 déc. 2026 : option (a), avec le signe « ! ») |
 | AP-01 à AP-08, AP-10 à AP-13 — contrat, critères, seuils, paramètres | 02 | non : une réponse groupée suffit |
 | AE-01 à AE-06 — moteur 1, probabilité de capture, réglages de la note ajustée, BATEAU | 03 | non |
 | Libellés et unités (vent en nœuds, force Beaufort dans les raisons) | 04 § 7 | non |

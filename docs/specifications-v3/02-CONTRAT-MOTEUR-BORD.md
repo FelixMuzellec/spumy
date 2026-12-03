@@ -9,7 +9,7 @@ Ce document part du contrat provisoire de la phase 6 (`docs/moteur-bord/01-CONTR
 - Une réponse suffit pour tout : « J'approuve les recommandations du document 02 », ou point par point (« AP-05 : plafond plutôt que veto »).
 - Un point non approuvé reste au comportement actuel : le moteur V2 en ligne ne change pas.
 - **Exception de sécurité** : pour AP-09 et AP-10, aucun défaut permissif. Sans approbation d'AP-09 (a), le moteur V3 n'est pas implémenté (l'application en ligne garde son moteur actuel) ; l'option (b) n'est jamais le comportement par défaut de la V3, puisqu'elle ferait passer une donnée de sécurité inconnue en « Aucune alerte connue » (SEC-02).
-- **Le point qui bloque est AP-09** (règle de sécurité stricte) : il décide si le Top 3 BORD peut afficher un spot avant que les fiches soient documentées. C'est la première question posée (rapport de phase 9, § 12).
+- **AP-09** (règle de sécurité stricte) décidait si le Top 3 BORD peut afficher un spot avant que les fiches soient documentées ; c'était le point bloquant. **Décidé** : Félix a approuvé AP-09 le 2 déc. 2026 (« AP-09 d'accord, avec un signe « ! » quand les conditions sont jugées dangereuses », journal, réponse lue à 9 h 24) : l'option (a), stricte, s'applique (relevé par la relecture de la relance, passe 2, 3 déc. 2026).
 
 ## 0 bis. Décisions de Félix (2 déc. 2026, `docs/DECISIONS_LOG.md`)
 
@@ -119,7 +119,7 @@ Le cas : le coefficient du jour sort de la plage utile documentée du poste (aud
 - Conséquence voulue : tant que la présence est au niveau 4, la Confiance BORD est « moyenne » au mieux.
 - Ajout de la phase 7, soumis ici : au Cotentin, de mars à mai, une Confiance plus basse sur la saison (aucun marquage ; transition entre deux sous-populations). La phase 7 n'en donne pas la valeur. Tant que la présence est au niveau 4, « preuves des règles » vaut déjà 40 au plus partout : l'effet est nul aujourd'hui, et la règle ne prendra une valeur qu'avec une meilleure preuve ailleurs. Elle ne change jamais le rang (PF-08).
 
-### AP-09 — Règle de sécurité stricte (D6-15, D6-21) : **le point qui bloque**
+### AP-09 — Règle de sécurité stricte (D6-15, D6-21) : **décidé, option (a)** (Félix, 2 déc. 2026)
 
 Le cas : une donnée de sécurité de la fiche est INCONNUE (engagement, accès selon la marée, houle maximale, réglementation locale), ou une contrainte de marée connue n'est située par aucune fenêtre de sécurité documentée.
 
