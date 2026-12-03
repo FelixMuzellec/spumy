@@ -120,7 +120,7 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
 
 ### SEC_HOULE — houle critique selon la catégorie (VALIDÉE par Félix, 3 déc. 2026, 17 h 43)
 
-Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des sources primaires la hauteur et la période critiques, et la cambrure. Recherche faite le 3 déc. 2026 (passe 2) par un agent de recherche séparé, sources lues ; contre-vérification par une autre passe à faire (passe 3). Validée par Félix le 3 déc. 2026 (« Je valide ») ; codée à la phase 10.
+Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des sources primaires la hauteur et la période critiques, et la cambrure. Recherche faite le 3 déc. 2026 (passe 2) par un agent de recherche séparé, sources lues ; **contre-vérifiée en passe 3** par un autre agent (8 affirmations sur 8 confirmées sur les sources primaires, liens dans `data/knowledge/bateau.json`, connaissance `sec-houle`). Validée par Félix le 3 déc. 2026 (« Je valide ») ; codée à la phase 10.
 
 **Ce qui est établi**
 - Les limites de catégorie de la directive 2013/53/UE (annexe I) sont des **hauteurs significatives H1/3**, pas des hauteurs maximales ; D : jusqu'à 0,3 m, « vagues occasionnelles de 0,5 m de hauteur maximale » (VÉRIFIÉ, texte de la directive, copie legislation.gov.uk/eudr/2013/53/annexes). Elles se comparent donc à la hauteur significative d'Open-Meteo Marine (Hm0, issue d'un spectre). En eau peu profonde, H1/3 peut dépasser Hm0 de 10 à 25 % (VÉRIFIÉ, fiche Cerema-Shom « États de mer », refmar.shom.fr).
@@ -128,7 +128,7 @@ Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des
 - Longueur d'onde au large : L = 1,56 × T² ; une vague déferle au-delà d'une cambrure H/L d'environ 1/7 et dépasse rarement 1/10 (VÉRIFIÉ, OMM n° 702, § 1.2.5 et 1.2.7).
 - Échelle de Météo-France : peu agitée 0,5 à 1,25 m ; agitée 1,25 à 2,5 m ; forte 2,5 à 4 m (VÉRIFIÉ, Guide marine de Météo-France, oct. 2022, p. 31).
 - Vagues contre le courant : plus cambrées et en général plus hautes (VÉRIFIÉ, OMM n° 702, § 8.3.1). En Iroise, la marée module la hauteur significative jusqu'à la moitié de sa valeur moyenne en vives-eaux, avec un raidissement rapide qui favorise le déferlement (VÉRIFIÉ, Ardhuin et al. 2012, *J. Phys. Oceanogr.* 42) ; Météo-France signale une navigation « particulièrement dangereuse » par vent opposé au courant (Le Cam et Baraer 2012, Archimer).
-- Petit bateau en essais : un bateau de pêche de 10 m chavire dans des vagues courtes et cambrées de 1,15 à 1,2 m (période 2,75 à 2,8 s) ; « des vagues courtes et cambrées sont aussi critiques que de plus grandes » (VÉRIFIÉ, Wolfson Unit, rapport 2900 rév. 11, 2024).
+- Petit bateau en essais : un bateau de pêche de 10 m chavire dans des vagues courtes et cambrées de 1,15 à 1,2 m (période 2,75 à 2,8 s) ; « des vagues courtes et cambrées sont aussi critiques que de plus grandes » (VÉRIFIÉ, Wolfson Unit, rapport 2900 rév. 11, 2024, essais sur maquette en vagues régulières).
 - La Division 240 ne fixe aucune limite de vent ni de mer : elle lie l'armement à la distance d'un abri (VÉRIFIÉ, mer.gouv.fr).
 - Non vérifié, donc non utilisé : la règle « vague de chavirement = 30 à 55 % de la longueur » (sources bloquées) ; la définition de la vague dans ISO 12217 (norme payante).
 
