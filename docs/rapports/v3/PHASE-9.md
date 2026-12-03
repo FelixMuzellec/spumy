@@ -329,7 +329,7 @@ Organisation en quatre passes (Félix, 3 déc. 2026, 8 h 44 ; `docs/phases/PHASE
 
 | Point du cadrage | Fait | Où | Statut |
 |---|---|---|---|
-| 1. Deux scores | la « Pertinence (0 à 100) » du BATEAU, troisième score contraire à V3-006, devient des filtres de faisabilité | `docs/SPEC-MOTEUR-BATEAU.md` § 5 | retrait : décision validée ; forme des filtres : à confirmer |
+| 1. Deux scores | la « Pertinence (0 à 100) » du BATEAU, troisième score contraire à V3-006, devient des filtres de faisabilité | `docs/SPEC-MOTEUR-BATEAU.md` § 5 | retrait : décision validée ; filtres VALIDÉS (Félix, 3 déc. 2026, 17 h 46 ; route rangée à part) |
 | 2. Vent | seuils, exemples en nœuds et bornes de Beaufort cohérents (02, 04, tests) | — | conforme |
 | 3. Houle en BATEAU | hauteur significative, cambrure, raz : seuils par catégorie, chacun VÉRIFIÉ, INFÉRÉ ou HYPOTHÈSE | `docs/SPEC-MOTEUR-BATEAU.md`, SEC_HOULE | VALIDÉE (Félix, 3 déc. 2026, 17 h 43) |
 | 4. Lumière | les deux réponses de Félix vérifiées une à une : deux sources citées hors sujet (larves d'élevage, truite), aucune affirmation confirmée telle quelle chez le bar sauvage ; interdiction de la lumière : nationale pour la chasse sous-marine, régionale (Bretagne, DIRM NAMO) pour la ligne | `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` | recommandation (b) d'AP-06 bis maintenue, À DÉCIDER |
@@ -342,4 +342,4 @@ Organisation en quatre passes (Félix, 3 déc. 2026, 8 h 44 ; `docs/phases/PHASE
 
 **Méthode** : trois recherches faites par des agents séparés, sur des sources lues, puis une relecture indépendante en lecture seule (13 affirmations revérifiées, calculs refaits, spécifications confrontées au journal), dont les constats sont corrigés (facteur 1,25 sur Hm0 à la côte, PMC9374223, X-04 et X-05 validés, prévisions archivées rattachées à D1). La passe 3 finit cette relecture. e2e : le toucher de Trévignon passe aux quatre dates essayées ; au 21 juin 2027, un autre contrôle échoue (onglet Leurres de Logonna), à analyser. Aucun changement dans `src/`.
 
-**Décidé le 3 déc. 2026, 14 h 22** : AP-06 bis, lumière à 15 points au départ ; à 17 h 43, seuils de houle en BATEAU validés. **Encore à décider par Félix, une question à la fois** : filtres de faisabilité en BATEAU ; D1 à D4 ; validation d'ensemble.
+**Décidé le 3 déc. 2026, 14 h 22** : AP-06 bis, lumière à 15 points au départ ; à 17 h 43, seuils de houle en BATEAU validés ; à 17 h 46, filtres de faisabilité en BATEAU validés (route à part). **Encore à décider par Félix, une question à la fois** : D1 à D4 ; validation d'ensemble.

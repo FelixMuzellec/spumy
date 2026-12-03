@@ -273,12 +273,12 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 ## 5. Faisabilité : ton bateau, ton matériel, la route (filtres, pas un score)
 
-**Mise en conformité de la relance (passe 2, 3 déc. 2026).** La version précédente donnait ici une « Pertinence (0 à 100) », troisième score contraire à V3-006 (« Deux scores : Favorabilité et Confiance ; Pertinence dépréciée », VALIDÉE) et au point 1 du cadrage (« une Favorabilité et une Confiance, et rien d'autre », BORD et BATEAU), ainsi qu'à AC-P11-03 et AC-UX-05. Ses trois parts deviennent des **filtres** qui retirent une proposition, avec sa raison ; aucune ne fait varier un chiffre. La forme des filtres ci-dessous est une proposition, à confirmer par Félix ; le retrait du troisième score applique une décision validée.
+**Mise en conformité de la relance (passe 2, 3 déc. 2026).** La version précédente donnait ici une « Pertinence (0 à 100) », troisième score contraire à V3-006 (« Deux scores : Favorabilité et Confiance ; Pertinence dépréciée », VALIDÉE) et au point 1 du cadrage (« une Favorabilité et une Confiance, et rien d'autre », BORD et BATEAU), ainsi qu'à AC-P11-03 et AC-UX-05. Ses trois parts deviennent des **filtres** qui retirent une proposition, avec sa raison ; aucune ne fait varier un chiffre. Filtres validés par Félix le 3 déc. 2026 (17 h 46), la route étant rangée à part plutôt que retirée ; le retrait du troisième score applique une décision validée.
 
 | Filtre | Règle | Effet |
 | --- | --- | --- |
 | Technique possible pour l'espèce, à cette profondeur et dans ce courant | Poids de tête ou de jig nécessaire estimé d'après la profondeur et la dérive (HYPOTHÈSE à sourcer), comparé à ta canne et à ton matériel | Technique hors de ton matériel : non proposée, avec la raison (« il faudrait environ 150 g ; ta canne va jusqu'à 120 g ») ; aucune technique possible : espèce non proposée sur cette zone |
-| Route | Temps de route depuis ton port à ta vitesse, comparé au temps maximal choisi par toi | Au-delà : zone non proposée, avec la raison ; la distance d'un abri reste une règle de sécurité (SEC_ARMEMENT) |
+| Route | Temps de route depuis ton port à ta vitesse, comparé au temps maximal choisi par toi | Au-delà : zone gardée mais rangée à part, dans une liste « Plus loin », avec son temps de route ; elle n'est jamais classée avec les autres (Félix, 3 déc. 2026, 17 h 46 : « Route : à part ») ; la distance d'un abri reste une règle de sécurité (SEC_ARMEMENT) |
 | Réglementation | Espèce ouverte, taille et quota connus ; 12 hameçons au plus en tout sur les lignes à main et de traîne (un train de plumes compte) | Espèce fermée : non proposée (lieu jaune de janvier à avril, relâcher compris) ; taille, quota, marquage et déclaration RecFishing : rappels affichés, jamais notés |
 
 ## 6. Confiance (0 à 100)
