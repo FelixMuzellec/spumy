@@ -82,7 +82,7 @@ jobs:
         run: npm run -s test:calibration
       - name: Révision de la saison (proposition de la phase 7 à jour)
         run: npm run -s test:revision-saison
-      - name: Spécifications V3 (phase 9 : matrice des exigences, critères, tests, règle des rafales)
+      - name: Spécifications V3 (phase 9, matrice des exigences, critères, tests, règle des rafales)
         run: npm run -s test:specifications-v3
       - name: Connaissances halieutiques (niveaux de preuve, sources, rubriques des spots)
         run: npm run -s test:knowledge
