@@ -25,6 +25,12 @@ Refaire chaque livrable de la phase 9 (`docs/specifications-v3/`, `docs/moteur-b
    - **Site V2 gelé.** Aucun fichier du site n'est modifié. Le test, à une date fixée, touche un point de la pastille réellement visible, vérifié avec `document.elementFromPoint`. Si elle est entièrement recouverte, il zoome d'abord, comme le ferait un utilisateur. La limite est consignée.
    - **V3.** Une exigence est ajoutée aux spécifications (écrans et acceptation), avec son test : à chaque zoom, chaque spot est atteignable en un toucher de plus au plus. Les pastilles qui se recouvrent sont regroupées, puis dépliées au toucher. Les zones de toucher font 48 px, sans chevauchement (D-11). Le test couvre tous les spots, sur plusieurs dates.
    - Vérifier avant et après : l'e2e passe plusieurs fois de suite, à plusieurs dates, et aucun autre test n'est affaibli.
+7. **Proposition de modèle de Gemini** (Félix, 2 déc., 18 h 41, et 3 déc. 2026, 8 h 13 : « que tu devras challenger de façon top tier et qui te permettra in fine de construire tes moteurs »). Partir de l'examen `docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md` (texte : `09-PROPOSITION-GEMINI.md`) :
+   - vérifier chaque référence et chaque chiffre de son § 4 et de son § 6 ;
+   - intégrer aux spécifications les apports retenus, entre autres les sorties suivies en direct, les prévisions archivées pour l'apprentissage, la fenêtre de marée propre à chaque spot et le vent rapporté à la côte ;
+   - aligner la validation de K-01 à K-03 : blocs chronologiques, Brier, calibration ;
+   - présenter D1 à D4 à Félix.
+   Aucun point validé n'est changé d'office (deux scores, note théorique dès le départ, aucune probabilité affichée, sécurité hors modèle).
 
 ## Clôture
 
