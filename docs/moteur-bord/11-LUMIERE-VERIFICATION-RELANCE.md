@@ -32,8 +32,8 @@
 
 
 - Les réponses de Félix ne changent pas la conclusion de la recherche du 2 déc. (`08-LUMIERE-PHASE-9.md`) : **aucun effet de la lumière sur les prises du bar sauvage n'est démontré** ; le seul effet établi est un cycle jour-nuit, plastique selon le lieu et la saison.
-- La recommandation (b) tient : lumière ramenée à 5 points sur 100, en fonction continue de la hauteur du soleil, sans effet de la nébulosité ni de la lune sur la Favorabilité. Ces effets, et la turbidité, l'écume et la lumière artificielle, restent des hypothèses : elles **baissent la Confiance**, jamais ne montent la Favorabilité (cadrage, point 4).
-- Nouvelle piste à présenter avec D3 (`10-EXAMEN-PROPOSITION-GEMINI.md`) : le signe du léger bonus de lumière basse pourrait dépendre de la saison (rythme nocturne l'hiver en bassin). Faible poids, Confiance basse, à trancher par les sorties.
+- La recommandation (b) tenait au moment de la vérification (avant la décision de 14 h 22, qui fixe 15 points) : lumière ramenée à 5 points sur 100, en fonction continue de la hauteur du soleil, sans effet de la nébulosité ni de la lune sur la Favorabilité. Ces effets, et la turbidité, l'écume et la lumière artificielle, restent des hypothèses : elles **baissent la Confiance**, jamais ne montent la Favorabilité (cadrage, point 4).
+- Piste présentée avec D3 (`10-EXAMEN-PROPOSITION-GEMINI.md`), **acceptée par Félix le 3 déc. 2026 (17 h 58), avec un faible poids** : le signe du léger bonus de lumière basse pourrait dépendre de la saison (rythme nocturne l'hiver en bassin). Faible poids, Confiance basse, à trancher par les sorties.
 - Conseil de leurres : la couleur selon la lumière reste un conseil générique (savoir de pêcheurs, N3 à N4), jamais un facteur de la note.
 - Libellé réglementaire : la fiche ne dit pas « interdit en France » ; elle dit, pour la chasse sous-marine, « foyer lumineux interdit », et pour la pêche à la ligne, « dispositif lumineux interdit en Bretagne et Pays de la Loire selon la DIRM NAMO ; vérifier la règle locale » (texte à confirmer).
 

@@ -104,8 +104,8 @@ Fiche spot dans l'ordre UX-V3 § 9 : identité ; scores ; sécurité et raisons 
 | AC-P3-01 | La sécurité et ses raisons sont au premier écran de la fiche, jamais repliées si elles changent la décision (SEC-04) |
 | AC-P3-02 | Chaque valeur des indicateurs du jour porte sa source et son heure (PF-02) |
 | AC-P3-03 | La réglementation porte zone, espèce, taille, période, quota, source et date de vérification ; à défaut, « réglementation locale non lue » et l'état de sécurité qui en découle (SPOT-04, D6-15) |
-| AC-P3-04 | « Leurres conseillés » s'affiche sans inventaire, complet (document 04 § 7) |
-| AC-P3-05 | « Pourquoi ? » suit l'ordre du contrat (document 02 § 7) ; aucune décomposition inventée |
+| AC-P3-04 | « Leurres conseillés » s'affiche sans inventaire, complet (document 04 § 9) |
+| AC-P3-05 | « Pourquoi ? » suit l'ordre du contrat (document 02 § 6) ; aucune décomposition inventée |
 
 ### P4 — Carte, la vue pêche (V3-029)
 

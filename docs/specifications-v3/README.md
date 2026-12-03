@@ -1,6 +1,6 @@
 # Spécifications fonctionnelles et techniques finales — SPUMY V3 (phase 9)
 
-1er déc. 2026. Statut d'ensemble : **PROPOSÉ, soumis à la validation de Félix** ; points d'approbation du moteur **À DÉCIDER par Félix**. Le jalon d'approbation de la phase 9 est le verrou obligatoire avant l'implémentation du moteur et des parcours (référentiel, phase 9). Rien n'est changé dans `src/` (PF-19).
+1er déc. 2026. Statut d'ensemble : **PROPOSÉ, soumis à la validation de Félix** ; points d'approbation du moteur **décidés par Félix** du 2 au 3 déc. 2026 (AP-01 à AP-13, AE-01 à AE-06, D1 à D4 : journal des décisions et document 02 § 0 bis) ; reste la validation d'ensemble. Le jalon d'approbation de la phase 9 est le verrou obligatoire avant l'implémentation du moteur et des parcours (référentiel, phase 9). Rien n'est changé dans `src/` (PF-19).
 
 ## Documents
 
@@ -40,7 +40,7 @@ Explication de chaque point en langage simple (contexte, enjeu, recommandation, 
 | X-04 | Vent : force Beaufort (Design System) contre nœuds (version 6) | 04 § 7 | nœuds partout ; force Beaufort dans les raisons de sécurité, avec son équivalent | **validée** (Félix, 2 déc. 2026, 9 h 50) |
 | X-05 | Pastille : « score toujours écrit » (Design System) contre publication sans nombre (Confiance faible, fourchette) | 04 § 2.1, 05 C-20 | la règle de publication prévaut : mot court ou « ≥ N », anneau neutre sans valeur unique ; touche un rendu validé (V3-025) | **validée** (Félix, 2 déc. 2026, 9 h 50 : « couleur neutre ») |
 | X-06 | Conflit de synchronisation : « garder la plus récente » (architecture) contre « garder l'une, l'autre ou les deux » (UX) | 06 § 7 | fusion sans perte, la personne choisit ce qui s'affiche | résolue |
-| X-07 | Garde-fou de la phase 6 « aucun effet de θ sur la Favorabilité avant approbation » contre décision du 27 nov. (note ajustée seule) | 03 § 4 | la décision de Félix prévaut ; ses limites sont soumises ici (AE-03) | à approuver (AE-03) |
+| X-07 | Garde-fou de la phase 6 « aucun effet de θ sur la Favorabilité avant approbation » contre décision du 27 nov. (note ajustée seule) | 03 § 4 | la décision de Félix prévaut ; ses limites sont soumises ici (AE-03) | **résolue** (AE-03 validé, Félix, 2 déc. 2026, 9 h 50) |
 | X-08 | Conseil de leurres V2 : le grammage part d'un leurre de la boîte de Félix | 04 § 9.1 | grammage générique tiré de la cible seule ; boîte réservée à la sélection personnelle | résolue (référentiel § 7.4.1) |
 | X-09 | Cibles tactiles : 44 px (jetons, prototype) contre 48 px (MAP-03, D-11) | 05 | 48 px à l'intégration ; 44 px au prototype seulement | résolue (décision D-11) |
 | X-10 | La vigilance est publiée par département ; aucun découpage géographique dans le produit | 06 § 3 | département lu comme unité technique de Météo-France, jamais affiché ni utilisé pour grouper des spots | résolue |
@@ -52,7 +52,7 @@ Explication de chaque point en langage simple (contexte, enjeu, recommandation, 
 | --- | --- |
 | Relais de vigilance pas encore construit | rappel et lien, jamais « aucune vigilance » |
 | Temps de route IGN indisponible | « ~N min, estimation » |
-| Seuils BATEAU non validés | verdict BATEAU non mis en ligne ; fonctionnement actuel gardé |
+| Seuils BATEAU validés en partie (vent le 2 déc., houle et faisabilité le 3 déc. 2026) ; reste la validation d'ensemble | verdict BATEAU non mis en ligne avant la phase 13 ; fonctionnement actuel gardé |
 | Mode terrain et Aide non prototypés (CR-09) | rubriques existantes de Profil ; à prototyper avant intégration |
 | Statistiques du Profil (PRO-02) | non affichées avant étude |
-| Données de sécurité des fiches | « à vérifier » avec la raison (si AP-09 (a)) |
+| Données de sécurité des fiches | « à vérifier » avec la raison (AP-09 (a), décidé le 2 déc. 2026) |

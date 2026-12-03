@@ -78,7 +78,7 @@ Règles de contrat :
 | Fond de carte | IGN (Plan IGN), OpenStreetMap en secours | tuiles de la vue | navigateur | cache HTTP seulement, aucun préchargement (V3-012) | — | « carte indisponible hors ligne » |
 | Vigilance Météo-France | relais de Félix (V3-011, à construire) | numéro du département du spot (unité de Météo-France, jamais affichée comme un découpage) | 5 s | 1 h | `SERVICE_*` | « Vigilance non lue » et lien ; jamais « aucune vigilance » |
 | Sauvegarde GitHub | `api.github.com` | contenu du journal, vers le dépôt privé de la personne | 10 s ; un essai | — | `SERVICE_AUTH`, `SERVICE_CONFLIT` | « N sorties à sauvegarder » ; rien n'est perdu |
-| Archive de prévisions (épreuves seulement) | `historical-forecast-api.open-meteo.com` | coordonnées, dates | — | — | — | hors de l'application à l'écran |
+| Archive de prévisions (épreuves, et journal depuis la décision du 3 déc. 2026, 18 h 25) | `historical-forecast-api.open-meteo.com` | coordonnées, créneau de la sortie | — | — | — | jamais affichée comme une note ; une sortie saisie après coup lit la prévision archivée de son créneau, une seule fois, gardée dans `conditions.prevues` avec sa source ; service indisponible ou créneau non couvert : la sortie reste au journal et compte à part pour l'apprentissage (document 03 § 3.2) ; usage gratuit seulement non commercial (V3-005) |
 
 Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici, à éprouver à la phase 10 ; ceux de l'IGN sont validés. Règles IGN (décision du 23 nov. 2026, 19 h 07, reprises telles quelles) : délais 5, 8 et 10 s ; un seul nouvel essai après 1 s plus 0 à 0,5 s, sur erreur réseau ou 502, 503, 504 ; `Retry-After` suivi s'il est de 10 s au plus ; 4 appels par seconde au plus ; annulation au changement de position ; réponses validées par `src/core/ign/reponses.js`.
 
@@ -119,7 +119,7 @@ Repris tel quel des décisions du 23 nov. 2026 (V3-009 ; 14 h 54 et 19 h 07) :
 3. **marge** : un spot dont l'accès est à moins de 3 km du bord du polygone est tranché par l'itinéraire (≤ 60 min) ; 3 km est une HYPOTHÈSE fixée par l'étalonnage ;
 4. temps exact par itinéraire pour chaque spot montré (Top, fiche ouverte) ;
 5. **dégradé** : distance à vol d'oiseau × 1,4 sur 60 km/h (HYPOTHÈSE), marqué « estimation », jamais présenté comme « à 60 min » vérifié ;
-6. **étalonnage** (préalable à la mise en ligne) : CI qui atteint l'IGN, départs depuis des centres-villes publics ; accord polygone–itinéraire attendu à 98 % au moins hors marge ; coefficient dégradé fixé sur les 66 spots ; une dizaine de trajets réels notés par Félix. Un écart moyen de plus de 15 % aux temps réels est une décision de Félix (À DÉCIDER), jamais une correction silencieuse.
+6. **étalonnage** (préalable à la mise en ligne) : CI qui atteint l'IGN, départs depuis des centres-villes publics ; accord polygone–itinéraire attendu à 98 % au moins hors marge ; coefficient dégradé fixé sur les 98 spots du registre (`data/spots/registre.json`) ; une dizaine de trajets réels notés par Félix. Un écart moyen de plus de 15 % aux temps réels est une décision de Félix (À DÉCIDER), jamais une correction silencieuse.
 
 Le filtre de 60 min est un filtre opérationnel (document 02 § 4), jamais un bonus.
 
@@ -129,7 +129,7 @@ Le filtre de 60 min est un filtre opérationnel (document 02 § 4), jamais un bo
 | --- | --- | --- |
 | Aucun seuil routier en BATEAU (RTE-03) | validé | aucun appel IGN en BATEAU |
 | Distance à un abri choisi par la personne (Division 240, SEC_ARMEMENT) | spécifiée, **À VALIDER** (BAT-04, questions 16 à 25) | distance à vol d'oiseau aux abris choisis, en milles, écrite « à vol d'oiseau, ne tient compte ni des terres ni des dangers » ; aucune règle d'état tant que BAT-04 n'est pas validé |
-| Temps de navigation | non validé | **non calculé** (BAT-07) |
+| Temps de navigation | filtre Route **validé** (Félix, 3 déc. 2026, 17 h 46 ; `docs/SPEC-MOTEUR-BATEAU.md` § 5) | calculé seulement avec un profil complet (port, vitesse, temps maximal) : distance à vol d'oiseau sur ta vitesse, marquée « estimation, ne tient compte ni des terres ni des dangers » ; au-delà du temps maximal, zone rangée dans « Plus loin » avec ce temps ; jamais une note (BAT-07) |
 | Itinéraire nautique, chenaux, dangers | aucune donnée validée | **non fait** ; la carte marine reste à étudier (V3-024, BAT-10) et ne remplacerait jamais une carte officielle |
 
 ## 7. Journal, hors ligne et synchronisation

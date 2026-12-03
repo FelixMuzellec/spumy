@@ -2,7 +2,7 @@
 
 2 déc. 2026. Demande de Félix (AP-06, 2 déc. 2026) : « Fais plus de recherche sur le sujet. Revoir l'impact réel dans le moteur suite à ces recherches. Si tu n'es pas confiant concernant l'impact de la lumière d'un spot, alors la note de confiance est impactée. »
 
-Recherche faite le 2 déc. 2026 par un agent de recherche séparé, sur des sources publiques lues (liste au § 4). Statut de la proposition : **À DÉCIDER par Félix** ; rien ne change dans `src/` (PF-19).
+Recherche faite le 2 déc. 2026 par un agent de recherche séparé, sur des sources publiques lues (liste au § 4). Statut de la proposition : **décidée par Félix le 3 déc. 2026, 14 h 22** (« Peut être 15 points au départ » : 15 points, ni les 25 de la V2 ni les 5 recommandés ; D3 ajouté le 3 déc. à 17 h 58 ; `11-LUMIERE-VERIFICATION-RELANCE.md`) ; rien ne change dans `src/` (PF-19).
 
 ## 1. Ce que dit la règle actuelle
 
@@ -23,7 +23,7 @@ Le critère « lumière » vaut **25 points sur 100**, autant que la fenêtre de
 - **Non établi** : un pic d'alimentation ou de touches à l'aube ou au crépuscule ; un lien entre l'heure et les prises ; un effet de la nébulosité, de la turbidité ou de la lune.
 - La règle « le bar mord davantage en lumière basse » relève au mieux du savoir de pêcheurs (N3 à N4). **La seule mesure d'activité jour-nuit trouvée en milieu naturel va plutôt dans l'autre sens**, avec une portée limitée (un port, deux zones), et activité et prise ne sont pas la même chose.
 
-## 3. AP-06 bis — proposition pour le moteur (à décider par Félix)
+## 3. AP-06 bis — proposition pour le moteur (décidée le 3 déc. 2026 : 15 points au départ)
 
 | Option | Effet |
 | --- | --- |

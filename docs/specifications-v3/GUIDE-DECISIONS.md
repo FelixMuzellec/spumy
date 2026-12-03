@@ -2,8 +2,10 @@
 
 Pour Félix, 1er déc. 2026. Chaque point a la même structure : **contexte**, **enjeu**, **ce que je recommande**, **risques**. Le détail technique est dans les documents [02](02-CONTRAT-MOTEUR-BORD.md) et [03](03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md).
 
-Comment répondre :
-- d'abord AP-09, le seul point qui bloque ;
+> **État au 3 déc. 2026 (revue de cohérence).** Ce guide est la question posée le 1er déc. ; les réponses de Félix sont au journal des décisions et reportées dans le document 02 § 0 bis. Toutes les questions de ce guide sont tranchées : AP-09 option (a) avec le signe « ! » (2 déc.) ; AP-01 à AP-05, AP-07, AP-08, AP-10 à AP-13 (2 déc., AP-03 : statu quo ; AP-12 : critère « deux phases de marée » refusé, consigne départementale si son application au spot est vérifiée) ; AP-06 bis : lumière à 15 points au départ (3 déc., 14 h 22) ; AE-01 à AE-06 (2 déc. ; AE-04 : un seul chiffre, **sans libellé** ; AE-06 : une note sur 100 en BATEAU aussi) ; X-04 et X-05 (2 déc.) ; `cross-spawn` mis à jour le 3 déc. (décision de 8 h 50) ; test de Trévignon corrigé (accord du 2 déc., 11 h 57). Les recommandations ci-dessous sont gardées telles qu'elles ont été posées.
+
+Comment répondre (1er déc.) :
+- d'abord AP-09, le seul point qui bloquait alors ;
 - ensuite, une phrase suffit pour le reste : « J'approuve les recommandations », ou point par point (« AP-05 : non »).
 
 Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et AP-10, qui touchent la sécurité. Sans ton accord sur ces deux points, le nouveau moteur n'est pas construit du tout.
@@ -156,11 +158,11 @@ Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et
 ### AE-04 — Où tu vois l'ajustement
 - **Contexte.** La note ajustée doit rester transparente.
 - **Ce que je recommande :**
-  - les cartes affichent « 72/100 — Bon · modèle seul : 66 » (remplacé le 2 déc. : un seul chiffre, théorique, mixte ou pratique) ;
+  - les cartes affichent « 72/100 — Bon · modèle seul : 66 » (remplacé le 2 déc. : un seul chiffre, sans libellé ; la part des sorties n'est que dans le détail de la fiche) ;
   - la fiche affiche « ajustée par tes 12 sorties » ;
   - la Confiance garde sa valeur et dit sur combien de sorties repose l'ajustement ;
   - le classement et le filtre « Favorables » suivent la note ajustée, comme tu l'as décidé.
-- **Risques.** Deux chiffres sur la carte, c'est un peu plus chargé. L'ajustement ne touche jamais la sécurité.
+- **Risques.** Deux chiffres sur la carte, c'est un peu plus chargé (sans objet depuis le 2 déc. : un seul chiffre). L'ajustement ne touche jamais la sécurité.
 
 ### AE-05 — « Les notes de SPUMY face à tes sorties »
 - **Contexte.** Il s'agit d'un écran du journal qui compare les notes aux prises.
@@ -196,10 +198,10 @@ Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et
 ### La faille de `cross-spawn` (vérification GitHub en rouge)
 - **Contexte.** Une faille critique a été publiée fin novembre sur un outil utilisé seulement pour développer (vérification du code, mesure des tests). Elle ne touche que Windows et ne va jamais dans l'application. La version corrigée date du 29 nov. Notre règle refuse toute version de moins de 7 jours, parce que les attaques de 2026 passent par des versions piégées toutes fraîches.
 - **Enjeu.** On peut accepter la faille quelques jours, ou attendre que la version corrigée ait 7 jours.
-- **Ce que je recommande : attendre le 6 déc.**, puis mettre à jour.
+- **Ce que je recommande : attendre le 6 déc.**, puis mettre à jour. **Décision finale de Félix (3 déc. 2026, 8 h 50)** : « Mettre à jour aujourd'hui » ; fait le 3 déc. (version 7.1.0, exception datée à la règle des 7 jours).
 - **Risques.** La vérification GitHub reste rouge jusque-là, ce qui masque un éventuel autre problème. Aucun risque pour l'application en ligne.
 
 ### Le test de l'ancien site qui échoue
 - **Contexte.** Sur la carte de l'accueil du site actuel, le test touche une pastille et en ouvre une voisine. Il échouait déjà avant la phase 9 ; le résultat dépend du jour.
-- **Ce que je recommande :** le laisser tel quel pour l'instant, et le rendre indépendant du jour quand tu le décideras.
+- **Ce que je recommande :** le laisser tel quel pour l'instant, et le rendre indépendant du jour quand tu le décideras. **Accord de Félix (2 déc. 2026, 11 h 57)** ; corrigé à la relance (passe 2, 3 déc.).
 - **Risques.** Un faux échec répété peut habituer à ignorer le rouge.

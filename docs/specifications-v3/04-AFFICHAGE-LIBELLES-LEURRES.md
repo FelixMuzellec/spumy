@@ -119,7 +119,7 @@ Raison du rang (une ligne par carte) : la composante qui la distingue le plus, a
 | Âge | `il y a N min` ou `il y a N h` | « Météo d'il y a 3 h » |
 | Photo | mention « Illustration » | — |
 
-**Contradiction résolue (proposée)** : le Design System (flèche de vent avec force Beaufort, phrase « vent de force 7 ») et la version 6 (vent en nœuds partout) divergent. Proposition : nœuds pour toute valeur de vent ; la force Beaufort n'apparaît que dans les raisons de sécurité, parce que les règles validées sont écrites en forces (PF-36), et toujours avec son équivalent en nœuds. C'est un choix d'affichage sur un point validé (V3-028) : il est soumis à Félix, pas appliqué d'office.
+**Contradiction résolue (X-04, validée par Félix le 2 déc. 2026, 9 h 50 : « ce qui est le plus pratique pour toi »)** : le Design System (flèche de vent avec force Beaufort, phrase « vent de force 7 ») et la version 6 (vent en nœuds partout) divergent. Proposition : nœuds pour toute valeur de vent ; la force Beaufort n'apparaît que dans les raisons de sécurité, parce que les règles validées sont écrites en forces (PF-36), et toujours avec son équivalent en nœuds.
 
 Termes interdits à l'écran : « V2 », « phase », « /10 », « sur 10 », « Pertinence », « Sans doute », « % de chances », « sûr », « sans danger ».
 

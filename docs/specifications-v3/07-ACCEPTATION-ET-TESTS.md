@@ -22,7 +22,7 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | --- | --- | --- | --- |
 | T-MOT-01 | I | changer toutes les Confiances ne change ni l'éligibilité ni l'ordre | REC-03, V-05 |
 | T-MOT-02 | U | aucune note publiée en nombre avec un critère ou l'eau inconnus | AP-04, REC-08 |
-| T-MOT-03 | C | coefficient hors plage utile : pas de note, groupe `hors_plage`, raison écrite (si AP-05 approuvé) | AP-05 |
+| T-MOT-03 | C | coefficient hors plage utile : pas de note, groupe `hors_plage`, raison écrite, seulement si la plage utile du poste est sourcée ; plage incertaine : note gardée, Confiance baissée (AP-05, 2 déc. 2026) | AP-05 |
 | T-MOT-04 | C | fenêtre servant au rang = meilleure fenêtre SAFE à note complète | AP-11 |
 | T-MOT-05 | C | 3, 4, 5 cartes et « + N autres » selon l'égalité stricte ; départage par temps puis identifiant au-delà de 5 | REC-05 |
 | T-MOT-06 | C | place réservée : jamais un spot « à vérifier », bloqué ou hors plage ; spots déplacés nommés | REC-06, D6-08 |
@@ -30,16 +30,22 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-MOT-08 | S | supprimer la règle « inconnu ≠ SAFE » fait échouer un test | SEC-02, PF-45 |
 | T-MOT-09 | C | 24 scénarios de la phase 6 rejoués sur le moteur intégré | QA-02 |
 | T-MOT-10 | I | la boîte à leurres et les champs V2 de Pertinence ne changent rien | REC-02, REC-10 |
-| T-MOT-11 | C | saison par zone de validité (si AP-03 (2) approuvé) : la zone vient de la position, jamais affichée | AP-03, PF-09 |
+| T-MOT-11 | C | saison : la table V2 s'applique partout ; la table nord n'est jamais appliquée (AP-03 : « ne rien changer », 2 déc. 2026 ; le test de zone de validité est sans objet) | AP-03, PF-09 |
 | T-MOT-12 | U | Confiance = minimum des six dimensions, dimension limitante nommée | AP-08 |
 | T-MOT-13 | C | désaccord des modèles : la sécurité lit le plus fort, à la pire heure | AP-10 |
+| T-MOT-14 | U | vent BORD : rafales connues converties en Beaufort ; « à vérifier » à force 5, « non recommandé » dès force 6 ; rafales inconnues : force du vent moyen + 1 ; bornes de chaque force testées de part et d'autre, d'après l'échelle de Beaufort en nœuds du document 04 | AP-10 (2 déc. 2026, 9 h 33, 10 h 23, 10 h 53) |
+| T-MOT-15 | U | lumière : 15 points au plus ; total des critères = 100 ; la nuit de décembre à février prend le bonus D3, borné et jamais au-dessus de 15 ; la lune, les nuages et la turbidité ne changent que la Confiance | AP-06 bis, D3 (3 déc. 2026) |
+| T-MOT-16 | U | vent rapporté à la côte : avec `Spot.azimutCoteDeg`, la composante perpendiculaire change le critère « vent et mer » ; sans azimut, note identique à la règle actuelle ; azimut sans source refusé par le schéma | D4 (3 déc. 2026) |
+| T-BAT-01 | U | vent BATEAU : « à vérifier » à force 4, « non recommandé » dès force 5, sur les rafales (sinon vent moyen + 1) ; jamais au-delà de la catégorie | SEC_VENT (2 déc. 2026) |
+| T-BAT-02 | U | houle BATEAU : seuils B, C, D, facteur 1,25 sur Hm0 à la côte, cambrure (0,035 et 0,05), « T < 5 s et Hs ≥ 0,8 m », Hs doublée en raz par vent contre le courant ; Hs ou période inconnues : jamais au vert | SEC_HOULE (3 déc. 2026, 17 h 43) |
+| T-BAT-03 | C | zone au-delà du temps de route maximal : gardée, rangée dans « Plus loin » avec son temps, jamais classée avec les autres ; aucun troisième score | filtre Route (3 déc. 2026, 17 h 46), V3-006 |
 
 ## 3. Tests de l'ajustement par les sorties (phase 13 ; écrits à la phase 10)
 
 | Id | Niveau | Test | Prouve |
 | --- | --- | --- | --- |
 | T-AJ-01 | U | 4 sorties, ou 5 dont 1 avec prise : aucun ajustement | seuil validé |
-| T-AJ-02 | U | multiplicateur borné (0,8 à 1,25 si AE-03 (B) approuvé) ; note dans [0 ; 100] | AE-03 |
+| T-AJ-02 | U | multiplicateur borné de 0,8 à 1,25 (AE-03 (B), validé le 2 déc. 2026) ; note dans [0 ; 100] | AE-03 |
 | T-AJ-03 | I | l'ajustement ne change ni l'état de sécurité, ni le groupe « à vérifier », ni la Confiance, ni le niveau de publication | 03 § 4.5 |
 | T-AJ-04 | I | importer les sorties d'un autre pêcheur ne change aucune note ajustée | décision du 27 nov., 6 h 05 |
 | T-AJ-05 | U | remise à zéro : note ajustée = note du modèle ; versions conservées | décision du 27 nov., 5 h 55 |
@@ -89,7 +95,9 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-SRV-02 | U | vigilance inconnue : jamais « aucune vigilance » | SEC-03 |
 | T-JRN-01 | U | Stop sans bilan : `resultat_inconnu` | JRN-01 |
 | T-JRN-02 | E | bredouille notée en 3 gestes | AC-P7-02 |
-| T-JRN-03 | U | effort = chrono moins les pauses | AC-P7-03 |
+| T-JRN-03 | U | effort = chrono moins les pauses ; sortie saisie après coup : durée déclarée (D1 refusé, 3 déc. 2026) | AC-P7-03 |
+| T-JRN-04 | U | toute sortie complète compte pour l'apprentissage, suivie en direct ou non ; `suivieEnDirect` ne filtre jamais, il ne sert qu'à l'indicateur de biais | D1 refusé (3 déc. 2026, 17 h 53) |
+| T-JRN-05 | U | l'apprentissage lit `conditions.prevues`, jamais réécrites ; une sortie saisie après coup lit la prévision archivée de son créneau ; sans prévision, elle compte à part | prévisions archivées (3 déc. 2026, 18 h 25) |
 | T-OFF-01 | E | hors ligne : bandeau, âges, marée et lumière calculées | OFF-02, OFF-03 |
 | T-SYNC-01 | U | conflit : les deux versions gardées, aucune perte | OFF-05 |
 | T-SYNC-02 | U | deux noms de pêcheur dans un dépôt : avertissement avant écriture | AC-P9-03 |

@@ -66,13 +66,13 @@ Repris de la phase 6 (04 § 6.1), sans assouplissement :
 | Note du modèle absente au départ (fourchette, qualitatif, « — ») ou nulle | non ; comptée à part (le rapport à la note n'existe pas) |
 | Sortie d'un autre pêcheur (importée) | jamais pour la note ajustée (décision du 27 nov., 6 h 05) |
 
-- **Effort** : durée du chrono, de Start à Stop, pauses exclues. Un effort de moins de 15 min (cas limite de la phase 6) ou qui passe minuit demande une confirmation, sans valeur corrigée d'office.
+- **Effort** : durée du chrono, de Start à Stop, pauses exclues ; pour une sortie saisie après coup (D1 refusé, Félix, 3 déc. 2026, 17 h 53 : « tout compte »), durée déclarée par la personne, avec ses heures de début et de fin. Un effort de moins de 15 min (cas limite de la phase 6) ou qui passe minuit demande une confirmation, sans valeur corrigée d'office.
 - **Bilan** : demandé au Stop ; jamais de 0 par défaut (JRN-01).
 - **Correction d'une saisie** : la version corrigée remplace l'ancienne, jamais comptée deux fois.
 
 ### 3.2 Apports retenus de la proposition de Gemini (relance, 3 déc. 2026)
 
-Examen : `docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md` (§ 2, et § 7 pour les références vérifiées). Les points D1 à D4 restent **À DÉCIDER par Félix** ; tant qu'il n'a pas répondu, la règle actuelle s'applique. Aucun point validé ne change (deux scores, note théorique dès le départ, aucune probabilité affichée, sécurité hors modèle).
+Examen : `docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md` (§ 2, et § 7 pour les références vérifiées). Les points D1 à D4 sont **tranchés par Félix le 3 déc. 2026** (D1 refusé, D2 sans objet, D3 accepté avec un faible poids, D4 accepté ; journal des décisions). Aucun point validé ne change (deux scores, note théorique dès le départ, aucune probabilité affichée, sécurité hors modèle).
 
 | Apport | Spécification proposée | Décision | État actuel |
 | --- | --- | --- | --- |
