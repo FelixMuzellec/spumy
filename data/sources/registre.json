@@ -1,23 +1,23 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 375,
-  "aEvaluer": 253,
+  "sources": 378,
+  "aEvaluer": 256,
   "avecUrl": 132,
-  "editeurs": 118,
+  "editeurs": 121,
   "editeurClasse": 365,
-  "groupes": 100,
+  "groupes": 103,
   "parFamille": {
    "1": 26,
-   "2": 51,
+   "2": 52,
    "3": 10,
    "4": 260,
    "6": 19,
-   "non fixée": 9
+   "non fixée": 11
   },
   "parType": {
-   "site, guide ou presse spécialisée": 275,
-   "institutionnel ou scientifique": 40,
+   "site, guide ou presse spécialisée": 277,
+   "institutionnel ou scientifique": 41,
    "texte réglementaire": 3,
    "administration": 5,
    "collectivité ou tourisme": 23,
@@ -2306,6 +2306,30 @@
     "constat": "fiches lues le 23 nov. 2026 par le moteur de recherche (Penmarc'h, Mousterlin, Cap Coz, etc.)",
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-cerema-et-shom-e4675d",
+   "texte": "Cerema et Shom — fiche « États de mer » (refmar.shom.fr) : H1/3 jusqu'à 10 à 25 % au-dessus de Hm0 en eau peu profonde",
+   "editeur": "Cerema et Shom",
+   "url": null,
+   "type": "institutionnel ou scientifique",
+   "famille": 2,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:sec-houle"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:cerema-et-shom"
   },
   {
    "id": "src-chtipecheur-com-05a3c0",
@@ -7130,7 +7154,8 @@
    "famille": 2,
    "niveau_v2": 1,
    "utilise_par": [
-    "connaissance:bateau:sec-categorie-conception"
+    "connaissance:bateau:sec-categorie-conception",
+    "connaissance:bateau:sec-houle"
    ],
    "evaluation": {
     "statut": "à évaluer",
@@ -7715,6 +7740,7 @@
    "utilise_par": [
     "connaissance:bateau:sec-bms",
     "connaissance:bateau:sec-etat-mer",
+    "connaissance:bateau:sec-houle",
     "connaissance:bateau:sec-visibilite"
    ],
    "evaluation": {
@@ -9679,6 +9705,30 @@
     "famille_inferee": 4,
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-omm-n-702-713c8a",
+   "texte": "OMM n° 702 — Guide to Wave Analysis and Forecasting, § 1.2.5, 1.2.7, 1.3.6 et 8.3.1 (lu en passe 2, 3 déc. 2026)",
+   "editeur": "OMM n° 702",
+   "url": null,
+   "type": "site, guide ou presse spécialisée",
+   "famille": null,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:sec-houle"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:omm-n-702"
   },
   {
    "id": "src-open-meteo-6ff871",
@@ -14275,6 +14325,30 @@
     "famille_inferee": 6,
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-wolfson-unit-e4e4ad",
+   "texte": "Wolfson Unit — rapport 2900 rév. 11 (2024), essais de chavirement d'un bateau de pêche de 10 m",
+   "editeur": "Wolfson Unit",
+   "url": null,
+   "type": "site, guide ou presse spécialisée",
+   "famille": null,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:sec-houle"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:wolfson-unit"
   }
  ]
 }
