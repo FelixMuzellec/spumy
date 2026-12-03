@@ -70,6 +70,21 @@ Repris de la phase 6 (04 § 6.1), sans assouplissement :
 - **Bilan** : demandé au Stop ; jamais de 0 par défaut (JRN-01).
 - **Correction d'une saisie** : la version corrigée remplace l'ancienne, jamais comptée deux fois.
 
+### 3.2 Apports retenus de la proposition de Gemini (relance, 3 déc. 2026)
+
+Examen : `docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md` (§ 2, et § 7 pour les références vérifiées). Les points D1 à D4 restent **À DÉCIDER par Félix** ; tant qu'il n'a pas répondu, la règle actuelle s'applique. Aucun point validé ne change (deux scores, note théorique dès le départ, aucune probabilité affichée, sécurité hors modèle).
+
+| Apport | Spécification proposée | Décision | État actuel |
+| --- | --- | --- | --- |
+| Sorties suivies en direct | Seule une sortie démarrée par Start **avant sa première prise** entre dans l'apprentissage du spot ; une sortie saisie après coup, même complète, est gardée au journal et comptée à part (`JournalEntry.suivieEnDirect`, document 06) | D1 | le tableau 3.1 exige déjà l'effort du chrono et exclut les prises ajoutées après coup ; D1 ferme le cas d'une sortie entière saisie après coup |
+| Prévisions archivées | Au Start, la sortie garde les **valeurs prévues** des variables du moteur pour son créneau (`conditions.prevues`, avec le modèle et l'heure de la prévision), jamais réécrites ; l'apprentissage lit ces valeurs, pas la météo constatée après coup. Les épreuves sur l'archive peuvent relire l'API Historical Forecast d'Open-Meteo, disponible depuis fin 2022 environ selon le modèle | retenu (sans changement validé) | `JournalEntry.instantane` garde déjà les scores au départ |
+| Fenêtre de marée propre à chaque spot | La phase favorable vient de la fiche du spot (fenêtres « prime » et « bonne »), jamais d'un terme commun à tous les spots ; l'ajustement par les sorties l'affine spot par spot | déjà spécifié | C1 de la V2, reprise par AP-02 (`02-CONTRAT-MOTEUR-BORD.md`) : conforme |
+| Vent rapporté à la côte | Composante du vent perpendiculaire à la côte (vent de mer ou de terre), calculée avec l'azimut de la côte du spot (`Spot.azimutCoteDeg`, document 06), donnée de fiche sourcée, jamais devinée ; sans azimut, pas de terme | D4 | aucune donnée d'azimut aujourd'hui |
+| Lumière × saison | Léger bonus de lumière basse dont le signe peut dépendre de la saison ; faible poids, Confiance basse | D3, avec AP-06 bis | `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` |
+| Probabilité de capture | Interne seulement, jamais affichée sans calibration validée | D2 (dans la ligne d'AE-02) | AE-02 |
+
+**Validation (K-01 à K-03).** Les mesures se font sur des **blocs chronologiques** (par saison : on apprend sur les saisons passées, on mesure sur la suivante), jamais sur un découpage aléatoire des sorties, qui mélangerait des jours voisins et flatterait le modèle. K-01 (score de Brier rapporté à une référence naïve) et K-02 (pente de fiabilité, avec la règle d'AP-13) se calculent sur la probabilité interne ; K-03 (aire ROC) sur la note. Seuils inchangés (`docs/regles/KPI.md`).
+
 ## 4. Note ajustée d'un spot (décisions du 27 nov. 2026, 5 h 46 à 5 h 55)
 
 ### 4.1 Ce qui est décidé (rappel)
