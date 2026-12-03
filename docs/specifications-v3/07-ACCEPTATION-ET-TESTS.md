@@ -64,6 +64,7 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-AFF-06 | C | un seul chiffre par spot, sans libellé sur la carte, la pastille et la liste ; la part de tes sorties et le chiffre théorique dans le détail de la fiche seulement | AE-04 |
 | T-AFF-07 | E | Top vide : phrase, zone « À vérifier » ouverte, bande de 24 h neutre | AC-P1-06 |
 | T-AFF-08 | U | raisons « à vérifier » : libellés uniques du document 04 § 5 | REC-07 |
+| T-AFF-09 | E | carte, tous les spots, à plusieurs dates (au moins trois, dont un jour de recouvrement connu) et à chaque niveau de zoom de 9 à 15 : pour chaque spot, un point où `document.elementFromPoint` renvoie sa zone de toucher ou sa pastille de groupe ; au plus un toucher de plus (dépliage) pour l'atteindre ; zones de 48 px sans chevauchement ; le toucher ouvre la carte de ce spot et d'aucun autre | AC-UX-10, D-11 |
 
 ## 5. Leurres conseillés
 

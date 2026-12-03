@@ -79,7 +79,8 @@ function fakeGitHub(opts = {}) {
 
 // v8.9 — Le verdict dépend de l'heure (un créneau fini n'est plus proposé) : les parcours tournent à une heure
 // fixe, aujourd'hui à 06h30 à Paris, l'horloge avançant ensuite normalement.
-const parisToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+// E2E_DATE=AAAA-MM-JJ rejoue les parcours à une autre date (relance de la phase 9 : e2e vérifié à plusieurs dates).
+const parisToday = /^\d{4}-\d{2}-\d{2}$/.test(process.env.E2E_DATE || "") ? process.env.E2E_DATE : new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const parisOffsetMs = (ms) => Date.parse(new Date(ms).toLocaleString("sv-SE", { timeZone: "Europe/Paris" }).replace(" ", "T") + "Z") - ms;
 const FIXED_NOW = (() => { const guess = Date.parse(`${parisToday}T06:30:00Z`); return guess - parisOffsetMs(guess); })();
 const CLOCKED = new WeakSet();
@@ -106,6 +107,38 @@ async function openApp(site, { scenario = "nominal", sync = null, gh = null, ini
   return { ctx, page, errors, om };
 }
 const T = (page) => page.evaluate(() => document.body.innerText);
+// Point de la carte où un toucher choisit réellement ce spot : document.elementFromPoint y renvoie une zone de
+// toucher de la carte (disque ou zone élargie) et, comme dans l'application (home.jsx, « le disque le plus proche
+// du doigt »), le centre le plus proche est celui du spot. Grille 9 × 9 sur sa zone de toucher. Sinon, zoom à la
+// molette centré sur le spot, comme un utilisateur (jusqu'à 3 fois).
+async function visibleTap(page, sel, zooms = 3) {
+  for (let z = 0; z <= zooms; z++) {
+    const r = await page.evaluate((sel) => {
+      const el = document.querySelector(sel); if (!el) return null;
+      const zone = document.querySelector(sel.replace("gspot-", "gspot-hit-")) || el;
+      const c = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      const [cx, cy] = c(el);
+      const centres = [...document.querySelectorAll("path.gspot")].map((e) => [e, ...c(e)]);
+      const b = zone.getBoundingClientRect();
+      for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) {
+        const x = b.left + (b.width * i) / 10, y = b.top + (b.height * j) / 10;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !(hit.classList.contains("gspot") || hit.classList.contains("gspot-hit"))) continue;
+        let best = null, dmin = Infinity;
+        for (const [e, ex, ey] of centres) { const d = Math.hypot(ex - x, ey - y); if (d < dmin) { dmin = d; best = e; } }
+        if (best === el) return { x, y };
+      }
+      return { cx, cy };
+    }, sel);
+    if (!r) return null;
+    if (r.x != null) return r;
+    if (z === zooms) return null;
+    await page.mouse.move(r.cx, r.cy); await page.mouse.wheel(0, -240); await page.waitForTimeout(700);
+  }
+  return null;
+}
+
 const waitCalls = async (om, n, ms = 8000) => { const t0 = Date.now(); while (om.calls < n && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 50)); };
 const waitText = (page, re, ms = 15000) => page.waitForFunction((src) => new RegExp(src).test(document.body.innerText), re.source, { timeout: ms });
 const READY = /Conditions du jour/;
@@ -280,8 +313,13 @@ const btn = (page, name) => page.getByRole("button", { name }).first();
   ok(best && top[0] && parseFloat(best.score.replace(",", ".")) === top[0].sc, "accueil : le premier de la liste a la meilleure pastille de la carte");
   // Toucher un spot sur la carte : sa note et le lien de sa fiche.
   await page.locator("#home-app .leaflet-container").scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
-  const b = await page.locator("path.gspot-concarneau-trevignon").boundingBox().catch(() => null);
-  if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  // Relance de la phase 9 (accord de Félix, 2 déc. 2026, 11 h 57) : la pastille de l'Aven et du Bélon recouvre
+  // parfois le centre de celle de Trévignon. Le test touche un point de la pastille réellement visible
+  // (document.elementFromPoint) ; si elle est entièrement recouverte, il zoome d'abord sur elle, comme un
+  // utilisateur. Limite consignée : au-delà de trois zooms, le test échoue (pastille inatteignable).
+  const tap = await visibleTap(page, "path.gspot-concarneau-trevignon");
+  ok(tap != null, "carte de l'accueil : la pastille de Trévignon est atteignable au toucher (zoom compris)");
+  if (tap) await page.mouse.click(tap.x, tap.y);
   await page.waitForTimeout(300);
   const card = await page.evaluate(() => { const r = document.querySelector('[aria-label="Spot choisi sur la carte"]'); return r ? { t: r.innerText, href: r.querySelector("a")?.getAttribute("href") } : null; });
   ok(card && /Pointe de Trévignon/.test(card.t) && /Guide Concarneau/.test(card.t) && /Favorabilité \d{1,3} sur 100|Note \d,\d|Non proposé/.test(card.t) && card.href === "concarneau.html#spot=trevignon", "carte de l'accueil : toucher un spot donne sa note et le lien de sa fiche" + ` — ${JSON.stringify(card)}`);

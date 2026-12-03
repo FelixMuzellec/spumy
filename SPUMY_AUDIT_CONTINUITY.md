@@ -47,9 +47,18 @@ Lancée le 3 déc. 2026 à 8 h 24 ; aucun commit ni état consigné (constat de 
 
 ## Relance — passe 2
 
-- **Fait** : décision du 3 déc., 8 h 44, au journal ; source ajoutée à PF-14, pare-feux régénérés (2143/2143) ; section « Deux passes » du cadrage remplacée par un renvoi à `PHASE-9-PASSES.md`.
-- **En cours** : reprise du travail de la passe 1 (cadrage, dans l'ordre des points 1 à 7, sauf `cross-spawn`).
-- **Prochaine action** : voir la dernière mise à jour de cette section.
+Lancée le 3 déc. 2026 à 13 h 31. La passe 1 n'ayant rien laissé, la passe 2 a repris son travail.
+- **Fait** :
+  - tâches de `PHASE-9-PASSES.md` : décision du 3 déc. (8 h 44) au journal, sources de PF-14, renvoi du cadrage, continuité ;
+  - point 3 (houle en BATEAU) : seuils proposés et sourcés, `docs/SPEC-MOTEUR-BATEAU.md`, SEC_HOULE (À DÉCIDER par Félix) ;
+  - point 4 (lumière) : réponses de Félix vérifiées une à une, `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` ; la recommandation (b) d'AP-06 bis tient ;
+  - point 7 (Gemini) : références et chiffres vérifiés, `10-EXAMEN-PROPOSITION-GEMINI.md` § 7 (2 références introuvables, 3 chiffres corrigés, licence d'Open-Meteo non commerciale) ;
+  - point 1 (deux scores) : la « Pertinence (0 à 100) » de `SPEC-MOTEUR-BATEAU.md` § 5, troisième score contraire à V3-006, devient des filtres de faisabilité (forme à confirmer par Félix) ;
+  - point 2 (vent) : seuils et exemples en nœuds cohérents dans 02 et 04 ;
+  - point 6 (Trévignon) : e2e corrigé (point réellement touchable, zoom au besoin, `tests/e2e.mjs`, `visibleTap`) : 850/850 le 3 déc. ; rejoué à d'autres dates (`E2E_DATE`) ; exigence V3 AC-UX-10 et test T-AFF-09 ajoutés (01, 07).
+- **Recherches faites par des agents séparés, sources lues** ; leur contre-vérification indépendante reste à faire (passe 3).
+- **Reste de la passe 1, dans l'ordre** : intégrer aux spécifications les apports retenus de Gemini (sorties suivies en direct, prévisions archivées, fenêtre de marée par spot, vent rapporté à la côte) et aligner K-01 à K-03 ; remettre en question les autres paramètres du moteur ; guide d'architecture (`docs/architecture/GUIDE-ARCHITECTURE.md`) ; rapport `PHASE-9.md` ; demandes à Félix (AP-09 d'abord, puis houle, lumière, D1 à D4, filtres BATEAU, licence Open-Meteo).
+- **Prochaine action** : passe 3 (19 h 01) : finir ce reste, puis relecture indépendante n° 2 ; la relecture n° 1 (faits et sources) contre-vérifie les trois recherches ci-dessus.
 
 ## Règle de passation (limite de crédits, référentiel § 3.6)
 

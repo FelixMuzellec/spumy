@@ -256,3 +256,4 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 | AC-UX-07 | Chargement : squelettes sans statut provisoire (UX-07) | test |
 | AC-UX-08 | Toutes les photos marquées « Illustration » (CR-10) | test |
 | AC-UX-09 | Critères CR-01 à CR-16 (REVUES § 13), pris tels quels (PF-40) | recette |
+| AC-UX-10 | Carte : à chaque niveau de zoom, chaque spot est atteignable en un toucher de plus au plus. Les pastilles qui se recouvrent sont regroupées en une pastille de groupe (nombre de spots, meilleure note du groupe), dépliée au toucher ; zones de toucher de 48 px sans chevauchement (D-11, AC-UX-03). Le toucher choisit toujours le spot montré sous le doigt, jamais un voisin caché (accord de Félix, 2 déc. 2026, 11 h 57 ; défaut constaté sur le site V2, où la pastille de l'Aven et du Bélon recouvre certains jours celle de Trévignon) | test T-AFF-09 |

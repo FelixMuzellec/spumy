@@ -46,7 +46,7 @@ données qualifiées ─► sécurité de la sortie (départ → zone → retour
                             ▼
       par zone et par espèce ouverte à la pêche :
           favorabilité (conditions × présence)       0 à 100
-          pertinence (ton bateau, ton matériel, la route)  0 à 100
+          (faisabilité : technique, route, réglementation = filtres, pas un score)
           confiance (données, modèles, preuves, sorties)   0 à 100
                             ▼
       réponse : sortir ou non ; où ; quelle espèce ; quelle technique ; jusqu'à quelle heure
@@ -69,7 +69,7 @@ Trois différences avec le BORD :
 | Vitesse de route | 15 nœuds | temps de route, heure de retour |
 | Tes limites, plus strictes que celles du bateau (vent, mer) | force 4, 1 m | SEC_VENT, SEC_MER |
 | Seul à bord : oui ou non | oui | SEC_SEUL |
-| Matériel : cannes (plage de poids), poids de tête ou de jig le plus lourd, techniques | 90 à 210 g | pertinence |
+| Matériel : cannes (plage de poids), poids de tête ou de jig le plus lourd, techniques | 90 à 210 g | faisabilité (§ 5) |
 
 Sans profil, le moteur ne note pas : il demande le profil. Il ne suppose ni catégorie ni armement.
 
@@ -269,15 +269,15 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 - Présence : solitaire ; frai en fin d'hiver et au début du printemps (FishBase).
 - La confiance reste faible tant que la saison en côte n'est pas sourcée.
 
-## 5. Pertinence (0 à 100) : ton bateau, ton matériel, la route
+## 5. Faisabilité : ton bateau, ton matériel, la route (filtres, pas un score)
 
-| Part | Points | Règle |
+**Mise en conformité de la relance (passe 2, 3 déc. 2026).** La version précédente donnait ici une « Pertinence (0 à 100) », troisième score contraire à V3-006 (« Deux scores : Favorabilité et Confiance ; Pertinence dépréciée », VALIDÉE) et au point 1 du cadrage (« une Favorabilité et une Confiance, et rien d'autre », BORD et BATEAU), ainsi qu'à AC-P11-03 et AC-UX-05. Ses trois parts deviennent des **filtres** qui retirent une proposition, avec sa raison ; aucune ne fait varier un chiffre. La forme des filtres ci-dessous est une proposition, à confirmer par Félix ; le retrait du troisième score applique une décision validée.
+
+| Filtre | Règle | Effet |
 | --- | --- | --- |
-| Technique possible pour l'espèce, à cette profondeur et dans ce courant | 50 | Poids de tête ou de jig nécessaire estimé d'après la profondeur et la dérive (HYPOTHÈSE à sourcer), comparé à ta canne et à ton matériel |
-| Route | 30 | Temps de route depuis ton port à ta vitesse ; plein au-delà d'un temps maximal choisi par toi |
-| Réglementation | 20 | Espèce ouverte, taille et quota connus, rappel du marquage et de la déclaration RecFishing ; 12 hameçons au plus en tout sur les lignes à main et de traîne (un train de plumes compte) |
-
-Une espèce fermée n'a pas de pertinence : elle n'est pas proposée. C'est le cas du lieu jaune de janvier à avril : la pêche avec relâcher y est aussi interdite.
+| Technique possible pour l'espèce, à cette profondeur et dans ce courant | Poids de tête ou de jig nécessaire estimé d'après la profondeur et la dérive (HYPOTHÈSE à sourcer), comparé à ta canne et à ton matériel | Technique hors de ton matériel : non proposée, avec la raison (« il faudrait environ 150 g ; ta canne va jusqu'à 120 g ») ; aucune technique possible : espèce non proposée sur cette zone |
+| Route | Temps de route depuis ton port à ta vitesse, comparé au temps maximal choisi par toi | Au-delà : zone non proposée, avec la raison ; la distance d'un abri reste une règle de sécurité (SEC_ARMEMENT) |
+| Réglementation | Espèce ouverte, taille et quota connus ; 12 hameçons au plus en tout sur les lignes à main et de traîne (un train de plumes compte) | Espèce fermée : non proposée (lieu jaune de janvier à avril, relâcher compris) ; taille, quota, marquage et déclaration RecFishing : rappels affichés, jamais notés |
 
 ## 6. Confiance (0 à 100)
 
@@ -366,6 +366,6 @@ Gardé tel quel, et testé :
 - `fitModel`, `predictRate` et `curveOf` (apprentissage personnel) ;
 - `fetchPoints` (`wx.js`).
 
-À ajouter en phase 10 : `src/bateau/engine/` (sécurité, favorabilité par espèce, pertinence, confiance, réglementation des espèces) ; dans `wx.js`, la visibilité, l'orage et le courant ; le profil du bateau.
+À ajouter en phase 10 : `src/bateau/engine/` (sécurité, favorabilité par espèce, filtres de faisabilité, confiance, réglementation des espèces) ; dans `wx.js`, la visibilité, l'orage et le courant ; le profil du bateau.
 
 Les données de chaque espèce et de sa réglementation vont dans `data/` ; le code n'en contient aucune.
