@@ -63,7 +63,7 @@ Règles de contrat :
 - `Favorability.affichee` est la seule valeur lue par l'interface pour la couleur, le chiffre, le filtre et le rang.
 - `JournalEntry.instantane` est écrit une fois, au départ de la sortie, et n'est jamais recalculé (JRN-06).
 - Les champs V2 de Pertinence et de boîte complète sont lus une fois à la migration, puis ignorés (REC-02).
-- `JournalEntry.conditions.prevues` est écrit au Start (valeurs prévues des variables du moteur sur le créneau, modèle et heure de la prévision) et n'est jamais réécrit ; l'apprentissage le lit à la place de `observees` (document 03 § 3.2).
+- `JournalEntry.conditions.prevues` est écrit au Start (valeurs prévues des variables du moteur sur le créneau, modèle et heure de la prévision) et n'est jamais réécrit ; que l'apprentissage le lise à la place de `observees` est proposé avec D1, **À DÉCIDER** par Félix (document 03 § 3.2).
 - `Spot.azimutCoteDeg` (nombre ou `null`, avec sa source) : orientation de la côte du spot, pour le vent rapporté à la côte (D4) ; `null` = pas de terme, jamais une valeur devinée.
 
 ## 3. Services, API, permissions, erreurs, repli

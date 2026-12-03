@@ -135,7 +135,7 @@ Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des
 - La Division 240 ne fixe aucune limite de vent ni de mer : elle lie l'armement à la distance d'un abri (VÉRIFIÉ, mer.gouv.fr).
 - Non vérifié, donc non utilisé : la règle « vague de chavirement = 30 à 55 % de la longueur » (sources bloquées) ; la définition de la vague dans ISO 12217 (norme payante).
 
-**Seuils proposés** (Hs = hauteur significative Open-Meteo ; pire moment du créneau ; cambrure S = Hs / (1,56 × T²))
+**Seuils proposés** (pire moment du créneau ; cambrure S = Hs / (1,56 × T²)). **Hs = 1,25 × la hauteur significative d'Open-Meteo (Hm0)** pour toute zone côtière ou peu profonde, puisque H1/3, la grandeur de la directive, peut y dépasser Hm0 de 10 à 25 % (INFÉRÉ, fiche Cerema-Shom) ; au large, Hs = Hm0. Correction de la relecture indépendante (passe 2) : sans ce facteur, le seuil « non recommandé » serait trop permissif à la côte.
 
 | Cat. | Niveau | Règle | Statut |
 |---|---|---|---|
@@ -151,7 +151,9 @@ Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des
 | C, D | À vérifier | zone de raz (SEC_RAZ) avec vent contre le courant : Hs du modèle doublée avant d'appliquer les seuils | INFÉRÉ (Iroise) ; liste des zones : HYPOTHÈSE |
 | Toutes | jamais vert | Hs ou période inconnues : à vérifier | règle produit (cadrage, point 3) |
 
-Changements par rapport à la règle actuelle : la marge de 20 % sous la limite de catégorie, non sourcée, est remplacée pour la catégorie D par le seuil inféré de 0,25 m ; la cambrure s'ajoute au seuil fixe de période. À vérifier dans la documentation d'Open-Meteo (page non lue par la recherche) : période moyenne ou de pic (une période moyenne, plus courte, rend la règle plus prudente), prise en compte des courants de marée, résolution à la côte (« précision limitée en zone côtière », documentation Marine). La cambrure de la houle seule et celle de la mer du vent sont à calculer séparément.
+Point résiduel pour Félix, catégorie D : la directive admet 0,3 m de H1/3 avec des vagues occasionnelles de 0,5 m au plus, alors qu'à 0,3 m la vague maximale attendue est d'environ 0,6 m (OMM) ; la proposition garde la limite de la directive pour « non recommandé » et met « à vérifier » dès 0,25 m.
+
+Changements par rapport à la règle actuelle : la marge de 20 % sous la limite de catégorie, non sourcée, est remplacée pour la catégorie D par le seuil inféré de 0,25 m ; la cambrure s'ajoute au seuil fixe de période. À vérifier dans la documentation d'Open-Meteo (page non lue par la recherche) : période moyenne ou de pic (une période moyenne, plus courte, rend la règle plus prudente), prise en compte des courants de marée, résolution à la côte. La documentation Marine signale une « précision limitée en zone côtière » pour les marées, les courants et le niveau de la mer (pas explicitement pour les vagues) et indique que ses courants incluent la marée (relecture indépendante, passe 2). La cambrure de la houle seule et celle de la mer du vent sont à calculer séparément.
 
 ### SEC_BMS — bulletin météorologique spécial
 - Météo-France émet un BMS côte dès que le vent observé ou prévu atteint la force 7, jusqu'à 20 milles des côtes (VÉRIFIÉ).

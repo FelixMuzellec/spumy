@@ -64,7 +64,7 @@ Chaque point est présenté avec son contexte, son enjeu, la recommandation et l
 
 ## 6. Références citées par Gemini (à vérifier une à une à la relance)
 
-Biologie : de Pontual et al. 2019 (ICES JMS 76(2):501-515) et 2023 (ICES JMS 80(6):1606-1620) ; Claireaux, Couturier, Groison 2006 (J Exp Biol 209:3420-3428) ; Stoner 2004 (J Fish Biol 65:1445-1471) ; Sánchez-Vázquez et al. 1998 (Chronobiol Int 15(6):607-622, VÉRIFIÉ) et 1995 (J Biol Rhythms) ; Cerezo Valverde et al. 2005 (Physiol Behav 85(4):394-403) ; Laffaille et al. 2001 (Estuaries 24:116-125) ; Stamp 2021 (thèse, Plymouth) ; Rodríguez-García et al. 2024 (Fishes 9(5):173, VÉRIFIÉ) ; Pichavant et al. 2001 (J Fish Biol 59(4):875-883) ; Le Luherne et al. 2017 (PLoS ONE 12(1):e0170110) ; Montgomery et al. 2021 (bioRxiv) et PMC9374223 (2022) ; Pickett et Pawson 1994 ; VanderWeyst 2014 (Bemidji State).
+Biologie : de Pontual et al. 2019 (ICES JMS 76(2):501-515) et 2023 (ICES JMS 80(6):1606-1618, pages corrigées au § 7) ; Claireaux, Couturier, Groison 2006 (J Exp Biol 209:3420-3428) ; Stoner 2004 (J Fish Biol 65:1445-1471) ; Sánchez-Vázquez et al. 1998 (Chronobiol Int 15(6):607-622, VÉRIFIÉ) et 1995 (J Biol Rhythms) ; Cerezo Valverde et al. 2005 (Physiol Behav 85(4):394-403) ; Laffaille et al. 2001 (Estuaries 24:116-125) ; Stamp 2021 (thèse, Plymouth) ; Rodríguez-García et al. 2024 (Fishes 9(5):173, VÉRIFIÉ) ; Pichavant et al. 2001 (J Fish Biol 59(4):875-883) ; Le Luherne et al. 2017 (PLoS ONE 12(1):e0170110) ; Montgomery et al. 2021 (bioRxiv) et PMC9374223 (2022) ; Pickett et Pawson 1994 ; VanderWeyst 2014 (Bemidji State).
 Statistique : Hilbe 2011 ; Peduzzi et al. 1996 (J Clin Epidemiol 49(12):1373-1379) ; MacKenzie et al. 2002 (Ecology 83(8):2248-2255) ; Brier 1950 ; Cameron et Miller 2015 ; Harrell 2015. Ajoutées par Claude : van Smeden et al. 2019 (Stat Methods Med Res) ; Riley et al. 2020 (BMJ 368:m441).
 Données : Météo-France AROME et ARPEGE (data.gouv.fr) ; Copernicus Marine IBI_ANALYSISFORECAST_PHY_005_001 ; Shom SPM, API et REFMAR ; api-maree.fr ; Hub'Eau Hydrométrie v2 ; Open-Meteo Marine.
 
@@ -82,7 +82,7 @@ Faite par un agent de recherche séparé, sources lues (Archimer, éditeurs, PMC
 | Le Luherne et al. 2017 : aucun poisson au-delà de 0,35 kg/m² | VÉRIFIÉ | Juvéniles, un seul site touché en baie de Saint-Brieuc : constat local, pas une règle. |
 | Sánchez-Vázquez et al. 1995 | VÉRIFIÉ | *J Biol Rhythms* 10(3):256-266 ; alimentation de jour comme de nuit (« dual phasing »). |
 | Cerezo Valverde et al. 2005 | **NON TROUVÉ** | L'auteur travaille sur le poulpe ; à retirer. |
-| Montgomery et al. 2021 ; PMC9374223 | **NON TROUVÉ** | À retirer. |
+| Montgomery et al. 2021 ; PMC9374223 | **MAL ATTRIBUÉ** | PMC9374223 existe et porte sur le bar : Stavrakidis-Zachou et al. 2022, *PLoS ONE* 17(8):e0272510 (juvéniles acclimatés à de fortes températures) ; citer sous ce nom. « Montgomery et al. 2021 » : non vérifiable, à retirer (relecture indépendante, passe 2). |
 | VanderWeyst 2014 | VÉRIFIÉ, portée nulle | Rapport d'étudiant ; effet **nul** de la pression sur la perchaude en laboratoire : n'appuie aucun effet barométrique (la conclusion « pression hors du noyau » tient par l'argument physique). |
 | Stoner 2004 ; Stamp 2021 ; Pickett et Pawson 1994 | VÉRIFIÉ (Stoner : titre seul) | — |
 | Peduzzi 1996 ; MacKenzie 2002 ; van Smeden 2019 ; Riley 2020 ; Brier 1950 (*Mon. Wea. Rev.* 78:1-3) ; Hilbe 2011 ; Harrell 2015 | VÉRIFIÉ | — |
@@ -93,4 +93,4 @@ Faite par un agent de recherche séparé, sources lues (Archimer, éditeurs, PMC
 | Shom REFMAR | VÉRIFIÉ, nuance | Observations libres (Etalab 2.0, citation obligatoire) ; **les prédictions de marée de data.shom.fr demandent une clé ou un abonnement**. |
 | Copernicus Marine IBI_ANALYSISFORECAST_PHY_005_001 | VÉRIFIÉ | Compte gratuit obligatoire : incompatible avec une application sans secret (V3-004) sans relais. |
 
-**Effet sur l'examen.** Le verdict ne change pas. Deux références de Gemini sont introuvables et doivent être retirées ; trois chiffres sont mal attribués ou mal lus. Cela confirme qu'aucun chiffre de la proposition n'entre dans le moteur sans sa source lue. Point nouveau pour Félix (avec D1 à D4) : la licence d'Open-Meteo, gratuite seulement pour un usage non commercial.
+**Effet sur l'examen.** Le verdict ne change pas. Une référence de Gemini est introuvable (Cerezo Valverde 2005), une autre est mal attribuée (PMC9374223, en réalité Stavrakidis-Zachou et al. 2022) ; trois chiffres sont mal attribués ou mal lus. Cela confirme qu'aucun chiffre de la proposition n'entre dans le moteur sans sa source lue. Point nouveau pour Félix (avec D1 à D4) : la licence d'Open-Meteo, gratuite seulement pour un usage non commercial.
