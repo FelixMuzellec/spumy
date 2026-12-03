@@ -121,6 +121,38 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
   - non recommandé au-delà de ta limite ou de celle du bateau.
 - Vent ou vagues inconnus sur le créneau : **à vérifier**.
 
+### SEC_HOULE — houle critique selon la catégorie (proposition de la relance, À DÉCIDER par Félix)
+
+Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des sources primaires la hauteur et la période critiques, et la cambrure. Recherche faite le 3 déc. 2026 (passe 2) par un agent de recherche séparé, sources lues ; contre-vérification par une autre passe à faire (passe 3). Rien n'est appliqué avant la réponse de Félix.
+
+**Ce qui est établi**
+- Les limites de catégorie de la directive 2013/53/UE (annexe I) sont des **hauteurs significatives H1/3**, pas des hauteurs maximales ; D : jusqu'à 0,3 m, « vagues occasionnelles de 0,5 m de hauteur maximale » (VÉRIFIÉ, texte de la directive, copie legislation.gov.uk/eudr/2013/53/annexes). Elles se comparent donc à la hauteur significative d'Open-Meteo Marine (Hm0, issue d'un spectre). En eau peu profonde, H1/3 peut dépasser Hm0 de 10 à 25 % (VÉRIFIÉ, fiche Cerema-Shom « États de mer », refmar.shom.fr).
+- Vague maximale : Hmax ≈ 2,0 × H1/3 ≈ 1,9 × Hm0 sur environ 6 h (VÉRIFIÉ, OMM n° 702, § 1.3.6). Le facteur 1,6 parfois cité n'y figure pas.
+- Longueur d'onde au large : L = 1,56 × T² ; une vague déferle au-delà d'une cambrure H/L d'environ 1/7 et dépasse rarement 1/10 (VÉRIFIÉ, OMM n° 702, § 1.2.5 et 1.2.7).
+- Échelle de Météo-France : peu agitée 0,5 à 1,25 m ; agitée 1,25 à 2,5 m ; forte 2,5 à 4 m (VÉRIFIÉ, Guide marine de Météo-France, oct. 2022, p. 31).
+- Vagues contre le courant : plus cambrées et en général plus hautes (VÉRIFIÉ, OMM n° 702, § 8.3.1). En Iroise, la marée module la hauteur significative jusqu'à la moitié de sa valeur moyenne en vives-eaux, avec un raidissement rapide qui favorise le déferlement (VÉRIFIÉ, Ardhuin et al. 2012, *J. Phys. Oceanogr.* 42) ; Météo-France signale une navigation « particulièrement dangereuse » par vent opposé au courant (Le Cam et Baraer 2012, Archimer).
+- Petit bateau en essais : un bateau de pêche de 10 m chavire dans des vagues courtes et cambrées de 1,15 à 1,2 m (période 2,75 à 2,8 s) ; « des vagues courtes et cambrées sont aussi critiques que de plus grandes » (VÉRIFIÉ, Wolfson Unit, rapport 2900 rév. 11, 2024).
+- La Division 240 ne fixe aucune limite de vent ni de mer : elle lie l'armement à la distance d'un abri (VÉRIFIÉ, mer.gouv.fr).
+- Non vérifié, donc non utilisé : la règle « vague de chavirement = 30 à 55 % de la longueur » (sources bloquées) ; la définition de la vague dans ISO 12217 (norme payante).
+
+**Seuils proposés** (Hs = hauteur significative Open-Meteo ; pire moment du créneau ; cambrure S = Hs / (1,56 × T²))
+
+| Cat. | Niveau | Règle | Statut |
+|---|---|---|---|
+| D | Non recommandé | Hs > 0,3 m | VÉRIFIÉ (directive) |
+| D | À vérifier | Hs ≥ 0,25 m (2 × 0,25 = 0,5 m, la vague occasionnelle maximale de la directive) | INFÉRÉ |
+| C | Non recommandé | Hs > 2,0 m | VÉRIFIÉ (directive) |
+| C | À vérifier | Hs ≥ 1,25 m (« agitée ») | seuil VÉRIFIÉ ; son usage comme règle : HYPOTHÈSE (règle actuelle, gardée) |
+| B | Non recommandé | Hs > 4,0 m | VÉRIFIÉ (directive) |
+| B | À vérifier | Hs ≥ 2,5 m (« forte ») | HYPOTHÈSE |
+| Toutes | Non recommandé | S ≥ 0,05 (Hmax ≈ 2 Hs, donc Hmax/L ≥ 1/10, la limite pratique de l'OMM et la cambrure des chavirements en essais) ; par exemple Hs 1,0 m avec T ≤ 3,6 s | INFÉRÉ |
+| Toutes | À vérifier | S ≥ 0,035 | HYPOTHÈSE |
+| C, D | À vérifier | règle actuelle « T < 5 s et Hs ≥ 0,8 m », plus prudente, gardée | HYPOTHÈSE |
+| C, D | À vérifier | zone de raz (SEC_RAZ) avec vent contre le courant : Hs du modèle doublée avant d'appliquer les seuils | INFÉRÉ (Iroise) ; liste des zones : HYPOTHÈSE |
+| Toutes | jamais vert | Hs ou période inconnues : à vérifier | règle produit (cadrage, point 3) |
+
+Changements par rapport à la règle actuelle : la marge de 20 % sous la limite de catégorie, non sourcée, est remplacée pour la catégorie D par le seuil inféré de 0,25 m ; la cambrure s'ajoute au seuil fixe de période. À vérifier dans la documentation d'Open-Meteo (page non lue par la recherche) : période moyenne ou de pic (une période moyenne, plus courte, rend la règle plus prudente), prise en compte des courants de marée, résolution à la côte (« précision limitée en zone côtière », documentation Marine). La cambrure de la houle seule et celle de la mer du vent sont à calculer séparément.
+
 ### SEC_BMS — bulletin météorologique spécial
 - Météo-France émet un BMS côte dès que le vent observé ou prévu atteint la force 7, jusqu'à 20 milles des côtes (VÉRIFIÉ).
 - BMS en cours sur la zone : **non recommandé**.

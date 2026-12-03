@@ -67,3 +67,30 @@ Chaque point est présenté avec son contexte, son enjeu, la recommandation et l
 Biologie : de Pontual et al. 2019 (ICES JMS 76(2):501-515) et 2023 (ICES JMS 80(6):1606-1620) ; Claireaux, Couturier, Groison 2006 (J Exp Biol 209:3420-3428) ; Stoner 2004 (J Fish Biol 65:1445-1471) ; Sánchez-Vázquez et al. 1998 (Chronobiol Int 15(6):607-622, VÉRIFIÉ) et 1995 (J Biol Rhythms) ; Cerezo Valverde et al. 2005 (Physiol Behav 85(4):394-403) ; Laffaille et al. 2001 (Estuaries 24:116-125) ; Stamp 2021 (thèse, Plymouth) ; Rodríguez-García et al. 2024 (Fishes 9(5):173, VÉRIFIÉ) ; Pichavant et al. 2001 (J Fish Biol 59(4):875-883) ; Le Luherne et al. 2017 (PLoS ONE 12(1):e0170110) ; Montgomery et al. 2021 (bioRxiv) et PMC9374223 (2022) ; Pickett et Pawson 1994 ; VanderWeyst 2014 (Bemidji State).
 Statistique : Hilbe 2011 ; Peduzzi et al. 1996 (J Clin Epidemiol 49(12):1373-1379) ; MacKenzie et al. 2002 (Ecology 83(8):2248-2255) ; Brier 1950 ; Cameron et Miller 2015 ; Harrell 2015. Ajoutées par Claude : van Smeden et al. 2019 (Stat Methods Med Res) ; Riley et al. 2020 (BMJ 368:m441).
 Données : Météo-France AROME et ARPEGE (data.gouv.fr) ; Copernicus Marine IBI_ANALYSISFORECAST_PHY_005_001 ; Shom SPM, API et REFMAR ; api-maree.fr ; Hub'Eau Hydrométrie v2 ; Open-Meteo Marine.
+
+## 7. Vérification des références et des chiffres (relance, passe 2, 3 déc. 2026)
+
+Faite par un agent de recherche séparé, sources lues (Archimer, éditeurs, PMC, documentations officielles) ; contre-vérification par une autre passe à faire (passe 3). Les § 4 et § 6 ci-dessus sont à lire avec ces corrections.
+
+| Point | Verdict | Correction ou précision |
+|---|---|---|
+| BARGIP : 1 220 marques, 482 récupérées (39,5 %), rayon de 50 km | VÉRIFIÉ, **mal attribué** | Ces chiffres sont dans de Pontual et al. **2023**, ICES JMS 80(6):**1606-1618** (pages corrigées). L'article de 2019 (76(2):501-515) porte sur 246 marques en Iroise (14,6 % de retour). |
+| « Domaines vitaux de moins de 4,7 km² » | **NON TROUVÉ** | Absent de l'article de 2023 (« 4,7 % » y désigne une part de poissons entrés dans un panache de centrale). À retirer ; pour la résidence, citer Stamp 2021 (qualitatif) ou Edwards et al. 2025 (79 % à moins de 10 km l'été). |
+| Pichavant et al. 2001 : 3,2 et 4,5 mg/L | CORRIGÉ | Ce sont les **niveaux testés** en hypoxie chronique (juvéniles de bar et de turbot, 22 °C), pas des seuils ; 7,4 mg/L est la normoxie témoin. Ingestion 1,5 à 1,7 fois plus faible à 3,2 mg/L. |
+| Claireaux et al. 2006 : SMR et AMR croissent jusqu'à 24 °C | VÉRIFIÉ | Plateau au-delà ; l'optimum se lit **22 à 24 °C** (vitesse de nage maximale), pas 20 à 24 °C. |
+| Laffaille et al. 2001 : 8,1 % de la masse par marée ; estomacs pleins de 67,4 à 98,6 % | EN PARTIE VÉRIFIÉ | Résumé : « au moins 8 % » du poids, bars du **groupe 0** ; 8,1 % et 67,4 à 98,6 % non vérifiables (texte intégral inaccessible). |
+| Le Luherne et al. 2017 : aucun poisson au-delà de 0,35 kg/m² | VÉRIFIÉ | Juvéniles, un seul site touché en baie de Saint-Brieuc : constat local, pas une règle. |
+| Sánchez-Vázquez et al. 1995 | VÉRIFIÉ | *J Biol Rhythms* 10(3):256-266 ; alimentation de jour comme de nuit (« dual phasing »). |
+| Cerezo Valverde et al. 2005 | **NON TROUVÉ** | L'auteur travaille sur le poulpe ; à retirer. |
+| Montgomery et al. 2021 ; PMC9374223 | **NON TROUVÉ** | À retirer. |
+| VanderWeyst 2014 | VÉRIFIÉ, portée nulle | Rapport d'étudiant ; effet **nul** de la pression sur la perchaude en laboratoire : n'appuie aucun effet barométrique (la conclusion « pression hors du noyau » tient par l'argument physique). |
+| Stoner 2004 ; Stamp 2021 ; Pickett et Pawson 1994 | VÉRIFIÉ (Stoner : titre seul) | — |
+| Peduzzi 1996 ; MacKenzie 2002 ; van Smeden 2019 ; Riley 2020 ; Brier 1950 (*Mon. Wea. Rev.* 78:1-3) ; Hilbe 2011 ; Harrell 2015 | VÉRIFIÉ | — |
+| « Cameron et Miller 2015 » | CORRIGÉ | Pour les modèles de comptage : Cameron et **Trivedi** 2013, *Regression Analysis of Count Data*, 2ᵉ éd. (Cameron et Miller 2015 porte sur les erreurs-types groupées). |
+| Open-Meteo `cell_selection` | VÉRIFIÉ | Valeurs `land`, `sea`, `nearest` ; défaut `land` sur l'API de prévision ; la documentation Marine se contredit sur le défaut : passer `sea` explicitement. « Précision limitée en zone côtière ». |
+| Open-Meteo Historical Forecast | VÉRIFIÉ | Couverture depuis fin 2022 environ, selon le modèle (AROME France HD : 13 nov. 2022). Licence CC BY 4.0, attribution obligatoire. Gratuit pour un usage non commercial (moins de 10 000 appels par jour) ; **une application avec abonnement ou publicité est commerciale** et doit prendre un plan payant. |
+| Hub'Eau hydrométrie v2 | VÉRIFIÉ | Sans clé, Licence Ouverte 2.0. |
+| Shom REFMAR | VÉRIFIÉ, nuance | Observations libres (Etalab 2.0, citation obligatoire) ; **les prédictions de marée de data.shom.fr demandent une clé ou un abonnement**. |
+| Copernicus Marine IBI_ANALYSISFORECAST_PHY_005_001 | VÉRIFIÉ | Compte gratuit obligatoire : incompatible avec une application sans secret (V3-004) sans relais. |
+
+**Effet sur l'examen.** Le verdict ne change pas. Deux références de Gemini sont introuvables et doivent être retirées ; trois chiffres sont mal attribués ou mal lus. Cela confirme qu'aucun chiffre de la proposition n'entre dans le moteur sans sa source lue. Point nouveau pour Félix (avec D1 à D4) : la licence d'Open-Meteo, gratuite seulement pour un usage non commercial.
