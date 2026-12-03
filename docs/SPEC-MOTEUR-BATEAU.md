@@ -121,9 +121,9 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
   - non recommandé au-delà de ta limite ou de celle du bateau.
 - Vent ou vagues inconnus sur le créneau : **à vérifier**.
 
-### SEC_HOULE — houle critique selon la catégorie (proposition de la relance, À DÉCIDER par Félix)
+### SEC_HOULE — houle critique selon la catégorie (VALIDÉE par Félix, 3 déc. 2026, 17 h 43)
 
-Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des sources primaires la hauteur et la période critiques, et la cambrure. Recherche faite le 3 déc. 2026 (passe 2) par un agent de recherche séparé, sources lues ; contre-vérification par une autre passe à faire (passe 3). Rien n'est appliqué avant la réponse de Félix.
+Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des sources primaires la hauteur et la période critiques, et la cambrure. Recherche faite le 3 déc. 2026 (passe 2) par un agent de recherche séparé, sources lues ; contre-vérification par une autre passe à faire (passe 3). Validée par Félix le 3 déc. 2026 (« Je valide ») ; codée à la phase 10.
 
 **Ce qui est établi**
 - Les limites de catégorie de la directive 2013/53/UE (annexe I) sont des **hauteurs significatives H1/3**, pas des hauteurs maximales ; D : jusqu'à 0,3 m, « vagues occasionnelles de 0,5 m de hauteur maximale » (VÉRIFIÉ, texte de la directive, copie legislation.gov.uk/eudr/2013/53/annexes). Elles se comparent donc à la hauteur significative d'Open-Meteo Marine (Hm0, issue d'un spectre). En eau peu profonde, H1/3 peut dépasser Hm0 de 10 à 25 % (VÉRIFIÉ, fiche Cerema-Shom « États de mer », refmar.shom.fr).
