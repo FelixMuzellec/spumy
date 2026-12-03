@@ -10,7 +10,8 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 - tenue sur le prototype : 8
 - spécifiée et éprouvée sur l'étude : 14
 - écart : 9
-- à faire : 53
+- à faire : 52
+- à décider : 1
 
 ## Exigences
 

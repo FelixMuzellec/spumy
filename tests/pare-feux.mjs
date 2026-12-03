@@ -364,6 +364,8 @@ ${Object.entries(SANS_REGLE).map(([k, v]) => `- ${k} : ${v}`).join("\n")}
 
 ## Bilan
 
+Décompte par règle et par version déclarée : une règle valable pour toutes les versions compte une fois (le tableau, lui, la montre dans chaque colonne).
+
 ${["controle", "prevu", "manuel", "sansObjet"].map((e) => `- ${ETIQ[e]} : ${REGLES.flatMap((r) => Object.values(r.versions)).filter((x) => x.etat === e).length}`).join("\n")}
 `;
 const EX_ETIQ = { accepte: "acceptée", prototype: "tenue sur le prototype", specifie: "spécifiée et éprouvée sur l'étude", ecart: "écart" };
@@ -375,7 +377,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-${[...Object.keys(EX_ETIQ), "à faire"].map((k) => `- ${EX_ETIQ[k] || k} : ${exigences.filter((x) => (EXIGENCES[x.id]?.etat || "à faire") === k).length}`).join("\n")}
+${[...Object.keys(EX_ETIQ), "à faire", "à décider"].map((k) => `- ${EX_ETIQ[k] || k} : ${exigences.filter((x) => (EXIGENCES[x.id]?.etat || (x.aDecider ? "à décider" : "à faire")) === k).length}`).join("\n")}
 
 ## Exigences
 

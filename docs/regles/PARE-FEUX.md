@@ -86,6 +86,8 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 
 ## Bilan
 
+Décompte par règle et par version déclarée : une règle valable pour toutes les versions compte une fois (le tableau, lui, la montre dans chaque colonne).
+
 - contrôlé : 49
 - prévu : 10
 - consigne (non automatisable) : 4

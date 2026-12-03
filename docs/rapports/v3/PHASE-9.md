@@ -33,6 +33,9 @@ Limites tenues :
 
 ## 2. Synthèse exécutive
 
+> **Mise à jour du 3 déc. 2026 (revue complète de cohérence).** Les §§ 2 à 14 décrivent l'état du 1er déc. Depuis : AP-09 et tous les points AP, AE, D1 à D4 sont tranchés par Félix (2 et 3 déc. ; journal des décisions) ; `cross-spawn` est passé en 7.1.0 le 3 déc. (décision de Félix, 8 h 50) et la faille est corrigée ; la CI était rouge le 3 déc. pour une autre cause (SEC_HOULE sans connaissance BATEAU), corrigée par la revue ; le test des spécifications compte 365 contrôles. Voir `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` et les compléments en fin de rapport. Le rapport est refait en 14 parties à la passe 4.
+
+
 - **Les spécifications V3 sont écrites et contrôlées.**
     - Huit documents couvrent toutes les puces du référentiel.
     - Les 98 exigences et les 47 composants sont reliés à leurs critères et à leurs tests dans une matrice.
@@ -136,6 +139,8 @@ L'application ne change pas. Les spécifications consolident ce qui est validé,
 - **Veille** : aucune trace de la campagne « wfx » de novembre 2026 sur le dépôt (§ 10) : ni branche `wfx-docs` ou `ci-check-NNNN` parmi les 31 branches, ni proposition « docs: dependency audit notes », ni commit « ci: refresh build cache », ni workflow inattendu. Les workflows présents sont `collecte-spots.yml`, `contrat-ign.yml`, `contrat-open-meteo.yml`, `epreuve.yml` et `tests.yml`.
 
 ## 7. Preuves
+
+> Mise à jour du 3 déc. 2026 : voir l'encadré du § 2 (points tranchés, `cross-spawn` mis à jour).
 
 Contrôles pendant la phase :
 
@@ -258,6 +263,8 @@ Sources (lues le 1er déc. 2026) :
 
 ## 12. Questions utilisateur et décisions attendues
 
+> Mise à jour du 3 déc. 2026 : voir l'encadré du § 2 (points tranchés, `cross-spawn` mis à jour).
+
 **Posée maintenant (une seule, la bloquante)** : **AP-09**. Tant qu'une fiche n'a pas ses données de sécurité (accès selon la marée, engagement, houle supportée, réglementation locale), le spot reste-t-il « à vérifier », quitte à ce que le Top 3 BORD soit vide aujourd'hui ? C'est la règle recommandée (a).
 
 **Ensuite, en une réponse groupée** :
@@ -332,7 +339,7 @@ Organisation en quatre passes (Félix, 3 déc. 2026, 8 h 44 ; `docs/phases/PHASE
 | 1. Deux scores | la « Pertinence (0 à 100) » du BATEAU, troisième score contraire à V3-006, devient des filtres de faisabilité | `docs/SPEC-MOTEUR-BATEAU.md` § 5 | retrait : décision validée ; filtres VALIDÉS (Félix, 3 déc. 2026, 17 h 46 ; route rangée à part) |
 | 2. Vent | seuils, exemples en nœuds et bornes de Beaufort cohérents (02, 04, tests) | — | conforme |
 | 3. Houle en BATEAU | hauteur significative, cambrure, raz : seuils par catégorie, chacun VÉRIFIÉ, INFÉRÉ ou HYPOTHÈSE | `docs/SPEC-MOTEUR-BATEAU.md`, SEC_HOULE | VALIDÉE (Félix, 3 déc. 2026, 17 h 43) |
-| 4. Lumière | les deux réponses de Félix vérifiées une à une : deux sources citées hors sujet (larves d'élevage, truite), aucune affirmation confirmée telle quelle chez le bar sauvage ; interdiction de la lumière : nationale pour la chasse sous-marine, régionale (Bretagne, DIRM NAMO) pour la ligne | `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` | recommandation (b) d'AP-06 bis maintenue, À DÉCIDER |
+| 4. Lumière | les deux réponses de Félix vérifiées une à une : deux sources citées hors sujet (larves d'élevage, truite), aucune affirmation confirmée telle quelle chez le bar sauvage ; interdiction de la lumière : nationale pour la chasse sous-marine, régionale (Bretagne, DIRM NAMO) pour la ligne | `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` | recommandation (b) d'AP-06 bis maintenue ; **décidé par Félix le 3 déc. 2026, 14 h 22 : 15 points** |
 | 6. Trévignon | e2e : toucher d'un point réellement visible de la pastille (`document.elementFromPoint`), zoom au besoin ; rejouable à toute date (`E2E_DATE`) ; V3 : AC-UX-10 et T-AFF-09 | `tests/e2e.mjs`, 01, 07 | e2e 850/850 le 3 déc., 851/851 au 2 déc. ; autres dates en cours |
 | 7. Gemini | références vérifiées : 1 introuvable (Cerezo Valverde 2005), 1 mal attribuée (PMC9374223 : Stavrakidis-Zachou et al. 2022), « Montgomery 2021 » non vérifiable, chiffres BARGIP mal attribués (2023, pas 2019), « 4,7 km² » absent de la source, optimum thermique 22 à 24 °C ; apports retenus intégrés (sorties suivies en direct, prévisions archivées, vent rapporté à la côte, blocs chronologiques pour K-01 à K-03) | `10-EXAMEN-PROPOSITION-GEMINI.md` § 7 ; 03 § 3.2 ; 06 | D1 refusé, D2 sans objet, D3 et D4 acceptés (Félix, 3 déc. 2026) |
 | Guide d'architecture | rédigé ; 8 schémas Mermaid rendus sans erreur | `docs/architecture/GUIDE-ARCHITECTURE.md` | relecture en passe 3, publication en passe 4 |

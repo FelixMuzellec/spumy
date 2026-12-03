@@ -324,3 +324,7 @@ Critères du § 13.4 :
 Phase 6 close. Aucune phase 8 sans jeton explicite de Félix. Aucun changement de moteur avant l'approbation qui suit la phase 9.
 
 En attente de la confirmation de Félix (`APPROVED — PROCEED TO PHASE 7`), que son jeton conditionnel du 23 nov. 2026 tient déjà pour la phase 7 seulement.
+
+## Validation (2 déc. 2026)
+
+Félix, 10 h 57 : « Je valide les phases 6 et 7 si les réponses données lors de cette session 9 ne changent rien à l'architecture des sessions passées et futures. » Statut : **VALIDATED (Félix, 2 déc. 2026, sous condition d'architecture inchangée)** ; la condition a été vérifiée par Claude (INFÉRÉ, soumise à Félix) : deux scores, Favorabilité A1, contrat de sécurité en cinq états, ordre du classement et moteur du journal inchangés ; seuls des paramètres et l'affichage changent (journal des décisions, 2 déc. 2026, 10 h 57). Le statut « par délégation, à confirmer » écrit plus haut est remplacé par celui-ci (revue de cohérence du 3 déc. 2026).
