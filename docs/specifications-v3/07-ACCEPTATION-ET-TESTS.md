@@ -22,7 +22,7 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | --- | --- | --- | --- |
 | T-MOT-01 | I | changer toutes les Confiances ne change ni l'éligibilité ni l'ordre | REC-03, V-05 |
 | T-MOT-02 | U | aucune note publiée en nombre avec un critère ou l'eau inconnus | AP-04, REC-08 |
-| T-MOT-03 | C | coefficient hors plage utile : pas de note, groupe `hors_plage`, raison écrite, seulement si la plage utile du poste est sourcée ; plage incertaine : note gardée, Confiance baissée (AP-05, 2 déc. 2026) | AP-05 |
+| T-MOT-03 | C | coefficient hors plage utile : pas de note, groupe `hors_plage`, raison écrite, seulement si la plage utile du poste est sourcée ; plage incertaine ou plage par défaut (fiche sans plage) : note gardée, Confiance baissée (AP-05, 2 déc. 2026) | AP-05 |
 | T-MOT-04 | C | fenêtre servant au rang = meilleure fenêtre SAFE à note complète | AP-11 |
 | T-MOT-05 | C | 3, 4, 5 cartes et « + N autres » selon l'égalité stricte ; départage par temps puis identifiant au-delà de 5 | REC-05 |
 | T-MOT-06 | C | place réservée : jamais un spot « à vérifier », bloqué ou hors plage ; spots déplacés nommés | REC-06, D6-08 |
