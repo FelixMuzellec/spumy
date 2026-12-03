@@ -37,9 +37,19 @@
 
 ## Prochaine action
 
-**Phase 9 rédigée, puis relance complète demandée par Félix** (2 déc. 2026, 11 h 38, journal) : en deux passes (Félix, 3 déc. 2026, 8 h 20) : passe 1 le 3 déc. 2026, passe 2 le samedi 6 déc. à 19 h 01 (reprises le 6 déc. à 23 h 01 et le 7 déc. à 5 h 01), en sessions neuves, sur cette branche, cadrage `docs/phases/PHASE-9-RELANCE.md`. Refaire et revérifier chaque livrable comme si un autre l'avait produit, sans ignorer aucune décision consignée (1er et 2 déc. compris) ; mettre à jour `cross-spawn` (accord du 2 déc., 9 h 50) ; vérifier la réponse de Félix sur la lumière (`docs/moteur-bord/08-LUMIERE-REPONSE-FELIX.md`) et revoir AP-06 bis ; houle critique en BATEAU (hauteur, période) à établir par sources ; proposition de modèle de Gemini à remettre en question et à intégrer (`docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md`) ; règle des rafales gardée ; en fin de phase : contrôle de cohérence complet et guide d'architecture (agile, Lean Six Sigma, schémas). Encore en attente de Félix : AP-09, puis les points non tranchés (rapport `docs/rapports/v3/PHASE-9.md`), validation d'ensemble (test de Trévignon : accord du 2 déc., 11 h 57, corrigé à la relance). Aucune phase 10 sans « APPROVED — PROCEED TO PHASE 10 » ; aucun changement dans `src/` avant ces approbations.
+**Phase 9 rédigée, puis relance complète demandée par Félix** (2 déc. 2026, 11 h 38, journal) : en quatre passes (Félix, 3 déc. 2026, 8 h 20 et 8 h 44 ; `docs/phases/PHASE-9-PASSES.md`) : passe 1 le 3 déc. à 8 h 24, passe 2 le 3 déc. à 13 h 31, passe 3 le 3 déc. à 19 h 01, passe 4 (finale) le samedi 6 déc. à 19 h 01 (secours le 6 déc. à 23 h 01 et le 7 déc. à 5 h 01), en sessions neuves, sur cette branche, cadrage `docs/phases/PHASE-9-RELANCE.md`. Refaire et revérifier chaque livrable comme si un autre l'avait produit, sans ignorer aucune décision consignée (1er et 2 déc. compris) ; mettre à jour `cross-spawn` (accord du 2 déc., 9 h 50) ; vérifier la réponse de Félix sur la lumière (`docs/moteur-bord/08-LUMIERE-REPONSE-FELIX.md`) et revoir AP-06 bis ; houle critique en BATEAU (hauteur, période) à établir par sources ; proposition de modèle de Gemini à remettre en question et à intégrer (`docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md`) ; règle des rafales gardée ; en fin de phase : contrôle de cohérence complet et guide d'architecture (agile, Lean Six Sigma, schémas). Encore en attente de Félix : AP-09, puis les points non tranchés (rapport `docs/rapports/v3/PHASE-9.md`), validation d'ensemble (test de Trévignon : accord du 2 déc., 11 h 57, corrigé à la relance). Aucune phase 10 sans « APPROVED — PROCEED TO PHASE 10 » ; aucun changement dans `src/` avant ces approbations.
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
+
+## Relance — passe 1
+
+Lancée le 3 déc. 2026 à 8 h 24 ; aucun commit ni état consigné (constat de la passe 2, 13 h 31). Travail repris par la passe 2.
+
+## Relance — passe 2
+
+- **Fait** : décision du 3 déc., 8 h 44, au journal ; source ajoutée à PF-14, pare-feux régénérés (2143/2143) ; section « Deux passes » du cadrage remplacée par un renvoi à `PHASE-9-PASSES.md`.
+- **En cours** : reprise du travail de la passe 1 (cadrage, dans l'ordre des points 1 à 7, sauf `cross-spawn`).
+- **Prochaine action** : voir la dernière mise à jour de cette section.
 
 ## Règle de passation (limite de crédits, référentiel § 3.6)
 
