@@ -41,13 +41,9 @@
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 
-## Relance — passe 1
+## Relance — passes 1 et 2
 
-Lancée le 3 déc. 2026 à 8 h 24 ; aucun commit ni état consigné (constat de la passe 2, 13 h 31). Travail repris par la passe 2.
-
-## Relance — passe 2
-
-Lancée le 3 déc. 2026 à 13 h 31. La passe 1 n'ayant rien laissé, la passe 2 a repris son travail.
+Passe 1 (3 déc. 2026, 8 h 24) : aucun commit ni état consigné ; travail repris par la passe 2 (13 h 31).
 - **Fait** :
   - tâches de `PHASE-9-PASSES.md` : décision du 3 déc. (8 h 44) au journal, sources de PF-14, renvoi du cadrage, continuité ;
   - point 3 (houle en BATEAU) : seuils proposés et sourcés, `docs/SPEC-MOTEUR-BATEAU.md`, SEC_HOULE (À DÉCIDER par Félix) ;
