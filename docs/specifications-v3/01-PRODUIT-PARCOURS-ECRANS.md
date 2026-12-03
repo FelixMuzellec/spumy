@@ -58,7 +58,7 @@ Repris de UX-V3 § 4 et PROTOTYPE-V6 § 2 à 4, sans changement :
 - on change d'onglet en le touchant ; glisser la barre fait apparaître les autres, par onglet entier ;
 - la bascule de mode garde la position, la date et le cadrage ; elle change les règles et les listes, sans mélanger les données (BAT-08) ;
 - chaque onglet garde son état ;
-- liens : `#home`, `#carte`, `#meteo`, `#journal`, `#profil`, `#spot=<id>`, `#comparer=<id>,<id>`, `#mode=bateau` ; une ancre inconnue ramène à `#home` en corrigeant l'adresse ;
+- liens : `#home`, `#carte`, `#meteo`, `#journal`, `#profil`, `#spot=<id>`, `#comparer=<id>,<id>`, `#mode=bateau` (syntaxe de référence ; le prototype lit `#spot-<id>` et `#comparer-<a>-<b>`, écart à corriger à l'intégration) ; une ancre inconnue ramène à `#home` en corrigeant l'adresse ; un identifiant de spot inconnu ramène à `#carte` avec « Spot introuvable », jamais un autre spot ;
 - anciennes adresses `<guide>.html#…` : redirection (OPS-04, `docs/MIGRATION-V3.md`).
 
 **Précision (phase 9)** : la partie haute de Home se resserre en bande fixe au défilement (V6) ; la barre du bas reste visible sur tous les écrans, sauf feuille modale plein écran (Design System, feuille glissante : « ne cache jamais la navigation »).
@@ -81,8 +81,8 @@ Chaque parcours a ses étapes, ses états d'exception et ses critères d'accepta
 | AC-P1-03 | La bande de 24 h, la phrase et les cartes donnent les mêmes horaires (Design System, frise du jour) |
 | AC-P1-04 | Aucun spot « à vérifier », non recommandé ou sans note complète parmi les cartes (REC-05, V-04) |
 | AC-P1-05 | Moins de 3 spots admissibles : seulement ceux-là, et une phrase qui dit pourquoi ; aucun emplacement vide décoré |
-| AC-P1-06 | **Top vide** (cas mesuré tous les jours avec les fiches actuelles, phase 8) : Home dit « Aucun spot documenté aujourd'hui » et ouvre la zone « À vérifier », sans phrase qui promette une pêche (document 04 § 6) |
-| AC-P1-07 | Phrase de synthèse : jamais de promesse, jamais « sûr », vigilance citée si elle est connue ; « vigilance inconnue » sinon (SEC-03) |
+| AC-P1-06 | **Top vide** (cas mesuré tous les jours avec les fiches actuelles, phase 8) : Home dit « Aucun spot documenté aujourd'hui · N spots à vérifier » et ouvre la zone « À vérifier », sans phrase qui promette une pêche (document 04 § 6) |
+| AC-P1-07 | Phrase de synthèse : jamais de promesse, jamais « sûr », vigilance citée si elle est connue ; « Vigilance non lue » sinon, avec le lien (SEC-03, document 04 § 4) |
 
 ### P2 — Changer de point de départ (tâche 4)
 
@@ -164,7 +164,7 @@ Repris de UX-V3 § 10 et du référentiel § 6.7.5.3.
 
 | Id | Critère d'acceptation |
 | --- | --- |
-| AC-P8-01 | Sous 5 sorties complètes dont 2 avec prise sur le spot, aucune note ajustée ni rubrique : seul le nombre de sorties qui manquent est dit |
+| AC-P8-01 | Sous 5 sorties complètes dont 2 avec prise sur le spot, aucune note ajustée ni rubrique : seul ce qui manque est dit : max(0, 5 − sorties) sorties et max(0, 2 − sorties avec prise) sorties avec prise (« encore 1 sortie avec prise ») |
 | AC-P8-02 | Un seul chiffre par spot à l'écran, sans libellé ; le détail de la fiche donne la part de tes sorties (calculée sur le spot) et le chiffre théorique |
 | AC-P8-03 | Remettre un spot à zéro rend exactement la note théorique ; les versions précédentes restent consultables |
 | AC-P8-04 | L'ajustement ne touche jamais la sécurité, l'état « à vérifier », la Confiance ni la publication (document 03 § 4.5) |
@@ -230,7 +230,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 | E04 | Carte BATEAU | UX-V3 § 2 (B4) ; V3-024 à étudier | — |
 | E05 | Météo BORD | PROTOTYPE-V6 § 4 ; UX-V3 § 8 | AC-P5-02 en fourchette |
 | E06 | Météo BATEAU (couche Mer) | UX-V3 § 8 point 6 | — |
-| E07 | Fiche spot | UX-V3 § 9 | rubriques « D'après tes sorties » et Leurres conseillés (document 04 § 7) |
+| E07 | Fiche spot | UX-V3 § 9 | rubriques « D'après tes sorties » (document 03 § 6) et Leurres conseillés (document 04 § 9) |
 | E08 | Comparaison | UX-V3 § 10 | — |
 | E09 | Feuille de position | UX-V3 § 5 | — |
 | E10 | Journal | UX-V3 § 11 ; PROTOTYPE-V6 § 5 | bilan obligatoire au Stop ; pêcheur ; sorties importées à part |

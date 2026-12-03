@@ -1,6 +1,6 @@
 # 07 — Critères d'acceptation et tests
 
-Phase 9 V3, 1er déc. 2026. Statut : **PROPOSÉ, soumis à la validation de Félix**. Les critères d'acceptation des parcours (AC-P1-01 à AC-P14-02) et transverses (AC-UX-01 à AC-UX-09) sont au document 01. Ce document donne les **tests** qui les prouveront, à écrire **avant** le code de la phase 10 (référentiel § 9.3 : cas de test avant l'implémentation), et dit ce qui existe déjà.
+Phase 9 V3, 1er déc. 2026. Statut : **PROPOSÉ, soumis à la validation de Félix**. Les critères d'acceptation des parcours (AC-P1-01 à AC-P14-02) et transverses (AC-UX-01 à AC-UX-10) sont au document 01. Ce document donne les **tests** qui les prouveront, à écrire **avant** le code de la phase 10 (référentiel § 9.3 : cas de test avant l'implémentation), et dit ce qui existe déjà.
 
 Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invariance (une entrée change, une sortie ne doit pas changer) ; S = sabotage (règle cassée exprès, un test doit échouer, PF-45) ; E = parcours e2e dans les navigateurs Chromium, WebKit et Firefox (PF-44) ; V = visuel (captures 320 à 1 280 px, deux thèmes) ; A = accessibilité (axe) ; H = humain (Félix, proches).
 

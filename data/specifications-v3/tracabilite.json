@@ -385,7 +385,9 @@
    "acceptation": [
     "AC-UX-03"
    ],
-   "tests": [],
+   "tests": [
+    "T-AFF-09"
+   ],
    "realisation": "phase 10"
   },
   "MAP-04": {

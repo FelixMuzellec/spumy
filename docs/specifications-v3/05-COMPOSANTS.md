@@ -39,14 +39,14 @@ Colonne « Prototype » : fichier et fonction qui servent de référence visuell
 | --- | --- | --- | --- | --- | --- |
 | C-20 | Pastille de carte (`geomap.jsx` `Ring`) | palier ; à vérifier ⚠ ; non recommandé barré ; sans note « – » ; fourchette ou qualitatif « ≥ N » anneau neutre ; classe seule (mot court) ; sélectionnée ; onde au toucher | toucher ouvre bulle ou panneau | bouton nommé « Spot, 82/100, Très bon, à 24 min » ; 52 px affichés | états « ≥ N » et mot court |
 | C-21 | Feuille de position (`misc.jsx` `PositionSheet`) | les 9 états de UX-V3 § 5 | me géolocaliser ; saisir ; épingle ; dernières positions | `dialog`, Échap ferme, focus sur le titre | — |
-| C-22 | Groupe de pastilles (`geomap.jsx` `arrange`) | nombre | toucher zoome | « 12 spots, zoomer » ; ni couleur ni moyenne | — |
+| C-22 | Groupe de pastilles (`geomap.jsx` `arrange`) | nombre de spots, meilleure note du groupe | toucher : le groupe se déplie (AC-UX-10) | « 12 spots, meilleur 78 » ; ni moyenne ; zone de 48 px | **à changer** : le prototype zoome au toucher ; AC-UX-10 (accord de Félix, 2 déc. 2026, 11 h 57) demande de déplier |
 | C-23 | Légende (`geomap.jsx` `Legend`) | repliée, détaillée | — | bornes écrites | ajout des signes « ≥ N » et « hors plage utile » |
 | C-24 | Filtres de la Carte (`carte6.jsx`) | Tous, Favorables, À vérifier, Mes spots | compteur = pastilles ; règle affichée | `aria-pressed` | règle de « Favorables » (04 § 2.1) |
-| C-25 | Bulle de spot (`carte6.jsx` `Bubble`) | — | distance, sorties, poissons, meilleur moment, note ; retoucher, Échap ou ✕ ferme | ne cache pas la pastille | note affichée (ajustée) |
+| C-25 | Bulle de spot (`carte6.jsx` `Bubble`) | — | distance, sorties, poissons, meilleur moment, note ; retoucher, Échap ou ✕ ferme | ne cache pas la pastille | note affichée (ajustée) ; **écart du prototype** : la bulle n'affiche ni la note ni le ✕, et dit « km à vol d'oiseau » ; à l'intégration, distance par la route (« km · min », RTE) quand elle est connue, sinon « à vol d'oiseau » dit en clair |
 | C-26 | Sections « pourquoi ce spot est bon » (`carte6.jsx` `TerrainSections`) | effet favorable, défavorable, neutre, inconnu ; hypothèse (niveau 4 ou 5) | — | signe + mot, jamais la couleur seule | — |
 | C-27 | Nappe et traînées de vent (`carte6.jsx` `WindLayer`) | animée ; image fixe (mouvement réduit) ; en pause écran caché ; Vent ou Mer (BATEAU) | — | légende en nœuds ; couleurs d'illustration jamais pour un texte | — |
-| C-28 | Panneau de spot (`carte6.jsx` `Panel`) | — | sécurité d'abord, puis ciel, air, eau, vent (nœuds), houle, pression, marée ; source et heure | 250 px au plus ; spot visible | — |
-| C-29 | Sections « comment la météo a pesé » (`carte6.jsx` `MeteoSections`) | nombre ; fourchette (critères connus et inconnus, sans somme) ; ajustement à part | — | — | formule P × somme (01 AC-P5-02) |
+| C-28 | Panneau de spot (`carte6.jsx` `Panel`) | — | sécurité d'abord, puis ciel, air, eau, vent (nœuds), houle, pression, marée ; source et heure | 250 px au plus ; spot visible | **écart du prototype** : ancienne règle de vent (60 km/h) et « nds » ; à l'intégration, règle des rafales en Beaufort (T-MOT-14) et « nœuds » (04 § 7) |
+| C-29 | Sections « comment la météo a pesé » (`carte6.jsx` `MeteoSections`) | nombre ; fourchette (critères connus et inconnus, sans somme) ; ajustement à part | — | — | formule P × somme (01 AC-P5-02) ; même écart de règle de vent que C-28 dans le prototype |
 | C-30 | Curseur horaire et courbes du jour (Météo) | — | heure choisie gardée entre onglets | `input type=range` étiqueté | — |
 | C-31 | Boutons de carte (me localiser, couches, vue d'ensemble, zoom) | — | couches seulement avec données réelles sourcées | nom accessible | — |
 

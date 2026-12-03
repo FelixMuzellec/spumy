@@ -95,7 +95,7 @@ Libellés uniques des raisons (AP-11), repris tels quels partout :
 | Non recommandés | liste à part, repliée, avec la raison | non |
 | Exclus (plus de 60 min, temps inconnu, accès fermé) | non montrés au Top ; accessibles par « voir les spots au-delà d'1 h » | non |
 
-**Top vide** (cas de tous les jours avec les fiches actuelles si AP-09 (a) est approuvé) : Home écrit « Aucun spot documenté aujourd'hui · N spots à vérifier » ; la zone « À vérifier » s'ouvre d'elle-même ; la phrase de synthèse ne promet rien et ne cite aucune heure favorable d'un spot « à vérifier ». La bande de 24 h reste neutre (aucune heure coloriée sans spot documenté).
+**Top vide** (cas de tous les jours avec les fiches actuelles, AP-09 (a) décidé le 2 déc. 2026) : Home écrit « Aucun spot documenté aujourd'hui · N spots à vérifier » ; la zone « À vérifier » s'ouvre d'elle-même ; la phrase de synthèse ne promet rien et ne cite aucune heure favorable d'un spot « à vérifier ». La bande de 24 h reste neutre (aucune heure coloriée sans spot documenté).
 
 Raison du rang (une ligne par carte) : la composante qui la distingue le plus, au mot précis (« courant portant sur le platier à mi-marée montante ») ; l'égalité et la place réservée sont écrites.
 
@@ -133,7 +133,7 @@ Termes interdits à l'écran : « V2 », « phase », « /10 », « sur 10 », �
 | Toucher la jauge ou « Pourquoi ? » | ouvre le détail | jamais un menu caché |
 | Glisser sur la courbe de marée | heure, hauteur, conditions du moment | ne change pas d'onglet |
 | Filtre de la Carte | change les pastilles et le compteur | compteur = pastilles affichées |
-| Comparer | choix de 2 ou 3 spots | aucun verdict automatique |
+| Comparer | choix de 2 spots (P6, `#comparer=<id>,<id>`) | aucun verdict automatique |
 | Remettre à zéro un spot (Profil) | confirmation dans la page | focus sur « Annuler » |
 
 ## 9. Leurres conseillés (référentiel § 7.4.1)

@@ -163,7 +163,7 @@ Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est ar
 
 ### 4.6 Versions et retour arrière
 
-- Chaque mise à jour crée une version : `{ spotId, pecheur, version, at, sorties, theta, q05, q95, b0, bornes, modeleVersion }`, gardée sur l'appareil, exportée avec le journal.
+- Chaque mise à jour crée une version : `{ spotId, pecheur, version, at, sorties, theta, q05, q95, b0, bornes, versionModele }`, gardée sur l'appareil, exportée avec le journal.
 - « Remettre à zéro ce spot » : la note ajustée redevient la note du modèle seul ; les versions restent consultables ; une nouvelle sortie relance l'apprentissage depuis zéro (historique conservé, non compté).
 - Un changement du moteur (nouvelle version de la note du modèle) ne réécrit pas les notes figées des sorties passées : θ_x se recalcule sur les notes figées.
 

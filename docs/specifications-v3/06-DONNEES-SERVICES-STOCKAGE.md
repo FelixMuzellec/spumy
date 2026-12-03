@@ -41,7 +41,7 @@ FavModele       { valeur|null, bas|null, haut|null,
                   publication: "nombre"|"classe"|"fourchette"|"qualitatif"|"aucune"|"non_recommande"|"hors_plage",
                   classe: 1..6|null, criteres: Critere[], presence: {P|null, Pbas, Phaut, limite: "saison"|"eau", niveau},
                   fenetre: {debut, fin}|null, raison|null, versionModele }
-Ajustement      { valeur, multiplicateur, sorties, avecPrise, q05, q95, version, at, b0, bornes } | null
+Ajustement      { valeur, multiplicateur, part (w de 03 § 4.4, 0 à 1), limiteParBorne: boolean, sorties, avecPrise, q05, q95, version, at, b0, bornes } | null
 Favorability    { modele: FavModele, ajustement: Ajustement, affichee|null }   (affichee = ajustement?.valeur ?? modele.valeur)
 Confidence      { valeur, niveau: "haute"|"moyenne"|"faible", dimensions: {id, valeur, raison}[6], limitante, sortiesAjustement|null }
 Ranked          { spot, route, safety, favorability, confidence,
@@ -54,8 +54,19 @@ JournalEntry    { id, mode, pecheur, spotId|zone, debut, fin|null, effortMin|nul
                   instantane: {favorabiliteAffichee, favorabiliteModele, publication, confiance, versionModele, versionAjustement|null} | null,
                   version, misAJour }
 VersionAjustement { spotId, pecheur, version, at, sorties, theta, q05, q95, b0, bornes, versionModele, remiseAZero: boolean }
-Profil          { pecheur: {nom}, bateaux[], affichage {ordreOnglets, photoHome, theme, modeTerrain}, sauvegarde {depot, etat} }
+Profil          { schema: "spumy-profil", version, pecheur: {id, nom}, bateaux[], affichage {ordreOnglets, photoHome, theme, modeTerrain}, sauvegarde {depot, etat} }
+Spot            { id, nom, origine: "v2_preserved"|"v3_researched", position: Qualified<{lat, lon}>, acces (fiche `access` : stationnement, approche, marche, difficulté, restrictions),
+                  milieu (fiche `environment`), azimutCoteDeg: Qualified<number>|null, fenetres (fiche `windows.habituelles`), coefficients (fiche `tide_approaches.coefficients`),
+                  securite: SpotSecurite, especes[], qualite {statut, completude, criteres}, sources[] }   (lu depuis `data/spots/fiches/*.json`, schéma `spot-v3.schema.json`)
+Fiche           { spot: Spot, ranked: Ranked|null, conseilLeurres: ConseilLeurres|null, apresSorties: ApresSorties|null, indicateursDuJour: Qualified<number>[] }
+ConseilLeurres  { cible, grammage {min, max, raison}, couleurs[], animation, raisons[], source }   (04 § 9.1 ; jamais tiré de la boîte personnelle)
+ApresSorties    { sorties, avecPrise, manquantes {sorties, avecPrise}, effets: {texte, etabli: boolean}[], part|null }   (03 § 6 ; rien sous le seuil)
+JournalVue      { spotId, sorties, poissons, derniere|null, apresSorties: ApresSorties }   (bulle de la carte, AC-P4-03)
 ```
+
+Correspondance fiche → `SpotSecurite` (lecture à la phase 10, sans valeur devinée) : `safety.engagement` → `engagement` ; `safety.acces_maree` : `{statut: "INCONNU"}` → `accesMaree: null` (75 fiches sur 98), liste de codes (`isolement_au_flot`, `praticable_a_basse_mer_seulement`, `submersible_a_pleine_mer`, `acces_selon_maree`) → `accesMaree: "contrainte"` avec `contrainteMaree` = les codes, en clair à l'écran ; `windows.securite` → `fenetreSecurite` (heures avant et après la basse mer) ; `safety.houle_max_m` → `houleMaxM` (mètres) ; `safety.coef_max` → `coefMaxCourant` ; `safety.consignes` et `regulations` → `consignes`, `reglementation`. Le champ de fiche de D4 s'écrira `environment.azimut_cote_deg` (snake_case des fiches, avec sa source), ajouté au schéma à la phase 10.
+
+Unités : minutes pour les durées, heures entières pour `fenetreSecurite`, mètres pour la houle, nœuds pour le vent ; `Confidence.valeur` et `FavModele.valeur` sur 0 à 100 ; `pireHeure` et `donneesA` en ISO 8601 avec fuseau.
 
 Règles de contrat :
 - `null` veut dire inconnu, jamais « au vert » ; aucune fonction ne remplace un `null` par une valeur (REC-08).
@@ -70,7 +81,7 @@ Règles de contrat :
 
 | Service | Hôte | Ce qui est envoyé (minimum, PRV-03) | Délai, essais | Cache | Erreur | Repli à l'écran |
 | --- | --- | --- | --- | --- | --- | --- |
-| Prévision Open-Meteo | `api.open-meteo.com` | coordonnées du spot (ou de la grille Météo) | 8 s ; un essai sur erreur réseau ou 5xx | appareil, 1 h | `SERVICE_*`, `RESEAU_*` | valeurs « inconnues » ; sécurité « à vérifier » ; marée et lumière restent |
+| Prévision Open-Meteo | `api.open-meteo.com` | coordonnées du spot (ou de la grille Météo) | 8 s ; un essai sur erreur réseau ou 5xx | appareil, 1 h | `SERVICE_*`, `RESEAU_*`, `SERVICE_QUOTA` (réponse 429 : aucun nouvel essai avant l'heure suivante) | valeurs « inconnues » ; sécurité « à vérifier » ; marée et lumière restent |
 | Marine Open-Meteo | `marine-api.open-meteo.com` | idem | idem | 1 h | idem | houle inconnue : poste engagé non recommandé, autre « à vérifier » |
 | Géocodage IGN | `data.geopf.fr` | texte saisi ; coordonnées (inverse) | 5 s ; règles IGN | aucun | `SERVICE_*`, `RESEAU_DELAI` | coordonnées collées et épingle |
 | Isochrone IGN | `data.geopf.fr` | position arrondie à 100 m | 10 s | 24 h par position arrondie | idem | estimation dégradée (§ 5) |
@@ -98,7 +109,9 @@ Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici
 | Fichiers (photo d'une prise) | au choix de la photo | la sortie s'enregistre sans photo |
 | Aucune autre | ni notifications, ni caméra en direct, ni contacts | — |
 
-**Politique de sécurité de la page** : `connect-src` limité aux hôtes du tableau (le relais de vigilance s'y ajoute quand il existe) ; `default-src 'none'` ; scripts du site seulement (PF-47).
+**Politique de sécurité de la page** : `default-src 'none'` ; `script-src 'self'` ; `style-src 'self'` ; `font-src 'self'` ; `img-src 'self' data: blob:` plus les hôtes de tuiles (IGN, fond OpenStreetMap) ; `connect-src` limité aux hôtes du tableau (le relais de vigilance s'y ajoute quand il existe) ; `worker-src 'self'` ; `manifest-src 'self'` ; `base-uri 'none'` ; `form-action 'none'` (PF-47). La liste exacte des hôtes de tuiles est figée à la phase 10 et contrôlée par un test.
+
+**Budget d'appels** (offre gratuite d'Open-Meteo : moins de 10 000 appels par jour, 5 000 par heure, 600 par minute, https://open-meteo.com/en/terms) : les spots sont regroupés par requête (plusieurs coordonnées par appel), une prévision par point et par heure au plus (cache d'une heure) ; l'archive n'est lue qu'une fois par sortie saisie après coup, puis gardée dans `conditions.prevues`. Le budget est mesuré à la phase 10 (98 spots, prévision et Marine) et doit rester sous 10 % du quota quotidien par appareil.
 
 **Jeton GitHub** : « fine-grained », limité au seul dépôt de la personne, avec une date de fin ; sur l'appareil seulement ; jamais exporté (PRV-02).
 
@@ -135,7 +148,7 @@ Le filtre de 60 min est un filtre opérationnel (document 02 § 4), jamais un bo
 ## 7. Journal, hors ligne et synchronisation
 
 **Stockage sur l'appareil** :
-- IndexedDB pour le journal, les photos, les versions d'ajustement ; stockage local pour les préférences (V2 : `idb.js`, `storage.js`) ;
+- IndexedDB pour le journal, les photos, les versions d'ajustement ; photos réduites à 1 600 px de côté et 1 Mo au plus avant l'enregistrement (`JournalEntry.photos[]` : identifiants IndexedDB) ; **stockage plein** (`STOCKAGE_PLEIN`) : la sortie est toujours enregistrée sans sa photo, avec un message qui le dit et propose l'export ; jamais de perte silencieuse ; stockage local pour les préférences (V2 : `idb.js`, `storage.js`) ;
 - schéma versionné ; chaque migration testée sur des états réels anonymisés (`tests/upgrade.mjs`, OFF-04) ; les clés V2 restent intactes après migration (`docs/MIGRATION-V3.md`) ;
 - une sortie V2 sans prise renseignée devient `resultat_inconnu`, jamais `sans_capture`.
 
@@ -149,10 +162,10 @@ Le filtre de 60 min est un filtre opérationnel (document 02 § 4), jamais un bo
 - facultative ; un dépôt privé par personne ;
 - fusion sans perte : une sortie modifiée sur deux appareils garde les deux versions ; la plus récente est affichée, l'autre reste en historique ; le message de conflit propose « garder l'une, l'autre ou les deux » (OFF-05). Les deux textes de l'architecture (§ 6) et de UX-V3 (§ 12) se lisent ainsi ensemble : la fusion ne perd rien, la personne choisit ce qui s'affiche ;
 - avant d'écrire, l'application lit les noms de pêcheur du dépôt ; un nom différent du sien déclenche l'avertissement (décision du 27 nov. 2026, 6 h 05) ;
-- les versions d'ajustement sont sauvegardées avec le journal ; la remise à zéro d'un spot aussi.
+- les versions d'ajustement sont sauvegardées avec le journal ; la remise à zéro d'un spot aussi. Après une fusion de journaux de deux appareils, les versions sont **recalculées** depuis le journal fusionné (jamais fusionnées entre elles) ; une remise à zéro faite sur un seul appareil l'emporte, datée. Le pêcheur est identifié par `pecheur.id` (stable), jamais par son nom.
 
 **Export et import** :
-- export du journal depuis le Journal et depuis Profil (D-15), au format V3 documenté, avec la version du schéma ;
+- export du journal depuis le Journal et depuis Profil (D-15), au format V3 : JSON `{ schema: "spumy-journal", version, exporteLe, pecheur: {id, nom}, sorties: JournalEntry[], versionsAjustement: VersionAjustement[] }`, la version du schéma IndexedDB étant celle de `Profil.version` ;
 - export partagé : coordonnées des spots personnels retirées si l'option est cochée (par défaut) ;
 - import d'un autre pêcheur : sorties gardées avec `importeDe`, jamais mêlées au journal de la personne ni à sa note ajustée.
 
