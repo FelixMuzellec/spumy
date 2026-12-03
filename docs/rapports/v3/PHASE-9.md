@@ -342,4 +342,4 @@ Organisation en quatre passes (Félix, 3 déc. 2026, 8 h 44 ; `docs/phases/PHASE
 
 **Méthode** : trois recherches faites par des agents séparés, sur des sources lues, puis une relecture indépendante en lecture seule (13 affirmations revérifiées, calculs refaits, spécifications confrontées au journal), dont les constats sont corrigés (facteur 1,25 sur Hm0 à la côte, PMC9374223, X-04 et X-05 validés, prévisions archivées rattachées à D1). La passe 3 finit cette relecture. e2e : le toucher de Trévignon passe aux quatre dates essayées ; au 21 juin 2027, un autre contrôle échoue (onglet Leurres de Logonna), à analyser. Aucun changement dans `src/`.
 
-**Encore à décider par Félix, dans l'ordre** : AP-06 bis (lumière) ; seuils de houle en BATEAU ; filtres de faisabilité en BATEAU ; D1 à D4 ; validation d'ensemble.
+**Décidé le 3 déc. 2026, 14 h 22** : AP-06 bis, lumière à 15 points au départ. **Encore à décider par Félix, une question à la fois** : seuils de houle en BATEAU ; filtres de faisabilité en BATEAU ; D1 à D4 ; validation d'ensemble.

@@ -26,7 +26,10 @@
 | 7 | Turbidité et écume font « couvercle » ; marée montante à l'aube = pic de capturabilité | **HYPOTHÈSE** | Source citée hors sujet (§ 1). Aucune donnée de capturabilité trouvée. |
 | 8 | « En France, l'usage d'une source lumineuse pour attirer le poisson est interdit » | **EN PARTIE VÉRIFIÉ** | Chasse sous-marine : foyer lumineux interdit partout (Code rural et de la pêche maritime, art. R921-90 à R921-92, repris par la DIRM Nord Atlantique-Manche Ouest, 2024, et mer.gouv.fr). Pêche à la ligne du bord ou en bateau : **pas d'interdiction nationale trouvée** ; interdiction régionale signalée par la DIRM NAMO (synthèse d'avril 2024 : « Interdiction de pêcher avec un dispositif lumineux »), qui renvoie au décret du 4 juillet 1853 (Bretagne : art. 204, quartier de Brest, et 211, Lorient ; Pays de la Loire : art. 56 et 57, Lorient et Rochefort). Texte de 1853 et article R921-92 sur Légifrance non lus directement : à confirmer. |
 
-## 3. Conséquences pour le moteur (AP-06 bis, À DÉCIDER par Félix)
+## 3. Conséquences pour le moteur (AP-06 bis)
+
+**Décision de Félix (3 déc. 2026, 14 h 22)** : « Peut être 15 points au départ ». La lumière pèse 15 points sur 100 au départ (au lieu de 25, et des 5 recommandés), poids affiné ensuite par les sorties. Ce qui suit était la recommandation soumise ; le reste (Confiance, lune, nuages) s'applique tel quel.
+
 
 - Les réponses de Félix ne changent pas la conclusion de la recherche du 2 déc. (`08-LUMIERE-PHASE-9.md`) : **aucun effet de la lumière sur les prises du bar sauvage n'est démontré** ; le seul effet établi est un cycle jour-nuit, plastique selon le lieu et la saison.
 - La recommandation (b) tient : lumière ramenée à 5 points sur 100, en fonction continue de la hauteur du soleil, sans effet de la nébulosité ni de la lune sur la Favorabilité. Ces effets, et la turbidité, l'écume et la lumière artificielle, restent des hypothèses : elles **baissent la Confiance**, jamais ne montent la Favorabilité (cadrage, point 4).
