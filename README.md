@@ -25,7 +25,7 @@ Adresse : **<https://felixmuzellec.github.io/spumy/>**, la seule (décision de F
 
 À cette adresse, SPUMY partage l'origine `felixmuzellec.github.io` avec l'ancien guide du bar (`/guide-peche-bar/`) : le journal, tes spots, ta boîte et tes réglages enregistrés par l'ancien guide sur le téléphone sont lus directement, sans transfert. Pour changer de téléphone, *Réglages → Toutes mes données* enregistre tout dans un fichier, et l'importe sur l'autre téléphone sans rien écraser.
 
-## SPUMY V3 (en cours, novembre 2026)
+## SPUMY V3 (en cours depuis novembre 2026 ; phase 9, spécifications finales, au 3 déc. 2026)
 
 La V3 refait l'application en une seule application à deux modes (Shore / Offshore), classée depuis ta position, sans guides ni secteurs. Rien n'en est encore publié : le site en ligne reste la version 10.0.
 
@@ -126,6 +126,8 @@ Ne jamais déposer un fichier de `src/` à la racine. Après un dépôt, vérifi
 - [audit/](audit/) : audits et notes de conception.
 
 ## Feuille de route
+
+Feuille de route de la **V2** (numérotation de la V2, terminée avec la 10.0). Celle de la V3, en 15 phases, est dans `SPUMY_AUDIT_CONTINUITY.md`.
 
 1. Phases 1 et 2 (faites) : audit de l'existant, architecture cible.
 2. Phase 3 (faite) : socle technique — code dans le dépôt, tests automatiques, réorganisation, application unique, données des sites, jetons de design, sécurité rapide.

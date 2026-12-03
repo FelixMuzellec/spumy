@@ -32,7 +32,7 @@ flowchart LR
 
 ### 1.2 La définition du terminé
 
-Une liste courte, vérifiable, la même pour tout le monde. Dans SPUMY, elle est **automatisée** : `npm run -s verifier` lance toutes les suites ; les pare-feux (`docs/regles/PARE-FEUX.md`, 50 règles) refusent un commit qui viole une règle ; la CI de chaque proposition rejoue tout sur GitHub. Un livrable est terminé quand ces contrôles passent **et** que Félix l'a validé.
+Une liste courte, vérifiable, la même pour tout le monde. Dans SPUMY, elle est **automatisée** : `npm run -s verifier` lance toutes les suites ; les crochets Git refusent un commit sans ses lignes d'attribution et un envoi vers une branche interdite ; les pare-feux (`docs/regles/PARE-FEUX.md`, 50 règles) font échouer `npm test` et la CI dès qu'une règle est violée ; la CI de chaque proposition rejoue tout sur GitHub. Un livrable est terminé quand ces contrôles passent **et** que Félix l'a validé.
 
 ### 1.3 Consigner les décisions d'architecture (ADR)
 

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## Non publié — V3, phases 5 à 9 (23 nov. au 3 déc. 2026)
+
+Branches `claude/v3-phase-6`, `claude/v3-phase-07-enrichissement-halieutique`, `claude/v3-phase-08-validation-calibration`, `claude/v3-phase-09-specifications-finales` (propositions en brouillon jusqu'au n° 30). Rien n'est publié ; aucun changement du moteur dans `src/`.
+
+- **Phase 5** : audit BORD et référentiel de 98 fiches de spots (66 spots V2 gardés, 32 recherchés) (`docs/rapports/v3/PHASE-5.md`).
+- **Phases 6 et 7** : conception du moteur BORD V3 (`docs/moteur-bord/`) et enrichissement halieutique ; validées par Félix le 2 déc. 2026 sous condition d'architecture inchangée.
+- **Phase 8** : validation indépendante et calibration (validée le 27 nov. 2026).
+- **Phase 9** (en cours) : spécifications finales (`docs/specifications-v3/`), moteur BATEAU (`docs/SPEC-MOTEUR-BATEAU.md`), guide d'architecture (`docs/architecture/GUIDE-ARCHITECTURE.md`), décisions de Félix des 2 et 3 déc. ; `cross-spawn` 7.1.0 (faille corrigée, 3 déc.).
+
 ## Non publié — V3, phases 2 à 4 (novembre 2026)
 
 Branches `claude/v3-phase-2`, `claude/v3-phase-3`, `claude/v3-phase-4` (propositions n° 16, 17 et 18, en brouillon). Rien n'est publié : le site en ligne reste la 10.0.
