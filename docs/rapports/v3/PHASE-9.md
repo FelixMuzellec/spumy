@@ -144,6 +144,8 @@ Veille du 1er déc. 2026 (annexe, § 10) toujours valable : campagne « wfx » s
 
 ## 12. Questions utilisateur et décisions attendues
 
+**Tranchées par Félix le 4 déc. 2026 à 19 h 00**, sauf l'accessibilité (O-13) et le canal de remarques des testeurs : `docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md`. Le texte ci-dessous est gardé tel quel.
+
 Posées une à la fois (PF-12), dans cet ordre ; la valeur actuelle reste tant que Félix n'a pas répondu :
 1. **Nuit et seul à bord en BATEAU** (revue, constat 5) : **tranché** le 4 déc. 2026 à 11 h 53, Félix laisse la main à Claude ; lecture gardée (nuit : « à vérifier » ; seul à bord : aucune marge en plus, rappel « informer un proche »).
 2. **P-2** : eau sous 9 °C au lieu de 7,5 °C pour le palier bas de présence.
