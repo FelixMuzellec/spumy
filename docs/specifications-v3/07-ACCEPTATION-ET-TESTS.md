@@ -93,15 +93,15 @@ Ajouté par l'optimisation du 4 déc. 2026 : axe ne voit qu'une partie des crit�
 
 ## 4 ter. Performance (phases 10 à 12)
 
-Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md` § 11.5 n'avaient aucun test (QA-01). Conditions de mesure de `scripts/mesure-perf.mjs` (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms, cache vide, médiane de 3), sur Home, Carte, Météo, Fiche et Journal, en BORD et en BATEAU. La qualité graphique reste protégée par PF-43 : un budget se tient par le format et la taille servie, jamais en dégradant l'image.
+Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md` § 11.5 n'avaient aucun test (QA-01). Conditions de mesure de `scripts/mesure-perf.mjs` (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms, cache vide, médiane de 3), sur Home, Carte, Météo, Fiche et Journal, en BORD et en BATEAU. La qualité graphique reste protégée par PF-43 : un budget se tient par le format et la taille servie, jamais en dégradant l'image. Seuils : LCP, premier affichage et 500 Ko viennent du § 11.5 ; CLS ≤ 0,1 vient de K-23 (norme Core Web Vitals) ; le temps de blocage ≤ 200 ms et le budget de tuiles (≤ 16 tuiles, ≤ 400 Ko) sont des **propositions de départ (HYPOTHÈSE), non décidées** : ils ne sont pas au § 11.5 et attendent l'accord de Félix (relecture de la passe 4, 4 déc. 2026).
 
 | Id | Niveau | Test | Prouve |
 | --- | --- | --- | --- |
 | T-PERF-01 | P | plus grand affichage (LCP) ≤ 2,5 s | QA-01, K-21 |
 | T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 |
 | T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01, K-23 |
-| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms | QA-01, K-22 |
-| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
+| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (proposition, non décidée) | QA-01, K-22 |
+| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko (proposition, non décidée) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
 | T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01, PF-43 |
 
 ## 5. Leurres conseillés
