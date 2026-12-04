@@ -91,6 +91,6 @@ Chaque point touche une décision validée, le moteur dans `src/`, l'hébergemen
 | `node tests/specifications-v3.mjs` | 365/365 | 365/365 (92 tests au catalogue 07, 86 exigences sur 98 avec critère ou test) |
 | Parcours e2e (date fixée) | 850/850 au 3 déc. (date du jour) | 847/847 au 23 nov. 2026 |
 | Mise à jour, studio | 12/12, 34/34 | 12/12, 34/34 |
-| `npm run -s verifier` | 804 s, 7/8 : un seul échec, l'attente « Bordure du platier » du studio photo (`tests/e2e.mjs`, 12 s), pendant que quatre agents tournaient en même temps ; l'e2e seul passe juste après (847/847) | voir la continuité |
+| `npm run -s verifier` | 804 s, 7/8 : un seul échec, l'attente « Bordure du platier » du studio photo (`tests/e2e.mjs`, 12 s), pendant que quatre agents tournaient en même temps ; l'e2e seul passe juste après (847/847) | **719 s, 8/8, code 0** (après les lots 1 et 2) ; CI verte sur `ace8bb3` (lot 3), 6 min 18 s |
 
 **Parcours sous charge.** L'échec du 4 déc. au matin est connu du test lui-même (commentaire : « a dépassé 5 s, 2 fois sur 5 passages locaux ») ; il ne vient d'aucun changement de code. La CI en jobs séparés et les ports libres réduisent la charge partagée ; remplacer les attentes fixes est dans les reports du § 3.
