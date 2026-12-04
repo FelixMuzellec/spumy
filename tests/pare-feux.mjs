@@ -316,6 +316,9 @@ for (let n = 7; n <= 15; n++) {
   t(`paquet de contexte incomplet : phase ${n}`, manque.length === 0, manque.join(", "));
 }
 t("paquet de contexte incomplet : état courant court (moins de 80 lignes)", lire("SPUMY_AUDIT_CONTINUITY.md").split("\n").length < 80, String(lire("SPUMY_AUDIT_CONTINUITY.md").split("\n").length));
+// Optimisation du 4 déc. 2026 : les lignes ne suffisaient pas (de 4 728 à 15 058 caractères sans alerte, lignes de plus de
+// 1 000 caractères). L'historique va tel quel dans docs/continuite/HISTORIQUE-V3.md.
+t("paquet de contexte incomplet : état courant court (au plus 12 000 caractères)", lire("SPUMY_AUDIT_CONTINUITY.md").length <= 12000, String(lire("SPUMY_AUDIT_CONTINUITY.md").length));
 
 // ——— 5. Tableau lisible, généré depuis le registre ———
 const ETIQ = { controle: "contrôlé", prevu: "prévu", sansObjet: "sans objet", manuel: "consigne (non automatisable)" };

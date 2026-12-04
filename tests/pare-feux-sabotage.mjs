@@ -92,6 +92,7 @@ const ESSAIS = [
   ["spot retiré pour améliorer un indicateur", "K-37 : indicateur en recul", () => { const v3 = fs.readdirSync(f("data/spots/fiches")).find((x) => lire(`data/spots/fiches/${x}`).includes("\"v3_researched\"")); git("rm", "-q", `data/spots/fiches/${v3}`); }, ["scripts/kpi/mesurer.mjs", "--verifier", "--sans-couverture"]],
   ["paquet de contexte qui oublie les exigences", "paquet de contexte incomplet : phase 7", () => remplacer("scripts/contexte.mjs", "for (const c of exigencesDeLaPhase(n)) {", "for (const c of exigencesDeLaPhase(n).slice(0, 0)) {")],
   ["état courant qui regonfle", "état courant court", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", "\nligne\n".repeat(60))],
+  ["état courant qui regonfle en lignes très longues", "état courant court (au plus 12 000 caractères)", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n${"historique ".repeat(300)}\n`)],
   ["seuil fixé sans justification", "seuil et origine du seuil", () => remplacer("tests/pare-feux/kpis.mjs", /seuilSource: "fixé", justification: "[^"]*"/, "seuilSource: \"fixé\"")],
 ];
 

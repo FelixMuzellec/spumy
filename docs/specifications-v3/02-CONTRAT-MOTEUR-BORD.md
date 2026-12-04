@@ -142,7 +142,7 @@ Avec (a), les points liés :
 
 ### AP-10 — Seuils de vent, désaccord des modèles, vigilance (D6-10, D6-14, D6-20)
 
-- **Recommandée : D6-10 (a)** — garder les seuils de vent de Félix (13 nov. 2026) : aucune preuve trouvée pour les changer ; la non-recommandation suit Météo-France ; la prudence fait passer 1 % des spots praticables en « à vérifier » sur l'année, 13 % en février (phase 8 V2).
+- **Remplacée** (noté par l'optimisation du 4 déc. 2026) par la règle des rafales décidée par Félix le 2 déc. 2026 (§ 0 bis, T-MOT-14) ; recommandation d'origine gardée pour l'historique : **D6-10 (a)** — garder les seuils de vent de Félix (13 nov. 2026) : aucune preuve trouvée pour les changer ; la non-recommandation suit Météo-France ; la prudence fait passer 1 % des spots praticables en « à vérifier » sur l'année, 13 % en février (phase 8 V2).
 
 - **Recommandée : D6-14 (a)** — la sécurité lit le plus fort des deux modèles (AROME, ECMWF), à la pire heure du créneau.
 - **Recommandée : D6-20 (a)**, applicable seulement quand le relais de vigilance existe (V3-011) : orange ou rouge (vent, vagues-submersion) → DANGER ; jaune → CAUTION. Avant le relais : rappel toujours affiché, jamais « aucune vigilance » (SEC-03).
