@@ -122,7 +122,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      # Cache du navigateur de test (Félix, 4 déc. 2026, 8 h 27 : confié à la passe 4). Clé = version exacte de Playwright
+      # installée, donc un navigateur toujours accordé à la bibliothèque ; cache manqué : installation complète.
+      - name: Version exacte de Playwright (clé du cache)
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-navigateur
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-chromium
+      - name: Navigateur et dépendances système (cache manqué)
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Dépendances système seules (navigateur en cache)
+        if: steps.cache-navigateur.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: Parcours complets (Chromium)
         run: npm run -s test:e2e
       - name: Mise à jour d'un téléphone (version publiée → cette version)
@@ -150,7 +166,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      # Cache du navigateur de test (Félix, 4 déc. 2026, 8 h 27 : confié à la passe 4). Clé = version exacte de Playwright
+      # installée, donc un navigateur toujours accordé à la bibliothèque ; cache manqué : installation complète.
+      - name: Version exacte de Playwright (clé du cache)
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-navigateur
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-chromium
+      - name: Navigateur et dépendances système (cache manqué)
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Dépendances système seules (navigateur en cache)
+        if: steps.cache-navigateur.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: Accessibilité (axe-core)
         run: npm run -s test:a11y
       - name: Prototype de la phase 11 (23 écrans, deux largeurs, deux thèmes, axe-core)

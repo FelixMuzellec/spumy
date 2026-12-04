@@ -46,6 +46,13 @@
 Passes 1 à 3 de la relance et revue complète de cohérence du 3 déc. 2026 : terminées, `STOP_REASON` aucun ; détail déplacé tel quel dans `docs/continuite/HISTORIQUE-V3.md` (dernière section) ; rapports `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` et `PHASE-9.md` (« revue complète et passe 3 »). Une autre session Claude a déjà travaillé en parallèle sur la branche : avant chaque envoi, `git fetch` et avance rapide seulement.
 - **Prochaine action (passe 4, avancée au vendredi 4 déc., 11 h 01 ; secours à 15 h 01 et 21 h 01 ; Félix, 4 déc. 2026, 10 h 35)** : `cross-spawn` 7.1.2 **fait le 4 déc.** par dérogation unique de Félix au délai de 7 jours (10 h 46 ; exception datée jusqu'au 6 déc.) : plus rien à faire, sauf vérifier que l'exception tombe ; restes de la relecture n° 2 (rapport de phase 9, « Restes pour la passe 4 ») ; cache du navigateur Playwright dans la CI, jobs `parcours` et `ecrans` (Félix, 4 déc. 2026 : « Oui je veux bien que la passe 4 s'en charge » ; `actions/cache` v5.1.0 = `caa296126883cff596d87d8935842f9db880ef25`, lu par `git ls-remote --tags https://github.com/actions/cache`, à revérifier ; clé = version exacte de Playwright ; cache manqué : `npx playwright install --with-deps chromium`, sinon `npx playwright install-deps chromium` ; `--only-shell` possible pour `ecrans` seulement) ; gate sur clone neuf ; CI verte ; contrôle de cohérence final ; rapport refait en 14 parties ; guide publié en document Claude ; demandes à Félix, une à la fois : lecture « règles générales » pour la nuit et seul à bord (revue, constat 5), P-2, P-1, P-3, puis les points de l'optimisation (rapport ci-dessous, § 3, par rang), puis validation d'ensemble.
 
+## Relance — passe 4
+
+Lancée le 4 déc. 2026 à 11 h 01 (tâche planifiée avancée par Félix, 10 h 35). Dernier commit à 10 h 47, contrôlé trois fois jusqu'à 11 h 08 : aucune autre session.
+- **Fait** : ouverture au journal ; cache du navigateur Playwright dans `parcours` et `ecrans` (`actions/cache` v5.1.0, empreinte revérifiée par `git ls-remote`).
+- **En cours** : restes de la relecture n° 2, gate sur clone neuf, CI verte, contrôle de cohérence final, rapport final, demandes à Félix.
+- **STOP_REASON** : aucun.
+
 ## Optimisation
 
 Session planifiée du 4 déc. 2026, 5 h 01 (demande de Félix du 3 déc., 19 h 29). Rapport : `docs/rapports/v3/OPTIMISATION-2026-12-04.md`.
