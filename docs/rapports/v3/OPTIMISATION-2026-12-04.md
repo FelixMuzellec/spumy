@@ -19,7 +19,7 @@ Liens : branche de la phase 9 sur GitHub, `https://github.com/FelixMuzellec/spum
 
 | # | Piste | Constat et preuve | Gain | Effort | Risque | Référence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | CI en trois jobs parallèles (`statique`, `parcours`, `ecrans`) et un job final `tests` qui n'est vert que si les trois le sont | un seul job série de 14 min 12 s (`.github/workflows/tests.yml`) ; le contrôle exigé par la protection de `main` porte le nom du job `tests`, gardé | durée attendue de 6 à 8 min (chemin critique : Playwright et parcours) ; mesure au § 5 | M | faible : mêmes étapes, mêmes noms, mêmes marques lues par les pare-feux (`npm run -s lint`, `test:v2`, `bibliotheques.mjs`…) | DORA (délai de retour) ; SLSA Build L2 |
+| 1 | CI en trois jobs parallèles (`statique`, `parcours`, `ecrans`) et un job final `tests` qui n'est vert que si les trois le sont | un seul job série de 14 min 12 s (`.github/workflows/tests.yml`) ; le contrôle exigé par la protection de `main` porte le nom du job `tests`, gardé | 14 min 12 s → 6 min 17 s mesurés (−56 %, § 5) | M | faible : mêmes étapes, mêmes noms, mêmes marques lues par les pare-feux (`npm run -s lint`, `test:v2`, `bibliotheques.mjs`…) | DORA (délai de retour) ; SLSA Build L2 |
 | 2 | Parcours e2e à une **date fixée** par défaut (23 nov. 2026, comme `tests/a11y.mjs`), et à la date du jour **en parallèle** dans la CI (matrice `fixe` et `aujourdhui`) ; même règle pour `tests/upgrade.mjs` | les parcours prenaient « aujourd'hui » (`tests/e2e.mjs` l. 83, `tests/upgrade.mjs` l. 51) : un même commit pouvait passer un jour et échouer le lendemain (échec de juin, passe 3) | reproductibilité d'un commit, sans perdre la couverture des dates ; `E2E_DATE=AAAA-MM-JJ` garde le rejeu à une date choisie | S | faible | ISO/IEC/IEEE 29119 (tests reproductibles) |
 | 3 | Ports libres (`listen(0)`) pour e2e, mise à jour et studio ; fichier de test unitaire propre à chaque fuseau | ports fixes 8765, 8767, 8771 ; `tests/.build/unit_logonna.mjs` écrit deux fois (fuseau Auckland) : deux exécutions simultanées se heurtaient | sessions et jobs en parallèle sans collision | S | nul | ISO 29119 |
 | 4 | Recherche des fichiers inutiles : petits lecteurs d'abord (`scripts/pare-feux/inutiles.mjs`) | profil : 85 % du temps des pare-feux dans `lecteurs.some(...)`, relancé 53 fois par le sabotage | contrôle de 2,0 s à 0,4 s, même résultat (19 fichiers) ; sabotage de 129 s (CI) à 75 s en local avec 3 essais de plus | S | nul (l'ordre ne change pas le résultat) | ISO/IEC 25010 (efficacité) |
@@ -85,7 +85,7 @@ Chaque point touche une décision validée, le moteur dans `src/`, l'hébergemen
 
 | Contrôle | Avant | Après |
 | --- | --- | --- |
-| CI « Tests » | 14 min 12 s, un job (`f64ea49`) | voir la continuité (section « Optimisation ») |
+| CI « Tests » | 14 min 12 s, un job (`f64ea49`, passage 47183742619) | **6 min 17 s**, verte (`fab7ec6`, passage du 4 déc. à 4 h 24 UTC) : `statique` 4 min 22 s, `ecrans` 4 min 16 s, `parcours` 5 min 50 s à date fixée et 6 min 3 s à la date du jour, `tests` 5 s ; soit **−56 %** pour les mêmes contrôles |
 | `node tests/pare-feux.mjs` | 2 164/2 164 | 2 176/2 176 (contrôles ajoutés) |
 | Essais de sabotage | 53/53 en 129 s (CI) | 56/56 en 75 s (local, lot 1) ; 57/57 après le lot 3 |
 | `node tests/specifications-v3.mjs` | 365/365 | 365/365 (92 tests au catalogue 07, 86 exigences sur 98 avec critère ou test) |

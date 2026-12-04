@@ -50,7 +50,7 @@ Passes 1 à 3 de la relance et revue complète de cohérence du 3 déc. 2026 : t
 
 Session planifiée du 4 déc. 2026, 5 h 01 (demande de Félix du 3 déc., 19 h 29). Rapport : `docs/rapports/v3/OPTIMISATION-2026-12-04.md`.
 - **Fait** : revue du 3 déc. vérifiée terminée ; quatre experts indépendants (agents en lecture seule), preuves contre-vérifiées ; lot 1 tests, CI et sécurité (`0cb1d24` : CI en trois jobs parallèles et un job `tests` final, e2e à date fixée et du jour, ports libres, `persist-credentials: false`, `.npmrc`, pare-feux et sabotages, 56/56) ; lot 2 spécifications (`fab7ec6` : fenêtres lues dans `tide_approaches`, bornes de Beaufort en m/s, unités et âge des prévisions, 22 tests ajoutés au catalogue 07, matrice) ; lot 3 documents et processus (continuité allégée, garde-fou en caractères).
-- **Contrôles** : voir le rapport, § 5 ; CI et `verifier` du dernier lot ci-dessous.
+- **Contrôles** : CI verte en 6 min 17 s au lieu de 14 min 12 s (`fab7ec6`, quatre jobs) ; sabotage 57/57 ; pare-feux 2 176/2 176 ; spécifications 365/365 ; e2e 847/847 à date fixée ; détail au rapport, § 5.
 - **Proposé à Félix** : 14 points classés par gain (rapport, § 3), à poser un à la fois en passe 4 ; reports dans le périmètre listés au § 3.
 - **STOP_REASON** : aucun.
 
