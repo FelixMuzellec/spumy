@@ -183,7 +183,7 @@ Un point refusé garde le fonctionnement actuel. Il y a une exception : AP-09 et
 
 ### X-04 — Le vent en nœuds partout
 - **Contexte.** Tes maquettes de la version 6 donnent le vent en nœuds, alors que d'anciens écrans parlent en force Beaufort et en km/h.
-- **Ce que je recommande :** les nœuds partout. La force Beaufort apparaît seulement dans les messages de sécurité, avec son équivalent (« force 6 (22 à 27 nœuds) »), parce que tes seuils sont écrits en forces.
+- **Ce que je recommande :** les nœuds partout. La force Beaufort apparaît seulement dans les messages de sécurité, avec son équivalent (« force 6 (21 à 27 nœuds) », bornes OMM en m/s, 04 § 7), parce que tes seuils sont écrits en forces.
 - **Risques.** Il faut s'habituer aux nœuds si tu penses en km/h. Mélanger les unités serait pire.
 
 ### X-05 — La pastille de carte sans chiffre

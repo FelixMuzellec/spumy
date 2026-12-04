@@ -111,6 +111,7 @@ Raison du rang (une ligne par carte) : la composante qui la distingue le plus, a
 | Distance et temps (bulle) | `D,D km · N min` | « 3,4 km · 8 min » |
 | Vent moyen et rafales | **nœuds** partout (V6) ; direction en points cardinaux | « 14 nœuds de NO, rafales 22 » |
 | Seuils de vent dans une raison | force Beaufort des rafales (ou du vent moyen + 1 si les rafales manquent), puis nœuds | « rafales de force 6 (23 nœuds) » ; « vent moyen force 5 + 1, rafales inconnues » |
+| Bornes de Beaufort (calcul) | bornes OMM en **m/s**, seules utilisées par les règles (tests `tests/specifications-v3.mjs`) : force 4 de 5,5 à moins de 8,0 m/s (10,7 à 15,5 nœuds) ; force 5 de 8,0 à moins de 10,8 m/s (15,6 à 20,9 nœuds) ; force 6 de 10,8 à moins de 13,9 m/s (21,0 à 27,0 nœuds) ; force 7 de 13,9 à moins de 17,2 m/s ; les nœuds ne servent qu'à l'affichage (précisé par l'optimisation du 4 déc. 2026 : la colonne en nœuds arrondie de l'échelle, 17–21 et 22–27, décale les seuils d'environ 1 nœud) | une rafale de 21,5 nœuds est de force 6 |
 | Houle | hauteur en m (virgule), période en s, direction | « 1,4 m · 9 s · O » |
 | Eau | °C, une décimale | « 12,5 °C » |
 | Pression | hPa et tendance | « 1 018 hPa, en baisse » |
@@ -121,14 +122,14 @@ Raison du rang (une ligne par carte) : la composante qui la distingue le plus, a
 
 **Contradiction résolue (X-04, validée par Félix le 2 déc. 2026, 9 h 50 : « ce qui est le plus pratique pour toi »)** : le Design System (flèche de vent avec force Beaufort, phrase « vent de force 7 ») et la version 6 (vent en nœuds partout) divergent. Proposition : nœuds pour toute valeur de vent ; la force Beaufort n'apparaît que dans les raisons de sécurité, parce que les règles validées sont écrites en forces (PF-36), et toujours avec son équivalent en nœuds.
 
-Termes interdits à l'écran : « V2 », « phase », « /10 », « sur 10 », « Pertinence », « Sans doute », « % de chances », « sûr », « sans danger ».
+Termes interdits à l'écran : « V2 », « phase », « /10 », « sur 10 », « Pertinence », « Sans doute », « % de chances », « sûr », « sans danger », « sécurisé », « Sécurité OK » et « OK » comme statut de sécurité (ajout de l'optimisation du 4 déc. 2026 : le prototype affiche « Sécurité OK » en vert, voir 05 C-12).
 
 ## 8. Interactions
 
 | Geste | Effet | Règle |
 | --- | --- | --- |
 | Toucher une carte de recommandation | ouvre la fiche | le bouton « sur la carte » est distinct |
-| Toucher une pastille (Carte) | ouvre la bulle ; retoucher, Échap ou ✕ la ferme | la bulle ne cache pas la pastille |
+| Toucher une pastille (Carte) | ouvre la bulle ; retoucher, Échap ou toucher du fond de carte la ferme (bulle sans croix, V3-028) | la bulle ne cache pas la pastille |
 | Toucher une pastille (Météo) | ouvre le panneau à droite ; la carte se décale | le panneau ne masque ni les jours ni la pastille |
 | Toucher la jauge ou « Pourquoi ? » | ouvre le détail | jamais un menu caché |
 | Glisser sur la courbe de marée | heure, hauteur, conditions du moment | ne change pas d'onglet |

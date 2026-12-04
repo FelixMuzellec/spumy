@@ -56,7 +56,7 @@ JournalEntry    { id, mode, pecheur, spotId|zone, debut, fin|null, effortMin|nul
 VersionAjustement { spotId, pecheur, version, at, sorties, theta, q05, q95, b0, bornes, versionModele, remiseAZero: boolean }
 Profil          { schema: "spumy-profil", version, pecheur: {id, nom}, bateaux[], affichage {ordreOnglets, photoHome, theme, modeTerrain}, sauvegarde {depot, etat} }
 Spot            { id, nom, origine: "v2_preserved"|"v3_researched", position: Qualified<{lat, lon}>, acces (fiche `access` : stationnement, approche, marche, difficulté, restrictions),
-                  milieu (fiche `environment`), azimutCoteDeg: Qualified<number>|null, fenetres (fiche `windows.habituelles`), coefficients (fiche `tide_approaches.coefficients`),
+                  milieu (fiche `environment`), azimutCoteDeg: Qualified<number>|null, fenetres (fiche `tide_approaches.<montante|haute|descendante|basse>.valeur[]` : `{reference "BM"|"PM", debut_h, fin_h, priorite "prime"|"bon"}`, avec le statut de la phase ; `windows.habituelles`, INCONNU dans les 98 fiches au 4 déc. 2026, ne prime que s'il est renseigné et sourcé), coefficients (fiche `tide_approaches.coefficients`),
                   securite: SpotSecurite, especes[], qualite {statut, completude, criteres}, sources[] }   (lu depuis `data/spots/fiches/*.json`, schéma `spot-v3.schema.json`)
 Fiche           { spot: Spot, ranked: Ranked|null, conseilLeurres: ConseilLeurres|null, apresSorties: ApresSorties|null, indicateursDuJour: Qualified<number>[] }
 ConseilLeurres  { cible, grammage {min, max, raison}, couleurs[], animation, raisons[], source }   (04 § 9.1 ; jamais tiré de la boîte personnelle)
@@ -66,7 +66,7 @@ JournalVue      { spotId, sorties, poissons, derniere|null, apresSorties: ApresS
 
 Correspondance fiche → `SpotSecurite` (lecture à la phase 10, sans valeur devinée) : `safety.engagement` → `engagement` ; `safety.acces_maree` : `{statut: "INCONNU"}` → `accesMaree: null` (75 fiches sur 98), liste de codes (`isolement_au_flot`, `praticable_a_basse_mer_seulement`, `submersible_a_pleine_mer`, `acces_selon_maree`) → `accesMaree: "contrainte"` avec `contrainteMaree` = les codes, en clair à l'écran ; `windows.securite` → `fenetreSecurite` (heures avant et après la basse mer) ; `safety.houle_max_m` → `houleMaxM` (mètres) ; `safety.coef_max` → `coefMaxCourant` ; `safety.consignes` et `regulations` → `consignes`, `reglementation`. Le champ de fiche de D4 s'écrira `environment.azimut_cote_deg` (snake_case des fiches, avec sa source), ajouté au schéma à la phase 10.
 
-Unités : minutes pour les durées, heures entières pour `fenetreSecurite`, mètres pour la houle, nœuds pour le vent ; `Confidence.valeur` et `FavModele.valeur` sur 0 à 100 ; `pireHeure` et `donneesA` en ISO 8601 avec fuseau.
+Unités : minutes pour les durées, heures entières pour `fenetreSecurite`, mètres pour la houle, nœuds pour le vent à l'affichage (vent demandé et calculé en m/s, `wind_speed_unit=ms`, pour comparer aux bornes de Beaufort de l'OMM, 04 § 7 ; conversion à l'affichage seulement) ; journée, mois et saison lus en heure de Paris (`Europe/Paris`), instants stockés en UTC ; âge d'une prévision = maintenant − heure de sa récupération (`ageMin`), l'heure de calcul du modèle étant gardée à part si le service la donne ; `Confidence.valeur` et `FavModele.valeur` sur 0 à 100 ; `pireHeure` et `donneesA` en ISO 8601 avec fuseau.
 
 Règles de contrat :
 - `null` veut dire inconnu, jamais « au vert » ; aucune fonction ne remplace un `null` par une valeur (REC-08).

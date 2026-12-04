@@ -19,8 +19,8 @@ La matrice de la phase 3 (valeur visible → règle → code → composant → t
 | JRN, PRO, MAT | 10 | 9 | PRO-02 : indicateurs choisis après étude |
 | BAT | 10 | 8 | BAT-05 : après l'approbation de BAT-04 (questions 16 à 25) ; BAT-10 : à étudier (V3-024) |
 | MET, UX | 14 | 13 | UX-01 : contrôlé à chaque phase par `tests/brand.py` |
-| OFF, PRV, DAT, QA, OPS | 18 | 11 | PRV-02 (`tests/secrets.mjs`) ; QA-01 (budgets, phases 10 à 12), QA-03 (CI) ; OPS-01 à OPS-04 (dépôt, retour arrière fait, archive à la clôture, migration) |
-| **Total** | **98** | **85** | **13 reports écrits** |
+| OFF, PRV, DAT, QA, OPS | 18 | 12 | PRV-02 (`tests/secrets.mjs`) ; QA-03 (CI) ; OPS-01 à OPS-04 (dépôt, retour arrière fait, archive à la clôture, migration) |
+| **Total** | **98** | **86** | **12 reports écrits** |
 
 Les chiffres se recalculent depuis le fichier JSON ; le test échoue si une exigence n'a ni critère, ni test, ni report écrit autre que « phase 10 ».
 

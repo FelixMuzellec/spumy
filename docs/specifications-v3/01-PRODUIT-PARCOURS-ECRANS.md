@@ -251,7 +251,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 | AC-UX-02 | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) | tests automatiques |
 | AC-UX-03 | Cibles tactiles de 48 px au moins à l'intégration (MAP-03, D-11) ; 44 px tolérés dans le prototype | test |
 | AC-UX-04 | Texte de 12 px au moins ; chiffres tabulaires pour les scores | test |
-| AC-UX-05 | Aucun « V2 », « phase », « /10 », « sur 10 », Pertinence, « Sans doute », « % de chances » à l'écran (UX-03, REC-12) | test de contenu |
+| AC-UX-05 | Aucun « V2 », « phase », « /10 », « sur 10 », Pertinence, « Sans doute », « % de chances », ni aucun terme interdit de 04 § 7 (« sûr », « sans danger », « Sécurité OK »…) à l'écran (UX-03, REC-12) | test de contenu |
 | AC-UX-06 | Un seul slogan, en tête de Home (UX-03) | test de contenu |
 | AC-UX-07 | Chargement : squelettes sans statut provisoire (UX-07) | test |
 | AC-UX-08 | Toutes les photos marquées « Illustration » (CR-10) | test |

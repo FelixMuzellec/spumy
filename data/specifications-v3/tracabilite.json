@@ -317,7 +317,8 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-MOT-08"
+    "T-MOT-08",
+    "T-SEC-01"
    ],
    "realisation": "phase 10"
   },
@@ -331,7 +332,8 @@
     "AC-P1-07"
    ],
    "tests": [
-    "T-SRV-02"
+    "T-SRV-02",
+    "T-SEC-02"
    ],
    "realisation": "phase 10"
   },
@@ -476,7 +478,8 @@
     "AC-P3-01"
    ],
    "tests": [
-    "T-FIC-01"
+    "T-FIC-01",
+    "T-FIC-02"
    ],
    "realisation": "phase 10 (fiches)"
   },
@@ -715,7 +718,9 @@
    "acceptation": [
     "AC-P11-02"
    ],
-   "tests": [],
+   "tests": [
+    "T-BAT-04"
+   ],
    "realisation": "approbation de Félix (questions 16 à 25)"
   },
   "BAT-05": {
@@ -1057,7 +1062,14 @@
     "07 §1"
    ],
    "acceptation": [],
-   "tests": [],
+   "tests": [
+    "T-PERF-01",
+    "T-PERF-02",
+    "T-PERF-03",
+    "T-PERF-04",
+    "T-PERF-05",
+    "T-PERF-06"
+   ],
    "realisation": "phases 10 à 12 (budgets ARCHITECTURE-V3 § 11.5)"
   },
   "QA-02": {

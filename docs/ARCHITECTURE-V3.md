@@ -147,7 +147,7 @@ La V2 publie un `app.js` de 1,04 Mo (346 Ko compressé). La V3 vise un premier a
 - catalogue découpé en fichiers par tuile géographique (environ 50 km), chargés selon la position ;
 - moteurs et carte chargés à la demande.
 
-Les budgets chiffrés seront fixés en Phase 4, après mesure AVANT (QA-01) : temps du premier affichage, temps du classement, poids par écran, mémoire.
+Budgets chiffrés et mesure AVANT (QA-01) : § 11.5 (fixés le 23 nov. 2026) ; tests d'acceptation : `docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md` § 4 ter (T-PERF-01 à 06, optimisation du 4 déc. 2026).
 
 ## 8. Sécurité et confidentialité
 

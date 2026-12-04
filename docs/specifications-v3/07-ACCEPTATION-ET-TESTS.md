@@ -2,7 +2,7 @@
 
 Phase 9 V3, 1er déc. 2026. Statut : **PROPOSÉ, soumis à la validation de Félix**. Les critères d'acceptation des parcours (AC-P1-01 à AC-P14-02) et transverses (AC-UX-01 à AC-UX-10) sont au document 01. Ce document donne les **tests** qui les prouveront, à écrire **avant** le code de la phase 10 (référentiel § 9.3 : cas de test avant l'implémentation), et dit ce qui existe déjà.
 
-Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invariance (une entrée change, une sortie ne doit pas changer) ; S = sabotage (règle cassée exprès, un test doit échouer, PF-45) ; E = parcours e2e dans les navigateurs Chromium, WebKit et Firefox (PF-44) ; V = visuel (captures 320 à 1 280 px, deux thèmes) ; A = accessibilité (axe) ; H = humain (Félix, proches).
+Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invariance (une entrée change, une sortie ne doit pas changer) ; S = sabotage (règle cassée exprès, un test doit échouer, PF-45) ; E = parcours e2e dans les navigateurs Chromium, WebKit et Firefox (PF-44) ; V = visuel (captures 320 à 1 280 px, deux thèmes) ; A = accessibilité (axe et contrôles programmés T-ACC, § 4 bis) ; P = performance (mesure de laboratoire, § 4 ter) ; H = humain (Félix, proches).
 
 ## 1. Tests qui existent déjà et restent
 
@@ -39,6 +39,12 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-BAT-01 | U | vent BATEAU : « à vérifier » à force 4, « non recommandé » dès force 5, sur les rafales (sinon vent moyen + 1) ; jamais au-delà de la catégorie | SEC_VENT (2 déc. 2026) |
 | T-BAT-02 | U | houle BATEAU : seuils B, C, D, facteur 1,25 sur Hm0 à la côte, cambrure (0,035 et 0,05), « T < 5 s et Hs ≥ 0,8 m », Hs doublée en raz par vent contre le courant ; Hs ou période inconnues : jamais au vert | SEC_HOULE (3 déc. 2026, 17 h 43) |
 | T-BAT-03 | C | zone au-delà du temps de route maximal : gardée, rangée dans « Plus loin » avec son temps, jamais classée avec les autres ; aucun troisième score | filtre Route (3 déc. 2026, 17 h 46), V3-006 |
+| T-BAT-04 | C | scénarios B1 à B16 de `SPEC-MOTEUR-BATEAU.md` rejoués un à un, chacun avec son verdict attendu (règles SEC_ARMEMENT, SEC_CATEGORIE, BMS, SEC_VISIBILITE, SEC_NUIT, SEC_RAZ, SEC_SEUL comprises) | BAT-04, K-07 (optimisation du 4 déc. 2026 : ces règles n'avaient aucun test) |
+| T-BAT-05 | U | SEC_ORAGE : orage prévu sur le créneau → au moins « à vérifier » ; donnée d'orage inconnue → jamais au vert | SEC_ORAGE |
+| T-BAT-06 | U | SEC_DONNEES : prévision trop vieille ou qui ne couvre pas le créneau → « à vérifier », âge lu selon `06` (`ageMin`) | SEC_DONNEES |
+| T-SEC-01 | C | signe « ! » : présent avec son mot quand « Non recommandé » ou « À vérifier » vient du vent, de la houle ou de la marée ; absent quand seule une donnée manque ; jamais seul ni couleur seule | AP-09 (2 déc. 2026) |
+| T-SEC-02 | C | vigilance Météo-France, une fois le relais en place et si D6-20 (a) est retenue : orange ou rouge → DANGER, jaune → CAUTION ; avant le relais, rappel toujours affiché, jamais « aucune vigilance » | SEC-03, D6-20 |
+| T-SEC-03 | S | sabotage de chaque règle de sécurité (BORD et SEC_* du BATEAU) : la règle retirée fait échouer au moins un test | PF-45, K-06 |
 
 ## 3. Tests de l'ajustement par les sorties (phase 13 ; écrits à la phase 10)
 
@@ -71,6 +77,32 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-AFF-07 | E | Top vide : phrase, zone « À vérifier » ouverte, bande de 24 h neutre | AC-P1-06 |
 | T-AFF-08 | U | raisons « à vérifier » : libellés uniques du document 04 § 5 | REC-07 |
 | T-AFF-09 | E | carte, tous les spots, à plusieurs dates (au moins trois, dont un jour de recouvrement connu) et à chaque niveau de zoom de 9 à 15 : pour chaque spot, un point où `document.elementFromPoint` renvoie sa zone de toucher ou sa pastille de groupe ; au plus un toucher de plus (dépliage) pour l'atteindre ; zones de 48 px sans chevauchement ; le toucher ouvre la carte de ce spot et d'aucun autre | AC-UX-10, D-11 |
+
+## 4 bis. Accessibilité au-delà d'axe
+
+Ajouté par l'optimisation du 4 déc. 2026 : axe ne voit qu'une partie des critères WCAG 2.2 (clavier, ordre, focus, zoom, mouvement). Mêmes écrans que AC-UX-02 (320, 375, 390 px et bureau, deux thèmes, BORD et BATEAU).
+
+| Id | Niveau | Test | Prouve |
+| --- | --- | --- | --- |
+| T-ACC-01 | A | axe sur toutes les routes, Journal compris, aux 4 largeurs et dans les 2 thèmes (le test du prototype ne tourne aujourd'hui qu'à 390 px, sans le Journal) | AC-UX-02, WCAG 2.2 AA |
+| T-ACC-02 | E | tour de tabulation de chaque écran : ordre égal à l'ordre visuel, aucun piège, focus visible, aucun élément focalisé caché par la bande ou la barre fixes (`elementFromPoint` au centre) | WCAG 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11 |
+| T-ACC-03 | E | espacement du texte (feuille 1.4.12) et texte à 200 % : aucune perte de contenu ni de fonction | WCAG 1.4.4, 1.4.12 |
+| T-ACC-04 | E | « réduire les animations » : image du vent fixe sur 500 ms ; page cachée (`document.hidden`) : animation en pause | AC-P5-04, WCAG 2.2.2, 2.3.3 |
+| T-ACC-05 | E | nom accessible des pastilles et des jauges selon le cas : nombre, « non recommandé » (sans note ni palier), « à vérifier » (raison et borne basse), « sans note » (raison) ; aucun palier lu quand la note n'est pas affichée | WCAG 1.3.1, 4.1.2, 04 § 2.1 |
+| T-ACC-06 | E | annonces `role=status` après un changement de position, de date ou de filtre ; texte anglais connu (slogan, noms de mode) balisé `lang="en"` | WCAG 4.1.3, 3.1.2 |
+
+## 4 ter. Performance (phases 10 à 12)
+
+Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md` § 11.5 n'avaient aucun test (QA-01). Conditions de mesure de `scripts/mesure-perf.mjs` (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms, cache vide, médiane de 3), sur Home, Carte, Météo, Fiche et Journal, en BORD et en BATEAU. La qualité graphique reste protégée par PF-43 : un budget se tient par le format et la taille servie, jamais en dégradant l'image.
+
+| Id | Niveau | Test | Prouve |
+| --- | --- | --- | --- |
+| T-PERF-01 | P | plus grand affichage (LCP) ≤ 2,5 s | QA-01, K-21 |
+| T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 |
+| T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01, K-23 |
+| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms | QA-01, K-22 |
+| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
+| T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01, PF-43 |
 
 ## 5. Leurres conseillés
 
@@ -107,6 +139,8 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-NAV-02 | E | bascule BORD / BATEAU : position, date et cadrage gardés ; aucune donnée ni règle d'un mode dans l'autre | BAT-08 |
 | T-MET-01 | E | couche Mer (hauteur, période, direction) en BATEAU seulement, aux mêmes points que le vent | MET-02 |
 | T-FIC-01 | C | fiche : approche de chaque phase de marée et fenêtres de la fiche affichées, ou « non documentée » | SPOT-02, SPOT-03 |
+| T-FIC-02 | C | fenêtres de marée lues dans `tide_approaches.<phase>.valeur[]` (06 § 2) : les 66 fiches qui en ont donnent au moins une fenêtre avec son statut ; les autres donnent « Fenêtre non déterminable » et sa raison, jamais une fenêtre devinée | SPOT-02, AP-04 |
+| T-DON-01 | U | âge d'une prévision = maintenant − heure de récupération (`ageMin`, 06 § 2) ; âge inconnu → Confiance 0 ; journée et mois lus en heure de Paris (bascule à minuit à Paris, pas en UTC) ; vent comparé en m/s aux bornes de Beaufort, nœuds à l'affichage seulement | 06 § 2, 04 § 7 |
 | T-PRO-01 | E | Profil : pêcheur, ordre des onglets, photo de fond, thème, mode terrain gardés après rechargement | PRO-01, PRO-03 |
 
 ## 7. Humain et recette

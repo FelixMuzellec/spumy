@@ -60,7 +60,7 @@ Chaque point : options, chiffres qui les départagent, recommandation et raison.
 
 **Recommandée : (a) A1**, avec B-simple gardée comme baseline à battre sur le journal (phase 13). Aucune architecture n'est prouvée meilleure sans vérité terrain : A1 est retenue parce qu'elle garde ce que Félix a validé en V2, retire les imputations et se laisse éprouver.
 
-Formule, inchangée depuis la phase 6 : `note = arrondi(P × Σ points)`, P la plus restrictive de la saison et de l'eau (de 0,3 à 1), points de la fenêtre de marée (25), du coefficient (20), de la lumière (25), du vent et de la mer (30). La note n'existe que si tout est connu (AP-04).
+Formule, inchangée depuis la phase 6 : `note = arrondi(P × Σ points)`, P la plus restrictive de la saison et de l'eau (de 0,3 à 1), points de la fenêtre de marée (25), du coefficient (20), de la lumière (25), du vent et de la mer (30). En V3, la lumière passe à **15 points au départ** (AP-06 bis, Félix, 3 déc. 2026) et les 10 points libérés vont à la fenêtre de marée et au coefficient, répartition à éprouver en phase 10 (`docs/moteur-bord/FACTEURS-ET-POIDS.md` § 1) : le total reste 100 (T-MOT-15) ; tant que cette répartition n'est pas fixée, le moteur V3 n'est pas codable (point présenté à Félix par l'optimisation du 4 déc. 2026). La note n'existe que si tout est connu (AP-04).
 
 ### AP-02 — Tables de points et valeurs de présence (D6-06)
 
