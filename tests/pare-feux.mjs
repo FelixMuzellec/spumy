@@ -224,10 +224,15 @@ for (const f of FILTRES_INTERDITS.fichiers) t(`qualité graphique abaissée : r�
     t(`chaîne d'approvisionnement : ${w} n'utilise pas pull_request_target`, !/pull_request_target/.test(x));
     t(`chaîne d'approvisionnement : ${w} n'utilise aucun secret du dépôt`, !/\$\{\{\s*secrets\./.test(x));
     for (const l of x.split("\n").filter((l) => /\$\{\{[^}]*github\.(event|head_ref)/.test(l)))
-      t(`chaîne d'approvisionnement : ${w}, valeur venue de la proposition passée par l'environnement, jamais dans un script (« ${l.trim().slice(0, 50)} »)`, /^\s*(?!run\b)[A-Za-z_]+:\s*\$\{\{/.test(l) || /^\s*if:/.test(l));
+      t(`chaîne d'approvisionnement : ${w}, valeur venue de la proposition passée par l'environnement, jamais dans un script (« ${l.trim().slice(0, 50)} »)`, /^\s*(?!run\b|script\b)[A-Za-z_]+:\s*\$\{\{/.test(l) || /^\s*if:/.test(l));
+    // Optimisation du 4 déc. 2026 (OpenSSF Scorecard, zizmor « artipacked ») : le checkout ne laisse pas le jeton GitHub
+    // dans .git/config, où le code des bibliothèques lancé ensuite pourrait le lire.
+    for (const m of x.matchAll(/^ *- uses: actions\/checkout@.*\n((?: {8,}.*\n)*)/gm))
+      t(`chaîne d'approvisionnement : ${w} ne garde pas le jeton GitHub après le checkout (persist-credentials: false)`, /^ +persist-credentials: false\b/m.test(m[1]));
     for (const l of x.split("\n").filter((l) => /\bnpm (ci|install)\b/.test(l) && !/^\s*#/.test(l)))
       t(`chaîne d'approvisionnement : ${w} installe sans exécuter les scripts des bibliothèques (« ${l.trim()} »)`, /--ignore-scripts/.test(l));
   }
+  t("chaîne d'approvisionnement : .npmrc empêche les scripts d'installation aussi en local (ignore-scripts=true)", existe(".npmrc") && /^ignore-scripts=true$/m.test(lire(".npmrc")));
   for (const w of Object.keys(WORKFLOWS_INSCRITS)) t(`chaîne d'approvisionnement : workflow inscrit ${w} présent`, wf.includes(w));
   const pages = fichiers("*.html").filter((f) => !f.includes("/"));
   t("pages publiées trouvées", pages.length >= 8, String(pages.length));

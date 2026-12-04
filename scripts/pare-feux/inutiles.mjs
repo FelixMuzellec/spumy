@@ -17,7 +17,7 @@ export const HORS_CHAMP = [
   [/\.md$/, "documentation"],
   [/^\.github\//, "configuration GitHub (CI, Dependabot)"],
   [/^\.githooks\//, "crochets Git locaux (pare-feux)"],
-  [/^(package(-lock)?\.json|\.nvmrc|\.gitignore|\.gitattributes|\.editorconfig|eslint\.config\.m?js|tsconfig[^/]*\.json|LICENSE[^/]*|CNAME|\.nojekyll|\.env\.example)$/, "configuration du dépôt"],
+  [/^(package(-lock)?\.json|\.nvmrc|\.gitignore|\.gitattributes|\.editorconfig|eslint\.config\.m?js|tsconfig[^/]*\.json|LICENSE[^/]*|CNAME|\.nojekyll|\.env\.example|\.npmrc)$/, "configuration du dépôt"],
   [/^[^/]+\.html$/, "page publiée (point d'entrée du site)"],
   [/^(sw\.js|manifest\.json|robots\.txt|favicon\.ico)$/, "fichier publié lu par le navigateur"],
 ];
@@ -44,7 +44,10 @@ export function fichiersSansUsage(racine = RACINE) {
   // Les essais de sabotage ne font que nommer des fichiers à casser : ils ne comptent pas comme lecteurs.
   const doc = (f) => /^(docs|audit)\//.test(f) || /\.md$/.test(f) || f === "tests/pare-feux-sabotage.mjs";
   const lecteurs = fichiers.filter((f) => texte.test(f) && !doc(f) && fs.statSync(path.join(racine, f)).size < 3e6)
-    .map((f) => [f, fs.readFileSync(path.join(racine, f), "utf8")]);
+    .map((f) => [f, fs.readFileSync(path.join(racine, f), "utf8")])
+    // Petits lecteurs d'abord : la recherche s'arrête au premier qui cite le fichier (2,2 s → 0,3 s, optimisation du
+    // 4 déc. 2026 ; le contrôle est relancé 53 fois par les essais de sabotage). Résultat identique, l'ordre n'y joue pas.
+    .sort((a, b) => a[1].length - b[1].length);
   const entrees = new Set();
   const pkg = JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8"));
   const ci = fs.existsSync(path.join(racine, ".github/workflows")) ? fs.readdirSync(path.join(racine, ".github/workflows")).map((w) => fs.readFileSync(path.join(racine, ".github/workflows", w), "utf8")).join("\n") : "";

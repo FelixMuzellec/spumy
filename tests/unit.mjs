@@ -8,7 +8,7 @@ import { mockFetch, calls } from "./om_mock.mjs";
 const [label] = process.argv.slice(2);
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, "..");
 fs.mkdirSync(path.join(here, ".build"), { recursive: true });
-const out = path.join(here, ".build", `unit_${label}.mjs`);
+const out = path.join(here, ".build", `unit_${label}_${(process.env.TZ || "local").replace(/\W/g, "-")}.mjs`);   // un fichier par fuseau : exécutions parallèles sans collision (4 déc. 2026)
 await build({
   entryPoints: [path.join(root, "src/engine.js")], bundle: true, format: "esm", platform: "node", outfile: out,
   jsx: "automatic", external: ["react", "react/jsx-runtime", "react-dom"], logLevel: "warning",

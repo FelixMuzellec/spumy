@@ -31,8 +31,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Cache-Control": "no-cache" });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => server.listen(8765, r));
-const BASE = `http://localhost:8765${PREFIX}`;
+await new Promise((r) => server.listen(0, r));   // port libre : deux exécutions simultanées ne se heurtent plus (4 déc. 2026)
+const BASE = `http://localhost:${server.address().port}${PREFIX}`;
 
 const browser = await chromium.launch();
 // Toute violation de la politique de sécurité (CSP), dans n'importe quel parcours, fait échouer les tests.
@@ -80,7 +80,12 @@ function fakeGitHub(opts = {}) {
 // v8.9 — Le verdict dépend de l'heure (un créneau fini n'est plus proposé) : les parcours tournent à une heure
 // fixe, aujourd'hui à 06h30 à Paris, l'horloge avançant ensuite normalement.
 // E2E_DATE=AAAA-MM-JJ rejoue les parcours à une autre date (relance de la phase 9 : e2e vérifié à plusieurs dates).
-const parisToday = /^\d{4}-\d{2}-\d{2}$/.test(process.env.E2E_DATE || "") ? process.env.E2E_DATE : new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+// Date fixée par défaut (optimisation du 4 déc. 2026 : un même commit donne le même résultat, comme tests/a11y.mjs) ;
+// E2E_DATE=aujourdhui rejoue à la date du jour (la CI le fait en parallèle, pour garder la couverture des dates).
+const DATE_FIXE = "2026-11-23";
+const parisToday = /^\d{4}-\d{2}-\d{2}$/.test(process.env.E2E_DATE || "") ? process.env.E2E_DATE
+  : process.env.E2E_DATE === "aujourdhui" ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) : DATE_FIXE;
+console.log(`[e2e] parcours au ${parisToday}, 06 h 30 à Paris`);
 const parisOffsetMs = (ms) => Date.parse(new Date(ms).toLocaleString("sv-SE", { timeZone: "Europe/Paris" }).replace(" ", "T") + "Z") - ms;
 const FIXED_NOW = (() => { const guess = Date.parse(`${parisToday}T06:30:00Z`); return guess - parisOffsetMs(guess); })();
 const CLOCKED = new WeakSet();
