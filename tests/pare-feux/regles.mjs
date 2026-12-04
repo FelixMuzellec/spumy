@@ -287,7 +287,7 @@ export const REGLES = [
     sources: ["25 nov. 2026, 7 h 25"], portee: "depot",
     versions: { toutes: { etat: "controle", gardes: [[PF, "a sa preuve, ou son écart écrit"]] } } },
   { id: "PF-47", titre: "Se prémunir contre les attaques les plus modernes : chaîne d'approvisionnement npm (vers de 2026), GitHub Actions (étiquettes détournées, workflows plantés, injection de script), pages publiées (XSS) ; veille des menaces à chaque phase",
-    sources: ["25 nov. 2026, 8 h 13"], portee: "depot",
+    sources: ["25 nov. 2026, 8 h 13", "4 déc. 2026, 8 h 27"], portee: "depot",
     versions: { toutes: { etat: "controle", gardes: [[PF, "chaîne d'approvisionnement"], [PF, "page publiée sans politique de sécurité stricte"], [".github/workflows/tests.yml", "scripts/pare-feux/bibliotheques.mjs"], ["docs/security/THREAT_MODEL.md", "## Menaces actuelles"]],
       note: "failles connues et délai de 7 jours des bibliothèques en CI ; verrou npm intègre ; installation sans scripts ; actions épinglées ; workflows inscrits, en lecture seule, sans injection ; politique de sécurité des pages" } } },
   { id: "PF-48", titre: "Proposer les meilleures solutions (architecture, UX, fonctionnalités, sécurité), comparées, et les détailler pour qu'une personne qui n'y connaît rien puisse les mettre en œuvre",
