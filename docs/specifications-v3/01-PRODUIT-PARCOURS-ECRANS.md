@@ -106,6 +106,7 @@ Fiche spot dans l'ordre UX-V3 § 9 : identité ; scores ; sécurité et raisons 
 | AC-P3-03 | La réglementation porte zone, espèce, taille, période, quota, source et date de vérification ; à défaut, « réglementation locale non lue » et l'état de sécurité qui en découle (SPOT-04, D6-15) |
 | AC-P3-04 | « Leurres conseillés » s'affiche sans inventaire, complet (document 04 § 9) |
 | AC-P3-05 | « Pourquoi ? » suit l'ordre du contrat (document 02 § 6) ; aucune décomposition inventée |
+| AC-P3-06 | Point d'accès (RTE-04) : sans point d'accès dans la fiche, le temps de route va jusqu'à la position du poste et le dit, « jusqu'au poste » (document 04 § 7), sur la carte de Home, la bulle et la fiche ; avec un point d'accès, le temps va jusqu'à l'accès, sans mention |
 
 ### P4 — Carte, la vue pêche (V3-029)
 
@@ -118,6 +119,7 @@ Repris de PROTOTYPE-V6 § 3 : carte au premier écran, bulle courte, « pourquoi
 | AC-P4-03 | La bulle ne contient que : distance « km · min », sorties et poissons du journal de l'appareil, meilleur moment, note |
 | AC-P4-04 | Aucune courbe de profondeur sans donnée réelle sourcée (CR-15) |
 | AC-P4-05 | Chaque effet du terrain renvoie à une règle sourcée et à son niveau de preuve ; sans source, aucun effet annoncé (MAP-09) |
+| AC-P4-06 | Fond de carte attribué (MAP-05, V3-012) : le nom du fournisseur affiché (Plan IGN, ou OpenStreetMap en secours) reste visible et lisible sur la carte, dans les deux thèmes et à 320 px ; le texte exact suit les conditions de chaque fournisseur (`docs/DATA_SOURCES.md`) ; hors ligne, « carte indisponible hors ligne » ; aucune tuile demandée hors de la vue, aucun préchargement |
 
 ### P5 — Météo, la vue conditions (V3-029)
 
@@ -247,7 +249,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 
 | Id | Critère | Preuve |
 | --- | --- | --- |
-| AC-UX-01 | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et 2 à 4 proches ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) | compte rendu, avant le jalon 4 |
+| AC-UX-01 | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et 2 à 4 proches ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; nombre de personnes : K-15 à K-17 et UX-04 (« 4 personnes sur 5 ») en demandent cinq, à trancher par Félix | compte rendu, avant le jalon 4 |
 | AC-UX-02 | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) | tests automatiques |
 | AC-UX-03 | Cibles tactiles de 48 px au moins à l'intégration (MAP-03, D-11) ; 44 px tolérés dans le prototype | test |
 | AC-UX-04 | Texte de 12 px au moins ; chiffres tabulaires pour les scores | test |

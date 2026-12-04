@@ -58,6 +58,27 @@ t("chaque référence de section existe", refsFausses.length === 0, refsFausses.
 t("chaque critère cité existe (01)", acFaux.length === 0, acFaux.join(" ; "));
 t("chaque test cité existe (07)", testsFaux.length === 0, testsFaux.join(" ; "));
 
+// Passe 4 (4 déc. 2026) : chaque critère a son test ; aucun critère (01) ni test (07) hors de la matrice.
+const horsRegistre = Object.entries(M.criteresHorsRegistre || {}).filter(([k]) => k !== "//");
+for (const [ac, c] of horsRegistre) {
+  t(`${ac} (hors registre) : critère défini (01)`, AC.has(ac));
+  t(`${ac} (hors registre) : origine écrite`, !!c.origine);
+  t(`${ac} (hors registre) : au moins un test défini (07)`, c.tests.length > 0 && c.tests.every((x) => TESTS.has(x)), c.tests.join(", "));
+}
+const critereSansTest = Object.entries(M.exigences).filter(([, e]) => e.acceptation.length > 0 && e.tests.length === 0).map(([id]) => id);
+t("chaque exigence avec un critère a au moins un test", critereSansTest.length === 0, critereSansTest.join(", "));
+const sansTest = Object.entries(M.exigences).filter(([, e]) => e.tests.length === 0 && /^phase 10$/.test(e.realisation)).map(([id]) => id);
+t("une exigence sans test a un report écrit (autre que « phase 10 »)", sansTest.length === 0, sansTest.join(", "));
+const acCites = new Set([...Object.values(M.exigences).flatMap((e) => e.acceptation), ...horsRegistre.map(([ac]) => ac)]);
+const acHors = [...AC].filter((a) => !acCites.has(a));
+t("chaque critère du document 01 est dans la matrice", acHors.length === 0, acHors.join(", "));
+const testsCites = new Set([...Object.values(M.exigences).flatMap((e) => e.tests), ...M.composants.flatMap((c) => c.tests), ...horsRegistre.flatMap(([, c]) => c.tests)]);
+const testsHors = [...TESTS].filter((x) => !testsCites.has(x));
+t("chaque test du document 07 est dans la matrice", testsHors.length === 0, testsHors.join(", "));
+// Liens corrigés par la passe 4 : un test qui ne prouve pas l'exigence ne revient pas.
+for (const [id, x] of [["SPOT-06", "T-EXP-01"], ["BAT-01", "T-MIG-01"], ["DAT-02", "T-SRV-01"]])
+  t(`${id} ne cite plus ${x}, qui ne la prouve pas`, !M.exigences[id].tests.includes(x));
+
 // Exigences propres à la phase 9 (registre) : spécifiées.
 for (const id of ["REC-12", "SEC-03", "SEC-05", "SPOT-04", "BAT-03", "BAT-04", "BAT-05", "BAT-06", "BAT-07", "BAT-09", "MET-02"])
   t(`${id} (phase 9) spécifiée`, (M.exigences[id]?.spec || []).length > 0);
@@ -138,7 +159,8 @@ t("note ajustée dans [0 ; 100]", appliquer(95, 2, null).note === 100 && appliqu
 {
   const ex = Object.values(M.exigences);
   const avec = ex.filter((e) => e.acceptation.length + e.tests.length > 0).length;
-  t("08 § 2 : totaux recalculés depuis la matrice", docs["08"].includes(`| **Total** | **${ex.length}** | **${avec}** | **${ex.length - avec} reports écrits** |`), `${ex.length}/${avec}`);
+  const avecTest = ex.filter((e) => e.tests.length > 0).length;
+  t("08 § 2 : totaux recalculés depuis la matrice", docs["08"].includes(`| **Total** | **${ex.length}** | **${avec}** | **${avecTest}** | **${ex.length - avec} reports écrits** |`), `${ex.length}/${avec}/${avecTest}`);
 }
 
 // Règle de vent du 2 déc. 2026 (rafales) : échelle de Beaufort, seuils, rafale inconnue, étude à jour.

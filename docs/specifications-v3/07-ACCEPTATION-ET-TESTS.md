@@ -143,6 +143,33 @@ Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md`
 | T-DON-01 | U | âge d'une prévision = maintenant − heure de récupération (`ageMin`, 06 § 2) ; âge inconnu → Confiance 0 ; journée et mois lus en heure de Paris (bascule à minuit à Paris, pas en UTC) ; vent comparé en m/s aux bornes de Beaufort, nœuds à l'affichage seulement | 06 § 2, 04 § 7 |
 | T-PRO-01 | E | Profil : pêcheur, ordre des onglets, photo de fond, thème, mode terrain gardés après rechargement | PRO-01, PRO-03 |
 
+## 6 bis. Tests ajoutés à la passe 4 (à écrire)
+
+Ajoutés le 4 déc. 2026 (passe 4, restes de la relecture n° 2) : des exigences et des critères n'avaient aucun test, ou un test qui ne les prouvait pas (SPOT-06, BAT-01, DAT-02). Comme les autres, ces tests sont **à écrire** avant le code de la phase 10 ; aucun n'existe encore.
+
+| Id | Niveau | Test | Prouve |
+| --- | --- | --- | --- |
+| T-SPOT-01 | E | ajout manuel d'un spot : privé par défaut, rattaché à aucun guide, classé depuis la position active comme les autres (temps de route, filtre de 60 min, rang) | SPOT-06 |
+| T-BAT-07 | E | parcours BATEAU de la V2 repris sur l'application V3 : spot bateau personnel (coordonnées ou carte), conditions heure par heure sur 7 jours, sortie et prises enregistrées, note du modèle appris une fois ajusté. Base : la partie « 0 ter » de `tests/e2e.mjs`, qui l'éprouve aujourd'hui sur la V2 en ligne | BAT-01 |
+| T-BAT-08 | E | bateau de la sortie : profil enregistré, ou saisie pour cette sortie (avec enregistrement possible) ; les deux chemins mènent au verdict ; sans l'un ni l'autre, aucun verdict | BAT-09, AC-P11-01 |
+| T-DON-02 | U | adaptateurs : un simulateur au même contrat remplace un fournisseur sans changer une ligne des moteurs, et les mêmes valeurs donnent les mêmes notes ; chaque adaptateur donne le nom de son fournisseur pour l'attribution | DAT-02 |
+| T-MAP-01 | E | fond de carte : attribution du fournisseur affiché, visible et lisible (Plan IGN, ou OpenStreetMap en secours) ; hors ligne, « carte indisponible hors ligne » ; aucune requête de tuile hors de la vue (liste des requêtes) | MAP-05, AC-P4-06 |
+| T-MAP-02 | C | chaque effet du terrain renvoie à une règle sourcée, avec son niveau de preuve ; sans source, aucun effet ; aucune courbe de profondeur sans donnée réelle sourcée | MAP-09, AC-P4-04, AC-P4-05 |
+| T-MAP-03 | C | bulle de spot : seulement la distance « km · min », les sorties et poissons du journal de l'appareil, le meilleur moment et la note | AC-P4-03 |
+| T-RTE-04 | C | fiche sans point d'accès : temps calculé jusqu'à la position du poste, écrit « jusqu'au poste » sur la carte de Home, la bulle et la fiche ; fiche avec point d'accès : temps jusqu'à l'accès, sans cette mention | RTE-04, AC-P3-06 |
+| T-FIC-03 | C | réglementation : chaque règle porte zone, espèce, taille, période, quota, source et date de vérification ; sans règle lue, « réglementation locale non lue » et l'état de sécurité qui en découle | SPOT-04, AC-P3-03 |
+| T-FIC-04 | C | « Pourquoi ? » suit l'ordre des étapes du contrat (02 § 6) ; aucune part de la note attribuée à un critère que le moteur n'a pas calculée | AC-P3-05 |
+| T-AFF-10 | E | toute photo affichée (Home, fiche) porte « Illustration », sauf si le lieu et la provenance sont vérifiés | SPOT-08, UX-09, AC-UX-08 |
+| T-MET-02 | U | couche de vent : aucune zone nommée ; aucune couleur des paliers de Favorabilité ; avertissement écrit à partir de force 6 | MET-03, AC-P5-03 |
+| T-MET-03 | C | « Comment la météo a pesé » : points de chaque critère sur leur maximum, leur somme, le facteur P et la formule ; `arrondi(P × somme)` égale la note théorique ; en fourchette, critères connus et inconnus listés, sans somme | MET-05, AC-P5-02 |
+| T-VIS-01 | V | captures de la Carte à 320, 375, 390 et 1 280 px, dans les deux thèmes : carte, pastilles et boutons visibles, aucun défilement horizontal | MAP-07 |
+| T-VIS-02 | V | capture au chargement de chaque écran : squelettes sans chiffre ni statut ; aucun « à vérifier » provisoire | UX-07, AC-UX-07 |
+| T-EXP-02 | E | Mes données : export complet du journal (format 06 § 7) ; effacement avec confirmation dans la page, focus sur l'action prudente, aucune boîte du navigateur ; après effacement, plus rien de ce qui a été effacé sur l'appareil | PRV-04, AC-P12-03 |
+| T-NAV-03 | E | anciennes adresses `<guide>.html#…` : chacune mène à l'écran V3 attendu, sans erreur ni perte de contexte (7 adresses, OPS-04) | OPS-04 |
+| T-CMP-01 | C | comparaison : « +X min de route pour +Y points » seulement avec la même fenêtre, deux notes complètes et des données comparables ; sinon « avantage non établi » et la raison ; aucun verdict, aucun seuil de détour, aucun score composite | REC-01, REC-09, AC-P6-01, AC-P6-02 |
+| T-JRN-06 | U | sortie sans nom de pêcheur : enregistrée, nom demandé une fois, sans bloquer | AC-P7-05 |
+| T-OFF-02 | E | sortie notée hors ligne : enregistrée sur l'appareil, marquée « à sauvegarder », sauvegardée au retour du réseau | OFF-02, AC-P13-03 |
+
 ## 7. Humain et recette
 
 | Id | Niveau | Critère | Quand |
@@ -154,4 +181,4 @@ Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md`
 
 ## 8. Ce qui ne peut pas être testé avant le journal
 
-K-01 à K-03 (calibration), V-07 et V-08 : sur le journal confirmé, à partir de 40 sorties (document 03 § 5). Aucun test ne les simule comme une preuve.
+K-01 à K-03 (calibration), V-07 et V-08 : sur le journal confirmé, à partir de 40 sorties (document 03 § 5). Pour K-02, la pente est publiée avec son intervalle dès 40 sorties, sans verdict ; la barre n'est jugée qu'à partir de 400 sorties (AP-13). Aucun test ne les simule comme une preuve.

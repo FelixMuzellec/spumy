@@ -86,7 +86,7 @@ Règles de contrat :
 | Géocodage IGN | `data.geopf.fr` | texte saisi ; coordonnées (inverse) | 5 s ; règles IGN | aucun | `SERVICE_*`, `RESEAU_DELAI` | coordonnées collées et épingle |
 | Isochrone IGN | `data.geopf.fr` | position arrondie à 100 m | 10 s | 24 h par position arrondie | idem | estimation dégradée (§ 5) |
 | Itinéraire IGN | `data.geopf.fr` | position arrondie, accès du spot | 8 s ; 4 appels/s, file unique | 24 h | `SERVICE_QUOTA`, `SERVICE_REPONSE_INVALIDE` | « ~N min, estimation » |
-| Fond de carte | IGN (Plan IGN), OpenStreetMap en secours | tuiles de la vue | navigateur | cache HTTP seulement, aucun préchargement (V3-012) | — | « carte indisponible hors ligne » |
+| Fond de carte | IGN (Plan IGN), OpenStreetMap en secours | tuiles de la vue | navigateur | cache HTTP seulement, aucun préchargement (V3-012) | — | « carte indisponible hors ligne » ; attribution du fournisseur affiché toujours visible (MAP-05, AC-P4-06) |
 | Vigilance Météo-France | relais de Félix (V3-011, à construire) | numéro du département du spot (unité de Météo-France, jamais affichée comme un découpage) | 5 s | 1 h | `SERVICE_*` | « Vigilance non lue » et lien ; jamais « aucune vigilance » |
 | Sauvegarde GitHub | `api.github.com` | contenu du journal, vers le dépôt privé de la personne | 10 s ; un essai | — | `SERVICE_AUTH`, `SERVICE_CONFLIT` | « N sorties à sauvegarder » ; rien n'est perdu |
 | Archive de prévisions (épreuves, et journal depuis la décision du 3 déc. 2026, 18 h 25) | `historical-forecast-api.open-meteo.com` | coordonnées, créneau de la sortie | — | — | — | jamais affichée comme une note ; une sortie saisie après coup lit la prévision archivée de son créneau, une seule fois, gardée dans `conditions.prevues` avec sa source ; service indisponible ou créneau non couvert : la sortie reste au journal et compte à part pour l'apprentissage (document 03 § 3.2) ; usage gratuit seulement non commercial (V3-005) |
@@ -128,7 +128,7 @@ Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici
 
 Repris tel quel des décisions du 23 nov. 2026 (V3-009 ; 14 h 54 et 19 h 07) :
 1. isochrone IGN voiture, 60 min, depuis la position arrondie ;
-2. un spot est admissible si son **point d'accès** (RTE-04) est dans le polygone ; à défaut d'accès, le point routier le plus proche donné par l'itinéraire ;
+2. un spot est admissible si son **point d'accès** (RTE-04) est dans le polygone ; à défaut d'accès, le point routier le plus proche du poste donné par l'itinéraire, et le temps affiché le dit : « jusqu'au poste » (document 04 § 7, AC-P3-06) ;
 3. **marge** : un spot dont l'accès est à moins de 3 km du bord du polygone est tranché par l'itinéraire (≤ 60 min) ; 3 km est une HYPOTHÈSE fixée par l'étalonnage ;
 4. temps exact par itinéraire pour chaque spot montré (Top, fiche ouverte) ;
 5. **dégradé** : distance à vol d'oiseau × 1,4 sur 60 km/h (HYPOTHÈSE), marqué « estimation », jamais présenté comme « à 60 min » vérifié ;

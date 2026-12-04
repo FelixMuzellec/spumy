@@ -33,7 +33,8 @@
    ],
    "acceptation": [
     "AC-P2-04",
-    "AC-P14-01"
+    "AC-P14-01",
+    "AC-P14-02"
    ],
    "tests": [
     "T-POS-01"
@@ -120,7 +121,8 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-RTE-02"
+    "T-RTE-02",
+    "T-H-04"
    ],
    "realisation": "phase 10"
   },
@@ -136,11 +138,15 @@
   },
   "RTE-04": {
    "spec": [
-    "06 §5"
+    "06 §5",
+    "01 P3",
+    "04 §7"
    ],
-   "acceptation": [],
+   "acceptation": [
+    "AC-P3-06"
+   ],
    "tests": [
-    "T-RTE-01"
+    "T-RTE-04"
    ],
    "realisation": "phase 10"
   },
@@ -150,9 +156,13 @@
     "04 §2",
     "04 §3"
    ],
-   "acceptation": [],
+   "acceptation": [
+    "AC-P6-02"
+   ],
    "tests": [
-    "T-MOT-01"
+    "T-MOT-01",
+    "T-CMP-01",
+    "T-MOT-12"
    ],
    "realisation": "phase 10"
   },
@@ -190,7 +200,8 @@
    ],
    "tests": [
     "T-MOT-04",
-    "T-MOT-05"
+    "T-MOT-05",
+    "T-MOT-03"
    ],
    "realisation": "phase 10"
   },
@@ -201,10 +212,13 @@
    ],
    "acceptation": [
     "AC-P1-04",
-    "AC-P1-05"
+    "AC-P1-05",
+    "AC-P1-06"
    ],
    "tests": [
-    "T-MOT-05"
+    "T-MOT-05",
+    "T-AFF-07",
+    "T-MOT-07"
    ],
    "realisation": "phase 10"
   },
@@ -251,10 +265,12 @@
    ],
    "acceptation": [
     "AC-P1-02",
-    "AC-P6-03"
+    "AC-P6-03",
+    "AC-P6-01"
    ],
    "tests": [
-    "T-MOT-04"
+    "T-MOT-04",
+    "T-CMP-01"
    ],
    "realisation": "phase 10"
   },
@@ -279,7 +295,10 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-MOT-09"
+    "T-MOT-09",
+    "T-MOT-11",
+    "T-MOT-15",
+    "T-MOT-16"
    ],
    "realisation": "phase 10"
   },
@@ -303,10 +322,15 @@
     "02 AP-09"
    ],
    "acceptation": [
-    "AC-P3-01"
+    "AC-P3-01",
+    "AC-P8-04"
    ],
    "tests": [
-    "T-MOT-07"
+    "T-MOT-07",
+    "T-MOT-13",
+    "T-MOT-14",
+    "T-SEC-03",
+    "T-AJ-03"
    ],
    "realisation": "phase 10"
   },
@@ -318,7 +342,9 @@
    "acceptation": [],
    "tests": [
     "T-MOT-08",
-    "T-SEC-01"
+    "T-SEC-01",
+    "T-SEC-03",
+    "T-SRV-01"
    ],
    "realisation": "phase 10"
   },
@@ -376,7 +402,8 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-AFF-02"
+    "T-AFF-02",
+    "T-AFF-03"
    ],
    "realisation": "phase 10"
   },
@@ -385,7 +412,8 @@
     "05 C-22"
    ],
    "acceptation": [
-    "AC-UX-03"
+    "AC-UX-03",
+    "AC-UX-10"
    ],
    "tests": [
     "T-AFF-09"
@@ -406,13 +434,16 @@
   },
   "MAP-05": {
    "spec": [
-    "06 §3"
+    "06 §3",
+    "01 P4"
    ],
    "acceptation": [
-    "AC-P13-02"
+    "AC-P13-02",
+    "AC-P4-06"
    ],
    "tests": [
-    "T-OFF-01"
+    "T-OFF-01",
+    "T-MAP-01"
    ],
    "realisation": "phase 10"
   },
@@ -434,7 +465,11 @@
    "acceptation": [
     "AC-UX-02"
    ],
-   "tests": [],
+   "tests": [
+    "T-VIS-01",
+    "T-ACC-01",
+    "T-H-03"
+   ],
    "realisation": "phase 10"
   },
   "MAP-08": {
@@ -455,9 +490,12 @@
     "05 C-26"
    ],
    "acceptation": [
-    "AC-P4-05"
+    "AC-P4-05",
+    "AC-P4-04"
    ],
-   "tests": [],
+   "tests": [
+    "T-MAP-02"
+   ],
    "realisation": "phase 10"
   },
   "SPOT-01": {
@@ -502,7 +540,9 @@
    "acceptation": [
     "AC-P3-03"
    ],
-   "tests": [],
+   "tests": [
+    "T-FIC-03"
+   ],
    "realisation": "phase 10"
   },
   "SPOT-05": {
@@ -515,7 +555,9 @@
    ],
    "tests": [
     "T-LEU-01",
-    "T-LEU-03"
+    "T-LEU-03",
+    "T-LEU-02",
+    "T-LEU-04"
    ],
    "realisation": "phase 10"
   },
@@ -526,7 +568,7 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-EXP-01"
+    "T-SPOT-01"
    ],
    "realisation": "phase 10"
   },
@@ -545,7 +587,9 @@
    "acceptation": [
     "AC-UX-08"
    ],
-   "tests": [],
+   "tests": [
+    "T-AFF-10"
+   ],
    "realisation": "phase 10"
   },
   "SPOT-09": {
@@ -617,10 +661,20 @@
     "03 §6"
    ],
    "acceptation": [
-    "AC-P8-01"
+    "AC-P8-01",
+    "AC-P8-05",
+    "AC-P9-01"
    ],
    "tests": [
-    "T-AJ-01"
+    "T-AJ-01",
+    "T-AJ-04",
+    "T-AJ-06",
+    "T-AJ-07",
+    "T-AJ-09",
+    "T-AJ-10",
+    "T-AJ-11",
+    "T-JRN-04",
+    "T-JRN-05"
    ],
    "realisation": "phase 10"
   },
@@ -630,10 +684,21 @@
     "06 §2"
    ],
    "acceptation": [
-    "AC-P7-04"
+    "AC-P7-04",
+    "AC-P7-03",
+    "AC-P8-02",
+    "AC-P8-03",
+    "AC-P8-04"
    ],
    "tests": [
-    "T-AJ-13"
+    "T-AJ-13",
+    "T-JRN-03",
+    "T-AFF-06",
+    "T-AJ-05",
+    "T-AJ-02",
+    "T-AJ-03",
+    "T-AJ-08",
+    "T-AJ-12"
    ],
    "realisation": "phase 10"
   },
@@ -686,7 +751,7 @@
     "AC-P11-02"
    ],
    "tests": [
-    "T-MIG-01"
+    "T-BAT-07"
    ],
    "realisation": "toutes les phases"
   },
@@ -707,7 +772,13 @@
    "acceptation": [
     "AC-P11-01"
    ],
-   "tests": [],
+   "tests": [
+    "T-BAT-04",
+    "T-BAT-01",
+    "T-BAT-02",
+    "T-BAT-05",
+    "T-BAT-06"
+   ],
    "realisation": "phase 13, après l'approbation de BAT-04"
   },
   "BAT-04": {
@@ -739,7 +810,8 @@
     "AC-P11-03"
    ],
    "tests": [
-    "T-AFF-04"
+    "T-AFF-04",
+    "T-BAT-03"
    ],
    "realisation": "phase 10"
   },
@@ -773,7 +845,9 @@
    "acceptation": [
     "AC-P11-01"
    ],
-   "tests": [],
+   "tests": [
+    "T-BAT-08"
+   ],
    "realisation": "phase 10"
   },
   "BAT-10": {
@@ -792,7 +866,10 @@
    "acceptation": [
     "AC-P5-04"
    ],
-   "tests": [],
+   "tests": [
+    "T-ACC-04",
+    "T-AFF-05"
+   ],
    "realisation": "phase 10"
   },
   "MET-02": {
@@ -813,7 +890,9 @@
    "acceptation": [
     "AC-P5-03"
    ],
-   "tests": [],
+   "tests": [
+    "T-MET-02"
+   ],
    "realisation": "phase 10"
   },
   "MET-04": {
@@ -826,7 +905,8 @@
     "AC-P5-01"
    ],
    "tests": [
-    "T-OFF-01"
+    "T-OFF-01",
+    "T-SRV-01"
    ],
    "realisation": "phase 10"
   },
@@ -838,7 +918,9 @@
    "acceptation": [
     "AC-P5-02"
    ],
-   "tests": [],
+   "tests": [
+    "T-MET-03"
+   ],
    "realisation": "phase 10"
   },
   "UX-01": {
@@ -856,7 +938,9 @@
    "acceptation": [
     "AC-UX-02"
    ],
-   "tests": [],
+   "tests": [
+    "T-ACC-01"
+   ],
    "realisation": "phase 10"
   },
   "UX-03": {
@@ -903,7 +987,15 @@
     "AC-UX-02",
     "AC-UX-04"
    ],
-   "tests": [],
+   "tests": [
+    "T-ACC-01",
+    "T-ACC-02",
+    "T-ACC-03",
+    "T-ACC-04",
+    "T-ACC-05",
+    "T-ACC-06",
+    "T-H-02"
+   ],
    "realisation": "phase 10"
   },
   "UX-07": {
@@ -913,7 +1005,9 @@
    "acceptation": [
     "AC-UX-07"
    ],
-   "tests": [],
+   "tests": [
+    "T-VIS-02"
+   ],
    "realisation": "phase 10"
   },
   "UX-08": {
@@ -934,7 +1028,11 @@
    "acceptation": [
     "AC-UX-08"
    ],
-   "tests": [],
+   "tests": [
+    "T-AFF-10",
+    "T-AFF-01",
+    "T-AFF-07"
+   ],
    "realisation": "phase 10"
   },
   "OFF-01": {
@@ -952,10 +1050,12 @@
     "06 §7"
    ],
    "acceptation": [
-    "AC-P13-01"
+    "AC-P13-01",
+    "AC-P13-03"
    ],
    "tests": [
-    "T-OFF-01"
+    "T-OFF-01",
+    "T-OFF-02"
    ],
    "realisation": "phase 10"
   },
@@ -987,10 +1087,12 @@
     "06 §7"
    ],
    "acceptation": [
-    "AC-P12-02"
+    "AC-P12-02",
+    "AC-P9-03"
    ],
    "tests": [
-    "T-SYNC-01"
+    "T-SYNC-01",
+    "T-SYNC-02"
    ],
    "realisation": "phase 10"
   },
@@ -998,9 +1100,12 @@
    "spec": [
     "06 §4"
    ],
-   "acceptation": [],
+   "acceptation": [
+    "AC-P9-02"
+   ],
    "tests": [
-    "T-POS-03"
+    "T-POS-03",
+    "T-EXP-01"
    ],
    "realisation": "phase 10"
   },
@@ -1032,7 +1137,10 @@
    "acceptation": [
     "AC-P12-03"
    ],
-   "tests": [],
+   "tests": [
+    "T-EXP-02",
+    "T-EXP-01"
+   ],
    "realisation": "phase 10"
   },
   "DAT-01": {
@@ -1043,7 +1151,8 @@
     "AC-P3-02"
    ],
    "tests": [
-    "T-AFF-05"
+    "T-AFF-05",
+    "T-DON-01"
    ],
    "realisation": "phase 10"
   },
@@ -1053,7 +1162,8 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-SRV-01"
+    "T-DON-02",
+    "T-MAP-01"
    ],
    "realisation": "phase 10"
   },
@@ -1120,7 +1230,9 @@
     "01 §3"
    ],
    "acceptation": [],
-   "tests": [],
+   "tests": [
+    "T-NAV-03"
+   ],
    "realisation": "phase de migration"
   }
  },
@@ -1576,5 +1688,33 @@
    "implementation": "src/app/ (phase 10)",
    "tests": []
   }
- ]
+ ],
+ "criteresHorsRegistre": {
+  "//": "Critères d'acceptation rattachés à aucune exigence du registre : ils viennent d'une décision ou d'un document de conception, et ont leur test (passe 4, 4 déc. 2026).",
+  "AC-P3-05": {
+   "origine": "02 §6 (ordre de « Pourquoi ? »)",
+   "tests": [
+    "T-FIC-04"
+   ]
+  },
+  "AC-P4-03": {
+   "origine": "01 P4 (bulle courte, PROTOTYPE-V6 § 3)",
+   "tests": [
+    "T-MAP-03"
+   ]
+  },
+  "AC-P7-05": {
+   "origine": "décision du 27 nov. 2026, 6 h 05 (pêcheurs séparés)",
+   "tests": [
+    "T-JRN-06"
+   ]
+  },
+  "AC-UX-09": {
+   "origine": "REVUES-V3 § 13 (CR-01 à CR-16, PF-40)",
+   "tests": [
+    "T-H-02",
+    "T-H-03"
+   ]
+  }
+ }
 }

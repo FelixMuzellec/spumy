@@ -108,6 +108,7 @@ Raison du rang (une ligne par carte) : la composante qui la distingue le plus, a
 | Fenêtre | `HH:MM–HH:MM`, heure locale | « 07:30–11:00 » ; « Fenêtre non déterminable : marée du port inconnue » |
 | Temps de route vérifié | `N min` + source au détail | « 24 min » |
 | Temps de route estimé | `~N min, estimation` | « ~25 min, estimation » |
+| Temps de route sans point d'accès (RTE-04) | même format, suivi de « jusqu'au poste » | « 24 min jusqu'au poste » ; « ~25 min jusqu'au poste, estimation » |
 | Distance et temps (bulle) | `D,D km · N min` | « 3,4 km · 8 min » |
 | Vent moyen et rafales | **nœuds** partout (V6) ; direction en points cardinaux | « 14 nœuds de NO, rafales 22 » |
 | Seuils de vent dans une raison | force Beaufort des rafales (ou du vent moyen + 1 si les rafales manquent), puis nœuds | « rafales de force 6 (23 nœuds) » ; « vent moyen force 5 + 1, rafales inconnues » |
