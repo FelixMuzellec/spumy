@@ -11,7 +11,7 @@ Ce fichier **remplace la section « Deux passes »** de `PHASE-9-RELANCE.md`. Le
 | 1 | jeudi 3 déc., 8 h 24 | Tout le cadrage, sauf `cross-spawn` |
 | 2 | jeudi 3 déc., 13 h 31 | D'abord finir la passe 1 si elle a été coupée. Sinon, **relecture indépendante n° 1** : faits et sources (biologie, lumière, houle, vent, examen de Gemini et ses références), chiffres recalculés, spécifications confrontées une à une au journal des décisions |
 | 3 | jeudi 3 déc., 19 h 01 | D'abord finir la passe précédente si elle a été coupée. Sinon, **relecture indépendante n° 2** : produit et technique (écrans, parcours, critères d'acceptation, contrats de données, pare-feux, exigences, indicateurs), suite complète, contrôle de cohérence, relecture du guide d'architecture |
-| 4 (finale) | samedi 6 déc., 19 h 01 ; secours à 23 h 01 et dimanche 7 déc. à 5 h 01 | D'abord finir la passe précédente si elle a été coupée. Puis mise à jour de `cross-spawn`, gate sur clone neuf, CI verte sur GitHub (un seul appel d'attente), contrôle de cohérence final, rapport final, demandes à Félix |
+| 4 (finale) | **avancée au vendredi 4 déc., 11 h 01** (Félix, 4 déc. 2026, 10 h 35 : « avance la session de samedi à aujourd'hui ») ; secours à 15 h 01 et 21 h 01 le même jour ; prévue d'abord le samedi 6 déc. à 19 h 01 | D'abord finir la passe précédente si elle a été coupée. Puis mise à jour de `cross-spawn`, gate sur clone neuf, CI verte sur GitHub (un seul appel d'attente), contrôle de cohérence final, rapport final, demandes à Félix |
 
 Dans les tâches planifiées de samedi, « passe 2 » désigne cette passe 4.
 
