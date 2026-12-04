@@ -4,6 +4,8 @@ Rapport final de la relance, refait en 14 parties par la passe 4 (4 déc. 2026).
 
 La phase a été ouverte le 1er déc. 2026 à 17 h 44 sur le jeton de Félix « APPROVED — PROCEED TO PHASE 9 » (28 nov., 12 h 33). Félix a demandé une relance complète (2 déc., 11 h 38), en quatre passes (3 déc., 8 h 20 et 8 h 44) ; la passe 4 a été avancée au 4 déc. (10 h 35). Le rapport initial du 1er déc. et les compléments de chaque passe sont gardés tels quels en annexe, en fin de fichier. Le statut final revient à Félix lui-même.
 
+**Statut final : VALIDATED** par Félix lui-même (4 déc. 2026, 12 h 01 : « Je valide la phase 9 »). Les points encore ouverts du § 12 restent à décider en phase 10 (journal des décisions, même date).
+
 ## 1. Objectif et périmètre
 
 Le périmètre est celui du référentiel, « PHASE 9 — Spécifications fonctionnelles et techniques finales ». Chaque puce a son document dans `docs/specifications-v3/` :
