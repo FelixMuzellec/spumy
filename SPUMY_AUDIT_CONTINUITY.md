@@ -50,7 +50,7 @@ Passes 1 à 3 de la relance et revue complète de cohérence du 3 déc. 2026 : t
 
 Lancée le 4 déc. 2026 à 11 h 01 (tâche planifiée avancée par Félix, 10 h 35). Dernier commit à 10 h 47, contrôlé trois fois jusqu'à 11 h 08 : aucune autre session.
 - **Fait** : ouverture au journal ; cache du navigateur dans `parcours` et `ecrans` (`actions/cache` v5.1.0, empreinte revérifiée ; CI 5 min 46 s avec le cache, 6 min 44 s sans) ; restes de la relecture n° 2 (matrice : 87/98 exigences testées, 11 reports ; K-02, K-15 à K-17, K-22, K-23, K-34 ; C-02, C-10, C-50, C-56) ; contrôle de cohérence final par un relecteur séparé (8 écarts, tous corrigés) ; rapport `PHASE-9.md` refait en 14 parties (anciennes parties en annexe) ; guide publié en document Claude (https://claude.ai/artifact/Y16dD5Jr18gtpkWgg3pfyw) ; gate sur clone neuf 8/8, code 0 (848 s, `d40d313`) ; CI verte sur `94e7f3e` (le commit suivant ne touche que le journal et ce fichier).
-- **Demandes à Félix**, une à la fois (rapport, § 12) : 1. nuit et seul à bord (constat 5), posée le 4 déc. ; puis P-2, P-1, P-3, les 14 points de l'optimisation, les points de la passe 4, la validation d'ensemble. `cross-spawn` : vérifier que l'exception tombe le 6 déc. (rien d'autre).
+- **Demandes à Félix**, une à la fois (rapport, § 12) : 1. nuit et seul à bord (constat 5) tranchée (Félix laisse la main, 4 déc., 11 h 53 : lecture gardée) ; 2. P-2 posée le 4 déc. ; puis P-1, P-3, les 14 points de l'optimisation, les points de la passe 4, la validation d'ensemble. `cross-spawn` : vérifier que l'exception tombe le 6 déc. (rien d'autre).
 - **STOP_REASON** : aucun.
 
 ## Optimisation

@@ -165,7 +165,7 @@ Changements par rapport à la règle actuelle : la marge de 20 % sous la limite 
 - Orage prévu sur le créneau (code temps d'orage, ou énergie convective forte) : **à vérifier** ; orage avec rafales au-delà de tes limites : non recommandé (HYPOTHÈSE, à éprouver).
 
 ### SEC_NUIT
-- Retour prévu après le coucher du soleil : **à vérifier** (feux réglementaires, retour plus risqué) ; HYPOTHÈSE de prudence, gardée comme règle générale d'après la réponse du 2 déc. 2026 (10 h 53 : « reste sur les règles générales » ; lecture INFÉRÉE, à confirmer à la validation d'ensemble).
+- Retour prévu après le coucher du soleil : **à vérifier** (feux réglementaires, retour plus risqué) ; HYPOTHÈSE de prudence, gardée comme règle générale d'après la réponse du 2 déc. 2026 (10 h 53 : « reste sur les règles générales ») ; lecture confirmée par délégation (Félix, 4 déc. 2026, 11 h 53 : « je pense que la question se posera rarement donc je te laisse la main » ; recommandation de Claude retenue).
 
 ### SEC_RAZ — raz et veines de courant
 - Une zone marquée « raz » (par toi, ou d'après une liste sourcée) devient **non recommandé** avec un vent contre le courant, ou une houle contre le courant, qui forme une barre de déferlement (niveau 2, bateaux.com).
@@ -176,7 +176,7 @@ Changements par rapport à la règle actuelle : la marge de 20 % sous la limite 
 - Prévision de plus de 12 h, ou qui ne couvre pas tout le créneau : **à vérifier** (HYPOTHÈSE).
 
 ### SEC_SEUL — seul à bord
-- Seul à bord : **aucune marge supplémentaire** (le cran proposé était une limite personnelle ; Félix, 2 déc. 2026, 10 h 53 : « reste sur les règles générales », aucune limite personnelle ajoutée ; lecture INFÉRÉE, à confirmer à la validation d'ensemble). Le rappel « informer un proche » (SEC_RAPPELS) reste affiché.
+- Seul à bord : **aucune marge supplémentaire** (le cran proposé était une limite personnelle ; Félix, 2 déc. 2026, 10 h 53 : « reste sur les règles générales », aucune limite personnelle ajoutée ; lecture confirmée par délégation, Félix, 4 déc. 2026, 11 h 53, recommandation de Claude retenue). Le rappel « informer un proche » (SEC_RAPPELS) reste affiché.
 
 ### SEC_RAPPELS — toujours affiché, jamais noté
 - Une aide à la flottabilité par personne, adaptée à son poids et à sa taille (obligatoire).

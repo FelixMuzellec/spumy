@@ -143,7 +143,7 @@ Veille du 1er déc. 2026 (annexe, § 10) toujours valable : campagne « wfx » s
 ## 12. Questions utilisateur et décisions attendues
 
 Posées une à la fois (PF-12), dans cet ordre ; la valeur actuelle reste tant que Félix n'a pas répondu :
-1. **Nuit et seul à bord en BATEAU** (revue, constat 5) : confirmer la lecture de « reste sur les règles générales » (nuit : « à vérifier » ; seul à bord : aucune marge en plus).
+1. **Nuit et seul à bord en BATEAU** (revue, constat 5) : **tranché** le 4 déc. 2026 à 11 h 53, Félix laisse la main à Claude ; lecture gardée (nuit : « à vérifier » ; seul à bord : aucune marge en plus, rappel « informer un proche »).
 2. **P-2** : eau sous 9 °C au lieu de 7,5 °C pour le palier bas de présence.
 3. **P-1** : novembre de 0,95 à 0,85.
 4. **P-3** : eau chaude sans pénalité, Confiance baissée.
