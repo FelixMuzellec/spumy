@@ -2,6 +2,8 @@
 
 Demande de Félix (cadrage de la relance de la phase 9, point 7 de la clôture). Rédigé le 3 déc. 2026 (relance, passe 2). Statut : **PROPOSÉ**, relu en passe 3. Public : quelqu'un qui n'a jamais fait d'architecture. Chaque méthode est suivie de son application à SPUMY ; chaque schéma est en Mermaid, lisible sur GitHub.
 
+Copie publiée en document Claude le 4 déc. 2026 (passe 4) : https://claude.ai/artifact/Y16dD5Jr18gtpkWgg3pfyw. Ce fichier fait foi.
+
 Ce guide n'ajoute aucune décision : il explique celles qui existent (`docs/ARCHITECTURE-V3.md`, `docs/DECISIONS_LOG.md`).
 
 ## 0. L'architecture en une phrase
