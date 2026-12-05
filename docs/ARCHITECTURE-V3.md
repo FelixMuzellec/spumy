@@ -1,8 +1,8 @@
 # Architecture cible — SPUMY V3
 
-Phase 2 V3, 20 novembre 2026 ; complétée en phase 4 (23 nov. 2026, § 11). Statut : **VALIDÉE** (ADR-V3-008 à V3-013, V3-018 et V3-020 validées par le jeton de phase 3 ; § 11 à valider avec le rapport de phase 4). `docs/ARCHITECTURE.md` décrit l'architecture réellement en place (V2) ; il sera mis à jour lot par lot, à mesure que cette cible est réalisée.
+Phase 2 V3, 20 novembre 2026 ; complétée en phase 4 (23 nov. 2026, § 11). Statut : **VALIDÉE** (ADR-V3-008 à V3-013, V3-018 et V3-020 validées par le jeton de phase 3 ; § 11 validé avec la phase 4, jeton de la phase 5, 23 nov. 2026, 20 h 02). `docs/ARCHITECTURE.md` décrit l'architecture réellement en place (V2) ; il sera mis à jour lot par lot, à mesure que cette cible est réalisée.
 
-**En bref** : une seule application statique à deux modes. Un catalogue unique de spots est classé depuis une position de référence. Les moteurs V2 sont gardés sans la Pertinence, et chaque service externe passe par un adaptateur. Pas de serveur à soi, sauf un petit relais gratuit pour la vigilance (V3-011) ; pas de compte ; coût nul (ADR-V3-005).
+**En bref** : une seule application statique à deux modes. Un catalogue unique de spots est classé depuis une position de référence. Les moteurs V2 restent en ligne, gelés, jusqu'à la migration ; le moteur BORD V3 (Favorabilité A1 = présence × somme des points, puis forme log-linéaire affinée par les sorties ; phases 6 à 9, `docs/specifications-v3/02` et `03`) remplace le BORD V2 en phase 10, sans la Pertinence, et chaque service externe passe par un adaptateur. Pas de serveur à soi, sauf un petit relais gratuit pour la vigilance (V3-011) ; pas de compte ; coût nul (ADR-V3-005).
 
 ## 1. Vue d'ensemble
 
@@ -80,14 +80,14 @@ Les champs V2 dépréciés (`v2.pert`, `V2.pert`, `bar:boite-complete`, `bar:tra
 2. **Isochrone** : un appel IGN, voiture, 60 min, depuis la position arrondie à 100 m. Le polygone est gardé en cache 24 h par position arrondie.
 3. **Filtre** : un spot est admissible si son accès est dans le polygone, avec la mention « temps vérifié par l'IGN ».
     - **Point ouvert (red-team de la phase 2)** : l'isochrone suit le réseau routier. Un poste sur une pointe, loin de la route, peut tomber hors du polygone alors que son stationnement y est. Le test d'appartenance se fait donc sur le point d'accès (RTE-04). Tant qu'il manque, il se fait sur le point routier le plus proche, donné par l'itinéraire.
-    - **Étalonnage** sur les 66 spots, en comparant isochrone et itinéraire, **après la phase 5** (points d'accès audités) et avec l'adaptateur IGN, par un passage de CI qui atteint l'IGN (décision de Félix, 23 nov. 2026, 14 h 54 ; prévu d'abord en phase 4). Aucun spot n'est écarté sur le seul polygone sans ce contrôle.
+    - **Étalonnage** sur les spots du registre (66 en phase 4, 98 depuis la phase 5), en comparant isochrone et itinéraire, **après la phase 5** (points d'accès audités) et avec l'adaptateur IGN, par un passage de CI qui atteint l'IGN (décision de Félix, 23 nov. 2026, 14 h 54 ; prévu d'abord en phase 4). Aucun spot n'est écarté sur le seul polygone sans ce contrôle.
     - **Marge autour de la limite** (décision de Félix, 23 nov. 2026, 19 h 07) : un spot dont l'accès est à moins de 3 km du bord du polygone, dedans ou dehors, n'est pas tranché par le polygone. Son itinéraire est demandé, et il est admissible si l'IGN donne 60 min ou moins. La largeur de 3 km est une HYPOTHÈSE, fixée par l'étalonnage.
 4. **Temps exact** : un appel « itinéraire » pour chaque spot montré (Top 3 à 5, fiche ouverte), au rythme de 5 appels par seconde au plus ; gardé en cache 24 h.
 5. **Dégradé** :
     - hors ligne ou service en échec : estimation par la distance à vol d'oiseau × 1,4, sur 60 km/h, pour lister des spots plausibles ;
     - ces spots sont marqués « temps estimé, non vérifié » et jamais présentés comme « à 60 min ».
 
-   Le coefficient de 1,4 est une HYPOTHÈSE à étalonner sur les temps IGN des 66 spots (même étalonnage, après la phase 5).
+   Le coefficient de 1,4 est une HYPOTHÈSE à étalonner sur les temps IGN des spots du registre (98 depuis la phase 5) (même étalonnage, après la phase 5).
 6. **Changement de position** : nouvelle isochrone, puis tout est recalculé (POS-06).
 7. **Protocole d'étalonnage** (après la phase 5 ; décision de Félix, 23 nov. 2026, 19 h 07). Positions de départ : des centres-villes publics, jamais un domicile. Le passage de CI mesure :
     - (a) l'accord du polygone et de l'itinéraire hors de la marge, attendu à 98 % au moins ; il fixe aussi la largeur de la marge ;
@@ -147,7 +147,7 @@ La V2 publie un `app.js` de 1,04 Mo (346 Ko compressé). La V3 vise un premier a
 - catalogue découpé en fichiers par tuile géographique (environ 50 km), chargés selon la position ;
 - moteurs et carte chargés à la demande.
 
-Les budgets chiffrés seront fixés en Phase 4, après mesure AVANT (QA-01) : temps du premier affichage, temps du classement, poids par écran, mémoire.
+Budgets chiffrés et mesure AVANT (QA-01) : § 11.5 (fixés le 23 nov. 2026) ; tests d'acceptation : `docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md` § 4 ter (T-PERF-01 à 06, optimisation du 4 déc. 2026).
 
 ## 8. Sécurité et confidentialité
 

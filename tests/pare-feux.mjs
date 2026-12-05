@@ -37,7 +37,7 @@ const ETATS = new Set(["controle", "prevu", "sansObjet", "manuel"]);
 const index = [...JOURNAL.matchAll(/^\| (V3-\d{3}) \| ([^|]*) \| ([^|\n]*) \|$/gm)].map((m) => ({ id: m[1], statut: m[3] }));
 const valide = (s) => /VALIDÉE|APPLIQUÉE|EXÉCUTÉE|exécutée/.test(s);
 const lignesDatees = [...JOURNAL.matchAll(/^\| — \| (.*)$/gm)].map((m) => {
-  const d = /(\d{1,2} nov\. 2026)[^0-9]{1,4}(\d{1,2}) h (\d{2})/.exec(m[1]);
+  const d = /((?:\d{1,2}|1er) (?:nov|déc)\. 2026)[^0-9]{1,4}(\d{1,2}) h (\d{2})/.exec(m[1]); // novembre et décembre 2026
   return d ? `${d[1]}, ${d[2]} h ${d[3]}` : null;
 });
 const section = (txt, titre) => (txt.split(/^## /m).find((s) => s.startsWith(titre)) || "");
@@ -224,10 +224,15 @@ for (const f of FILTRES_INTERDITS.fichiers) t(`qualité graphique abaissée : r�
     t(`chaîne d'approvisionnement : ${w} n'utilise pas pull_request_target`, !/pull_request_target/.test(x));
     t(`chaîne d'approvisionnement : ${w} n'utilise aucun secret du dépôt`, !/\$\{\{\s*secrets\./.test(x));
     for (const l of x.split("\n").filter((l) => /\$\{\{[^}]*github\.(event|head_ref)/.test(l)))
-      t(`chaîne d'approvisionnement : ${w}, valeur venue de la proposition passée par l'environnement, jamais dans un script (« ${l.trim().slice(0, 50)} »)`, /^\s*(?!run\b)[A-Za-z_]+:\s*\$\{\{/.test(l) || /^\s*if:/.test(l));
+      t(`chaîne d'approvisionnement : ${w}, valeur venue de la proposition passée par l'environnement, jamais dans un script (« ${l.trim().slice(0, 50)} »)`, /^\s*(?!run\b|script\b)[A-Za-z_]+:\s*\$\{\{/.test(l) || /^\s*if:/.test(l));
+    // Optimisation du 4 déc. 2026 (OpenSSF Scorecard, zizmor « artipacked ») : le checkout ne laisse pas le jeton GitHub
+    // dans .git/config, où le code des bibliothèques lancé ensuite pourrait le lire.
+    for (const m of x.matchAll(/^ *- uses: actions\/checkout@.*\n((?: {8,}.*\n)*)/gm))
+      t(`chaîne d'approvisionnement : ${w} ne garde pas le jeton GitHub après le checkout (persist-credentials: false)`, /^ +persist-credentials: false\b/m.test(m[1]));
     for (const l of x.split("\n").filter((l) => /\bnpm (ci|install)\b/.test(l) && !/^\s*#/.test(l)))
       t(`chaîne d'approvisionnement : ${w} installe sans exécuter les scripts des bibliothèques (« ${l.trim()} »)`, /--ignore-scripts/.test(l));
   }
+  t("chaîne d'approvisionnement : .npmrc empêche les scripts d'installation aussi en local (ignore-scripts=true)", existe(".npmrc") && /^ignore-scripts=true$/m.test(lire(".npmrc")));
   for (const w of Object.keys(WORKFLOWS_INSCRITS)) t(`chaîne d'approvisionnement : workflow inscrit ${w} présent`, wf.includes(w));
   const pages = fichiers("*.html").filter((f) => !f.includes("/"));
   t("pages publiées trouvées", pages.length >= 8, String(pages.length));
@@ -311,6 +316,9 @@ for (let n = 7; n <= 15; n++) {
   t(`paquet de contexte incomplet : phase ${n}`, manque.length === 0, manque.join(", "));
 }
 t("paquet de contexte incomplet : état courant court (moins de 80 lignes)", lire("SPUMY_AUDIT_CONTINUITY.md").split("\n").length < 80, String(lire("SPUMY_AUDIT_CONTINUITY.md").split("\n").length));
+// Optimisation du 4 déc. 2026 : les lignes ne suffisaient pas (de 4 728 à 15 058 caractères sans alerte, lignes de plus de
+// 1 000 caractères). L'historique va tel quel dans docs/continuite/HISTORIQUE-V3.md.
+t("paquet de contexte incomplet : état courant court (au plus 12 000 caractères)", lire("SPUMY_AUDIT_CONTINUITY.md").length <= 12000, String(lire("SPUMY_AUDIT_CONTINUITY.md").length));
 
 // ——— 5. Tableau lisible, généré depuis le registre ———
 const ETIQ = { controle: "contrôlé", prevu: "prévu", sansObjet: "sans objet", manuel: "consigne (non automatisable)" };
@@ -364,6 +372,8 @@ ${Object.entries(SANS_REGLE).map(([k, v]) => `- ${k} : ${v}`).join("\n")}
 
 ## Bilan
 
+Décompte par règle et par version déclarée : une règle valable pour toutes les versions compte une fois (le tableau, lui, la montre dans chaque colonne).
+
 ${["controle", "prevu", "manuel", "sansObjet"].map((e) => `- ${ETIQ[e]} : ${REGLES.flatMap((r) => Object.values(r.versions)).filter((x) => x.etat === e).length}`).join("\n")}
 `;
 const EX_ETIQ = { accepte: "acceptée", prototype: "tenue sur le prototype", specifie: "spécifiée et éprouvée sur l'étude", ecart: "écart" };
@@ -375,7 +385,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-${[...Object.keys(EX_ETIQ), "à faire"].map((k) => `- ${EX_ETIQ[k] || k} : ${exigences.filter((x) => (EXIGENCES[x.id]?.etat || "à faire") === k).length}`).join("\n")}
+${[...Object.keys(EX_ETIQ), "à faire", "à décider"].map((k) => `- ${EX_ETIQ[k] || k} : ${exigences.filter((x) => (EXIGENCES[x.id]?.etat || (x.aDecider ? "à décider" : "à faire")) === k).length}`).join("\n")}
 
 ## Exigences
 

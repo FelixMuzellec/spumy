@@ -14,7 +14,7 @@ Phase 4 V3 (référentiel § 12.2 : « ne supprime rien sans audit de dépendanc
 
 | Élément | Raison | Quand le revoir |
 | --- | --- | --- |
-| Logos V2 non conformes (`assets/brand/spumy-*-sombre.png`, `web/spumy-logo-sombre.webp`, `logo-spumy.webp`) | encore servis par le site en ligne | remplacement à l'intégration (phases 10 à 12) |
+| Logos V2 non conformes (`assets/brand/spumy-*-sombre.png`, `web/spumy-logo-sombre.webp`, `logo-spumy.webp`) | les WebP (`web/spumy-logo-sombre.webp`, `logo-spumy.webp`) sont encore servis par le site en ligne ; les PNG `spumy-*-sombre.png` ne le sont pas : ce sont les sources de `scripts/logos.py` et le témoin de `tests/brand.py` (corrigé le 4 déc. 2026) | remplacement à l'intégration (phases 10 à 12) |
 | Fichiers publiés à la racine | c'est le site (GitHub Pages) | migration vers l'entrée unique V3 (`docs/MIGRATION-V3.md`) |
 | `audit/` (audits V2 9.1 et 9.2) | cités par `docs/ARCHITECTURE.md` et le rapport de phase 1 | déplacement vers `docs/historique/` à la phase 15 |
 | Générateurs V2 (`scripts/logos.py`, `photos.py`, `prototype-data.mjs`, `avant-prototype.mjs`, `carte-prototype.py`) | régénèrent des fichiers encore publiés ou testés | avec le retrait des fichiers qu'ils produisent |

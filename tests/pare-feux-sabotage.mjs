@@ -73,6 +73,9 @@ const ESSAIS = [
   ["installation qui exécute les scripts des bibliothèques", "installe sans exécuter les scripts des bibliothèques", () => remplacer(".github/workflows/tests.yml", "npm ci --ignore-scripts", "npm ci")],
   ["nom de branche inséré dans un script de workflow", "passée par l'environnement, jamais dans un script", () => remplacer(".github/workflows/tests.yml", "      - name: Contrôle du code\n", "      - name: Essai\n        run: echo ${{ github.head_ref }}\n      - name: Contrôle du code\n")],
   ["workflow planté (GhostAction)", "workflow security-audit.yml inscrit au registre", () => ecrire(".github/workflows/security-audit.yml", "on: push\npermissions:\n  contents: read\njobs:\n  a:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo ${{ secrets.NPM_TOKEN }}\n")],
+  ["installation locale qui exécute les scripts des bibliothèques", "empêche les scripts d'installation aussi en local", () => remplacer(".npmrc", "ignore-scripts=true", "ignore-scripts=false")],
+  ["checkout qui garde le jeton GitHub", "ne garde pas le jeton GitHub après le checkout", () => remplacer(".github/workflows/tests.yml", "          persist-credentials: false   # jeton GitHub jamais", "          persist-credentials: true   # jeton GitHub jamais")],
+  ["titre de proposition inséré dans un script github-script", "passée par l'environnement, jamais dans un script", () => remplacer(".github/workflows/tests.yml", "      - name: Contrôle du code\n", "      - name: Essai\n        with:\n          script: ${{ github.event.pull_request.title }}\n      - name: Contrôle du code\n")],
   ["workflow avec droits d'écriture", "tests.yml déclare des droits en lecture seule", () => remplacer(".github/workflows/tests.yml", "  contents: read\n", "  contents: write\n")],
   ["politique de sécurité affaiblie (unsafe-eval)", "page publiée sans politique de sécurité stricte : index.html", () => remplacer("index.html", "script-src ", "script-src 'unsafe-eval' ")],
   [`rapport de la phase ${rapportOuvert} sans solutions comparées`, `rapport de phase sans solutions comparées : PHASE-${rapportOuvert}.md`, () => ecrire(`docs/rapports/v3/PHASE-${rapportOuvert}.md`, "# Rapport\n\n## 4. Justification des changements\n\nTexte.\n\n## 10. Red-team et risques\n\nTexte.\n")],
@@ -89,6 +92,7 @@ const ESSAIS = [
   ["spot retiré pour améliorer un indicateur", "K-37 : indicateur en recul", () => { const v3 = fs.readdirSync(f("data/spots/fiches")).find((x) => lire(`data/spots/fiches/${x}`).includes("\"v3_researched\"")); git("rm", "-q", `data/spots/fiches/${v3}`); }, ["scripts/kpi/mesurer.mjs", "--verifier", "--sans-couverture"]],
   ["paquet de contexte qui oublie les exigences", "paquet de contexte incomplet : phase 7", () => remplacer("scripts/contexte.mjs", "for (const c of exigencesDeLaPhase(n)) {", "for (const c of exigencesDeLaPhase(n).slice(0, 0)) {")],
   ["état courant qui regonfle", "état courant court", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", "\nligne\n".repeat(60))],
+  ["état courant qui regonfle en lignes très longues", "état courant court (au plus 12 000 caractères)", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n${"historique ".repeat(300)}\n`)],
   ["seuil fixé sans justification", "seuil et origine du seuil", () => remplacer("tests/pare-feux/kpis.mjs", /seuilSource: "fixé", justification: "[^"]*"/, "seuilSource: \"fixé\"")],
 ];
 

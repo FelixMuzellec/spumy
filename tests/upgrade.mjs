@@ -42,13 +42,15 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", "Cache-Control": "no-cache" });
   fs.createReadStream(path.join(ROOT, p)).pipe(res);
 });
-await new Promise((r) => server.listen(8767, r));
-const BASE = "http://localhost:8767/spumy";
+await new Promise((r) => server.listen(0, r));   // port libre (4 déc. 2026)
+const BASE = `http://localhost:${server.address().port}/spumy`;
 
 const results = [];
 const ok = (c, label) => { results.push([!!c, label]); console.log(`${c ? "✓" : "✗"} ${label}`); };
 const waitText = (page, re, ms = 20000) => page.waitForFunction((src) => new RegExp(src).test(document.body.innerText), re.source, { timeout: ms });
-const parisToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+// Même date que tests/e2e.mjs : fixée par défaut, E2E_DATE=AAAA-MM-JJ ou aujourdhui sinon (4 déc. 2026).
+const parisToday = /^\d{4}-\d{2}-\d{2}$/.test(process.env.E2E_DATE || "") ? process.env.E2E_DATE
+  : process.env.E2E_DATE === "aujourdhui" ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) : "2026-11-23";
 const parisOffsetMs = (ms) => Date.parse(new Date(ms).toLocaleString("sv-SE", { timeZone: "Europe/Paris" }).replace(" ", "T") + "Z") - ms;
 const NOW = (() => { const g = Date.parse(`${parisToday}T06:30:00Z`); return g - parisOffsetMs(g); })();
 const READY = /Conditions du jour/;

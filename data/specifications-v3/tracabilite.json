@@ -1,0 +1,1720 @@
+{
+ "titre": "Matrice de traçabilité de la phase 9 : exigence → spécification → critère → test ; design → composant → implémentation → test",
+ "statut": "PROPOSÉ, soumis à la validation de Félix",
+ "documents": {
+  "00": "docs/specifications-v3/README.md",
+  "01": "docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md",
+  "02": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+  "03": "docs/specifications-v3/03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md",
+  "04": "docs/specifications-v3/04-AFFICHAGE-LIBELLES-LEURRES.md",
+  "05": "docs/specifications-v3/05-COMPOSANTS.md",
+  "06": "docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md",
+  "07": "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+  "08": "docs/specifications-v3/08-TRACABILITE.md"
+ },
+ "exigences": {
+  "POS-01": {
+   "spec": [
+    "01 P2",
+    "06 §4"
+   ],
+   "acceptation": [
+    "AC-P2-01"
+   ],
+   "tests": [
+    "T-POS-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "POS-02": {
+   "spec": [
+    "01 P2",
+    "06 §3"
+   ],
+   "acceptation": [
+    "AC-P2-04",
+    "AC-P14-01",
+    "AC-P14-02"
+   ],
+   "tests": [
+    "T-POS-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "POS-03": {
+   "spec": [
+    "01 P2",
+    "05 C-21"
+   ],
+   "acceptation": [
+    "AC-P2-01"
+   ],
+   "tests": [
+    "T-POS-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "POS-04": {
+   "spec": [
+    "06 §2",
+    "06 §4"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-POS-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "POS-05": {
+   "spec": [
+    "01 P2",
+    "05 C-02"
+   ],
+   "acceptation": [
+    "AC-P2-01"
+   ],
+   "tests": [
+    "T-POS-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "POS-06": {
+   "spec": [
+    "01 P2"
+   ],
+   "acceptation": [
+    "AC-P2-02"
+   ],
+   "tests": [
+    "T-POS-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "POS-07": {
+   "spec": [
+    "01 P2",
+    "06 §4"
+   ],
+   "acceptation": [
+    "AC-P2-01"
+   ],
+   "tests": [
+    "T-POS-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "RTE-01": {
+   "spec": [
+    "06 §5",
+    "02 §4"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-RTE-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "RTE-02": {
+   "spec": [
+    "06 §5",
+    "04 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-RTE-02",
+    "T-H-04"
+   ],
+   "realisation": "phase 10"
+  },
+  "RTE-03": {
+   "spec": [
+    "06 §6"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-RTE-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "RTE-04": {
+   "spec": [
+    "06 §5",
+    "01 P3",
+    "04 §7"
+   ],
+   "acceptation": [
+    "AC-P3-06"
+   ],
+   "tests": [
+    "T-RTE-04"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-01": {
+   "spec": [
+    "02 §1",
+    "04 §2",
+    "04 §3"
+   ],
+   "acceptation": [
+    "AC-P6-02"
+   ],
+   "tests": [
+    "T-MOT-01",
+    "T-CMP-01",
+    "T-MOT-12"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-02": {
+   "spec": [
+    "02 §1",
+    "06 §2",
+    "05 §7"
+   ],
+   "acceptation": [
+    "AC-UX-05"
+   ],
+   "tests": [
+    "T-MOT-10"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-03": {
+   "spec": [
+    "04 §3",
+    "02 AP-08"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MOT-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-04": {
+   "spec": [
+    "02 §4"
+   ],
+   "acceptation": [
+    "AC-P1-01"
+   ],
+   "tests": [
+    "T-MOT-04",
+    "T-MOT-05",
+    "T-MOT-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-05": {
+   "spec": [
+    "02 §4",
+    "04 §6"
+   ],
+   "acceptation": [
+    "AC-P1-04",
+    "AC-P1-05",
+    "AC-P1-06"
+   ],
+   "tests": [
+    "T-MOT-05",
+    "T-AFF-07",
+    "T-MOT-07"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-06": {
+   "spec": [
+    "02 §4",
+    "04 §6"
+   ],
+   "acceptation": [
+    "AC-P1-04"
+   ],
+   "tests": [
+    "T-MOT-06"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-07": {
+   "spec": [
+    "04 §5"
+   ],
+   "acceptation": [
+    "AC-P1-04"
+   ],
+   "tests": [
+    "T-AFF-08"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-08": {
+   "spec": [
+    "02 AP-04",
+    "06 §2"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MOT-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-09": {
+   "spec": [
+    "04 §7",
+    "01 P1"
+   ],
+   "acceptation": [
+    "AC-P1-02",
+    "AC-P6-03",
+    "AC-P6-01"
+   ],
+   "tests": [
+    "T-MOT-04",
+    "T-CMP-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-10": {
+   "spec": [
+    "04 §9"
+   ],
+   "acceptation": [
+    "AC-P3-04"
+   ],
+   "tests": [
+    "T-MOT-10",
+    "T-LEU-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-11": {
+   "spec": [
+    "02 AP-01",
+    "02 AP-02",
+    "02 AP-03"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MOT-09",
+    "T-MOT-11",
+    "T-MOT-15",
+    "T-MOT-16"
+   ],
+   "realisation": "phase 10"
+  },
+  "REC-12": {
+   "spec": [
+    "03 §8",
+    "05 §7"
+   ],
+   "acceptation": [
+    "AC-UX-05",
+    "AC-P11-03"
+   ],
+   "tests": [
+    "T-AFF-04"
+   ],
+   "realisation": "phase 10"
+  },
+  "SEC-01": {
+   "spec": [
+    "02 §5",
+    "02 AP-09"
+   ],
+   "acceptation": [
+    "AC-P3-01",
+    "AC-P8-04"
+   ],
+   "tests": [
+    "T-MOT-07",
+    "T-MOT-13",
+    "T-MOT-14",
+    "T-SEC-03",
+    "T-AJ-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "SEC-02": {
+   "spec": [
+    "02 AP-09",
+    "04 §4"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MOT-08",
+    "T-SEC-01",
+    "T-SEC-03",
+    "T-SRV-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "SEC-03": {
+   "spec": [
+    "04 §4",
+    "06 §3",
+    "02 AP-10"
+   ],
+   "acceptation": [
+    "AC-P1-07"
+   ],
+   "tests": [
+    "T-SRV-02",
+    "T-SEC-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "SEC-04": {
+   "spec": [
+    "04 §4",
+    "01 P3"
+   ],
+   "acceptation": [
+    "AC-P3-01"
+   ],
+   "tests": [
+    "T-MOT-07"
+   ],
+   "realisation": "phase 10"
+  },
+  "SEC-05": {
+   "spec": [
+    "02 §1",
+    "02 AP-09"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "approbation de Félix (phase 9)"
+  },
+  "MAP-01": {
+   "spec": [
+    "01 P4"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-AFF-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-02": {
+   "spec": [
+    "04 §2.1",
+    "05 C-20"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-AFF-02",
+    "T-AFF-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-03": {
+   "spec": [
+    "05 C-22"
+   ],
+   "acceptation": [
+    "AC-UX-03",
+    "AC-UX-10"
+   ],
+   "tests": [
+    "T-AFF-09"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-04": {
+   "spec": [
+    "05 C-24"
+   ],
+   "acceptation": [
+    "AC-P4-01"
+   ],
+   "tests": [
+    "T-AFF-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-05": {
+   "spec": [
+    "06 §3",
+    "01 P4"
+   ],
+   "acceptation": [
+    "AC-P13-02",
+    "AC-P4-06"
+   ],
+   "tests": [
+    "T-OFF-01",
+    "T-MAP-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-06": {
+   "spec": [
+    "02 §3",
+    "04 §5"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-AFF-08"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-07": {
+   "spec": [
+    "05"
+   ],
+   "acceptation": [
+    "AC-UX-02"
+   ],
+   "tests": [
+    "T-VIS-01",
+    "T-ACC-01",
+    "T-H-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-08": {
+   "spec": [
+    "04 §2.1"
+   ],
+   "acceptation": [
+    "AC-P4-02"
+   ],
+   "tests": [
+    "T-AFF-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAP-09": {
+   "spec": [
+    "01 P4",
+    "05 C-26"
+   ],
+   "acceptation": [
+    "AC-P4-05",
+    "AC-P4-04"
+   ],
+   "tests": [
+    "T-MAP-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "SPOT-01": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MIG-01"
+   ],
+   "realisation": "toutes les phases"
+  },
+  "SPOT-02": {
+   "spec": [
+    "01 P3"
+   ],
+   "acceptation": [
+    "AC-P3-01"
+   ],
+   "tests": [
+    "T-FIC-01",
+    "T-FIC-02"
+   ],
+   "realisation": "phase 10 (fiches)"
+  },
+  "SPOT-03": {
+   "spec": [
+    "01 P3",
+    "05 C-41"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-FIC-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "SPOT-04": {
+   "spec": [
+    "01 P3",
+    "06 §2"
+   ],
+   "acceptation": [
+    "AC-P3-03"
+   ],
+   "tests": [
+    "T-FIC-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "SPOT-05": {
+   "spec": [
+    "04 §9",
+    "05 C-44"
+   ],
+   "acceptation": [
+    "AC-P3-04"
+   ],
+   "tests": [
+    "T-LEU-01",
+    "T-LEU-03",
+    "T-LEU-02",
+    "T-LEU-04"
+   ],
+   "realisation": "phase 10"
+  },
+  "SPOT-06": {
+   "spec": [
+    "01 §2",
+    "06 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-SPOT-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "SPOT-07": {
+   "spec": [
+    "02 AP-12"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "phases 5, 7 et 10 (données)"
+  },
+  "SPOT-08": {
+   "spec": [
+    "01 §6"
+   ],
+   "acceptation": [
+    "AC-UX-08"
+   ],
+   "tests": [
+    "T-AFF-10"
+   ],
+   "realisation": "phase 10"
+  },
+  "SPOT-09": {
+   "spec": [
+    "05 C-41",
+    "04 §2.1"
+   ],
+   "acceptation": [
+    "AC-P1-03"
+   ],
+   "tests": [
+    "T-AFF-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "JRN-01": {
+   "spec": [
+    "03 §3",
+    "06 §2"
+   ],
+   "acceptation": [
+    "AC-P7-01"
+   ],
+   "tests": [
+    "T-JRN-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "JRN-02": {
+   "spec": [
+    "01 P7",
+    "05 C-51"
+   ],
+   "acceptation": [
+    "AC-P7-02"
+   ],
+   "tests": [
+    "T-JRN-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "JRN-03": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MIG-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "JRN-04": {
+   "spec": [
+    "01 P12",
+    "06 §7"
+   ],
+   "acceptation": [
+    "AC-P12-01"
+   ],
+   "tests": [
+    "T-EXP-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "JRN-05": {
+   "spec": [
+    "03 §4",
+    "03 §5",
+    "03 §6"
+   ],
+   "acceptation": [
+    "AC-P8-01",
+    "AC-P8-05",
+    "AC-P9-01"
+   ],
+   "tests": [
+    "T-AJ-01",
+    "T-AJ-04",
+    "T-AJ-06",
+    "T-AJ-07",
+    "T-AJ-09",
+    "T-AJ-10",
+    "T-AJ-11",
+    "T-JRN-04",
+    "T-JRN-05"
+   ],
+   "realisation": "phase 10"
+  },
+  "JRN-06": {
+   "spec": [
+    "03 §5",
+    "06 §2"
+   ],
+   "acceptation": [
+    "AC-P7-04",
+    "AC-P7-03",
+    "AC-P8-02",
+    "AC-P8-03",
+    "AC-P8-04"
+   ],
+   "tests": [
+    "T-AJ-13",
+    "T-JRN-03",
+    "T-AFF-06",
+    "T-AJ-05",
+    "T-AJ-02",
+    "T-AJ-03",
+    "T-AJ-08",
+    "T-AJ-12"
+   ],
+   "realisation": "phase 10"
+  },
+  "PRO-01": {
+   "spec": [
+    "01 §2",
+    "05 C-55"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-PRO-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "PRO-02": {
+   "spec": [
+    "01 §2"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "après étude (PRO-02)"
+  },
+  "PRO-03": {
+   "spec": [
+    "01 §2",
+    "05 C-55"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-PRO-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "MAT-01": {
+   "spec": [
+    "04 §9.2",
+    "01 §2"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-LEU-03"
+   ],
+   "realisation": "dernier lot"
+  },
+  "BAT-01": {
+   "spec": [
+    "01 P11"
+   ],
+   "acceptation": [
+    "AC-P11-02"
+   ],
+   "tests": [
+    "T-BAT-07"
+   ],
+   "realisation": "toutes les phases"
+  },
+  "BAT-02": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MIG-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "BAT-03": {
+   "spec": [
+    "01 P11"
+   ],
+   "acceptation": [
+    "AC-P11-01"
+   ],
+   "tests": [
+    "T-BAT-04",
+    "T-BAT-01",
+    "T-BAT-02",
+    "T-BAT-05",
+    "T-BAT-06"
+   ],
+   "realisation": "phase 13, après l'approbation de BAT-04"
+  },
+  "BAT-04": {
+   "spec": [
+    "01 P11",
+    "06 §6"
+   ],
+   "acceptation": [
+    "AC-P11-02"
+   ],
+   "tests": [
+    "T-BAT-04"
+   ],
+   "realisation": "approbation de Félix (questions 16 à 25)"
+  },
+  "BAT-05": {
+   "spec": [
+    "04 §9.1"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "phase 13, après l'approbation de BAT-04"
+  },
+  "BAT-06": {
+   "spec": [
+    "03 §8"
+   ],
+   "acceptation": [
+    "AC-P11-03"
+   ],
+   "tests": [
+    "T-AFF-04",
+    "T-BAT-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "BAT-07": {
+   "spec": [
+    "06 §6"
+   ],
+   "acceptation": [
+    "AC-P11-04"
+   ],
+   "tests": [
+    "T-RTE-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "BAT-08": {
+   "spec": [
+    "01 §3"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-NAV-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "BAT-09": {
+   "spec": [
+    "01 P11",
+    "05 C-60"
+   ],
+   "acceptation": [
+    "AC-P11-01"
+   ],
+   "tests": [
+    "T-BAT-08"
+   ],
+   "realisation": "phase 10"
+  },
+  "BAT-10": {
+   "spec": [
+    "06 §6"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "à étudier (V3-024)"
+  },
+  "MET-01": {
+   "spec": [
+    "01 P5",
+    "05 C-27"
+   ],
+   "acceptation": [
+    "AC-P5-04"
+   ],
+   "tests": [
+    "T-ACC-04",
+    "T-AFF-05"
+   ],
+   "realisation": "phase 10"
+  },
+  "MET-02": {
+   "spec": [
+    "05 C-27",
+    "01 §5"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MET-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "MET-03": {
+   "spec": [
+    "01 P5"
+   ],
+   "acceptation": [
+    "AC-P5-03"
+   ],
+   "tests": [
+    "T-MET-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "MET-04": {
+   "spec": [
+    "01 P5",
+    "05 C-28",
+    "05 C-30"
+   ],
+   "acceptation": [
+    "AC-P5-01"
+   ],
+   "tests": [
+    "T-OFF-01",
+    "T-SRV-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "MET-05": {
+   "spec": [
+    "01 P5",
+    "05 C-29"
+   ],
+   "acceptation": [
+    "AC-P5-02"
+   ],
+   "tests": [
+    "T-MET-03"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-01": {
+   "spec": [
+    "05"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "toutes les phases (tests/brand.py)"
+  },
+  "UX-02": {
+   "spec": [
+    "05"
+   ],
+   "acceptation": [
+    "AC-UX-02"
+   ],
+   "tests": [
+    "T-ACC-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-03": {
+   "spec": [
+    "04 §7"
+   ],
+   "acceptation": [
+    "AC-UX-05",
+    "AC-UX-06"
+   ],
+   "tests": [
+    "T-AFF-04"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-04": {
+   "spec": [
+    "05 C-40"
+   ],
+   "acceptation": [
+    "AC-UX-01"
+   ],
+   "tests": [
+    "T-H-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-05": {
+   "spec": [
+    "01 §3",
+    "05 C-03"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-NAV-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-06": {
+   "spec": [
+    "05"
+   ],
+   "acceptation": [
+    "AC-UX-02",
+    "AC-UX-04"
+   ],
+   "tests": [
+    "T-ACC-01",
+    "T-ACC-02",
+    "T-ACC-03",
+    "T-ACC-04",
+    "T-ACC-05",
+    "T-ACC-06",
+    "T-H-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-07": {
+   "spec": [
+    "05 C-59"
+   ],
+   "acceptation": [
+    "AC-UX-07"
+   ],
+   "tests": [
+    "T-VIS-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-08": {
+   "spec": [
+    "01 §3",
+    "05 C-03"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-NAV-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "UX-09": {
+   "spec": [
+    "05 C-16"
+   ],
+   "acceptation": [
+    "AC-UX-08"
+   ],
+   "tests": [
+    "T-AFF-10",
+    "T-AFF-01",
+    "T-AFF-07"
+   ],
+   "realisation": "phase 10"
+  },
+  "OFF-01": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-OFF-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "OFF-02": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [
+    "AC-P13-01",
+    "AC-P13-03"
+   ],
+   "tests": [
+    "T-OFF-01",
+    "T-OFF-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "OFF-03": {
+   "spec": [
+    "06 §7",
+    "04 §7"
+   ],
+   "acceptation": [
+    "AC-P13-01"
+   ],
+   "tests": [
+    "T-OFF-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "OFF-04": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MIG-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "OFF-05": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [
+    "AC-P12-02",
+    "AC-P9-03"
+   ],
+   "tests": [
+    "T-SYNC-01",
+    "T-SYNC-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "PRV-01": {
+   "spec": [
+    "06 §4"
+   ],
+   "acceptation": [
+    "AC-P9-02"
+   ],
+   "tests": [
+    "T-POS-03",
+    "T-EXP-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "PRV-02": {
+   "spec": [
+    "06 §3"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "toutes les phases (tests/secrets.mjs)"
+  },
+  "PRV-03": {
+   "spec": [
+    "06 §3",
+    "06 §4"
+   ],
+   "acceptation": [
+    "AC-P2-03"
+   ],
+   "tests": [
+    "T-POS-02"
+   ],
+   "realisation": "phase 10"
+  },
+  "PRV-04": {
+   "spec": [
+    "06 §7"
+   ],
+   "acceptation": [
+    "AC-P12-03"
+   ],
+   "tests": [
+    "T-EXP-02",
+    "T-EXP-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "DAT-01": {
+   "spec": [
+    "06 §2"
+   ],
+   "acceptation": [
+    "AC-P3-02"
+   ],
+   "tests": [
+    "T-AFF-05",
+    "T-DON-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "DAT-02": {
+   "spec": [
+    "06 §3"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-DON-02",
+    "T-MAP-01"
+   ],
+   "realisation": "phase 10"
+  },
+  "QA-01": {
+   "spec": [
+    "07 §1"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-PERF-01",
+    "T-PERF-02",
+    "T-PERF-03",
+    "T-PERF-04",
+    "T-PERF-05",
+    "T-PERF-06"
+   ],
+   "realisation": "phases 10 à 12 (budgets ARCHITECTURE-V3 § 11.5)"
+  },
+  "QA-02": {
+   "spec": [
+    "07 §2"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-MOT-01",
+    "T-MOT-09"
+   ],
+   "realisation": "phase 10"
+  },
+  "QA-03": {
+   "spec": [
+    "07 §1"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "toutes les phases (CI)"
+  },
+  "OPS-01": {
+   "spec": [
+    "00"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "toutes les phases (crochets Git)"
+  },
+  "OPS-02": {
+   "spec": [
+    "00"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "fait (v2-final)"
+  },
+  "OPS-03": {
+   "spec": [
+    "00"
+   ],
+   "acceptation": [],
+   "tests": [],
+   "realisation": "clôture de la V3"
+  },
+  "OPS-04": {
+   "spec": [
+    "01 §3"
+   ],
+   "acceptation": [],
+   "tests": [
+    "T-NAV-03"
+   ],
+   "realisation": "phase de migration"
+  }
+ },
+ "composants": [
+  {
+   "id": "C-01",
+   "nom": "En-tête et bascule",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/app.jsx#ModeToggle",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:en-tête : SPUMY et bascule Shore / Offshore"
+   ]
+  },
+  {
+   "id": "C-02",
+   "nom": "Champ de lieu",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#PlaceField",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Home : champ de lieu avec la position",
+    "T-POS-01"
+   ]
+  },
+  {
+   "id": "C-03",
+   "nom": "Barre de navigation",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/app.jsx#Nav",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-04",
+   "nom": "Jours",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#HomeTop",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Home : jours Aujourd"
+   ]
+  },
+  {
+   "id": "C-05",
+   "nom": "Écran de lancement",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/app.jsx#Launch",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-10",
+   "nom": "Jauge de score",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/ui.jsx#Gauge",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AFF-02",
+    "T-AFF-03"
+   ]
+  },
+  {
+   "id": "C-11",
+   "nom": "Libellé de la part pratique",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AFF-06"
+   ]
+  },
+  {
+   "id": "C-12",
+   "nom": "Pastille de statut",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/ui.jsx#Safety",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AFF-08"
+   ]
+  },
+  {
+   "id": "C-13",
+   "nom": "Carte de recommandation",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#RecCard",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Home : 3 cartes de recommandation",
+    "proto:Home : horaires en tête de chaque carte",
+    "T-MOT-05"
+   ]
+  },
+  {
+   "id": "C-14",
+   "nom": "Zone À vérifier",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#HomeBord",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Home : spots « à vérifier » hors des cartes",
+    "T-AFF-07"
+   ]
+  },
+  {
+   "id": "C-15",
+   "nom": "Listes à part",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-MOT-03"
+   ]
+  },
+  {
+   "id": "C-16",
+   "nom": "Phrase de synthèse",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#HomeTop",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Home : phrase de synthèse avec horaires",
+    "T-AFF-07"
+   ]
+  },
+  {
+   "id": "C-17",
+   "nom": "Bande de 24 h",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#DayBand",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Home : bande de 24 h colorée heure par heure selon le score"
+   ]
+  },
+  {
+   "id": "C-20",
+   "nom": "Pastille de carte",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/geomap.jsx#Ring",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Carte : chaque pastille porte son score",
+    "T-AFF-02"
+   ]
+  },
+  {
+   "id": "C-21",
+   "nom": "Feuille de position",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#PositionSheet",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-POS-01"
+   ]
+  },
+  {
+   "id": "C-22",
+   "nom": "Groupe de pastilles",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/geomap.jsx#arrange",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Carte : compteur égal aux pastilles affichées (groupes comptés)"
+   ]
+  },
+  {
+   "id": "C-23",
+   "nom": "Légende",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/geomap.jsx#Legend",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-24",
+   "nom": "Filtres de la Carte",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#Carte",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Carte : « Favorables » = 3 (seuil 75, sécurité, pas à vérifier)",
+    "proto:Carte : la règle du filtre est affichée"
+   ]
+  },
+  {
+   "id": "C-25",
+   "nom": "Bulle de spot",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#Bubble",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Carte : la bulle montre distance, sorties, poissons, meilleur moment"
+   ]
+  },
+  {
+   "id": "C-26",
+   "nom": "Sections pourquoi ce spot est bon",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#TerrainSections",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Carte : niveaux de preuve et sources affichés"
+   ]
+  },
+  {
+   "id": "C-27",
+   "nom": "Nappe et traînées de vent",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#WindLayer",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "proto:Météo : vent animé en couleurs (nappe et traînées)"
+   ]
+  },
+  {
+   "id": "C-28",
+   "nom": "Panneau de spot",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#Panel",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-29",
+   "nom": "Sections comment la météo a pesé",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#MeteoSections",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-30",
+   "nom": "Curseur horaire et courbes du jour",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#Meteo",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-31",
+   "nom": "Boutons de carte",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#Carte",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-40",
+   "nom": "Bloc des scores",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/ui.jsx#Score",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AFF-06",
+    "T-H-01"
+   ]
+  },
+  {
+   "id": "C-41",
+   "nom": "Courbe de marée",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/spot.jsx#TideCurve",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AFF-01"
+   ]
+  },
+  {
+   "id": "C-42",
+   "nom": "Indicateurs du jour",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/spot.jsx#Fiche",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AFF-05"
+   ]
+  },
+  {
+   "id": "C-43",
+   "nom": "Approche et stratégie",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#Level",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-44",
+   "nom": "Leurres conseillés",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-LEU-01",
+    "T-LEU-02",
+    "T-LEU-03",
+    "T-LEU-04"
+   ]
+  },
+  {
+   "id": "C-45",
+   "nom": "D'après tes sorties",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AJ-01"
+   ]
+  },
+  {
+   "id": "C-46",
+   "nom": "Pourquoi",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/spot.jsx#Fiche",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-47",
+   "nom": "Réglementation et sources",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/spot.jsx#Fiche",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-50",
+   "nom": "Entrée de journal",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#Journal",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-JRN-01"
+   ]
+  },
+  {
+   "id": "C-51",
+   "nom": "Sortie en cours et chrono",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#Journal",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-JRN-03"
+   ]
+  },
+  {
+   "id": "C-52",
+   "nom": "Bilan au Stop",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-JRN-01",
+    "T-JRN-02"
+   ]
+  },
+  {
+   "id": "C-53",
+   "nom": "Notes de SPUMY face à tes sorties",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#NotesVsSorties",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-54",
+   "nom": "Saisie rapide",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#QuickAdd",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-55",
+   "nom": "Profil",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#Profil",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-56",
+   "nom": "Ajustement des notes",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AJ-05"
+   ]
+  },
+  {
+   "id": "C-57",
+   "nom": "Mes données",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/misc.jsx#Profil",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-SYNC-01",
+    "T-SYNC-02",
+    "T-EXP-01"
+   ]
+  },
+  {
+   "id": "C-58",
+   "nom": "Confirmation dans la page",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": null,
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-AJ-05"
+   ]
+  },
+  {
+   "id": "C-59",
+   "nom": "Bandeau, message bref, état vide, squelette",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#Skeletons",
+   "implementation": "src/app/ (phase 10)",
+   "tests": [
+    "T-OFF-01"
+   ]
+  },
+  {
+   "id": "C-60",
+   "nom": "Choix du bateau",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#BoatChooser",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-61",
+   "nom": "Verdict de sortie et cartes de zone",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#HomeBateau",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-62",
+   "nom": "Avis BATEAU en attente",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/carte6.jsx#BateauNotice",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  },
+  {
+   "id": "C-63",
+   "nom": "Rappels BATEAU",
+   "design": "docs/design/DESIGN-SYSTEM-V3.md § 7, § 11",
+   "prototype": "src/prototype-v3/home.jsx#HomeBateau",
+   "implementation": "src/app/ (phase 10)",
+   "tests": []
+  }
+ ],
+ "criteresHorsRegistre": {
+  "//": "Critères d'acceptation rattachés à aucune exigence du registre : ils viennent d'une décision ou d'un document de conception, et ont leur test (passe 4, 4 déc. 2026).",
+  "AC-P3-05": {
+   "origine": "02 §6 (ordre de « Pourquoi ? »)",
+   "tests": [
+    "T-FIC-04"
+   ]
+  },
+  "AC-P4-03": {
+   "origine": "01 P4 (bulle courte, PROTOTYPE-V6 § 3)",
+   "tests": [
+    "T-MAP-03"
+   ]
+  },
+  "AC-P7-05": {
+   "origine": "décision du 27 nov. 2026, 6 h 05 (pêcheurs séparés)",
+   "tests": [
+    "T-JRN-06"
+   ]
+  },
+  "AC-UX-09": {
+   "origine": "REVUES-V3 § 13 (CR-01 à CR-16, PF-40)",
+   "tests": [
+    "T-H-02",
+    "T-H-03"
+   ]
+  }
+ }
+}

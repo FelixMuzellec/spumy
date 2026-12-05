@@ -1,6 +1,6 @@
 # Moteur BATEAU — spécification (phase 9)
 
-Statut : **À VALIDER par Félix.** Il n'y a aucun code ici. Le moteur par espèce se code en phase 10, l'interface en phase 13, puis il sera éprouvé comme le BORD (journées archivées, tirages).
+Statut : **en partie validé par Félix** (vent : 2 déc. 2026, 10 h 23 et 10 h 53 ; SEC_HOULE : 3 déc., 17 h 43 ; filtres de faisabilité : 3 déc., 17 h 46 ; note sur 100 sans libellé : AE-06, 2 déc.) ; le reste **À VALIDER par Félix** (validation d'ensemble). Il n'y a aucun code ici. Le moteur par espèce se code en phase 10, l'interface en phase 13, puis il sera éprouvé comme le BORD (journées archivées, tirages).
 
 Espèces, dans l'ordre de priorité fixé par Félix : lieu jaune, lieu noir là où il est pertinent, maquereau, bar, vieille, saint-pierre.
 
@@ -30,7 +30,7 @@ Chaque valeur chiffrée qui n'est pas dans une source (poids, marge, seuil de pr
 | --- | --- | --- |
 | BORD et BATEAU séparés pour tout ce qui décide | Phase 2 | Ce document ne modifie rien du BORD |
 | La sécurité passe en premier et ne se compense jamais ; une donnée de sécurité inconnue est « à vérifier », jamais au vert | Cahier des charges | Section 3 |
-| Trois scores sur 100, jamais fusionnés | Phase 2, appliqué au BORD en phase 7 | Sections 4 à 6 |
+| Deux scores sur 100, Favorabilité et Confiance, jamais fusionnés ; la faisabilité est faite de filtres, pas d'un score | V3-006 ; Félix, 3 déc. 2026, 17 h 46 | Sections 4 à 6 |
 | Espèces prioritaires | Félix | Section 4 |
 | Aucun spot fourni d'avance : tes marques restent les tiennes | v8.15, gardé | Section 2 |
 | Le modèle empirique actuel (tes sorties) est gardé, comme apprentissage personnel | v8.15, gardé | Section 7 |
@@ -46,7 +46,7 @@ données qualifiées ─► sécurité de la sortie (départ → zone → retour
                             ▼
       par zone et par espèce ouverte à la pêche :
           favorabilité (conditions × présence)       0 à 100
-          pertinence (ton bateau, ton matériel, la route)  0 à 100
+          (faisabilité : technique, route, réglementation = filtres, pas un score)
           confiance (données, modèles, preuves, sorties)   0 à 100
                             ▼
       réponse : sortir ou non ; où ; quelle espèce ; quelle technique ; jusqu'à quelle heure
@@ -69,7 +69,7 @@ Trois différences avec le BORD :
 | Vitesse de route | 15 nœuds | temps de route, heure de retour |
 | Tes limites, plus strictes que celles du bateau (vent, mer) | force 4, 1 m | SEC_VENT, SEC_MER |
 | Seul à bord : oui ou non | oui | SEC_SEUL |
-| Matériel : cannes (plage de poids), poids de tête ou de jig le plus lourd, techniques | 90 à 210 g | pertinence |
+| Matériel : cannes (plage de poids), poids de tête ou de jig le plus lourd, techniques | 90 à 210 g | faisabilité (§ 5) |
 
 Sans profil, le moteur ne note pas : il demande le profil. Il ne suppose ni catégorie ni armement.
 
@@ -110,15 +110,47 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
 - Moins de 1 Beaufort ou moins de 20 % de vagues sous la limite : **à vérifier** (marge HYPOTHÈSE).
 
 ### SEC_VENT et SEC_MER — tes limites
-- Valeurs de départ proposées, **À DÉCIDER par Félix** :
-  - à vérifier dès la force 5 ou 50 km/h de rafales ;
-  - non recommandé dès la force 6 ou 60 km/h de rafales ;
-  - jamais au-delà de la catégorie du bateau.
+- **Décidé par Félix le 2 déc. 2026 (10 h 23 et 10 h 53)** : vent « à vérifier » à force 4, « non recommandé » dès force 5, lus sur les rafales quand elles sont connues (sinon vent moyen + 1 force) ; pour la mer, les marges, la nuit et le cas seul à bord : « reste sur les règles générales » (réglementation, catégorie du bateau, échelle de Météo-France ci-dessous ; les marges et la mer courte restent des hypothèses marquées).
+- Valeurs de départ proposées à l'origine, **remplacées** par la décision ci-dessus : force 5 ou 50 km/h de rafales, force 6 ou 60 km/h. Dans tous les cas, jamais au-delà de la catégorie du bateau.
 - Mer :
   - à vérifier dès « agitée » (1,25 m et plus, échelle de Météo-France) ;
   - à vérifier aussi pour une mer courte : période de moins de 5 s avec 0,8 m et plus (HYPOTHÈSE) ;
   - non recommandé au-delà de ta limite ou de celle du bateau.
 - Vent ou vagues inconnus sur le créneau : **à vérifier**.
+
+### SEC_HOULE — houle critique selon la catégorie (VALIDÉE par Félix, 3 déc. 2026, 17 h 43)
+
+Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des sources primaires la hauteur et la période critiques, et la cambrure. Recherche faite le 3 déc. 2026 (passe 2) par un agent de recherche séparé, sources lues ; **contre-vérifiée en passe 3** par un autre agent (8 affirmations sur 8 confirmées sur les sources primaires, liens dans `data/knowledge/bateau.json`, connaissance `sec-houle`). Validée par Félix le 3 déc. 2026 (« Je valide ») ; codée à la phase 10.
+
+**Ce qui est établi**
+- Les limites de catégorie de la directive 2013/53/UE (annexe I) sont des **hauteurs significatives H1/3**, pas des hauteurs maximales ; D : jusqu'à 0,3 m, « vagues occasionnelles de 0,5 m de hauteur maximale » (VÉRIFIÉ, texte de la directive, copie legislation.gov.uk/eudr/2013/53/annexes). Elles se comparent donc à la hauteur significative d'Open-Meteo Marine (Hm0, issue d'un spectre). En eau peu profonde, H1/3 peut dépasser Hm0 de 10 à 25 % (VÉRIFIÉ, fiche Cerema-Shom « États de mer », refmar.shom.fr).
+- Vague maximale : Hmax ≈ 2,0 × H1/3 ≈ 1,9 × Hm0 sur environ 6 h (VÉRIFIÉ, OMM n° 702, § 1.3.6). Le facteur 1,6 parfois cité n'y figure pas.
+- Longueur d'onde au large : L = 1,56 × T² ; une vague déferle au-delà d'une cambrure H/L d'environ 1/7 et dépasse rarement 1/10 (VÉRIFIÉ, OMM n° 702, § 1.2.5 et 1.2.7).
+- Échelle de Météo-France : peu agitée 0,5 à 1,25 m ; agitée 1,25 à 2,5 m ; forte 2,5 à 4 m (VÉRIFIÉ, Guide marine de Météo-France, oct. 2022, p. 31).
+- Vagues contre le courant : plus cambrées et en général plus hautes (VÉRIFIÉ, OMM n° 702, § 8.3.1). En Iroise, la marée module la hauteur significative jusqu'à la moitié de sa valeur moyenne en vives-eaux, avec un raidissement rapide qui favorise le déferlement (VÉRIFIÉ, Ardhuin et al. 2012, *J. Phys. Oceanogr.* 42) ; Météo-France signale une navigation « particulièrement dangereuse » par vent opposé au courant (Le Cam et Baraer 2012, Archimer).
+- Petit bateau en essais : un bateau de pêche de 10 m chavire dans des vagues courtes et cambrées de 1,15 à 1,2 m (période 2,75 à 2,8 s) ; « des vagues courtes et cambrées sont aussi critiques que de plus grandes » (VÉRIFIÉ, Wolfson Unit, rapport 2900 rév. 11, 2024, essais sur maquette en vagues régulières).
+- La Division 240 ne fixe aucune limite de vent ni de mer : elle lie l'armement à la distance d'un abri (VÉRIFIÉ, mer.gouv.fr).
+- Non vérifié, donc non utilisé : la règle « vague de chavirement = 30 à 55 % de la longueur » (sources bloquées) ; la définition de la vague dans ISO 12217 (norme payante).
+
+**Seuils proposés** (pire moment du créneau ; cambrure S = Hs / (1,56 × T²)). **Hs = 1,25 × la hauteur significative d'Open-Meteo (Hm0)** pour toute zone côtière ou peu profonde, puisque H1/3, la grandeur de la directive, peut y dépasser Hm0 de 10 à 25 % (INFÉRÉ, fiche Cerema-Shom) ; au large, Hs = Hm0. Correction de la relecture indépendante (passe 2) : sans ce facteur, le seuil « non recommandé » serait trop permissif à la côte.
+
+| Cat. | Niveau | Règle | Statut |
+|---|---|---|---|
+| D | Non recommandé | Hs > 0,3 m | VÉRIFIÉ (directive) |
+| D | À vérifier | Hs ≥ 0,25 m (2 × 0,25 = 0,5 m, la vague occasionnelle maximale de la directive) | INFÉRÉ |
+| C | Non recommandé | Hs > 2,0 m | VÉRIFIÉ (directive) |
+| C | À vérifier | Hs ≥ 1,25 m (« agitée ») | seuil VÉRIFIÉ ; son usage comme règle : HYPOTHÈSE (règle actuelle, gardée) |
+| B | Non recommandé | Hs > 4,0 m | VÉRIFIÉ (directive) |
+| B | À vérifier | Hs ≥ 2,5 m (« forte ») | HYPOTHÈSE |
+| Toutes | Non recommandé | S ≥ 0,05 (Hmax ≈ 2 Hs, donc Hmax/L ≥ 1/10, la limite pratique de l'OMM et la cambrure des chavirements en essais) ; par exemple Hs 1,0 m avec T ≤ 3,5 s (seuil exact 3,58 s) | INFÉRÉ |
+| Toutes | À vérifier | S ≥ 0,035 | HYPOTHÈSE |
+| C, D | À vérifier | règle actuelle « T < 5 s et Hs ≥ 0,8 m », plus prudente, gardée | HYPOTHÈSE |
+| C, D | À vérifier | zone de raz (SEC_RAZ) avec vent contre le courant : Hs du modèle doublée avant d'appliquer les seuils | INFÉRÉ (Iroise) ; liste des zones : HYPOTHÈSE |
+| Toutes | jamais vert | Hs ou période inconnues : à vérifier | règle produit (cadrage, point 3) |
+
+Point résiduel pour Félix, catégorie D : la directive admet 0,3 m de H1/3 avec des vagues occasionnelles de 0,5 m au plus, alors qu'à 0,3 m la vague maximale attendue est d'environ 0,6 m (OMM) ; la proposition garde la limite de la directive pour « non recommandé » et met « à vérifier » dès 0,25 m.
+
+Changements par rapport à la règle actuelle : la marge de 20 % sous la limite de catégorie, non sourcée, est remplacée pour la catégorie D par le seuil inféré de 0,25 m ; la cambrure s'ajoute au seuil fixe de période. À vérifier dans la documentation d'Open-Meteo (page non lue par la recherche) : période moyenne ou de pic (une période moyenne, plus courte, rend la règle plus prudente), prise en compte des courants de marée, résolution à la côte. La documentation Marine signale une « précision limitée en zone côtière » pour les marées, les courants et le niveau de la mer (pas explicitement pour les vagues) et indique que ses courants incluent la marée (relecture indépendante, passe 2). La cambrure de la houle seule et celle de la mer du vent sont à calculer séparément.
 
 ### SEC_BMS — bulletin météorologique spécial
 - Météo-France émet un BMS côte dès que le vent observé ou prévu atteint la force 7, jusqu'à 20 milles des côtes (VÉRIFIÉ).
@@ -133,7 +165,7 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
 - Orage prévu sur le créneau (code temps d'orage, ou énergie convective forte) : **à vérifier** ; orage avec rafales au-delà de tes limites : non recommandé (HYPOTHÈSE, à éprouver).
 
 ### SEC_NUIT
-- Retour prévu après le coucher du soleil : **à vérifier** (feux réglementaires, retour plus risqué) ; HYPOTHÈSE de prudence, à décider.
+- Retour prévu après le coucher du soleil : **à vérifier** (feux réglementaires, retour plus risqué) ; HYPOTHÈSE de prudence, gardée comme règle générale d'après la réponse du 2 déc. 2026 (10 h 53 : « reste sur les règles générales ») ; lecture confirmée par délégation (Félix, 4 déc. 2026, 11 h 53 : « je pense que la question se posera rarement donc je te laisse la main » ; recommandation de Claude retenue).
 
 ### SEC_RAZ — raz et veines de courant
 - Une zone marquée « raz » (par toi, ou d'après une liste sourcée) devient **non recommandé** avec un vent contre le courant, ou une houle contre le courant, qui forme une barre de déferlement (niveau 2, bateaux.com).
@@ -144,7 +176,7 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
 - Prévision de plus de 12 h, ou qui ne couvre pas tout le créneau : **à vérifier** (HYPOTHÈSE).
 
 ### SEC_SEUL — seul à bord
-- Seul à bord : les marges de SEC_VENT et SEC_MER sont serrées d'un cran (HYPOTHÈSE, **À DÉCIDER**).
+- Seul à bord : **aucune marge supplémentaire** (le cran proposé était une limite personnelle ; Félix, 2 déc. 2026, 10 h 53 : « reste sur les règles générales », aucune limite personnelle ajoutée ; lecture confirmée par délégation, Félix, 4 déc. 2026, 11 h 53, recommandation de Claude retenue). Le rappel « informer un proche » (SEC_RAPPELS) reste affiché.
 
 ### SEC_RAPPELS — toujours affiché, jamais noté
 - Une aide à la flottabilité par personne, adaptée à son poids et à sa taille (obligatoire).
@@ -236,15 +268,15 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 - Présence : solitaire ; frai en fin d'hiver et au début du printemps (FishBase).
 - La confiance reste faible tant que la saison en côte n'est pas sourcée.
 
-## 5. Pertinence (0 à 100) : ton bateau, ton matériel, la route
+## 5. Faisabilité : ton bateau, ton matériel, la route (filtres, pas un score)
 
-| Part | Points | Règle |
+**Mise en conformité de la relance (passe 2, 3 déc. 2026).** La version précédente donnait ici une « Pertinence (0 à 100) », troisième score contraire à V3-006 (« Deux scores : Favorabilité et Confiance ; Pertinence dépréciée », VALIDÉE) et au point 1 du cadrage (« une Favorabilité et une Confiance, et rien d'autre », BORD et BATEAU), ainsi qu'à AC-P11-03 et AC-UX-05. Ses trois parts deviennent des **filtres** qui retirent une proposition, avec sa raison ; aucune ne fait varier un chiffre. Filtres validés par Félix le 3 déc. 2026 (17 h 46), la route étant rangée à part plutôt que retirée ; le retrait du troisième score applique une décision validée.
+
+| Filtre | Règle | Effet |
 | --- | --- | --- |
-| Technique possible pour l'espèce, à cette profondeur et dans ce courant | 50 | Poids de tête ou de jig nécessaire estimé d'après la profondeur et la dérive (HYPOTHÈSE à sourcer), comparé à ta canne et à ton matériel |
-| Route | 30 | Temps de route depuis ton port à ta vitesse ; plein au-delà d'un temps maximal choisi par toi |
-| Réglementation | 20 | Espèce ouverte, taille et quota connus, rappel du marquage et de la déclaration RecFishing ; 12 hameçons au plus en tout sur les lignes à main et de traîne (un train de plumes compte) |
-
-Une espèce fermée n'a pas de pertinence : elle n'est pas proposée. C'est le cas du lieu jaune de janvier à avril : la pêche avec relâcher y est aussi interdite.
+| Technique possible pour l'espèce, à cette profondeur et dans ce courant | Poids de tête ou de jig nécessaire estimé d'après la profondeur et la dérive (HYPOTHÈSE à sourcer), comparé à ta canne et à ton matériel | Technique hors de ton matériel : non proposée, avec la raison (« il faudrait environ 150 g ; ta canne va jusqu'à 120 g ») ; aucune technique possible : espèce non proposée sur cette zone |
+| Route | Temps de route depuis ton port à ta vitesse, comparé au temps maximal choisi par toi | Au-delà : zone gardée mais rangée à part, dans une liste « Plus loin », avec son temps de route ; elle n'est jamais classée avec les autres (Félix, 3 déc. 2026, 17 h 46 : « Route : à part ») ; la distance d'un abri reste une règle de sécurité (SEC_ARMEMENT) |
+| Réglementation | Espèce ouverte, taille et quota connus ; 12 hameçons au plus en tout sur les lignes à main et de traîne (un train de plumes compte) | Espèce fermée : non proposée (lieu jaune de janvier à avril, relâcher compris) ; taille, quota, marquage et déclaration RecFishing : rappels affichés, jamais notés |
 
 ## 6. Confiance (0 à 100)
 
@@ -260,8 +292,8 @@ La confiance ne change jamais le rang ; elle s'affiche à côté.
 ## 7. Apprentissage personnel : tes sorties
 
 Le modèle actuel est gardé (`src/bateau/offshore.js`, `fitModel` : régression de Poisson des prises sur les conditions, pénalisée, avec la durée de la sortie) :
-- à partir de 8 sorties avec conditions et au moins une prise de l'espèce, il ajuste la favorabilité de ±10 au plus ;
-- l'ajustement est affiché à part, avec la fiabilité dite en clair ;
+- **V2 (gelée)** : à partir de 8 sorties avec conditions et au moins une prise de l'espèce, il ajuste la favorabilité de ±10 au plus, affiché à part ;
+- **V3 (AE-06, Félix, 2 déc. 2026, lecture confirmée à 10 h 53)** : la Favorabilité BATEAU de l'espèce est ajustée par tes sorties exactement comme en BORD (un seul chiffre sur 100, sans libellé, `docs/specifications-v3/03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md` § 4.4 et § 8) ; le bonus ±10 affiché à part disparaît (comme D6-11 au BORD) ; les effets « d'après tes sorties » restent des phrases, montrées seulement quand ils sont établis ;
 - il ne touche jamais à la sécurité, et une prise par mauvais temps n'apprend pas au moteur que le mauvais temps est sûr.
 
 ## 8. Données manquantes
@@ -299,9 +331,9 @@ Aucune valeur n'est remplacée en silence par une valeur neutre :
 | B11 | Conditions de pêche parfaites et force 7 | Non recommandé : la sécurité ne se compense pas |
 | B12 | Deux zones qui ne diffèrent que par la confiance | Même rang |
 | B13 | Lieu noir au sud de Brest, sans sortie qui en a pris | Non proposé, ou proposé avec une confiance faible (selon la décision) |
-| B14 | 5 sorties seulement | Pas d'ajustement personnel |
+| B14 | 4 sorties sur la zone et l'espèce, ou 5 dont 1 seule avec prise | Pas d'ajustement personnel (seuil du BORD : 5 sorties dont 2 avec prise, document 03 § 4.4) |
 | B15 | Vent qui forcit pendant le créneau | Le maximum compte, pas la moyenne |
-| B16 | Seul à bord, force 4 prévue, seuils de départ (à vérifier dès la force 5) | À vérifier : seul à bord, le seuil descend d'un cran, à la force 4 |
+| B16 | Seul à bord, rafales de force 3 prévues (sous les seuils décidés) | Rien de plus qu'à deux : aucune marge personnelle (SEC_SEUL) ; rappel « informer un proche » affiché |
 
 ## 11. Plan d'épreuve
 
@@ -315,8 +347,8 @@ Une différence : la sécurité est mesurée à part. Le coût de chaque seuil s
 ## 12. Hypothèses à éprouver
 
 - Tous les poids des sections 4 à 6.
-- Les marges de SEC_CATEGORIE, SEC_SEUL et SEC_DONNEES.
-- Les seuils de SEC_VENT et SEC_MER proposés à Félix.
+- Les marges de SEC_CATEGORIE et SEC_DONNEES.
+- Le coût des seuils de SEC_VENT (décidés) et de SEC_MER, en sorties « non recommandé » par mois.
 - La règle de nuit.
 - Le poids de tête nécessaire selon la profondeur et la dérive.
 - La saison du saint-pierre.
@@ -333,6 +365,6 @@ Gardé tel quel, et testé :
 - `fitModel`, `predictRate` et `curveOf` (apprentissage personnel) ;
 - `fetchPoints` (`wx.js`).
 
-À ajouter en phase 10 : `src/bateau/engine/` (sécurité, favorabilité par espèce, pertinence, confiance, réglementation des espèces) ; dans `wx.js`, la visibilité, l'orage et le courant ; le profil du bateau.
+À ajouter en phase 10 : `src/bateau/engine/` (sécurité, favorabilité par espèce, filtres de faisabilité, confiance, réglementation des espèces) ; dans `wx.js`, la visibilité, l'orage et le courant ; le profil du bateau.
 
 Les données de chaque espèce et de sa réglementation vont dans `data/` ; le code n'en contient aucune.

@@ -119,7 +119,7 @@ const fr = (v) => String(v).replace(".", ",");
 export function rendreDoc(valeurs) {
   const etat = (k) => {
     if (k.mesure === "prevu") return `**à mesurer, phase ${k.phase}** : ${k.raison}`;
-    if (k.mesure === "garde") return `**tenu** (contrôle bloquant) : ${[...new Set(k.gardes.map(([f]) => `\`${f}\``))].join(", ")}`;
+    if (k.mesure === "garde") return `**tenu** (contrôle bloquant) : ${[...new Set(k.gardes.map(([f]) => `\`${f}\``))].join(", ")}${k.note ? ` ; ${k.note}` : ""}`;
     const m = valeurs[k.cle];
     if (!m) return "**non mesuré**";
     if (k.objectif) return `**objectif suivi** : ${fr(m.valeur)} % (${m.detail}) ; ${atteint(k, m.valeur) ? "objectif atteint" : "objectif non atteint"} ; n'écarte, ne cache ni ne bloque aucun spot`;

@@ -45,7 +45,8 @@ Sources de la section 2 : fiches data.gouv.fr de l'IGN ([isochrone](https://www.
 
 | Donnée | Emplacement | Provenance |
 | --- | --- | --- |
-| 66 spots BORD | `data/sites/*.config.js` (7 fiches V2) | sources par spot, rubriques de preuve `data/knowledge/preuves-spots.json` |
+| 66 spots BORD de la V2 en ligne (gelée) | `data/sites/*.config.js` (7 fiches V2) ; sauvegarde `data/spots/v2/` | sources par spot, rubriques de preuve `data/knowledge/preuves-spots.json` |
+| 98 fiches de spots V3 (66 spots V2 gardés, 32 recherchés en V3) | `data/spots/fiches/`, registre `data/spots/registre.json`, schéma `data/schema/spot-v3.schema.json` | sources par fiche, `data/sources/registre.json` |
 | Connaissances bar (bord) | `data/knowledge/bar-bord.json` | niveaux de preuve 1 à 5 |
 | Connaissances BATEAU | `data/knowledge/bateau.json` | phase 9 V2 |
 | Photos d'ambiance | `assets/photos/`, `data/photos/catalogue.json` | générées par Gemini, fournies par Félix ; toujours « Illustration » |

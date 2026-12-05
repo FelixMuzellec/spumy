@@ -8,9 +8,10 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 - acceptée : 14
 - tenue sur le prototype : 8
-- spécifiée et éprouvée sur l'étude : 7
-- écart : 7
-- à faire : 62
+- spécifiée et éprouvée sur l'étude : 14
+- écart : 9
+- à faire : 52
+- à décider : 1
 
 ## Exigences
 
@@ -38,12 +39,12 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | REC-09 | 3, 10 | à faire, phase 10 | — |
 | REC-10 | 6, 10 | à faire, phase 10 | — |
 | REC-11 | 5 à 8 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/calibration.mjs`, `tests/etude-moteur-bord.mjs` ; phase 8 : épreuve sur 234 journées archivées (docs/validation/EPREUVE-MOTEUR-PHASE-8.md) ; aucune calibration sur le journal possible (3 sorties notées), écart porté par K-01 à K-03 (phase 13) |
-| REC-12 | 6, 9 | à faire, phase 9 | — |
+| REC-12 | 6, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `docs/specifications-v3/05-COMPOSANTS.md`, `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
 | SEC-01 | 6, 10 | à faire, phase 10 | — |
 | SEC-02 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` ; écart déclaré pour la visibilité (D6-16, rapport de phase 6) |
 | SEC-03 | 9, 10 | à faire, phase 10 | — |
 | SEC-04 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
-| SEC-05 | 6, 9 | à faire, phase 9 | — |
+| SEC-05 | 6, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md` ; seuils BORD soumis à Félix (AP-09, AP-10) ; aucune mise en ligne sans sa décision |
 | MAP-01 | 3, 10 | à faire, phase 10 | — |
 | MAP-02 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
 | MAP-03 | 3, 10 | à faire, phase 10 | — |
@@ -56,7 +57,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | SPOT-01 | toutes | acceptée | `tests/spots-v3.mjs`, `scripts/inventaire-spots-v2.mjs` |
 | SPOT-02 | 5, 7 | acceptée | `tests/spots-v3.mjs` |
 | SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
-| SPOT-04 | 5, 9 | à faire, phase 9 | — |
+| SPOT-04 | 5, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
 | SPOT-05 | 3, 10 | à faire, phase 10 | — |
 | SPOT-06 | 10 | à faire, phase 10 | — |
 | SPOT-07 | 5, 7, 8 | acceptée | `docs/validation/REVUE-INDEPENDANTE-PHASES-5-7.md`, `docs/validation/AUDIT-FICHES-PHASE-8.md`, `tests/calibration.mjs` ; phase 8 : revue indépendante sans constat MAJEUR après contre-vérification ; aucun ajout sans source ; le Trégor reste le trou le plus long (COUVERTURE.md § 7) |
@@ -75,15 +76,15 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | BAT-01 | toutes | acceptée | `tests/e2e.mjs` |
 | BAT-02 | 4 | acceptée | `tests/upgrade.mjs` |
 | BAT-03 | 9, 10 | à faire, phase 10 | — |
-| BAT-04 | 9 | à faire, phase 9 | — |
-| BAT-05 | 9 | à faire, phase 9 | — |
-| BAT-06 | 9 | à faire, phase 9 | — |
-| BAT-07 | 9 | à faire, phase 9 | — |
+| BAT-04 | 9 | écart, acceptation finale en phase 13 | seuils BATEAU (questions 16 à 25) toujours à valider par Félix ; verdict BATEAU gelé d'ici là (AC-P11-02) |
+| BAT-05 | 9 | écart, acceptation finale en phase 13 | espèces BATEAU spécifiées après la validation des seuils BATEAU (BAT-04) |
+| BAT-06 | 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 13 | `docs/specifications-v3/03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md` |
+| BAT-07 | 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 13 | `docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md` |
 | BAT-08 | 3 | écart, acceptation finale en phase 12 | aucune donnée BORD dans BATEAU : tenu par les couches (tests/layers.mjs) ; le test de tâche 6 auprès d'utilisateurs n'a pas été mené (hypothèse H6 « À VALIDER », docs/design/DISCOVERY.md) ; `tests/layers.mjs` |
-| BAT-09 | 3, 9 | à faire, phase 9 | — |
+| BAT-09 | 3, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 13 | `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
 | BAT-10 | à décider | à décider | — |
 | MET-01 | 3, 6 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
-| MET-02 | 3, 9 | à faire, phase 9 | — |
+| MET-02 | 3, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 12 | `docs/specifications-v3/05-COMPOSANTS.md`, `docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md` |
 | MET-03 | 3 | écart, acceptation finale en phase 12 | aucune couleur de palier ni nom de zone dans la couche de vent : respecté par le prototype, sans test dédié |
 | MET-04 | 3, 6 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` ; « dans tous les états » (hors ligne, obsolète) reste à éprouver sur l'application intégrée |
 | MET-05 | 3, 5, 6 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs`, `tests/knowledge.mjs` |

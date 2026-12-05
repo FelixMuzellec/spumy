@@ -24,7 +24,7 @@ Phase 2 V3, 20 novembre 2026. Référentiel § 11. Contexte : site statique publ
 | Jeton GitHub trop large | accès à d'autres dépôts | conseil : jeton à grain fin sur un seul dépôt ; écriture refusée si le dépôt n'est pas privé (V2) | gardé |
 | Téléphone perdu | lecture du journal et des spots | aucun | export et effacement (PRV-04) ; pas de chiffrement local (hors périmètre, à revoir si demandé) |
 | Dépendance npm malveillante | code injecté dans `app.js` | `package-lock.json`, 3 dépendances d'exécution, `npm audit` à 0 | audit dans la CI ; aucune nouvelle dépendance pour la position ni le routage |
-| Compte GitHub de Félix compromis | publication d'une application piégée | protection de `main` par la règle « pas de push direct » (convention) | proposer une protection de branche et une double authentification (à faire par Félix) |
+| Compte GitHub de Félix compromis | publication d'une application piégée | protection de `main` par un jeu de règles GitHub actif, « Protéger main (fusion = publication du site) » : suppression et réécriture interdites, proposition et contrôles obligatoires (mis en place par Félix le 23 nov. 2026, 19 h 47 ; lu par l'API le 3 déc. 2026) | double authentification du compte (à vérifier par Félix, invisible depuis le dépôt) |
 | Clé Météo-France publiée par erreur | abus du compte | — | jamais dans le dépôt : secret du relais (V3-011), saisi par Félix |
 | Relais de vigilance détourné (appelé par d'autres sites, surchargé) | quota Météo-France épuisé, vigilance indisponible | — | origine du site seule acceptée ; une seule route (vigilance d'un département) ; aucun stockage ni journal de position ; en panne, « vigilance inconnue » |
 | Données de spot erronées (danger absent, coordonnées fausses) | mise en danger | sources et niveaux de preuve | revue indépendante (Phase 8) ; positions imprécises signalées (MAP-06) |
@@ -45,7 +45,7 @@ Destinataires : Open-Meteo (coordonnées des spots), IGN (position arrondie et c
 
 - **Pas de chiffrement des données sur l'appareil** : accepté, proposé à Félix.
 - **Disponibilité des services gratuits** : sans garantie contractuelle. Repli prévu (`docs/ARCHITECTURE-V3.md`, § 5).
-- **CORS des services IGN** : non vérifié. S'il bloque, le relais de vigilance pourrait aussi servir l'IGN, mais il faudrait alors le protéger contre les abus.
+- **CORS des services IGN** : vérifié ouvert (`Access-Control-Allow-Origin: *`, contrat IGN du 23 nov. 2026, rapport de phase 4 § 4.14) et revérifié chaque jour par `.github/workflows/contrat-ign.yml`. S'il se fermait, le relais de vigilance pourrait aussi servir l'IGN, protégé contre les abus.
 - **Relais de vigilance** : nouveau composant hors de GitHub, dépendant d'un compte Cloudflare de Félix.
 
 ## Menaces actuelles et parades (25 nov. 2026)

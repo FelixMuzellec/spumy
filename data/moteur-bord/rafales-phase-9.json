@@ -1,0 +1,320 @@
+{
+ "titre": "Effet de la règle de vent du 2 déc. 2026 (rafales) sur les journées archivées, comparée à celle du 13 nov.",
+ "regles": {
+  "ancienne": "13 nov. 2026 : vent moyen force 6 ou rafales ≥ 60 km/h → à vérifier ; force 8 ou rafales ≥ 90 km/h → non recommandé",
+  "bord": "2 déc. 2026, BORD : rafales force 5 → à vérifier ; force 6 et plus → non recommandé ; sans rafale : vent moyen + 1 force",
+  "bateau": "2 déc. 2026, BATEAU (ordre de grandeur, aux points côtiers) : rafales force 4 → à vérifier ; force 5 et plus → non recommandé"
+ },
+ "perimetre": {
+  "guides": 7,
+  "journees": 252,
+  "heures": "6 h à 21 h, heure de Paris",
+  "heuresSansRafale": 0
+ },
+ "total": {
+  "ancienne": {
+   "heures": 57024,
+   "aucuneAlerte": 0.902,
+   "aVerifier": 0.097,
+   "nonRecommande": 0.001,
+   "inconnues": 0
+  },
+  "bord": {
+   "heures": 57024,
+   "aucuneAlerte": 0.505,
+   "aVerifier": 0.24,
+   "nonRecommande": 0.256,
+   "inconnues": 0
+  },
+  "bateau": {
+   "heures": 57024,
+   "aucuneAlerte": 0.263,
+   "aVerifier": 0.241,
+   "nonRecommande": 0.495,
+   "inconnues": 0
+  }
+ },
+ "journeesSansAucuneHeureLibre": {
+  "ancienne": 1,
+  "bord": 20,
+  "bateau": 60
+ },
+ "parMois": {
+  "10": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.91,
+    "aVerifier": 0.09,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.361,
+    "aVerifier": 0.243,
+    "nonRecommande": 0.396,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.125,
+    "aVerifier": 0.236,
+    "nonRecommande": 0.639,
+    "inconnues": 0
+   }
+  },
+  "11": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.967,
+    "aVerifier": 0.033,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.671,
+    "aVerifier": 0.181,
+    "nonRecommande": 0.148,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.501,
+    "aVerifier": 0.17,
+    "nonRecommande": 0.329,
+    "inconnues": 0
+   }
+  },
+  "12": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.787,
+    "aVerifier": 0.211,
+    "nonRecommande": 0.002,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.283,
+    "aVerifier": 0.274,
+    "nonRecommande": 0.443,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.112,
+    "aVerifier": 0.171,
+    "nonRecommande": 0.717,
+    "inconnues": 0
+   }
+  },
+  "01": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.89,
+    "aVerifier": 0.107,
+    "nonRecommande": 0.003,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.485,
+    "aVerifier": 0.258,
+    "nonRecommande": 0.257,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.258,
+    "aVerifier": 0.227,
+    "nonRecommande": 0.515,
+    "inconnues": 0
+   }
+  },
+  "02": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.596,
+    "aVerifier": 0.403,
+    "nonRecommande": 0.001,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.057,
+    "aVerifier": 0.128,
+    "nonRecommande": 0.815,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.019,
+    "aVerifier": 0.037,
+    "nonRecommande": 0.943,
+    "inconnues": 0
+   }
+  },
+  "03": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.9,
+    "aVerifier": 0.099,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.257,
+    "aVerifier": 0.353,
+    "nonRecommande": 0.39,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.092,
+    "aVerifier": 0.165,
+    "nonRecommande": 0.743,
+    "inconnues": 0
+   }
+  },
+  "04": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.994,
+    "aVerifier": 0.006,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.604,
+    "aVerifier": 0.315,
+    "nonRecommande": 0.081,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.27,
+    "aVerifier": 0.334,
+    "nonRecommande": 0.396,
+    "inconnues": 0
+   }
+  },
+  "05": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.999,
+    "aVerifier": 0.001,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.76,
+    "aVerifier": 0.229,
+    "nonRecommande": 0.011,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.356,
+    "aVerifier": 0.404,
+    "nonRecommande": 0.24,
+    "inconnues": 0
+   }
+  },
+  "06": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.79,
+    "aVerifier": 0.208,
+    "nonRecommande": 0.002,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.544,
+    "aVerifier": 0.144,
+    "nonRecommande": 0.312,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.267,
+    "aVerifier": 0.277,
+    "nonRecommande": 0.456,
+    "inconnues": 0
+   }
+  },
+  "07": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.997,
+    "aVerifier": 0.003,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.597,
+    "aVerifier": 0.25,
+    "nonRecommande": 0.153,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.423,
+    "aVerifier": 0.174,
+    "nonRecommande": 0.403,
+    "inconnues": 0
+   }
+  },
+  "08": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 0.996,
+    "aVerifier": 0.004,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.672,
+    "aVerifier": 0.288,
+    "nonRecommande": 0.04,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.326,
+    "aVerifier": 0.346,
+    "nonRecommande": 0.328,
+    "inconnues": 0
+   }
+  },
+  "09": {
+   "ancienne": {
+    "heures": 4752,
+    "aucuneAlerte": 1,
+    "aVerifier": 0,
+    "nonRecommande": 0,
+    "inconnues": 0
+   },
+   "bord": {
+    "heures": 4752,
+    "aucuneAlerte": 0.765,
+    "aVerifier": 0.214,
+    "nonRecommande": 0.021,
+    "inconnues": 0
+   },
+   "bateau": {
+    "heures": 4752,
+    "aucuneAlerte": 0.411,
+    "aVerifier": 0.354,
+    "nonRecommande": 0.235,
+    "inconnues": 0
+   }
+  }
+ }
+}
