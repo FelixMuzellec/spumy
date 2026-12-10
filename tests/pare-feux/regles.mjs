@@ -315,7 +315,7 @@ export const PLANCHERS_GRAPHIQUES = [
   { fichier: "scripts/photos.py", motif: /for size, q in \(\((\d+), \d+\), \((\d+), \d+\)\)/g, minimum: [1600, 720], quoi: "tailles des photos (grand côté)" },
   { fichier: "scripts/logos.py", motif: /"WEBP", quality=(\d+)/g, minimum: [88], quoi: "qualité WebP des logos V2" },
   { fichier: "scripts/logos-v3.py", motif: /quality=(\d+)/g, minimum: [92], quoi: "qualité WebP des logos V3" },
-  { fichier: "src/prototype-v3/ui.jsx", motif: /photoSrc = \(id, size = (\d+)\)/g, minimum: [1600], quoi: "photo d'en-tête : 1 600 px restent la plus grande taille servie ; PT9-16 (4 déc. 2026) admet un srcset (720, 1 200, 1 600) tant que la définition servie reste au moins deux fois la largeur affichée" },
+  { fichier: "src/prototype-v3/ui.jsx", motif: /photoSrc = \(id, size = (\d+)\)/g, minimum: [1600], quoi: "photo d'en-tête servie en 1 600 px (la plus grande taille ; PT9-16, 4 déc. 2026 : un srcset 720, 1 200, 1 600 est admis tant que la définition servie reste au moins deux fois la largeur affichée)" },
 ];
 // Rééchantillonnage : jamais de filtre grossier dans les générateurs d'images.
 export const FILTRES_INTERDITS = { fichiers: ["scripts/photos.py", "scripts/logos.py", "scripts/logos-v3.py", "scripts/logos-symbole-v6.py"], motif: /Image\.(NEAREST|BOX|BILINEAR|HAMMING)\b/ };
