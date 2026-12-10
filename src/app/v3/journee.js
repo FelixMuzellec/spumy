@@ -9,7 +9,7 @@ import * as A from "../presentation/index.js";
 /** @typedef {import("../../bord/v3/meteo.js").Serie} Serie */
 /** @typedef {import("../../bord/v3/types.js").CreneauEvalue} CreneauEvalue */
 /** @typedef {import("../../bord/v3/types.js").Etat} Etat */
-/** @typedef {{ minutes: number | null, statut: "verifie" | "estimation", jusquAuPoste: boolean, approximatif?: boolean, fournisseur?: string | null, at?: string | null }} Trajet */
+/** @typedef {import("../../core/routage/routage.js").Trajet} Trajet */
 
 /**
  * Vue d'un spot, la même pour toutes les surfaces.

@@ -1,0 +1,377 @@
+// SPUMY V3 — application BORD (phase 10) : Home, fiche avec « Pourquoi ? », feuille de position. Données réelles :
+// 98 fiches, moteur BORD V3, Open-Meteo, Géoplateforme IGN. Composants et classes du prototype 6.2 validé (V3-028),
+// sur les jetons du Design System (src/design/v3) : aucun langage visuel parallèle. Chaque texte de score, de statut,
+// d'unité ou de temps vient de la présentation unique (src/app/presentation). Le mode BATEAU reste l'application
+// actuelle, inchangée : la carte « Offshore » y mène.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import catalogue from "../../../data/photos/catalogue.json";
+import { pickPhoto } from "../../design/ds/ambiance.js";
+import { TIER_INK } from "../../design/v3/tokens.js";
+import { lireFiche } from "../../bord/v3/index.js";
+import { cacheMemoire } from "../../core/meteo/openmeteo.js";
+import { etatPosition, lireCoordonnees, positionAppareil, positionManuelle } from "../../core/position/position.js";
+import * as A from "../presentation/index.js";
+import { journeeBord } from "./journee.js";
+import { accesDe, chercherLieu, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
+import { Icon } from "./icones.jsx";
+
+/* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
+const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
+const brandSrc = (/** @type {string} */ f) => `${typeof BRAND_BASE === "string" ? BRAND_BASE : "brand/"}${f}`;
+const CANDIDATS_MIN = 90; // météo demandée pour les spots à 90 min estimées au plus (budget d'appels, 06 § 3)
+// Photos publiées dans assets/photos (liste fixée à la construction) : jamais une photo absente.
+const DISPO = new Set(typeof PHOTOS_DISPONIBLES === "string" ? PHOTOS_DISPONIBLES.split(",") : []);
+const PHOTOS = catalogue.photos.filter((p) => !p.remplacee_par && DISPO.has(p.id));
+
+/** Date du jour à Paris (AAAA-MM-JJ). @param {number} ms */
+const jourParis = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms));
+
+/** Adresse : #home, #spot=<id> ; une ancre inconnue ramène à #home (01 § 3). */
+const lireAncre = () => {
+  const h = location.hash.slice(1);
+  if (h.startsWith("spot=")) return { page: "spot", arg: decodeURIComponent(h.slice(5)) };
+  return { page: "home", arg: null };
+};
+
+// ——— Composants de base (Design System § 7, classes du prototype) ———
+
+/** Statut de sécurité : toujours un pictogramme et un mot ; jamais de vert (04 § 4). */
+function Statut({ s }) {
+  const cls = s.ton === "rouge" ? "danger" : s.ton === "ambre" ? "verify" : s.ton === "ambre-clair" ? "warn" : "neutre";
+  const ic = s.signe === "octogone" ? "stop" : s.signe === "question" ? "help" : s.signe ? "warn" : "info";
+  return <span className={`badge ${cls}`}><Icon name={ic} size={16} dashed={s.signe === "question"} />{s.libelle}{s.alerte && <b aria-hidden="true"> !</b>}</span>;
+}
+
+/** Disque de score : le seul chiffre publié, sur la couleur de son palier ; sinon neutre (04 § 2.1). */
+function Disque({ fav }) {
+  const p = fav.palier;
+  const style = p && fav.niveau === "nombre" ? { background: `var(--tier-${p.id})`, color: `var(--palette-${TIER_INK[/** @type {0|1|2|3|4|5} */ (p.id)] === "navy" ? "navy" : "off-white"})` }
+    : { background: "var(--surface-sunken)", color: "var(--text-primary)" };
+  return <span className={`disc${fav.pastille.barre ? " barre" : ""}`} style={style} role="img" aria-label={`Favorabilité : ${fav.aria.nom}`}>{fav.pastille.texte}</span>;
+}
+
+/** Jauge (C-10) : remplie au palier pour un nombre ; bornes sans couleur pour une fourchette ; `meter` seulement si un nombre est publié. */
+function Jauge({ fav, label = "Favorabilité" }) {
+  const j = fav.jauge, a = fav.aria;
+  return (
+    <div className="gauge big">
+      <div className="lbl"><span>{label}</span><span className="val">{fav.texte}</span></div>
+      {j.forme !== "aucune" && (
+        <div className={`track${j.forme === "bornes" || j.forme === "borne" ? " neutre" : ""}`} {...(a.meter ? { role: "meter", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": a.valuenow ?? undefined, "aria-valuetext": a.valuetext ?? undefined } : { "aria-hidden": true })}>
+          {j.forme === "remplie" && fav.palier && <><div className="fill" style={{ width: `${j.valeur}%`, background: `var(--tier-${fav.palier.id})` }} /><div className="index" style={{ left: `${j.valeur}%` }} /></>}
+          {(j.forme === "bornes" || j.forme === "borne") && <span className="borne" style={{ left: `${j.bas}%` }} />}
+          {j.forme === "bornes" && <span className="borne" style={{ left: `${j.haut}%` }} />}
+        </div>
+      )}
+      {fav.raison && fav.niveau !== "nombre" && <p className="meta">{fav.raison}</p>}
+    </div>
+  );
+}
+
+/** Bande de 24 h (C-17) : heures au palier, hachurées (fourchette) ou neutres ; horaires écrits à côté. */
+function Bande({ bande }) {
+  const notees = bande.filter((h) => h.bande !== "neutre");
+  return (
+    <div className="band6">
+      <div className="band6-bar" role="img" aria-label={notees.length ? `Heures notées : ${notees.map((h) => `${String(h.h).padStart(2, "0")} h (${h.texte})`).join(", ")}` : "Aucune heure notée : aucun spot documenté"}>
+        {notees.map((h) => <span key={h.h} className={`fv${h.bande === "hachure" ? " hachure" : ""}`} style={{ left: `${(h.h / 24) * 100}%`, width: `${100 / 24}%`, ...(h.palier ? { background: `var(--tier-${h.palier.id})` } : {}) }} />)}
+      </div>
+      <div className="band6-h num" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    </div>
+  );
+}
+
+// ——— Home ———
+
+function HomeTop({ pos, ouvrirPosition }) {
+  return (
+    <div className="htop6">
+      <div className="hbrand6">
+        <img src={brandSrc("spumy-symbole-256.png")} alt="" width="60" height="60" />
+        <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
+        <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
+      </div>
+      <div className="modes6" role="group" aria-label="Mode">
+        <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
+        <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
+      </div>
+      <div className="place6 home">
+        <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+          <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CarteReco({ v, photo, aller }) {
+  const rang = v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
+  return (
+    <article className="rc" aria-label={`${v.rang}. ${v.nom}`}>
+      <div className="rc-media">
+        {photo && <img src={photoSrc(photo, 1600)} srcSet={`${photoSrc(photo, 720)} 720w, ${photoSrc(photo, 1600)} 1600w`} sizes="(max-width: 560px) 100vw, 560px" alt="" loading="lazy" />}
+        <div className="rc-tags"><span className={`rc-rank${v.placeReservee ? " near" : ""}`}>{rang}</span><span className="rc-illus">Illustration</span></div>
+        <div className="rc-over">
+          <div className="rc-id">
+            <span className="rc-time">{v.fenetre}</span>
+            <span className="rc-name"><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a></span>
+          </div>
+          <div className="rc-score"><Disque fav={v.fav} /></div>
+        </div>
+      </div>
+      <div className="rc-body">
+        <div className="rc-facts num"><Statut s={v.securite} /><span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
+        {v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
+      </div>
+    </article>
+  );
+}
+
+function LigneSpot({ v, aller }) {
+  return (
+    <li className="lrow">
+      <span><b>{v.nom}</b> <span className="num">· {v.fav.texte}</span><br /><span className="meta">{v.trajet} · {v.fenetre}</span><br />
+        <span className="meta">{v.raisons.join(" · ") || "vérifie sur place avant de pêcher"}</span></span>
+      <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)} aria-label={`Fiche de ${v.nom}`}>Fiche</a>
+    </li>
+  );
+}
+
+function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPosition, aller, enLigne }) {
+  const hero = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.label ?? "" })?.id ?? null, [pos?.label]);
+  const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} />;
+  if (!pos) {
+    return (
+      <div className="screen flush home6">{top}
+        <section className="heroc6" aria-label="Synthèse du jour">{hero && <img src={photoSrc(hero, 1600)} alt="" />}<span className="illus6">Illustration</span>
+          <div className="heroc6-in"><h1>{posEtat.quoi}</h1><p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
+            <button className="btn primary" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div>
+        </section>
+      </div>
+    );
+  }
+  const j = journee;
+  return (
+    <div className="screen flush home6">
+      {top}
+      <section className="heroc6" aria-label="Synthèse du jour">
+        {hero && <img src={photoSrc(hero, 1600)} alt="" />}<span className="illus6">Illustration</span>
+        <div className="heroc6-in">
+          <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
+          <p className="heroc6-sub">{A.vigilance(null)}</p>
+          {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
+          {!enLigne && <p className="heroc6-sub" role="status"><Icon name="offline" size={16} /> Hors ligne : dernières données reçues, avec leur heure.</p>}
+          {j && <Bande bande={j.bande} />}
+        </div>
+      </section>
+      <div className="screen home">
+        {posEtat.cle !== "ok" && <p className="why" role="status"><Icon name="info" size={16} /> {posEtat.quoi} : {posEtat.queFaire}.</p>}
+        {!j ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
+          <>
+            <section className="sect" aria-labelledby="h-reco">
+              <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
+                <p className="sect-sub">{j.topVide ? `Aucun spot documenté aujourd'hui · ${j.aVerifier.length} à vérifier` : `${j.top.length} spot${j.top.length > 1 ? "s" : ""} documenté${j.top.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité`}</p></div>
+              {!j.topVide && <div className="cards2">{j.top.map((v, i) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
+              {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
+            </section>
+            <section className="sect" aria-labelledby="h-verif">
+              <div><h2 className="sect-h" id="h-verif">À vérifier avant d'y aller</h2><p className="sect-sub">Jamais promus parmi les recommandations ; ce n'est pas un « mauvais spot » : vérifie sur place.</p></div>
+              <details className="card zone-verify" open={j.topVide}>
+                <summary><span>À vérifier ({j.aVerifier.length})</span><Icon name="down" /></summary>
+                <ul className="list">{j.aVerifier.map((v) => <LigneSpot key={v.id} v={v} aller={aller} />)}</ul>
+              </details>
+            </section>
+            {j.nonRecommandes.length > 0 && (
+              <section className="sect" aria-labelledby="h-nr">
+                <details className="card"><summary className="row between"><b id="h-nr">Non recommandés ({j.nonRecommandes.length})</b><Icon name="down" /></summary>
+                  <ul className="list">{j.nonRecommandes.map((v) => <LigneSpot key={v.id} v={v} aller={aller} />)}</ul></details>
+              </section>
+            )}
+            <p className="meta">{j.exclus.length} spots au-delà d'1 h de route (ou sans temps de route connu) ne sont pas proposés.</p>
+          </>
+        )}
+      </div>
+      <p className="vh" role="status">{etat}</p>
+    </div>
+  );
+}
+
+// ——— Fiche spot et « Pourquoi ? » ———
+
+const NOMS = { fenetre: "Fenêtre de marée", coef: "Coefficient", lumiere: "Lumière", vent: "Vent" };
+
+function Pourquoi({ r }) {
+  if (!r) return <p className="meta">Aucun créneau notable aujourd'hui : rien à détailler.</p>;
+  const ev = r.ev, f = ev.favorabilite, p = f.presence;
+  const somme = f.criteres.every((c) => typeof c.pts === "number") ? f.criteres.reduce((a, c) => a + (c.pts ?? 0), 0) : null;
+  return (
+    <details className="card"><summary className="row between"><b>Pourquoi ?</b><Icon name="down" /></summary>
+      <ol className="list">
+        <li><b>Créneau retenu</b> : {r.creneau}</li>
+        <li><b>Sécurité</b> : {ev.securite.libelle}{ev.securite.raisons.length > 0 && <> — {ev.securite.raisons.map((x) => `${A.raisonAVerifier(x.texte)} (${A.texteSource(x.source)})`).join(" ; ")}</>}</li>
+        {ev.securite.prudences.map((x, i) => <li key={i}>Prudence : {x.texte} ({A.texteSource(x.source)})</li>)}
+        {f.criteres.map((c) => <li key={c.cle}><b>{NOMS[c.cle]}</b> : {typeof c.pts === "number" ? `${A.nombre(c.pts, c.pts % 1 ? 1 : 0)} / ${c.max}` : `inconnu (0 à ${c.max})`} — {A.texteSource(c.raison)}</li>)}
+        {p && <li><b>Présence du bar</b> : facteur de {A.nombre(p.bas, 2)}{p.haut !== p.bas ? ` à ${A.nombre(p.haut, 2)}` : ""} ({p.par === "eau" ? "température de l'eau" : "saison"}{p.plancherAbri ? ", plancher de l'abri" : ""})</li>}
+        <li><b>Calcul</b> : {somme != null && p ? `arrondi(${A.nombre(p.bas, 2)} × ${A.nombre(somme, 1)}) = ${f.valeur ?? "—"}` : "critères connus et inconnus listés ci-dessus, sans somme inventée"}</li>
+        <li><b>Confiance</b> : {A.confiance({ score: ev.confiance.score, niveau: ev.confiance.niveau }).texte} ; limitée par {ev.confiance.limitante.nom} ({ev.confiance.limitante.valeur}) · ne change pas le rang</li>
+        <li><b>Non évalués</b> : {A.texteSource(ev.securite.nonEvalues.join(", "))}</li>
+      </ol>
+    </details>
+  );
+}
+
+function Fiche({ v, fiche, retour }) {
+  if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
+  const regl = fiche?.regulations;
+  return (
+    <div className="screen">
+      <button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button>
+      <h1>{v.nom}</h1>
+      <div className="row"><Statut s={v.securite} /><span className="meta">{v.securite.aide}</span></div>
+      {v.raisons.length > 0 && <ul className="list">{v.raisons.map((r) => <li key={r} className="meta"><Icon name="warn" size={14} /> {r}</li>)}</ul>}
+      <div className="card">
+        <Jauge fav={v.fav} />
+        <div className="gauge thin"><div className="lbl"><span>Confiance</span><span className="val">{v.confiance.texte}</span></div><p className="meta">{v.confiance.aide}</p></div>
+        <p><b>Fenêtre</b> : <span className="num">{v.fenetre}</span></p>
+        <p><b>Route</b> : {v.trajet}</p>
+      </div>
+      <Pourquoi r={v.retenu} />
+      <details className="card"><summary className="row between"><b>Créneaux du jour ({v.creneaux.length})</b><Icon name="down" /></summary>
+        <ul className="list">{v.creneaux.map((c) => {
+          const n = A.niveauPublication({ affichage: c.ev.affichage, horsPlage: c.ev.favorabilite.horsPlage, securite: c.ev.securite.etat });
+          const f = A.favorabilite({ niveau: n, valeur: c.ev.favorabilite.valeur ?? c.ev.favorabilite.bas, bas: c.ev.favorabilite.bas, haut: c.ev.favorabilite.haut });
+          return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}</span></li>;
+        })}</ul></details>
+      {regl && <details className="card"><summary className="row between"><b>Réglementation et sources</b><Icon name="down" /></summary>
+        <p className="meta">{typeof regl.texte === "string" ? regl.texte : regl.statut === "INCONNU" ? "Réglementation locale non lue." : "Voir la fiche du poste."}</p></details>}
+    </div>
+  );
+}
+
+// ——— Feuille de position (C-21) ———
+
+function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne }) {
+  const [q, setQ] = useState("");
+  const [lieux, setLieux] = useState(/** @type {{ label: string, lat: number, lon: number }[]} */ ([]));
+  const [msg, setMsg] = useState("");
+  const titre = useRef(/** @type {HTMLHeadingElement | null} */ (null));
+  useEffect(() => { titre.current?.focus(); const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") fermer(); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [fermer]);
+  const chercher = async () => {
+    const c = lireCoordonnees(q);
+    if (c) { choisir({ ...c, label: `${A.nombre(c.lat, 3)} ; ${A.nombre(c.lon, 3)}` }); return; }
+    if (!enLigne) { setMsg("Hors ligne : la recherche de lieu est indisponible ; colle des coordonnées (par exemple 48.39, -4.49)."); return; }
+    setMsg("Recherche…");
+    const r = await chercherLieu(q, { fetch: (u, i) => fetch(u, i) });
+    setLieux(r.lieux); setMsg(r.ok ? "" : "Aucun lieu trouvé : reformule, ou colle des coordonnées.");
+  };
+  return (
+    <>
+      <div className="scrim" onClick={fermer} />
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="t-pos">
+        <span className="grip" aria-hidden="true" />
+        <div className="row between" style={{ flexWrap: "nowrap" }}><h2 id="t-pos" tabIndex={-1} ref={titre}>Position</h2><button className="iconbtn" aria-label="Fermer" onClick={fermer}><Icon name="x" size={20} /></button></div>
+        <button className="optrow" onClick={demanderAppareil}>
+          <span className="optic"><Icon name="locate" size={20} /></span>
+          <span className="grow"><b>Me géolocaliser</b><br /><span className="meta">Position du téléphone, avec sa précision</span></span><Icon name="right" size={18} />
+        </button>
+        <form onSubmit={(e) => { e.preventDefault(); chercher(); }}>
+          <label className="searchf"><Icon name="search" size={20} /><span className="vh">Ville, adresse, code postal ou coordonnées</span>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville, adresse, code postal ou coordonnées" autoComplete="off" /></label>
+          <button className="btn" type="submit">Chercher</button>
+        </form>
+        {msg && <p className="meta" role="status">{msg}</p>}
+        {lieux.length > 0 && <div className="suggest" role="listbox" aria-label="Propositions">{lieux.map((l) => (
+          <button key={l.label} role="option" aria-selected="false" onClick={() => choisir(l)}><Icon name="pin" size={18} /><span><b>{l.label}</b></span></button>))}</div>}
+        <p className="meta">La position reste sur ton appareil ; seule une position arrondie à 100 m sert au calcul des trajets.</p>
+      </div>
+    </>
+  );
+}
+
+// ——— Application ———
+
+function App() {
+  const [nav, setNav] = useState(lireAncre);
+  const [donnees, setDonnees] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any } | null} */ (null));
+  const [pos, setPos] = useState(/** @type {any} */ (null));
+  const [permission, setPermission] = useState(/** @type {"granted" | "denied" | "prompt" | "unavailable"} */ ("prompt"));
+  const [feuille, setFeuille] = useState(false);
+  const [trajets, setTrajets] = useState(/** @type {Record<string, any>} */ ({}));
+  const [meteo, setMeteo] = useState(/** @type {{ series: Record<string, any>, infos: Record<string, any> } | null} */ (null));
+  const [enLigne, setEnLigne] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  const [annonce, setAnnonce] = useState("");
+  const cache = useRef(cacheMemoire());
+
+  useEffect(() => { const f = () => setNav(lireAncre()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
+  // Thème du système, posé en attribut comme dans le prototype validé (les variables V6 suivent [data-theme]).
+  useEffect(() => {
+    const m = matchMedia("(prefers-color-scheme: dark)"), f = () => document.documentElement.setAttribute("data-theme", m.matches ? "dark" : "light");
+    f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
+  }, []);
+  useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
+  useEffect(() => { const id = setInterval(() => setMaintenant(Date.now()), 5 * 6e4); return () => clearInterval(id); }, []);
+  useEffect(() => {
+    Promise.all([fetch("fiches.json").then((r) => r.json()), fetch("ports.json").then((r) => r.json())]).then(([fiches, registre]) => {
+      setDonnees({ spots: fiches.map((/** @type {any} */ f) => ({ spot: lireFiche(f), fiche: f, acces: accesDe(f) })), registre });
+    }).catch(() => setAnnonce("Fiches des spots indisponibles : recharge la page."));
+  }, []);
+
+  // Position → trajets estimés tout de suite, puis IGN ; météo des spots proches (≤ 90 min estimées).
+  useEffect(() => {
+    if (!pos || !donnees) return;
+    const ctrl = new AbortController();
+    const est = trajetsEstimes(donnees.spots, pos);
+    setTrajets(est); setMeteo(null);
+    const proches = donnees.spots.filter(({ spot }) => (est[spot.id]?.minutes ?? Infinity) <= CANDIDATS_MIN).map(({ spot }) => spot);
+    meteoDesSpots(proches, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current, signal: ctrl.signal }).then((m) => { if (!ctrl.signal.aborted) setMeteo(m); });
+    if (navigator.onLine) {
+      trajetsIgn(donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal, maintenantMs: Date.now(),
+        surTrajet: (id, t) => setTrajets((x) => ({ ...x, [id]: t })) });
+    }
+    setAnnonce(`Position : ${pos.label}. Liste mise à jour.`);
+    return () => ctrl.abort();
+  }, [pos, donnees]);
+
+  const journee = useMemo(() => {
+    if (!pos || !donnees || !meteo) return null;
+    return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourParis(maintenant), registre: donnees.registre, series: meteo.series,
+      trajets, maintenantMs: maintenant, vigilance: { lue: false } });
+  }, [pos, donnees, meteo, trajets, maintenant]);
+
+  const infoMeteo = useMemo(() => {
+    const i = meteo ? Object.values(meteo.infos).find(Boolean) : null;
+    return i ? `${i.source}, ${A.age(i.ageMs / 6e4)}` : meteo ? "indisponible : sécurité « à vérifier »" : null;
+  }, [meteo]);
+
+  const demanderAppareil = useCallback(() => {
+    if (!("geolocation" in navigator)) { setPermission("unavailable"); return; }
+    navigator.geolocation.getCurrentPosition((p) => {
+      const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
+      setPermission("granted"); if (P) setPos(P); setFeuille(false);
+    }, (e) => { setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }, []);
+  const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { setPos(P); setFeuille(false); } }, [permission]);
+  const aller = useCallback((/** @type {string} */ page, /** @type {string | null} */ arg) => { location.hash = page === "spot" ? `spot=${encodeURIComponent(String(arg))}` : page; }, []);
+
+  const posEtat = etatPosition({ position: pos, permission, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length === 0 });
+  const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
+  const vue = nav.page === "spot" ? tous.find((v) => v.id === nav.arg) ?? null : null;
+  const fiche = nav.page === "spot" ? donnees?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
+
+  return (
+    <div className="app">
+      <main id="contenu">
+        {nav.page === "spot"
+          ? <Fiche v={vue} fiche={fiche} retour={() => aller("home", null)} />
+          : <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} enLigne={enLigne} />}
+      </main>
+      {feuille && <FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} />}
+      <p className="vh" role="status">{annonce}</p>
+    </div>
+  );
+}
+
+const el = document.getElementById("app");
+if (el) createRoot(el).render(<App />);

@@ -212,7 +212,7 @@ export const age = (minutes) => (minutes < 60 ? `il y a ${Math.max(0, Math.round
 /**
  * Temps de route (04 § 7, RTE-02, RTE-04) : « 24 min », « ~25 min, estimation », « 24 min jusqu'au poste »,
  * « ~25 min jusqu'au poste, estimation ». Jamais « vérifié » sans réponse du service.
- * @param {{ minutes: number | null, statut: "verifie" | "estimation", jusquAuPoste: boolean, approximatif?: boolean } | null} t
+ * @param {{ minutes: number | null, statut: "verifie" | "estimation" | "inconnu", jusquAuPoste: boolean, approximatif?: boolean } | null} t
  */
 export function trajet(t) {
   if (!t || !fini(t.minutes)) return "temps de route inconnu";
@@ -222,6 +222,14 @@ export function trajet(t) {
 }
 /** Distance et temps (bulle) : « 3,4 km · 8 min » ; sans temps de route, « 3,4 km à vol d'oiseau ». @param {number} km @param {Parameters<typeof trajet>[0]} t */
 export const distanceTemps = (km, t) => (t && fini(t.minutes) ? `${nombre(km, 1)} km · ${trajet(t)}` : `${nombre(km, 1)} km à vol d'oiseau`);
+
+/**
+ * Source d'une règle ou d'une valeur, à l'écran : le numéro de version de l'application n'apparaît jamais (PF-11,
+ * AC-UX-05) ; « règle V2 (validée) » devient « règle validée des guides », « prudence du guide (V2) » « prudence du guide ».
+ * @param {string} s
+ */
+export const texteSource = (s) => String(s).replace(/règle V2 \(validée\)/g, "règle validée des guides").replace(/règle V2/g, "règle des guides")
+  .replace(/\s*\(V2\)/g, "").replace(/\bconstruction V2\b/g, "construction des guides").replace(/(^|[^\p{L}\d])V2(?![\p{L}\d])/gu, "$1des guides");
 
 /** Vigilance (04 § 4) : jamais « aucune vigilance » sans lecture. @param {{ lue?: boolean, couleur?: string | null, at?: string | null } | null | undefined} v */
 export function vigilance(v) {

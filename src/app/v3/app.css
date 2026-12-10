@@ -1,0 +1,10 @@
+/* SPUMY V3, phase 10 — compléments de l'application BORD aux styles du prototype validé (src/prototype-v3/styles.css,
+   v6.css), sur les jetons seulement (aucune couleur en dur) : états publiés par le document 04 que le prototype n'avait pas. */
+.badge.neutre { color: var(--text-primary); background: var(--surface-sunken); }   /* « Aucune alerte connue » : neutre, jamais vert (04 § 4) */
+.track.neutre { background: var(--surface-sunken); }                                   /* fourchette et qualitatif : piste neutre, sans palier */
+.track .borne { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-primary); }
+.disc.barre { text-decoration: line-through; }                                          /* non recommandé : score barré */
+.band6-bar .fv.hachure { background: repeating-linear-gradient(135deg, var(--surface-sunken) 0 3px, var(--text-secondary) 3px 5px); }
+form { display: flex; gap: var(--sp-2); align-items: stretch; }
+form .searchf { flex: 1; }
+a.modecard6 { color: inherit; text-decoration: none; }                                   /* cartes de mode en liens : même rendu que les boutons du prototype */

@@ -149,6 +149,8 @@ jobs:
         run: npx playwright install-deps chromium
       - name: Parcours complets (Chromium)
         run: npm run -s test:e2e
+      - name: Application BORD V3 (phase 10, Home, fiche, position, services simulés, axe)
+        run: npm run -s test:bord-v3
       - name: Mise à jour d'un téléphone (version publiée → cette version)
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
