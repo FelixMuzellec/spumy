@@ -51,7 +51,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 | PF-20 | Une seule application à deux modes ; le bord et le bateau ne s'importent jamais | V3-008 | **contrôlé** : `tests/layers.mjs` | **contrôlé** : `tests/layers.mjs` |
 | PF-21 | Temps de route BORD par la Géoplateforme IGN, avec politique de résilience et contrat validé | V3-009 ; 23 nov. 2026, 19 h 07 | **contrôlé** : `tests/services-v3.mjs` ; client et logique de routage dans src/core/routage (phase 10) ; tests/contrat-ign.mjs (réseau) tourne chaque jour et sur chaque proposition ; l'étalonnage (06 § 5) reste à faire avant la mise en ligne | **sans objet** : ce code n'a pas de temps de route |
 | PF-22 | Position : « Me géolocaliser » ou « Saisir une position » ; jamais de localisation par l'adresse IP | V3-010 | **contrôlé** : `tests/pare-feux.mjs` | **contrôlé** : `tests/pare-feux.mjs` |
-| PF-23 | Vigilance Météo-France lue par un petit relais gratuit qui garde la clé | V3-011 | **prévu, phase 10** : le relais et sa lecture entrent dans le code en phase 10 (D6-20) | **sans objet** : ce code ne lit pas la vigilance |
+| PF-23 | Vigilance Météo-France lue par un petit relais gratuit qui garde la clé | V3-011 | **contrôlé** : `tests/services-v3.mjs` ; relais scripts/relais-vigilance/ (clé : secret du relais) et lecture src/core/meteo/vigilance.js (phase 10) ; déploiement du relais : action de Félix (LISEZMOI.md) ; d'ici là, « Vigilance non lue » reste affiché | **sans objet** : ce code ne lit pas la vigilance |
 | PF-24 | Fond de carte : Plan IGN, OpenStreetMap en secours ; aucun préchargement hors ligne | V3-012 | **prévu, phase 12** : le fond de carte réel entre dans le code à l'intégration (phase 12) | **sans objet** : ce code a son propre fond de carte (OpenStreetMap), remplacé avec lui |
 | PF-25 | Données de l'utilisateur sur l'appareil, sans compte ; sauvegarde GitHub et export gardés, export aux deux endroits | V3-013 ; 23 nov. 2026, 19 h 07 | **prévu, phase 13** : Journal, Profil et synchronisation V3 : phase 13 | **contrôlé** : `tests/e2e.mjs` |
 | PF-26 | BATEAU repris en V3 : Pertinence retirée, ancienne note sur 10 retirée, modèle présenté « d'après tes sorties » | V3-014 ; V3-015 | **contrôlé** : `tests/prototype-v3.mjs` | **sans objet** : s'appliquera quand la V3 remplacera ce code (phases 10 à 12) ; d'ici là, ce code est gelé |
@@ -88,7 +88,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 
 Décompte par règle et par version déclarée : une règle valable pour toutes les versions compte une fois (le tableau, lui, la montre dans chaque colonne).
 
-- contrôlé : 51
-- prévu : 8
+- contrôlé : 52
+- prévu : 7
 - consigne (non automatisable) : 4
 - sans objet : 19
