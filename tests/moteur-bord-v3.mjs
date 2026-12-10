@@ -201,6 +201,12 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("T-MOT-01 : changer toutes les Confiances ne change ni l'éligibilité ni l'ordre", JSON.stringify(r1.top.map((s) => s.id)) === JSON.stringify(r2.top.map((s) => s.id)) && r1.top.map((s) => s.id).join() === "a,b,c");
   const pert = classer(spots.map((s, i) => ({ ...s, pertinence: 100 - i * 30, boite: ["shad", "jig"][i % 2] })));
   t("T-MOT-10 : champs V2 de Pertinence et boîte sans effet", pert.top.map((s) => s.id).join() === "a,b,c");
+  const boites = [[], ["souple 12 cm 15 g", "jig 20 g", "stickbait 14 cm"], ["popper 9 cm"]];
+  const parBoite = boites.map((b) => JSON.stringify(classer(spots.map((x) => ({ ...x, boite: b, lureBox: b }))).top.map((x) => [x.id, x.fav, x.confiance])));
+  const rac = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const lecteurs = ["src/bord/v3", "src/app/v3", "src/app/presentation"].flatMap((d) => fs.readdirSync(path.join(rac, d)).map((f) => path.join(rac, d, f)))
+    .filter((f) => /(?:\.boite\b|lureBox|bar:box|\["boite"\])/.test(fs.readFileSync(f, "utf8")));
+  t("REC-10 : trois boîtes (vide, garnie, autre) → mêmes indicateurs, même rang ; aucun code V3 ne lit la boîte", new Set(parBoite).size === 1 && lecteurs.length === 0, lecteurs.join(","));
   const eg = classer([S("a", { fav: 90 }), S("b", { fav: 80 }), S("c", { fav: 70 }), S("d", { fav: 70 }), S("e", { fav: 70 }), S("f", { fav: 70, trajetMin: 50 })]);
   t("T-MOT-05 : égalité stricte au 3ᵉ rang → 5 cartes et « + N autres »", eg.top.length === 5 && eg.autresAEgalite.join() === "f", `${eg.top.map((s) => s.id)} / ${eg.autresAEgalite}`);
   const eg4 = classer([S("a", { fav: 90 }), S("b", { fav: 80 }), S("c", { fav: 70 }), S("d", { fav: 70 }), S("e", { fav: 60 })]);

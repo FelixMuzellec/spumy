@@ -92,6 +92,23 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   await ctx.close();
 }
 
+// 2 bis. POS-01, POS-05 : depuis Home et Carte, à 320 et 1 280 px, la puce de position (libellé visible) ouvre en un geste
+// la feuille où « Me géolocaliser » et la saisie sont visibles ensemble ; la position se change en 2 gestes au plus.
+for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau", { width: 1280, height: 800 }]]) {
+  for (const ecran of ["#home", "#carte"]) {
+    const { ctx, page } = await ouvrir(vue, { geo: true, hash: ecran });
+    const puce = await page.$eval(".place6-f", (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && /Choisir une position/.test(e.textContent); });
+    await page.click(".place6-f");
+    const deux = await page.evaluate(() => { const v = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; };
+      return v([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))) && v(document.querySelector('[role="dialog"] input')); });
+    await page.click("text=Me géolocaliser");
+    await page.waitForFunction(() => /Ma position/.test(document.querySelector(".place6-f")?.textContent ?? ""), null, { timeout: 15000 });
+    t(`POS-01 ${nom} ${ecran} : « Me géolocaliser » et « Saisir une position » visibles ensemble, en un geste depuis la puce`, puce && deux);
+    t(`POS-05 ${nom} ${ecran} : libellé de la position active visible, changé en 2 gestes`, /Ma position/.test(await page.textContent(".place6-f")));
+    await ctx.close();
+  }
+}
+
 // 3. Position de l'appareil (Brest) : journée réelle, à 320 × 568 et 390 × 844 (T-AFF-11, T-AFF-07).
 for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 844", { width: 390, height: 844 }], ["bureau", { width: 1280, height: 800 }]]) {
   const { ctx, page, tiers, erreurs } = await ouvrir(vue, { geo: true });
