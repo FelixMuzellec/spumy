@@ -9,7 +9,10 @@
 /** @typedef {import("./types.js").Declencheurs} Declencheurs */
 /** @typedef {{ id: string, positionControlee?: boolean, accesConnu?: boolean }} SpotFiche */
 import { confiance, dimAccord, dimCouverture, dimDonnees, dimPreuvesPoste, dimPreuvesRegles, publier } from "./confiance.js";
-import { favorabilite } from "./favorabilite.js";
+import { creneauxDuJour } from "./creneaux.js";
+import { favorabilite, forceBeaufort } from "./favorabilite.js";
+import { entreesFiche } from "./fiche.js";
+import { meteoCreneau } from "./meteo.js";
 import { EAU_CHAUDE_C } from "./parametres.js";
 import { securite } from "./securite.js";
 
@@ -17,6 +20,9 @@ export * from "./parametres.js";
 export { classer } from "./classement.js";
 export { confiance, publier } from "./confiance.js";
 export { favorabilite, forceBeaufort, presence } from "./favorabilite.js";
+export { lireFiche, entreesFiche } from "./fiche.js";
+export { creneauxDuJour } from "./creneaux.js";
+export { serieOpenMeteo, meteoCreneau } from "./meteo.js";
 export { securite, ETATS, NON_EVALUES, REGLES } from "./securite.js";
 
 /** @type {(x: unknown) => x is number} */
@@ -113,4 +119,30 @@ export function resumeSpot(spot, evalues, { trajetMin = null, trajetVerifie = fa
   }
   const f = m.ev.favorabilite, l = lacunes(spot, m.ev);
   return { ...base, securite: m.ev.securite.etat, aVerifier: l.length > 0, fav: f.bas, favLargeur: largeur(f), horsPlage: f.horsPlage, fenetre: m.creneau, lacunes: l };
+}
+
+/**
+ * Journée d'un spot (créneaux de sa fiche, météo de son point, sécurité, note, Confiance) : { creneaux, resume, raison }.
+ * Sans créneau : le spot va dans « à vérifier » avec la raison (« Fenêtre non déterminable », REC-09).
+ * @param {import("./fiche.js").SpotV3} spot @param {string} dateISO
+ * @param {{ registre: import("./creneaux.js").RegistrePorts, serie: import("./meteo.js").Serie | null, maintenantMs: number, joursAvant?: number,
+ *   vigilance?: Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean }} o
+ */
+export function evaluerJournee(spot, dateISO, o) {
+  const { creneaux, raison } = creneauxDuJour(spot, dateISO, o.registre);
+  const fixes = entreesFiche(spot);
+  const evalues = creneaux.map((c) => {
+    const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };
+    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit,
+      consignesActives: spot.consignes, vigilance: o.vigilance, joursAvant: o.joursAvant ?? 0 };
+    return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, ev: evaluerCreneau(entree) };
+  });
+  const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true });
+  return { creneaux: evalues, resume: evalues.length ? resume : { ...resume, lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison };
+}
+
+/** Heure décimale en « HH:MM » (heure de Paris, au-delà de 24 h ramenée sur le jour suivant). @param {number} dec */
+export function fmt(dec) {
+  const m = Math.round((((dec % 24) + 24) % 24) * 60);
+  return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }

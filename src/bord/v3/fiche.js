@@ -34,6 +34,8 @@
  * @property {boolean} cotentin zone lue sur la position, jamais affichée (PF-09)
  * @property {{ id: string, reference: "BM" | "PM", debutH: number, finH: number, priorite: "prime" | "bon" }[]} fenetres
  * @property {"v2_preserved" | string} origine
+ * @property {string | null} portMaree port de marée de la fiche (INFÉRÉ), sinon null
+ * @property {string | null} guideV2 guide V2 d'origine (son port par défaut sert quand la fiche n'en a pas : règle V2)
  */
 
 /** @param {Rubrique | undefined} r */
@@ -114,6 +116,8 @@ export function lireFiche(f) {
     plageCoef: plageDe(f.tide_approaches?.coefficients),
     ...securiteDe(f.safety || {}, f.windows), ...qualiteDe(f),
     cotentin: auCotentin(lat, lon), fenetres: fenetresDe(f.tide_approaches), origine: f.origin,
+    portMaree: typeof connue(f.tide_approaches?.port_maree) === "string" ? connue(f.tide_approaches.port_maree) : null,
+    guideV2: typeof f.legacy?.guide === "string" ? f.legacy.guide : null,
   };
 }
 

@@ -91,6 +91,7 @@ Règles de contrat :
 | `access.stationnement` | accès connu (lacune « accès inconnu » sinon) |
 | position | `cotentin` (règle de Confiance AP-08 seulement, jamais affichée, PF-09) |
 | `legacy.champs_non_repris` (secteur, distance fixe, Pertinence) | jamais lus |
+| `tide_approaches.port_maree`, sinon le port par défaut du guide V2 d'origine (règle V2) | port de marée ; registre commun `data/maree/ports.json` (30 ports des sept guides, réunis sans changement par `scripts/ports-maree-v3.mjs`) ; créneaux du jour (`src/bord/v3/creneaux.js`) : mêmes fenêtres et mêmes coefficients que le moteur V2 (test sur 198 journées-spots), lumière calculée à la position du spot ; sans port ni fenêtre : « Fenêtre non déterminable » et sa raison (REC-09) |
 
 ## 3. Services, API, permissions, erreurs, repli
 

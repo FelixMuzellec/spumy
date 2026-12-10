@@ -7,6 +7,8 @@ import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
 import { classer } from "../src/bord/v3/classement.js";
 import { confiance } from "../src/bord/v3/confiance.js";
 import { entreesFiche, lireFiche } from "../src/bord/v3/fiche.js";
+import { creneauxDuJour } from "../src/bord/v3/creneaux.js";
+import { meteoCreneau, serieOpenMeteo } from "../src/bord/v3/meteo.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -230,6 +232,90 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   const r = classer(evs.map(({ sp, e }) => M.resumeSpot(sp, [{ creneau: "06:00–08:00", ev: e }], { trajetMin: 20, trajetVerifie: true, accesFerme: false })));
   t("T-MOT-07 : Top vide sur les 98 fiches réelles, tous les spots dans « à vérifier » avec leurs raisons", r.top.length === 0 && r.aVerifier.length + r.nonRecommandes.length + r.exclus.length === 98 && r.aVerifier.every((x) => x.lacunes?.length));
   t("fiches : la raison la plus fréquente est la marée (isolement) ou la réglementation, jamais inventée", evs.every(({ e }) => e.securite.raisons.some((x) => x.inconnue)));
+}
+
+// ——— Créneaux du jour (src/bord/v3/creneaux.js) : mêmes fenêtres et mêmes coefficients que le moteur V2 ———
+{
+  const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const R = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  const lire = (id) => { const f = path.join(racine, "data/spots/fiches", `${id}.json`); return fs.existsSync(f) ? lireFiche(JSON.parse(fs.readFileSync(f, "utf8"))) : null; };
+  const { build } = await import("esbuild");
+  let compares = 0, ecarts = [];
+  for (const g of ["logonna", "pirou", "plouguerneau", "audierne", "carantec", "concarneau", "crozon"]) {
+    const out = path.join(racine, "tests/.build", `moteur_v3_v2_${g}.mjs`);
+    await build({ entryPoints: [path.join(racine, "src/engine.js")], bundle: true, format: "esm", platform: "node", outfile: out, jsx: "automatic", logLevel: "warning",
+      external: ["react", "react/jsx-runtime", "react-dom"], plugins: [{ name: "site", setup(b) { b.onResolve({ filter: /^SITE_CONFIG$/ }, () => ({ path: path.join(racine, `data/sites/${g}.config.js`) })); } }] });
+    const E = await import(out);
+    for (const date of ["2026-01-15", "2026-06-21", "2026-11-03"]) {
+      for (const sp of E.SPOTS) {
+        const v3 = lire(sp.id);
+        if (!v3) continue;
+        const tf = E.tideDay(date, sp.tidePort || E.SITE.tide.defaultPort);
+        const a = E.computeWindows(sp, tf.events).map((w) => [w.startDecimal, w.coeff]).sort((x, y) => x[0] - y[0]);
+        const b = creneauxDuJour(v3, date, R).creneaux.map((c) => [c.debutDec, c.coef]).sort((x, y) => x[0] - y[0]);
+        compares++;
+        // Même fenêtre : même coefficient, début à moins d'une minute (heure murale V2 contre instant V3).
+        const egal = a.length === b.length && a.every((x, i) => Math.abs(x[0] - b[i][0]) < 1 / 60 && x[1] === b[i][1]);
+        if (!egal) ecarts.push(`${g}/${sp.id} ${date} : V2 ${a.map((x) => x.join("/")).join(" ")} ; V3 ${b.map((x) => x.join("/")).join(" ")}`);
+      }
+    }
+  }
+  t("créneaux V3 = fenêtres V2 (début et coefficient) pour chaque spot V2, 3 dates, 7 ports de guide", compares >= 190 && ecarts.length === 0, `${compares} comparaisons ; ${ecarts.slice(0, 3).join(" | ")}`);
+  const cand = lire("meinga");
+  const { registre } = await import("../scripts/ports-maree-v3.mjs");
+  t("data/maree/ports.json à jour (30 ports des sept guides, sans conflit)", JSON.stringify(await registre(), null, 1) + "\n" === fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8") && Object.keys(R.ports).length === 30);
+  t("REC-09 : candidate sans fenêtre documentée → aucun créneau, raison écrite", cand && creneauxDuJour(cand, "2026-12-10", R).creneaux.length === 0 && /aucune fenêtre/.test(creneauxDuJour(cand, "2026-12-10", R).raison));
+  const ab = creneauxDuJour(lire("aberbenoit"), "2026-12-10", R);
+  t("créneaux : port de la fiche, lumière au poste, nuit dite", ab.port?.cle === "aberwrach" && ab.creneaux.every((c) => c.lumiere && typeof c.nuit === "boolean" && c.mois === 12));
+}
+
+// ——— Météo d'un créneau (src/bord/v3/meteo.js) depuis des réponses Open-Meteo ———
+{
+  const t0 = Date.UTC(2026, 6, 15, 4) / 1000, heures = [0, 1, 2, 3, 4].map((h) => t0 + h * 3600);
+  const rep = (lat, lon, h) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...h } });
+  const principal = rep(48.5, -4.6, { wind_speed_10m: [6, 6, 7, 7, 6], wind_gusts_10m: [8, 9, 10.9, 9, 8], wind_direction_10m: [350, 10, 350, 10, 0], cloud_cover: [90, 90, 90, 90, 90] });
+  const second = rep(48.5, -4.6, { wind_speed_10m: [9, 9, 9, 9, 9], wind_gusts_10m: [10, 10, 10, 10, 10], wind_direction_10m: [90, 90, 90, 90, 90] });
+  const marine = rep(48.55, -4.6, { wave_height: [0.8, 0.9, 1.0, 0.9, 0.8], sea_surface_temperature: [16, 16, 16, 16, 16] });
+  const poste = { lat: 48.5, lon: -4.6 }, recupereLe = Date.UTC(2026, 6, 15, 3);
+  const S = serieOpenMeteo({ principal, second, marine, poste, recupereLe });
+  const m = meteoCreneau(S, Date.UTC(2026, 6, 15, 4), Date.UTC(2026, 6, 15, 7), Date.UTC(2026, 6, 15, 5), M.forceBeaufort);
+  t("météo : vent moyen du créneau, direction en moyenne vectorielle (350° et 10° → nord)", Math.abs(m.ventMs - 6.5) < 1e-9 && (m.directionDeg < 1 || m.directionDeg > 359), `${m.ventMs} ${m.directionDeg}`);
+  t("météo : rafales heure par heure, deux modèles (D6-14)", m.rafalesMs.length === 4 && m.rafalesMsAutre.length === 4 && securite(C({ ...m, prevision: m.prevision })).raisons.some((r) => r.regle === "vent" && /force 6/.test(r.texte)));
+  t("météo : accord des modèles (force 4 contre 5, est contre nord)", m.accord.ecartBeaufort === 1 && m.accord.ecartSecteurs === 4 && m.accord.force === 4);
+  t("météo : maille de vagues à 5,6 km → houle connue ; eau connue avec sa maille", m.houleConnue === true && Math.abs(m.eauC - 16) < 1e-9 && m.eauMailleKm < 6);
+  t("météo : âge mesuré depuis la récupération (120 min), créneau couvert", m.prevision.ageMin === 120 && m.prevision.couvreCreneau === true);
+  const loin = meteoCreneau(serieOpenMeteo({ principal, marine: rep(48.75, -4.6, { wave_height: [1, 1, 1, 1, 1] }), poste, recupereLe }), Date.UTC(2026, 6, 15, 4), Date.UTC(2026, 6, 15, 7), Date.UTC(2026, 6, 15, 5), M.forceBeaufort);
+  t("météo : maille de vagues à plus de 15 km → houle inconnue, jamais remplacée", loin.houleConnue === false && loin.houleM === null);
+  t("météo : sans second modèle → accord inconnu (Confiance : un seul modèle)", loin.accord.ecartBeaufort === null && loin.rafalesMsAutre === undefined);
+  const trou = rep(48.5, -4.6, { wind_speed_10m: [6, null, 7, 7, 6], wind_gusts_10m: [8, 9, null, 9, 8], wind_direction_10m: [0, 0, 0, 0, 0] });
+  const mt = meteoCreneau(serieOpenMeteo({ principal: trou, poste, recupereLe }), Date.UTC(2026, 6, 15, 4), Date.UTC(2026, 6, 15, 7), Date.UTC(2026, 6, 15, 5), M.forceBeaufort);
+  t("météo : une heure sans vent → vent inconnu, créneau non couvert → « à vérifier » (PT9-01)", mt.ventMs === null && mt.prevision.couvreCreneau === false && M.evaluerCreneau(C({ ...mt, houleConnue: true, houleM: [0.5] })).securite.etat === "INSUFFICIENT_DATA");
+  const vieux = meteoCreneau(S, Date.UTC(2026, 6, 15, 4), Date.UTC(2026, 6, 15, 7), recupereLe + 13 * 36e5, M.forceBeaufort);
+  t("météo : prévision récupérée il y a 13 h → sécurité « à vérifier » (PT9-01)", vieux.prevision.ageMin === 780 && M.evaluerCreneau(C({ ...vieux })).securite.raisons.some((r) => /trop ancienne/.test(r.texte)));
+  t("rafales connues en partie : la plus forte compte aussi (jamais moins prudent que vent moyen + 1)", forceSecurite({ rafalesMs: [12, null], ventMs: 5 }).force === 6);
+}
+
+// ——— Journée complète d'un spot réel (fiche + marée + météo) ———
+{
+  const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const registre = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  const lire = (id) => lireFiche(JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches", `${id}.json`), "utf8")));
+  const ab = lire("aberbenoit");
+  const heures = Array.from({ length: 48 }, (_, h) => Date.UTC(2026, 6, 14, 12) / 1000 + h * 3600);
+  const plat = (v) => heures.map(() => v);
+  const rep = (h) => ({ latitude: ab.lat, longitude: ab.lon, hourly: { time: heures, ...h } });
+  const serie = serieOpenMeteo({ principal: rep({ wind_speed_10m: plat(4), wind_gusts_10m: plat(6), wind_direction_10m: plat(315), cloud_cover: plat(20) }),
+    second: rep({ wind_speed_10m: plat(4.2), wind_gusts_10m: plat(6.5), wind_direction_10m: plat(310) }), marine: rep({ wave_height: plat(0.6), sea_surface_temperature: plat(16.5) }),
+    poste: ab, recupereLe: Date.UTC(2026, 6, 14, 20) });
+  const j = M.evaluerJournee(ab, "2026-07-15", { registre, serie, maintenantMs: Date.UTC(2026, 6, 14, 21), trajetMin: 20, trajetVerifie: true });
+  t("journée : créneaux de la fiche évalués, chacun avec sa sécurité, sa note et sa Confiance", j.creneaux.length >= 3 && j.creneaux.every(({ ev }) => ev.securite && ev.favorabilite && ev.confiance), String(j.creneaux.length));
+  t("journée : notes complètes par beau temps (marée, lumière, vent de mer, eau connue)", j.creneaux.every(({ ev }) => ev.favorabilite.publication === "nombre"), j.creneaux.map(({ ev }) => ev.favorabilite.publication).join());
+  t("journée : fiche actuelle → « à vérifier », raison de marée nommée (AP-09 (a), D6-21)", j.resume.aVerifier === true && j.resume.securite === "INSUFFICIENT_DATA" && j.resume.lacunes.some((l) => /marée/.test(l)), j.resume.lacunes.join(" ; "));
+  t("journée : horaires du créneau au format HH:MM–HH:MM (REC-09)", /^\d\d:\d\d–\d\d:\d\d$/.test(j.resume.fenetre || ""), String(j.resume.fenetre));
+  const c = M.evaluerJournee(lire("meinga"), "2026-07-15", { registre, serie, maintenantMs: Date.UTC(2026, 6, 14, 21), trajetMin: 20 });
+  t("journée : candidate sans fenêtre → « Fenêtre non déterminable » et sa raison, jamais classée", c.creneaux.length === 0 && c.resume.aVerifier === true && /Fenêtre non déterminable/.test(c.resume.lacunes[0]));
+  const sans = M.evaluerJournee(ab, "2026-07-15", { registre, serie: null, maintenantMs: Date.UTC(2026, 6, 14, 21), trajetMin: 20 });
+  t("journée : hors ligne sans prévision → aucune note en nombre, sécurité « à vérifier »", sans.creneaux.every(({ ev }) => ev.favorabilite.publication !== "nombre" && ev.securite.etat !== "SAFE"));
 }
 
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);

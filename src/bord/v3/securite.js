@@ -62,7 +62,11 @@ export function forceSecurite(s) {
   const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
   if (raf != null) return { force: /** @type {number} */ (forceBeaufort(raf)), lue: "rafales" };
   const moy = deuxModeles(s.ventMs, s.ventMsAutre);
-  return moy == null ? null : { force: /** @type {number} */ (forceBeaufort(moy)) + 1, lue: "vent moyen + 1" };
+  if (moy == null) return null;
+  // Rafales connues pour une partie des heures seulement : la plus forte compte aussi (jamais moins prudent).
+  const partielles = [s.rafalesMs, s.rafalesMsAutre].flat().filter(valide);
+  const f = Math.max(/** @type {number} */ (forceBeaufort(moy)) + 1, partielles.length ? /** @type {number} */ (forceBeaufort(Math.max(...partielles))) : 0);
+  return { force: f, lue: "vent moyen + 1" };
 }
 
 /** Vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; direction inconnue par vent établi : à vérifier. */
