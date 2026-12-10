@@ -15,7 +15,7 @@
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (Félix, 2 déc. 2026, 10 h 57, sous condition d'architecture inchangée ; vérification par Claude, INFÉRÉ, soumise à Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
-| 10. Implémentation BORD | NOT STARTED ; jeton « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03) ; lancement le 4 déc. à 15 h 01 (tâche planifiée, session neuve), relance à 20 h 01 | — |
+| 10. Implémentation BORD | IN PROGRESS ; jeton « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03) ; ouverte le 10 déc. 2026 à 8 h 02 (tâche planifiée, session neuve) ; branche `claude/v3-phase-10-implementation-bord` | `docs/rapports/v3/PHASE-10.md` (à écrire) |
 | 11 à 15 | NOT STARTED ; jamais de phase 11 sans son propre jeton | — |
 
 ## Checkpoint
@@ -33,8 +33,13 @@
 - **Phase 9 validée** (Félix, 4 déc. 2026, 12 h 01) ; points du § 12 reportés en phase 10. Historique : AP-09 décidé (2 déc. 2026, option (a), signe « ! ») ; restent les points non tranchés (houle BATEAU validée le 3 déc., 17 h 43 ; filtres de faisabilité BATEAU à 17 h 46, route à part ; D1 refusé à 17 h 53) : (D1 à D4 tranchés : D1 refusé, D2 sans objet, D3 accepté avec un faible poids, D4 accepté à 17 h 59), prévisions archivées validées (3 déc. 2026, 18 h 25), validation d'ensemble (X-04 et X-05 validés le 2 déc., 9 h 50) (`docs/specifications-v3/README.md`, rapport § 12).
 - **À arbitrer en phase 9** : livrables de la phase 8 soumis à revue (rapport § 12). questions Q7-01 à Q7-05 (`docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md`, Q7-03 posée) ; décisions D6-01 à D6-21 après les phases 8 et 9 (notamment D6-15 et D6-21, règle de sécurité stricte).
 - **Félix** : renommage des branches (`bash scripts/renommer-branches.sh`, `docs/BRANCHES.md`) ; réglages de sécurité recommandés (`docs/security/THREAT_MODEL.md`) ; archive ZIP de la V2 sur Drive reportée (« on verra cela plus tard »).
-- **Échéances écrites** : 9 écarts d'exigences (`docs/regles/EXIGENCES.md`) ; une exception au délai de 7 jours, `cross-spawn@7.1.2` jusqu'au 6 déc. (dérogation de Félix du 4 déc., 10 h 46 ; celle de 7.1.0 retirée) (`tests/pare-feux/failles-acceptees.json` ; les 9 examens échus le 30 nov. ont été retirés le 3 déc.) ; pare-feux, exigences et indicateurs prévus par phase (paquet de contexte).
+- **Échéances écrites** : 9 écarts d'exigences (`docs/regles/EXIGENCES.md`) ; plus aucune exception au délai de 7 jours : celle de `cross-spawn@7.1.2` est échue le 6 déc. et retirée le 10 déc. (`tests/pare-feux/failles-acceptees.json`, contrôle des bibliothèques sans exception : PASS) ; pare-feux, exigences et indicateurs prévus par phase (paquet de contexte).
 - **Indicateurs des spots** : objectifs suivis, jamais au détriment des spots ; à défaut de sources, voie empirique (journal).
+
+## Phase 10 — avancement
+
+- **Ouverture** (10 déc. 2026, 8 h 02) : branche créée depuis la phase 9 (`6e4246c`), ligne d'ouverture au journal (source : jeton du 4 déc., 12 h 03, PF-14), exception `cross-spawn` échue retirée. Sous-tâche suivante : report des 21 points dans les spécifications et leurs tests.
+- **STOP_REASON** : aucun.
 
 ## Prochaine action
 
