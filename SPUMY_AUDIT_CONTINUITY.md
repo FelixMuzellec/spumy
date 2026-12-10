@@ -47,7 +47,7 @@ Statut : **terminée, soumise à Félix** (rapport `docs/rapports/v3/PHASE-10.md
 - **Décisions prises par Claude, à dire à Félix dans le rapport** (valeurs HYPOTHÈSE déléguées, aucune règle de sécurité assouplie) : Cotentin de mars à mai à 30 en « preuves des règles » ; points BATEAU redistribués au prorata ; novembre de l'abri à 0,925 ; convention de l'azimut de côte (D4) ; rafales connues en partie : la plus forte compte aussi ; application BORD à part dans `bord-v3/` (bascule : décision de Félix) ; météo des spots à 90 min estimées au plus.
 - **Ajouts de Félix (7 et 10 déc.)** : faits (`docs/phases/PHASE-10-AJOUTS-FELIX.md`, « Résultats ») : aide au grammage spécifiée (`09-AIDE-GRAMMAGE.md`, soumise à Félix) et mise en œuvre (BORD) ; Porte du Homet non intégré ; Pointe du Millier = `trenaouret` ; Pellay hors du dépôt.
 - **Questions à Félix** (une à la fois, rapport § 12) : validation de la phase ; déploiement du relais ; `09-AIDE-GRAMMAGE.md` ; Pellay (publier ou garder privé).
-- **Suite complète** (`npm run -s verifier`, sur `6bed409` plus le rapport) : 8/8 suites au vert, code 0 (npm test 678 s, accessibilité 0 violation, mise à jour 12/12, prototypes 244/244 et 227/227, marque 35/35, indicateurs sans recul) ; CI : à consigner.
+- **Suite complète** (`npm run -s verifier`, sur `6bed409` plus le rapport) : 8/8 suites au vert, code 0 (npm test 678 s, accessibilité 0 violation, mise à jour 12/12, prototypes 244/244 et 227/227, marque 35/35, indicateurs sans recul) ; CI **verte** sur `d37e29d` (Tests, contrats IGN et Open-Meteo).
 
 ## Prochaine action
 
