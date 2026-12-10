@@ -47,7 +47,7 @@ Statut : **IN PROGRESS**. Branche `claude/v3-phase-10-implementation-bord` (depu
 - **Décisions prises par Claude, à dire à Félix dans le rapport** (valeurs HYPOTHÈSE déléguées, aucune règle de sécurité assouplie) : Cotentin de mars à mai à 30 en « preuves des règles » ; points BATEAU redistribués au prorata ; novembre de l'abri à 0,925 ; convention de l'azimut de côte (D4) ; rafales connues en partie : la plus forte compte aussi ; application BORD à part dans `bord-v3/` (bascule : décision de Félix) ; météo des spots à 90 min estimées au plus.
 - **Ajouts de Félix (7 et 10 déc.)** : faits (`docs/phases/PHASE-10-AJOUTS-FELIX.md`, « Résultats ») : aide au grammage spécifiée (`09-AIDE-GRAMMAGE.md`, soumise à Félix) et mise en œuvre (BORD) ; Porte du Homet non intégré ; Pointe du Millier = `trenaouret` ; Pellay hors du dépôt.
 - **Reprise planifiée** par Félix : secours le 10 déc. 2026 à 23 h 31. Question à Félix, **non bloquante** (la reprise continue sans attendre) : publier Pellay ou le garder privé ?
-- **STOP_REASON: CREDIT_LIMIT** (10 déc. 2026, relance de 18 h 31) : clôture trop longue pour la session ; arrêt au premier point sûr, sans contrôle sauté ; diff propre, tout envoyé.
+- **STOP_REASON: CREDIT_LIMIT** (10 déc. 2026, relance de 18 h 31) : clôture trop longue pour la session ; arrêt au premier point sûr, sans contrôle sauté ; diff propre, tout envoyé ; CI **verte** sur `81246f9`.
 
 ## Prochaine action
 
