@@ -127,7 +127,63 @@ export function verifier(sorties, seuils = SEUILS) {
     confiance = { statut: "mesurée", ecartConfianceBasse: r3(ecart(tri.slice(0, mi))), ecartConfianceHaute: r3(ecart(tri.slice(mi))) };
     confiance.coherente = confiance.ecartConfianceHaute <= confiance.ecartConfianceBasse;
   }
-  return { statut: "mesuré", ...base, partBredouilles: r3(bredouilles / G.length), chance, favorabilite, confiance };
+  return { statut: "mesuré", ...base, partBredouilles: r3(bredouilles / G.length), chance, favorabilite, confiance, verdicts: verdicts(G) };
+}
+
+/** Générateur pseudo-aléatoire à graine (mulberry32) : intervalles reproductibles d'un passage à l'autre. @param {number} graine */
+export function alea(graine) {
+  let a = graine >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/**
+ * Intervalle à 90 % par rééchantillonnage (bootstrap des percentiles, 5 % et 95 %) d'un indicateur calculé sur les sorties.
+ * Les tirages où l'indicateur n'existe pas (une seule classe tirée, ajustement sans solution) sont écartés et comptés.
+ * @template T @param {T[]} G @param {(l: T[]) => number | null} f @param {{ tirages?: number, graine?: number }} [o]
+ */
+export function intervalle90(G, f, { tirages = 2000, graine = 20261204 } = {}) {
+  const r = alea(graine), v = [];
+  for (let k = 0; k < tirages; k++) {
+    const l = Array.from({ length: G.length }, () => G[Math.floor(r() * G.length)]);
+    const x = f(l);
+    if (fini(x)) v.push(x);
+  }
+  if (v.length < tirages / 2) return null;
+  v.sort((a, b) => a - b);
+  const q = (p) => v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))];
+  return { bas: r3(q(0.05)), haut: r3(q(0.95)), tirages: v.length };
+}
+
+/**
+ * Règles de verdict de K-01 à K-03 (PT9-12, Félix, 4 déc. 2026) : dès 40 sorties, le verdict porte sur la borne basse de
+ * l'intervalle à 90 %, jamais sur la valeur seule ; la barre de l'aire ROC à 0,7 ne se juge qu'à partir de 50 prises et
+ * 50 bredouilles ; l'aire ROC se calcule sur Favorabilité × durée de la sortie ; la pente de K-02 est publiée avec son
+ * intervalle dès 40 sorties, sans verdict avant 400 (AP-13). « Indécis » : l'intervalle chevauche la barre.
+ */
+export const REGLES_VERDICT = Object.freeze({ rocMinPrises: 50, rocMinBredouilles: 50, penteMinSorties: 400, k01: 0, k02: [0.8, 1.2], k03: 0.7 });
+/** @param {{ bas: number, haut: number } | null} i @param {number} barre */
+const auDessus = (i, barre) => (!i ? "non jugé : intervalle indisponible" : i.bas > barre ? "atteint" : i.haut <= barre ? "non atteint" : "indécis");
+
+/** Verdicts de K-01 à K-03 sur des sorties déjà triées (`trier`), au-delà des seuils de `verifier`. @param {ReturnType<typeof trier>["gardees"]} G @param {{ tirages?: number, graine?: number }} [o] */
+export function verdicts(G, o = {}) {
+  const R = REGLES_VERDICT, y = (l) => l.map((s) => s.y), avecPrise = G.filter((s) => s.y === 1).length, bred = G.length - avecPrise;
+  // K-03 : aire ROC sur Favorabilité × durée (une longue sortie à bonne note compte plus qu'un passage de vingt minutes).
+  const roc = (l) => auc(l.map((s) => s.fav * s.heures), y(l));
+  const k03 = { valeur: r3(roc(G)), intervalle90: intervalle90(G, roc, o), barre: R.k03 };
+  k03.verdict = avecPrise >= R.rocMinPrises && bred >= R.rocMinBredouilles ? auDessus(k03.intervalle90, R.k03)
+    : `non jugé : il faut ${R.rocMinPrises} prises et ${R.rocMinBredouilles} bredouilles (${avecPrise} et ${bred})`;
+  const sansChance = "non mesuré : SPUMY ne publie pas de chance de prise (D6-12)";
+  let k01 = { verdict: sansChance }, k02 = { verdict: sansChance };
+  if (G.length && G.every((s) => s.chance != null)) {
+    const bss = (l) => brierSkill(l.map((s) => s.chance), y(l)), pente = (l) => penteFiabilite(l.map((s) => s.chance), y(l))?.pente ?? null;
+    const i1 = intervalle90(G, bss, o), i2 = intervalle90(G, pente, o);
+    k01 = { valeur: r3(bss(G)), intervalle90: i1, barre: R.k01, verdict: auDessus(i1, R.k01) };
+    const [lo, hi] = R.k02;
+    k02 = { valeur: r3(pente(G)), intervalle90: i2, barre: R.k02,
+      verdict: G.length < R.penteMinSorties ? `publiée sans verdict avant ${R.penteMinSorties} sorties (AP-13)`
+        : !i2 ? "non jugé : intervalle indisponible" : i2.bas >= lo && i2.haut <= hi ? "atteint" : i2.haut < lo || i2.bas > hi ? "non atteint" : "indécis" };
+  }
+  return { k01, k02, k03 };
 }
 
 /** Garde-fou PF-17 : un export du journal placé dans le dépôt est refusé. */

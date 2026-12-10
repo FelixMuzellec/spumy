@@ -38,6 +38,15 @@ const ev = (x) => M.evaluerCreneau(C(x));
   t("base : rappel de vigilance tant qu'elle n'est pas lue (SEC-03)", /Vigilance Météo-France non lue/.test(e.securite.rappelVigilance));
 }
 
+// ——— T-MOT-20 (PT9-08, cas d'épreuve N5) : juillet, mi-journée, plein soleil, poste de roche ———
+{
+  const midi = ev({ mois: 7, regime: "roche", lumiere: "jour", nebulositePct: 0 }), aube = ev({ mois: 7, regime: "roche", lumiere: "aube", nebulositePct: 0 });
+  t("T-MOT-20 : juillet, 13 h, plein soleil, roche : lumière 3 sur 15", midi.favorabilite.criteres.find((c) => c.cle === "lumiere")?.pts === 3);
+  t("T-MOT-20 : note plus basse qu'à l'aube du même jour, toutes choses égales", midi.favorabilite.valeur < aube.favorabilite.valeur, `${midi.favorabilite.valeur} < ${aube.favorabilite.valeur}`);
+  const V = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/moteur-bord/epreuve-v10.json"), "utf8"));
+  t("T-MOT-20 : épreuve V-10 écrite : 35/20 et 25/30 rejouées sur les journées archivées (même premier spot, rang)", V.journees > 200 && ["35/20", "25/30"].every((k) => typeof V.resume[k].partMemePremier === "number" && typeof V.resume[k].ecartDeRangMoyen === "number"));
+}
+
 // ——— T-MOT-15 (AP-06 bis, D3, PT9-08, PT9-10) ———
 {
   t("T-MOT-15 : total des maximums = 100 (30, 25, 15, 30)", M.MAX.fenetre + M.MAX.coef + M.MAX.lumiere + M.MAX.vent === 100 && M.MAX.fenetre === 30 && M.MAX.coef === 25 && M.MAX.lumiere === 15 && M.MAX.vent === 30);
