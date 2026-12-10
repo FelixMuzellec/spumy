@@ -308,8 +308,8 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   }
   t("T-NAV-03 : les 7 anciennes adresses mènent à l'écran attendu, position du guide « à confirmer »", ok === 7, ko.join(" ; "));
   // Pôles recopiés des guides : identiques aux configurations publiées.
-  const { POLES } = await import("../src/app/v3/nav.jsx").catch(() => ({ POLES: null }));
-  if (POLES) {
+  const { POLES } = await import("../src/app/v3/poles.js");
+  {
     const ecarts = [];
     for (const [g, p] of Object.entries(POLES)) {
       const src = fs.readFileSync(path.join(root, `data/sites/${g}.config.js`), "utf8"), m = src.match(/lat:\s*([\d.-]+),\s*lon:\s*([\d.-]+)/);
@@ -357,6 +357,54 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   await page.waitForSelector(".nav a");
   t("T-ACC-08 : le mode plein soleil est gardé au rechargement", await page.evaluate(() => document.documentElement.hasAttribute("data-soleil")));
   t("plein soleil : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
+// 9. Images (T-PERF-07, PT9-16) : AVIF avec repli WebP, tailles 720, 1 200 et 1 600 aux largeurs réelles ; définition servie
+// au moins double de la largeur affichée (écran de densité 2) dans la limite du plus grand fichier ; chaque dérivé au-dessus
+// du seuil de similarité écrit d'avance (data/photos/derives.json, scripts/photos-derives.py).
+{
+  const D = JSON.parse(fs.readFileSync(path.join(root, "data/photos/derives.json"), "utf8"));
+  const ko = [], fichiers = [];
+  for (const [id, p] of Object.entries(D.photos)) for (const [k, v] of Object.entries(p)) {
+    const f = `${id}-${k}`;
+    if (!fs.existsSync(path.join(root, "assets/photos", f))) { ko.push(`${f} absent`); continue; }
+    fichiers.push({ f, w: v.w, h: v.h });
+    if (v.ssim != null && v.ssim < D.seuilSsim) ko.push(`${id}-${k} SSIM ${v.ssim}`);
+    if (k.endsWith(".avif") && p[k.replace(".avif", ".webp")] && v.ko >= p[k.replace(".avif", ".webp")].ko) ko.push(`${id}-${k} plus lourd que le WebP`);
+  }
+  // Dimensions lues par le navigateur (décodeurs WebP et AVIF de Chromium).
+  {
+    const ctx = await browser.newContext(), page = await ctx.newPage();
+    await page.goto(`${ORIGINE}/bord-v3/index.html`);
+    const dims = await page.evaluate(async (l) => Promise.all(l.map((x) => new Promise((ok) => { const i = new Image(); i.onload = () => ok({ ...x, W: i.naturalWidth, H: i.naturalHeight }); i.onerror = () => ok({ ...x, W: 0, H: 0 }); i.src = `../assets/photos/${x.f}`; }))), fichiers);
+    for (const d of dims) if (d.W !== d.w || d.H !== d.h) ko.push(`${d.f} ${d.W}×${d.H} ≠ ${d.w}×${d.h}`);
+    await ctx.close();
+  }
+  t("T-PERF-07 : dérivés présents, aux dimensions écrites, SSIM au-dessus du seuil, AVIF seulement s'il est plus léger", ko.length === 0 && D.seuilSsim >= 0.97, ko.slice(0, 5).join(" ; "));
+  const { ctx, page } = await (async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    await ctx.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
+      if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+      if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+      if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
+      if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15 } });
+      return route.abort(); });
+    const page = await ctx.newPage(); await page.goto(BASE); return { ctx, page };
+  })();
+  await geolocaliser(page);
+  await page.waitForSelector(".zone-verify", { timeout: 20000 });
+  await page.waitForTimeout(800);
+  const imgs = await page.$$eval("picture img", (l) => l.filter((i) => i.complete && i.naturalWidth).map((i) => {
+    const b = i.getBoundingClientRect(), r = i.naturalWidth / i.naturalHeight, need = Math.max(b.width, b.height * r) * 2;
+    const src = i.parentElement.querySelector("source[type='image/avif']")?.getAttribute("srcset") ?? "", web = i.getAttribute("srcset") ?? "";
+    const cands = `${src}, ${web}`.split(",").map((x) => x.trim().split(" ")).filter((x) => x[0]).map(([u, w]) => ({ f: u.split("/").pop(), w: Number((w || "0w").slice(0, -1)) }));
+    const max = Math.max(...cands.map((c) => c.w)), cur = i.currentSrc.split("/").pop();
+    // naturalWidth est corrigé de la densité choisie : la largeur réelle est celle du candidat servi.
+    return { cur, nat: cands.find((c) => c.f === cur)?.w ?? i.naturalWidth, need: Math.round(need), max, avif: !!src, tailles: web.split(",").length };
+  }));
+  const defaut = imgs.filter((i) => i.nat < Math.min(i.need, i.max) * 0.98 || i.tailles < 2);
+  t("T-PERF-07 : définition servie ≥ 2 fois la largeur affichée (ou le plus grand fichier) ; plusieurs tailles proposées", imgs.length > 0 && defaut.length === 0, JSON.stringify(defaut.slice(0, 3)));
   await ctx.close();
 }
 

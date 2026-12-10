@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalogue from "../../../data/photos/catalogue.json";
+import derives from "../../../data/photos/derives.json";
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import { TIER_INK } from "../../design/v3/tokens.js";
 import { lireFiche } from "../../bord/v3/index.js";
@@ -23,6 +24,25 @@ import { Journal, Meteo, Profil } from "./ecrans.jsx";
 const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
 const brandSrc = (/** @type {string} */ f) => `${typeof BRAND_BASE === "string" ? BRAND_BASE : "brand/"}${f}`;
 const CANDIDATS_MIN = 90; // météo demandée pour les spots à 90 min estimées au plus (budget d'appels, 06 § 3)
+/**
+ * Photo (T-PERF-07) : AVIF puis WebP en repli, tailles 720, 1 200 et 1 600 avec leurs largeurs réelles (derives.json) ;
+ * le navigateur prend la plus petite qui couvre la largeur affichée × la densité de l'écran.
+ * @param {{ id: string, sizes: string, lazy?: boolean }} p
+ */
+function Photo({ id, sizes, lazy }) {
+  const d = /** @type {Record<string, { w: number }>} */ (/** @type {any} */ (derives.photos)[id] ?? {});
+  const liste = (/** @type {string} */ ext) => [720, 1200, 1600].filter((t) => d[`${t}.${ext}`]).map((t) => `${photoSrc(id, t).replace(/\.webp$/, `.${ext}`)} ${d[`${t}.${ext}`].w}w`).join(", ");
+  const avif = liste("avif"), webp = liste("webp");
+  return (
+    <picture>
+      {avif && <source type="image/avif" srcSet={avif} sizes={sizes} />}
+      <img src={photoSrc(id, 1600)} srcSet={webp || undefined} sizes={sizes} alt="" {...(lazy ? { loading: "lazy" } : {})} decoding="async" />
+    </picture>
+  );
+}
+const TAILLES_HERO = "(min-width: 1024px) min(1280px, 100vw), min(560px, 100vw)";
+const TAILLES_CARTE = "(min-width: 1024px) 420px, min(560px, 100vw)";
+
 // Photos publiées dans assets/photos (liste fixée à la construction) : jamais une photo absente.
 const DISPO = new Set(typeof PHOTOS_DISPONIBLES === "string" ? PHOTOS_DISPONIBLES.split(",") : []);
 const PHOTOS = catalogue.photos.filter((p) => !p.remplacee_par && DISPO.has(p.id));
@@ -121,7 +141,7 @@ function CarteReco({ v, photo, aller }) {
   return (
     <article className="rc" aria-label={`${v.rang}. ${v.nom}`}>
       <div className="rc-media">
-        {photo && <img src={photoSrc(photo, 1600)} srcSet={`${photoSrc(photo, 720)} 720w, ${photoSrc(photo, 1600)} 1600w`} sizes="(max-width: 560px) 100vw, 560px" alt="" loading="lazy" />}
+        {photo && <Photo id={photo} sizes={TAILLES_CARTE} lazy />}
         <div className="rc-tags"><span className={`rc-rank${v.placeReservee ? " near" : ""}`}>{rang}</span><span className="rc-illus">Illustration</span></div>
         <div className="rc-over">
           <div className="rc-id">
@@ -155,7 +175,7 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
   if (!pos) {
     return (
       <div className="screen flush home6">{top}
-        <section className="heroc6" aria-label="Synthèse du jour">{hero && <img src={photoSrc(hero, 1600)} alt="" />}<span className="illus6">Illustration</span>
+        <section className="heroc6" aria-label="Synthèse du jour">{hero && <Photo id={hero} sizes={TAILLES_HERO} />}<span className="illus6">Illustration</span>
           <div className="heroc6-in"><h1>{posEtat.quoi}</h1><p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
             <button className="btn primary" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div>
         </section>
@@ -167,7 +187,7 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
     <div className="screen flush home6">
       {top}
       <section className="heroc6" aria-label="Synthèse du jour">
-        {hero && <img src={photoSrc(hero, 1600)} alt="" />}<span className="illus6">Illustration</span>
+        {hero && <Photo id={hero} sizes={TAILLES_HERO} />}<span className="illus6">Illustration</span>
         <div className="heroc6-in">
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
           <p className="heroc6-sub">{A.vigilance(null)}</p>

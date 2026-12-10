@@ -3,6 +3,9 @@
 // Barre reprise du prototype validé (src/prototype-v3/app.jsx `Nav`, classes `.navwrap`, `.nav`) : même dessin, même geste.
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./icones.jsx";
+import { POLES } from "./poles.js";
+
+export { POLES };
 
 /** Onglets dans l'ordre par défaut (UX-05). */
 export const ONGLETS = /** @type {const} */ (["home", "carte", "meteo", "profil", "journal"]);
@@ -25,13 +28,6 @@ export function ecrireOrdre(ordre) { try { localStorage.setItem(CLE_ORDRE, JSON.
 
 /** Anciennes ancres des guides (barre V2 « Décision, Carte, Journal, Matériel, Plus ») → écrans V3. */
 const ANCRES = { synthese: "home", spots: "carte", journal: "journal", leurres: "home", plus: "profil", maree: "meteo", meteo: "meteo", saison: "meteo", regles: "home", photos: "home" };
-/** Pôles des 7 guides, recopiés de data/sites/*.config.js (contrôlé par tests/bord-v3.mjs) : position proposée, à confirmer (MIGRATION-V3 § 2). */
-export const POLES = Object.freeze({
-  "pirou": { lat: 49.1748, lon: -1.5902, label: "Pirou Plage" }, "logonna": { lat: 48.3352, lon: -4.2868, label: "Logonna-Daoulas" },
-  "audierne": { lat: 48.0215, lon: -4.5376, label: "Audierne" }, "carantec": { lat: 48.672222, lon: -3.923333, label: "Carantec" },
-  "concarneau": { lat: 47.873549, lon: -3.907207, label: "Concarneau" }, "crozon": { lat: 48.2234656, lon: -4.4975814, label: "Crozon" },
-  "plouguerneau": { lat: 48.6078, lon: -4.5042, label: "Plouguerneau" },
-});
 
 /**
  * Adresse → écran. `#home`, `#carte`, `#carte=<id>` (spot choisi sur la carte), `#spot=<id>`, `#meteo`, `#profil`,
