@@ -174,5 +174,49 @@ t("étude des rafales à jour (recalcul identique)", JSON.stringify(calculerRafa
 // Chiffre unique sans libellé à l'écran (Félix, 2 déc. 2026, 10 h 53) : aucun document ne le contredit.
 for (const k of ["01", "03", "04", "05", "07"]) t(`${k} : aucun libellé théorique, mixte ou pratique sur la carte`, !/avec son libellé|libellé théorique, mixte ou pratique|son libellé en petit/.test(docs[k]));
 
+// ——— 5. Points tranchés par Félix le 4 et le 5 déc. 2026 (PT9-01 à PT9-21), reportés en phase 10 ———
+{
+  const P = JSON.parse(lire("data/specifications-v3/points-phase-9.json"));
+  const decisions = lire(P.source);
+  const ids = Object.keys(P.points);
+  t("PT9 : les 21 points sont inscrits", ids.length === 21 && ids.every((id, i) => id === `PT9-${String(i + 1).padStart(2, "0")}`), ids.join(","));
+  t("PT9 : le document des décisions compte 21 lignes", [...decisions.matchAll(/^\| \d{1,2} \| /gm)].length === 21);
+  const cache = {};
+  const doc = (f) => (cache[f] ??= fs.existsSync(path.join(root, f)) ? lire(f) : null);
+  for (const [id, x] of Object.entries(P.points)) {
+    for (const f of x.documents) t(`${id} reporté dans ${f}`, (doc(f) || "").includes(id));
+    for (const tst of x.tests) t(`${id} : test ${tst} au catalogue (07)`, TESTS.has(tst));
+    t(`${id} : nommé au catalogue des tests (07)`, docs["07"].includes(id));
+  }
+  for (const { document: f, texte } of P.presents) t(`valeur décidée présente dans ${f} : « ${texte.slice(0, 50)} »`, (doc(f) || "").includes(texte));
+  for (const { document: f, texte } of P.absents) t(`ancienne valeur retirée de ${f} : « ${texte.slice(0, 50)} »`, !(doc(f) || "").includes(texte));
+
+  // T-MOT-21 (PT9-13) : niveaux de la base de connaissances = ceux de FACTEURS-ET-POIDS.md.
+  const K = JSON.parse(lire("data/knowledge/bar-bord.json")).connaissances;
+  const niv = (id) => K.find((k) => k.id === id)?.niveau;
+  const F = lire("docs/moteur-bord/FACTEURS-ET-POIDS.md");
+  const ligne = (debut) => (F.split("\n").find((l) => l.startsWith(`| ${debut}`)) || "").split("|").map((c) => c.trim());
+  const nPremier = (cellule) => Number((/N(\d)/.exec(cellule || "") || [])[1]);
+  t("T-MOT-21 : maree-flot au niveau de la fenêtre de marée", niv("maree-flot") === nPremier(ligne("Fenêtre de marée")[4]), `${niv("maree-flot")}`);
+  t("T-MOT-21 : lumiere-basse au niveau de la règle V3 de lumière", niv("lumiere-basse") === Number((/règle V3 au niveau N(\d)/.exec(ligne("Lumière")[4]) || [])[1]), `${niv("lumiere-basse")}`);
+  t("T-MOT-21 : courant-coefficient au niveau du coefficient, source du SHOM citée", niv("courant-coefficient") === nPremier(ligne("Coefficient")[4]) && /SHOM/.test(K.find((k) => k.id === "courant-coefficient").sources[0].ref));
+  const fv = K.find((k) => k.id === "filtre-vent")?.enonce || "";
+  t("T-MOT-21 : filtre-vent porte les seuils V3 (force 5, force 6, rafales)", /force 5/.test(fv) && /force 6/.test(fv) && /rafales/.test(fv));
+
+  // T-PRO-01 (PT9-21) : les trois copies de la règle de passation concordent sur leurs éléments obligatoires.
+  const sec = (txt, re) => { const i = txt.search(re); return i < 0 ? "" : txt.slice(i, i + 6000).split(/\n#{1,2} (?!#)/).slice(0, 2).join("\n"); };
+  const copies = {
+    "CLAUDE.md": sec(lire("CLAUDE.md"), /^## Limite de crédits/m),
+    "SPUMY_AUDIT_CONTINUITY.md": sec(lire("SPUMY_AUDIT_CONTINUITY.md"), /^## Règle de passation/m),
+    "référentiel § 3.6": sec(lire("docs/SPUMY_MASTER_PROMPT.md"), /^## 3\.6 /m),
+  };
+  const obligatoires = ["STOP_REASON: CREDIT_LIMIT", "ARRÊT AUTOMATIQUE — LIMITE DE CRÉDITS", "PHASE TERMINÉE", "PHASE NON TERMINÉE — REPRISE NÉCESSAIRE", "IN PROGRESS", "BLOCKED", "main", "commit atomique", "SPUMY_AUDIT_CONTINUITY.md"];
+  for (const [nom, txt] of Object.entries(copies)) {
+    t(`T-PRO-01 : règle de passation trouvée (${nom})`, txt.length > 200);
+    for (const o of obligatoires) t(`T-PRO-01 : ${nom} contient « ${o} »`, txt.includes(o) || (o === "SPUMY_AUDIT_CONTINUITY.md" && nom === "SPUMY_AUDIT_CONTINUITY.md" && /ce fichier/.test(txt)));
+  }
+  for (const nom of ["CLAUDE.md", "SPUMY_AUDIT_CONTINUITY.md"]) t(`T-PRO-01 : ${nom} fait reprendre par le paquet de contexte et l'état Git (PT9-21)`, /npm run -s contexte/.test(copies[nom]) && /état Git/.test(copies[nom]) && /PT9-21/.test(copies[nom]));
+}
+
 console.log(`[specifications-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

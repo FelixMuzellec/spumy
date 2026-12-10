@@ -22,7 +22,7 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | --- | --- | --- | --- |
 | T-MOT-01 | I | changer toutes les Confiances ne change ni l'éligibilité ni l'ordre | REC-03, V-05 |
 | T-MOT-02 | U | aucune note publiée en nombre avec un critère ou l'eau inconnus | AP-04, REC-08 |
-| T-MOT-03 | C | coefficient hors plage utile : pas de note, groupe `hors_plage`, raison écrite, seulement si la plage utile du poste est sourcée ; plage incertaine ou plage par défaut (fiche sans plage) : note gardée, Confiance baissée (AP-05, 2 déc. 2026) | AP-05 |
+| T-MOT-03 | C | coefficient hors plage utile : pas de note, groupe `hors_plage`, raison écrite, seulement si la plage utile du poste est sourcée ; plage INFÉRÉE : note gardée, « preuves du poste » à 50 au plus ; plage INCONNUE : critère coefficient inconnu (fourchette), **aucune plage par défaut** (PT9-11, 4 déc. 2026) | AP-05, PT9-11 |
 | T-MOT-04 | C | fenêtre servant au rang = meilleure fenêtre SAFE à note complète | AP-11 |
 | T-MOT-05 | C | 3, 4, 5 cartes et « + N autres » selon l'égalité stricte ; départage par temps puis identifiant au-delà de 5 | REC-05 |
 | T-MOT-06 | C | place réservée : jamais un spot « à vérifier », bloqué ou hors plage ; spots déplacés nommés | REC-06, D6-08 |
@@ -34,17 +34,42 @@ Niveaux : U = unitaire ; C = contrat (fixtures, entrée → sortie) ; I = invari
 | T-MOT-12 | U | Confiance = minimum des six dimensions, dimension limitante nommée | AP-08 |
 | T-MOT-13 | C | désaccord des modèles : la sécurité lit le plus fort, à la pire heure | AP-10 |
 | T-MOT-14 | U | vent BORD : rafales connues converties en Beaufort ; « à vérifier » à force 5, « non recommandé » dès force 6 ; rafales inconnues : force du vent moyen + 1 ; bornes de chaque force testées de part et d'autre, d'après l'échelle de Beaufort en nœuds du document 04 | AP-10 (2 déc. 2026, 9 h 33, 10 h 23, 10 h 53) |
-| T-MOT-15 | U | lumière : 15 points au plus ; total des critères = 100 ; la nuit de décembre à février prend le bonus D3, borné et jamais au-dessus de 15 ; la lune, les nuages et la turbidité ne changent que la Confiance | AP-06 bis, D3 (3 déc. 2026) |
+| T-MOT-15 | U | lumière : 15 points au plus (aube et crépuscule 15, nuit 9, jour 3) ; fenêtre 30 (« bonne » 18), coefficient 25, vent et mer 30 : total des critères = 100 (PT9-08) ; la nuit de décembre à février prend le bonus D3 (12), jamais au-dessus de 15 ; de jour, valeur unique : ciel couvert et mer formée n'y changent rien (PT9-10) ; la lune, les nuages et la turbidité ne changent que la Confiance | AP-06 bis, D3 (3 déc. 2026), PT9-08, PT9-10 |
 | T-MOT-16 | U | vent rapporté à la côte : avec `Spot.azimutCoteDeg`, la composante perpendiculaire change le critère « vent et mer » ; sans azimut, note identique à la règle actuelle ; azimut sans source refusé par le schéma | D4 (3 déc. 2026) |
 | T-BAT-01 | U | vent BATEAU : « à vérifier » à force 4, « non recommandé » dès force 5, sur les rafales (sinon vent moyen + 1) ; jamais au-delà de la catégorie | SEC_VENT (2 déc. 2026) |
 | T-BAT-02 | U | houle BATEAU : seuils B, C, D, facteur 1,25 sur Hm0 à la côte, cambrure (0,035 et 0,05), « T < 5 s et Hs ≥ 0,8 m », Hs doublée en raz par vent contre le courant ; Hs ou période inconnues : jamais au vert | SEC_HOULE (3 déc. 2026, 17 h 43) |
 | T-BAT-03 | C | zone au-delà du temps de route maximal : gardée, rangée dans « Plus loin » avec son temps, jamais classée avec les autres ; aucun troisième score | filtre Route (3 déc. 2026, 17 h 46), V3-006 |
 | T-BAT-04 | C | scénarios B1 à B16 de `SPEC-MOTEUR-BATEAU.md` rejoués un à un, chacun avec son verdict attendu (règles SEC_ARMEMENT, SEC_CATEGORIE, BMS, SEC_VISIBILITE, SEC_NUIT, SEC_RAZ, SEC_SEUL comprises) | BAT-04, K-07 (optimisation du 4 déc. 2026 : ces règles n'avaient aucun test) |
 | T-BAT-05 | U | SEC_ORAGE : orage prévu sur le créneau → au moins « à vérifier » ; donnée d'orage inconnue → jamais au vert | SEC_ORAGE |
-| T-BAT-06 | U | SEC_DONNEES : prévision trop vieille ou qui ne couvre pas le créneau → « à vérifier », âge lu selon `06` (`ageMin`) | SEC_DONNEES |
+| T-BAT-06 | U | SEC_DONNEES : prévision de plus de 12 h (`ageMin` > 720) ou qui ne couvre pas le créneau → « à vérifier » ; 12 h tout juste : pas d'alerte de cette règle (même borne qu'au BORD, PT9-01, T-MOT-17) | SEC_DONNEES, PT9-01 |
 | T-SEC-01 | C | signe « ! » : présent avec son mot quand « Non recommandé » ou « À vérifier » vient du vent, de la houle ou de la marée ; absent quand seule une donnée manque ; jamais seul ni couleur seule | AP-09 (2 déc. 2026) |
 | T-SEC-02 | C | vigilance Météo-France, une fois le relais en place et si D6-20 (a) est retenue : orange ou rouge → DANGER, jaune → CAUTION ; avant le relais, rappel toujours affiché, jamais « aucune vigilance » | SEC-03, D6-20 |
 | T-SEC-03 | S | sabotage de chaque règle de sécurité (BORD et SEC_* du BATEAU) : la règle retirée fait échouer au moins un test | PF-45, K-06 |
+
+## 2 bis. Tests des points tranchés le 4 et le 5 déc. 2026 (PT9-01 à PT9-21, à écrire avant le code)
+
+Report de la phase 10 (`docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md`). Le contrôle des documents (`tests/specifications-v3.mjs`) vérifie que chaque point est reporté là où il doit l'être, avec ces tests.
+
+| Id | Niveau | Test | Prouve |
+| --- | --- | --- | --- |
+| T-MOT-17 | U | âge de la prévision au BORD : `ageMin` 720 → pas d'alerte de cette règle ; 721, âge inconnu ou créneau non couvert → INSUFFICIENT_DATA (« à vérifier », raison écrite) ; jamais compensé par la Favorabilité ; sabotage : la règle retirée fait échouer un test | PT9-01, SEC-02 |
+| T-MOT-18 | U | présence : novembre 0,85 (roche et plage) ; eau 8,9 °C → 0,3, 9,0 °C → 0,5, 9,5 °C → 0,75 ; 19,1 °C et 23 °C → 1 ; jamais nulle ; les autres mois et paliers égaux aux tables V2 | PT9-05, PT9-06, PT9-07 |
+| T-MOT-19 | U | Confiance : chaque déclencheur de la table de 02 (AP-08) plafonne sa dimension à sa valeur ; deux déclencheurs sur une dimension → la plus basse ; la dimension limitante et la deuxième sont rendues ; invariance : aucun déclencheur ne change le rang | PT9-09, PT9-07, PT9-11 |
+| T-MOT-20 | C | épreuve V-10 : les trois répartitions (30/25, 35/20, 25/30) rejouées sur les journées archivées, résultat écrit (même premier spot, rang) ; cas d'épreuve : juillet, 13 h, plein soleil, poste roche → lumière 3 sur 15 et note plus basse qu'à l'aube du même jour, toutes choses égales | PT9-08 |
+| T-MOT-21 | U | concordance : le niveau de preuve des entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` est celui de `FACTEURS-ET-POIDS.md` ; `filtre-vent` porte les seuils V3 (force 5 et 6, rafales) ; `courant-coefficient` cite l'atlas du SHOM | PT9-13 |
+| T-BAT-09 | U | BATEAU, même hauteur et même vent partout : SEC_MER et SEC_CATEGORIE lisent la Hs de SEC_HOULE (1,25 × Hm0 à la côte) ; la catégorie se compare aux rafales (sinon vent moyen + 1) ; période de pic, sinon période moyenne ; cambrure calculée à la profondeur connue de la zone | PT9-02 |
+| T-BAT-10 | U | BATEAU, donnée inconnue : critère inconnu = plage entière (fourchette), jamais retiré du calcul ; aucune donnée manquante ne fait monter la note ; **avantage du multi-espèces** : la réponse d'une zone suit la meilleure espèce proposée (borne basse quand une donnée manque), et ajouter une espèce ne la fait jamais baisser, avec ou sans donnée manquante (remarque de Félix) | PT9-03 |
+| T-BAT-11 | U | BATEAU, critères des espèces : aucun critère « proies » ni « saison » ; la saison n'agit que par la présence ; total de chaque espèce = 100 | PT9-03, PT9-10 |
+| T-BAT-12 | U | BATEAU, Confiance : les six dimensions du BORD et leur minimum, dimension limitante nommée ; une prévision inconnue donne 0 à « données » (jamais 60) | PT9-03, AE-06 |
+| T-ACC-07 | E | jauge en fourchette (C-10) : `aria-valuetext` annonce la fourchette entière (« de 60 à 75 ») ; `aria-valuenow` = borne basse | PT9-19 |
+| T-ACC-08 | E | mode plein soleil (Profil, Affichage) : texte de 16 px au moins, contraste de 7:1 au moins sur toutes les routes ; texte du téléphone agrandi (200 %) sans perte ; chaque action atteinte au clavier ; le bilan de fin de sortie garde sa saisie actuelle | PT9-15 |
+| T-AFF-11 | E | Home : sans position ou sans mode, les éléments de base sont demandés (position de l'appareil, dont la position réseau approximative du navigateur signalée, jamais par l'adresse IP ; saisie ; épingle ; BORD ou BATEAU), sans spot n° 1 ; position et mode connus : phrase, spot n° 1 et son libellé de sécurité visibles sans défiler à 320 × 568 et 390 × 844 ; hors ligne : signal visible en permanence avec l'heure des dernières données, et au-delà de 12 h la sécurité « à vérifier » (PT9-01) | PT9-14 |
+| T-PERF-07 | V | images : `srcset` 720, 1 200 et 1 600, AVIF avec repli ; définition servie ≥ 2 fois la largeur affichée ; comparaison d'images à la référence 1 600 px sans perte perceptible (écart mesuré sous le seuil écrit dans le test) ; aucun budget tenu au prix de la qualité | PT9-16, PF-43, PT9-20 |
+| T-KPI-01 | U | K-01 à K-03 : dès 40 sorties, verdict sur la borne basse de l'intervalle à 90 % ; barre de l'aire ROC à 0,7 seulement à partir de 50 prises et 50 bredouilles ; aire ROC calculée sur Favorabilité × durée | PT9-12 |
+| T-SEC-04 | C | hébergement en fin de projet (après les essais de la carte et du hors-ligne) : en-têtes de sécurité servis (CSP avec `frame-ancestors 'none'`, HSTS, Permissions-Policy, Trusted Types) par le fichier d'en-têtes de l'hébergeur gratuit retenu ; service worker en liste blanche d'hôtes | PT9-04 |
+| T-PRO-01 | U | les trois copies de la règle de passation (`CLAUDE.md`, `SPUMY_AUDIT_CONTINUITY.md`, référentiel § 3.6) concordent sur leurs éléments obligatoires ; la reprise passe par `npm run -s contexte` et l'état Git | PT9-21 |
+
+Points sans test automatique : PT9-17 (nombre de personnes du test d'utilisation, AC-UX-01 ; aucun canal de remarques dans l'application, vérifié par T-H-01) ; PT9-18 (K-22 et K-23 mesurés en laboratoire sur un téléphone simulé, signalés comme approximation : T-PERF-03, T-PERF-04).
 
 ## 3. Tests de l'ajustement par les sorties (phase 13 ; écrits à la phase 10)
 
@@ -93,15 +118,15 @@ Ajouté par l'optimisation du 4 déc. 2026 : axe ne voit qu'une partie des crit�
 
 ## 4 ter. Performance (phases 10 à 12)
 
-Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md` § 11.5 n'avaient aucun test (QA-01). Conditions de mesure de `scripts/mesure-perf.mjs` (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms, cache vide, médiane de 3), sur Home, Carte, Météo, Fiche et Journal, en BORD et en BATEAU. La qualité graphique reste protégée par PF-43 : un budget se tient par le format et la taille servie, jamais en dégradant l'image. Seuils : LCP, premier affichage et 500 Ko viennent du § 11.5 ; CLS ≤ 0,1 vient de K-23 (norme Core Web Vitals) ; le temps de blocage ≤ 200 ms et le budget de tuiles (≤ 16 tuiles, ≤ 400 Ko) sont des **propositions de départ (HYPOTHÈSE), non décidées** : ils ne sont pas au § 11.5 et attendent l'accord de Félix (relecture de la passe 4, 4 déc. 2026).
+Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md` § 11.5 n'avaient aucun test (QA-01). Conditions de mesure de `scripts/mesure-perf.mjs` (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms, cache vide, médiane de 3), sur Home, Carte, Météo, Fiche et Journal, en BORD et en BATEAU. La qualité graphique reste protégée par PF-43 : un budget se tient par le format et la taille servie, jamais en dégradant l'image. Seuils : LCP, premier affichage et 500 Ko viennent du § 11.5 ; CLS ≤ 0,1 vient de K-23 (norme Core Web Vitals) ; le temps de blocage ≤ 200 ms et le budget de tuiles (≤ 16 tuiles, ≤ 400 Ko) sont **décidés** (PT9-20 : délégation de Félix, 4 déc. 2026, 19 h 00 : « je te suggère d'adopter une solution top tier ») ; aucun budget n'est tenu au prix d'une qualité visible moindre (PT9-16). K-22 et K-23 sont mesurés en laboratoire sur un téléphone simulé, et signalés comme une approximation ; aucun outil de suivi des visiteurs (PT9-18).
 
 | Id | Niveau | Test | Prouve |
 | --- | --- | --- | --- |
 | T-PERF-01 | P | plus grand affichage (LCP) ≤ 2,5 s | QA-01, K-21 |
 | T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 |
 | T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01, K-23 |
-| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (proposition, non décidée) | QA-01, K-22 |
-| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko (proposition, non décidée) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
+| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (seuil « bon » de Lighthouse ; PT9-20) | QA-01, K-22, PT9-18 |
+| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko (PT9-20) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
 | T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01, PF-43 |
 
 ## 5. Leurres conseillés
@@ -181,4 +206,4 @@ Ajoutés le 4 déc. 2026 (passe 4, restes de la relecture n° 2) : des exigences
 
 ## 8. Ce qui ne peut pas être testé avant le journal
 
-K-01 à K-03 (calibration), V-07 et V-08 : sur le journal confirmé, à partir de 40 sorties (document 03 § 5). Pour K-02, la pente est publiée avec son intervalle dès 40 sorties, sans verdict ; la barre n'est jugée qu'à partir de 400 sorties (AP-13). Aucun test ne les simule comme une preuve.
+K-01 à K-03 (calibration), V-07 et V-08 : sur le journal confirmé, à partir de 40 sorties (document 03 § 5). Pour K-02, la pente est publiée avec son intervalle dès 40 sorties, sans verdict ; la barre n'est jugée qu'à partir de 400 sorties (AP-13). Pour K-01 à K-03 (PT9-12) : verdict sur la borne basse de l'intervalle à 90 % dès 40 sorties ; barre de l'aire ROC à 0,7 à partir de 50 prises et 50 bredouilles ; aire ROC sur Favorabilité × durée (T-KPI-01 éprouve la règle de calcul sur des jeux synthétiques, jamais comme une preuve). Aucun test ne les simule comme une preuve.

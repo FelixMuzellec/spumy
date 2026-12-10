@@ -32,6 +32,24 @@ Ce tableau fait foi ; les sections suivantes gardent les options et les chiffres
 | AP-13 | approuvée | — |
 | D4 (Gemini) | accepté par Félix (3 déc. 2026, 17 h 59 : « Oui ») | critère « vent et mer » : la composante du vent perpendiculaire à la côte (vent de mer ou de terre) se calcule avec `Spot.azimutCoteDeg` (document 06), donnée de fiche sourcée, jamais devinée ; sans azimut, règle actuelle (exposition du poste) ; données renseignées en phase 10 |
 
+## 0 ter. Points tranchés par Félix le 4 et le 5 déc. 2026 (report de la phase 10)
+
+Réponses recopiées telles quelles dans `docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md` (4 déc. 2026, 19 h 00 ; compléments du 5 déc. 2026, 10 h 29). Ce tableau fait foi sur les sections suivantes et sur les § 0 et § 0 bis là où ils diffèrent ; chaque ligne a ses tests au document 07 (§ 2 bis). Les valeurs marquées HYPOTHÈSE sont des valeurs de départ, à éprouver (V-10, V-11) puis jugées par les sorties.
+
+| Point | Décision | Ce qui change dans ce contrat |
+| --- | --- | --- |
+| PT9-01 | âge maximal d'une prévision : 12 h | une prévision récupérée depuis plus de 12 h (`ageMin` > 720), ou qui ne couvre pas tout le créneau, met la sécurité en INSUFFICIENT_DATA (« à vérifier », raison « prévision trop ancienne » ou « créneau non couvert »), au BORD comme au BATEAU (SEC_DONNEES) ; règle de sécurité nouvelle, jamais compensée (T-MOT-17) |
+| PT9-05 | novembre de 0,95 à 0,85 | table de saison V2 gardée partout (AP-03), sauf novembre : **0,85** pour la roche et la plage (N4, Pawson et al. 2007 ; T-MOT-18) |
+| PT9-06 | palier bas d'eau froide sous 9 °C | présence par la température de l'eau : **sous 9 °C : 0,3** (au lieu de sous 7,5 °C) ; 9 à 9,5 °C : 0,5 ; les autres paliers inchangés ; jamais nulle (T-MOT-18) |
+| PT9-07 | eau chaude sans pénalité, Confiance baissée | au-dessus de 19 °C : présence **1** (au lieu de 0,9 et 0,72) ; « domaine de validité » de la Confiance à **60** au plus quand l'eau dépasse 19 °C (effet sur des adultes sauvages incertain : VÉRIFIÉ en bassin, INFÉRÉ en mer) (T-MOT-18, T-MOT-19) |
+| PT9-08 | répartition des 10 points libérés par la lumière (expérimentale) | départ HYPOTHÈSE : **fenêtre de marée 30 (« bonne » 18), coefficient 25**, lumière 15, vent et mer 30 : total 100 ; épreuve V-10 fixée d'avance (30/25, 35/20, 25/30, rejouées sur les journées archivées) ; cas d'épreuve N5 : en plein été, à la mi-journée, en forte lumière, la note doit être basse (témoignage rapporté, vidéo identifiée par Félix le 5 déc. 2026) (T-MOT-15, T-MOT-20) |
+| PT9-09 | Confiance BORD presque constante | table « déclencheur → dimension → valeur » du § 2, AP-08 (HYPOTHÈSE), validation V-11 ; la deuxième dimension limitante est affichée avec la première (T-MOT-19) |
+| PT9-10 | effets comptés deux fois | lumière de jour à **valeur unique** (3 points sur 15) : le ciel couvert et la mer formée ne l'augmentent plus (la mer est déjà dans « vent et mer », les nuages ne jouent que sur la Confiance, AP-06 bis) ; au BATEAU, la saison est dans la présence seulement (`SPEC-MOTEUR-BATEAU.md` § 4) (T-MOT-15) |
+| PT9-11 | plage de coefficient par défaut | plage utile **INCONNUE** : critère coefficient inconnu (fourchette, AP-04), aucune plage par défaut ; plage **INFÉRÉE** : note gardée, « preuves du poste » à 50 au plus (AP-05) ; plage **sourcée** : veto hors plage (AP-05) (T-MOT-03) |
+| PT9-13 | base de connaissances en retard | entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` alignées sur les décisions datées, avec un test de concordance avec `FACTEURS-ET-POIDS.md` (T-MOT-21) |
+
+Lumière V3 sur 15 points (forme décidée au départ : classes V2 ramenées à 15, « même ordre », `FACTEURS-ET-POIDS.md` § 1) : aube et crépuscule **15**, nuit **9** (**12** de décembre à février, D3), jour **3**. Valeurs de départ (HYPOTHÈSE, N4).
+
 ## 1. Ce qui est déjà validé et repris tel quel
 
 | Règle | Décision |
@@ -60,7 +78,7 @@ Chaque point : options, chiffres qui les départagent, recommandation et raison.
 
 **Recommandée : (a) A1**, avec B-simple gardée comme baseline à battre sur le journal (phase 13). Aucune architecture n'est prouvée meilleure sans vérité terrain : A1 est retenue parce qu'elle garde ce que Félix a validé en V2, retire les imputations et se laisse éprouver.
 
-Formule, inchangée depuis la phase 6 : `note = arrondi(P × Σ points)`, P la plus restrictive de la saison et de l'eau (de 0,3 à 1), points de la fenêtre de marée (25), du coefficient (20), de la lumière (25), du vent et de la mer (30). En V3, la lumière passe à **15 points au départ** (AP-06 bis, Félix, 3 déc. 2026) et les 10 points libérés vont à la fenêtre de marée et au coefficient, répartition à éprouver en phase 10 (`docs/moteur-bord/FACTEURS-ET-POIDS.md` § 1) : le total reste 100 (T-MOT-15) ; tant que cette répartition n'est pas fixée, le moteur V3 n'est pas codable (point présenté à Félix par l'optimisation du 4 déc. 2026). La note n'existe que si tout est connu (AP-04).
+Formule, inchangée depuis la phase 6 : `note = arrondi(P × Σ points)`, P la plus restrictive de la saison et de l'eau (de 0,3 à 1), points de la fenêtre de marée (25), du coefficient (20), de la lumière (25), du vent et de la mer (30). En V3, la lumière passe à **15 points au départ** (AP-06 bis, Félix, 3 déc. 2026) et les 10 points libérés vont à la fenêtre de marée et au coefficient, répartition à éprouver en phase 10 (`docs/moteur-bord/FACTEURS-ET-POIDS.md` § 1) : le total reste 100 (T-MOT-15) ; tant que cette répartition n'est pas fixée, le moteur V3 n'est pas codable (point présenté à Félix par l'optimisation du 4 déc. 2026). La note n'existe que si tout est connu (AP-04). **Répartition fixée le 4 déc. 2026 (PT9-08, § 0 ter)** : fenêtre de marée 30 (« bonne » 18), coefficient 25, lumière 15, vent et mer 30 ; le moteur V3 est codable.
 
 ### AP-02 — Tables de points et valeurs de présence (D6-06)
 
@@ -94,6 +112,8 @@ Le cas : le coefficient du jour sort de la plage utile documentée du poste (aud
 | (b) **Veto** : pas de note pour ce poste ce jour-là ; raison écrite « coefficient hors de la plage utile du poste » ; liste à part, comme un filtre opérationnel | aucun nombre inventé ; moins de « favorables » hors plage utile |
 | (c) Somme (V2) | la note reste haute alors que le poste ne pêche pas |
 
+**Décidé (§ 0 bis et PT9-11)** : veto seulement si la plage utile est sourcée ; plage INFÉRÉE : note gardée, Confiance baissée ; plage INCONNUE : critère inconnu, sans plage par défaut.
+
 **Recommandée : (b).** Ce n'est pas une règle de sécurité : le poste n'est ni « non recommandé » ni « à vérifier », il est « hors plage utile », raison écrite. La plage utile n'est jamais inventée : sans plage documentée, le critère coefficient est inconnu (AP-04).
 
 ### AP-06 — Lumière (D6-05)
@@ -117,8 +137,24 @@ Le cas : le coefficient du jour sort de la plage utile documentée du poste (aud
 - **Recommandée : D6-07 (a)** — la Confiance est la plus basse des six dimensions (données, couverture, accord des modèles, preuves des règles, preuves du poste, domaine de validité), et la dimension limitante est nommée.
 - **Recommandée : D6-17 (a)** — âge de prévision inconnu : 0 ; un seul modèle : 40.
 - Niveaux : haute ≥ 70, moyenne ≥ 40, faible < 40.
+- **Table « déclencheur → dimension → valeur » (PT9-09, décidée le 4 déc. 2026 ; valeurs HYPOTHÈSE, validation V-11)**. Chaque déclencheur plafonne une dimension ; plusieurs déclencheurs sur la même dimension : la plus basse valeur l'emporte ; la Confiance reste le minimum des six dimensions et ne change jamais le rang. À l'écran : la dimension limitante et la deuxième (« Confiance moyenne : preuves des règles ; ensuite : domaine, eau chaude »).
+
+| Déclencheur | Dimension | Valeur au plus |
+| --- | --- | --- |
+| prévision récupérée depuis 6 à 12 h | données | 50 (au-delà de 12 h : sécurité INSUFFICIENT_DATA, PT9-01) |
+| un seul modèle de vent | accord | 40 (D6-17) |
+| plage de coefficient du poste INFÉRÉE (PT9-11, AP-05) | preuves du poste | 50 |
+| eau au-dessus de 19 °C (PT9-07) | domaine | 60 |
+| nuit de décembre à février, bonus D3 appliqué | preuves des règles | 40 (règle N4) |
+| créneau de nuit, lune visible à plus de 75 % sans nuages (AP-06 bis) | domaine | 70 |
+| créneau de jour, ciel couvert à plus de 80 % (AP-06 bis) | domaine | 70 |
+| Cotentin, de mars à mai (AP-08, phase 7) | preuves des règles | 30 |
+| plancher d'hiver de l'abri utilisé | domaine | 60 |
+| eau utilisée dont la maille est à plus de 15 km du poste, ou inconnue | domaine | 60 |
+
+- La règle du Cotentin (30) retire le nombre affiché (Confiance faible, § 5 de `01-CONTRAT.md`) : effet voulu, la transition entre deux sous-populations n'étant documentée par aucun marquage ; elle ne change jamais le rang (PF-08).
 - Conséquence voulue : tant que la présence est au niveau 4, la Confiance BORD est « moyenne » au mieux.
-- Ajout de la phase 7, soumis ici : au Cotentin, de mars à mai, une Confiance plus basse sur la saison (aucun marquage ; transition entre deux sous-populations). La phase 7 n'en donne pas la valeur. Tant que la présence est au niveau 4, « preuves des règles » vaut déjà 40 au plus partout : l'effet est nul aujourd'hui, et la règle ne prendra une valeur qu'avec une meilleure preuve ailleurs. Elle ne change jamais le rang (PF-08).
+- Ajout de la phase 7, soumis ici : au Cotentin, de mars à mai, une Confiance plus basse sur la saison (aucun marquage ; transition entre deux sous-populations). La phase 7 n'en donne pas la valeur ; **valeur de départ fixée par la table de PT9-09 ci-dessous : 30** (HYPOTHÈSE), sous le plafond de 40 dû à la présence N4, pour que la règle ait un effet. Elle ne change jamais le rang (PF-08).
 
 ### AP-09 — Règle de sécurité stricte (D6-15, D6-21) : **décidé, option (a)** (Félix, 2 déc. 2026)
 

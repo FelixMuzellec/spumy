@@ -6,6 +6,18 @@
 
 **Règle.** Les tables V2 sont gardées par décision de Félix (AP-02, AP-03 « ne rien changer », 2 déc. 2026). Toute valeur changée ci-dessous est donc une **proposition de changement**, présentée à Félix avec son impact, jamais appliquée d'office. Ce qui est corrigé tout de suite, ce sont les niveaux de preuve et les sources écrites dans les documents.
 
+## 0. Décisions de Félix (4 déc. 2026, 19 h 00 ; `docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md`)
+
+Les propositions ci-dessous sont tranchées ; ce tableau fait foi sur le § 1 et le § 2, gardés tels quels pour l'historique.
+
+| Point | Décision | Valeur appliquée (phase 10) |
+| --- | --- | --- |
+| PT9-05 (P-1) | « Je suis d'accord » | novembre **0,85** (roche et plage), au lieu de 0,95 |
+| PT9-06 (P-2) | « Je suis d'accord » | palier bas (0,3) **sous 9 °C** ; 9 à 9,5 °C : 0,5 ; autres paliers inchangés ; jamais nul |
+| PT9-07 (P-3) | sources ajoutées, puis accord | présence **1** au-dessus de 19 °C ; Confiance (domaine) à 60 au plus au-dessus de 19 °C |
+| PT9-08 | « Très bien, faisons cela. Cela reste expérimental » | fenêtre **30** (« bonne » 18), coefficient **25** (HYPOTHÈSE) ; épreuve V-10 : 30/25, 35/20, 25/30 |
+| PT9-11 | « Je suis d'accord » | plage de coefficient **INCONNUE** : critère inconnu (fourchette), plus de plage par défaut ; plage INFÉRÉE : note gardée, Confiance baissée |
+
 ## 1. Constats et verdicts
 
 | Paramètre | Valeur actuelle | Ce que disent les sources | Verdict | Effet |

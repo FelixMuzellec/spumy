@@ -95,7 +95,7 @@ Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici
 
 **Sécuriser les données (Félix, 2 déc. 2026, AP-04 : « il faut absolument sécuriser les données API »)** :
 1. **Second fournisseur en secours** pour la prévision : si AROME manque, ECMWF (déjà lu pour l'accord des modèles) remplace la valeur, avec sa source écrite et la Confiance baissée (un seul modèle) ; pour la mer, la source de secours reste à trouver (licence et accès sans clé à vérifier en phase 10).
-2. **Dernière valeur connue** gardée sur l'appareil avec son âge, utilisée tant qu'elle reste valable (1 h pour la prévision), puis marquée « ancienne ».
+2. **Dernière valeur connue** gardée sur l'appareil avec son âge, utilisée tant qu'elle reste valable (1 h pour la prévision), puis marquée « ancienne ». **Âge maximal (PT9-01, Félix, 4 déc. 2026)** : au-delà de 12 h (`ageMin` > 720), ou si la prévision ne couvre pas tout le créneau, la sécurité passe en « données insuffisantes » (« à vérifier »), au BORD comme au BATEAU ; la note peut rester calculée, affichée avec son âge.
 3. **Contrôle quotidien** des services réels (contrat Open-Meteo et contrat IGN, déjà en place) : une panne ou un changement de format est vu le jour même.
 4. **Validation de chaque réponse** (valeurs bornées, unités, heures) avant usage ; une réponse invalide vaut « inconnue ».
 5. En dernier recours seulement, la fourchette de note (AP-04).
@@ -110,6 +110,8 @@ Délais et essais d'Open-Meteo, de la vigilance et de GitHub : **proposés** ici
 | Aucune autre | ni notifications, ni caméra en direct, ni contacts | — |
 
 **Politique de sécurité de la page** : `default-src 'none'` ; `script-src 'self'` ; `style-src 'self'` ; `font-src 'self'` ; `img-src 'self' data: blob:` plus les hôtes de tuiles (IGN, fond OpenStreetMap) ; `connect-src` limité aux hôtes du tableau (le relais de vigilance s'y ajoute quand il existe) ; `worker-src 'self'` ; `manifest-src 'self'` ; `base-uri 'none'` ; `form-action 'none'` (PF-47). La liste exacte des hôtes de tuiles est figée à la phase 10 et contrôlée par un test.
+
+**Hébergement et en-têtes (PT9-04, décidé par Félix le 4 déc. 2026 : « un hébergeur gratuit »)** : à terme, une origine dédiée chez un hébergeur gratuit qui permet les en-têtes de sécurité (par exemple Cloudflare Pages et son fichier `_headers`, à comparer au moment venu) : la politique ci-dessus servie en en-tête, avec `frame-ancestors 'none'`, HSTS, Permissions-Policy et Trusted Types ; service worker en liste blanche d'hôtes. Mise en place en fin de projet, après les essais de la carte et du hors-ligne ; le compte est créé par Félix à ce moment-là (test T-SEC-04). D'ici là, GitHub Pages et la politique en balise restent.
 
 **Budget d'appels** (offre gratuite d'Open-Meteo : moins de 10 000 appels par jour, 5 000 par heure, 600 par minute, https://open-meteo.com/en/terms) : les spots sont regroupés par requête (plusieurs coordonnées par appel), une prévision par point et par heure au plus (cache d'une heure) ; l'archive n'est lue qu'une fois par sortie saisie après coup, puis gardée dans `conditions.prevues`. Le budget est mesuré à la phase 10 (98 spots, prévision et Marine) et doit rester sous 10 % du quota quotidien par appareil.
 
@@ -148,14 +150,15 @@ Le filtre de 60 min est un filtre opérationnel (document 02 § 4), jamais un bo
 ## 7. Journal, hors ligne et synchronisation
 
 **Stockage sur l'appareil** :
-- IndexedDB pour le journal, les photos, les versions d'ajustement ; photos réduites à 1 600 px de côté et 1 Mo au plus avant l'enregistrement (`JournalEntry.photos[]` : identifiants IndexedDB) ; **stockage plein** (`STOCKAGE_PLEIN`) : la sortie est toujours enregistrée sans sa photo, avec un message qui le dit et propose l'export ; jamais de perte silencieuse ; stockage local pour les préférences (V2 : `idb.js`, `storage.js`) ;
+- IndexedDB pour le journal, les photos, les versions d'ajustement ; photos réduites à 1 600 px de côté et 1 Mo au plus avant l'enregistrement (photos du journal ; les images d'illustration servies suivent PT9-16 : `srcset` 720, 1 200, 1 600 et AVIF à qualité perçue égale, définition servie ≥ 2 fois la largeur affichée, comparaison d'images sans perte perceptible, T-PERF-07) (`JournalEntry.photos[]` : identifiants IndexedDB) ; **stockage plein** (`STOCKAGE_PLEIN`) : la sortie est toujours enregistrée sans sa photo, avec un message qui le dit et propose l'export ; jamais de perte silencieuse ; stockage local pour les préférences (V2 : `idb.js`, `storage.js`) ;
 - schéma versionné ; chaque migration testée sur des états réels anonymisés (`tests/upgrade.mjs`, OFF-04) ; les clés V2 restent intactes après migration (`docs/MIGRATION-V3.md`) ;
 - une sortie V2 sans prise renseignée devient `resultat_inconnu`, jamais `sans_capture`.
 
 **Hors ligne** :
 - l'application et le catalogue en cache par le service worker versionné (OFF-01) ;
 - états : disponible hors ligne, obsolète, connexion requise, synchronisé, en attente, échec (OFF-02) ;
-- marée et lumière calculées sur l'appareil ; la note n'est calculée qu'avec une prévision en cache, affichée avec son âge ; sans prévision, « — » et la raison ;
+- marée et lumière calculées sur l'appareil ; la note n'est calculée qu'avec une prévision en cache, affichée avec son âge ; sans prévision, « — » et la raison ; prévision de plus de 12 h : sécurité « à vérifier » (PT9-01) ;
+- signal « hors ligne » visible en permanence sur chaque écran, avec l'heure des dernières données (PT9-14, AC-P13-04) ;
 - une sortie notée hors ligne est enregistrée sur l'appareil, puis sauvegardée au retour du réseau.
 
 **Synchronisation GitHub** (V2 `ghsync.js`, `merge.js`, reprise) :
