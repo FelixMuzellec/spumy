@@ -69,7 +69,7 @@ function performance() {
 export async function complexite() {
   const { ESLint } = await import("eslint");
   const e = new ESLint({ cwd: RACINE, overrideConfig: { rules: { complexity: ["warn", { max: 15 }] } } });
-  const r = await e.lintFiles(["src/prototype-v3", "src/design/v3", "scripts/etude-moteur-bord"]);
+  const r = await e.lintFiles(["src/prototype-v3", "src/design/v3", "src/bord/v3", "scripts/etude-moteur-bord"]);
   const trouvees = [];
   for (const x of r) {
     let fleches = 0;

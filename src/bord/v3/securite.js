@@ -1,0 +1,158 @@
+// MOTEUR BORD V3 — sécurité (contrat 02 § 5, 01-CONTRAT § 6 ; AP-09 (a), AP-10, D6-09, D6-14, D6-16, D6-19, D6-20 ;
+// PT9-01). Indépendante de la Favorabilité, prioritaire, jamais compensée (SEC-01). Une donnée de sécurité inconnue n'est
+// jamais « au vert » (SEC-02) : elle donne INSUFFICIENT_DATA. Une règle par fonction ; chacune rend ses raisons
+// { etat, regle, texte, source, inconnue } ; l'état final est le pire (« le pire l'emporte », K-29).
+import { AGE_MAX_MIN, HOULE_MARGE_M, VENT_SECURITE } from "./parametres.js";
+import { forceBeaufort } from "./favorabilite.js";
+
+/** Du moins au plus sévère (D6-09 (a) : INSUFFICIENT_DATA plus sévère que CAUTION ; les deux sont « à vérifier »). */
+export const ETATS = Object.freeze(["SAFE", "CAUTION", "INSUFFICIENT_DATA", "DANGER", "BLOCKED"]);
+/** Facteurs du § 9.5 non évalués, toujours listés à côté de l'état (D6-16 (a)). */
+export const NON_EVALUES = Object.freeze(["période et direction de la houle", "exposition et orientation du poste", "ressac et rochers glissants",
+  "mouvements de terrain (chutes de blocs, éboulements)", "échappatoire et repli", "visibilité (brouillard)",
+  "limite de courant du poste quand la fiche n'en documente pas"]);
+/** Conditions dont le danger porte le signe « ! » (AP-09, Félix, 2 déc. 2026 : vent, houle, marée). */
+const CONDITIONS_SIGNE = new Set(["vent", "houle", "courant", "isolement"]);
+
+const valide = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
+/** Pire valeur des heures du créneau ; une heure sans valeur rend la mesure inconnue. */
+const pire = (v) => { const a = Array.isArray(v) ? v : [v]; return a.length && a.every(valide) ? Math.max(...a) : null; };
+const unique = (v) => (valide(v) ? v : null);
+const tri = (v) => (v === true ? true : v === false ? false : null);
+/** Modèle principal et second modèle (D6-14) : le plus fort ; second absent accepté, déclaré mais illisible → inconnu. */
+export function deuxModeles(principal, autre) {
+  const a = pire(principal);
+  if (a == null) return null;
+  if (autre === undefined) return a;
+  const b = pire(autre);
+  return b == null ? null : Math.max(a, b);
+}
+const raison = (etat, regle, texte, source, inconnue = false) => ({ etat, regle, texte, source, inconnue });
+const V3 = "contrat V3 (§ 9.5)";
+
+/** Réglementation : fermeture applicable → BLOCKED ; non lue ou application au poste à vérifier → INSUFFICIENT_DATA. */
+export function regleFermeture(s) {
+  const f = tri(s.fermetureOfficielle);
+  if (f === true) return [raison("BLOCKED", "fermeture", "fermeture ou interdiction officielle applicable au poste à cette date", "arrêté lu dans la fiche")];
+  if (f === null) return [raison("INSUFFICIENT_DATA", "fermeture", "réglementation locale non lue, ou application au poste à vérifier", V3, true)];
+  return [];
+}
+
+/**
+ * Force retenue pour la sécurité (AP-10) : plus forte rafale du créneau (deux modèles) en Beaufort ; rafales inconnues :
+ * force du vent moyen + 1. { force, lue: "rafales" | "vent moyen + 1" } ou null.
+ */
+export function forceSecurite(s) {
+  const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
+  if (raf != null) return { force: forceBeaufort(raf), lue: "rafales" };
+  const moy = deuxModeles(s.ventMs, s.ventMsAutre);
+  return moy == null ? null : { force: forceBeaufort(moy) + 1, lue: "vent moyen + 1" };
+}
+
+/** Vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; direction inconnue par vent établi : à vérifier. */
+export function regleVent(s) {
+  const F = forceSecurite(s), src = "Félix, 2 déc. 2026 (rafales en Beaufort)";
+  if (F == null) return [raison("INSUFFICIENT_DATA", "vent", "vent inconnu", src, true)];
+  const r = [];
+  const txt = `force ${F.force} (${F.lue})`;
+  if (F.force >= VENT_SECURITE.nonRecommande) r.push(raison("DANGER", "vent", txt, src));
+  else if (F.force >= VENT_SECURITE.aVerifier) r.push(raison("CAUTION", "vent", txt, src));
+  if (tri(s.directionConnue) !== true && F.force >= 2) r.push(raison("INSUFFICIENT_DATA", "direction", "direction du vent inconnue", "règle V2", true));
+  return r;
+}
+
+/** Âge et couverture de la prévision (PT9-01) : plus de 12 h, âge inconnu ou créneau non couvert → à vérifier. */
+export function reglePrevision(s) {
+  const p = s.prevision || {}, src = "Félix, 4 déc. 2026 (PT9-01)";
+  if (!valide(p.ageMin)) return [raison("INSUFFICIENT_DATA", "prevision", "âge de la prévision inconnu", src, true)];
+  if (p.ageMin > AGE_MAX_MIN) return [raison("INSUFFICIENT_DATA", "prevision", `prévision trop ancienne (${Math.round(p.ageMin / 60)} h)`, src, true)];
+  if (p.couvreCreneau !== true) return [raison("INSUFFICIENT_DATA", "prevision", "créneau non couvert par la prévision", src, true)];
+  return [];
+}
+
+/** Engagement du poste (1 à 3) ; inconnu → à vérifier (jamais lu comme « non engagé », audit A12). */
+export const engagementDe = (s) => ([1, 2, 3].includes(s.engagement) ? s.engagement : null);
+export function regleEngagement(s) {
+  return engagementDe(s) == null ? [raison("INSUFFICIENT_DATA", "engagement", "niveau d'engagement du poste inconnu", V3, true)] : [];
+}
+
+/** Houle (règle V2) : côte ouverte sauf rade connue ; maximum du poste + 0,5 m, ou poste engagé au-delà du maximum. */
+export function regleHoule(s) {
+  const n = engagementDe(s), engage = n == null ? null : n >= 3;
+  if (tri(s.rade) === true) return [];
+  const h = pire(s.houleM), hmax = unique(s.houleMaxM), src = "fiche du poste, règle V2";
+  if (tri(s.houleConnue) !== true || h == null) {
+    return [engage === true ? raison("DANGER", "houle", "houle inconnue sur un poste engagé", "règle V2", true) : raison("INSUFFICIENT_DATA", "houle", "houle inconnue en côte ouverte", "règle V2", true)];
+  }
+  if (hmax == null) return [raison("INSUFFICIENT_DATA", "houle", "houle maximale du poste inconnue", V3, true)];
+  if (h <= hmax) return [];
+  if (engage === true || h > hmax + HOULE_MARGE_M) return [raison("DANGER", "houle", `houle ${h} m > maximum ${hmax} m${engage === true ? " (poste engagé)" : ` + ${HOULE_MARGE_M} m`}`, src)];
+  return [raison(engage === null ? "INSUFFICIENT_DATA" : "CAUTION", "houle", `houle ${h} m au-dessus du maximum ${hmax} m`, src, engage === null)];
+}
+
+/** Courant : coefficient au-delà de la limite documentée du poste. */
+export function regleCourant(s) {
+  const declaree = s.coefMaxDur !== undefined && s.coefMaxDur !== null, lim = unique(s.coefMaxDur), coef = pire(s.coef);
+  if (declaree && lim == null) return [raison("INSUFFICIENT_DATA", "courant", "limite de courant du poste illisible", "fiche du poste", true)];
+  if (lim != null && coef == null) return [raison("INSUFFICIENT_DATA", "courant", "coefficient inconnu sur un poste à limite de courant", "fiche du poste", true)];
+  if (lim != null && coef > lim) return [raison("DANGER", "courant", `coefficient ${coef} > ${lim}`, "fiche du poste")];
+  return [];
+}
+
+/** Isolement par la marée (D6-21) : le flot coupe le retour → non recommandé ; accès ou fenêtre inconnus → à vérifier. */
+export function regleIsolement(s) {
+  const i = tri(s.isolement);
+  if (i === true) return [raison("DANGER", "isolement", "le flot coupe le retour pendant le créneau", "fiche du poste (accès selon la marée)")];
+  if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", "accès selon la marée inconnu, ou contrainte de marée que rien ne situe par rapport au créneau", V3, true)];
+  return [];
+}
+
+/** Nuit (règle V2) : poste engagé → non recommandé ; engagement inconnu → à vérifier. */
+export function regleNuit(s) {
+  const n = engagementDe(s), engage = n == null ? null : n >= 3, nuit = tri(s.nuit);
+  if (nuit === true && engage === true) return [raison("DANGER", "nuit", "nuit sur un poste engagé", "règle V2 (validée)")];
+  if (nuit === true && engage === null) return [raison("INSUFFICIENT_DATA", "nuit", "nuit sur un poste dont l'engagement est inconnu", V3, true)];
+  if (nuit === null && engage !== false) return [raison("INSUFFICIENT_DATA", "nuit", "heure de lever ou de coucher inconnue sur un poste engagé ou d'engagement inconnu", V3, true)];
+  return [];
+}
+
+/** Vigilance Météo-France (D6-20 (a)), seulement une fois lue par le relais : orange, rouge → DANGER ; jaune → CAUTION. */
+export function regleVigilance(s) {
+  const v = s.vigilance;
+  if (!v || v.lue !== true) return [];
+  if (v.couleur === "orange" || v.couleur === "rouge") return [raison("DANGER", "vigilance", `vigilance ${v.couleur} (vent, vagues-submersion)`, "Météo-France")];
+  if (v.couleur === "jaune") return [raison("CAUTION", "vigilance", "vigilance jaune", "Météo-France")];
+  if (v.couleur === "verte") return [];
+  return [raison("INSUFFICIENT_DATA", "vigilance", "vigilance lue mais illisible", "Météo-France", true)];
+}
+
+/** Prudences V2 (D6-19 (a)) : libellé « Prudence », sans changer l'état ni le rang. */
+export function prudences(s) {
+  const n = engagementDe(s), out = [];
+  const consignes = Array.isArray(s.consignesActives) ? s.consignesActives : typeof s.consignesActives === "string" ? [s.consignesActives] : [];
+  for (const t of consignes) out.push({ texte: `aujourd'hui : ${t}`, source: "fiche du poste" });
+  if (n === 3) out.push({ texte: "poste engagé : jamais seul, gilet, heure de retour laissée à un proche", source: "prudence du guide (V2)" });
+  if (tri(s.nuit) === true && n === 2) out.push({ texte: "de nuit : n'y aller qu'après un repérage de jour", source: "prudence du guide (V2)" });
+  return out;
+}
+
+/** Règles appliquées, dans l'ordre d'explication. Exportées pour les essais de sabotage (PF-45). */
+export const REGLES = [regleFermeture, regleVent, reglePrevision, regleEngagement, regleHoule, regleCourant, regleIsolement, regleNuit, regleVigilance];
+
+const pireEtat = (raisons) => raisons.reduce((e, x) => (ETATS.indexOf(x.etat) > ETATS.indexOf(e) ? x.etat : e), "SAFE");
+const libelle = (etat, nbPrudences) => (etat === "DANGER" || etat === "BLOCKED" ? "Non recommandé" : etat !== "SAFE" ? "À vérifier" : nbPrudences ? "Prudence" : "Aucune alerte connue");
+
+/**
+ * État de sécurité d'un créneau. Renvoie { etat, libelle, signe, raisons, prudences, nonEvalues, rappelVigilance }.
+ * `signe` (« ! ») : vrai seulement quand « Non recommandé » ou « À vérifier » vient d'une condition dangereuse (vent,
+ * houle, marée), jamais pour une donnée inconnue seule (AP-09). Jamais de vert, jamais le mot « sûr ».
+ */
+export function securite(entree, regles = REGLES) {
+  const s = entree && typeof entree === "object" ? entree : {};
+  const raisons = regles.flatMap((r) => r(s));
+  const pr = prudences(s), etat = pireEtat(raisons);
+  const signe = raisons.some((r) => (r.etat === "DANGER" || r.etat === "CAUTION") && !r.inconnue && CONDITIONS_SIGNE.has(r.regle));
+  const lue = s.vigilance?.lue === true;
+  return { etat, libelle: libelle(etat, pr.length), signe, raisons, prudences: pr, nonEvalues: NON_EVALUES,
+    rappelVigilance: lue ? null : "Vigilance Météo-France non lue par SPUMY : consulte-la avant de partir." };
+}

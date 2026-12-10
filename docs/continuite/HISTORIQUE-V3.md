@@ -195,3 +195,27 @@ Lancée le 3 déc. 2026 à 19 h 01 (tâche planifiée ; demande de Félix du 3 d
 ### Prochaine action de la passe 4, telle qu'écrite avant la passe (déplacée le 4 déc. 2026)
 
 - **Prochaine action (passe 4, avancée au vendredi 4 déc., 11 h 01 ; secours à 15 h 01 et 21 h 01 ; Félix, 4 déc. 2026, 10 h 35)** : `cross-spawn` 7.1.2 **fait le 4 déc.** par dérogation unique de Félix au délai de 7 jours (10 h 46 ; exception datée jusqu'au 6 déc.) : plus rien à faire, sauf vérifier que l'exception tombe ; restes de la relecture n° 2 (rapport de phase 9, « Restes pour la passe 4 ») ; cache du navigateur Playwright dans la CI, jobs `parcours` et `ecrans` (Félix, 4 déc. 2026 : « Oui je veux bien que la passe 4 s'en charge » ; `actions/cache` v5.1.0 = `caa296126883cff596d87d8935842f9db880ef25`, lu par `git ls-remote --tags https://github.com/actions/cache`, à revérifier ; clé = version exacte de Playwright ; cache manqué : `npx playwright install --with-deps chromium`, sinon `npx playwright install-deps chromium` ; `--only-shell` possible pour `ecrans` seulement) ; gate sur clone neuf ; CI verte ; contrôle de cohérence final ; rapport refait en 14 parties ; guide publié en document Claude ; demandes à Félix, une à la fois : lecture « règles générales » pour la nuit et seul à bord (revue, constat 5), P-2, P-1, P-3, puis les points de l'optimisation (rapport ci-dessous, § 3, par rang), puis validation d'ensemble.
+
+
+## Phase 9 — passes, revue et optimisation (déplacé tel quel de la continuité le 10 déc. 2026)
+
+## Phase 9 : passes 1 à 3 et revue (faites)
+
+Passes 1 à 3 de la relance et revue complète de cohérence du 3 déc. 2026 : terminées, `STOP_REASON` aucun ; détail déplacé tel quel dans `docs/continuite/HISTORIQUE-V3.md` (dernière section) ; rapports `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` et `PHASE-9.md` (« revue complète et passe 3 »). Une autre session Claude a déjà travaillé en parallèle sur la branche : avant chaque envoi, `git fetch` et avance rapide seulement.
+- **Passe 4** : faite le 4 déc. 2026 (section suivante).
+
+## Relance — passe 4
+
+Lancée le 4 déc. 2026 à 11 h 01 (tâche planifiée avancée par Félix, 10 h 35). Dernier commit à 10 h 47, contrôlé trois fois jusqu'à 11 h 08 : aucune autre session.
+- **Fait** : ouverture au journal ; cache du navigateur dans `parcours` et `ecrans` (`actions/cache` v5.1.0, empreinte revérifiée ; CI 5 min 46 s avec le cache, 6 min 44 s sans) ; restes de la relecture n° 2 (matrice : 87/98 exigences testées, 11 reports ; K-02, K-15 à K-17, K-22, K-23, K-34 ; C-02, C-10, C-50, C-56) ; contrôle de cohérence final par un relecteur séparé (8 écarts, tous corrigés) ; rapport `PHASE-9.md` refait en 14 parties (anciennes parties en annexe) ; guide publié en document Claude (https://claude.ai/artifact/Y16dD5Jr18gtpkWgg3pfyw) ; gate sur clone neuf 8/8, code 0 (848 s, `d40d313`) ; CI verte sur `94e7f3e` (le commit suivant ne touche que le journal et ce fichier).
+- **Demandes à Félix**, une à la fois (rapport, § 12) : 1. nuit et seul à bord (constat 5) tranchée (Félix laisse la main, 4 déc., 11 h 53 : lecture gardée) ; 2. P-2 posée le 4 déc. ; puis P-1, P-3, les 14 points de l'optimisation, les points de la passe 4, la validation d'ensemble. `cross-spawn` : vérifier que l'exception tombe le 6 déc. (rien d'autre).
+- **STOP_REASON** : aucun.
+
+## Optimisation
+
+Session planifiée du 4 déc. 2026, 5 h 01 (demande de Félix du 3 déc., 19 h 29). Rapport : `docs/rapports/v3/OPTIMISATION-2026-12-04.md`.
+- **Fait** : revue du 3 déc. vérifiée terminée ; quatre experts indépendants (agents en lecture seule), preuves contre-vérifiées ; lot 1 tests, CI et sécurité (`0cb1d24` : CI en trois jobs parallèles et un job `tests` final, e2e à date fixée et du jour, ports libres, `persist-credentials: false`, `.npmrc`, pare-feux et sabotages, 56/56) ; lot 2 spécifications (`fab7ec6` : fenêtres lues dans `tide_approaches`, bornes de Beaufort en m/s, unités et âge des prévisions, 22 tests ajoutés au catalogue 07, matrice) ; lot 3 documents et processus (continuité allégée, garde-fou en caractères).
+- **Contrôles** : CI verte en 6 min 17 s au lieu de 14 min 12 s (`fab7ec6`, quatre jobs) ; sabotage 57/57 ; pare-feux 2 176/2 176 ; spécifications 365/365 ; e2e 847/847 à date fixée ; `npm run -s verifier` 8/8 en 719 s, code 0 (804 s et 7/8 avant) ; CI verte aussi sur `ace8bb3` (6 min 18 s) ; détail au rapport, § 5.
+- **Proposé à Félix** : 14 points classés par gain (rapport, § 3), à poser un à la fois en passe 4 ; reports dans le périmètre listés au § 3.
+- **STOP_REASON** : aucun.
+

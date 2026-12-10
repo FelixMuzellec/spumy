@@ -39,7 +39,8 @@
 ## Phase 10 — avancement
 
 - **Ouverture** (10 déc. 2026, 8 h 02) : branche créée depuis la phase 9 (`6e4246c`), ligne d'ouverture au journal (source : jeton du 4 déc., 12 h 03, PF-14), exception `cross-spawn` échue retirée. - **Sous-tâche 1, report des 21 points (PT9-01 à PT9-21)** : faite. Marque « PT9-NN » dans chaque document touché (02 § 0 ter et AP-08, 01, 03, 05, 06, 07 § 2 bis, 08, SPEC BATEAU, 12-PARAMETRES-RELANCE, FACTEURS-ET-POIDS, connaissances, KPI, PF-43, CLAUDE.md et ce fichier pour la reprise) ; registre `data/specifications-v3/points-phase-9.json` contrôlé par `tests/specifications-v3.mjs` (543/543, dont T-MOT-21 et T-PRO-01 déjà automatiques) ; 17 tests ajoutés au catalogue 07, à écrire avant le code. Choix de Claude à signaler à Félix dans le rapport (valeurs HYPOTHÈSE déléguées) : Cotentin de mars à mai à 30 en « preuves des règles » (retire le nombre affiché), points BATEAU redistribués au prorata.
-- **Sous-tâche suivante** : moteur BORD V3 dans `src/` selon 02 (contrat, présence, critères, sécurité, Confiance, classement), tests du document 07 d'abord.
+- **Sous-tâche 2, moteur BORD V3** : fait. `src/bord/v3/` (parametres, favorabilite, securite une règle par fonction, confiance avec la table PT9-09 et la deuxième dimension, classement une fonction par étape, index) ; `tests/moteur-bord-v3.mjs` 102/102 (T-MOT-01 à 08, 10, 12 à 20, T-SEC-01 à 03, SEC-02, RTE-01), couverture c8 99,7 % des instructions, 86,7 % des branches ; branché dans `npm test` et la CI ; complexité mesurée (aucune fonction au-delà de 15) ; le moteur V2 publié n'est pas touché.
+- **Restes, dans l'ordre** : contrats JSDoc du moteur V3 et `typecheck` (145 annotations manquantes, PF-32) ; adaptateur fiches V3 → entrées du moteur (`data/spots/fiches`) ; position commune (`src/core/position/`) ; routage IGN (adaptateur, ≤ 60 min, états dégradés) ; adaptateurs Open-Meteo (âge, deux modèles) ; intégration aux écrans (Home : éléments de base, hors ligne ; Carte ; fiche) avec le Design System validé ; tests BATEAU (T-BAT-09 à 12) sans casser le BATEAU ; T-KPI-01 ; épreuve V-10 (T-MOT-20) ; rapport PHASE-10.md ; `npm run -s verifier` puis CI.
 - **STOP_REASON** : aucun.
 
 ## Prochaine action
@@ -48,25 +49,9 @@
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 
-## Phase 9 : passes 1 à 3 et revue (faites)
+## Phase 9 (close)
 
-Passes 1 à 3 de la relance et revue complète de cohérence du 3 déc. 2026 : terminées, `STOP_REASON` aucun ; détail déplacé tel quel dans `docs/continuite/HISTORIQUE-V3.md` (dernière section) ; rapports `docs/rapports/v3/REVUE-COHERENCE-2026-12-03.md` et `PHASE-9.md` (« revue complète et passe 3 »). Une autre session Claude a déjà travaillé en parallèle sur la branche : avant chaque envoi, `git fetch` et avance rapide seulement.
-- **Passe 4** : faite le 4 déc. 2026 (section suivante).
-
-## Relance — passe 4
-
-Lancée le 4 déc. 2026 à 11 h 01 (tâche planifiée avancée par Félix, 10 h 35). Dernier commit à 10 h 47, contrôlé trois fois jusqu'à 11 h 08 : aucune autre session.
-- **Fait** : ouverture au journal ; cache du navigateur dans `parcours` et `ecrans` (`actions/cache` v5.1.0, empreinte revérifiée ; CI 5 min 46 s avec le cache, 6 min 44 s sans) ; restes de la relecture n° 2 (matrice : 87/98 exigences testées, 11 reports ; K-02, K-15 à K-17, K-22, K-23, K-34 ; C-02, C-10, C-50, C-56) ; contrôle de cohérence final par un relecteur séparé (8 écarts, tous corrigés) ; rapport `PHASE-9.md` refait en 14 parties (anciennes parties en annexe) ; guide publié en document Claude (https://claude.ai/artifact/Y16dD5Jr18gtpkWgg3pfyw) ; gate sur clone neuf 8/8, code 0 (848 s, `d40d313`) ; CI verte sur `94e7f3e` (le commit suivant ne touche que le journal et ce fichier).
-- **Demandes à Félix**, une à la fois (rapport, § 12) : 1. nuit et seul à bord (constat 5) tranchée (Félix laisse la main, 4 déc., 11 h 53 : lecture gardée) ; 2. P-2 posée le 4 déc. ; puis P-1, P-3, les 14 points de l'optimisation, les points de la passe 4, la validation d'ensemble. `cross-spawn` : vérifier que l'exception tombe le 6 déc. (rien d'autre).
-- **STOP_REASON** : aucun.
-
-## Optimisation
-
-Session planifiée du 4 déc. 2026, 5 h 01 (demande de Félix du 3 déc., 19 h 29). Rapport : `docs/rapports/v3/OPTIMISATION-2026-12-04.md`.
-- **Fait** : revue du 3 déc. vérifiée terminée ; quatre experts indépendants (agents en lecture seule), preuves contre-vérifiées ; lot 1 tests, CI et sécurité (`0cb1d24` : CI en trois jobs parallèles et un job `tests` final, e2e à date fixée et du jour, ports libres, `persist-credentials: false`, `.npmrc`, pare-feux et sabotages, 56/56) ; lot 2 spécifications (`fab7ec6` : fenêtres lues dans `tide_approaches`, bornes de Beaufort en m/s, unités et âge des prévisions, 22 tests ajoutés au catalogue 07, matrice) ; lot 3 documents et processus (continuité allégée, garde-fou en caractères).
-- **Contrôles** : CI verte en 6 min 17 s au lieu de 14 min 12 s (`fab7ec6`, quatre jobs) ; sabotage 57/57 ; pare-feux 2 176/2 176 ; spécifications 365/365 ; e2e 847/847 à date fixée ; `npm run -s verifier` 8/8 en 719 s, code 0 (804 s et 7/8 avant) ; CI verte aussi sur `ace8bb3` (6 min 18 s) ; détail au rapport, § 5.
-- **Proposé à Félix** : 14 points classés par gain (rapport, § 3), à poser un à la fois en passe 4 ; reports dans le périmètre listés au § 3.
-- **STOP_REASON** : aucun.
+Passes 1 à 4, revue et optimisation : faites, `STOP_REASON` aucun ; détail déplacé tel quel le 10 déc. 2026 dans `docs/continuite/HISTORIQUE-V3.md` (dernière section).
 
 ## Règle de passation (limite de crédits, référentiel § 3.6)
 

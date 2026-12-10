@@ -1,0 +1,212 @@
+// Phase 10 V3 — moteur BORD V3 (src/bord/v3/) : tests du catalogue docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md
+// (§ 2 et § 2 bis), écrits avant l'intégration aux écrans. Chaque test porte l'identifiant du catalogue.
+// Usage : node tests/moteur-bord-v3.mjs
+import * as M from "../src/bord/v3/index.js";
+import { critereCoef, critereLumiere, critereVent, exposition, presence } from "../src/bord/v3/favorabilite.js";
+import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
+import { classer } from "../src/bord/v3/classement.js";
+import { confiance } from "../src/bord/v3/confiance.js";
+
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+
+// Créneau entièrement documenté, sans alerte : la base de chaque cas (une seule chose change à la fois).
+const BASE = Object.freeze({
+  mois: 7, regime: "roche", eauC: 16, eauMailleKm: 5, fenetre: "prime", coef: 70, plageCoef: { statut: "INFÉRÉ", valeur: [30, 45, 75, 105] },
+  lumiere: "aube", ventMs: 6, directionDeg: 270, houleConnue: true, rade: false, exposes: [270], abrites: [90], azimutCoteDeg: null,
+  // sécurité
+  fermetureOfficielle: false, rafalesMs: [7, 7.5], rafalesMsAutre: [7.2], ventMsAutre: [6], directionConnue: true, houleM: [0.6], houleMaxM: 1.5,
+  engagement: 1, coefMaxDur: null, isolement: false, nuit: false, consignesActives: [], prevision: { ageMin: 60, couvreCreneau: true },
+  vigilance: { lue: false },
+  // Confiance
+  joursAvant: 0, accord: { ecartBeaufort: 0, ecartSecteurs: 0 }, fiche: { statut: "TOP_TIER", positionControlee: true },
+});
+const C = (x = {}) => ({ ...BASE, ...x });
+const ev = (x) => M.evaluerCreneau(C(x));
+
+// ——— Base ———
+{
+  const e = ev();
+  t("base : SAFE, sans signe", e.securite.etat === "SAFE" && e.securite.libelle === "Aucune alerte connue" && !e.securite.signe, JSON.stringify(e.securite.raisons));
+  t("base : note complète publiée en nombre (vent de mer force 4 sur roche : 26)", e.favorabilite.publication === "nombre" && e.favorabilite.valeur === 30 + 25 + 15 + 26, `${e.favorabilite.publication} ${e.favorabilite.valeur}`);
+  t("base : rappel de vigilance tant qu'elle n'est pas lue (SEC-03)", /Vigilance Météo-France non lue/.test(e.securite.rappelVigilance));
+}
+
+// ——— T-MOT-15 (AP-06 bis, D3, PT9-08, PT9-10) ———
+{
+  t("T-MOT-15 : total des maximums = 100 (30, 25, 15, 30)", M.MAX.fenetre + M.MAX.coef + M.MAX.lumiere + M.MAX.vent === 100 && M.MAX.fenetre === 30 && M.MAX.coef === 25 && M.MAX.lumiere === 15 && M.MAX.vent === 30);
+  t("T-MOT-15 : fenêtre « bonne » 18", ev({ fenetre: "bon" }).favorabilite.criteres[0].pts === 18);
+  t("T-MOT-15 : lumière aube 15, crépuscule 15, nuit 9, jour 3", [["aube", 15], ["crepuscule", 15], ["nuit", 9], ["jour", 3]].every(([b, v]) => critereLumiere(b, 7).pts === v));
+  t("T-MOT-15 : nuit de décembre à février : 12 (D3), jamais au-dessus de 15", [12, 1, 2].every((m) => critereLumiere("nuit", m).pts === 12) && critereLumiere("nuit", 3).pts === 9 && [1, 2, 12].every((m) => critereLumiere("aube", m).pts <= 15));
+  t("T-MOT-15 : jour à valeur unique : ciel couvert et mer formée n'y changent rien (PT9-10)", ev({ lumiere: "jour", nebulositePct: 100, houleM: [1.4] }).favorabilite.criteres[2].pts === 3);
+  const lune = ev({ lumiere: "nuit", luneVisible: true }), sansLune = ev({ lumiere: "nuit", luneVisible: false });
+  t("T-MOT-15 : la lune ne change que la Confiance", lune.favorabilite.valeur === sansLune.favorabilite.valeur && lune.confiance.dims.domaine < sansLune.confiance.dims.domaine);
+}
+
+// ——— T-MOT-18 (PT9-05, PT9-06, PT9-07) ———
+{
+  const P = (eauC, mois = 7, regime = "roche") => presence({ mois, regime, eauC });
+  t("T-MOT-18 : novembre 0,85 (roche et plage)", M.SAISON.roche[10] === 0.85 && M.SAISON.plage[10] === 0.85 && P(16, 11).haut === 0.85);
+  t("T-MOT-18 : autres mois égaux à la table V2", JSON.stringify(M.SAISON.roche.filter((_, i) => i !== 10)) === JSON.stringify([0.6, 0.5, 0.55, 0.75, 0.95, 1, 1, 1, 1, 1, 0.75]));
+  t("T-MOT-18 : eau 8,9 °C → 0,3 ; 9,0 → 0,5 ; 9,5 → 0,75", P(8.9).bas === 0.3 && P(9).bas === 0.5 && P(9.5).bas === 0.75, `${P(8.9).bas} ${P(9).bas} ${P(9.5).bas}`);
+  t("T-MOT-18 : 11,5 → 0,92 ; 13,5 → 1 ; 19,1 et 23 °C → 1 (eau chaude sans pénalité)", P(11.5).bas === 0.92 && P(13.5).bas === 1 && P(19.1).bas === 1 && P(23).bas === 1);
+  t("T-MOT-18 : jamais nulle (eau à 2 °C)", P(2).bas === 0.3);
+  t("abri en hiver : plancher 0,5 sous 7,5 °C, 0,6 sous 9,5 °C (règle V2)", P(7, 1, "abri").bas === 0.5 && P(9.2, 1, "abri").bas === 0.6 && P(7, 1, "abri").plancherAbri === true);
+}
+
+// ——— T-MOT-02 et AP-04 : aucune note publiée en nombre avec un critère ou l'eau inconnus ———
+{
+  for (const [nom, x] of [["eau inconnue", { eauC: null }], ["coefficient inconnu", { coef: null }], ["lumière inconnue", { lumiere: null }], ["vent inconnu", { ventMs: null }], ["houle inconnue en côte ouverte", { houleConnue: false }], ["direction inconnue", { directionDeg: null }]]) {
+    const f = ev(x).favorabilite;
+    t(`T-MOT-02 : ${nom} → pas de nombre, intervalle`, f.publication !== "nombre" && f.valeur === null && f.bas <= f.haut, `${f.publication} ${f.bas}-${f.haut}`);
+  }
+  const f = ev({ eauC: null }).favorabilite;
+  t("D6-03 : eau inconnue → P entre 0,3 et la saison", f.presence.bas === 0.3 && f.presence.haut === 1 && f.publication === "qualitatif");
+  const deux = ev({ coef: null, lumiere: null, ventMs: null }).favorabilite;
+  t("moins de la moitié des maximums connue → « aucune »", deux.publication === "aucune", `${deux.publication}`);
+  t("houle inconnue en rade : le critère vent reste connu", critereVent({ ...BASE, houleConnue: false, rade: true }).pts != null);
+}
+
+// ——— T-MOT-03 (AP-05, PT9-11) ———
+{
+  const v = [30, 45, 75, 105];
+  const inc = critereCoef(70, { statut: "INCONNU", valeur: v }), abs = critereCoef(70, undefined);
+  t("T-MOT-03 : plage INCONNUE ou absente → critère inconnu, aucune plage par défaut", inc.pts === null && abs.pts === null);
+  const inf = critereCoef(110, { statut: "INFÉRÉ", valeur: v });
+  t("T-MOT-03 : plage INFÉRÉE hors plage → note gardée (0 point), pas de veto", inf.pts === 0 && inf.horsPlage === false && inf.plageInferee === true);
+  const ver = M.evaluerCreneau(C({ coef: 110, plageCoef: { statut: "VÉRIFIÉ", valeur: v } }));
+  t("T-MOT-03 : plage VÉRIFIÉE hors plage → veto, pas de note, raison écrite", ver.favorabilite.horsPlage === true && ver.favorabilite.publication === "aucune" && /au-dessus de la plage utile/.test(ver.favorabilite.criteres[1].raison));
+  const r = classer([{ id: "a", securite: "SAFE", aVerifier: false, accesFerme: false, horsPlage: true, trajetMin: 10, trajetVerifie: true, fav: 80, favLargeur: 0 }]);
+  t("T-MOT-03 : hors plage → exclu par un filtre opérationnel, raison écrite", r.exclus[0]?.raison === "coefficient hors de la plage utile du poste" && !r.top.length);
+  t("T-MOT-03 : plage INFÉRÉE → « preuves du poste » à 50 au plus", ev().confiance.dims.preuvesPoste === 50 && ev({ plageCoef: { statut: "VÉRIFIÉ", valeur: v } }).confiance.dims.preuvesPoste === 100);
+  t("trapèze : 45 → 25 ; 37,5 → 12,5 ; 30 → 0", critereCoef(45, { statut: "VÉRIFIÉ", valeur: v }).pts === 25 && critereCoef(37.5, { statut: "VÉRIFIÉ", valeur: v }).pts === 12.5 && critereCoef(30, { statut: "VÉRIFIÉ", valeur: v }).pts === 0);
+}
+
+// ——— T-MOT-14 (AP-10) et T-MOT-13 (D6-14) ———
+{
+  const F = M.forceBeaufort;
+  t("T-MOT-14 : bornes OMM en m/s de part et d'autre (7,99 → 4 ; 8,0 → 5 ; 10,79 → 5 ; 10,8 → 6 ; 13,9 → 7)", F(7.99) === 4 && F(8) === 5 && F(10.79) === 5 && F(10.8) === 6 && F(13.9) === 7 && F(0) === 0 && F(-1) === null);
+  const s = (x) => securite(C(x));
+  t("T-MOT-14 : rafales force 4 → aucune alerte de vent", !s({ rafalesMs: [7.9], rafalesMsAutre: [7] }).raisons.some((r) => r.regle === "vent"));
+  t("T-MOT-14 : rafales force 5 → à vérifier", s({ rafalesMs: [8.0], rafalesMsAutre: [7] }).etat === "CAUTION");
+  t("T-MOT-14 : rafales force 6 → non recommandé", s({ rafalesMs: [10.8], rafalesMsAutre: [7] }).etat === "DANGER");
+  t("T-MOT-14 : rafales inconnues → vent moyen + 1 (force 4 → à vérifier)", s({ rafalesMs: null, rafalesMsAutre: undefined, ventMs: 6, ventMsAutre: [6] }).etat === "CAUTION");
+  t("T-MOT-14 : rafales et vent inconnus → à vérifier, jamais au vert", s({ rafalesMs: null, rafalesMsAutre: undefined, ventMs: null, ventMsAutre: undefined }).etat === "INSUFFICIENT_DATA");
+  t("T-MOT-13 : la sécurité lit le plus fort des deux modèles", s({ rafalesMs: [7], rafalesMsAutre: [11] }).etat === "DANGER");
+  t("T-MOT-13 : à la pire heure du créneau", s({ rafalesMs: [5, 5, 11, 5], rafalesMsAutre: [5] }).etat === "DANGER");
+  t("T-MOT-13 : une heure sans valeur rend les rafales inconnues (lecture : vent moyen + 1)", forceSecurite(C({ rafalesMs: [5, NaN], rafalesMsAutre: [5], ventMs: 3 })).lue === "vent moyen + 1");
+  t("T-MOT-13 : second modèle déclaré mais illisible → mesure inconnue", securite(C({ rafalesMs: [5], rafalesMsAutre: [null], ventMs: null, ventMsAutre: undefined })).etat === "INSUFFICIENT_DATA");
+}
+
+// ——— T-MOT-17 (PT9-01) ———
+{
+  const s = (p) => securite(C({ prevision: p }));
+  t("T-MOT-17 : 720 min → pas d'alerte de cette règle", !s({ ageMin: 720, couvreCreneau: true }).raisons.some((r) => r.regle === "prevision"));
+  t("T-MOT-17 : 721 min → à vérifier, raison écrite", s({ ageMin: 721, couvreCreneau: true }).etat === "INSUFFICIENT_DATA" && /trop ancienne/.test(s({ ageMin: 721, couvreCreneau: true }).raisons[0].texte));
+  t("T-MOT-17 : âge inconnu → à vérifier", s({ ageMin: null, couvreCreneau: true }).etat === "INSUFFICIENT_DATA");
+  t("T-MOT-17 : créneau non couvert → à vérifier", s({ ageMin: 30, couvreCreneau: false }).etat === "INSUFFICIENT_DATA");
+  const e = ev({ prevision: { ageMin: 800, couvreCreneau: true } });
+  t("T-MOT-17 : jamais compensé par la Favorabilité (note haute, sécurité à vérifier)", e.securite.etat === "INSUFFICIENT_DATA" && e.favorabilite.bas >= 75);
+  t("T-MOT-17 : pas de signe « ! » pour une prévision trop vieille seule", !e.securite.signe);
+}
+
+// ——— T-SEC-01 (AP-09) et T-SEC-02 (D6-20) ———
+{
+  t("T-SEC-01 : « ! » quand le vent met « non recommandé »", securite(C({ rafalesMs: [12] })).signe === true);
+  t("T-SEC-01 : « ! » quand la houle met « non recommandé »", securite(C({ houleM: [2.5] })).signe === true);
+  t("T-SEC-01 : « ! » quand la marée isole", securite(C({ isolement: true })).signe === true);
+  t("T-SEC-01 : pas de « ! » pour une donnée inconnue seule (houle inconnue sur poste engagé)", securite(C({ houleConnue: false, engagement: 3 })).signe === false);
+  t("T-SEC-01 : pas de « ! » pour une fermeture (réglementation, pas une condition)", securite(C({ fermetureOfficielle: true })).signe === false);
+  const v = (couleur) => securite(C({ vigilance: { lue: true, couleur } }));
+  t("T-SEC-02 : orange ou rouge → non recommandé ; jaune → à vérifier ; verte → rien", v("orange").etat === "DANGER" && v("rouge").etat === "DANGER" && v("jaune").etat === "CAUTION" && v("verte").etat === "SAFE");
+  t("T-SEC-02 : avant le relais, la vigilance non lue ne change pas l'état, le rappel reste", securite(C()).etat === "SAFE" && securite(C()).rappelVigilance != null && v("verte").rappelVigilance === null);
+}
+
+// ——— SEC-02 : chaque donnée de sécurité inconnue n'est jamais au vert ———
+{
+  const cas = { fermetureOfficielle: null, engagement: null, houleMaxM: null, isolement: null, directionConnue: null, houleM: null };
+  for (const [k, v] of Object.entries(cas)) t(`SEC-02 : ${k} inconnu → jamais SAFE`, securite(C({ [k]: v })).etat !== "SAFE");
+  t("SEC-02 : aucune entrée → jamais SAFE", securite(undefined).etat !== "SAFE" && securite({}).etat !== "SAFE");
+  t("nuit sur poste engagé → non recommandé ; prudence V2 de nuit au niveau 2", securite(C({ nuit: true, engagement: 3 })).etat === "DANGER" && securite(C({ nuit: true, engagement: 2 })).libelle === "Prudence");
+}
+
+// ——— T-MOT-08 et T-SEC-03 (PF-45) : chaque règle retirée fait échouer un cas ———
+{
+  const declencheur = { regleFermeture: { fermetureOfficielle: true }, regleVent: { rafalesMs: [12] }, reglePrevision: { prevision: { ageMin: 900, couvreCreneau: true } },
+    regleEngagement: { engagement: null }, regleHoule: { houleM: [2.5] }, regleCourant: { coefMaxDur: 60, coef: 70 }, regleIsolement: { isolement: true },
+    regleNuit: { nuit: true, engagement: 3 }, regleVigilance: { vigilance: { lue: true, couleur: "rouge" } } };
+  for (const r of REGLES) {
+    const x = declencheur[r.name];
+    t(`T-SEC-03 : ${r.name} a son cas`, !!x);
+    if (!x) continue;
+    // Une règle peut ne pas être seule à réagir (nuit et engagement) : la sabotée rend le cas plus doux ou SAFE.
+    const avec = securite(C(x)), sans = securite(C(x), REGLES.filter((q) => q !== r));
+    t(`T-SEC-03 : retirer ${r.name} change le verdict de son cas`, avec.etat !== "SAFE" && M.ETATS.indexOf(sans.etat) < M.ETATS.indexOf(avec.etat), `${avec.etat} → ${sans.etat}`);
+  }
+  t("T-MOT-08 : retirer la règle « inconnu ≠ SAFE » de l'engagement rend SAFE un poste d'engagement inconnu (le test le voit)", securite(C({ engagement: null }), REGLES.filter((q) => q.name !== "regleEngagement")).etat === "SAFE");
+}
+
+// ——— T-MOT-12 et T-MOT-19 (AP-08, PT9-09) ———
+{
+  const dims = { donnees: 100, couverture: 100, accord: 100, preuvesRegles: 40, preuvesPoste: 80, domaine: 100 };
+  const c0 = confiance(dims);
+  t("T-MOT-12 : Confiance = minimum des six dimensions, limitante nommée", c0.score === 40 && c0.limitante.dimension === "preuvesRegles" && c0.niveau === "moyenne");
+  t("T-MOT-19 : la deuxième dimension limitante est rendue", c0.deuxieme.dimension === "preuvesPoste" && c0.deuxieme.valeur === 80);
+  let toutes = true;
+  for (const d of M.DECLENCHEURS) { const c = confiance({ ...dims, preuvesRegles: 100 }, { [d.cle]: true }); if (c.dims[d.dimension] !== d.valeur) toutes = false; }
+  t("T-MOT-19 : chaque déclencheur plafonne sa dimension à sa valeur", toutes);
+  const deux = confiance({ ...dims, preuvesRegles: 100 }, { eauChaude: true, plancherAbri: true, luneVisible: true });
+  t("T-MOT-19 : plusieurs déclencheurs sur une dimension → la plus basse", deux.dims.domaine === 60 && deux.limitante.raisons.length >= 1);
+  t("T-MOT-19 : eau au-dessus de 19 °C → domaine 60 (PT9-07)", ev({ eauC: 20 }).confiance.dims.domaine === 60 && ev({ eauC: 19 }).confiance.dims.domaine === 100);
+  t("T-MOT-19 : Cotentin de mars à mai → preuves des règles 30, nombre retiré, rang inchangé", (() => { const e = ev({ cotentin: true, mois: 4 }); return e.confiance.dims.preuvesRegles === 30 && e.affichage === "classe" && e.favorabilite.valeur != null; })());
+  t("T-MOT-19 : prévision de 6 à 12 h → données 50", ev({ prevision: { ageMin: 400, couvreCreneau: true } }).confiance.dims.donnees === 50);
+  t("T-MOT-19 : un seul modèle → accord 40", ev({ accord: {} }).confiance.dims.accord === 40);
+  let erreur = false; try { confiance({ donnees: 1 }); } catch { erreur = true; }
+  t("T-MOT-12 : six dimensions exigées", erreur);
+}
+
+// ——— T-MOT-16 (D4) ———
+{
+  t("T-MOT-16 : avec azimut, vent venu du large = vent de mer", exposition(250, { azimutCoteDeg: 270 }) === "face" && exposition(90, { azimutCoteDeg: 270 }) === "dos" && exposition(0, { azimutCoteDeg: 270 }) === "travers");
+  const sans = critereVent({ ...BASE }), avec = critereVent({ ...BASE, azimutCoteDeg: 90 });
+  t("T-MOT-16 : l'azimut change le critère « vent et mer » ; sans azimut, règle de l'exposition", sans.expo === "face" && avec.expo === "dos" && avec.pts !== sans.pts && avec.viaAzimut === true);
+}
+
+// ——— T-MOT-20 (PT9-08) : cas d'épreuve du témoignage ———
+{
+  const midi = ev({ mois: 7, lumiere: "jour", nebulositePct: 0 }), aube = ev({ mois: 7, lumiere: "aube" });
+  t("T-MOT-20 : juillet, plein soleil à la mi-journée → lumière 3 sur 15, note plus basse qu'à l'aube", midi.favorabilite.criteres[2].pts === 3 && midi.favorabilite.valeur < aube.favorabilite.valeur, `${midi.favorabilite.valeur} < ${aube.favorabilite.valeur}`);
+}
+
+// ——— Classement : T-MOT-01, 04 à 07, 10 ———
+const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme: false, horsPlage: false, trajetMin: 30, trajetVerifie: true, fav: 70, favLargeur: 0, confiance: 50, ...x });
+{
+  const spots = [S("a", { fav: 90, confiance: 10 }), S("b", { fav: 80, confiance: 90 }), S("c", { fav: 70 }), S("d", { fav: 60 })];
+  const r1 = classer(spots), r2 = classer(spots.map((s) => ({ ...s, confiance: 100 - s.confiance })));
+  t("T-MOT-01 : changer toutes les Confiances ne change ni l'éligibilité ni l'ordre", JSON.stringify(r1.top.map((s) => s.id)) === JSON.stringify(r2.top.map((s) => s.id)) && r1.top.map((s) => s.id).join() === "a,b,c");
+  const pert = classer(spots.map((s, i) => ({ ...s, pertinence: 100 - i * 30, boite: ["shad", "jig"][i % 2] })));
+  t("T-MOT-10 : champs V2 de Pertinence et boîte sans effet", pert.top.map((s) => s.id).join() === "a,b,c");
+  const eg = classer([S("a", { fav: 90 }), S("b", { fav: 80 }), S("c", { fav: 70 }), S("d", { fav: 70 }), S("e", { fav: 70 }), S("f", { fav: 70, trajetMin: 50 })]);
+  t("T-MOT-05 : égalité stricte au 3ᵉ rang → 5 cartes et « + N autres »", eg.top.length === 5 && eg.autresAEgalite.join() === "f", `${eg.top.map((s) => s.id)} / ${eg.autresAEgalite}`);
+  const eg4 = classer([S("a", { fav: 90 }), S("b", { fav: 80 }), S("c", { fav: 70 }), S("d", { fav: 70 }), S("e", { fav: 60 })]);
+  t("T-MOT-05 : 4 cartes avec un seul ex æquo", eg4.top.length === 4);
+  const res = classer([S("a", { fav: 90, trajetMin: 40 }), S("b", { fav: 80, trajetMin: 40 }), S("c", { fav: 70, trajetMin: 40 }), S("p", { fav: 50, trajetMin: 12 }), S("v", { fav: 99, trajetMin: 5, aVerifier: true })]);
+  t("T-MOT-06 : place réservée au spot proche documenté, déplacé nommé ; jamais un « à vérifier »", res.top[2].id === "p" && res.top[2].placeReservee && res.deplacesParLaPlaceReservee.join() === "c" && !res.top.some((s) => s.id === "v"));
+  const vide = classer([S("a", { securite: "INSUFFICIENT_DATA" }), S("b", { securite: "CAUTION" }), S("c", { securite: "DANGER" })]);
+  t("T-MOT-07 : Top vide quand aucune fiche n'est documentée ; « à vérifier » à part, non recommandé à part", !vide.top.length && vide.aVerifier.length === 2 && vide.nonRecommandes.length === 1);
+  const route = classer([S("a", { trajetMin: 59 }), S("b", { trajetMin: 61 }), S("c", { trajetMin: null })]);
+  t("RTE-01 : 59 min gardé, 61 min écarté, temps inconnu écarté avec sa raison", route.documentes.map((s) => s.id).join() === "a" && route.exclus.map((x) => x.raison).join("|") === "61 min de route > 60|temps de route inconnu");
+  t("REC-05 : jamais complété par un « à vérifier » ou un bloqué", classer([S("a"), S("b", { aVerifier: true }), S("c", { securite: "BLOCKED" })]).top.length === 1);
+}
+{
+  // T-MOT-04 : la fenêtre qui sert au rang est la meilleure fenêtre SAFE à note complète.
+  const spot = { id: "x", positionControlee: true, accesConnu: true };
+  const cr = [{ creneau: "06:00–08:00", c: C({ lumiere: "aube" }) }, { creneau: "12:00–14:00", c: C({ lumiere: "jour" }) }, { creneau: "21:00–23:00", c: C({ lumiere: "crepuscule", rafalesMs: [12] }) }];
+  const r = M.resumeSpot(spot, cr.map((x) => ({ creneau: x.creneau, ev: M.evaluerCreneau(x.c) })), { trajetMin: 20, trajetVerifie: true, accesFerme: false });
+  t("T-MOT-04 : meilleure fenêtre SAFE à note complète (le crépuscule non recommandé est écarté)", r.fenetre === "06:00–08:00" && r.securite === "SAFE" && r.aVerifier === false && r.favLargeur === 0, JSON.stringify(r));
+  const inc = M.resumeSpot({ id: "y", positionControlee: false, accesConnu: true }, [{ creneau: "06:00–08:00", ev: M.evaluerCreneau(C({ eauC: null })) }], { trajetMin: 20 });
+  t("AP-11 : note incomplète ou position non contrôlée → « à vérifier », raisons nommées", inc.aVerifier === true && inc.lacunes.includes("note incomplète") && inc.lacunes.includes("position non contrôlée"));
+}
+
+console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

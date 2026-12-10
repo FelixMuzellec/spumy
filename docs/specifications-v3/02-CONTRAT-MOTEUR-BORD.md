@@ -48,6 +48,8 @@ Réponses recopiées telles quelles dans `docs/phases/DECISIONS-2026-12-04-POINT
 | PT9-11 | plage de coefficient par défaut | plage utile **INCONNUE** : critère coefficient inconnu (fourchette, AP-04), aucune plage par défaut ; plage **INFÉRÉE** : note gardée, « preuves du poste » à 50 au plus (AP-05) ; plage **sourcée** : veto hors plage (AP-05) (T-MOT-03) |
 | PT9-13 | base de connaissances en retard | entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` alignées sur les décisions datées, avec un test de concordance avec `FACTEURS-ET-POIDS.md` (T-MOT-21) |
 
+Précisions d'implémentation (phase 10, `src/bord/v3/`, INFÉRÉ, sans nouvelle décision) : la table d'abri garde sa construction V2 (écart à la côte ouverte réduit de moitié), donc novembre y vaut 0,925 ; pour D4, `azimutCoteDeg` est la direction du large vue du poste : un vent venu à moins de 45° de cette direction est un vent de mer, à plus de 135° un vent de terre, sinon de travers (mêmes colonnes de la table « vent et mer »).
+
 Lumière V3 sur 15 points (forme décidée au départ : classes V2 ramenées à 15, « même ordre », `FACTEURS-ET-POIDS.md` § 1) : aube et crépuscule **15**, nuit **9** (**12** de décembre à février, D3), jour **3**. Valeurs de départ (HYPOTHÈSE, N4).
 
 ## 1. Ce qui est déjà validé et repris tel quel
