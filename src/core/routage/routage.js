@@ -72,8 +72,9 @@ export function trajet(spot, depart, { itineraireMin = null, at = null, precisio
 /** Texte du temps (04 § 7) : « 24 min », « ~25 min, estimation », mention « jusqu'au poste ». @param {Trajet} t */
 export function texteTrajet(t) {
   if (t.minutes == null) return "temps de route inconnu";
-  const base = t.statut === "verifie" && !t.approximatif ? `${t.minutes} min` : `~${t.minutes} min${t.statut === "estimation" ? ", estimation" : ", approximatif"}`;
-  return t.jusquAuPoste ? `${base} jusqu'au poste` : base;
+  const poste = t.jusquAuPoste ? " jusqu'au poste" : "";
+  if (t.statut === "verifie" && !t.approximatif) return `${t.minutes} min${poste}`;
+  return `~${t.minutes} min${poste}, ${t.statut === "estimation" ? "estimation" : "approximatif"}`;
 }
 
 /**

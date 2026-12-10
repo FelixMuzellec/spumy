@@ -1,0 +1,133 @@
+// Phase 10 V3 — présentation unique (src/app/presentation, document 04). Tests du catalogue 07 : T-AFF-02 (7 niveaux de
+// publication), T-AFF-03 (bornes des paliers), T-AFF-05 (formats et unités), T-AFF-08 (raisons « à vérifier »),
+// T-ACC-07 (jauge en fourchette), MAP-08 (bornes 74 et 75 de « Favorables »), AC-UX-05 (termes interdits).
+// Usage : node tests/presentation-v3.mjs
+import * as A from "../src/app/presentation/index.js";
+import { securite } from "../src/bord/v3/securite.js";
+
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+
+// ——— T-AFF-02 : les 7 niveaux de publication (04 § 2.1) ———
+{
+  const n = A.favorabilite({ niveau: "nombre", valeur: 72 });
+  t("T-AFF-02 nombre : « 72/100 — Bon », jauge remplie à 72, pastille « 72 » au palier, bande au palier",
+    n.texte === "72/100 — Bon" && n.jauge.forme === "remplie" && n.jauge.valeur === 72 && n.pastille.texte === "72" && n.pastille.anneau === "palier" && n.bande === "palier" && n.palier?.word === "Bon");
+  const c = A.favorabilite({ niveau: "classe", valeur: 72 });
+  t("T-AFF-02 classe seule : « Bon » sans nombre, jauge sans remplissage, pastille « Bon »", c.texte === "Bon" && c.nombre === null && c.jauge.forme === "vide" && c.pastille.texte === "Bon" && c.palier?.word === "Bon" && !/\d/.test(c.texte));
+  const f = A.favorabilite({ niveau: "fourchette", bas: 60, haut: 75 });
+  t("T-AFF-02 fourchette : « 60 à 75 », piste neutre à deux repères, pastille « ≥ 60 » neutre ⚠, bande hachurée, aucun palier",
+    f.texte === "60 à 75" && f.jauge.forme === "bornes" && f.pastille.texte === "≥ 60" && f.pastille.anneau === "neutre" && f.pastille.alerte && f.bande === "hachure" && f.palier === null);
+  const q = A.favorabilite({ niveau: "qualitatif", bas: 40, haut: 85 });
+  t("T-AFF-02 qualitatif : « au moins Moyen », un repère, pastille « ≥ 40 », aucun palier", q.texte === "au moins Moyen" && q.jauge.forme === "borne" && q.pastille.texte === "≥ 40" && q.palier === null && q.bande === "hachure");
+  const a = A.favorabilite({ niveau: "aucune", raison: "marée du port inconnue" });
+  t("T-AFF-02 aucune note : « — » avec la raison, pastille « – », bande neutre", a.texte === "—" && a.raison === "marée du port inconnue" && a.pastille.texte === "–" && a.bande === "neutre" && a.palier === null);
+  const nr = A.favorabilite({ niveau: "non_recommande", valeur: 88, raison: "rafales de force 6" });
+  t("T-AFF-02 non recommandé : la Favorabilité n'est pas affichée, pastille grise barrée, bande grise",
+    nr.texte === "Non recommandé" && nr.nombre === null && !/88/.test(JSON.stringify(nr)) && nr.pastille.barre && nr.pastille.anneau === "gris" && nr.bande === "grise");
+  const hp = A.favorabilite({ niveau: "hors_plage", coef: 104 });
+  t("T-AFF-02 hors plage utile : « Hors plage utile du poste (coef. 104) », pastille vide", hp.texte === "Hors plage utile du poste (coef. 104)" && hp.pastille.anneau === "vide");
+  t("niveau de publication lu depuis le moteur (affichage, hors plage, sécurité)",
+    A.niveauPublication({ affichage: "nombre" }) === "nombre" && A.niveauPublication({ affichage: "classe" }) === "classe" && A.niveauPublication({ affichage: "nombre", securite: "DANGER" }) === "non_recommande"
+    && A.niveauPublication({ affichage: "non recommandé" }) === "non_recommande" && A.niveauPublication({ affichage: "aucune", horsPlage: true }) === "hors_plage" && A.niveauPublication({ affichage: "inattendu" }) === "aucune");
+  t("une note « nombre » sans valeur ne s'invente pas : « — »", A.favorabilite({ niveau: "nombre", valeur: null }).texte === "—");
+}
+
+// ——— T-AFF-03 : bornes des paliers ———
+{
+  const attendu = [[0, "Très faible"], [19, "Très faible"], [19.5, "Faible"], [20, "Faible"], [39, "Faible"], [40, "Moyen"], [59, "Moyen"], [60, "Bon"], [74, "Bon"], [75, "Très bon"], [89, "Très bon"], [90, "Excellent"], [100, "Excellent"]];
+  const ko = attendu.filter(([v, mot]) => A.favorabilite({ niveau: "nombre", valeur: v }).mot !== mot);
+  t("T-AFF-03 : bornes 0, 19, 20, 39, 40, 59, 60, 74, 75, 89, 90, 100 ; 19,5 → 20 (« Faible »)", ko.length === 0, JSON.stringify(ko));
+  t("T-AFF-03 : 19,5 s'affiche 20", A.favorabilite({ niveau: "nombre", valeur: 19.5 }).texte === "20/100 — Faible");
+  t("légende : 6 paliers contigus de 0 à 100", A.PALIERS.length === 6 && A.PALIERS[0].min === 0 && A.PALIERS[5].max === 100 && A.PALIERS.every((p, i) => i === 0 || p.min === A.PALIERS[i - 1].max + 1));
+}
+
+// ——— MAP-08 : « Favorables » ———
+{
+  const base = { niveau: /** @type {const} */ ("nombre"), securite: /** @type {const} */ ("SAFE"), aVerifier: false };
+  t("MAP-08 : 74 exclu, 75 gardé", !A.estFavorable({ ...base, valeur: 74 }) && A.estFavorable({ ...base, valeur: 75 }));
+  t("MAP-08 : classe seule gardée ; fourchette, « à vérifier » et sécurité non SAFE exclues",
+    A.estFavorable({ ...base, niveau: "classe", valeur: 80 }) && !A.estFavorable({ ...base, niveau: "fourchette", valeur: 80 }) && !A.estFavorable({ ...base, valeur: 90, aVerifier: true }) && !A.estFavorable({ ...base, valeur: 90, securite: "CAUTION" }));
+}
+
+// ——— T-ACC-07 et T-ACC-05 : noms accessibles ———
+{
+  const f = A.favorabilite({ niveau: "fourchette", bas: 60, haut: 75 });
+  t("T-ACC-07 : fourchette : meter, valuenow = borne basse, valuetext « de 60 à 75 »", f.aria.meter && f.aria.valuenow === 60 && f.aria.valuetext === "de 60 à 75");
+  const q = A.favorabilite({ niveau: "qualitatif", bas: 40, haut: 85 });
+  t("C-10 : qualitatif : valuenow = borne basse, valuetext « au moins Moyen »", q.aria.meter && q.aria.valuenow === 40 && q.aria.valuetext === "au moins Moyen");
+  const sansMeter = ["classe", "aucune", "non_recommande", "hors_plage"].map((n) => A.favorabilite({ niveau: /** @type {any} */ (n), valeur: 70, coef: 100 }));
+  t("C-10 : classe seule, sans note, non recommandé, hors plage : pas de meter", sansMeter.every((r) => !r.aria.meter && r.aria.valuenow === null));
+  const nr = A.favorabilite({ niveau: "non_recommande", valeur: 70, raison: "houle 3 m" });
+  t("T-ACC-05 : « non recommandé » nommé sans note ni palier", nr.aria.nom === "Non recommandé, houle 3 m" && !/Bon|70/.test(nr.aria.nom));
+}
+
+// ——— Confiance et sécurité (04 § 3 et § 4) ———
+{
+  const c = A.confiance({ score: 69, niveau: "moyenne" });
+  t("Confiance : « 69/100 — Moyenne », mot du niveau et non du palier, « ne change pas le rang »", c.texte === "69/100 — Moyenne" && c.mot === "Moyenne" && /ne change pas le rang/.test(c.aide));
+  t("Confiance inconnue écrite", A.confiance({ score: null, niveau: null }).texte === "Confiance inconnue");
+  const s = (/** @type {any} */ e, p = 0) => A.securite(e, { prudences: p });
+  t("sécurité : BLOCKED et DANGER « Non recommandé », octogone", s("BLOCKED").libelle === "Non recommandé" && s("DANGER").signe === "octogone");
+  t("sécurité : INSUFFICIENT_DATA « À vérifier » « ? » ; CAUTION triangle ; ambre", s("INSUFFICIENT_DATA").signe === "question" && s("CAUTION").signe === "triangle" && s("CAUTION").ton === "ambre");
+  t("sécurité : SAFE sans prudence « Aucune alerte connue », neutre, jamais vert, « vérifie sur place »", s("SAFE").libelle === "Aucune alerte connue" && s("SAFE").ton === "neutre" && /vérifie sur place/.test(s("SAFE").aide));
+  t("sécurité : SAFE avec prudence « Prudence »", s("SAFE", 1).libelle === "Prudence");
+  const moteur = ["SAFE", "CAUTION", "INSUFFICIENT_DATA", "DANGER", "BLOCKED"];
+  t("même libellé que le moteur pour chaque état (une valeur, un rendu)", moteur.every((e) => {
+    const lib = e === "SAFE" ? "Aucune alerte connue" : e === "DANGER" || e === "BLOCKED" ? "Non recommandé" : "À vérifier";
+    return s(e).libelle === lib;
+  }));
+  const ev = securite({ ventMs: 9, rafalesMs: 9, directionConnue: true, engagement: 1, houleConnue: true, houleM: 0.5, houleMaxM: 2, isolement: false, nuit: false, fermetureOfficielle: false, prevision: { ageMin: 60, couvreCreneau: true }, vigilance: { lue: true, couleur: "verte" } });
+  t("le libellé du moteur et celui de la présentation concordent sur un créneau réel", A.securite(ev.etat, { prudences: ev.prudences.length }).libelle === ev.libelle, `${ev.etat} ${ev.libelle}`);
+}
+
+// ——— T-AFF-08 : raisons « à vérifier » ———
+{
+  const cas = [
+    ["accès selon la marée inconnu, ou contrainte de marée que rien ne situe par rapport au créneau", "Accès selon la marée non documenté"],
+    ["niveau d'engagement du poste inconnu", "Engagement du poste non documenté"],
+    ["houle maximale du poste inconnue", "Houle supportée par le poste non documentée"],
+    ["réglementation locale non lue, ou application au poste à vérifier", "Réglementation locale non lue"],
+    ["position non contrôlée", "Position du poste à confirmer"],
+    ["Fenêtre non déterminable : marée du port inconnue", "Fenêtre non déterminable : marée du port inconnue"],
+    ["force 5 (rafales 9,0 m/s)", "Vent de force 5 (rafales 9,0 m/s)"],
+  ];
+  const ko = cas.filter(([e, a]) => A.raisonAVerifier(e) !== a);
+  t("T-AFF-08 : libellés uniques du document 04 § 5", ko.length === 0, JSON.stringify(ko.map(([e]) => [e, A.raisonAVerifier(e)])));
+  t("T-AFF-08 : note incomplète : « Données incomplètes : vent inconnu »", A.raisonAVerifier("note incomplète", { criteresInconnus: A.criteresInconnus([{ cle: "vent", pts: null }, { cle: "coef", pts: 20 }]) }) === "Données incomplètes : vent inconnu");
+}
+
+// ——— T-AFF-05 : formats et unités (04 § 7) ———
+{
+  t("T-AFF-05 fenêtre « HH:MM–HH:MM » ou « Fenêtre non déterminable : raison »", A.fenetre("07:30–11:00") === "07:30–11:00" && A.fenetre(null, "marée du port inconnue") === "Fenêtre non déterminable : marée du port inconnue");
+  t("T-AFF-05 vent en nœuds : « 14 nœuds de NO, rafales 22 »", A.vent({ ms: 7.2, deg: 315, rafalesMs: 11.3 }) === "14 nœuds de NO, rafales 22", A.vent({ ms: 7.2, deg: 315, rafalesMs: 11.3 }));
+  t("T-AFF-05 vent : direction et rafales inconnues écrites", A.vent({ ms: 5, deg: null, rafalesMs: null }) === "10 nœuds, direction inconnue, rafales inconnues");
+  t("T-AFF-05 houle « 1,4 m · 9 s · O »", A.houle({ m: 1.4, s: 9, deg: 270 }) === "1,4 m · 9 s · O");
+  t("T-AFF-05 eau « 12,5 °C » ; coefficient « coef. 92 »", A.eau(12.5) === "12,5 °C" && A.coefficient(92) === "coef. 92");
+  t("T-AFF-05 pression « 1 018 hPa, en baisse »", /^1\s018 hPa, en baisse$/u.test(A.pression(1018, "baisse")), A.pression(1018, "baisse"));
+  t("T-AFF-05 source et heure de Paris : « Open-Meteo (AROME), 06:00 »", A.sourceHeure("Open-Meteo (AROME)", "2026-12-10T05:00:00Z") === "Open-Meteo (AROME), 06:00");
+  t("OFF-03 âge : « il y a 40 min », « il y a 3 h »", A.age(40) === "il y a 40 min" && A.age(185) === "il y a 3 h");
+  const v = { minutes: 24, statut: /** @type {const} */ ("verifie"), jusquAuPoste: false };
+  const e = { minutes: 25, statut: /** @type {const} */ ("estimation"), jusquAuPoste: true };
+  t("T-AFF-05 temps : « 24 min » ; « ~25 min jusqu'au poste, estimation »", A.trajet(v) === "24 min" && A.trajet(e) === "~25 min jusqu'au poste, estimation" && A.trajet({ ...e, jusquAuPoste: false }) === "~25 min, estimation");
+  t("RTE-02 : jamais « vérifié » écrit, inconnu dit en clair", !/vérifié/.test(A.trajet(v) + A.trajet(e)) && A.trajet(null) === "temps de route inconnu");
+  t("C-25 bulle : « 3,4 km · 8 min », sinon « à vol d'oiseau » dit en clair", A.distanceTemps(3.4, { minutes: 8, statut: "verifie", jusquAuPoste: false }) === "3,4 km · 8 min" && A.distanceTemps(3.4, null) === "3,4 km à vol d'oiseau");
+  t("Vigilance non lue : jamais « aucune vigilance »", A.vigilance(null) === "Vigilance non lue : consulte vigilance.meteofrance.fr" && A.vigilance({ lue: true, couleur: "orange", at: "2026-12-10T05:00:00Z" }) === "Vigilance orange (Météo-France, 06:00)");
+  t("nœuds : bornes de Beaufort en m/s, nœuds à l'affichage seulement (force 6 dès 10,8 m/s = 21 nœuds)", A.noeuds(10.8) === 21 && A.cardinal(359) === "N" && A.cardinal(225) === "SO");
+}
+
+// ——— AC-UX-05 : termes interdits ———
+{
+  t("AC-UX-05 : termes interdits repérés", A.termesInterdits("Sécurité OK, sans danger, 7/10").length >= 3 && A.termesInterdits("Spot sûr").includes("sûr"));
+  t("AC-UX-05 : aucun faux positif (« sûrement », « assurer », « vérifie sur place »)", A.termesInterdits("sûrement ; assurer ; vérifie sur place ; Aucune alerte connue").length === 0);
+  const textes = [];
+  for (const n of ["nombre", "classe", "fourchette", "qualitatif", "aucune", "non_recommande", "hors_plage"]) {
+    const r = A.favorabilite({ niveau: /** @type {any} */ (n), valeur: 77, bas: 60, haut: 75, coef: 100 });
+    textes.push(r.texte, r.pastille.texte, r.aria.nom, r.aria.valuetext ?? "");
+  }
+  for (const e of ["SAFE", "CAUTION", "INSUFFICIENT_DATA", "DANGER", "BLOCKED"]) { const s = A.securite(/** @type {any} */ (e)); textes.push(s.libelle, s.aide); }
+  t("AC-UX-05 : aucun terme interdit dans les textes produits par la présentation", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length).join(" | "));
+}
+
+console.log(`[presentation-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);
