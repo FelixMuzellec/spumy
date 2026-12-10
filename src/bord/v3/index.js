@@ -32,6 +32,7 @@ const declencheursEau = (c, f) => ({
   eauChaude: fini(c.eauC) && c.eauC > EAU_CHAUDE_C,
   eauLointaine: fini(c.eauC) && !(fini(c.eauMailleKm) && c.eauMailleKm <= 15),
   plancherAbri: f.presence?.plancherAbri === true,
+  regimeDeduit: c.regimeDeduit === true,
 });
 /** Déclencheurs liés aux règles (plage inférée, nuit d'hiver, lune, nuages, Cotentin au printemps). @param {Creneau} c @param {Favorabilite} f */
 const declencheursRegles = (c, f) => ({

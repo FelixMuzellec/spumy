@@ -153,6 +153,7 @@ Le cas : le coefficient du jour sort de la plage utile documentée du poste (aud
 | Cotentin, de mars à mai (AP-08, phase 7) | preuves des règles | 30 |
 | plancher d'hiver de l'abri utilisé | domaine | 60 |
 | eau utilisée dont la maille est à plus de 15 km du poste, ou inconnue | domaine | 60 |
+| régime du poste déduit de son type (règle de `01-CONTRAT.md` § 4, reprise) | domaine | 80 |
 
 - La règle du Cotentin (30) retire le nombre affiché (Confiance faible, § 5 de `01-CONTRAT.md`) : effet voulu, la transition entre deux sous-populations n'étant documentée par aucun marquage ; elle ne change jamais le rang (PF-08).
 - Conséquence voulue : tant que la présence est au niveau 4, la Confiance BORD est « moyenne » au mieux.

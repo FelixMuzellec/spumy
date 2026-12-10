@@ -86,6 +86,7 @@ export const DECLENCHEURS = Object.freeze([
   { cle: "cotentinPrintemps", dimension: "preuvesRegles", valeur: 30, texte: "Cotentin au printemps : aucun marquage" },
   { cle: "plancherAbri", dimension: "domaine", valeur: 60, texte: "plancher d'hiver de l'abri utilisé" },
   { cle: "eauLointaine", dimension: "domaine", valeur: 60, texte: "eau lue à plus de 15 km du poste, ou à distance inconnue" },
+  { cle: "regimeDeduit", dimension: "domaine", valeur: 80, texte: "régime du poste déduit de son type (01-CONTRAT § 4)" },
 ]);
 /** @type {readonly import("./types.js").Dimension[]} */
 export const DIMENSIONS = Object.freeze(["donnees", "couverture", "accord", "preuvesRegles", "preuvesPoste", "domaine"]);

@@ -17,6 +17,7 @@
  * @typedef {object} Creneau
  * @property {number} [mois] 1 à 12, heure de Paris
  * @property {Regime} [regime]
+ * @property {boolean} [regimeDeduit]
  * @property {NombreOuInconnu} [eauC]
  * @property {NombreOuInconnu} [eauMailleKm]
  * @property {"prime" | "bon" | null} [fenetre]

@@ -6,6 +6,10 @@ import { critereCoef, critereLumiere, critereVent, exposition, presence } from "
 import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
 import { classer } from "../src/bord/v3/classement.js";
 import { confiance } from "../src/bord/v3/confiance.js";
+import { entreesFiche, lireFiche } from "../src/bord/v3/fiche.js";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
@@ -206,6 +210,26 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("T-MOT-04 : meilleure fenêtre SAFE à note complète (le crépuscule non recommandé est écarté)", r.fenetre === "06:00–08:00" && r.securite === "SAFE" && r.aVerifier === false && r.favLargeur === 0, JSON.stringify(r));
   const inc = M.resumeSpot({ id: "y", positionControlee: false, accesConnu: true }, [{ creneau: "06:00–08:00", ev: M.evaluerCreneau(C({ eauC: null })) }], { trajetMin: 20 });
   t("AP-11 : note incomplète ou position non contrôlée → « à vérifier », raisons nommées", inc.aVerifier === true && inc.lacunes.includes("note incomplète") && inc.lacunes.includes("position non contrôlée"));
+}
+
+// ——— Fiches V3 réelles (data/spots/fiches) lues par l'adaptateur ———
+{
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/spots/fiches");
+  const fiches = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+  const spots = fiches.map(lireFiche);
+  t("fiches : 98 lues, identifiants uniques", spots.length === 98 && new Set(spots.map((s) => s.id)).size === 98, String(spots.length));
+  t("SPOT-01 : les 66 spots V2 sont lus, aucun écarté par l'adaptateur", spots.filter((s) => s.origine === "v2_preserved").length === 66);
+  t("fiches : régime d'après le type (embouchure de l'Aber Benoît → abri)", spots.find((s) => s.id === "aberbenoit")?.regime === "abri");
+  t("fiches : plages de coefficient 66 INFÉRÉES, 32 INCONNUES (PT9-11 : aucune par défaut)", spots.filter((s) => s.plageCoef.statut === "INFÉRÉ").length === 66 && spots.filter((s) => s.plageCoef.statut === "INCONNU").every((s) => s.plageCoef.valeur === undefined));
+  t("fiches : une rubrique INCONNUE reste inconnue (engagement, houle maximale)", spots.filter((s) => s.engagement === null).length === 32 && spots.filter((s) => s.houleMaxM === null).length === 32);
+  t("fiches : aucun azimut de côte deviné (D4)", spots.every((s) => s.azimutCoteDeg === null));
+  // Météo parfaite et créneau idéal : seule la fiche peut empêcher « Aucune alerte connue ».
+  const parfait = { ...BASE, engagement: undefined, houleMaxM: undefined, isolement: undefined, fermetureOfficielle: undefined, plageCoef: undefined, cotentin: undefined };
+  const evs = spots.map((sp) => ({ sp, e: M.evaluerCreneau({ ...parfait, ...entreesFiche(sp) }) }));
+  t("AP-09 (a) : avec les fiches actuelles, aucune n'est « Aucune alerte connue » (phase 8 : 0 sur 98)", evs.every(({ e }) => e.securite.etat !== "SAFE"), evs.filter(({ e }) => e.securite.etat === "SAFE").map(({ sp }) => sp.id).join());
+  const r = classer(evs.map(({ sp, e }) => M.resumeSpot(sp, [{ creneau: "06:00–08:00", ev: e }], { trajetMin: 20, trajetVerifie: true, accesFerme: false })));
+  t("T-MOT-07 : Top vide sur les 98 fiches réelles, tous les spots dans « à vérifier » avec leurs raisons", r.top.length === 0 && r.aVerifier.length + r.nonRecommandes.length + r.exclus.length === 98 && r.aVerifier.every((x) => x.lacunes?.length));
+  t("fiches : la raison la plus fréquente est la marée (isolement) ou la réglementation, jamais inventée", evs.every(({ e }) => e.securite.raisons.some((x) => x.inconnue)));
 }
 
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);

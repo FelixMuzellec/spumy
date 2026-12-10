@@ -77,6 +77,21 @@ Règles de contrat :
 - `JournalEntry.conditions.prevues` est écrit au Start (valeurs prévues des variables du moteur sur le créneau, modèle et heure de la prévision) et n'est jamais réécrit ; que l'apprentissage le lise à la place de `observees` est validé par Félix (3 déc. 2026, 18 h 25) ; une sortie saisie après coup lit la prévision archivée de son créneau (document 03 § 3.2).
 - `Spot.azimutCoteDeg` (nombre ou `null`, avec sa source) : orientation de la côte du spot, pour le vent rapporté à la côte (D4, accepté par Félix le 3 déc. 2026, 17 h 59) ; `null` = pas de terme, jamais une valeur devinée.
 
+**Lecture des fiches V3 par le moteur (phase 10, `src/bord/v3/fiche.js`, testée sur les 98 fiches)** : une rubrique `INCONNU` reste `null`, jamais une valeur V2 reprise en silence.
+
+| Rubrique de la fiche | Entrée du moteur |
+| --- | --- |
+| `environment.milieu.texte` | `regime` (abri : havre, ria, estuaire, embouchure ; plage ; sinon roche), `regimeDeduit` (Confiance, domaine 80) |
+| `conditions.defavorables.valeur.exposition_deg`, `conditions.favorables.valeur.abri_deg` | angles exposés et abrités (critère « vent et mer » sans azimut) |
+| `tide_approaches.coefficients` (statut, valeur) | `plageCoef` (PT9-11) ; phases de marée → fenêtres (référence BM ou PM, heures, priorité) |
+| `safety.engagement`, `houle_max_m`, `coef_max` | `engagement`, `houleMaxM`, `coefMaxDur` |
+| `safety.acces_maree` et `windows.securite` | `isolement` : aucune contrainte → non ; contrainte sans fenêtre de sécurité documentée, ou accès inconnu → inconnu (D6-21) |
+| `quality.criteres.QUAL-6` | `fermetureOfficielle` : non seulement si la règle locale est lue et sans réserve ; sinon inconnue |
+| `quality.statut`, `quality.criteres.QUAL-3` | « preuves du poste » (statut, position contrôlée) |
+| `access.stationnement` | accès connu (lacune « accès inconnu » sinon) |
+| position | `cotentin` (règle de Confiance AP-08 seulement, jamais affichée, PF-09) |
+| `legacy.champs_non_repris` (secteur, distance fixe, Pertinence) | jamais lus |
+
 ## 3. Services, API, permissions, erreurs, repli
 
 | Service | Hôte | Ce qui est envoyé (minimum, PRV-03) | Délai, essais | Cache | Erreur | Repli à l'écran |
