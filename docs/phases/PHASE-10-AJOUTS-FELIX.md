@@ -50,8 +50,8 @@ Règles habituelles de qualification :
    - Source : un commentaire YouTube vieux d'environ un an, dans lequel l'auteur d'une vidéo de prise d'un bar dit avoir pêché « à Cherbourg à la porte du Homet ».
    - À vérifier en priorité : le droit d'accès. Le Homet touche au port militaire, avec des zones réglementées ou interdites. Un poste dont l'accès est interdit n'entre pas ; il est consigné comme écarté, avec sa source.
 2. **Pellay.**
-   - Source : une photo de Félix (panneau « Pellay », impasse, terre-plein, pins, armoiries d'une commune). La photo n'a pas de position GPS et la commune n'est pas identifiée.
-   - Retrouver le lieu par des sources publiques.
+   - Source : une photo de Félix (panneau « Pellay », impasse, terre-plein, pins, armoiries d'une commune). La photo n'a pas de position GPS. Félix précise (10 déc. 2026, 13 h 57) : « Pellay désigne un lieu-dit situé à Beuzec-Cap-Sizun », la même commune que la Pointe du Millier.
+   - Situer le lieu-dit par des sources publiques (cadastre, IGN, BAN), et le rapprocher de la Pointe du Millier et de `trenaouret` (même secteur ?).
    - Si aucune source publique n'en fait un poste de pêche, c'est un spot personnel de Félix : il reste hors du dépôt public (CLAUDE.md : « ni coordonnée de spot personnel »), et on demande à Félix s'il veut le rendre public.
    - La photo n'entre jamais dans le dépôt.
 3. **Pointe du Millier, Beuzec-Cap-Sizun (Finistère).**
