@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import * as P from "../src/core/position/position.js";
 import * as R from "../src/core/routage/routage.js";
 import * as IGN from "../src/core/routage/ign.js";
+import * as OM from "../src/core/meteo/openmeteo.js";
+import { meteoCreneau, serieOpenMeteo, forceBeaufort } from "../src/bord/v3/index.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -110,6 +112,64 @@ const N = Date.UTC(2026, 11, 10, 8);
   const q = IGN.file(4, () => horloge, async (ms) => { horloge += ms; });
   await Promise.all(Array.from({ length: 9 }, () => q(async () => { departs.push(horloge); })));
   t("IGN : file unique, 4 appels par seconde au plus", departs.slice(0, 4).every((x) => x === 0) && departs[4] >= 1000 && departs[8] >= 2000, departs.join(","));
+}
+
+// ——— Open-Meteo (06 § 3 ; DAT-01, DAT-02, PRV-03, AP-04, PT9-01) ———
+{
+  const H0 = Date.UTC(2026, 11, 10, 0) / 1000, n = 72, heures = Array.from({ length: n }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+  const arome = (o) => (o.sansArome ? {} : { wind_speed_10m_meteofrance_seamless: plat(5), wind_gusts_10m_meteofrance_seamless: plat(7), wind_direction_10m_meteofrance_seamless: plat(300), cloud_cover_meteofrance_seamless: plat(40) });
+  const point = (lat, lon, o = {}) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...arome(o),
+    wind_speed_10m_ecmwf_ifs025: plat(6), wind_gusts_10m_ecmwf_ifs025: plat(8), wind_direction_10m_ecmwf_ifs025: plat(310), cloud_cover_ecmwf_ifs025: plat(50) } });
+  const mar = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.8), sea_surface_temperature: plat(11.5) } });
+  const coords = (u, k) => new URL(u).searchParams.get(k).split(",").map(Number);
+  /** Faux service : réponses multi-points ; `pannes` : suite de statuts ou d'erreurs à rendre d'abord. */
+  const faux = (pannes = [], o = {}) => {
+    const appels = [];
+    const f = async (u) => {
+      appels.push(u);
+      const p = pannes.shift();
+      if (p === "reseau") throw new Error("réseau");
+      if (typeof p === "number") return { status: p, json: async () => ({}) };
+      const la = coords(u, "latitude"), lo = coords(u, "longitude");
+      const r = la.map((x, i) => (u.includes("/marine") ? mar(x, lo[i]) : point(x, lo[i], o)));
+      return { status: 200, json: async () => (r.length === 1 ? r[0] : r) };
+    };
+    return { f, appels };
+  };
+  const pts = Array.from({ length: 120 }, (_, i) => ({ id: `s${i}`, lat: 47 + i * 0.02, lon: -4 }));
+  const s1 = faux(), c = OM.cacheMemoire();
+  const r1 = await OM.lireMeteo(pts, { fetch: s1.f, maintenantMs: N, cache: c, attendre: async () => {} });
+  t("Open-Meteo : 120 points regroupés en 3 lots (6 appels HTTP), budget compté par point (240)", s1.appels.length === 6 && r1.appels === 240 && Object.values(r1.parId).every(Boolean));
+  t("PRV-03 : seules les coordonnées des spots (2 décimales) partent, vers les deux hôtes prévus", s1.appels.every((u) => (u.startsWith(OM.HOTES.prevision + "/") || u.startsWith(OM.HOTES.marine + "/")) && !/ip=|address|adresse|timezone=auto/.test(u) && coords(u, "latitude").every((x) => /^\d+(\.\d{1,2})?$/.test(String(x)))));
+  t("DAT-01 : vent en m/s, heures en secondes UTC", s1.appels.filter((u) => u.includes("/forecast")).every((u) => /wind_speed_unit=ms/.test(u) && /timeformat=unixtime/.test(u) && /timezone=GMT/.test(u)));
+  const s2 = faux();
+  await OM.lireMeteo(pts, { fetch: s2.f, maintenantMs: N + 59 * 6e4, cache: c });
+  t("cache d'1 h : aucun appel avant l'heure", s2.appels.length === 0);
+  await OM.lireMeteo(pts, { fetch: s2.f, maintenantMs: N + 61 * 6e4, cache: c, attendre: async () => {} });
+  t("cache d'1 h : relu après l'heure", s2.appels.length === 6);
+  const deux = await OM.lireMeteo([{ id: "a", lat: 48.301, lon: -4.5 }, { id: "b", lat: 48.302, lon: -4.5 }], { fetch: faux().f, maintenantMs: N });
+  t("points de la même maille (0,01°) : une seule demande", deux.appels === 2 && deux.parId.a && deux.parId.b);
+  const s4 = faux([503]);
+  const r4 = await OM.lireMeteo(pts.slice(0, 1), { fetch: s4.f, maintenantMs: N, attendre: async () => {} });
+  t("5xx : un seul nouvel essai, puis la réponse", r4.parId.s0 && s4.appels.length === 3);
+  const s5 = faux([429, 429]);
+  const r5 = await OM.lireMeteo(pts.slice(0, 1), { fetch: s5.f, maintenantMs: N, attendre: async () => {} });
+  t("429 : aucun nouvel essai (SERVICE_QUOTA), point sans météo", r5.parId.s0 === null && r5.erreurs.some((e) => e.code === "SERVICE_QUOTA") && s5.appels.length === 2);
+  const c6 = OM.cacheMemoire();
+  await OM.lireMeteo(pts.slice(0, 1), { fetch: faux().f, maintenantMs: N, cache: c6 });
+  const r6 = await OM.lireMeteo(pts.slice(0, 1), { fetch: faux(["reseau", "reseau", "reseau", "reseau"]).f, maintenantMs: N + 3 * 36e5, cache: c6, attendre: async () => {} });
+  t("AP-04 : hors ligne, la dernière valeur connue sert avec son âge (3 h)", r6.parId.s0?.ageMs === 3 * 36e5 && r6.erreurs.some((e) => e.code === "RESEAU_HORS_LIGNE"));
+  const r7 = await OM.lireMeteo(pts.slice(0, 1), { fetch: faux(Array(4).fill("reseau")).f, maintenantMs: N + 13 * 36e5, cache: c6, attendre: async () => {} });
+  t("PT9-01 : au-delà de 12 h, plus de météo (le moteur met la sécurité « à vérifier »)", r7.parId.s0 === null);
+  const r8 = await OM.lireMeteo(pts.slice(0, 1), { fetch: faux([], { sansArome: true }).f, maintenantMs: N });
+  t("AP-04 : AROME absent → ECMWF en principal, sans second, source écrite", r8.parId.s0?.secours === true && r8.parId.s0.second === null && r8.parId.s0.source === "Open-Meteo (ECMWF)" && r8.parId.s0.principal?.hourly.wind_speed_10m[0] === 6);
+  const v = OM.validerPoint({ latitude: 48, longitude: -4, hourly: { time: [H0, H0 + 3600], wind_speed_10m: [5, 400], wave_height: [-1, 2] } }, ["wind_speed_10m", "wave_height"]);
+  t("validation : valeur hors bornes → inconnue (null), jamais une valeur par défaut", v.hourly.wind_speed_10m.join() === "5," && v.hourly.wave_height.join() === ",2");
+  t("validation : heures en désordre → réponse refusée", OM.validerPoint({ latitude: 48, longitude: -4, hourly: { time: [H0 + 3600, H0], wind_speed_10m: [1, 2] } }, ["wind_speed_10m"]) === null);
+  const m = r1.parId.s0;
+  const serie = serieOpenMeteo({ principal: m.principal, second: m.second, marine: m.marine, poste: { lat: 47, lon: -4 }, recupereLe: m.recupereLe });
+  const mc = meteoCreneau(serie, Date.UTC(2026, 11, 10, 8), Date.UTC(2026, 11, 10, 11), N, forceBeaufort);
+  t("DAT-02 : la sortie de l'adaptateur nourrit le moteur sans conversion (vent 5 m/s, houle 0,8 m, accord des modèles)", mc.ventMs === 5 && Array.isArray(mc.houleM) && mc.houleM[0] === 0.8 && mc.accord?.ecartBeaufort != null, JSON.stringify(mc).slice(0, 200));
 }
 
 console.log(`[services-v3] ${pass}/${pass + fail}`);
