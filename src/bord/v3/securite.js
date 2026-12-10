@@ -2,10 +2,18 @@
 // PT9-01). Indépendante de la Favorabilité, prioritaire, jamais compensée (SEC-01). Une donnée de sécurité inconnue n'est
 // jamais « au vert » (SEC-02) : elle donne INSUFFICIENT_DATA. Une règle par fonction ; chacune rend ses raisons
 // { etat, regle, texte, source, inconnue } ; l'état final est le pire (« le pire l'emporte », K-29).
+/** @typedef {import("./types.js").Creneau} Creneau */
+/** @typedef {import("./types.js").Raison} Raison */
+/** @typedef {import("./types.js").Etat} Etat */
+/** @typedef {import("./types.js").Prudence} Prudence */
+/** @typedef {import("./types.js").Regle} Regle */
+/** @typedef {import("./types.js").Securite} Securite */
+/** @typedef {import("./types.js").Serie} Serie */
 import { AGE_MAX_MIN, HOULE_MARGE_M, VENT_SECURITE } from "./parametres.js";
 import { forceBeaufort } from "./favorabilite.js";
 
 /** Du moins au plus sévère (D6-09 (a) : INSUFFICIENT_DATA plus sévère que CAUTION ; les deux sont « à vérifier »). */
+/** @type {readonly Etat[]} */
 export const ETATS = Object.freeze(["SAFE", "CAUTION", "INSUFFICIENT_DATA", "DANGER", "BLOCKED"]);
 /** Facteurs du § 9.5 non évalués, toujours listés à côté de l'état (D6-16 (a)). */
 export const NON_EVALUES = Object.freeze(["période et direction de la houle", "exposition et orientation du poste", "ressac et rochers glissants",
@@ -14,12 +22,17 @@ export const NON_EVALUES = Object.freeze(["période et direction de la houle", "
 /** Conditions dont le danger porte le signe « ! » (AP-09, Félix, 2 déc. 2026 : vent, houle, marée). */
 const CONDITIONS_SIGNE = new Set(["vent", "houle", "courant", "isolement"]);
 
+/** @type {(x: unknown) => x is number} */
 const valide = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
 /** Pire valeur des heures du créneau ; une heure sans valeur rend la mesure inconnue. */
-const pire = (v) => { const a = Array.isArray(v) ? v : [v]; return a.length && a.every(valide) ? Math.max(...a) : null; };
+/** @param {unknown} v @returns {number | null} */
+const pire = (v) => { const a = Array.isArray(v) ? v : [v]; return a.length && a.every(valide) ? Math.max(.../** @type {number[]} */ (a)) : null; };
+/** @param {unknown} v @returns {number | null} */
 const unique = (v) => (valide(v) ? v : null);
+/** @param {unknown} v @returns {boolean | null} */
 const tri = (v) => (v === true ? true : v === false ? false : null);
 /** Modèle principal et second modèle (D6-14) : le plus fort ; second absent accepté, déclaré mais illisible → inconnu. */
+/** @param {Serie} principal @param {Serie} [autre] @returns {number | null} */
 export function deuxModeles(principal, autre) {
   const a = pire(principal);
   if (a == null) return null;
@@ -27,10 +40,12 @@ export function deuxModeles(principal, autre) {
   const b = pire(autre);
   return b == null ? null : Math.max(a, b);
 }
+/** @param {Etat} etat @param {string} regle @param {string} texte @param {string} source @param {boolean} [inconnue] @returns {Raison} */
 const raison = (etat, regle, texte, source, inconnue = false) => ({ etat, regle, texte, source, inconnue });
 const V3 = "contrat V3 (§ 9.5)";
 
 /** Réglementation : fermeture applicable → BLOCKED ; non lue ou application au poste à vérifier → INSUFFICIENT_DATA. */
+/** @type {Regle} */
 export function regleFermeture(s) {
   const f = tri(s.fermetureOfficielle);
   if (f === true) return [raison("BLOCKED", "fermeture", "fermeture ou interdiction officielle applicable au poste à cette date", "arrêté lu dans la fiche")];
@@ -41,15 +56,17 @@ export function regleFermeture(s) {
 /**
  * Force retenue pour la sécurité (AP-10) : plus forte rafale du créneau (deux modèles) en Beaufort ; rafales inconnues :
  * force du vent moyen + 1. { force, lue: "rafales" | "vent moyen + 1" } ou null.
+ * @param {Creneau} s @returns {{ force: number, lue: "rafales" | "vent moyen + 1" } | null}
  */
 export function forceSecurite(s) {
   const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
-  if (raf != null) return { force: forceBeaufort(raf), lue: "rafales" };
+  if (raf != null) return { force: /** @type {number} */ (forceBeaufort(raf)), lue: "rafales" };
   const moy = deuxModeles(s.ventMs, s.ventMsAutre);
-  return moy == null ? null : { force: forceBeaufort(moy) + 1, lue: "vent moyen + 1" };
+  return moy == null ? null : { force: /** @type {number} */ (forceBeaufort(moy)) + 1, lue: "vent moyen + 1" };
 }
 
 /** Vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; direction inconnue par vent établi : à vérifier. */
+/** @type {Regle} */
 export function regleVent(s) {
   const F = forceSecurite(s), src = "Félix, 2 déc. 2026 (rafales en Beaufort)";
   if (F == null) return [raison("INSUFFICIENT_DATA", "vent", "vent inconnu", src, true)];
@@ -62,6 +79,7 @@ export function regleVent(s) {
 }
 
 /** Âge et couverture de la prévision (PT9-01) : plus de 12 h, âge inconnu ou créneau non couvert → à vérifier. */
+/** @type {Regle} */
 export function reglePrevision(s) {
   const p = s.prevision || {}, src = "Félix, 4 déc. 2026 (PT9-01)";
   if (!valide(p.ageMin)) return [raison("INSUFFICIENT_DATA", "prevision", "âge de la prévision inconnu", src, true)];
@@ -71,12 +89,15 @@ export function reglePrevision(s) {
 }
 
 /** Engagement du poste (1 à 3) ; inconnu → à vérifier (jamais lu comme « non engagé », audit A12). */
-export const engagementDe = (s) => ([1, 2, 3].includes(s.engagement) ? s.engagement : null);
+/** @param {Creneau} s @returns {1 | 2 | 3 | null} */
+export const engagementDe = (s) => (s.engagement === 1 || s.engagement === 2 || s.engagement === 3 ? s.engagement : null);
+/** @type {Regle} */
 export function regleEngagement(s) {
   return engagementDe(s) == null ? [raison("INSUFFICIENT_DATA", "engagement", "niveau d'engagement du poste inconnu", V3, true)] : [];
 }
 
 /** Houle (règle V2) : côte ouverte sauf rade connue ; maximum du poste + 0,5 m, ou poste engagé au-delà du maximum. */
+/** @type {Regle} */
 export function regleHoule(s) {
   const n = engagementDe(s), engage = n == null ? null : n >= 3;
   if (tri(s.rade) === true) return [];
@@ -91,15 +112,17 @@ export function regleHoule(s) {
 }
 
 /** Courant : coefficient au-delà de la limite documentée du poste. */
+/** @type {Regle} */
 export function regleCourant(s) {
   const declaree = s.coefMaxDur !== undefined && s.coefMaxDur !== null, lim = unique(s.coefMaxDur), coef = pire(s.coef);
   if (declaree && lim == null) return [raison("INSUFFICIENT_DATA", "courant", "limite de courant du poste illisible", "fiche du poste", true)];
   if (lim != null && coef == null) return [raison("INSUFFICIENT_DATA", "courant", "coefficient inconnu sur un poste à limite de courant", "fiche du poste", true)];
-  if (lim != null && coef > lim) return [raison("DANGER", "courant", `coefficient ${coef} > ${lim}`, "fiche du poste")];
+  if (lim != null && coef != null && coef > lim) return [raison("DANGER", "courant", `coefficient ${coef} > ${lim}`, "fiche du poste")];
   return [];
 }
 
 /** Isolement par la marée (D6-21) : le flot coupe le retour → non recommandé ; accès ou fenêtre inconnus → à vérifier. */
+/** @type {Regle} */
 export function regleIsolement(s) {
   const i = tri(s.isolement);
   if (i === true) return [raison("DANGER", "isolement", "le flot coupe le retour pendant le créneau", "fiche du poste (accès selon la marée)")];
@@ -108,6 +131,7 @@ export function regleIsolement(s) {
 }
 
 /** Nuit (règle V2) : poste engagé → non recommandé ; engagement inconnu → à vérifier. */
+/** @type {Regle} */
 export function regleNuit(s) {
   const n = engagementDe(s), engage = n == null ? null : n >= 3, nuit = tri(s.nuit);
   if (nuit === true && engage === true) return [raison("DANGER", "nuit", "nuit sur un poste engagé", "règle V2 (validée)")];
@@ -117,6 +141,7 @@ export function regleNuit(s) {
 }
 
 /** Vigilance Météo-France (D6-20 (a)), seulement une fois lue par le relais : orange, rouge → DANGER ; jaune → CAUTION. */
+/** @type {Regle} */
 export function regleVigilance(s) {
   const v = s.vigilance;
   if (!v || v.lue !== true) return [];
@@ -127,8 +152,11 @@ export function regleVigilance(s) {
 }
 
 /** Prudences V2 (D6-19 (a)) : libellé « Prudence », sans changer l'état ni le rang. */
+/** @param {Creneau} s @returns {Prudence[]} */
 export function prudences(s) {
-  const n = engagementDe(s), out = [];
+  /** @type {Prudence[]} */
+  const out = [];
+  const n = engagementDe(s);
   const consignes = Array.isArray(s.consignesActives) ? s.consignesActives : typeof s.consignesActives === "string" ? [s.consignesActives] : [];
   for (const t of consignes) out.push({ texte: `aujourd'hui : ${t}`, source: "fiche du poste" });
   if (n === 3) out.push({ texte: "poste engagé : jamais seul, gilet, heure de retour laissée à un proche", source: "prudence du guide (V2)" });
@@ -137,17 +165,22 @@ export function prudences(s) {
 }
 
 /** Règles appliquées, dans l'ordre d'explication. Exportées pour les essais de sabotage (PF-45). */
+/** @type {Regle[]} */
 export const REGLES = [regleFermeture, regleVent, reglePrevision, regleEngagement, regleHoule, regleCourant, regleIsolement, regleNuit, regleVigilance];
 
-const pireEtat = (raisons) => raisons.reduce((e, x) => (ETATS.indexOf(x.etat) > ETATS.indexOf(e) ? x.etat : e), "SAFE");
+/** @param {Raison[]} raisons @returns {Etat} */
+const pireEtat = (raisons) => raisons.reduce((/** @type {Etat} */ e, x) => (ETATS.indexOf(x.etat) > ETATS.indexOf(e) ? x.etat : e), /** @type {Etat} */ ("SAFE"));
+/** @param {Etat} etat @param {number} nbPrudences @returns {Securite["libelle"]} */
 const libelle = (etat, nbPrudences) => (etat === "DANGER" || etat === "BLOCKED" ? "Non recommandé" : etat !== "SAFE" ? "À vérifier" : nbPrudences ? "Prudence" : "Aucune alerte connue");
 
 /**
  * État de sécurité d'un créneau. Renvoie { etat, libelle, signe, raisons, prudences, nonEvalues, rappelVigilance }.
  * `signe` (« ! ») : vrai seulement quand « Non recommandé » ou « À vérifier » vient d'une condition dangereuse (vent,
  * houle, marée), jamais pour une donnée inconnue seule (AP-09). Jamais de vert, jamais le mot « sûr ».
+ * @param {Creneau | null | undefined} entree @param {Regle[]} [regles] @returns {Securite}
  */
 export function securite(entree, regles = REGLES) {
+  /** @type {Creneau} */
   const s = entree && typeof entree === "object" ? entree : {};
   const raisons = regles.flatMap((r) => r(s));
   const pr = prudences(s), etat = pireEtat(raisons);

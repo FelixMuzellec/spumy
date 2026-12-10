@@ -74,6 +74,7 @@ export const STATUT_POSTE = Object.freeze({ TOP_TIER: 100, corroboree: 80, a_ver
  * Déclencheurs de la Confiance (PT9-09, 4 déc. 2026 ; valeurs HYPOTHÈSE, validation V-11) : chacun plafonne une dimension.
  * Table du contrat 02, AP-08 ; l'ordre ici est celui de la table.
  */
+/** @type {readonly { cle: string, dimension: import("./types.js").Dimension, valeur: number, texte: string }[]} */
 export const DECLENCHEURS = Object.freeze([
   { cle: "prevision6a12h", dimension: "donnees", valeur: 50, texte: "prévision récupérée depuis 6 à 12 h" },
   { cle: "unSeulModele", dimension: "accord", valeur: 40, texte: "un seul modèle de vent" },
@@ -86,6 +87,7 @@ export const DECLENCHEURS = Object.freeze([
   { cle: "plancherAbri", dimension: "domaine", valeur: 60, texte: "plancher d'hiver de l'abri utilisé" },
   { cle: "eauLointaine", dimension: "domaine", valeur: 60, texte: "eau lue à plus de 15 km du poste, ou à distance inconnue" },
 ]);
+/** @type {readonly import("./types.js").Dimension[]} */
 export const DIMENSIONS = Object.freeze(["donnees", "couverture", "accord", "preuvesRegles", "preuvesPoste", "domaine"]);
 export const NOM_DIMENSION = Object.freeze({ donnees: "données", couverture: "couverture", accord: "accord des modèles",
   preuvesRegles: "preuves des règles", preuvesPoste: "preuves du poste", domaine: "domaine de validité" });

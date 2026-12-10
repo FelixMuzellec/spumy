@@ -1,6 +1,13 @@
 // MOTEUR BORD V3 — assemblage (contrat 02). Un créneau : sécurité, Favorabilité, Confiance, chacune à part ; un spot :
 // la fenêtre qui sert au rang est la meilleure fenêtre SAFE à note complète du jour (AP-11), sinon la meilleure borne
 // basse pour l'ordre d'affichage du groupe « à vérifier ». Le classement (classement.js) ne lit que ce résumé.
+/** @typedef {import("./types.js").Creneau} Creneau */
+/** @typedef {import("./types.js").Favorabilite} Favorabilite */
+/** @typedef {import("./types.js").Evaluation} Evaluation */
+/** @typedef {import("./types.js").CreneauEvalue} CreneauEvalue */
+/** @typedef {import("./types.js").SpotClasse} SpotClasse */
+/** @typedef {import("./types.js").Declencheurs} Declencheurs */
+/** @typedef {{ id: string, positionControlee?: boolean, accesConnu?: boolean }} SpotFiche */
 import { confiance, dimAccord, dimCouverture, dimDonnees, dimPreuvesPoste, dimPreuvesRegles, publier } from "./confiance.js";
 import { favorabilite } from "./favorabilite.js";
 import { EAU_CHAUDE_C } from "./parametres.js";
@@ -12,29 +19,37 @@ export { confiance, publier } from "./confiance.js";
 export { favorabilite, forceBeaufort, presence } from "./favorabilite.js";
 export { securite, ETATS, NON_EVALUES, REGLES } from "./securite.js";
 
+/** @type {(x: unknown) => x is number} */
 const fini = (x) => typeof x === "number" && Number.isFinite(x);
 
-/** Déclencheurs de la Confiance actifs pour ce créneau (PT9-09), lus sur la Favorabilité calculée et les entrées. */
-export function declencheursActifs(c, f) {
-  const age = c.prevision?.ageMin, coef = f.criteres.find((x) => x.cle === "coef"), lum = f.criteres.find((x) => x.cle === "lumiere");
-  return {
-    prevision6a12h: fini(age) && age >= 360 && age <= 720,
-    unSeulModele: !fini(c.accord?.ecartBeaufort),
-    plageCoefInferee: coef?.plageInferee === true,
-    eauChaude: fini(c.eauC) && c.eauC > EAU_CHAUDE_C,
-    bonusNuitHiver: lum?.bonusNuitHiver === true,
-    luneVisible: c.lumiere === "nuit" && c.luneVisible === true,
-    cielCouvert: c.lumiere === "jour" && fini(c.nebulositePct) && c.nebulositePct > 80,
-    cotentinPrintemps: c.cotentin === true && [3, 4, 5].includes(c.mois),
-    plancherAbri: f.presence?.plancherAbri === true,
-    eauLointaine: fini(c.eauC) && !(fini(c.eauMailleKm) && c.eauMailleKm <= 15),
-  };
-}
+/** Déclencheurs liés aux données (âge de la prévision, nombre de modèles). @param {Creneau} c */
+const declencheursDonnees = (c) => {
+  const age = c.prevision?.ageMin;
+  return { prevision6a12h: fini(age) && age >= 360 && age <= 720, unSeulModele: !fini(c.accord?.ecartBeaufort) };
+};
+/** Déclencheurs liés à l'eau (eau chaude, maille lointaine, plancher de l'abri). @param {Creneau} c @param {Favorabilite} f */
+const declencheursEau = (c, f) => ({
+  eauChaude: fini(c.eauC) && c.eauC > EAU_CHAUDE_C,
+  eauLointaine: fini(c.eauC) && !(fini(c.eauMailleKm) && c.eauMailleKm <= 15),
+  plancherAbri: f.presence?.plancherAbri === true,
+});
+/** Déclencheurs liés aux règles (plage inférée, nuit d'hiver, lune, nuages, Cotentin au printemps). @param {Creneau} c @param {Favorabilite} f */
+const declencheursRegles = (c, f) => ({
+  plageCoefInferee: f.criteres.some((x) => x.cle === "coef" && x.plageInferee === true),
+  bonusNuitHiver: f.criteres.some((x) => x.cle === "lumiere" && x.bonusNuitHiver === true),
+  luneVisible: c.lumiere === "nuit" && c.luneVisible === true,
+  cielCouvert: c.lumiere === "jour" && fini(c.nebulositePct) && c.nebulositePct > 80,
+  cotentinPrintemps: c.cotentin === true && (c.mois === 3 || c.mois === 4 || c.mois === 5),
+});
+
+/** Déclencheurs de la Confiance actifs pour ce créneau (PT9-09). @param {Creneau} c @param {Favorabilite} f @returns {Declencheurs} */
+export const declencheursActifs = (c, f) => ({ ...declencheursDonnees(c), ...declencheursEau(c, f), ...declencheursRegles(c, f) });
 
 /**
  * Un créneau. c : entrées de la Favorabilité (favorabilite.js), de la sécurité (securite.js) et de la Confiance :
  * { prevision: { ageMin, couvreCreneau }, joursAvant, accord: { ecartBeaufort, ecartSecteurs }, fiche: { statut,
  * positionControlee }, luneVisible, nebulositePct, cotentin, eauMailleKm }.
+ * @param {Creneau} c @returns {Evaluation}
  */
 export function evaluerCreneau(c) {
   const s = securite(c), f = favorabilite(c);
@@ -53,7 +68,9 @@ export function evaluerCreneau(c) {
 }
 
 /** Lacunes qui mettent un spot « à vérifier » (AP-11, D6-18), jamais déduites du chiffre de la Confiance. */
+/** @param {SpotFiche} spot @param {Evaluation} ev @returns {string[]} */
 export function lacunes(spot, ev) {
+  /** @type {string[]} */
   const l = [];
   if (ev.securite.etat === "CAUTION" || ev.securite.etat === "INSUFFICIENT_DATA") l.push(...ev.securite.raisons.filter((r) => r.etat === ev.securite.etat || r.etat === "CAUTION" || r.etat === "INSUFFICIENT_DATA").map((r) => r.texte));
   if (ev.favorabilite.publication !== "nombre" && !ev.favorabilite.horsPlage) l.push("note incomplète");
@@ -62,10 +79,13 @@ export function lacunes(spot, ev) {
   return [...new Set(l)];
 }
 
+/** @param {Evaluation} ev */
 const nonRecommande = (ev) => ev.securite.etat === "DANGER" || ev.securite.etat === "BLOCKED";
+/** @param {CreneauEvalue} a @param {CreneauEvalue} b */
 const parBorneBasse = (a, b) => (b.ev.favorabilite.bas ?? -1) - (a.ev.favorabilite.bas ?? -1);
 
 /** Créneau qui sert au spot : meilleure fenêtre SAFE à note complète (AP-11) ; sinon meilleure borne basse notable. */
+/** @param {CreneauEvalue[]} evalues @returns {CreneauEvalue | null} */
 export function meilleurCreneau(evalues) {
   const notables = evalues.filter(({ ev }) => !nonRecommande(ev));
   const completes = notables.filter(({ ev }) => ev.securite.etat === "SAFE" && ev.favorabilite.publication === "nombre");
@@ -73,11 +93,15 @@ export function meilleurCreneau(evalues) {
 }
 
 /** Largeur de l'intervalle pour le classement : 0 seulement pour une note complète ; sinon null si elle n'existe pas. */
+/** @param {Favorabilite} f @returns {number | null} */
 const largeur = (f) => (f.publication === "nombre" ? 0 : f.haut != null && f.bas != null && f.haut > f.bas ? f.haut - f.bas : null);
 
 /**
  * Résumé d'un spot pour le classement depuis ses créneaux évalués : [{ creneau, ev }]. La meilleure fenêtre SAFE à note
  * complète sert au rang ; sinon le spot va dans « à vérifier », ordonné par sa meilleure borne basse.
+ * @param {SpotFiche} spot @param {CreneauEvalue[]} evalues
+ * @param {{ trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean }} [o]
+ * @returns {SpotClasse & { fenetre: string | null, lacunes: string[] }}
  */
 export function resumeSpot(spot, evalues, { trajetMin = null, trajetVerifie = false, accesFerme = false } = {}) {
   const m = meilleurCreneau(evalues);
