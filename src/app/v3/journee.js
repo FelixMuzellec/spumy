@@ -70,7 +70,9 @@ export function vueSpot(spot, j, trajet, groupe) {
  * `series` et `trajets` sont indexés par identifiant de spot ; un spot sans trajet a un temps inconnu (exclu, jamais deviné).
  * @param {{ spots: SpotV3[], dateISO: string, registre: import("../../bord/v3/creneaux.js").RegistrePorts,
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
- *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null } }} o
+ *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
+ *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null } }} o
+ * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot ; sinon `vigilance` vaut pour tous.
  */
 export function journeeBord(o) {
   /** @type {Record<string, { spot: SpotV3, j: ReturnType<typeof evaluerJournee>, trajet: Trajet | null }>} */
@@ -78,7 +80,7 @@ export function journeeBord(o) {
   const resumes = o.spots.map((spot) => {
     const t = o.trajets[spot.id] ?? null;
     const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs,
-      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilance, trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilanceDe ? o.vigilanceDe(spot) : o.vigilance, trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
     parId[spot.id] = { spot, j, trajet: t };
     return j.resume;
   });

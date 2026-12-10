@@ -158,7 +158,8 @@ export const REGLES = [
     sources: ["V3-011"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: "ce code ne lit pas la vigilance" },
-      v3: { etat: "prevu", phase: 10, raison: "le relais et sa lecture entrent dans le code en phase 10 (D6-20)" },
+      v3: { etat: "controle", gardes: [["tests/services-v3.mjs", "PF-23 : le relais envoie la clé à Météo-France seulement"], ["tests/services-v3.mjs", "T-SRV-02 : un département absent de la carte"], ["tests/services-v3.mjs", "T-SEC-02 : orange, rouge → DANGER"]],
+        note: "relais scripts/relais-vigilance/ (clé : secret du relais) et lecture src/core/meteo/vigilance.js (phase 10) ; déploiement du relais : action de Félix (LISEZMOI.md) ; d'ici là, « Vigilance non lue » reste affiché" },
     } },
   { id: "PF-24", titre: "Fond de carte : Plan IGN, OpenStreetMap en secours ; aucun préchargement hors ligne",
     sources: ["V3-012"], portee: "produit",

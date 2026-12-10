@@ -11,6 +11,7 @@ import { pickPhoto } from "../../design/ds/ambiance.js";
 import { TIER_INK } from "../../design/v3/tokens.js";
 import { lireFiche } from "../../bord/v3/index.js";
 import { cacheMemoire } from "../../core/meteo/openmeteo.js";
+import { lireVigilance, vigilanceDe } from "../../core/meteo/vigilance.js";
 import { etatPosition, lireCoordonnees, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { journeeBord } from "./journee.js";
@@ -334,6 +335,8 @@ function App() {
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const [annonce, setAnnonce] = useState("");
   const cache = useRef(cacheMemoire());
+  const cacheVigilance = useRef(/** @type {import("../../core/meteo/vigilance.js").Cache} */ (new Map()));
+  const [vigilance, setVigilance] = useState(/** @type {import("../../core/meteo/vigilance.js").Carte | null} */ (null));
   const [ordre, setOrdreEtat] = useState(lireOrdre);
   const setOrdre = useCallback((/** @type {string[]} */ o) => { setOrdreEtat(o); ecrireOrdre(o); }, []);
   const [soleil, setSoleilEtat] = useState(() => { try { return localStorage.getItem("spumy:v3:soleil") === "1"; } catch { return false; } });
@@ -380,11 +383,19 @@ function App() {
     return () => ctrl.abort();
   }, [pos, donnees]);
 
+  // Vigilance Météo-France (PF-23) : relais lu au plus une fois par heure ; sans relais ou en échec, « non lue » partout.
+  useEffect(() => {
+    let fini = false;
+    lireVigilance({ fetch: (u, i) => fetch(u, i), maintenantMs: maintenant, cache: cacheVigilance.current })
+      .then((r) => { if (!fini) setVigilance(r.ok ? r.value : null); });
+    return () => { fini = true; };
+  }, [maintenant]);
+
   const journee = useMemo(() => {
     if (!pos || !donnees || !meteo) return null;
     return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourParis(maintenant), registre: donnees.registre, series: meteo.series,
-      trajets, maintenantMs: maintenant, vigilance: { lue: false } });
-  }, [pos, donnees, meteo, trajets, maintenant]);
+      trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant) });
+  }, [pos, donnees, meteo, trajets, maintenant, vigilance]);
 
   const infoMeteo = useMemo(() => {
     const i = meteo ? Object.values(meteo.infos).find(Boolean) : null;

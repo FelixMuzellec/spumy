@@ -8,6 +8,10 @@ import * as P from "../src/core/position/position.js";
 import * as R from "../src/core/routage/routage.js";
 import * as IGN from "../src/core/routage/ign.js";
 import * as OM from "../src/core/meteo/openmeteo.js";
+import * as VG from "../src/core/meteo/vigilance.js";
+import * as RELAIS from "../scripts/relais-vigilance/worker.mjs";
+import { securite, regleVigilance } from "../src/bord/v3/securite.js";
+import { vigilance as texteVigilance } from "../src/app/presentation/index.js";
 import { meteoCreneau, serieOpenMeteo, forceBeaufort } from "../src/bord/v3/index.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -170,6 +174,69 @@ const N = Date.UTC(2026, 11, 10, 8);
   const serie = serieOpenMeteo({ principal: m.principal, second: m.second, marine: m.marine, poste: { lat: 47, lon: -4 }, recupereLe: m.recupereLe });
   const mc = meteoCreneau(serie, Date.UTC(2026, 11, 10, 8), Date.UTC(2026, 11, 10, 11), N, forceBeaufort);
   t("DAT-02 : la sortie de l'adaptateur nourrit le moteur sans conversion (vent 5 m/s, houle 0,8 m, accord des modèles)", mc.ventMs === 5 && Array.isArray(mc.houleM) && mc.houleM[0] === 0.8 && mc.accord?.ecartBeaufort != null, JSON.stringify(mc).slice(0, 200));
+}
+
+// PF-23, SEC-03, T-SEC-02, T-SRV-02 : vigilance Météo-France par le relais qui garde la clé.
+{
+  const MF = (vent29, vagues29, vent22 = 1) => ({ product: { update_time: "2026-12-10T06:00:00Z", periods: [{ echeance: "J", timelaps: { domain_ids: [
+    { domain_id: "29", phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: vent29 }, { phenomenon_id: "4", phenomenon_max_color_id: 4 }] },
+    { domain_id: "2910", phenomenon_items: [{ phenomenon_id: "9", phenomenon_max_color_id: vagues29 }] },
+    ...["22", "35", "50", "56"].map((d) => ({ domain_id: d, phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: d === "22" ? vent22 : 1 }] })),
+  ] } }] } });
+  const carte = VG.normaliserMeteoFrance(MF(2, 3), N);
+  t("PF-23 : réponse de Météo-France réduite par département (vent violent, vagues-submersion de la bande côtière)", carte?.departements["29"]?.vent === 2 && carte.departements["29"].vagues === 3 && carte.departements["22"].vent === 1, JSON.stringify(carte));
+  t("PF-23 : un autre phénomène (orages, rouge) n'est pas lu", VG.normaliserMeteoFrance(MF(1, 1), N)?.departements["29"].vent === 1);
+  t("PF-23 : réponse de Météo-France de forme inattendue → null, jamais « vert »", VG.normaliserMeteoFrance({}, N) === null && VG.normaliserMeteoFrance({ product: { periods: [{ timelaps: {} }] } }, N) === null);
+  const illisible = MF(2, 3); illisible.product.periods[0].timelaps.domain_ids[0].phenomenon_items[0].phenomenon_max_color_id = "x";
+  t("PF-23 : couleur illisible → département absent (non lu), jamais une couleur devinée", !VG.normaliserMeteoFrance(illisible, N)?.departements["29"]);
+  const morgat = { lat: 48.221, lon: -4.493 }, laita = { lat: 47.773, lon: -3.53 }, pirou = { lat: 49.167, lon: -1.583 };
+  t("PF-23 : départements des spots (Morgat 29, Pirou 50, Fort la Latte 22, Saint-Malo 35, Port-Louis 56)", VG.departementsDe(morgat).join() === "29" && VG.departementsDe(pirou).join() === "50"
+    && VG.departementsDe({ lat: 48.669, lon: -2.284 }).join() === "22" && VG.departementsDe({ lat: 48.652, lon: -2.033 }).join() === "35" && VG.departementsDe({ lat: 47.71, lon: -3.381 }).join() === "56");
+  t("PF-23 : près d'une limite, les deux départements comptent (Laïta : 29 et 56)", VG.departementsDe(laita).join() === "29,56");
+  const fiches = fs.readdirSync(path.join(racine, "data/spots/fiches")).map((f) => JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches", f), "utf8")));
+  const sans = fiches.filter((f) => VG.departementsDe(f.coordinates).length === 0).map((f) => f.id);
+  t("PF-23 : chaque fiche a au moins un département de vigilance", sans.length === 0, sans.join(","));
+  t("T-SEC-02 : orange (vagues-submersion) → vigilance orange du spot", VG.vigilanceDe(carte, morgat, N).couleur === "orange" && VG.vigilanceDe(carte, morgat, N).lue === true);
+  const c2 = VG.normaliserMeteoFrance(MF(1, 1, 3), N);
+  t("PF-23 : spot à la limite → la couleur la plus forte des deux départements", VG.vigilanceDe(c2, { lat: 48.69, lon: -3.647 }, N).couleur === "orange" && VG.vigilanceDe(c2, morgat, N).couleur === "verte");
+  const partiel = { ...carte, departements: { "29": carte.departements["29"] } };
+  t("T-SRV-02 : un département absent de la carte → « non lue », jamais « aucune vigilance »", VG.vigilanceDe(partiel, laita, N).lue === false && /non lue/.test(texteVigilance(VG.vigilanceDe(partiel, laita, N))));
+  t("T-SRV-02 : carte trop vieille → « non lue »", VG.vigilanceDe(carte, morgat, N + 25 * 36e5).lue === false);
+  const sec = (v) => regleVigilance({ vigilance: v })[0]?.etat ?? "rien";
+  t("T-SEC-02 : orange, rouge → DANGER ; jaune → CAUTION ; verte → rien ; non lue → rappel affiché", sec({ lue: true, couleur: "orange" }) === "DANGER" && sec({ lue: true, couleur: "rouge" }) === "DANGER"
+    && sec({ lue: true, couleur: "jaune" }) === "CAUTION" && sec({ lue: true, couleur: "verte" }) === "rien" && securite({ vigilance: VG.NON_LUE }).rappelVigilance != null && securite({ vigilance: { lue: true, couleur: "verte" } }).rappelVigilance === null);
+  // Lecture du relais par l'application.
+  const rep = (status, corps) => async () => ({ status, json: async () => corps });
+  const r0 = await VG.lireVigilance({ fetch: rep(200, carte), relais: null, maintenantMs: N });
+  t("T-SRV-02 : relais pas encore déployé → aucune lecture, « non lue »", !r0.ok && VG.RELAIS === null);
+  let appels = 0; const cpt = async () => { appels++; return { status: 200, json: async () => carte }; };
+  const cacheV = new Map();
+  const r1 = await VG.lireVigilance({ fetch: cpt, relais: "https://relais.example/vigilance", maintenantMs: N, cache: cacheV });
+  const r2 = await VG.lireVigilance({ fetch: cpt, relais: "https://relais.example/vigilance", maintenantMs: N + 30 * 6e4, cache: cacheV });
+  t("PF-23 : relais lu, réponse validée, cache d'1 h (un seul appel en 30 min)", r1.ok && r2.ok && appels === 1 && r1.value.departements["29"].vagues === 3);
+  const r3 = await VG.lireVigilance({ fetch: rep(200, { source: "Météo-France", produiteLe: "2026-12-10T06:00:00Z", departements: { "29": { vent: 7, vagues: 1 } } }), relais: "https://r.example/", maintenantMs: N });
+  t("T-SRV-02 : réponse du relais hors bornes → refusée", !r3.ok && r3.error.code === "SERVICE_REPONSE_INVALIDE");
+  const r4 = await VG.lireVigilance({ fetch: rep(503, {}), relais: "https://r.example/", maintenantMs: N });
+  const r5 = await VG.lireVigilance({ fetch: (_u, i) => new Promise((_r, rej) => i.signal.addEventListener("abort", () => rej(new Error("abort")))), relais: "https://r.example/", maintenantMs: N, delaiMs: 20 });
+  t("T-SRV-02 : relais en panne ou trop lent (5 s) → erreur, jamais une couleur", !r4.ok && !r5.ok && r5.error.code === "RESEAU_DELAI");
+  let urlVue = ""; await VG.lireVigilance({ fetch: async (u) => { urlVue = u; return { status: 200, json: async () => carte }; }, relais: "https://r.example/vigilance", maintenantMs: N });
+  t("PRV-03 : l'appel au relais ne porte aucune donnée de la personne (aucun paramètre)", urlVue === "https://r.example/vigilance");
+  // Relais : la clé reste chez lui, l'origine est limitée, la réponse de Météo-France est réduite.
+  let cleVue = null, urlMF = "";
+  const fMF = async (u, i) => { urlMF = u; cleVue = i?.headers?.apikey; return new Response(JSON.stringify(MF(3, 2)), { status: 200 }); };
+  const env = { MF_API_KEY: "cle-de-test" };
+  const rr = await RELAIS.traiter(new Request("https://relais.example/vigilance"), env, { fetch: fMF, cache: null, maintenantMs: N });
+  const corps = await rr.json();
+  t("PF-23 : le relais envoie la clé à Météo-France seulement, et rend la forme courte (sans la clé)", rr.status === 200 && cleVue === "cle-de-test" && urlMF === RELAIS.SOURCE
+    && corps.departements["29"].vent === 3 && !JSON.stringify(corps).includes("cle-de-test"));
+  t("PF-23 : le relais ne répond qu'à SPUMY (origine), en GET, sans paramètre", rr.headers.get("Access-Control-Allow-Origin") === "https://felixmuzellec.github.io"
+    && (await RELAIS.traiter(new Request("https://relais.example/vigilance", { method: "POST" }), env, { fetch: fMF, cache: null })).status === 405
+    && (await RELAIS.traiter(new Request("https://relais.example/vigilance?lat=48"), env, { fetch: fMF, cache: null })).status === 404);
+  const rKo = await RELAIS.traiter(new Request("https://relais.example/vigilance"), env, { fetch: async () => new Response("{}", { status: 200 }), cache: null, maintenantMs: N });
+  t("PF-23 : réponse de Météo-France illisible → erreur du relais, jamais une carte", rKo.status === 502);
+  t("PF-23 : relais sans clé → 503, aucun appel", (await RELAIS.traiter(new Request("https://relais.example/vigilance"), {}, { fetch: fMF, cache: null })).status === 503);
+  const src = fs.readFileSync(path.join(racine, "scripts/relais-vigilance/worker.mjs"), "utf8") + fs.readFileSync(path.join(racine, "src/core/meteo/vigilance.js"), "utf8");
+  t("PF-23 : aucune clé de Météo-France écrite dans le code (secret du relais seulement)", !/apikey\s*[:=]\s*["'][A-Za-z0-9]/.test(src) && /env\.MF_API_KEY/.test(src));
 }
 
 console.log(`[services-v3] ${pass}/${pass + fail}`);
