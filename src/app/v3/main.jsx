@@ -15,6 +15,9 @@ import * as A from "../presentation/index.js";
 import { journeeBord } from "./journee.js";
 import { accesDe, chercherLieu, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
 import { Icon } from "./icones.jsx";
+import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
+import { Carte } from "./carte.jsx";
+import { Journal, Meteo, Profil } from "./ecrans.jsx";
 
 /* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
 const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
@@ -27,12 +30,8 @@ const PHOTOS = catalogue.photos.filter((p) => !p.remplacee_par && DISPO.has(p.id
 /** Date du jour à Paris (AAAA-MM-JJ). @param {number} ms */
 const jourParis = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms));
 
-/** Adresse : #home, #spot=<id> ; une ancre inconnue ramène à #home (01 § 3). */
-const lireAncre = () => {
-  const h = location.hash.slice(1);
-  if (h.startsWith("spot=")) return { page: "spot", arg: decodeURIComponent(h.slice(5)) };
-  return { page: "home", arg: null };
-};
+/** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
+const lireAncre = () => lireAdresse(location.hash);
 
 // ——— Composants de base (Design System § 7, classes du prototype) ———
 
@@ -101,6 +100,18 @@ function HomeTop({ pos, ouvrirPosition }) {
           <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Champ de lieu des onglets Carte et Météo (C-02) : loupe et bouton de visée (maquette Carte). */
+function Champ({ pos, ouvrirPosition }) {
+  return (
+    <div className="place6">
+      <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+        <Icon name="search" size={22} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
+      </button>
+      <button className="place6-loc" onClick={ouvrirPosition} aria-label="Me géolocaliser ou saisir une position"><Icon name="locate" size={24} /></button>
     </div>
   );
 }
@@ -303,13 +314,28 @@ function App() {
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const [annonce, setAnnonce] = useState("");
   const cache = useRef(cacheMemoire());
+  const [ordre, setOrdreEtat] = useState(lireOrdre);
+  const setOrdre = useCallback((/** @type {string[]} */ o) => { setOrdreEtat(o); ecrireOrdre(o); }, []);
+  const [soleil, setSoleilEtat] = useState(() => { try { return localStorage.getItem("spumy:v3:soleil") === "1"; } catch { return false; } });
+  const setSoleil = useCallback((/** @type {boolean} */ b) => { setSoleilEtat(b); try { localStorage.setItem("spumy:v3:soleil", b ? "1" : "0"); } catch { /* préférence de la visite */ } }, []);
+  const [choisi, setChoisiEtat] = useState(/** @type {string | null} */ (null));
 
   useEffect(() => { const f = () => setNav(lireAncre()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   // Thème du système, posé en attribut comme dans le prototype validé (les variables V6 suivent [data-theme]).
+  // Mode plein soleil (AC-UX-11) : thème clair, texte de 16 px au moins, contraste de 7:1 au moins (app.css, [data-soleil]).
   useEffect(() => {
-    const m = matchMedia("(prefers-color-scheme: dark)"), f = () => document.documentElement.setAttribute("data-theme", m.matches ? "dark" : "light");
+    const m = matchMedia("(prefers-color-scheme: dark)"), f = () => document.documentElement.setAttribute("data-theme", soleil || !m.matches ? "light" : "dark");
+    if (soleil) document.documentElement.setAttribute("data-soleil", ""); else document.documentElement.removeAttribute("data-soleil");
     f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
-  }, []);
+  }, [soleil]);
+  // Ancienne adresse d'un guide (OPS-04) : la position proposée est le pôle du guide, à confirmer ; l'adresse devient celle de la V3.
+  useEffect(() => {
+    if (!nav.guide) return;
+    const P = POLES[/** @type {keyof typeof POLES} */ (nav.guide)];
+    setPos((x) => x ?? positionManuelle({ ...P, label: `${P.label} · position proposée, à confirmer` }, Date.now(), "prompt"));
+    history.replaceState(null, "", `#${nav.page === "spot" ? `spot=${encodeURIComponent(String(nav.arg))}` : nav.page}`);
+  }, [nav]);
+  useEffect(() => { if (nav.page === "carte") setChoisiEtat(nav.arg); }, [nav]);
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   useEffect(() => { const id = setInterval(() => setMaintenant(Date.now()), 5 * 6e4); return () => clearInterval(id); }, []);
   useEffect(() => {
@@ -354,19 +380,30 @@ function App() {
   }, []);
   const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { setPos(P); setFeuille(false); } }, [permission]);
   const aller = useCallback((/** @type {string} */ page, /** @type {string | null} */ arg) => { location.hash = page === "spot" ? `spot=${encodeURIComponent(String(arg))}` : page; }, []);
+  // Spot choisi sur la carte : gardé dans l'adresse (#carte=<id>) pour le retour depuis la fiche.
+  const setChoisi = useCallback((/** @type {string | null} */ id) => { setChoisiEtat(id); history.replaceState(null, "", id ? `#carte=${encodeURIComponent(id)}` : "#carte"); }, []);
+  const cibleDe = useCallback((/** @type {string} */ id) => { const x = donnees?.spots.find((d) => d.spot.id === id); return x ? x.acces ?? { lat: x.spot.lat, lon: x.spot.lon } : null; }, [donnees]);
 
   const posEtat = etatPosition({ position: pos, permission, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length === 0 });
   const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
   const vue = nav.page === "spot" ? tous.find((v) => v.id === nav.arg) ?? null : null;
   const fiche = nav.page === "spot" ? donnees?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
 
+  const champ = <Champ pos={pos} ouvrirPosition={() => setFeuille(true)} />;
+  const page = nav.page;
+  let corps;
+  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} />;
+  else if (page === "meteo") corps = <Meteo journee={journee} series={meteo?.series ?? null} infoMeteo={infoMeteo} maintenant={maintenant} aller={aller} Champ={champ} />;
+  else if (page === "journal") corps = <Journal />;
+  else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} />;
+  else corps = <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} enLigne={enLigne} />;
+
   return (
-    <div className="app">
-      <main id="contenu">
-        {nav.page === "spot"
-          ? <Fiche v={vue} fiche={fiche} retour={() => aller("home", null)} />
-          : <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} enLigne={enLigne} />}
-      </main>
+    <div className={`app page-v3-${page}${page === "carte" ? " page-carte" : ""}`}>
+      {page !== "home" && <EnTete brandSrc={brandSrc} />}
+      <main id="contenu">{corps}</main>
+      {page !== "spot" && <Barre ordre={ordre} page={page} />}
       {feuille && <FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} />}
       <p className="vh" role="status">{annonce}</p>
     </div>

@@ -8,3 +8,46 @@
 form { display: flex; gap: var(--sp-2); align-items: stretch; }
 form .searchf { flex: 1; }
 a.modecard6 { color: inherit; text-decoration: none; }                                   /* cartes de mode en liens : même rendu que les boutons du prototype */
+/* Phase 10, suite : en-tête des onglets (bascule Shore / Offshore en liens), Carte sur fond Plan IGN, mode plein soleil. */
+.mode6 a.mode6-l { position: relative; display: inline-grid; place-items: center; min-height: 36px; min-width: 44px; padding: 0 9px; border-radius: 999px; color: var(--v6-ink); font: 400 17px/1 var(--font-text); text-decoration: none; }
+.mode6 a.mode6-l[aria-current="page"] { background: var(--v6-pill-on); color: var(--v6-pill-on-ink); font-weight: 700; }
+.leaflet-v3 { background: var(--v6-sea); font: inherit; }
+.leaflet-v3 .leaflet-tile-pane { filter: saturate(.85); }
+.carte-v3 .ring { width: 48px; height: 48px; left: -24px; top: -24px; }          /* zone de toucher de 48 px (D-11) */
+.carte-v3 .ring .arc { width: 48px; height: 48px; }
+.carte-v3 .ring .v.mot { font-size: 11px; line-height: 1.05; max-width: 40px; text-align: center; white-space: normal; }
+.carte-v3 .mk6 { z-index: 2; }
+.carte-v3 .mk6-at.deplie { z-index: 3; }
+.carte-v3 .nm-v3 { position: absolute; left: 28px; top: -11px; white-space: nowrap; font: 400 15px/22px var(--font-text); color: var(--v6-ink); padding: 0 6px; border-radius: 6px; background: var(--v6-glass-2); pointer-events: none; }
+.carte-v3 .lead6 { z-index: 2; }
+.carte-v3 .lead6 circle { fill: var(--v6-ink); }
+.carte-v3 .top6 .rule6 { position: static; }
+.carte-v3 .pop6 { z-index: 7; }
+.carte-v3 .pop6 .btn { margin-top: 6px; }
+.carte-v3 .ref6 { z-index: 2; }
+.carte-v3 .attrib { z-index: 3; }
+.carte-pied { padding: var(--sp-2) var(--gutter); }
+.meteo-v3 { display: grid; gap: var(--sp-2); padding: 0; list-style: none; }
+.soleil { gap: var(--sp-3); }
+.soleil input { width: 28px; height: 28px; flex: none; }
+/* Mode plein soleil (AC-UX-11, T-ACC-08) : thème clair, texte secondaire à la couleur du texte principal (7:1 au moins), 16 px au moins. */
+[data-soleil] { --v6-ink-2: var(--v6-ink); --v6-ink-3: var(--v6-ink); --text-secondary: var(--text-primary); --fs-caption: 16px; --fs-small: 16px; }
+[data-soleil] body { font-size: max(16px, 1em); }
+[data-soleil] .meta, [data-soleil] .sec, [data-soleil] .tag, [data-soleil] .attrib, [data-soleil] .pop6-src, [data-soleil] .rc-meta, [data-soleil] .lg-note,
+[data-soleil] .rule6, [data-soleil] .band6-h, [data-soleil] .nav a, [data-soleil] .chip6, [data-soleil] .heroc6-sub, [data-soleil] .rc-illus, [data-soleil] .illus6 { font-size: max(16px, 1em); }
+.leaflet-v3 { z-index: 0; }
+.carte-v3 .liste-v3 { max-height: calc(100% - 260px); overflow-y: auto; }
+.carte-v3 .liste-v3 .lrow { gap: var(--sp-3); min-height: 56px; align-items: center; }
+.carte-v3 .mk6-at.statique { position: relative; width: 48px; height: 48px; flex: none; }
+.carte-v3 .mk6-at.statique .ring { left: 0; top: 0; }
+.carte-v3 .liste-v3::before { display: none; }
+.carte-v3 .liste-v3 .lrow { justify-content: flex-start; text-align: left; }
+@media (min-width: 1024px) {   /* bureau : barre d'onglets sous l'en-tête, en-tête de la Carte posé au-dessus de la carte */
+  .page-carte .hdr6 { position: static; background: var(--v6-bg); pointer-events: auto; }
+  .page-carte .mapwrap6 .top6 { top: 12px; }
+  .page-carte .mapwrap6 { height: max(560px, calc(100dvh - 140px)); }
+}
+[data-soleil] .muted, [data-soleil] .slogan6 .o { color: var(--text-primary); }
+[data-soleil] .modecard6 span { font-size: 16px; }
+.carte-v3 .ring .more6, .carte-v3 .ring .badge-warn { pointer-events: none; }   /* décor : le toucher va à la pastille dessous */
+[data-soleil] .tag { color: var(--text-primary); }

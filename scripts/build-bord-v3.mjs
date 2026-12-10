@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = path.join(root, "bord-v3");
 export const CONNECT = ["https://api.open-meteo.com", "https://marine-api.open-meteo.com", "https://data.geopf.fr"];
-export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data: blob:",
+export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data: blob: https://data.geopf.fr",
   `connect-src 'self' ${CONNECT.join(" ")}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join("; ");
 
 const photos = [...new Set(fs.readdirSync(path.join(root, "assets/photos")).filter((f) => /-720\.webp$/.test(f)).map((f) => f.replace(/-720\.webp$/, "")))]
@@ -21,10 +21,10 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 await build({
   stdin: { contents: ['import "@fontsource-variable/roboto";', 'import "@fontsource-variable/roboto-condensed";', 'import "@fontsource-variable/montserrat";',
-    'import "./src/prototype-v3/styles.css";', 'import "./src/prototype-v3/v6.css";', 'import "./src/app/v3/app.css";', 'import "./src/app/v3/main.jsx";'].join("\n"),
+    'import "leaflet/dist/leaflet.css";', 'import "./src/prototype-v3/styles.css";', 'import "./src/prototype-v3/v6.css";', 'import "./src/app/v3/app.css";', 'import "./src/app/v3/main.jsx";'].join("\n"),
   resolveDir: root, loader: "js" },
   bundle: true, format: "iife", minify: true, outfile: path.join(OUT, "app.js"), jsx: "automatic",
-  loader: { ".woff2": "file", ".woff": "file", ".json": "json" }, assetNames: "fonts/[name]-[hash]", logLevel: "warning", legalComments: "none",
+  loader: { ".woff2": "file", ".woff": "file", ".json": "json", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]", logLevel: "warning", legalComments: "none",
   define: { "process.env.NODE_ENV": '"production"', PHOTO_BASE: JSON.stringify("../assets/photos/"), BRAND_BASE: JSON.stringify("../assets/brand/v3/"), PHOTOS_DISPONIBLES: JSON.stringify(photos.join(",")) },
   nodePaths: [path.join(root, "node_modules")],
 });
@@ -59,6 +59,19 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <script src="app.js"></script>
 </body>
 </html>
+`);
+// Anciennes adresses des guides (OPS-04, MIGRATION-V3 § 2) : une page de redirection par guide, prête pour la bascule ;
+// les pages publiées de la V2 (racine du site) ne sont pas touchées tant que Félix n'a pas décidé la bascule.
+const GUIDES = ["pirou", "logonna", "audierne", "carantec", "concarneau", "crozon", "plouguerneau"];
+fs.mkdirSync(path.join(OUT, "guides"), { recursive: true });
+fs.writeFileSync(path.join(OUT, "guides/redirection.js"), `// Ancienne adresse <guide>.html#<ancre> → application V3, position proposée au pôle du guide (à confirmer).
+(function () { var g = document.currentScript.getAttribute("data-guide"); location.replace("../index.html#guide=" + encodeURIComponent(g) + "&ancre=" + encodeURIComponent(location.hash.slice(1))); })();
+`);
+for (const g of GUIDES) fs.writeFileSync(path.join(OUT, `guides/${g}.html`), `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex"><title>SPUMY</title></head>
+<body><script src="redirection.js" data-guide="${g}"></script><noscript><a href="../index.html">Ouvrir SPUMY</a></noscript></body></html>
 `);
 const ko = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0);
 console.log(`bord-v3/ : app.js ${ko("app.js")} Ko, app.css ${ko("app.css")} Ko, fiches.json ${ko("fiches.json")} Ko, ${fiches.length} fiches, ${photos.length} photos`);

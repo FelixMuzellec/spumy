@@ -3,6 +3,7 @@
 // ni du stockage. Chaque texte passe par la présentation unique (src/app/presentation, 04 § 1) : la carte de Home, la
 // pastille de la Carte, la liste « à vérifier » et la fiche lisent la même vue, donc le même texte et la même couleur.
 import { classer, evaluerJournee } from "../../bord/v3/index.js";
+import { TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
 import * as A from "../presentation/index.js";
 
 /** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
@@ -91,8 +92,12 @@ export function journeeBord(o) {
   const enTop = new Set(top.map((s) => s.id));
   const documentes = c.documentes.filter((s) => !enTop.has(s.id)).map((s) => vue(s.id, "top"));
   const aVerifier = c.aVerifier.map((s) => vue(s.id, "aVerifier"));
-  const nonRecommandes = c.nonRecommandes.map((s) => vue(s.id, "nonRecommande"));
-  const exclus = c.exclus.map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: s.raison }));
+  // Le classement met la sécurité avant la distance (§ 9.1.6) ; les écrans ne montrent que les non-recommandés à 1 h de
+  // route ou moins (RTE-01) : les autres rejoignent les spots non proposés, avec leur raison.
+  const proche = (/** @type {string} */ id) => { const m = parId[id].trajet?.minutes; return typeof m === "number" && m <= TRAJET_MAX_MIN; };
+  const nonRecommandes = c.nonRecommandes.filter((s) => proche(s.id)).map((s) => vue(s.id, "nonRecommande"));
+  const exclus = [...c.exclus.map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: s.raison })),
+    ...c.nonRecommandes.filter((s) => !proche(s.id)).map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: `${s.raison}, au-delà d'1 h de route ou temps inconnu` }))];
   return { top, documentes, aVerifier, nonRecommandes, exclus, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
     phrase: phrase(top, aVerifier.length), bande: bande24h(top) };
 }
