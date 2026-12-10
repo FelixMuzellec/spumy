@@ -15,7 +15,7 @@
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (Félix, 2 déc. 2026, 10 h 57, sous condition d'architecture inchangée ; vérification par Claude, INFÉRÉ, soumise à Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
-| 10. Implémentation BORD | IN PROGRESS ; jeton « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03) ; ouverte le 10 déc. 2026 à 8 h 02 (tâche planifiée, session neuve) ; branche `claude/v3-phase-10-implementation-bord` | `docs/rapports/v3/PHASE-10.md` (à écrire) |
+| 10. Implémentation BORD | terminée, **soumise à Félix** (rapport du 10 déc. 2026, reprise de secours de 23 h 31) ; jeton « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03) ; branche `claude/v3-phase-10-implementation-bord` | `docs/rapports/v3/PHASE-10.md` |
 | 11 à 15 | NOT STARTED ; jamais de phase 11 sans son propre jeton | — |
 
 ## Checkpoint
@@ -38,20 +38,20 @@
 
 ## Phase 10 — avancement
 
-Statut : **IN PROGRESS**. Branche `claude/v3-phase-10-implementation-bord` (depuis `6e4246c`, phase 9), proposition n° 31 en brouillon vers la branche de la phase 9. Diff de travail : propre (tout est commité et envoyé).
+Statut : **terminée, soumise à Félix** (rapport `docs/rapports/v3/PHASE-10.md`, § 12 : questions une à une). Branche `claude/v3-phase-10-implementation-bord` (depuis `6e4246c`, phase 9), proposition n° 31 en brouillon vers la branche de la phase 9. Diff de travail : propre (tout est commité et envoyé).
 - **Ouverture** (10 déc. 2026, 8 h 02) : ligne d'ouverture au journal (source : jeton du 4 déc., 12 h 03, PF-14) ; exception `cross-spawn` échue retirée.
 - **Sous-tâches 1 à 6** (report des 21 points, moteur, contrats JSDoc, fiches, créneaux, météo) : faites ; détail dans `docs/continuite/HISTORIQUE-V3.md` (« Phase 10 — sous-tâches 1 à 6 »).
 - **Sous-tâches 7 à 9, restes 2 et 1 (première partie)** (position, routage, présentation, journée, Open-Meteo, Home et fiche) : faits ; détail et contrôles dans `docs/continuite/HISTORIQUE-V3.md`.
 - **Relance du 10 déc., 18 h 31** (session neuve) : reste 1 fait : Carte `src/app/v3/carte.jsx` (Plan IGN, pastilles de 48 px, groupes dépliés en liste, filtres et compteurs, bulle « jusqu'au poste »), barre et en-tête `nav.jsx` (UX-05, UX-08, OPS-04 : 7 pages de redirection dans `bord-v3/guides/`, V2 publiée intacte), `ecrans.jsx` (Météo, Journal, Profil, plein soleil : T-ACC-08 en partie) ; `tests/bord-v3.mjs` 79/79, commit `55bb48c`.
-- **Restes, dans l'ordre** : 1 à 3 et ajouts de Félix faits (relance de 18 h 31, passation `docs/rapports/v3/PHASE-10-PASSATION-2026-12-10-SOIR.md`). Pour clore (contrôle à blanc des pare-feux, 45 contrôles) : 1. PF-23 (relais de la vigilance, SEC-03) ; 2. relier leurs preuves aux exigences de la phase 10 (`tests/pare-feux/exigences.mjs`), et construire ou écrire en écart MAP-09, SPOT-05, SPOT-06, UX-09, BAT-03 ; 3. K-29 (réécritures faites dans `src/bord/v3/`, à inscrire) ; 4. `npm run -s verifier` (10 déc., 19 h 40 : 8/8 suites au vert, code 0, dont npm test, e2e V2 et BATEAU, a11y, mise à jour, prototypes), CI, rapport `PHASE-10.md` en 14 parties (PF-48), statut soumis à Félix.
+- **Clôture** (reprise de secours du 10 déc., 23 h 31) : PF-23 posé (relais `scripts/relais-vigilance/`, lecture `src/core/meteo/vigilance.js`, déploiement : action de Félix) ; preuves des exigences reliées, 33 acceptées et 8 écarts écrits (POS-03, SPOT-05 : 11 ; REC-09, MAP-09, UX-09 : 12 ; SEC-05, SPOT-06, BAT-03 : 13) ; K-29 inscrit ; rapport en 14 parties ; contrôle de clôture des pare-feux 2 374/2 374.
 - **Décisions prises par Claude, à dire à Félix dans le rapport** (valeurs HYPOTHÈSE déléguées, aucune règle de sécurité assouplie) : Cotentin de mars à mai à 30 en « preuves des règles » ; points BATEAU redistribués au prorata ; novembre de l'abri à 0,925 ; convention de l'azimut de côte (D4) ; rafales connues en partie : la plus forte compte aussi ; application BORD à part dans `bord-v3/` (bascule : décision de Félix) ; météo des spots à 90 min estimées au plus.
 - **Ajouts de Félix (7 et 10 déc.)** : faits (`docs/phases/PHASE-10-AJOUTS-FELIX.md`, « Résultats ») : aide au grammage spécifiée (`09-AIDE-GRAMMAGE.md`, soumise à Félix) et mise en œuvre (BORD) ; Porte du Homet non intégré ; Pointe du Millier = `trenaouret` ; Pellay hors du dépôt.
-- **Reprise planifiée** par Félix : secours le 10 déc. 2026 à 23 h 31. Question à Félix, **non bloquante** (la reprise continue sans attendre) : publier Pellay ou le garder privé ?
-- **STOP_REASON: CREDIT_LIMIT** (10 déc. 2026, relance de 18 h 31) : clôture trop longue pour la session ; arrêt au premier point sûr, sans contrôle sauté ; diff propre, tout envoyé ; CI **verte** sur `81246f9`.
+- **Questions à Félix** (une à la fois, rapport § 12) : validation de la phase ; déploiement du relais ; `09-AIDE-GRAMMAGE.md` ; Pellay (publier ou garder privé).
+- **Suite complète** (`npm run -s verifier`, sur `6bed409` plus le rapport) : 8/8 suites au vert, code 0 (npm test 678 s, accessibilité 0 violation, mise à jour 12/12, prototypes 244/244 et 227/227, marque 35/35, indicateurs sans recul) ; CI : à consigner.
 
 ## Prochaine action
 
-Reprendre la phase 10 au reste n° 1 (Carte et barre d'onglets ; Home et fiche faits : `src/app/v3/main.jsx`), sans redemander le jeton : `npm run -s contexte -- 10`, puis cette section ; le paquet et `docs/specifications-v3/` (01, 04, 05) suffisent ; Design System : `src/design/v3/`, prototype 6.2 (`src/prototype-v3/`) comme référence visuelle. Arrêt à la fin de la phase 10 ; jamais de phase 11 sans son jeton ; jamais de fusion dans `main`.
+Attendre la décision de Félix sur la phase 10 (rapport § 12). Rien de planifié. Jamais de phase 11 sans son jeton « APPROVED — PROCEED TO PHASE 11 » ; jamais de fusion dans `main`. Si Félix donne l'adresse du relais : l'écrire dans `RELAIS` (`src/core/meteo/vigilance.js`), vérifier la première vraie réponse, relancer les tests.
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 

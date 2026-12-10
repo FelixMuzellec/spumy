@@ -120,8 +120,8 @@ Chaque changement découle d'une spécification validée (phase 9) ou d'une déc
 | `node tests/services-v3.mjs` | 0 | 68/68 |
 | `node tests/journee-v3.mjs` | 0 | 21/21 |
 | `npm run -s test:bord-v3` | 0 | 97/97 |
-| `node tests/pare-feux.mjs` (avec ce rapport) | 0 | voir la continuité |
-| `npm run -s verifier` | voir la continuité | résultat consigné dans `SPUMY_AUDIT_CONTINUITY.md` |
+| `node tests/pare-feux.mjs` (avec ce rapport : contrôle de clôture) | 0 | 2 374/2 374 |
+| `npm run -s verifier` | 0 | 8/8 suites au vert : `npm test` (lint, couches, pare-feux, sabotage, unitaires, e2e V2 et BATEAU) 678 s ; accessibilité 0 violation ; mise à jour sans perte 12/12 ; prototype V2 244/244 ; prototype V3 227/227 ; marque 35/35 ; indicateurs sans recul |
 | CI « Tests » (GitHub) | voir la continuité | consignée dans `SPUMY_AUDIT_CONTINUITY.md` |
 
 La suite complète précédente (10 déc., 19 h 40) : 8/8 suites au vert, code 0, dont `npm test`, e2e V2 et BATEAU, accessibilité, mise à jour sans perte, prototypes. CI verte sur `81246f9`.
