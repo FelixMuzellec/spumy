@@ -318,5 +318,12 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("journée : hors ligne sans prévision → aucune note en nombre, sécurité « à vérifier »", sans.creneaux.every(({ ev }) => ev.favorabilite.publication !== "nombre" && ev.securite.etat !== "SAFE"));
 }
 
+// ——— PF-35 : le bar seul en BORD ———
+{
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/bord/v3");
+  const code = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  t("PF-35 : le moteur BORD V3 ne connaît que le bar (aucune autre espèce dans src/bord/v3)", !/lieu jaune|lieu noir|maquereau|vieille|saint-pierre|dorade|daurade|pollachius|scomber|labrus|zeus faber/i.test(code));
+}
+
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

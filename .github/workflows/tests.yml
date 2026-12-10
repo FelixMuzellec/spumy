@@ -82,6 +82,8 @@ jobs:
         run: npm run -s test:etude-moteur
       - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
         run: npm run -s test:moteur-v3
+      - name: Services communs V3 (phase 10, position et routage IGN, sans réseau)
+        run: npm run -s test:services-v3
       - name: Calibration et épreuve du moteur BORD (phase 8 V3, outil K-01 à K-03, jeux synthétiques, journées archivées)
         run: npm run -s test:calibration
       - name: Révision de la saison (proposition de la phase 7 à jour)

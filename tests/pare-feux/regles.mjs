@@ -148,7 +148,8 @@ export const REGLES = [
     sources: ["V3-009", "23 nov. 2026, 19 h 07"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: "ce code n'a pas de temps de route" },
-      v3: { etat: "prevu", phase: 10, raison: "l'adaptateur IGN entre dans le code en phase 10 ; tests/contrat-ign.mjs (réseau) tourne déjà chaque jour et sur chaque proposition (.github/workflows/contrat-ign.yml), hors de la CI bloquante jusque-là" },
+      v3: { etat: "controle", gardes: [["tests/services-v3.mjs", "IGN : jamais plus d'un nouvel essai"], ["tests/services-v3.mjs", "T-RTE-02 : service en panne"], ["tests/services-v3.mjs", "T-RTE-03 : aucun appel IGN"]],
+        note: "client et logique de routage dans src/core/routage (phase 10) ; tests/contrat-ign.mjs (réseau) tourne chaque jour et sur chaque proposition ; l'étalonnage (06 § 5) reste à faire avant la mise en ligne" },
     } },
   { id: "PF-22", titre: "Position : « Me géolocaliser » ou « Saisir une position » ; jamais de localisation par l'adresse IP",
     sources: ["V3-010"], portee: "depot",
@@ -229,7 +230,7 @@ export const REGLES = [
     sources: ["V2 « Espèce BORD »"], portee: "produit",
     versions: {
       v2: { etat: "manuel", raison: "aucun test dédié ; ce code est gelé jusqu'à son remplacement" },
-      v3: { etat: "prevu", phase: 10, raison: "le moteur BORD V3 entre dans le code en phase 10" },
+      v3: { etat: "controle", gardes: [["tests/moteur-bord-v3.mjs", "PF-35 : le moteur BORD V3 ne connaît que le bar"]] },
     } },
   { id: "PF-36", titre: "Vent BORD : V2 « à vérifier » dès force 6 ou rafales de 60 km/h, « non recommandé » dès force 8 ou 90 km/h ; V3 « à vérifier » à force 5, « non recommandé » dès force 6, lus sur les rafales en Beaufort (sinon vent moyen + 1)",
     sources: ["V2 « Vent BORD »", "2 déc. 2026, 9 h 33", "2 déc. 2026, 10 h 23", "2 déc. 2026, 10 h 53"], portee: "produit",
