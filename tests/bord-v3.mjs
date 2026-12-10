@@ -271,11 +271,11 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 });
   await page.waitForSelector(".nav a");
   const l = await page.$$eval(".nav a", (as) => as.map((a) => { const b = a.getBoundingClientRect(); return { t: a.textContent, vis: b.left >= -1 && b.right <= innerWidth + 1 }; }));
-  t("UX-05 : ordre par défaut Home, Carte, Météo, Profil, puis Journal ; 4 visibles", l.map((x) => x.t).join() === "Home,Carte,Météo,Profil,Journal" && l.filter((x) => x.vis).length === 4, JSON.stringify(l));
+  t("UX-05 : ordre par défaut Home, Carte, Météo, Profil, puis Journal et Grammage ; 4 visibles", l.map((x) => x.t).join() === "Home,Carte,Météo,Profil,Journal,Grammage" && l.filter((x) => x.vis).length === 4, JSON.stringify(l));
   // Clavier : Tab jusqu'à Journal, qui défile dans la vue ; Entrée l'ouvre.
-  await page.focus(".nav a:last-child");
+  await page.focus('.nav a[href="#journal"]');
   await page.waitForTimeout(400);
-  const vu = await page.$eval(".nav a:last-child", (a) => { const b = a.getBoundingClientRect(); return b.right <= innerWidth + 1 && b.left >= 0; });
+  const vu = await page.$eval('.nav a[href="#journal"]', (a) => { const b = a.getBoundingClientRect(); return b.right <= innerWidth + 1 && b.left >= 0; });
   await page.keyboard.press("Enter");
   await page.waitForSelector("h1:has-text('Journal')");
   t("UX-08 : Journal atteint au clavier, la barre défile jusqu'à lui ; l'onglet actif reste visible", vu && await page.$eval('.nav a[aria-current="page"]', (a) => { const b = a.getBoundingClientRect(); return a.textContent === "Journal" && b.right <= innerWidth + 1; }));
@@ -285,7 +285,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   await page.reload();
   await page.waitForSelector(".nav a");
   const o = await page.$$eval(".nav a", (as) => as.map((a) => a.textContent).join());
-  t("UX-05 : ordre modifié dans Profil, enregistré et rétabli au rechargement", o === "Home,Carte,Météo,Journal,Profil", o);
+  t("UX-05 : ordre modifié dans Profil, enregistré et rétabli au rechargement", o === "Home,Carte,Météo,Journal,Profil,Grammage", o);
   t("barre : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
   await ctx.close();
 }
@@ -294,7 +294,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
 {
   const { ctx, page, erreurs, tiers } = await ouvrir({ width: 390, height: 844 });
   const id = FICHES[0].id;
-  const cas = [["pirou", "spots", "Carte"], ["logonna", "synthese", "Home"], ["audierne", `spot=${id}`, "fiche"], ["carantec", "meteo", "Météo"], ["concarneau", "journal", "Journal"], ["crozon", "leurres", "Home"], ["plouguerneau", "maree", "Météo"]];
+  const cas = [["pirou", "spots", "Carte"], ["logonna", "synthese", "Home"], ["audierne", `spot=${id}`, "fiche"], ["carantec", "meteo", "Météo"], ["concarneau", "journal", "Journal"], ["crozon", "leurres", "Grammage"], ["plouguerneau", "maree", "Météo"]];
   let ok = 0; const ko = [];
   for (const [g, a, ecran] of cas) {
     await page.goto(`${ORIGINE}/bord-v3/guides/${g}.html#${a}`);
@@ -345,18 +345,39 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     }
     return ko;
   });
-  const routes = ["#profil", "#home", "#carte", "#meteo", "#journal"];
+  const routes = ["#profil", "#home", "#carte", "#meteo", "#journal", "#grammage"];
   const ko = [];
   for (const r of routes) {
     await page.evaluate((h) => { location.hash = h; }, r);
     await page.waitForTimeout(r === "#home" || r === "#carte" ? 2500 : 400);
     ko.push(...(await mesure()).map((x) => `${r} ${x}`));
   }
-  t("T-ACC-08 : mode plein soleil : 16 px et 7:1 au moins sur les cinq onglets", ko.length === 0, [...new Set(ko)].slice(0, 12).join(" | "));
+  t("T-ACC-08 : mode plein soleil : 16 px et 7:1 au moins sur les six onglets", ko.length === 0, [...new Set(ko)].slice(0, 12).join(" | "));
   await page.reload();
   await page.waitForSelector(".nav a");
   t("T-ACC-08 : le mode plein soleil est gardé au rechargement", await page.evaluate(() => document.documentElement.hasAttribute("data-soleil")));
   t("plein soleil : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
+// 10. Onglet Grammage (09-AIDE-GRAMMAGE, AG-05, AG-08, AG-10) : saisie au clavier, repère, source, rien d'interdit.
+{
+  const { ctx, page, erreurs, tiers } = await ouvrir({ width: 390, height: 844 }, { hash: "#grammage" });
+  await page.waitForSelector("h1:has-text('Grammage')");
+  t("AG-01 : sans saisie, ce qui manque est écrit", /Indique la profondeur \(m\) et la vitesse du courant \(nœuds\)/.test(await texte(page)));
+  await page.getByLabel("Profondeur (m)").fill("3");
+  await page.getByLabel("Courant (nœuds)").fill("0,5");
+  await page.keyboard.press("Tab");
+  let tx = await texte(page);
+  t("AG-02 : 3 m, 0,5 nœud, linéaire : 5 g pour commencer, de 3 à 10 g", /5 g pour commencer · de 3 à 10 g/.test(tx));
+  t("AG-08 : source primaire citée avec son lien", /Thierry Cendrier/.test(tx) && await page.$eval('a[href^="https://www.peche.com/article/34833/"]', (a) => a.rel.includes("noopener")));
+  await page.getByLabel("Courant (nœuds)").fill("1,5");
+  tx = await texte(page);
+  t("AG-04 : 1,5 nœud : deux repères, « entre » le faible et le soutenu", (tx.match(/g pour commencer/g) || []).length === 2 && /entre le courant faible/.test(tx));
+  await page.getByLabel("Courant (nœuds)").fill("5");
+  t("AG-05 : 5 nœuds : aucun repère, l'écran le dit", /Au-delà de 4 nœuds/.test(await texte(page)) && !/g pour commencer/.test(await texte(page)));
+  t("AC-UX-05 Grammage : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+  t("Grammage : aucun défilement horizontal, aucun tiers, aucune erreur", await sansDefilementHorizontal(page) && tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
 }
 

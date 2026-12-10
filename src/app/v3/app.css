@@ -52,3 +52,8 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 .carte-v3 .ring .more6, .carte-v3 .ring .badge-warn { pointer-events: none; }   /* décor : le toucher va à la pastille dessous */
 [data-soleil] .tag { color: var(--text-primary); }
 .heroc6 > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* photo en <picture> (AVIF, T-PERF-07) */
+.champ-v3 { display: grid; gap: var(--sp-1); border: 0; padding: 0; margin: var(--sp-2) 0 0; }
+.champ-v3 input, .champ-v3 select { min-height: 48px; font: inherit; padding: 0 var(--sp-3); border-radius: 12px; border: 1px solid var(--border); background: var(--surface-card); color: var(--text-primary); }
+.champ-v3 legend { padding: 0; margin-bottom: var(--sp-1); }
+.repere-v3 { margin-top: var(--sp-2); }
+.repere-v3 b { font-size: 1.4em; }

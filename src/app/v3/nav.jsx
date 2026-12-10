@@ -7,11 +7,11 @@ import { POLES } from "./poles.js";
 
 export { POLES };
 
-/** Onglets dans l'ordre par défaut (UX-05). */
-export const ONGLETS = /** @type {const} */ (["home", "carte", "meteo", "profil", "journal"]);
+/** Onglets dans l'ordre par défaut (UX-05) ; « Grammage » : ajout demandé par Félix (7 et 10 déc. 2026), après Journal. */
+export const ONGLETS = /** @type {const} */ (["home", "carte", "meteo", "profil", "journal", "grammage"]);
 /** @typedef {typeof ONGLETS[number]} Onglet */
-export const LIBELLE = { home: "Home", carte: "Carte", meteo: "Météo", profil: "Profil", journal: "Journal" };
-const ICONE = /** @type {const} */ ({ home: "home", carte: "map", meteo: "wind", profil: "user", journal: "book" });
+export const LIBELLE = { home: "Home", carte: "Carte", meteo: "Météo", profil: "Profil", journal: "Journal", grammage: "Grammage" };
+const ICONE = /** @type {const} */ ({ home: "home", carte: "map", meteo: "wind", profil: "user", journal: "book", grammage: "gauge" });
 const CLE_ORDRE = "spumy:v3:onglets";
 
 /** Ordre enregistré (préférence légère, sur l'appareil) ; inconnu ou abîmé : ordre par défaut, onglets nouveaux ajoutés à la fin. */
@@ -27,11 +27,11 @@ export function lireOrdre() {
 export function ecrireOrdre(ordre) { try { localStorage.setItem(CLE_ORDRE, JSON.stringify(ordre)); } catch { /* stockage indisponible : l'ordre vaut pour la visite */ } }
 
 /** Anciennes ancres des guides (barre V2 « Décision, Carte, Journal, Matériel, Plus ») → écrans V3. */
-const ANCRES = { synthese: "home", spots: "carte", journal: "journal", leurres: "home", plus: "profil", maree: "meteo", meteo: "meteo", saison: "meteo", regles: "home", photos: "home" };
+const ANCRES = { synthese: "home", spots: "carte", journal: "journal", leurres: "grammage", plus: "profil", maree: "meteo", meteo: "meteo", saison: "meteo", regles: "home", photos: "home" };
 
 /**
  * Adresse → écran. `#home`, `#carte`, `#carte=<id>` (spot choisi sur la carte), `#spot=<id>`, `#meteo`, `#profil`,
- * `#journal` ; `#guide=<g>&ancre=<a>` : ancienne adresse `<g>.html#<a>` (OPS-04). Inconnue : Home.
+ * `#journal`, `#grammage` ; `#guide=<g>&ancre=<a>` : ancienne adresse `<g>.html#<a>` (OPS-04). Inconnue : Home.
  * @param {string} hash @returns {{ page: Onglet | "spot", arg: string | null, guide: string | null }}
  */
 export function lireAdresse(hash) {

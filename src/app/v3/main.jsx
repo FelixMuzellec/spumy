@@ -18,7 +18,7 @@ import { accesDe, chercherLieu, meteoDesSpots, trajetsEstimes, trajetsIgn } from
 import { Icon } from "./icones.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { Carte } from "./carte.jsx";
-import { Journal, Meteo, Profil } from "./ecrans.jsx";
+import { Grammage, Journal, Meteo, Profil } from "./ecrans.jsx";
 
 /* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
 const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
@@ -416,6 +416,7 @@ function App() {
   else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} />;
   else if (page === "meteo") corps = <Meteo journee={journee} series={meteo?.series ?? null} infoMeteo={infoMeteo} maintenant={maintenant} aller={aller} Champ={champ} />;
   else if (page === "journal") corps = <Journal />;
+  else if (page === "grammage") corps = <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.fiche]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} />;
   else corps = <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} enLigne={enLigne} />;
 

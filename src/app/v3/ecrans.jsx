@@ -3,7 +3,9 @@
 // de l'heure en cours aux spots proches, puis comment le vent a pesé sur la note (V3-029) ; aucune valeur inventée :
 // une donnée absente est écrite « inconnue ». Le Journal du mode Shore n'existe pas encore : il le dit et mène au journal
 // actuel, sans rien perdre. Profil : ordre des onglets (UX-05) et mode plein soleil (AC-UX-11).
+import { useState } from "react";
 import * as A from "../presentation/index.js";
+import { SOURCE, TECHNIQUES, grammage } from "./grammage.js";
 import { LIBELLE } from "./nav.jsx";
 import { Icon } from "./icones.jsx";
 
@@ -75,6 +77,55 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil }) {
           </li>))}</ol>
         <label className="lrow soleil"><span><b>Mode plein soleil</b><br /><span className="meta">Texte plus grand et contraste renforcé, pour lire dehors.</span></span>
           <input type="checkbox" role="switch" checked={soleil} onChange={(e) => setSoleil(e.target.checked)} /></label>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Onglet « Grammage » (docs/specifications-v3/09-AIDE-GRAMMAGE.md) : profondeur et courant saisis ; la fiche du spot choisi
+ * donne seulement son texte sourcé (profondeur, courant), jamais une courbe ni une valeur devinée (V3-028).
+ * @param {{ vues: any[], fiches: Record<string, any> }} p
+ */
+export function Grammage({ vues, fiches }) {
+  const [prof, setProf] = useState("");
+  const [courant, setCourant] = useState("");
+  const [tech, setTech] = useState(/** @type {keyof typeof TECHNIQUES} */ ("lineaire"));
+  const [vent, setVent] = useState(/** @type {"calme" | "vent"} */ ("calme"));
+  const [volume, setVolume] = useState(/** @type {"fin" | "moyen" | "gros"} */ ("moyen"));
+  const [spot, setSpot] = useState("");
+  const num = (/** @type {string} */ s) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
+  const r = grammage({ profondeurM: num(prof), courantKn: num(courant), technique: tech, vent, volume });
+  const env = spot ? fiches[spot]?.environment : null;
+  const lu = (/** @type {any} */ x) => (x && x.statut !== "INCONNU" && x.texte ? `${x.texte} (${x.statut.toLowerCase()})` : "non documenté dans la fiche");
+  return (
+    <div className="screen grammage-v3">
+      <h1>Grammage</h1>
+      <p className="meta">Aide au choix du poids de la tête plombée, du bord, selon la profondeur et le courant. Une aide seulement : elle ne change ni la note ni la sécurité.</p>
+      <section className="card" aria-labelledby="g-entrees"><b id="g-entrees">Ta situation</b>
+        {vues.length > 0 && <label className="champ-v3"><span>Spot (facultatif : la fiche donne son fond et son courant, à lire)</span>
+          <select value={spot} onChange={(e) => setSpot(e.target.value)}><option value="">Aucun</option>{vues.map((v) => <option key={v.id} value={v.id}>{v.nom}</option>)}</select></label>}
+        {env && <p className="meta">Fiche : profondeur, {lu(env.profondeur)} ; courant, {lu(env.courant)}.</p>}
+        <label className="champ-v3"><span>Profondeur (m)</span><input inputMode="decimal" value={prof} onChange={(e) => setProf(e.target.value)} placeholder="par exemple 3" /></label>
+        <label className="champ-v3"><span>Courant (nœuds)</span><input inputMode="decimal" value={courant} onChange={(e) => setCourant(e.target.value)} placeholder="par exemple 0,5" /></label>
+        <fieldset className="champ-v3"><legend>Technique</legend><div className="chips" role="group">
+          {Object.entries(TECHNIQUES).map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={tech === k} onClick={() => setTech(/** @type {any} */ (k))}>{l}</button>)}</div></fieldset>
+        <fieldset className="champ-v3"><legend>Vent</legend><div className="chips" role="group">
+          {[["calme", "Calme"], ["vent", "Du vent"]].map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={vent === k} onClick={() => setVent(/** @type {any} */ (k))}>{l}</button>)}</div></fieldset>
+        <fieldset className="champ-v3"><legend>Volume du leurre</legend><div className="chips" role="group">
+          {[["fin", "Petit, souple"], ["moyen", "Moyen"], ["gros", "Gros, paddle rigide"]].map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={volume === k} onClick={() => setVolume(/** @type {any} */ (k))}>{l}</button>)}</div></fieldset>
+      </section>
+      <section className="card" aria-live="polite" aria-labelledby="g-res"><b id="g-res">Repère</b>
+        {r.etat === "incomplet" && <p>Indique {r.manque.join(" et ")} pour voir le repère.</p>}
+        {r.etat === "aucun" && <p role="status">Aucun repère pour ce cas.</p>}
+        {r.reperes.map((x) => (
+          <div key={x.libelle} className="repere-v3">
+            <p className="num"><b>{x.depart} g</b>{x.bas != null ? ` pour commencer · de ${x.bas} à ${x.haut} g au cours de la sortie` : " pour commencer"}</p>
+            <p className="meta">{x.libelle}. {x.regle}</p>
+          </div>
+        ))}
+        <ol className="list">{[...r.explication, ...r.remarques].map((x) => <li key={x}>{x}</li>)}</ol>
+        <p className="meta">Source : <a href={SOURCE.url} rel="noopener noreferrer" target="_blank">{SOURCE.texte}</a>.</p>
       </section>
     </div>
   );
