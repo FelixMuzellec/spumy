@@ -217,9 +217,9 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         await page.mouse.click(p.x, p.y);
         if (r.groupe) {
           await page.waitForSelector(".liste-v3", { timeout: 2000 }).catch(() => null);
-          const b = await page.$(`.liste-v3 .ring[data-spot="${id}"]`);
-          if (!b) { manque.push(`${id}@${z} absent du groupe`); await page.keyboard.press("Escape"); continue; }
-          await b.click();
+          const b = page.locator(`.liste-v3 .ring[data-spot="${id}"]`);
+          if (!(await b.count())) { manque.push(`${id}@${z} absent du groupe`); await page.keyboard.press("Escape"); continue; }
+          await b.click({ timeout: 5000 }); // localisateur : retrouvé à chaque essai, même si la liste vient d'être redessinée
         }
         const titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
         if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre}`);
