@@ -1,15 +1,15 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 379,
-  "aEvaluer": 257,
-  "avecUrl": 136,
-  "editeurs": 122,
+  "sources": 380,
+  "aEvaluer": 258,
+  "avecUrl": 137,
+  "editeurs": 123,
   "editeurClasse": 365,
-  "groupes": 104,
+  "groupes": 105,
   "parFamille": {
    "1": 26,
-   "2": 52,
+   "2": 53,
    "3": 10,
    "4": 260,
    "6": 19,
@@ -17,7 +17,7 @@
   },
   "parType": {
    "site, guide ou presse spécialisée": 278,
-   "institutionnel ou scientifique": 41,
+   "institutionnel ou scientifique": 42,
    "texte réglementaire": 3,
    "administration": 5,
    "collectivité ou tourisme": 23,
@@ -12225,6 +12225,30 @@
     "droits": "Licence Ouverte (informations publiques)",
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-shom-4ab64c",
+   "texte": "SHOM — Atlas de courants de marée 2D au format NetCDF (Manche), Licence Ouverte 2.0 : vitesse du courant croissante avec le coefficient",
+   "editeur": "SHOM",
+   "url": "https://www.data.gouv.fr/datasets/atlas-de-courants-de-maree-2d-au-format-netcdf-manche",
+   "type": "institutionnel ou scientifique",
+   "famille": 2,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bord:courant-coefficient"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:shom"
   },
   {
    "id": "src-shom-fr-maree-info-d55b87",
