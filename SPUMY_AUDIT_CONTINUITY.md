@@ -47,7 +47,7 @@ Statut : **IN PROGRESS**. Branche `claude/v3-phase-10-implementation-bord` (depu
 - **Restes, dans l'ordre** : 1. Carte (C-20 à C-25, AC-UX-10, T-AFF-09, MAP-01 à 09), barre d'onglets (UX-05, UX-08), « jusqu'au poste » sur Home (T-RTE-04), OPS-04 ; 2. T-KPI-01 ; V-10 et T-MOT-20 ; 3. T-ACC-08, T-PERF-07 (images 1 200 et AVIF absentes) ; 4. `npm run -s verifier` en arrière-plan (e2e V2 et BATEAU), CI ; rapport `PHASE-10.md` en 14 parties (PF-48), statut soumis à Félix.
 - **Décisions prises par Claude, à dire à Félix dans le rapport** (valeurs HYPOTHÈSE déléguées, aucune règle de sécurité assouplie) : Cotentin de mars à mai à 30 en « preuves des règles » ; points BATEAU redistribués au prorata ; novembre de l'abri à 0,925 ; convention de l'azimut de côte (D4) ; rafales connues en partie : la plus forte compte aussi ; application BORD à part dans `bord-v3/` (bascule : décision de Félix) ; météo des spots à 90 min estimées au plus.
 - **Aucune question ouverte à Félix**, sauf la date de reprise (aucune relance planifiée).
-- **STOP_REASON: CREDIT_LIMIT** (10 déc. 2026, relance de 13 h 01) : reste de la phase trop long pour la session ; arrêt au premier point sûr, sans contrôle sauté ; diff propre, tout envoyé.
+- **STOP_REASON: CREDIT_LIMIT** (10 déc. 2026, relance de 13 h 01) : reste de la phase trop long pour la session ; arrêt au premier point sûr, sans contrôle sauté ; diff propre, tout envoyé ; CI **verte** sur `65e36a0` (Tests, dont `test:bord-v3`, contrats IGN et Open-Meteo).
 
 ## Prochaine action
 
