@@ -26,7 +26,9 @@ Contexte donné par la source : « hors bord », un bateau sur 10 m de fond ; co
   - Nouvel onglet ajouté à la barre d'onglets (`01`, UX-05, UX-08) ; changement demandé par Félix, à inscrire comme tel.
   - **Entrées :**
     - la profondeur, saisie ou reprise de la fiche du spot si elle est sourcée ; jamais de courbe de profondeur sans données réelles (V3-028) ;
-    - le courant : faible ou soutenu, ou une vitesse en nœuds si une donnée fiable existe, sinon le choix de l'utilisateur ;
+    - le courant, **exprimé en nœuds** (Félix, 10 déc. 2026, 14 h 00 : « le courant s'exprimera en nœud ») : la vitesse vient d'une donnée sourcée et fiable si elle existe, sinon l'utilisateur la saisit. Les repères de la source se lisent ainsi : « faible » en dessous de 1 nœud, « soutenu » de 2 à 4 nœuds.
+      - Entre 1 et 2 nœuds, les deux repères sont montrés, avec la mention qu'on est entre les deux (INFÉRÉ), sans valeur inventée.
+      - Au-delà de 4 nœuds, aucun repère n'est donné ; l'écran le dit.
     - la technique : slug, shad en grattage, shad dense, volée, traction ;
     - le vent ;
     - le volume du leurre.
