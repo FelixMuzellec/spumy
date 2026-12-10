@@ -86,6 +86,8 @@ jobs:
         run: npm run -s test:services-v3
       - name: Présentation unique V3 (phase 10, src/app/presentation, libellés, unités, niveaux de publication)
         run: npm run -s test:presentation-v3
+      - name: Journée BORD V3 pour les écrans (phase 10, 98 fiches, classement, vues, compteurs, sans réseau)
+        run: npm run -s test:journee-v3
       - name: Calibration et épreuve du moteur BORD (phase 8 V3, outil K-01 à K-03, jeux synthétiques, journées archivées)
         run: npm run -s test:calibration
       - name: Révision de la saison (proposition de la phase 7 à jour)

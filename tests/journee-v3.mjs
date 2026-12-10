@@ -1,0 +1,108 @@
+// Phase 10 V3 — journée BORD pour les écrans (src/app/v3/journee.js) sur les 98 fiches réelles, sans réseau : météo
+// simulée au format Open-Meteo, temps de route estimés depuis deux positions publiques (centres de Brest et de Cherbourg).
+// Tests : MAP-04 (liste, groupes et compteurs concordent), REC-05 et REC-07, T-AFF-01 (même rendu sur toutes les
+// surfaces), T-AFF-06 (un seul chiffre), T-AFF-07 (Top vide), POS-06 (la position change la liste), AC-UX-05.
+// Usage : node tests/journee-v3.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
+import { trajet as trajetDe } from "../src/core/routage/routage.js";
+import * as A from "../src/app/presentation/index.js";
+import { bande24h, compteurs, heuresCouvertes, journeeBord, phrase } from "../src/app/v3/journee.js";
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+
+const dossier = path.join(racine, "data/spots/fiches");
+const spots = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));
+const registre = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+const DATE = "2026-12-10", N = Date.UTC(2026, 11, 10, 6);
+const heures = Array.from({ length: 48 }, (_, i) => Date.UTC(2026, 11, 10, 0) / 1000 + i * 3600);
+const plat = (/** @type {number} */ v) => heures.map(() => v);
+/** Série calme et complète au point du spot (vent 4 m/s, rafales 6, houle 0,5 m, eau 11 °C). */
+const serieCalme = (/** @type {{ lat: number, lon: number }} */ p, vent = 4, rafales = 6, houle = 0.5) => serieOpenMeteo({
+  principal: { latitude: p.lat, longitude: p.lon, hourly: { time: heures, wind_speed_10m: plat(vent), wind_gusts_10m: plat(rafales), wind_direction_10m: plat(315), cloud_cover: plat(30) } },
+  second: { latitude: p.lat, longitude: p.lon, hourly: { time: heures, wind_speed_10m: plat(vent), wind_gusts_10m: plat(rafales), wind_direction_10m: plat(320) } },
+  marine: { latitude: p.lat, longitude: p.lon, hourly: { time: heures, wave_height: plat(houle), sea_surface_temperature: plat(11) } },
+  poste: p, recupereLe: N - 30 * 6e4,
+});
+const depuis = (/** @type {{ lat: number, lon: number }} */ d, series = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s)]))) => journeeBord({
+  spots, dateISO: DATE, registre, series, maintenantMs: N, vigilance: { lue: false },
+  trajets: Object.fromEntries(spots.map((s) => [s.id, trajetDe({ id: s.id, poste: { lat: s.lat, lon: s.lon } }, d)])),
+});
+const BREST = { lat: 48.3904, lon: -4.4861 }, CHERBOURG = { lat: 49.6386, lon: -1.6163 };
+
+t("98 fiches lues", spots.length === 98, String(spots.length));
+const J = depuis(BREST);
+const groupes = [...J.top, ...J.documentes, ...J.aVerifier, ...J.nonRecommandes, ...J.exclus];
+const ids = groupes.map((v) => v.id);
+
+// ——— MAP-04 et REC-05 ———
+t("MAP-04 : chaque spot dans un seul groupe, aucun perdu", ids.length === 98 && new Set(ids).size === 98, `${ids.length}/${new Set(ids).size}`);
+t("REC-05 : Top de 5 au plus, jamais un spot « à vérifier » ni non recommandé", J.top.length <= 5 && J.top.every((v) => !v.aVerifier && v.etat === "SAFE"));
+t("RTE-01 : aucun spot à plus de 60 min dans le Top ni dans « à vérifier »", [...J.top, ...J.aVerifier].every((v) => v.trajetMin != null && v.trajetMin <= 60));
+t("RTE-01 : les exclus le sont avec leur raison", J.exclus.length > 0 && J.exclus.every((v) => typeof v.raisonExclusion === "string" && v.raisonExclusion.length > 0));
+const visibles = [...J.top, ...J.documentes, ...J.aVerifier];
+const cpt = compteurs(visibles);
+t("MAP-04 : compteurs = pastilles (tous, favorables, à vérifier)", cpt.tous === visibles.length && cpt.favorables === visibles.filter((v) => v.favorable).length && cpt.aVerifier === J.aVerifier.length);
+t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou plus", visibles.filter((v) => v.favorable).every((v) => !v.aVerifier && (v.fav.nombre ?? 0) >= 75 || (v.fav.niveau === "classe" && !v.aVerifier)));
+
+// ——— REC-07 et T-AFF-01 : même statut, même texte, même couleur partout ———
+{
+  const ko = J.aVerifier.filter((v) => !(v.aVerifier && v.fav.pastille.alerte && v.raisons.length > 0));
+  t("REC-07 : chaque spot « à vérifier » porte ⚠ et au moins une raison écrite", ko.length === 0, ko.map((v) => v.id).join());
+  const coherents = groupes.filter((v) => {
+    const f = v.fav;
+    if (f.niveau === "nombre") return f.pastille.texte === String(f.nombre) && f.texte.startsWith(`${f.nombre}/100`) && f.palier && f.aria.valuenow === f.nombre;
+    if (f.niveau === "fourchette" || f.niveau === "qualitatif") return f.palier === null && f.pastille.anneau === "neutre";
+    return f.nombre === null;
+  });
+  t("T-AFF-01 : la pastille, le texte, la jauge et le nom accessible viennent de la même valeur", coherents.length === groupes.length, `${groupes.length - coherents.length} écarts`);
+  const deux = depuis(BREST);
+  t("T-AFF-01 : même entrée, même vue (déterministe)", JSON.stringify(deux.top.map((v) => [v.id, v.fav, v.securite])) === JSON.stringify(J.top.map((v) => [v.id, v.fav, v.securite])));
+  t("T-AFF-06 : un seul chiffre sur la pastille (sans libellé)", groupes.every((v) => !/\d.*\d.*[^\d]\d/.test(v.fav.pastille.texte)));
+}
+
+// ——— Textes : aucun terme interdit ———
+{
+  const textes = groupes.flatMap((v) => [v.nom, v.fav.texte, v.fav.pastille.texte, v.fav.aria.nom, v.securite.libelle, v.securite.aide, v.fenetre, v.trajet, ...v.raisons]);
+  const ko = textes.filter((x) => A.termesInterdits(x).length);
+  t("AC-UX-05 : aucun terme interdit dans les vues des 98 spots", ko.length === 0, ko.slice(0, 3).join(" | "));
+  t("SEC : aucun « Non recommandé » ne remonte dans le Top ni dans « à vérifier »", ![...J.top, ...J.aVerifier].some((v) => v.securite.libelle === "Non recommandé"));
+}
+
+// ——— T-AFF-07 : Top vide ———
+{
+  const p = phrase([], 12);
+  t("T-AFF-07 : Top vide : « Aucun spot documenté aujourd'hui · 12 spots à vérifier »", p === "Aucun spot documenté aujourd'hui · 12 spots à vérifier");
+  t("T-AFF-07 : Top vide : bande de 24 h neutre", bande24h([]).every((h) => h.bande === "neutre" && h.palier === null));
+  if (J.topVide) t("T-AFF-07 : journée réelle à Top vide : phrase sans heure", !/\d{2}:\d{2}/.test(J.phrase));
+  else t("phrase : le spot n° 1 et sa fenêtre, sans promesse", J.phrase.includes(J.top[0].nom) && !/garanti|sûr/.test(J.phrase));
+}
+
+// ——— Bande de 24 h ———
+{
+  t("heures couvertes : 07:30–11:00 → 7, 8, 9, 10 ; 23:00–01:30 → 23, 0, 1", heuresCouvertes("07:30–11:00").join() === "7,8,9,10" && heuresCouvertes("23:00–01:30").join() === "23,0,1");
+  const b = bande24h(J.top);
+  t("bande : 24 heures ; une heure coloriée porte un palier, une heure hachurée n'en porte pas", b.length === 24 && b.every((h) => (h.bande === "palier") === (h.palier !== null)));
+}
+
+// ——— Sécurité : vent fort ———
+{
+  const fort = depuis(BREST, Object.fromEntries(spots.map((s) => [s.id, serieCalme(s, 12, 16)])));
+  t("SEC-01 : rafales de force 7 partout : Top vide, aucun spot recommandé, raisons écrites", fort.top.length === 0 && fort.nonRecommandes.length > 0 && fort.nonRecommandes.every((v) => v.fav.texte === "Non recommandé" && v.raisons.length > 0 && v.fav.nombre === null));
+  t("SEC-01 : raison au mot précis : « Vent de force … »", fort.nonRecommandes.some((v) => v.raisons.some((r) => /^Vent de force [67]/.test(r))), fort.nonRecommandes[0]?.raisons.join());
+}
+
+// ——— POS-06 : la position change la liste ———
+{
+  const C = depuis(CHERBOURG);
+  const proches = (/** @type {typeof J} */ x) => new Set([...x.top, ...x.documentes, ...x.aVerifier].map((v) => v.id));
+  const b = proches(J), c = proches(C);
+  t("POS-06 : depuis Cherbourg, d'autres spots ; aucun spot à moins d'1 h des deux villes", [...c].some((id) => !b.has(id)) && [...c].every((id) => !b.has(id)), `${b.size} / ${c.size}`);
+}
+
+console.log(`[journee-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

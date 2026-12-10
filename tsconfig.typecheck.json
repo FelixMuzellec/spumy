@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/core/contracts/**/*.js", "src/core/errors.js", "src/core/validate.js", "src/core/ign/reponses.js", "src/prototype-v3/modele.js", "src/bord/v3/**/*.js", "src/core/position/**/*.js", "src/core/routage/**/*.js", "src/app/presentation/**/*.js"]
+  "include": ["src/core/contracts/**/*.js", "src/core/errors.js", "src/core/validate.js", "src/core/ign/reponses.js", "src/prototype-v3/modele.js", "src/bord/v3/**/*.js", "src/core/position/**/*.js", "src/core/routage/**/*.js", "src/app/presentation/**/*.js", "src/app/v3/**/*.js"]
 }
