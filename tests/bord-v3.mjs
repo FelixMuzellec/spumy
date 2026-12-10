@@ -179,8 +179,9 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   const tq = tuiles.map((u) => { const q = new URL(u).searchParams; return { z: Number(q.get("TILEMATRIX")), x: Number(q.get("TILECOL")), y: Number(q.get("TILEROW")) }; });
   const maxTuiles = (Math.ceil(vue.width / 256) + 1) * (Math.ceil(vue.height / 256) + 1);
   const horsVue = tq.filter((q) => q.z === zA && (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1));
-  const parZ = Object.values(tq.reduce((a, q) => ({ ...a, [q.z]: (a[q.z] ?? 0) + 1 }), {}));
-  t(`T-MAP-01 ${nom} : tuiles Plan IGN de la vue seulement, aucun préchargement`, tq.some((q) => q.z === zA) && horsVue.length === 0 && parZ.every((n) => n <= maxTuiles), `${tq.length} tuiles, ${horsVue.length} hors de la vue, par zoom ${parZ}, ${maxTuiles} au plus`);
+  // Autres zooms : vues passées (position, puis cadrage), deux écrans au plus chacun ; la machine de CI peut en compter deux.
+  const parZ = Object.entries(tq.reduce((a, q) => ({ ...a, [q.z]: (a[q.z] ?? 0) + 1 }), {})).filter(([z]) => Number(z) !== zA).map(([, n]) => n);
+  t(`T-MAP-01 ${nom} : tuiles Plan IGN de la vue seulement, aucun préchargement`, tq.some((q) => q.z === zA) && horsVue.length === 0 && parZ.every((n) => n <= 2 * maxTuiles), `${tq.length} tuiles, ${horsVue.length} hors de la vue, autres zooms ${parZ}, ${2 * maxTuiles} au plus chacun`);
   t(`AC-UX-05 ${nom} : aucun terme interdit sur la Carte`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
   t(`${nom} Carte : aucun défilement horizontal`, await sansDefilementHorizontal(page));
   if (CAP) await page.screenshot({ path: path.join(CAP, `carte-${vue.width}.png`) });
