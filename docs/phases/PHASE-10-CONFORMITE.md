@@ -65,3 +65,26 @@ Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise 
 8. **Relecture indépendante.** Aucun défaut bloquant ni majeur ouvert ; chaque constat porte sa réponse.
 9. **Rapport.** Ses chiffres sont ceux du registre, contrôlés par un test. Il dit honnêtement ce qui reste et pourquoi.
 10. **Remarques de Félix.** Toutes celles reçues avant la soumission sont traitées, ou présentées pour décision.
+
+## Organisation en trois sessions (Félix, 11 déc. 2026, 10 h 01)
+
+Félix : « Ça serait trop long. Tu dois m'envoyer une version aboutie top tier respectant scrupuleusement le cahier des charges que l'on s'est fixé pendant notre conversation. Si cela nécessite 3 sessions avec une version de contrôle et de correction. Fais le. »
+
+Conséquences :
+- Aucune liste de remarques n'est attendue de Félix. Le point 8 de la méthode et le critère 10 de la barre de sortie portent sur les remarques déjà consignées au journal et dans la conversation.
+- Le cahier des charges qui fait foi : `docs/specifications-v3/`, le journal des décisions, ainsi que `PHASE-10-AJOUTS-FELIX.md` et `DECISIONS-2026-12-04-POINTS-PHASE-9.md`.
+
+| Session | Quand | Rôle |
+|---|---|---|
+| 1. Construction | 11 déc., 19 h 01 ; reprise le 12 déc. à 0 h 01 | Points 1 à 6 de la méthode : registre généré, clôture renforcée et son test de sabotage, comparaison écran par écran, construction de tous les manques du BORD, chacun avec son test |
+| 2. Contrôle | 12 déc., 5 h 01 | Audit indépendant, sans corriger, comme si un autre avait tout produit : registre régénéré, suite complète, captures de chaque écran, confrontation point par point avec la barre de sortie, relecture par un agent séparé. Sortie : `docs/rapports/v3/PHASE-10-CONTROLE.md`, liste des défauts classés (bloquant, majeur, mineur) avec leurs preuves |
+| 3. Correction | 12 déc., 10 h 01 ; reprise à 15 h 01 | Correction de chaque défaut du contrôle, avec un test qui l'empêche de revenir ; nouvelle vérification des points corrigés par un agent séparé ; barre de sortie complète ; rapport `PHASE-10.md` refait d'après le registre |
+
+- Une session qui trouve la précédente inachevée la termine d'abord.
+- Une session qui trouve la précédente en cours (dernier commit de moins de 20 minutes) ne fait rien.
+
+**Livraison à Félix.** C'est ainsi que Claude lit « m'envoyer une version aboutie », ce que Félix peut corriger. Quand toute la barre de sortie est remplie et prouvée :
+- la version de contrôle est mise en ligne à l'adresse de la V3, `/spumy/bord-v3/`. Félix y a déjà placé la V3 le 11 déc. ; la V2 publiée ne change pas. Le retour arrière est documenté ;
+- Félix reçoit le lien et le rapport, et la phase lui est soumise.
+
+Si la barre n'est pas remplie, rien n'est mis en ligne : Félix reçoit l'état exact et ce qui manque.
