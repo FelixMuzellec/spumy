@@ -57,8 +57,9 @@ export async function calculer(o = {}) {
     return { marque, valide: !!l && l.includes(id) && /Félix/.test(l) && LIGNE_DATEE.test(l), ligne: l ?? null };
   };
   const arbre = arbreSources(racine);
-  const etatSuite = (f) => { const r = resultats.suites[f]; return !r ? "non exécutée" : r.code === 0 ? "verte" : `rouge (code ${r.code})`; };
   const aJour = resultats.arbre === arbre;
+  // Un résultat ne compte que sur l'arbre où il a été obtenu : après une modification des sources, il est « à relancer ».
+  const etatSuite = (f) => { const r = resultats.suites[f]; return !r ? "non exécutée" : !aJour ? `${r.code === 0 ? "verte" : "rouge"} le ${resultats.date}, à relancer` : r.code === 0 ? "verte" : `rouge (code ${r.code})`; };
 
   const dansPhase = (r) => new RegExp(`\\b${phase}\\b`).test(r || "");
   const exigences = Object.entries(trac.exigences).filter(([, v]) => dansPhase(v.realisation)).map(([id, v]) => {

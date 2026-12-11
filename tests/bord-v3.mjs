@@ -169,8 +169,27 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     t("fiche : sécurité, Favorabilité, Confiance « ne change pas le rang », fenêtre, route", /Favorabilité/.test(fx) && /ne change pas le rang/.test(fx) && /Fenêtre/.test(fx) && /Route/.test(fx), id);
     await page.click("text=Pourquoi ?");
     if (CAP) await page.screenshot({ path: path.join(CAP, "fiche-390.png"), fullPage: true });
-    t("« Pourquoi ? » : créneau, sécurité, critères, calcul, non évalués", /Créneau retenu/.test(await texte(page)) && /Non évalués/.test(await texte(page)));
-    t("AC-UX-05 fiche : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+    t("« Pourquoi ? » : créneau, sécurité, critères, calcul, non évalués", /créneau retenu/.test(await texte(page)) && /non évalués/.test(await texte(page)));
+    // Fiche complète (reprise de conformité, 11 déc. 2026) : toutes les rubriques ouvertes.
+    await page.$$eval("details", (l) => l.forEach((d) => { d.open = true; }));
+    const fiche = await page.evaluate(() => ({
+      phases: [...document.querySelectorAll(".maree-phase")].map((e) => [e.dataset.phase, e.textContent]),
+      fenetres: [...document.querySelectorAll(".fenetre-fiche")].map((e) => e.textContent),
+      ind: [...document.querySelectorAll(".ind-v3 li")].map((e) => e.textContent),
+      etapes: [...document.querySelectorAll(".pourquoi-v3 li")].map((e) => [e.dataset.etape, e.textContent]),
+      regles: [...document.querySelectorAll(".regle-v3")].map((e) => e.textContent) }));
+    t("T-FIC-01 : fiche : approche de chaque moment de la marée affichée, ou « non documentée »", fiche.phases.map((x) => x[0]).join() === "basse,montante,haute,descendante" && fiche.phases.every(([, x]) => x.length > 15));
+    t("T-FIC-01, T-FIC-02 : fenêtres de la fiche avec leur statut, ou « Fenêtre non déterminable » et sa raison", fiche.fenetres.length > 0 && fiche.fenetres.every((x) => /\((vérifié|déduit)/.test(x) || /^Fenêtre non déterminable : \S/.test(x)), fiche.fenetres.join(" | "));
+    const courbe = await page.$eval("svg.courbe-maree", (e) => e.getAttribute("aria-label")).catch(() => "");
+    t("SPOT-09 : courbe de marée du jour : pleine et basse mer avec l'heure et le coefficient, nuit, « maintenant », heures favorables écrites", /pleine mer \d{2}:\d{2}, coefficient \d+/.test(courbe) && /basse mer \d{2}:\d{2}/.test(courbe) && /Heures favorables : /.test(courbe)
+      && await page.$$eval("svg.courbe-maree text", (l) => l.some((x) => x.textContent === "maintenant")) && /Port de référence : \S/.test(await texte(page)), courbe);
+    t("SPOT-09 : indicateurs du jour : vent, vagues, ciel, eau", ["Vent", "Vagues", "Ciel", "Eau"].every((k) => fiche.ind.some((x) => x.startsWith(`${k} : `))), fiche.ind.map((x) => x.split(" :")[0]).join());
+    t("AC-P3-02 : chaque indicateur du jour porte sa source et son heure", fiche.ind.length >= 3 && fiche.ind.every((x) => /Open-Meteo[^,]*,? ?(\([^)]*\))?,? reçue à \d{2}:\d{2}/.test(x)), fiche.ind.join(" | "));
+    const ordre = fiche.etapes.map((x) => x[0]).filter((x, i, a) => a[i - 1] !== x);
+    t("T-FIC-04, AC-P3-05 : « Pourquoi ? » dans l'ordre du contrat (règle, sécurité, fenêtre, présence, critères, manquants, note, Confiance, rang, alternatives)", ordre.join() === "regle,securite,fenetre,presence,critere,manquants,publication,confiance,rang,alternatives" || ordre.join() === "regle,securite,fenetre,presence,manquants,publication,confiance,rang,alternatives", ordre.join());
+    t("T-FIC-04 : aucune part de la note attribuée à un critère non calculé", fiche.etapes.filter(([e]) => e === "critere").every(([, x]) => /: \d+(,\d)? \/ \d+ —/.test(x)) && !/inconnu[^)]*\d+ \/ /.test(fiche.etapes.find(([e]) => e === "manquants")?.[1] ?? ""));
+    t("T-FIC-03, AC-P3-03 : chaque règle affichée porte sa source et sa date", fiche.regles.length > 0 && fiche.regles.every((x) => /source : \S/.test(x) && / le \d{1,2} \S+ \d{4}/.test(x)), fiche.regles[0]);
+    t("AC-UX-05 fiche : aucun terme interdit, toutes rubriques ouvertes", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
     await page.goto(`${BASE}#spot=inconnu-xyz`);
     await page.waitForSelector("text=Spot introuvable");
     t("ancre d'un spot inconnu : « Spot introuvable », jamais un autre spot", true);

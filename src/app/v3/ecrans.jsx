@@ -19,7 +19,8 @@ export function conditionsHeure(s, ms) {
   if (i < 0) return null;
   const p = s.principal;
   return { vent: A.vent({ ms: p.vent[i], deg: p.dir[i], rafalesMs: p.rafales[i] }), houle: s.marineKm != null && s.marineKm <= 15 ? A.houle({ m: s.vague[i] }) : "houle inconnue (maille trop loin du poste)",
-    eau: s.sstKm != null && s.sstKm <= 30 ? A.eau(s.sst[i]) : "température de l'eau inconnue", heure: A.heure(s.t[i] * 1000) };
+    eau: s.sstKm != null && s.sstKm <= 30 ? A.eau(s.sst[i]) : "température de l'eau inconnue", heure: A.heure(s.t[i] * 1000),
+    ciel: typeof p.nuages?.[i] === "number" ? `${Math.round(p.nuages[i])} % du ciel couvert` : "couverture nuageuse inconnue" };
 }
 
 export function Meteo({ journee, series, infoMeteo, maintenant, aller, Champ }) {

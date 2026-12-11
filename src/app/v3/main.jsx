@@ -20,6 +20,7 @@ import { Icon } from "./icones.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { Carte } from "./carte.jsx";
 import { Grammage, Journal, Meteo, Profil } from "./ecrans.jsx";
+import { CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
 
 /* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
 const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
@@ -231,33 +232,11 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
 
 // ——— Fiche spot et « Pourquoi ? » ———
 
-const NOMS = { fenetre: "Fenêtre de marée", coef: "Coefficient", lumiere: "Lumière", vent: "Vent" };
 
-function Pourquoi({ r }) {
-  if (!r) return <p className="meta">Aucun créneau notable aujourd'hui : rien à détailler.</p>;
-  const ev = r.ev, f = ev.favorabilite, p = f.presence;
-  const somme = f.criteres.every((c) => typeof c.pts === "number") ? f.criteres.reduce((a, c) => a + (c.pts ?? 0), 0) : null;
-  return (
-    <details className="card"><summary className="row between"><b>Pourquoi ?</b><Icon name="down" /></summary>
-      <ol className="list">
-        <li><b>Créneau retenu</b> : {r.creneau}</li>
-        <li><b>Sécurité</b> : {ev.securite.libelle}{ev.securite.raisons.length > 0 && <> — {ev.securite.raisons.map((x) => `${A.raisonAVerifier(x.texte)} (${A.texteSource(x.source)})`).join(" ; ")}</>}</li>
-        {ev.securite.prudences.map((x, i) => <li key={i}>Prudence : {x.texte} ({A.texteSource(x.source)})</li>)}
-        {f.criteres.map((c) => <li key={c.cle}><b>{NOMS[c.cle]}</b> : {typeof c.pts === "number" ? `${A.nombre(c.pts, c.pts % 1 ? 1 : 0)} / ${c.max}` : `inconnu (0 à ${c.max})`} — {A.texteSource(c.raison)}</li>)}
-        {p && <li><b>Présence du bar</b> : facteur de {A.nombre(p.bas, 2)}{p.haut !== p.bas ? ` à ${A.nombre(p.haut, 2)}` : ""} ({p.par === "eau" ? "température de l'eau" : "saison"}{p.plancherAbri ? ", plancher de l'abri" : ""})</li>}
-        <li><b>Calcul</b> : {somme != null && p ? `arrondi(${A.nombre(p.bas, 2)} × ${A.nombre(somme, 1)}) = ${f.valeur ?? "—"}` : "critères connus et inconnus listés ci-dessus, sans somme inventée"}</li>
-        <li><b>Confiance</b> : {A.confiance({ score: ev.confiance.score, niveau: ev.confiance.niveau }).texte} ; limitée par {ev.confiance.limitante.nom} ({ev.confiance.limitante.valeur}) · ne change pas le rang</li>
-        <li><b>Non évalués</b> : {A.texteSource(ev.securite.nonEvalues.join(", "))}</li>
-      </ol>
-    </details>
-  );
-}
-
-function Fiche({ v, fiche, retour }) {
+function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, sources, alternatives, retour }) {
   if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
-  const regl = fiche?.regulations;
   return (
-    <div className="screen">
+    <div className="screen fiche-v3">
       <button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button>
       <h1>{v.nom}</h1>
       <div className="row"><Statut s={v.securite} /><span className="meta">{v.securite.aide}</span></div>
@@ -268,15 +247,19 @@ function Fiche({ v, fiche, retour }) {
         <p><b>Fenêtre</b> : <span className="num">{v.fenetre}</span></p>
         <p><b>Route</b> : {v.trajet}</p>
       </div>
-      <Pourquoi r={v.retenu} />
+      <CourbeMaree v={v} spot={spot} registre={registre} jour={jour} maintenant={maintenant} />
+      <Indicateurs v={v} serie={serie} info={info} jour={jour} />
+      <MareeFiche fiche={fiche} />
       <details className="card"><summary className="row between"><b>Créneaux du jour ({v.creneaux.length})</b><Icon name="down" /></summary>
         <ul className="list">{v.creneaux.map((c) => {
           const n = A.niveauPublication({ affichage: c.ev.affichage, horsPlage: c.ev.favorabilite.horsPlage, securite: c.ev.securite.etat });
           const f = A.favorabilite({ niveau: n, valeur: c.ev.favorabilite.valeur ?? c.ev.favorabilite.bas, bas: c.ev.favorabilite.bas, haut: c.ev.favorabilite.haut });
           return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}</span></li>;
         })}</ul></details>
-      {regl && <details className="card"><summary className="row between"><b>Réglementation et sources</b><Icon name="down" /></summary>
-        <p className="meta">{typeof regl.texte === "string" ? regl.texte : regl.statut === "INCONNU" ? "Réglementation locale non lue." : "Voir la fiche du poste."}</p></details>}
+      <Terrain fiche={fiche} />
+      <Pourquoi v={v} alternatives={alternatives} />
+      <Reglementation fiche={fiche} sources={sources} />
+      <Sources fiche={fiche} sources={sources} />
     </div>
   );
 }
@@ -325,7 +308,7 @@ function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne }) {
 
 function App() {
   const [nav, setNav] = useState(lireAncre);
-  const [donnees, setDonnees] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any } | null} */ (null));
+  const [donnees, setDonnees] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any, sources: Record<string, { texte: string, url: string | null }> | null } | null} */ (null));
   const [pos, setPos] = useState(/** @type {any} */ (null));
   const [permission, setPermission] = useState(/** @type {"granted" | "denied" | "prompt" | "unavailable"} */ ("prompt"));
   const [feuille, setFeuille] = useState(false);
@@ -362,8 +345,8 @@ function App() {
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   useEffect(() => { const id = setInterval(() => setMaintenant(Date.now()), 5 * 6e4); return () => clearInterval(id); }, []);
   useEffect(() => {
-    Promise.all([fetch("fiches.json").then((r) => r.json()), fetch("ports.json").then((r) => r.json())]).then(([fiches, registre]) => {
-      setDonnees({ spots: fiches.map((/** @type {any} */ f) => ({ spot: lireFiche(f), fiche: f, acces: accesDe(f) })), registre });
+    Promise.all([fetch("fiches.json").then((r) => r.json()), fetch("ports.json").then((r) => r.json()), fetch("sources.json").then((r) => r.json()).catch(() => null)]).then(([fiches, registre, sources]) => {
+      setDonnees({ spots: fiches.map((/** @type {any} */ f) => ({ spot: lireFiche(f), fiche: f, acces: accesDe(f) })), registre, sources });
     }).catch(() => setAnnonce("Fiches des spots indisponibles : recharge la page."));
   }, []);
 
@@ -443,11 +426,13 @@ function App() {
   const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
   const vue = nav.page === "spot" ? tous.find((v) => v.id === nav.arg) ?? null : null;
   const fiche = nav.page === "spot" ? donnees?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
+  // Alternatives (02 § 6) : les deux premiers spots vérifiés autres que celui-ci, sinon les deux mieux notés à vérifier.
+  const alternatives = vue && journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier].filter((x) => x.id !== vue.id).slice(0, 2) : [];
 
   const champ = <Champ pos={pos} ouvrirPosition={() => setFeuille(true)} />;
   const page = nav.page;
   let corps;
-  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} spot={donnees?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={donnees?.registre ?? null} maintenant={maintenant} serie={meteo?.series?.[nav.arg] ?? null} info={meteo?.infos?.[nav.arg] ?? null} jour={jourParis(maintenant)} sources={donnees?.sources ?? null} alternatives={alternatives} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} />;
   else if (page === "meteo") corps = <Meteo journee={journee} series={meteo?.series ?? null} infoMeteo={infoMeteo} maintenant={maintenant} aller={aller} Champ={champ} />;
   else if (page === "journal") corps = <Journal />;

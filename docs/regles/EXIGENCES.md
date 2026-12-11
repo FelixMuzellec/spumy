@@ -56,7 +56,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | MAP-09 | 3, 5, 10 | écart, acceptation finale en phase 12 | typologie du terrain par spot (fond, structure, exposition, courant, effet, source, niveau de preuve) et couches de terrain sourcées non construites ; aucune couche sans donnée réelle n'est affichée (T-MAP-02 à écrire) |
 | SPOT-01 | toutes | acceptée | `tests/spots-v3.mjs`, `scripts/inventaire-spots-v2.mjs` |
 | SPOT-02 | 5, 7 | acceptée | `tests/spots-v3.mjs` |
-| SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
+| SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
 | SPOT-04 | 5, 9 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs` |
 | SPOT-05 | 3, 10 | écart, acceptation finale en phase 11 | conseil générique de leurres (04 § 9.1) pas encore construit dans la fiche : le moteur de leurres V2 part de la boîte, à reprendre sans elle ; d'ici là, aucune place vide ni bouton inerte (aide au grammage livrée à part) |
 | SPOT-06 | 10 | écart, acceptation finale en phase 13 | ajout manuel d'un spot privé : stockage de l'appareil, Journal et Profil V3 en phase 13 (PF-25) ; le formulaire V2 reste disponible dans le mode actuel |
@@ -97,7 +97,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | UX-07 | 3 | écart, acceptation finale en phase 12 | aucune capture au chargement ne vérifie l'absence de « à vérifier » provisoire |
 | UX-08 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | UX-09 | 3, 10 | écart, acceptation finale en phase 12 | Home : photo automatique marquée « Illustration », phrase de synthèse et bande de 24 h tenues ; photo choisie dans Profil et partie haute fixe au défilement non construites ; `tests/bord-v3.mjs` |
-| OFF-01 | 4 | acceptée | `tests/upgrade.mjs` |
+| OFF-01 | 4 | acceptée | `tests/upgrade.mjs`, `tests/bord-v3.mjs` |
 | OFF-02 | 3, 13 | à faire, phase 13 | — |
 | OFF-03 | 10 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` |
 | OFF-04 | 4 | écart, acceptation finale en phase 13 | `test:upgrade` couvre la V2 ; la V3 n'a pas encore de stockage à migrer (Journal, Profil et synchronisation : phase 13) ; `tests/upgrade.mjs` |

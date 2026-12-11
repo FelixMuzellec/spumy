@@ -42,6 +42,10 @@ const dossier = path.join(root, "data/spots/fiches");
 const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
 fs.writeFileSync(path.join(OUT, "fiches.json"), JSON.stringify(fiches));
 fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.json"));
+// Sources citées par les fiches (registre des sources) : texte et adresse seulement, pour la rubrique « Sources » de la fiche.
+const cites = new Set(JSON.stringify(fiches).match(/"src-[\w-]+"/g)?.map((x) => x.slice(1, -1)) ?? []);
+const registreSources = JSON.parse(fs.readFileSync(path.join(root, "data/sources/registre.json"), "utf8")).sources;
+fs.writeFileSync(path.join(OUT, "sources.json"), JSON.stringify(Object.fromEntries(registreSources.filter((x) => cites.has(x.id)).map((x) => [x.id, { texte: x.texte, url: x.url }]))));
 // Manifeste propre à la V3 (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 : icône « symbole sur marine ») :
 // identifiant distinct de celui de la V2 (…/spumy/, sans champ id), icônes de assets/brand/v3/ seulement.
 const MANIFESTE_V3 = {

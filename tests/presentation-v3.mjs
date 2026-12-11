@@ -4,6 +4,8 @@
 // Usage : node tests/presentation-v3.mjs
 import * as A from "../src/app/presentation/index.js";
 import { securite } from "../src/bord/v3/securite.js";
+import fs from "node:fs";
+import { champsRegle, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
@@ -127,6 +129,26 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   }
   for (const e of ["SAFE", "CAUTION", "INSUFFICIENT_DATA", "DANGER", "BLOCKED"]) { const s = A.securite(/** @type {any} */ (e)); textes.push(s.libelle, s.aide); }
   t("AC-UX-05 : aucun terme interdit dans les textes produits par la présentation", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length).join(" | "));
+}
+
+// ——— Fiche d'un spot sur les 98 fiches réelles (T-FIC-02, T-FIC-03, AC-P3-03, AC-UX-05 ; reprise de conformité, 11 déc. 2026) ———
+{
+  const dir = new URL("../data/spots/fiches/", import.meta.url);
+  const fiches = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(new URL(f, dir), "utf8")));
+  const avec = fiches.filter((f) => fenetresFiche(f).length > 0);
+  t("T-FIC-02 : les 66 fiches qui ont des fenêtres de marée en donnent au moins une, chacune avec son statut", avec.length === 66 && avec.every((f) => fenetresFiche(f).every((w) => ["VÉRIFIÉ", "INFÉRÉ"].includes(w.statut) && typeof w.debut_h === "number" && typeof w.fin_h === "number")), String(avec.length));
+  t("T-FIC-02 : les autres ne donnent aucune fenêtre (« Fenêtre non déterminable », jamais une fenêtre devinée)", fiches.filter((f) => !avec.includes(f)).every((f) => fenetresFiche(f).length === 0 && ["basse", "montante", "haute", "descendante"].every((k) => !Array.isArray(f.tide_approaches?.[k]?.valeur))));
+  const regles = fiches.flatMap((f) => (Array.isArray(f.regulations) ? f.regulations : []));
+  t("T-FIC-03 : chaque règle des 98 fiches porte sa source et sa date de vérification", regles.length > 0 && regles.every((r) => (r.sources ?? []).length > 0 && /^\d{4}-\d{2}-\d{2}/.test(r.verifie_le ?? "") && / le \d/.test(statutInfo(r))));
+  t("T-FIC-03, AC-P3-03 : chaque fiche dit l'espèce, la zone, la taille minimale et le quota de ses règles", fiches.every((f) => { const c = (f.regulations ?? []).flatMap(champsRegle).join(" ; "); return /espèce : bar/.test(c) && /zone : /.test(c) && /taille minimale : \d+ cm/.test(c) && /quota : \d+ par pêcheur/.test(c); }));
+  t("T-FIC-03 : la période de relâcher est écrite en jours et mois", champsRegle({ valeur: { relacher_seul: { du: "02-01", au: "03-31" } } }).join() === "période : relâcher seulement du 01/02 au 31/03");
+  const textes = fiches.flatMap((f) => { const l = []; JSON.stringify(f, (k, v) => { if (["texte", "raison", "libelle"].includes(k) && typeof v === "string") l.push(v); return v; }); return l; });
+  const fautifs = textes.map((x) => A.texteFiche(x)).filter((x) => A.termesInterdits(x).length);
+  t("AC-UX-05 : aucun terme interdit dans les textes des 98 fiches tels qu'affichés", fautifs.length === 0, fautifs.slice(0, 3).join(" | "));
+  t("AC-UX-05 : texteFiche garde le sens (prudence, dates, renvois internes retirés)", A.texteFiche("ne s'en approcher que si c'est sûr (§ 7.5), vérifié le 29/10/2026 en V2") === "ne s'en approcher que si les conditions le permettent, vérifié le 29 oct. 2026 dans les guides");
+  t("statut d'une information : vérifié, déduit, non documenté (PF-01)", statutInfo({ statut: "VÉRIFIÉ", verifie_le: "2026-11-23" }) === "vérifié le 23 nov. 2026" && statutInfo({ statut: "INFÉRÉ" }) === "déduit, à confirmer" && statutInfo({ statut: "INCONNU" }) === "non documenté");
+  const h = Date.UTC(2026, 11, 11, 5) / 1000; // 06:00 à Paris
+  t("AC-P3-02 : indicateurs lus à l'heure pleine du début du créneau retenu, le jour de Paris", debutCreneau("06:12–09:12", { t: [h - 3600, h, h + 3600] }, "2026-12-11") === h * 1000 && debutCreneau("06:12–09:12", { t: [h] }, "2026-12-12") === null);
 }
 
 console.log(`[presentation-v3] ${pass}/${pass + fail}`);

@@ -231,6 +231,23 @@ export const distanceTemps = (km, t) => (t && fini(t.minutes) ? `${nombre(km, 1)
 export const texteSource = (s) => String(s).replace(/règle V2 \(validée\)/g, "règle validée des guides").replace(/règle V2/g, "règle des guides")
   .replace(/\s*\(V2\)/g, "").replace(/\bconstruction V2\b/g, "construction des guides").replace(/(^|[^\p{L}\d])V2(?![\p{L}\d])/gu, "$1des guides");
 
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+/** Mots de sécurité interdits à l'écran (04 § 7) dans les consignes de prudence des fiches : même sens, sans promesse. */
+const PRUDENCE = /** @type {[RegExp, string][]} */ ([[/si c['’]est sûr\b/g, "si les conditions le permettent"], [/\b(haut|rocher) et sûr\b/g, "$1 et stable"],
+  [/\brocher sûr\b/g, "rocher stable"], [/horaires d['’]accès sécurisés/g, "horaires d'accès"]]);
+/**
+ * Texte d'une fiche de spot, à l'écran (AC-UX-05, PF-11) : mêmes remplacements que les sources, renvois internes au
+ * référentiel retirés (« (§ 7.5) »), « phase » de marée dit « moment de la marée », nom de champ interne traduit.
+ * Le sens n'est jamais changé : seuls les mots internes au projet sont remplacés.
+ * @param {string} s
+ */
+export const texteFiche = (s) => texteSource(PRUDENCE.reduce((t, [re, x]) => t.replace(re, x), String(s ?? ""))
+  .replace(/\b(\d{1,2})\/(\d{2})\/(\d{4})\b/g, (/** @type {string} */ _, /** @type {string} */ j, /** @type {string} */ m, /** @type {string} */ a) => `${Number(j)} ${MOIS_COURTS[Number(m) - 1] ?? m} ${a}`).replace(/\bguides V2 d['’]origine\b/g, "guides d'origine")
+  .replace(/\ben V2\b/g, "dans les guides").replace(/\bde la V2\b/g, "des guides")
+  .replace(/la phase n['’]est ni bonne ni mauvaise, elle n['’]est pas documentée/g, "ce moment de la marée n’est ni bon ni mauvais : il n’est pas documenté")).replace(/\s*\((?:référentiel )?§ ?[\d.]+(?:\s*[\d.]+)?\)/g, "").replace(/\s*§ ?[\d.]+/g, "")
+  .replace(/\bla phase\b/giu, "ce moment de la marée").replace(/\b(une|cette|chaque) phase\b/giu, "$1 heure de la marée").replace(/\bphases?\b/giu, "moment de la marée")
+  .replace(/\bdans safety\b/g, "dans la sécurité");
+
 /** Vigilance (04 § 4) : jamais « aucune vigilance » sans lecture. @param {{ lue?: boolean, couleur?: string | null, at?: string | null } | null | undefined} v */
 export function vigilance(v) {
   if (!v || v.lue !== true || !v.couleur) return "Vigilance non lue : consulte vigilance.meteofrance.fr";

@@ -1,0 +1,86 @@
+{
+  "arbre": "4600ffb5cabadbf0",
+  "date": "2026-12-11 18:23 UTC",
+  "suites": {
+    "tests/bord-v3.mjs": {
+      "commande": "npm run -s test:bord-v3",
+      "code": 0,
+      "secondes": 67
+    },
+    "tests/calibration.mjs": {
+      "commande": "npm run -s test:calibration",
+      "code": 0,
+      "secondes": 49
+    },
+    "tests/design-v3.mjs": {
+      "commande": "npm run -s test:design-v3",
+      "code": 0,
+      "secondes": 0
+    },
+    "tests/etude-moteur-bord.mjs": {
+      "commande": "npm run -s test:etude-moteur",
+      "code": 0,
+      "secondes": 25
+    },
+    "tests/journee-v3.mjs": {
+      "commande": "npm run -s test:journee-v3",
+      "code": 0,
+      "secondes": 1
+    },
+    "tests/knowledge.mjs": {
+      "commande": "npm run -s test:knowledge",
+      "code": 0,
+      "secondes": 0
+    },
+    "tests/layers.mjs": {
+      "commande": "npm run -s test:layers",
+      "code": 0,
+      "secondes": 0
+    },
+    "tests/moteur-bord-v3.mjs": {
+      "commande": "npm run -s test:moteur-v3",
+      "code": 0,
+      "secondes": 2
+    },
+    "tests/pare-feux.mjs": {
+      "commande": "npm run -s test:pare-feux",
+      "code": 0,
+      "secondes": 1
+    },
+    "tests/presentation-v3.mjs": {
+      "commande": "npm run -s test:presentation-v3",
+      "code": 0,
+      "secondes": 0
+    },
+    "tests/prototype-v3.mjs": {
+      "commande": "npm run -s test:prototype-v3",
+      "code": 0,
+      "secondes": 29
+    },
+    "tests/services-v3.mjs": {
+      "commande": "npm run -s test:services-v3",
+      "code": 0,
+      "secondes": 8
+    },
+    "tests/socle.mjs": {
+      "commande": "npm run -s test:socle",
+      "code": 0,
+      "secondes": 0
+    },
+    "tests/specifications-v3.mjs": {
+      "commande": "npm run -s test:specifications-v3",
+      "code": 0,
+      "secondes": 20
+    },
+    "tests/spots-v3.mjs": {
+      "commande": "npm run -s test:spots-v3",
+      "code": 0,
+      "secondes": 1
+    },
+    "tests/upgrade.mjs": {
+      "commande": "npm run -s test:upgrade",
+      "code": 0,
+      "secondes": 9
+    }
+  }
+}
