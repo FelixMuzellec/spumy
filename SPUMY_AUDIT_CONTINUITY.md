@@ -15,7 +15,7 @@
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (Félix, 2 déc. 2026, 10 h 57, sous condition d'architecture inchangée ; vérification par Claude, INFÉRÉ, soumise à Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
-| 10. Implémentation BORD | terminée, **soumise à Félix** (rapport du 10 déc. 2026, reprise de secours de 23 h 31) ; jeton « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03) ; branche `claude/v3-phase-10-implementation-bord` | `docs/rapports/v3/PHASE-10.md` |
+| 10. Implémentation BORD | **IN PROGRESS** : reprise de conformité (Félix, 11 déc. 2026, 9 h 52 : « gros écarts » ; non validée), `docs/phases/PHASE-10-CONFORMITE.md`, sessions le 11 déc. à 19 h 01 et le 12 déc. à 0 h 01 ; avant : clôture du 10 déc. annoncée à tort | `docs/rapports/v3/PHASE-10.md` |
 | 11 à 15 | NOT STARTED ; jamais de phase 11 sans son propre jeton | — |
 
 ## Checkpoint
@@ -38,7 +38,7 @@
 
 ## Phase 10 — avancement
 
-Statut : **terminée, soumise à Félix** (rapport `docs/rapports/v3/PHASE-10.md`, § 12 : questions une à une). Branche `claude/v3-phase-10-implementation-bord` (depuis `6e4246c`, phase 9), proposition n° 31 en brouillon vers la branche de la phase 9. Diff de travail : propre (tout est commité et envoyé).
+Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 : « gros écarts entre la version 10 livrée et le cahier des charges ») : 38 exigences acceptées sur 80, 64 tests d'acceptation absents ; méthode et ordre : `docs/phases/PHASE-10-CONFORMITE.md`. Le rapport du 10 déc. est à refaire d'après le registre des écarts. Branche `claude/v3-phase-10-implementation-bord` (depuis `6e4246c`, phase 9), proposition n° 31 en brouillon vers la branche de la phase 9. Diff de travail : propre (tout est commité et envoyé).
 - **Ouverture** (10 déc. 2026, 8 h 02) : ligne d'ouverture au journal (source : jeton du 4 déc., 12 h 03, PF-14) ; exception `cross-spawn` échue retirée.
 - **Sous-tâches 1 à 6** (report des 21 points, moteur, contrats JSDoc, fiches, créneaux, météo) : faites ; détail dans `docs/continuite/HISTORIQUE-V3.md` (« Phase 10 — sous-tâches 1 à 6 »).
 - **Sous-tâches 7 à 9, restes 2 et 1 (première partie)** (position, routage, présentation, journée, Open-Meteo, Home et fiche) : faits ; détail et contrôles dans `docs/continuite/HISTORIQUE-V3.md`.

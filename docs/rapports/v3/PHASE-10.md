@@ -4,7 +4,7 @@ Rapport de clôture, en 14 parties (PF-48). Branche `claude/v3-phase-10-implemen
 
 La phase a été ouverte le 10 déc. 2026 à 8 h 02 (tâche planifiée, session neuve) sur le jeton de Félix « APPROVED — PROCEED TO PHASE 10 » (4 déc. 2026, 12 h 03). Elle a été menée en quatre sessions le même jour (8 h 02, 13 h 01, 18 h 31, puis la reprise de secours de 23 h 31), chacune arrêtée ou reprise au point consigné (passations : `PHASE-10-PASSATION-2026-12-10.md`, `-RELANCE.md`, `-SOIR.md`). La reprise de secours a fait les quatre restes de la clôture : PF-23, preuves des exigences, K-29, suite complète et ce rapport.
 
-**Statut proposé : phase 10 terminée, en attente de la validation de Félix.** Le statut final revient à Félix lui-même (VALIDATED ou demandes de reprise). Aucune phase 11 sans son propre jeton.
+**Statut : IN PROGRESS, non validée** (Félix, 11 déc. 2026, 9 h 52 : « gros écarts » avec le cahier des charges ; 38 exigences acceptées sur 80, et non 33 sur 41 comme écrit plus bas ; reprise de conformité : `docs/phases/PHASE-10-CONFORMITE.md`). Texte du 10 déc. gardé tel quel ci-dessous, à refaire. ~~Statut proposé : phase 10 terminée, en attente de la validation de Félix.~~ Le statut final revient à Félix lui-même (VALIDATED ou demandes de reprise). Aucune phase 11 sans son propre jeton.
 
 ## 1. Objectif et périmètre
 

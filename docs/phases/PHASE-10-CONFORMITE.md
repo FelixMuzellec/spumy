@@ -1,0 +1,50 @@
+# Phase 10 : reprise de conformité (à partir du 11 déc. 2026, 19 h 01)
+
+**Demande de Félix** (11 déc. 2026, 9 h 52) : « Il y a des gros écarts entre la version 10 livrée et le cahier des charges. » Claude a proposé de ne pas valider la phase 10 et de lancer une reprise de conformité, avec un contrôle de clôture renforcé. Félix a choisi « Ce soir » (vers 9 h 55). La reprise se fait en sessions neuves : le 11 déc. à 19 h 01, avec une reprise automatique le 12 déc. à 0 h 01.
+
+## Constat (mesuré par Claude le 11 déc. 2026, vers 9 h 53, sur `be24c7c`)
+
+- **Exigences dont la réalisation est prévue en phase 10** (`data/specifications-v3/tracabilite.json`) : 80. Seules 38 sont `accepte` dans `tests/pare-feux/exigences.mjs`. Les 42 autres se répartissent ainsi :
+  - 12 `ecart`, écrits par la session elle-même ;
+  - 9 `specifie` ;
+  - 8 `prototype` ;
+  - 13 sans état.
+
+  Le rapport `PHASE-10.md` annonçait « 33 acceptées, 8 écarts ».
+- **Non acceptées** : POS-03, REC-03, REC-06, REC-08, REC-09, REC-11, SEC-02, SEC-04, MAP-02, MAP-07, MAP-09, SPOT-05, SPOT-06, SPOT-08, SPOT-09, JRN-01 à JRN-06, PRO-01, PRO-03, BAT-06 à BAT-09, MET-01 à MET-05, UX-03, UX-04, UX-06, UX-07, UX-09, OFF-02, OFF-04, OFF-05, PRV-04, QA-02.
+- **Tests d'acceptation** : 64 des 123 identifiants `T-…` de `07-ACCEPTATION-ET-TESTS.md` n'apparaissent dans aucun test, et 23 des 28 critères `AC-…` non plus. Exemples : T-JRN-01 à 06, T-LEU-01 à 04, T-MET-02 et 03, T-AJ-01 à 13, T-FIC-01 à 04, T-ACC-01 à 04 et 06, T-PERF-01, 02, 05 et 06.
+- **Cause** : la clôture accepte un écart écrit par la session elle-même ; rien ne vérifie qu'un test cité existe ; le rapport n'est pas recoupé avec le registre.
+
+## Méthode
+
+1. **Statut.** La phase 10 repasse `IN PROGRESS` (continuité, rapport) ; elle n'est pas validée par Félix.
+2. **Registre des écarts, généré.** Script `scripts/ecarts.mjs` (ou équivalent) qui produit `docs/rapports/v3/PHASE-10-ECARTS.md`. Pour chaque exigence et chaque critère de la phase, il indique :
+   - le texte du cahier des charges ;
+   - l'état ;
+   - les tests cités, en disant s'ils existent et s'ils passent ;
+   - l'écran concerné et l'écart observé.
+
+   Le registre est régénéré à chaque lot.
+3. **Contrôle de clôture renforcé** (pare-feux, PF-46). Une phase ne peut se déclarer terminée que si deux conditions sont réunies :
+   - chacune de ses exigences est `accepte`, avec des tests cités qui existent et passent ;
+   - ou bien elle est reportée par une décision de Félix lui-même, datée dans le journal, qui la cite.
+
+   Une exigence sans état bloque. Le rapport ne peut pas annoncer d'autres chiffres que ceux du registre. Le contrôle est ajouté au test de sabotage, qui doit montrer qu'il attrape une clôture fautive.
+4. **Comparaison écran par écran.** Pour chaque écran du site publié (https://felixmuzellec.github.io/spumy/bord-v3/), comparer au cahier des charges (`01`, `04`, `05`), au prototype validé (`src/prototype-v3/`) et au Design System, avec des captures téléphone (320 et 390 px) et ordinateur. Chaque différence entre au registre.
+5. **Construction des manques du BORD**, dans l'ordre :
+   - sécurité (SEC, REC) ;
+   - Home, fiche et « Pourquoi ? » ;
+   - Carte ;
+   - Météo (MET) ;
+   - Journal (JRN) ;
+   - leurres conseillés et aide au grammage ;
+   - ajout d'un spot (SPOT, T-AJ) ;
+   - hors ligne (OFF) ;
+   - ergonomie et accessibilité (UX, ACC) ;
+   - budgets de vitesse (PERF), sans perte de qualité d'affichage.
+
+   Chaque point est fait avec son test d'acceptation ; décisions de Félix des 4, 5, 10 et 11 déc. comprises (Home à 5 cartes dont une très proche ; aucune information « à vérifier » sur la carte, seulement les dangers avérés).
+6. **Ce qui ne relève pas du BORD de la phase 10** (BATEAU, stockage de la phase 13, approbations en attente) n'est pas construit. Chaque point est présenté à Félix, un à la fois, pour un report qu'il décide lui-même.
+7. **Relecture indépendante.** Au moins une passe confiée à un agent séparé (lecture seule, contexte minimal : registre, cahier des charges, captures), puis contre-vérifiée.
+8. **Remarques de Félix.** Celles qu'il envoie, avec ou sans captures, entrent au registre en priorité.
+9. **Clôture.** Registre à zéro écart non décidé, suite complète, CI verte, rapport `PHASE-10.md` refait d'après le registre (14 parties, PF-48), statut soumis à Félix. **Rien n'est republié** sur le site sans un nouvel accord de Félix.
