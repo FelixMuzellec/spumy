@@ -1,16 +1,16 @@
 {
-  "arbre": "4600ffb5cabadbf0",
-  "date": "2026-12-11 18:23 UTC",
+  "arbre": "9ce2754ae5444987",
+  "date": "2026-12-11 18:50 UTC",
   "suites": {
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 67
+      "secondes": 82
     },
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 49
+      "secondes": 50
     },
     "tests/design-v3.mjs": {
       "commande": "npm run -s test:design-v3",
@@ -55,7 +55,7 @@
     "tests/prototype-v3.mjs": {
       "commande": "npm run -s test:prototype-v3",
       "code": 0,
-      "secondes": 29
+      "secondes": 26
     },
     "tests/services-v3.mjs": {
       "commande": "npm run -s test:services-v3",
@@ -70,7 +70,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 20
+      "secondes": 18
     },
     "tests/spots-v3.mjs": {
       "commande": "npm run -s test:spots-v3",
