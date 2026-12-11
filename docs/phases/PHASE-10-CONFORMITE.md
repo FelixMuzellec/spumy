@@ -91,6 +91,12 @@ Conséquences :
 - Une session qui trouve la précédente inachevée la termine d'abord.
 - Une session qui trouve la précédente en cours (dernier commit de moins de 20 minutes) ne fait rien.
 
+**Estimation et reprises de secours** (Félix, 11 déc. 2026, 11 h 09 : « Combien de session as tu besoin alors ? »).
+- Estimation de Claude (INFÉRÉ, pas une mesure) : 6 à 7 sessions, dont 3 pour la construction, 1 pour le contrôle et 2 à 3 pour la correction. Le travail ajouté le matin (icône, couverture des spots, postes à un seul éditeur) le justifie.
+- Le plan en prévoyait 5. Deux reprises de secours sont ajoutées, le 12 déc. à 20 h 01 et le 13 déc. à 1 h 01. Elles ne font rien si la phase est déjà soumise.
+- Chaque session reprend au point consigné, sans rien refaire, dans l'ordre construction → contrôle → correction.
+- Si le travail ne tient pas, la dernière session écrit à Félix ce qui est fait, ce qui reste et le nombre de sessions encore nécessaires.
+
 **Livraison à Félix.** C'est ainsi que Claude lit « m'envoyer une version aboutie », ce que Félix peut corriger. Quand toute la barre de sortie est remplie et prouvée :
 - la mise à jour de la V3 en ligne (`/spumy/bord-v3/`, où Félix a placé la V3 le 11 déc.) est préparée en proposition vers `main`, en brouillon, CI verte ; la V2 publiée ne change pas ; le retour arrière est documenté ;
 - Félix reçoit le rapport et le lien de la proposition, et la phase lui est soumise ;
