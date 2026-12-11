@@ -63,12 +63,12 @@ export async function meteoDesSpots(spots, o) {
   const r = await lireMeteo(spots.map((s) => ({ id: s.id, lat: s.lat, lon: s.lon })), o);
   /** @type {Record<string, import("../../bord/v3/meteo.js").Serie | null>} */
   const series = {};
-  /** @type {Record<string, { ageMs: number, source: string } | null>} */
+  /** @type {Record<string, { ageMs: number, source: string, recupereLe: number } | null>} */
   const infos = {};
   for (const s of spots) {
     const m = r.parId[s.id];
     series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe }) : null;
-    infos[s.id] = m ? { ageMs: m.ageMs, source: m.source } : null;
+    infos[s.id] = m ? { ageMs: m.ageMs, source: m.source, recupereLe: m.recupereLe } : null;
   }
   return { series, infos, erreurs: r.erreurs };
 }

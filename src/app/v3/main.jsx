@@ -194,7 +194,6 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
           <p className="heroc6-sub">{A.vigilance(null)}</p>
           {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
-          {!enLigne && <p className="heroc6-sub" role="status"><Icon name="offline" size={16} /> Hors ligne : dernières données reçues, avec leur heure.</p>}
           {j && <Bande bande={j.bande} />}
         </div>
       </section>
@@ -416,6 +415,17 @@ function App() {
     return i ? `${i.source}, ${A.age(i.ageMs / 6e4)}` : meteo ? "indisponible : sécurité « à vérifier »" : null;
   }, [meteo]);
 
+  // Hors ligne signalé en permanence (AC-P13-01, AC-P13-04, PT9-14) : sur chaque écran, avec l'heure des dernières données
+  // reçues ; au-delà de 12 h, le moteur met la sécurité « à vérifier » (âge de la prévision, PT9-01, T-MOT-17).
+  const derniereDonnee = useMemo(() => {
+    const t = meteo ? Object.values(meteo.infos).filter(Boolean).map((i) => i.recupereLe).filter((x) => typeof x === "number") : [];
+    return t.length ? Math.max(...t) : null;
+  }, [meteo]);
+  const horsLigne = !enLigne && (
+    <p className="horsligne6" role="status"><Icon name="offline" size={16} /> Hors ligne : {derniereDonnee != null
+      ? <>données de <span className="num">{A.heure(derniereDonnee)}</span>{maintenant - derniereDonnee > 12 * 3.6e6 ? " (plus de 12 h : sécurité « à vérifier »)" : ""}</>
+      : "aucune donnée météo reçue"} ; carte et météo ont besoin du réseau.</p>);
+
   const demanderAppareil = useCallback(() => {
     if (!("geolocation" in navigator)) { setPermission("unavailable"); return; }
     navigator.geolocation.getCurrentPosition((p) => {
@@ -448,6 +458,7 @@ function App() {
   return (
     <div className={`app page-v3-${page}${page === "carte" ? " page-carte" : ""}`}>
       {page !== "home" && <EnTete brandSrc={brandSrc} />}
+      {horsLigne}
       <main id="contenu">{corps}</main>
       {page !== "spot" && <Barre ordre={ordre} page={page} />}
       {feuille && <FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} />}

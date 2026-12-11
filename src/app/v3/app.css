@@ -64,3 +64,6 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 .nv-tete { margin-top: var(--sp-3); }
 .rc-nv { font-weight: 700; }
 .carte-v3 .mapwrap6 { overflow: clip; } /* pastilles au bord de la vue : jamais de défilement horizontal */
+/* Hors ligne signalé en permanence (AC-P13-04, PT9-14) : bandeau fixe en haut de chaque écran, sur les jetons. */
+.horsligne6 { position: sticky; top: 0; z-index: 20; display: flex; gap: var(--sp-2); align-items: center; margin: 0; padding: var(--sp-2) var(--gutter);
+  background: var(--surface-sunken); color: var(--text-primary); border-bottom: 1px solid var(--border-strong); font-size: 14px; }

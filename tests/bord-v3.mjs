@@ -40,7 +40,7 @@ const FICHES = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/fiches.json")
 const SANS_ACCES = new Set(FICHES.filter((f) => { const a = f.access?.stationnement; return !(a && a.statut !== "INCONNU" && typeof a.valeur?.lat === "number"); }).map((f) => f.id));
 const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id]));
 const browser = await chromium.launch();
-/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
     ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
@@ -56,6 +56,7 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest" } }] } });
     tiers.push(u); return route.abort();
   });
+  if (o.horloge) await ctx.clock.install();
   const page = await ctx.newPage();
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
@@ -181,6 +182,45 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
 async function geolocaliser(page) {
   await page.click(".place6-f");
   await page.click("text=Me géolocaliser");
+}
+
+// 4 bis. Sécurité au premier écran de la fiche (SEC-04, AC-P3-01) ; hors ligne signalé sur chaque écran avec l'heure des
+// dernières données, et au-delà de 12 h la sécurité « à vérifier » (AC-P13-01, AC-P13-04, T-OFF-01, PT9-14, PT9-01).
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 320, height: 568 }, { geo: true, horloge: true });
+  await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
+  const href = await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href"));
+  await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, ""));
+  await page.waitForSelector("text=Pourquoi ?");
+  const sec = await page.evaluate(() => {
+    const st = document.querySelector("#contenu .badge"), fav = [...document.querySelectorAll("#contenu .lbl")].find((e) => /Favorabilité/.test(e.textContent));
+    const b = st?.getBoundingClientRect(), raisons = [...document.querySelectorAll("#contenu ul.list li")].filter((li) => !li.closest("details"));
+    return { visible: !!b && b.top >= 0 && b.bottom <= innerHeight, avant: !!st && !!fav && (st.compareDocumentPosition(fav) & Node.DOCUMENT_POSITION_FOLLOWING) > 0,
+      replie: !!st?.closest("details"), raisons: raisons.length, raisonsVisibles: raisons.every((li) => { const r = li.getBoundingClientRect(); return r.height > 0; }) };
+  });
+  t("SEC-04, AC-P3-01 : fiche à 320 × 568 : sécurité et ses raisons au premier écran, avant la Favorabilité, jamais repliées", sec.visible && sec.avant && !sec.replie && sec.raisonsVisibles, JSON.stringify(sec));
+  await ctx.setOffline(true);
+  await page.waitForTimeout(200);
+  const ecrans = {};
+  for (const h of [href.replace(/^.*#/, ""), "home", "carte", "meteo", "journal", "profil"]) {
+    await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(250);
+    ecrans[h.split("=")[0]] = await page.evaluate(() => { const e = document.querySelector(".horsligne6"); const r = e?.getBoundingClientRect(); return !!e && r.top >= 0 && r.bottom <= innerHeight && /Hors ligne : données de \d{2}:\d{2}/.test(e.textContent); });
+  }
+  t("AC-P13-01, AC-P13-04, T-OFF-01 : hors ligne, « Hors ligne : données de HH:MM » visible sur chaque écran (fiche, Home, Carte, Météo, Journal, Profil)", Object.values(ecrans).every(Boolean), JSON.stringify(ecrans));
+  await page.evaluate(() => { location.hash = "home"; });
+  await page.clock.fastForward("13:00:00");
+  await page.waitForTimeout(400);
+  const tx = await texte(page);
+  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », aucun spot vérifié proposé", /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc:not(.nv)")).length === 0, tx.match(/Hors ligne[^\n]*/)?.[0]);
+  await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, ""));
+  await page.waitForSelector("text=Pourquoi ?"); await page.click("text=Pourquoi ?");
+  t("AC-P13-04, T-MOT-17 : après 12 h sans réseau, la fiche dit « prévision trop ancienne » (à vérifier)", /prévision trop ancienne \(1[3-4] h\)/i.test(await texte(page)), (await texte(page)).match(/Sécurité[^\n]*/)?.[0]);
+  await ctx.setOffline(false);
+  await page.waitForTimeout(200);
+  t("de retour en ligne : le bandeau disparaît", !(await page.$(".horsligne6")));
+  t("hors ligne : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
 }
 
 // 5. Carte (P4) : pastilles, groupes, filtres et compteurs, bulle, fond attribué, hors ligne (MAP-01 à 05, MAP-08, C-20 à C-25,

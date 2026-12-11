@@ -6,9 +6,9 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 47
-- tenue sur le prototype : 8
-- spécifiée et éprouvée sur l'étude : 9
+- acceptée : 51
+- tenue sur le prototype : 7
+- spécifiée et éprouvée sur l'étude : 6
 - écart : 16
 - à faire : 17
 - à décider : 1
@@ -30,10 +30,10 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | RTE-04 | 5, 7 | acceptée | `tests/spots-v3.mjs`, `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
 | REC-01 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/presentation-v3.mjs` |
 | REC-02 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs` |
-| REC-03 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs`, `tests/prototype-v3.mjs` |
+| REC-03 | 6 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (11 déc. 2026) : preuves sur le moteur intégré (src/bord/v3) |
 | REC-04 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/journee-v3.mjs` |
 | REC-05 | 6, 10 | acceptée | `tests/journee-v3.mjs`, `tests/moteur-bord-v3.mjs` |
-| REC-06 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` |
+| REC-06 | 6 | acceptée | `tests/moteur-bord-v3.mjs` ; reprise de conformité (11 déc. 2026) : preuve sur le moteur intégré |
 | REC-07 | 3, 10 | acceptée | `tests/journee-v3.mjs`, `tests/bord-v3.mjs` ; modifiée par Félix (11 déc. 2026, 1 h 08) : plus de mention « à vérifier » sur la carte, « ! » pour un danger avéré seulement ; Home et fiche disent ce qui n'est pas vérifié |
 | REC-08 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` |
 | REC-09 | 3, 10 | écart, acceptation finale en phase 12 | format « HH:MM–HH:MM » ou « Fenêtre non déterminable » avec sa raison tenu ; l'écran de comparaison (T-CMP-01) entre à l'intégration ; `tests/presentation-v3.mjs` |
@@ -41,9 +41,9 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | REC-11 | 5 à 8 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/calibration.mjs`, `tests/etude-moteur-bord.mjs` ; phase 8 : épreuve sur 234 journées archivées (docs/validation/EPREUVE-MOTEUR-PHASE-8.md) ; aucune calibration sur le journal possible (3 sorties notées), écart porté par K-01 à K-03 (phase 13) |
 | REC-12 | 6, 9 | acceptée | `tests/journee-v3.mjs`, `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; la clé V2 `bar:moteur` n'est lue par aucun code V3 |
 | SEC-01 | 6, 10 | acceptée | `tests/journee-v3.mjs`, `tests/moteur-bord-v3.mjs` |
-| SEC-02 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` ; écart déclaré pour la visibilité (D6-16, rapport de phase 6) |
+| SEC-02 | 6 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/bord-v3.mjs` ; visibilité : facteur non évalué, toujours listé (D6-16 (a)) |
 | SEC-03 | 9, 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` ; relais à déployer par Félix (scripts/relais-vigilance/LISEZMOI.md) ; d'ici là, rappel et lien affichés |
-| SEC-04 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
+| SEC-04 | 3 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/bord-v3.mjs` |
 | SEC-05 | 6, 9 | écart, acceptation finale en phase 13 | seuils BORD validés (13 nov. 2026) ; seuils BATEAU (questions 16 à 25) toujours à valider par Félix (BAT-04) ; aucune mise en ligne de la V3 avant ; `docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md` |
 | MAP-01 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | MAP-02 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
