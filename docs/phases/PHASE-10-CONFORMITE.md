@@ -65,6 +65,14 @@ Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise 
 8. **Relecture indépendante.** Aucun défaut bloquant ni majeur ouvert ; chaque constat porte sa réponse.
 9. **Rapport.** Ses chiffres sont ceux du registre, contrôlés par un test. Il dit honnêtement ce qui reste et pourquoi.
 10. **Remarques de Félix.** Toutes celles reçues avant la soumission sont traitées, ou présentées pour décision.
+11. **Icône d'application** (Félix, 11 déc. 2026, 10 h 24).
+    - Contenu : les icônes de la V3 sont le symbole sans anneau crème sur le marine #172B3A, et le manifeste propre à la V3 est en place.
+    - Preuves : `python3 -I tests/brand.py` vert, contrôle négatif compris, et captures de l'écran d'accueil iPhone et Android (section « Icône d'application »).
+12. **Couverture des spots** (Félix, 11 déc. 2026, 10 h 28 et vers 10 h 51).
+    - Contenu : les fiches d'Étel, du Berchis, de Penvins, de l'Arcouest et de l'île Callot existent ; les postes à un seul éditeur et les zones de chasse sous-marine atteignables du bord sont intégrés selon la décision de Félix ; les huit zones restantes sont recherchées.
+    - Preuves : `node tests/couverture-v3.mjs --cloture` sort avec le code 0, et `node tests/spots-v3.mjs` est vert (section « Couverture des spots »).
+
+La barre compte donc **12 critères**. Les critères 11 et 12 ont été ajoutés le 11 déc. vers 11 h 10, à la question de Félix « C'est inscrit dans la phase 10 ? ». Une session dont la consigne parle de « 10 critères » applique les 12.
 
 ## Organisation en trois sessions (Félix, 11 déc. 2026, 10 h 01)
 
