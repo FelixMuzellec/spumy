@@ -1,0 +1,148 @@
+{
+  "//": "Comparaison écran par écran de la V3 BORD avec le cahier des charges (01, 04, 05), le prototype validé (src/prototype-v3/) et le Design System (docs/phases/PHASE-10-CONFORMITE.md, point 4). Une ligne par différence observée, avec ses captures. etat : ouvert (bloque la clôture), corrige (avec le test qui l'empêche de revenir : [fichier, marque]), decide (avec la ligne datée de Félix au journal qui le tranche).",
+  "//captures": "Captures produites par node scripts/captures-v3.mjs [--prefixe avant|apres] (V3 et prototype validé, mêmes simulations que tests/bord-v3.mjs).",
+  "captures": "docs/rapports/v3/captures-phase-10",
+  "ecarts": [
+    {
+      "ecran": "Home",
+      "largeur": "320, 390, 1 280",
+      "reference": "prototype home.jsx ; maquette home.jpg ; UX-09",
+      "ecart": "photo de fond non choisie dans Profil (la partie haute fixe au défilement est faite le 11 déc., testée : « UX-09 : en faisant défiler »)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/proto-home-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-home-390.png"
+      ],
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "PRO-03 : la photo choisie est celle de Home"
+      ]
+    },
+    {
+      "ecran": "Home",
+      "largeur": "390",
+      "reference": "prototype ; maquette home.jpg ; UX-05",
+      "ecart": "la carte du mode actif (Shore) n'est pas marquée comme choisie",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/proto-home-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-home-390.png"
+      ],
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "UX-05 : la carte du mode actif (Shore) est marquée comme choisie"
+      ]
+    },
+    {
+      "ecran": "Home",
+      "largeur": "390",
+      "reference": "UX-09 ; V3-028",
+      "ecart": "photo de fond non choisie dans Profil (la partie haute fixe au défilement est faite le 11 déc., testée : « UX-09 : en faisant défiler »)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/avant-home-entiere-390.png"
+      ],
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "PRO-03 : la photo choisie est celle de Home"
+      ]
+    },
+    {
+      "ecran": "Carte",
+      "largeur": "320, 390, 1 280",
+      "reference": "prototype carte6.jsx ; maquette carte-vue-peche.jpg",
+      "ecart": "à 320 et 390 px, les spots proches sont surtout groupés (« +N ») et peu de noms s'affichent ; le prototype écarte d'abord les pastilles le long de la côte, avec un trait de rappel, et ne groupe qu'en dernier recours (noms à côté des pastilles faits le 11 déc., sans chevauchement, testés)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/proto-carte-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte",
+      "largeur": "390",
+      "reference": "MAP-09 ; AC-P4-03 ; AC-P4-04 ; AC-P4-05",
+      "ecart": "bulle du spot et typologie du terrain sourcée (fond, structure, exposition, courant) absentes",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Météo",
+      "largeur": "320, 390, 1 280",
+      "reference": "prototype meteo ; maquettes meteo-video-*.jpg ; MET-01 à MET-05",
+      "ecart": "Météo est une liste de textes : ni carte, ni couche de vent animée, ni pastilles, ni jours, ni légende, ni panneau « Comment la météo a pesé » avec la formule",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/proto-meteo-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-meteo-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Journal",
+      "largeur": "320, 390, 1 280",
+      "reference": "prototype journal ; JRN-01 à JRN-06 ; P7, P8",
+      "ecart": "Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/proto-journal-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-journal-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Profil",
+      "largeur": "390",
+      "reference": "prototype profil ; PRO-01, PRO-03 ; T-PRO-01",
+      "ecart": "Profil sans statistiques ni « Mes spots » ; « Mes données » (export, effacement) absent (faits le 11 déc. : pêcheur, thème imposé, photo de fond de Home, gardés au rechargement)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/proto-profil-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-profil-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Fiche",
+      "largeur": "390",
+      "reference": "prototype spot.jsx ; SPOT-02, SPOT-03, SPOT-05 ; AC-P3-02 à AC-P3-05",
+      "ecart": "fiche sans photo « Illustration », sans pression ni lune parmi les indicateurs du jour, sans « Leurres conseillés » (faits le 11 déc. : sécurité au premier écran, courbe de marée et heures favorables, indicateurs sourcés, marée et fenêtres, approche, stratégie, « Pourquoi ? » dans l'ordre du contrat, réglementation règle par règle, sources)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/avant-fiche-390.png",
+        "docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Comparaison",
+      "largeur": "390",
+      "reference": "prototype ; T-CMP-01 ; AC-P6-01 à 03",
+      "ecart": "écran de comparaison de deux spots absent",
+      "captures": [],
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "T-CMP-01, AC-P6-01, AC-P6-02 : comparaison depuis la fiche"
+      ]
+    },
+    {
+      "ecran": "Ajout d'un spot",
+      "largeur": "390",
+      "reference": "SPOT-06 ; T-SPOT-01",
+      "ecart": "ajout manuel d'un spot privé absent de la V3",
+      "captures": [],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte (thème foncé)",
+      "largeur": "320, 390",
+      "reference": "Design System (thème sombre « nuit marine », src/design/v3/tokens.js) ; prototype validé",
+      "ecart": "en thème foncé, la partie haute posée sur la carte est délavée : mot SPUMY presque invisible, barre « Ma position » et filtres grisés et translucides, nom du spot en blanc sur le fond de carte clair (relevé le 11 déc. 2026 à 20 h 45, à la demande de Félix : « Tu ne m'as pas présenté de version claire et foncée »)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/sombre-carte-390.png",
+        "docs/rapports/v3/captures-phase-10/clair-carte-390.png"
+      ],
+      "etat": "ouvert"
+    }
+  ]
+}

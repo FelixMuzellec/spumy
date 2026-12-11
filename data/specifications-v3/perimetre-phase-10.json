@@ -1,0 +1,89 @@
+{
+  "//": "Périmètre de la phase 10 pour le registre des écarts (scripts/ecarts.mjs ; docs/phases/PHASE-10-CONFORMITE.md, point 6). Par défaut, une exigence ou un test relève du BORD de la phase 10. Ce fichier ne range ailleurs que ce que le cahier des charges place ailleurs ; ce classement ne reporte rien : un élément hors BORD reste bloquant à la clôture tant que Félix n'a pas décidé lui-même son report (ligne datée du journal qui le cite).",
+  "regles": [
+    {
+      "motif": "^T-BAT-",
+      "perimetre": "BATEAU",
+      "raison": "moteur BATEAU (SPEC-MOTEUR-BATEAU.md) : mode bateau, hors du BORD de la phase 10"
+    },
+    {
+      "motif": "^AC-P11-",
+      "perimetre": "BATEAU",
+      "raison": "parcours P11 « Sortir en bateau ? »"
+    },
+    {
+      "motif": "^T-MET-01$",
+      "perimetre": "BATEAU",
+      "raison": "couche Mer en BATEAU seulement"
+    },
+    {
+      "motif": "^BAT-0[6-9]$",
+      "perimetre": "BATEAU",
+      "raison": "exigence du mode BATEAU"
+    },
+    {
+      "motif": "^MET-02$",
+      "perimetre": "BATEAU",
+      "raison": "couche Mer (C-27) en BATEAU seulement"
+    },
+    {
+      "motif": "^T-SYNC-",
+      "perimetre": "STOCKAGE-13",
+      "raison": "synchronisation entre appareils : stockage de la phase 13 (PF-25)"
+    },
+    {
+      "motif": "^AC-P9-03$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "dépôt partagé entre pêcheurs : synchronisation de la phase 13"
+    },
+    {
+      "motif": "^AC-P12-02$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "sauvegarde distante : stockage de la phase 13"
+    },
+    {
+      "motif": "^OFF-05$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "synchronisation : stockage de la phase 13"
+    },
+    {
+      "motif": "^T-H-",
+      "perimetre": "HUMAIN",
+      "raison": "essai humain (recette), pas un test automatique"
+    },
+    {
+      "motif": "^AC-UX-01$",
+      "perimetre": "HUMAIN",
+      "raison": "test d'utilisabilité T1 à T8 (T-H-01)"
+    },
+    {
+      "motif": "^T-SEC-04$",
+      "perimetre": "HEBERGEMENT",
+      "raison": "en-têtes de l'hébergeur en fin de projet (PT9-04)"
+    }
+  ],
+  "reports": {
+    "T-BAT-01": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-03": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-04": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-05": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-06": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-07": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-08": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-09": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-10": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-11": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-12": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-01": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-03": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-04": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-MET-01": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-06": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-07": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-08": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-09": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "MET-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)"
+  }
+}

@@ -44,6 +44,9 @@
             }
           },
           "limites": { "type": "string", "minLength": 10 },
+          "niveau_moteur_v2": { "type": "integer", "minimum": 1, "maximum": 5, "description": "niveau lu par le moteur V2 gelé, quand la règle a été corrigée depuis (PT9-13)" },
+          "enonce_v2": { "type": "string", "minLength": 10, "description": "énoncé appliqué par le moteur V2 gelé, quand la règle V3 diffère (PT9-13)" },
+          "correction": { "type": "string", "minLength": 10, "description": "correction datée et sa décision" },
           "verdict": { "type": "string", "minLength": 5 },
           "statut": { "enum": ["VÉRIFIÉ", "INFÉRÉ", "HYPOTHÈSE", "INCONNU", "À DÉCIDER"] },
           "valeurs": {

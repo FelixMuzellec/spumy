@@ -83,6 +83,7 @@ Chaque parcours a ses étapes, ses états d'exception et ses critères d'accepta
 | AC-P1-05 | Moins de 3 spots admissibles : seulement ceux-là, et une phrase qui dit pourquoi ; aucun emplacement vide décoré |
 | AC-P1-06 | **Top vide** (cas mesuré tous les jours avec les fiches actuelles, phase 8) : Home dit « Aucun spot documenté aujourd'hui · N spots à vérifier » et ouvre la zone « À vérifier », sans phrase qui promette une pêche (document 04 § 6) |
 | AC-P1-07 | Phrase de synthèse : jamais de promesse, jamais « sûr », vigilance citée si elle est connue ; « Vigilance non lue » sinon, avec le lien (SEC-03, document 04 § 4) |
+| AC-P1-08 | **Éléments de base d'abord (PT9-14, version de Félix, 4 déc. 2026, 19 h 00)** : tant que la position ou le mode (BORD ou BATEAU) ne sont pas connus, Home les demande (service commun de position, 06 § 4 : appareil, dont la position réseau approximative du navigateur signalée comme telle, jamais un service de localisation par l'adresse IP (V3-010) ; saisie ; épingle ; choix Shore / Offshore), sans afficher de spot n° 1 ni de phrase de pêche. Une fois connus, la phrase, le spot n° 1 et son libellé de sécurité (avec le signe « ! » s'il y a lieu) sont visibles sans défiler, à 320 × 568 et 390 × 844 (test T-AFF-11) |
 
 ### P2 — Changer de point de départ (tâche 4)
 
@@ -214,6 +215,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 | AC-P13-01 | Bandeau « Hors ligne : données de HH:MM » ; chaque valeur en cache affiche son âge (OFF-03) |
 | AC-P13-02 | Marée et lumière calculées sur place ; temps de route « estimation » ; carte et météo disent qu'elles ont besoin du réseau |
 | AC-P13-03 | Une sortie notée hors ligne est enregistrée sur l'appareil et marquée « à sauvegarder » |
+| AC-P13-04 | **Hors ligne signalé en permanence (PT9-14)** : un signal visible sur chaque écran tant que l'appareil est hors ligne, avec l'heure des dernières données ; au-delà de 12 h, la sécurité passe « à vérifier » (PT9-01) (test T-AFF-11) |
 
 ### P14 — Premier lancement
 
@@ -239,7 +241,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 | E11 | Journal : « Les notes de SPUMY face à tes sorties » | JRN-06 ; PROTOTYPE-V6 § 5 | indicateurs agrégés (document 03 § 5) |
 | E12 | Profil | UX-V3 § 11 | Pêcheur ; Ajustement des notes ; import |
 | E13 | Profil, Mes données | UX-V3 § 11 ; ARCHITECTURE-V3 § 6 | export partagé sans coordonnées privées |
-| E14 | Profil, Affichage (dont mode terrain) | UX-V3 § 11 | mode terrain et Aide à prototyper (CR-09, ouvert) |
+| E14 | Profil, Affichage (dont mode terrain) | UX-V3 § 11 | mode terrain et Aide à prototyper (CR-09, ouvert) ; mode plein soleil (AC-UX-11, PT9-15) |
 | E15 | Bateau de la sortie | UX-V3 § 6 (BATEAU 1) | — |
 | E16 | Écran de lancement, états vides, hors ligne, erreurs | UX-V3 § 12 ; Design System § 8 | — |
 
@@ -249,7 +251,7 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 
 | Id | Critère | Preuve |
 | --- | --- | --- |
-| AC-UX-01 | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et 2 à 4 proches ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; nombre de personnes : K-15 à K-17 et UX-04 (« 4 personnes sur 5 ») en demandent cinq, à trancher par Félix | compte rendu, avant le jalon 4 |
+| AC-UX-01 | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et des proches volontaires ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; **nombre de personnes (PT9-17, Félix, 4 déc. 2026)** : autant de volontaires que possible, 5 visés (K-15 à K-17, UX-04), 3 au minimum, le nombre réel dit dans le résultat ; aucun canal de remarques dans l'application (Félix, 5 déc. 2026, 10 h 29 : « Oublie ce point ») | compte rendu, avant le jalon 4 |
 | AC-UX-02 | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) | tests automatiques |
 | AC-UX-03 | Cibles tactiles de 48 px au moins à l'intégration (MAP-03, D-11) ; 44 px tolérés dans le prototype | test |
 | AC-UX-04 | Texte de 12 px au moins ; chiffres tabulaires pour les scores | test |
@@ -259,3 +261,4 @@ Repris de UX-V3 § 6 (BATEAU) et de `docs/SPEC-MOTEUR-BATEAU.md` : bateau enregi
 | AC-UX-08 | Toutes les photos marquées « Illustration » (CR-10) | test |
 | AC-UX-09 | Critères CR-01 à CR-16 (REVUES § 13), pris tels quels (PF-40) | recette |
 | AC-UX-10 | Carte : à chaque niveau de zoom, chaque spot est atteignable en un toucher de plus au plus. Les pastilles qui se recouvrent sont regroupées en une pastille de groupe (nombre de spots, meilleure note du groupe), dépliée au toucher ; zones de toucher de 48 px sans chevauchement (D-11, AC-UX-03). Le toucher choisit toujours le spot montré sous le doigt, jamais un voisin caché (accord de Félix, 2 déc. 2026, 11 h 57 ; défaut constaté sur le site V2, où la pastille de l'Aven et du Bélon recouvre certains jours celle de Trévignon) | test T-AFF-09 |
+| AC-UX-11 | **Accessibilité retenue (PT9-15, Félix, 5 déc. 2026, 10 h 29 : « OK sauf le point 1 »)** : mode plein soleil dans Profil, Affichage (texte de 16 px au moins, contraste de 7:1 au moins) ; application utilisable avec le texte du téléphone agrandi (200 %) et au clavier. Écarté : le bilan de fin de sortie en gros boutons, la saisie actuelle reste | test T-ACC-08 |

@@ -23,6 +23,8 @@ const lire = (p) => fs.readFileSync(f(p), "utf8");
 const ecrire = (p, x) => fs.writeFileSync(f(p), x);
 const remplacer = (p, de, vers) => { const x = lire(p); if (!(typeof de === "string" ? x.includes(de) : de.test(x))) throw new Error(`essai mal posé : motif absent de ${p}`); ecrire(p, x.replace(de, vers)); };
 const ajouter = (p, x) => fs.appendFileSync(f(p), x);
+// Une phase n'est close que si son rapport existe ET que la continuité la dit validée (critère 13 de la phase 10).
+const clore = (n, texte = "# rapport\n") => { ecrire(`docs/rapports/v3/PHASE-${n}.md`, texte); ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n| ${n}. Essai de sabotage | VALIDATED (essai) | — |\n`); };
 
 const rapports = new Set(fs.readdirSync(path.join(RACINE, "docs/rapports/v3")).map((x) => /^PHASE-(\d+)\.md$/.exec(x)?.[1]).filter(Boolean).map(Number));
 const phasePrevue = Math.min(...REGLES.flatMap((r) => Object.values(r.versions)).filter((e) => e.etat === "prevu" && !rapports.has(e.phase)).map((e) => e.phase));
@@ -43,8 +45,8 @@ const ESSAIS = [
   ["décision validée sans règle", `décision validée ${prochaineDecision}`, () => remplacer("docs/DECISIONS_LOG.md", /^\| V3-001 \|/m, `| ${prochaineDecision} | Nouvelle décision | VALIDÉE (Félix, 25 nov. 2026, 23 h 59) |\n| V3-001 |`)],
   ["règle ajoutée à CLAUDE.md sans pare-feu", "CLAUDE.md « Toute nouvelle règle", () => remplacer("CLAUDE.md", "- Poser tout de suite une question", "- Toute nouvelle règle de test.\n- Poser tout de suite une question")],
   ["nouvelle version sans revue des règles", "PF-01 : situé pour chaque version", () => remplacer("tests/pare-feux/regles.mjs", "export const INTERFACE_V3", "VERSIONS.v4 = { nom: \"V4\", chemins: [] };\nexport const INTERFACE_V3")],
-  [`phase ${phasePrevue} close sans son pare-feu prévu`, `la phase ${phasePrevue} n'est pas close`, () => ecrire(`docs/rapports/v3/PHASE-${phasePrevue}.md`, "# rapport\n")],
-  ...(aFaire ? [[`phase ${aFaire[1]} close sans la preuve de ${aFaire[0]}`, `exigence ${aFaire[0]} (phase`, () => ecrire(`docs/rapports/v3/PHASE-${aFaire[1]}.md`, "# rapport\n")]] : []),
+  [`phase ${phasePrevue} close sans son pare-feu prévu`, `la phase ${phasePrevue} n'est pas close`, () => clore(phasePrevue, "# rapport\n")],
+  ...(aFaire ? [[`phase ${aFaire[1]} close sans la preuve de ${aFaire[0]}`, `exigence ${aFaire[0]} (phase`, () => clore(aFaire[1], "# rapport\n")]] : []),
   ["exigence ajoutée sans preuve", "exigence UX-99 (phase 3)", () => remplacer("docs/REQUIREMENTS.md", /^(\| UX-01 \|.*)$/m, "$1\n| UX-99 | Nouvelle exigence | IND | essai | essai | U | — | 3 |")],
   ["preuve d'une exigence acceptée perdue", "exigence OFF-01", () => remplacer("tests/upgrade.mjs", "la nouvelle version marche hors ligne", "la nouvelle version")],
   ...(phaseAutorisee() < 10 ? [["moteur modifié avant le jeton de la phase 10", "moteur modifié avant l'approbation qui suit la phase 9 : src/bord/engine/safety.js", () => ajouter("src/bord/engine/safety.js", "// x\n")]] : []),
@@ -78,13 +80,13 @@ const ESSAIS = [
   ["titre de proposition inséré dans un script github-script", "passée par l'environnement, jamais dans un script", () => remplacer(".github/workflows/tests.yml", "      - name: Contrôle du code\n", "      - name: Essai\n        with:\n          script: ${{ github.event.pull_request.title }}\n      - name: Contrôle du code\n")],
   ["workflow avec droits d'écriture", "tests.yml déclare des droits en lecture seule", () => remplacer(".github/workflows/tests.yml", "  contents: read\n", "  contents: write\n")],
   ["politique de sécurité affaiblie (unsafe-eval)", "page publiée sans politique de sécurité stricte : index.html", () => remplacer("index.html", "script-src ", "script-src 'unsafe-eval' ")],
-  [`rapport de la phase ${rapportOuvert} sans solutions comparées`, `rapport de phase sans solutions comparées : PHASE-${rapportOuvert}.md`, () => ecrire(`docs/rapports/v3/PHASE-${rapportOuvert}.md`, "# Rapport\n\n## 4. Justification des changements\n\nTexte.\n\n## 10. Red-team et risques\n\nTexte.\n")],
+  [`rapport de la phase ${rapportOuvert} sans solutions comparées`, `rapport de phase sans solutions comparées : PHASE-${rapportOuvert}.md`, () => clore(rapportOuvert, "# Rapport\n\n## 4. Justification des changements\n\nTexte.\n\n## 10. Red-team et risques\n\nTexte.\n")],
   ["faille grave dans une bibliothèque", "paquet-piege : faille high", () => ecrire("audit-essai.json", fauxAudit), BIBLIO],
   ["faille grave acceptée sans date de fin valable", "acceptation sans raison ou échue", () => { ecrire("audit-essai.json", fauxAudit);
     ecrire("tests/pare-feux/failles-acceptees.json", JSON.stringify({ acceptees: [{ paquet: "paquet-piege", avis: "https://github.com/advisories/GHSA-essai", raison: "essai", jusqu_au: "2020-01-01" }] })); }, BIBLIO],
   ["indicateur en recul (une fiche cite une source privée)", "K-13 : indicateur en recul", () => remplacer(`data/spots/fiches/${fiche}`, /("QUAL-7":\s*\{\s*"ok":\s*)true/, "$1false"), ["scripts/kpi/mesurer.mjs", "--verifier", "--sans-couverture"]],
   ["seuil non atteint sans écart écrit", "indicateur K-04 (Moteur BORD) : seuil non atteint", () => remplacer("tests/pare-feux/kpis.mjs", /mesure: "auto", cle: "couverture\.moteur\.branches", ecart: \{[^}]*\} \}/, "mesure: \"auto\", cle: \"couverture.moteur.branches\" }")],
-  [`phase ${phaseK01} close sans la mesure du moteur sur le journal`, `indicateur K-01 (Moteur BORD) : la phase ${phaseK01} n'est pas close sans sa mesure`, () => ecrire(`docs/rapports/v3/PHASE-${phaseK01}.md`, "# rapport\n")],
+  [`phase ${phaseK01} close sans la mesure du moteur sur le journal`, `indicateur K-01 (Moteur BORD) : la phase ${phaseK01} n'est pas close sans sa mesure`, () => clore(phaseK01, "# rapport\n")],
   ["résultat inconnu compté comme une bredouille", "résultat inconnu ou absent écarté, jamais compté comme un zéro", () => remplacer("scripts/calibration/verification.mjs", 'if (s.resultat !== "prise" && s.resultat !== "bredouille") { ecartees.resultatInconnu++; continue; }', 'if (s.resultat !== "prise" && s.resultat !== "bredouille") s.resultat = "bredouille";'), ["tests/calibration.mjs"]],
   ["seuil de sorties abaissé à trois", "aucune conclusion sous le seuil de sorties", () => remplacer("scripts/calibration/verification.mjs", "export const SEUILS = { sorties: 40, avecPrise: 10, bredouilles: 10 };", "export const SEUILS = { sorties: 3, avecPrise: 1, bredouilles: 1 };"), ["tests/calibration.mjs"]],
   ["tableau des indicateurs modifié à la main", "KPI.md à jour", () => ajouter("docs/regles/KPI.md", "x\n")],
@@ -94,8 +96,14 @@ const ESSAIS = [
   ["état courant qui regonfle", "état courant court", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", "\nligne\n".repeat(60))],
   ["état courant qui regonfle en lignes très longues", "état courant court (au plus 12 000 caractères)", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n${"historique ".repeat(300)}\n`)],
   ["seuil fixé sans justification", "seuil et origine du seuil", () => remplacer("tests/pare-feux/kpis.mjs", /seuilSource: "fixé", justification: "[^"]*"/, "seuilSource: \"fixé\"")],
+  // Contrôle de clôture renforcé (PF-46, PF-52 ; Félix, 11 déc. 2026) : chaque point a son essai.
+  ["phase 10 déclarée terminée malgré ses écarts", "clôture de la phase 10 refusée", () => ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**, en attente de la validation de Félix.\n")],
+  ["phase 10 dite validée dans la continuité malgré ses écarts", "clôture de la phase 10 refusée", () => remplacer("SPUMY_AUDIT_CONTINUITY.md", /^\| 10\. Implémentation BORD \| [^|]*\|/m, "| 10. Implémentation BORD | VALIDATED (essai) |")],
+  ["écart reporté sans décision de Félix au journal", "POS-01 : report invoqué sans ligne datée de Félix", () => { remplacer("data/specifications-v3/perimetre-phase-10.json", '"regles": [', '"reports": { "POS-01": "report écrit par la session" },\n  "regles": ['); ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**\n"); }],
+  ["registre des écarts non régénéré", "registre des écarts de la phase 10 à jour", () => ajouter("docs/rapports/v3/PHASE-10-ECARTS.md", "\n| POS-99 | ajout à la main |\n")],
+  ["décision de Félix dont le test a disparu", "décision de Félix « Home : 5 cartes", () => remplacer("tests/journee-v3.mjs", "Home : 5 cartes, les vérifiés d'abord", "Home : cartes, les vérifiés d'abord")],
+  ["phase lue close sur son seul rapport (sans contrôle ni captures)", "rapport de contrôle indépendant absent", () => ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 soumise**\n")],
 ];
-
 let arretees = 0;
 const trous = [];
 try {

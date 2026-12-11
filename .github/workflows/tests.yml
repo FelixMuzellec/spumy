@@ -78,8 +78,20 @@ jobs:
         run: npm run -s test:spots-v2
       - name: Fiches de spots V3 (schéma § 7.4, aucune perte V2, registre central)
         run: npm run -s test:spots-v3
+      - name: Couverture du catalogue BORD (îles, rias, golfes, estuaires ; PF-51)
+        run: npm run -s test:couverture-v3
       - name: Étude du moteur BORD (phase 6 V3, identités ZINB, Gamma–Poisson, classement proposé, résultats reproductibles)
         run: npm run -s test:etude-moteur
+      - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
+        run: npm run -s test:moteur-v3
+      - name: Services communs V3 (phase 10, position et routage IGN, sans réseau)
+        run: npm run -s test:services-v3
+      - name: Présentation unique V3 (phase 10, src/app/presentation, libellés, unités, niveaux de publication)
+        run: npm run -s test:presentation-v3
+      - name: Journée BORD V3 pour les écrans (phase 10, 98 fiches, classement, vues, compteurs, sans réseau)
+        run: npm run -s test:journee-v3
+      - name: Aide au grammage V3 (phase 10, AG-01 à AG-09)
+        run: npm run -s test:grammage-v3
       - name: Calibration et épreuve du moteur BORD (phase 8 V3, outil K-01 à K-03, jeux synthétiques, journées archivées)
         run: npm run -s test:calibration
       - name: Révision de la saison (proposition de la phase 7 à jour)
@@ -141,6 +153,8 @@ jobs:
         run: npx playwright install-deps chromium
       - name: Parcours complets (Chromium)
         run: npm run -s test:e2e
+      - name: Application BORD V3 (phase 10, Home, fiche, position, services simulés, axe)
+        run: npm run -s test:bord-v3
       - name: Mise à jour d'un téléphone (version publiée → cette version)
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main

@@ -1,0 +1,136 @@
+{
+ "description": "Épreuve V-10 (PT9-08) : répartitions 30/25 (départ), 35/20 et 25/30 rejouées par le vrai moteur V3 sur les journées archivées de la phase 8. Aucune précision de prise mesurée.",
+ "repartitions": [
+  {
+   "nom": "30/25",
+   "fenetre": 30,
+   "coef": 25
+  },
+  {
+   "nom": "35/20",
+   "fenetre": 35,
+   "coef": 20
+  },
+  {
+   "nom": "25/30",
+   "fenetre": 25,
+   "coef": 30
+  }
+ ],
+ "journees": 252,
+ "guides": [
+  "logonna",
+  "pirou",
+  "plouguerneau",
+  "audierne",
+  "carantec",
+  "concarneau",
+  "crozon"
+ ],
+ "resume": {
+  "35/20": {
+   "joursAvecPremier": 231,
+   "memePremier": 223,
+   "partMemePremier": 0.965,
+   "ecartDeRangMoyen": 0.145,
+   "rangMoyenDuPremierDeReference": 1.043,
+   "memeTopPublie": 252,
+   "jours": 252
+  },
+  "25/30": {
+   "joursAvecPremier": 231,
+   "memePremier": 222,
+   "partMemePremier": 0.961,
+   "ecartDeRangMoyen": 0.168,
+   "rangMoyenDuPremierDeReference": 1.048,
+   "memeTopPublie": 252,
+   "jours": 252
+  }
+ },
+ "exemples": [
+  {
+   "guide": "logonna",
+   "date": "2025-11-26",
+   "premiers": [
+    "penhir",
+    "armorique",
+    "penhir"
+   ],
+   "notesDuPremier": [
+    75,
+    75,
+    75
+   ]
+  },
+  {
+   "guide": "logonna",
+   "date": "2025-12-06",
+   "premiers": [
+    null,
+    null,
+    null
+   ],
+   "notesDuPremier": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "guide": "logonna",
+   "date": "2025-12-16",
+   "premiers": [
+    "terenez",
+    "terenez",
+    "terenez"
+   ],
+   "notesDuPremier": [
+    71,
+    71,
+    71
+   ]
+  },
+  {
+   "guide": "logonna",
+   "date": "2025-12-26",
+   "premiers": [
+    "espagnols",
+    "espagnols",
+    "espagnols"
+   ],
+   "notesDuPremier": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "guide": "logonna",
+   "date": "2026-01-06",
+   "premiers": [
+    "minou",
+    "minou",
+    "minou"
+   ],
+   "notesDuPremier": [
+    52,
+    52,
+    52
+   ]
+  },
+  {
+   "guide": "logonna",
+   "date": "2026-01-16",
+   "premiers": [
+    "rostiviec",
+    "rostiviec",
+    "rostiviec"
+   ],
+   "notesDuPremier": [
+    51,
+    51,
+    51
+   ]
+  }
+ ]
+}

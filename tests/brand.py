@@ -80,6 +80,46 @@ for name in ("icon-512.png", "icon-192.png", "icon-maskable-512.png", "apple-tou
     o, n = orange_of(e)
     t(f"{name} : orange de l'aplat conservé (±3)", n > 0 and np.abs(o - o_src).max() <= 3, "#%02X%02X%02X" % tuple(o))
 
+# Icônes de l'application (Félix, 11 déc. 2026, 10 h 24 : « symbole sur marine », critère 11 de la phase 10) : le symbole
+# sans anneau crème sur un fond plein #172B3A ; poisson et disque identiques au symbole réduit (orange ±2).
+NAVY = np.array([0x17, 0x2B, 0x3A])
+def icone_conforme(e, size, part):
+    """Liste des défauts d'une icône (RGB, entiers) au regard de la décision du 11 déc."""
+    d_ = []
+    yy_, xx_ = np.mgrid[0:size, 0:size]
+    r_ = np.hypot(xx_ + 0.5 - size / 2, yy_ + 0.5 - size / 2)
+    ink_r = part * size / 2
+    fond = r_ > ink_r + max(2, size * 0.01)
+    if not (np.abs(e[fond] - NAVY).max(axis=1) <= 3).all(): d_.append("fond hors du symbole différent de #172B3A (anneau ou fond crème)")
+    if (e[fond].mean(axis=1) > 120).any(): d_.append("pixel clair autour du symbole (anneau crème)")
+    sym_ = Image.open(L.OUT / "spumy-symbole-744.png").convert("RGBA")
+    m_ = int(round(size * part / (L.INK_R / L.MEDAL_R)))
+    ref_ = Image.new("RGBA", (size, size), (23, 43, 58, 255)); ref_.alpha_composite(sym_.resize((m_, m_), Image.LANCZOS), ((size - m_) // 2, (size - m_) // 2))
+    ref_ = np.asarray(ref_.convert("RGB")).astype(int)
+    if np.abs(ref_ - e).max() > 2: d_.append(f"poisson ou disque différent du symbole réduit (écart {int(np.abs(ref_ - e).max())})")
+    o_, n_ = orange_of(e)
+    if not (n_ > 0 and np.abs(o_ - o_src).max() <= 2): d_.append("orange de l'aplat changé")
+    return d_
+for name, size, part in (("icon-512.png", 512, 0.84), ("icon-192.png", 192, 0.84), ("icon-maskable-512.png", 512, 0.78), ("apple-touch-icon-180.png", 180, 0.84), ("favicon-32.png", 32, 0.90)):
+    im = Image.open(L.OUT / name)
+    e = np.asarray(im.convert("RGB")).astype(int)
+    t(f"{name} : {size} × {size}, opaque (iOS remplit le transparent en noir)", im.size == (size, size) and im.mode == "RGB")
+    if size >= 180:
+        dd_ = icone_conforme(e, size, part)
+        t(f"{name} : symbole sans anneau crème sur #172B3A, poisson et disque intacts (Félix, 11 déc. 2026)", not dd_, " ; ".join(dd_))
+    else:
+        t(f"{name} : coins sur #172B3A", all((np.abs(e[y, x] - NAVY) <= 3).all() for y, x in ((0, 0), (0, size - 1), (size - 1, 0), (size - 1, size - 1))))
+mk_ = np.asarray(Image.open(L.OUT / "icon-maskable-512.png").convert("RGB")).astype(int); yy_, xx_ = np.mgrid[0:512, 0:512]
+rmax_ = np.hypot(xx_ + 0.5 - 256, yy_ + 0.5 - 256)[np.abs(mk_ - NAVY).max(axis=2) > 8].max()
+t("icône à masque : encre entière dans la zone sûre d'Android (cercle de 80 %)", rmax_ <= 0.40 * 512, f"{rmax_:.1f} px")
+# Contrôle négatif : l'ancienne icône (médaillon sur fond crème, carré de 880 px de la source) est refusée.
+old_ = np.asarray(L.square(880).resize((512, 512), Image.LANCZOS)).astype(int)
+t("contrôle négatif : l'ancienne icône sur fond crème est refusée", len(icone_conforme(old_, 512, 0.84)) > 0)
+mut_ = np.asarray(Image.open(L.OUT / "icon-512.png").convert("RGB")).astype(int).copy()
+yy_, xx_ = np.mgrid[0:512, 0:512]; ring_ = np.abs(np.hypot(xx_ + 0.5 - 256, yy_ + 0.5 - 256) - 230) < 4
+mut_[ring_] = [233, 226, 210]
+t("contrôle négatif : un anneau crème ajouté est refusé", len(icone_conforme(mut_, 512, 0.84)) > 0)
+
 # Logo complet : recadrage et réduction de la source, orange et silhouette conservés.
 srcfull = np.asarray(Image.open(L.SRC).convert("RGB").crop(L.LOCKUP_BOX))
 for name, w in (("spumy-logo-960.webp", 960), ("spumy-logo-480.png", 480)):

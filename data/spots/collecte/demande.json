@@ -1,8 +1,8 @@
 {
- "//": "Aucune demande en cours (5.13 : collectes du 23 nov. 2026 enregistrées).",
+ "//": "Demande du 11 déc. 2026 (recherche des îles, de la ria d'Étel et du golfe du Morbihan, Félix 10 h 28) : position IGN des candidats (data/spots/candidats-v3.json), dont Étel, le Berchis et Penvins avec de nouvelles requêtes, et les nouveaux candidats arcouest et callot.",
  "ids": [],
  "requetes": {},
  "photos": false,
  "risques": false,
- "candidats": false
+ "candidats": true
 }

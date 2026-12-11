@@ -22,6 +22,21 @@ export const KNOW = {
     "ref": "Edwards J. E. et al. (2025). Multi-year tracking of European sea bass shows large-scale connectivity, summer site fidelity, and repeatability in migration timing. ICES Journal of Marine Science 82(10) : fsaf190",
     "url": "https://doi.org/10.1093/icesjms/fsaf190",
     "niveau": 1
+   },
+   {
+    "ref": "Goossens J., Woillez M., Wright S. et al. (2024). Elucidating the migrations of European seabass from the southern North Sea using mark-recapture data, acoustic telemetry and data storage tags. Scientific Reports 14 : 13180 (version lue : Archimer)",
+    "url": "https://archimer.ifremer.fr/doc/00893/100500/110924.pdf",
+    "niveau": 1
+   },
+   {
+    "ref": "Goossens J. et al. (2023). Fisheries measures protect European seabass groups with distinct habitat use differently. ICES Journal of Marine Science 80(7) : 1899-1910 (port de Zeebrugge, Belgique)",
+    "url": "https://doi.org/10.1093/icesjms/fsad116",
+    "niveau": 1
+   },
+   {
+    "ref": "de Pontual H. et al. (2019). New insights into behavioural ecology of European seabass off the West Coast of France. ICES Journal of Marine Science 76(2) : 501-515 (version lue : Archimer, en entier)",
+    "url": "https://archimer.ifremer.fr/doc/00451/56230/57790.pdf",
+    "niveau": 1
    }
   ]
  },
@@ -32,7 +47,7 @@ export const KNOW = {
  },
  "lumiere-basse": {
   "enonce": "Le bar mord davantage en lumière basse (aube, crépuscule) qu'en plein jour.",
-  "niveau": 2,
+  "niveau": 4,
   "sources": [
    {
     "ref": "peche.com — Quelle couleur choisir selon l'eau et la météo ? (L. Duclos, 03/06/2026)",
@@ -64,7 +79,7 @@ export const KNOW = {
  },
  "maree-flot": {
   "enonce": "Le bar suit le flot sur les estrans et les bordures et se poste aux sorties d'eau au jusant ; les fenêtres de marée de chaque spot en dépendent.",
-  "niveau": 2,
+  "niveau": 4,
   "sources": [
    {
     "ref": "Edwards J. E. et al. (2025). Multi-year tracking of European sea bass shows large-scale connectivity, summer site fidelity, and repeatability in migration timing. ICES Journal of Marine Science 82(10) : fsaf190",
@@ -92,6 +107,11 @@ export const KNOW = {
   "enonce": "La vitesse du courant de marée croît avec le coefficient (atlas du SHOM).",
   "niveau": 2,
   "sources": [
+   {
+    "ref": "SHOM — Atlas de courants de marée 2D au format NetCDF (Manche), Licence Ouverte 2.0 : vitesse du courant croissante avec le coefficient",
+    "url": "https://www.data.gouv.fr/datasets/atlas-de-courants-de-maree-2d-au-format-netcdf-manche",
+    "niveau": 1
+   },
    {
     "ref": "bateaux.com — Savoir lire un atlas des courants de marée du SHOM (O. Tourchon, 08/10/2020) : vitesse croissante avec le coefficient",
     "url": "https://www.bateaux.com/article/34870/decouvrir-la-carte-des-courants-de-maree",

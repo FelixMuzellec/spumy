@@ -286,7 +286,7 @@
     "src/bord/engine/model.js : lightTerm (+1,2 en basse lumière, −0,9 en plein jour)",
     "src/bord/engine/lures.js : coloris selon la lumière"
    ],
-   "niveau": 2,
+   "niveau": 4,
    "sources": [
     {
      "ref": "peche.com — Quelle couleur choisir selon l'eau et la météo ? (L. Duclos, 03/06/2026)",
@@ -323,7 +323,9 @@
    "zone_validite": {
     "statut": "AUCUNE",
     "texte": "Études en bassin ou en cage, et article général : rien en milieu naturel, ni en Bretagne ni dans le Cotentin."
-   }
+   },
+   "niveau_moteur_v2": 2,
+   "correction": "niveau de la règle ramené de 2 à 4 (savoir de pêcheur), comme dans docs/moteur-bord/FACTEURS-ET-POIDS.md (Félix, 4 déc. 2026, 19 h 00 (PT9-13, docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md)) ; le moteur V2 gelé garde son niveau 2 (niveau_moteur_v2) jusqu'à son remplacement"
   },
   {
    "id": "nuit-spot-engage",
@@ -372,7 +374,7 @@
     "data/sites/*.config.js : tidalRules.windows",
     "src/bord/engine/model.js : computeWindows"
    ],
-   "niveau": 2,
+   "niveau": 4,
    "sources": [
     {
      "ref": "Edwards J. E. et al. (2025). Multi-year tracking of European sea bass shows large-scale connectivity, summer site fidelity, and repeatability in migration timing. ICES Journal of Marine Science 82(10) : fsaf190",
@@ -406,7 +408,9 @@
    "zone_validite": {
     "statut": "VOISINE",
     "texte": "Signal de marée sur environ 35 % des marques, en Manche comme dans le golfe de Gascogne (de Pontual 2023), sans détail par zone ; fenêtres des spots : sources de pêche."
-   }
+   },
+   "niveau_moteur_v2": 2,
+   "correction": "niveau de la règle ramené de 2 à 4 (savoir de pêcheur), comme dans docs/moteur-bord/FACTEURS-ET-POIDS.md (Félix, 4 déc. 2026, 19 h 00 (PT9-13, docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md)) ; le moteur V2 gelé garde son niveau 2 (niveau_moteur_v2) jusqu'à son remplacement"
   },
   {
    "id": "coefficient-plage-utile",
@@ -436,6 +440,14 @@
    "niveau": 2,
    "sources": [
     {
+     "ref": "SHOM — Atlas de courants de marée 2D au format NetCDF (Manche), Licence Ouverte 2.0 : vitesse du courant croissante avec le coefficient",
+     "url": "https://www.data.gouv.fr/datasets/atlas-de-courants-de-maree-2d-au-format-netcdf-manche",
+     "niveau": 1,
+     "zones": [
+      "manche"
+     ]
+    },
+    {
      "ref": "bateaux.com — Savoir lire un atlas des courants de marée du SHOM (O. Tourchon, 08/10/2020) : vitesse croissante avec le coefficient",
      "url": "https://www.bateaux.com/article/34870/decouvrir-la-carte-des-courants-de-maree",
      "niveau": 2,
@@ -444,13 +456,14 @@
      ]
     }
    ],
-   "limites": "Principe des atlas du SHOM, lu ici à travers un article de vulgarisation (niveau 2 tant que l'atlas lui-même n'est pas cité) ; les vitesses locales (Raz de Sein, Raz Blanchard, Libenter) viennent de sources de navigation.",
+   "limites": "Principe des atlas du SHOM (source primaire, Licence Ouverte 2.0) ; l'article de vulgarisation reste cité en second ; niveau de la règle gardé à 2, comme dans docs/moteur-bord/FACTEURS-ET-POIDS.md (aucun lien établi avec l'activité du bar) ; les vitesses locales (Raz de Sein, Raz Blanchard, Libenter) viennent de sources de navigation.",
    "verdict": "conserver",
    "statut": "VÉRIFIÉ",
    "zone_validite": {
-    "statut": "AUCUNE",
-    "texte": "Loi physique générale de la marée (sources de vulgarisation, sans région) ; l’effet sur le bar au poste n’est pas mesuré."
-   }
+    "statut": "VOISINE",
+    "texte": "Atlas de courants du SHOM pour la Manche (loi physique de la marée) ; l'effet sur le bar au poste n'est pas mesuré."
+   },
+   "correction": "source primaire (atlas du SHOM) citée à la place de la page commerciale (Félix, 4 déc. 2026, 19 h 00 (PT9-13, docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md))"
   },
   {
    "id": "regle-douziemes",
@@ -732,7 +745,7 @@
   {
    "id": "filtre-vent",
    "domaine": "sécurité",
-   "enonce": "Vent moyen de force 8 ou rafales de 90 km/h : spot non recommandé ; force 7 : à vérifier.",
+   "enonce": "V3 : vent « à vérifier » à force 5, « non recommandé » dès force 6, lus sur les rafales converties en Beaufort (sinon vent moyen + 1 force). Le moteur V2 gelé garde « force 7 à vérifier, force 8 ou rafales de 90 km/h non recommandé » (enonce_v2) jusqu'à son remplacement.",
    "utilise_par": [
     "src/bord/engine/safety.js : WIND_LIMITS, windSafety, windowSafety"
    ],
@@ -751,7 +764,9 @@
    ],
    "limites": "Seuils de Météo-France pour la mer et la terre, appliqués à la pêche du bord : leur adéquation au bord est un choix du guide (décision 1 de la phase 4).",
    "verdict": "conserver (spécification v2 validée par Félix le 18 nov. 2026)",
-   "statut": "VÉRIFIÉ"
+   "statut": "VÉRIFIÉ",
+   "enonce_v2": "Vent moyen de force 8 ou rafales de 90 km/h : spot non recommandé ; force 7 : à vérifier.",
+   "correction": "seuils V3 décidés par Félix le 2 déc. 2026 (9 h 33, 10 h 23 et 10 h 53) reportés (Félix, 4 déc. 2026, 19 h 00 (PT9-13, docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md))"
   },
   {
    "id": "filtre-prudence-felix",

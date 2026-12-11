@@ -1,0 +1,96 @@
+// Phase 10 V3 — construit l'application BORD V3 (src/app/v3) dans bord-v3/, à côté du site actuel, sans y toucher :
+// le site publié (index.html, app.js, guides, mode BATEAU) reste celui de la V2 tant que Félix n'a pas décidé la bascule
+// (docs/MIGRATION-V3.md). Styles : ceux du prototype validé (V3-028) et les jetons du Design System, plus les seuls
+// compléments d'états du document 04 (src/app/v3/app.css). Politique de sécurité en balise : script-src 'self' seulement.
+// Usage : node scripts/build-bord-v3.mjs
+import { build } from "esbuild";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const OUT = path.join(root, "bord-v3");
+import { RELAIS } from "../src/core/meteo/vigilance.js";
+export const CONNECT = ["https://api.open-meteo.com", "https://marine-api.open-meteo.com", "https://data.geopf.fr", ...(RELAIS ? [new URL(RELAIS).origin] : [])];
+export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data: blob: https://data.geopf.fr",
+  `connect-src 'self' ${CONNECT.join(" ")}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join("; ");
+
+const photos = [...new Set(fs.readdirSync(path.join(root, "assets/photos")).filter((f) => /-720\.webp$/.test(f)).map((f) => f.replace(/-720\.webp$/, "")))]
+  .filter((id) => fs.existsSync(path.join(root, "assets/photos", `${id}-1600.webp`))).sort();
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+await build({
+  stdin: { contents: ['import "@fontsource-variable/roboto";', 'import "@fontsource-variable/roboto-condensed";', 'import "@fontsource-variable/montserrat";',
+    'import "leaflet/dist/leaflet.css";', 'import "./src/prototype-v3/styles.css";', 'import "./src/prototype-v3/v6.css";', 'import "./src/app/v3/app.css";', 'import "./src/app/v3/main.jsx";'].join("\n"),
+  resolveDir: root, loader: "js" },
+  bundle: true, format: "iife", minify: true, outfile: path.join(OUT, "app.js"), jsx: "automatic",
+  loader: { ".woff2": "file", ".woff": "file", ".json": "json", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]", logLevel: "warning", legalComments: "none",
+  define: { "process.env.NODE_ENV": '"production"', PHOTO_BASE: JSON.stringify("../assets/photos/"), BRAND_BASE: JSON.stringify("../assets/brand/v3/"), PHOTOS_DISPONIBLES: JSON.stringify(photos.join(",")) },
+  nodePaths: [path.join(root, "node_modules")],
+});
+// Polices : sous-ensembles latins seulement (application en français), comme le prototype.
+const css = path.join(OUT, "app.css"), kept = [];
+fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/@font-face\{[^}]*\}/g, (b) => {
+  const m = b.match(/url\(["']?\.?\/?(fonts\/[^)"']+)["']?\)/);
+  if (m && /-latin-/.test(m[1]) && !/-latin-ext-/.test(m[1])) { kept.push(m[1]); return b; }
+  return "";
+}));
+for (const f of fs.readdirSync(path.join(OUT, "fonts"))) if (!kept.some((k) => k.endsWith(f))) fs.rmSync(path.join(OUT, "fonts", f));
+// Données : les 98 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
+const dossier = path.join(root, "data/spots/fiches");
+const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
+fs.writeFileSync(path.join(OUT, "fiches.json"), JSON.stringify(fiches));
+fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.json"));
+// Sources citées par les fiches (registre des sources) : texte et adresse seulement, pour la rubrique « Sources » de la fiche.
+const cites = new Set(JSON.stringify(fiches).match(/"src-[\w-]+"/g)?.map((x) => x.slice(1, -1)) ?? []);
+const registreSources = JSON.parse(fs.readFileSync(path.join(root, "data/sources/registre.json"), "utf8")).sources;
+fs.writeFileSync(path.join(OUT, "sources.json"), JSON.stringify(Object.fromEntries(registreSources.filter((x) => cites.has(x.id)).map((x) => [x.id, { texte: x.texte, url: x.url }]))));
+// Manifeste propre à la V3 (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 : icône « symbole sur marine ») :
+// identifiant distinct de celui de la V2 (…/spumy/, sans champ id), icônes de assets/brand/v3/ seulement.
+const MANIFESTE_V3 = {
+  id: "/spumy/bord-v3/", name: "SPUMY", short_name: "SPUMY", lang: "fr", dir: "ltr",
+  description: "SPUMY : où et quand pêcher le bar aux leurres du bord, depuis ta position.",
+  start_url: "./", scope: "./", display: "standalone", background_color: "#172B3A", theme_color: "#172B3A",
+  icons: [
+    { src: "../assets/brand/v3/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "../assets/brand/v3/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "../assets/brand/v3/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ],
+};
+fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify(MANIFESTE_V3, null, 2) + "\n");
+fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPUMY</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#172B3A">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/v3/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/brand/v3/apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="app.js"></script>
+</body>
+</html>
+`);
+// Anciennes adresses des guides (OPS-04, MIGRATION-V3 § 2) : une page de redirection par guide, prête pour la bascule ;
+// les pages publiées de la V2 (racine du site) ne sont pas touchées tant que Félix n'a pas décidé la bascule.
+const GUIDES = ["pirou", "logonna", "audierne", "carantec", "concarneau", "crozon", "plouguerneau"];
+fs.mkdirSync(path.join(OUT, "guides"), { recursive: true });
+fs.writeFileSync(path.join(OUT, "guides/redirection.js"), `// Ancienne adresse <guide>.html#<ancre> → application V3, position proposée au pôle du guide (à confirmer).
+(function () { var g = document.currentScript.getAttribute("data-guide"); location.replace("../index.html#guide=" + encodeURIComponent(g) + "&ancre=" + encodeURIComponent(location.hash.slice(1))); })();
+`);
+for (const g of GUIDES) fs.writeFileSync(path.join(OUT, `guides/${g}.html`), `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex"><title>SPUMY</title></head>
+<body><script src="redirection.js" data-guide="${g}"></script><noscript><a href="../index.html">Ouvrir SPUMY</a></noscript></body></html>
+`);
+const ko = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0);
+console.log(`bord-v3/ : app.js ${ko("app.js")} Ko, app.css ${ko("app.css")} Ko, fiches.json ${ko("fiches.json")} Ko, ${fiches.length} fiches, ${photos.length} photos`);

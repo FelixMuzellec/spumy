@@ -1,0 +1,51 @@
+# Phase 10 : sessions de fin, à partir du jeudi 17 déc. 2026
+
+Félix, 11 déc. 2026, 20 h 58 : « Assure toi que tout soit top tier jusqu'à la fin. Je t'ai dit à partir de jeudi 08h01. » Les sessions continuent donc jusqu'à ce que la phase soit soumise, sans s'arrêter à un nombre fixé. Finir vite ne justifie aucun raccourci : aucun critère allégé, aucun écart sans décision datée de Félix, aucune soumission sans les 13 critères prouvés.
+
+Félix, 11 déc. 2026, 20 h 40 : « Pourquoi es tu perdu ? Sauvegarde tout ton travail et planifie l'ensemble des sessions pour terminer la phase 10 à partir de jeudi prochain 08h01. » Ce fichier remplace l'organisation en trois sessions de `PHASE-10-CONFORMITE.md` ; la méthode, la barre de sortie (13 critères) et les sections « Icône d'application » et « Couverture des spots » de ce fichier restent la référence.
+
+## Calendrier (une session toutes les cinq heures, jusqu'à la fin)
+
+| N° | Quand (heure de Paris) |
+|---|---|
+| 1 | jeudi 17 déc., 8 h 01 |
+| 2 | jeudi 17 déc., 13 h 01 |
+| 3 | jeudi 17 déc., 18 h 01 |
+| 4 | jeudi 17 déc., 23 h 01 |
+| 5 | vendredi 18 déc., 4 h 01 |
+| 6 | vendredi 18 déc., 9 h 01 |
+| 7 | vendredi 18 déc., 14 h 01 |
+| 8 | vendredi 18 déc., 19 h 01 |
+| 9 | samedi 19 déc., 0 h 01 |
+| 10 | samedi 19 déc., 5 h 01 |
+| 11 | samedi 19 déc., 10 h 01 |
+| 12 | samedi 19 déc., 15 h 01 |
+| 13 | samedi 19 déc., 20 h 01 |
+| 14 | dimanche 20 déc., 1 h 01 |
+| suite | une session toutes les cinq heures, planifiée par la précédente, jusqu'à la soumission (point 6) |
+
+Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigences et l'outillage de clôture en une heure de session) : 5 à 6 sessions de construction, 1 de contrôle, 2 à 3 de correction. Les sessions sans travail restant ne font rien.
+
+## Ce que fait chaque session
+
+1. **Entrée.** Suivre l'entrée de session de `CLAUDE.md`. Lancer `npm run -s contexte -- 10` et lire l'état Git réel. Lire la section « Conformité » et la « Prochaine action » de `SPUMY_AUDIT_CONTINUITY.md`.
+2. **Garde.** Si le dernier commit de la branche a moins de 20 minutes, une autre session travaille : ne rien faire.
+3. **Étape.** L'étape en cours est écrite dans la continuité (`Étape : construction`, `contrôle`, `correction` ou `soumise`). Sans mention, l'étape est `construction`.
+   - **Construction.** Reprendre la liste de la « Prochaine action » sans rien refaire, la sécurité d'abord. Chaque élément a son test d'acceptation. À chaque lot : `node scripts/ecarts.mjs`, puis `--executer` (dans une copie de travail) avant la fin de la session. Quand le registre ne montre plus de manque de construction, écrire `Étape : contrôle` et s'arrêter. La session qui a construit ne fait jamais le contrôle (règle « Qualité de chaque phase », point 1).
+   - **Contrôle.** Seulement dans une session qui n'a rien construit. C'est un audit indépendant qui ne corrige rien, sauf ce qui empêche de mesurer. Il comprend la suite complète, le registre exécuté, les captures de chaque écran (320 px, 390 px et ordinateur, en clair et en foncé), la confrontation de chaque critère de la barre, et une relecture par un agent séparé, contre-vérifiée. Il écrit `docs/rapports/v3/PHASE-10-CONTROLE.md`, avec les défauts classés et leurs preuves. Puis il écrit `Étape : correction` et s'arrête.
+   - **Correction.** Corriger chaque défaut, bloquants d'abord, chacun avec un test, puis faire revérifier par un agent séparé. Prouver les 13 critères. Refaire `PHASE-10.md` d'après le registre. Envoyer à Félix les captures en clair et en foncé. Préparer la mise à jour de la V3 en ligne (`/spumy/bord-v3/`) en proposition vers `main`, en brouillon, CI verte, V2 inchangée. Ne jamais fusionner. Écrire `Étape : soumise` et envoyer à Félix un message court : le rapport, le lien de la proposition, ce qu'il a à décider.
+   - **Soumise.** Ne rien faire.
+4. **Questions à Félix.** Une à la fois, avec contexte, enjeu, recommandation, risques et lien. Elles ne bloquent pas le reste du travail. Question en attente depuis le 11 déc. à 20 h 3x : garder dans la phase 10 la synchronisation, l'essai d'utilisation et les réglages de l'hébergeur, ou les reporter (le mode bateau est reporté en phase 12). La session 1 la repose si elle n'a pas de réponse au journal.
+5. **Limite d'utilisation.** Appliquer le § 3.6 de `CLAUDE.md` : arrêt au premier point sûr, `STOP_REASON: CREDIT_LIMIT`, prochaine action précise. La session suivante reprend.
+6. **Jusqu'à la fin.** La session 14, puis chaque session suivante, planifie elle-même la suivante cinq heures plus tard, avec le même texte, si la phase n'est pas soumise. Trois cas l'en empêchent :
+   - une question bloquante attend la réponse de Félix : elle la lui pose, et la session suivante attend sa réponse ;
+   - le registre n'a pas progressé sur les deux dernières sessions (même nombre d'exigences acceptées, de critères verts et d'écarts d'écran) : elle écrit à Félix ce qui bloque ;
+   - la planification lui est refusée : elle n'essaie pas d'y échapper et écrit à Félix ce qui est fait, ce qui reste et le nombre de sessions encore nécessaires, en lui demandant quand reprendre.
+
+   À chaque fin de session, la continuité dit ce qui est fait, ce qui reste (exigences, critères, écarts d'écran) et l'estimation du nombre de sessions restantes.
+
+## Pourquoi le travail s'est perdu jusqu'ici (constat du 11 déc. 2026, pour ne pas recommencer)
+
+- **Des sessions courtes, sans mémoire.** Chaque session planifiée travaille environ une heure avant la limite d'utilisation, et repart à neuf. L'état écrit dans le dépôt doit donc dire exactement où reprendre ; ce fichier et la continuité le font.
+- **Un plan qui changeait dans la journée.** Le 11 déc., l'icône, la couverture des spots, les postes à un seul éditeur, la règle de qualité et le report du bateau se sont ajoutés en cours de route, et l'estimation est passée de 3 à 10 sessions. Désormais, le plan ne change plus en cours de route : une nouvelle demande s'ajoute à la liste de construction, et le calendrier est réévalué une seule fois, à la fin du contrôle.
+- **Des présentations incomplètes.** Les captures montrées à Félix n'étaient qu'en thème clair. Désormais, chaque capture existe en clair et en foncé, et la carte en foncé a déjà un défaut ouvert au registre des écarts d'écran.

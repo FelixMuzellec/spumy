@@ -1,0 +1,178 @@
+// V3, phase 10 — journée BORD prête pour les écrans (Home, Carte, fiche) : moteur (src/bord/v3) → classement → vues.
+// Pur : les séries météo, les trajets et la vigilance arrivent des adaptateurs (contrat 06 § 1) ; rien n'est lu ici du réseau
+// ni du stockage. Chaque texte passe par la présentation unique (src/app/presentation, 04 § 1) : la carte de Home, la
+// pastille de la Carte, la liste « à vérifier » et la fiche lisent la même vue, donc le même texte et la même couleur.
+import { classer, evaluerJournee } from "../../bord/v3/index.js";
+import { PROCHE_MIN, TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
+import * as A from "../presentation/index.js";
+
+/** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
+/** @typedef {import("../../bord/v3/meteo.js").Serie} Serie */
+/** @typedef {import("../../bord/v3/types.js").CreneauEvalue} CreneauEvalue */
+/** @typedef {import("../../bord/v3/types.js").Etat} Etat */
+/** @typedef {import("../../core/routage/routage.js").Trajet} Trajet */
+
+/**
+ * Vue d'un spot, la même pour toutes les surfaces.
+ * @typedef {object} VueSpot
+ * @property {string} id
+ * @property {string} nom
+ * @property {number} lat
+ * @property {number} lon
+ * @property {Etat} etat
+ * @property {A.RenduFavorabilite} fav
+ * @property {ReturnType<typeof A.securite>} securite
+ * @property {ReturnType<typeof A.confiance>} confiance
+ * @property {string} fenetre « HH:MM–HH:MM » ou « Fenêtre non déterminable : … »
+ * @property {string[]} raisons raisons « à vérifier » ou de non-recommandation, libellés uniques (04 § 5)
+ * @property {string} trajet texte du temps de route (04 § 7)
+ * @property {number | null} trajetMin
+ * @property {boolean} aVerifier
+ * @property {boolean} favorable filtre « Favorables » (V3-021)
+ * @property {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe
+ * @property {{ creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[]} creneaux
+ * @property {CreneauEvalue | null} retenu créneau qui sert au rang (AP-11)
+ */
+
+/** Créneau retenu par le moteur (celui du résumé), sinon le premier. @param {{ creneaux: CreneauEvalue[], resume: { fenetre: string | null } }} j */
+const retenuDe = (j) => j.creneaux.find((c) => c.creneau === j.resume.fenetre) ?? null;
+
+/**
+ * Vue d'un spot depuis sa journée et son trajet.
+ * @param {SpotV3} spot @param {ReturnType<typeof evaluerJournee>} j @param {Trajet | null} trajet
+ * @param {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe @returns {VueSpot}
+ */
+export function vueSpot(spot, j, trajet, groupe) {
+  const r = retenuDe(j), ev = r?.ev ?? j.creneaux[0]?.ev ?? null;
+  const etat = /** @type {Etat} */ (j.resume.securite);
+  const criteres = ev ? A.criteresInconnus(ev.favorabilite.criteres) : [];
+  const nonRec = etat === "DANGER" || etat === "BLOCKED" || groupe === "nonRecommande";
+  const raisonsNR = nonRec ? (j.creneaux.find((c) => c.ev.securite.etat === etat)?.ev.securite.raisons ?? []).filter((x) => x.etat === etat).map((x) => A.raisonAVerifier(x.texte)) : [];
+  const raisons = nonRec ? raisonsNR : j.resume.lacunes.map((l) => A.raisonAVerifier(l, { criteresInconnus: criteres }));
+  const niveau = A.niveauPublication({ affichage: nonRec ? "non recommandé" : ev?.affichage ?? "aucune", horsPlage: j.resume.horsPlage, securite: etat });
+  const f = ev?.favorabilite;
+  const fav = A.favorabilite({ niveau, valeur: f?.valeur ?? f?.bas ?? null, bas: f?.bas ?? null, haut: f?.haut ?? null, raison: raisons[0] ?? (j.creneaux.length ? null : j.raison) });
+  const aVerifier = j.resume.aVerifier === true && !nonRec;
+  // REC-07 : « à vérifier » visible partout, même quand une note est publiée (pastille ⚠, C-20).
+  if (aVerifier) fav.pastille = { ...fav.pastille, alerte: true };
+  return {
+    id: spot.id, nom: spot.nom, lat: spot.lat, lon: spot.lon, etat, fav,
+    securite: A.securite(etat, { prudences: ev?.securite.prudences.length ?? 0, alerte: ev?.securite.signe === true }),
+    confiance: A.confiance({ score: ev?.confiance.score ?? null, niveau: ev?.confiance.niveau ?? null }),
+    fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? null : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null,
+    aVerifier, favorable: A.estFavorable({ niveau, valeur: fav.nombre ?? f?.valeur ?? null, securite: etat, aVerifier }), groupe,
+    creneaux: j.creneaux, retenu: r,
+  };
+}
+
+/**
+ * Journée BORD complète depuis une position : un résumé par spot, le classement (REC-04, REC-05, V3-016), les vues.
+ * `series` et `trajets` sont indexés par identifiant de spot ; un spot sans trajet a un temps inconnu (exclu, jamais deviné).
+ * @param {{ spots: SpotV3[], dateISO: string, registre: import("../../bord/v3/creneaux.js").RegistrePorts,
+ *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
+ *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
+ *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string }} o
+ * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot ; sinon `vigilance` vaut pour tous.
+ */
+export function journeeBord(o) {
+  /** @type {Record<string, { spot: SpotV3, j: ReturnType<typeof evaluerJournee>, trajet: Trajet | null }>} */
+  const parId = {};
+  const resumes = o.spots.map((spot) => {
+    const t = o.trajets[spot.id] ?? null;
+    const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs,
+      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilanceDe ? o.vigilanceDe(spot) : o.vigilance, trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+    parId[spot.id] = { spot, j, trajet: t };
+    return j.resume;
+  });
+  const c = classer(resumes);
+  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g);
+  const top = c.top.map((s, i, tous) => {
+    const v = vue(s.id, "top");
+    const exAequo = tous.some((x, k) => k !== i && x.fav === s.fav);
+    return { ...v, rang: i + 1, exAequo, placeReservee: s.placeReservee === true };
+  });
+  const enTop = new Set(top.map((s) => s.id));
+  const documentes = c.documentes.filter((s) => !enTop.has(s.id)).map((s) => vue(s.id, "top"));
+  const aVerifier = c.aVerifier.map((s) => vue(s.id, "aVerifier"));
+  // Le classement met la sécurité avant la distance (§ 9.1.6) ; les écrans ne montrent que les non-recommandés à 1 h de
+  // route ou moins (RTE-01) : les autres rejoignent les spots non proposés, avec leur raison.
+  const proche = (/** @type {string} */ id) => { const m = parId[id].trajet?.minutes; return typeof m === "number" && m <= TRAJET_MAX_MIN; };
+  const nonRecommandes = c.nonRecommandes.filter((s) => proche(s.id)).map((s) => vue(s.id, "nonRecommande"));
+  const exclus = [...c.exclus.map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: s.raison })),
+    ...c.nonRecommandes.filter((s) => !proche(s.id)).map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: `${s.raison}, au-delà d'1 h de route ou temps inconnu` }))];
+  // Home (Félix, 11 déc. 2026) : 5 cartes, dont une obligatoirement très proche (15 min ou moins, V3-016 étendue). Les
+  // spots vérifiés d'abord ; s'il en manque, les mieux notés non vérifiés complètent, à part et nommés comme tels (jamais un
+  // non recommandé). Si aucune carte n'est très proche, la dernière va au mieux noté des spots très proches (vérifié
+  // d'abord). Le Top du moteur n'est pas changé (PF-27, REC-05) : un non vérifié n'y entre jamais.
+  const { verifies, candidats } = cartesHome([...top, ...documentes], aVerifier);
+  return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
+    phrase: phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
+}
+
+/** Cartes de Home (Félix, 11 déc. 2026 : 5, dont une très proche). */
+export const CARTES_HOME = 5;
+/** Très proche : temps de route connu de 15 min ou moins (V3-016). @param {{ trajetMin: number | null }} v */
+export const tresProche = (v) => typeof v.trajetMin === "number" && v.trajetMin <= PROCHE_MIN;
+
+/**
+ * Cartes de Home : vérifiés (dans l'ordre du classement) puis non vérifiés ; une place très proche garantie s'il en existe.
+ * @template {{ id: string, trajetMin: number | null }} V
+ * @param {V[]} verifiesOrdonnes @param {V[]} nonVerifies
+ * @returns {{ verifies: (V & { rang: number, placeReservee?: boolean })[], candidats: (V & { placeReservee?: boolean })[] }}
+ */
+export function cartesHome(verifiesOrdonnes, nonVerifies) {
+  /** @type {(V & { placeReservee?: boolean, nv: boolean })[]} */
+  const l = [...verifiesOrdonnes.slice(0, CARTES_HOME).map((v) => ({ ...v, nv: false })),
+    ...nonVerifies.slice(0, Math.max(0, CARTES_HOME - verifiesOrdonnes.length)).map((v) => ({ ...v, nv: true }))];
+  if (!l.some(tresProche)) {
+    const pris = new Set(l.map((v) => v.id));
+    const pv = verifiesOrdonnes.find((v) => tresProche(v) && !pris.has(v.id)), pn = nonVerifies.find((v) => tresProche(v) && !pris.has(v.id));
+    const p = pv ? { ...pv, nv: false, placeReservee: true } : pn ? { ...pn, nv: true, placeReservee: true } : null;
+    if (p) { if (l.length >= CARTES_HOME) l.pop(); l.push(p); }
+  }
+  const sans = (/** @type {any} */ { nv, ...v }) => v;
+  return { verifies: l.filter((v) => !v.nv).map((v, i) => ({ ...sans(v), rang: i + 1 })), candidats: l.filter((v) => v.nv).map(sans) };
+}
+
+/** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
+export function phrase(top, nAVerifier, quand = "aujourd'hui") {
+  // Phrase courte : elle doit tenir sans défiler à 320 px (T-AFF-11) ; les cartes « Sécurité non vérifiée » disent la suite.
+  if (!top.length) return `Aucun spot vérifié ${quand}`;
+  const s = top[0];
+  return `Meilleur créneau vérifié : ${s.nom}, ${s.fenetre} (${s.fav.texte})`;
+}
+
+/** Heures « HH:MM–HH:MM » couvertes (heures pleines de Paris). @param {string} f @returns {number[]} */
+export function heuresCouvertes(f) {
+  const m = /^(\d{2}):(\d{2})–(\d{2}):(\d{2})$/.exec(f);
+  if (!m) return [];
+  const d = Number(m[1]) + Number(m[2]) / 60, fin = Number(m[3]) + Number(m[4]) / 60;
+  const f2 = fin <= d ? fin + 24 : fin, h = [];
+  for (let x = Math.floor(d); x < f2; x++) h.push(x % 24);
+  return h;
+}
+
+/**
+ * Bande de 24 h (C-17) : chaque heure prend le rendu le plus haut des spots du Top dont un créneau notable la couvre ;
+ * Top vide : neutre partout (04 § 6). Une heure en fourchette est hachurée, jamais coloriée.
+ * @param {{ creneaux: { creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[] }[]} top
+ * @returns {{ h: number, bande: A.RenduFavorabilite["bande"], palier: A.RenduFavorabilite["palier"], texte: string }[]}
+ */
+export function bande24h(top) {
+  /** @type {{ h: number, bande: A.RenduFavorabilite["bande"], palier: A.RenduFavorabilite["palier"], texte: string, v: number }[]} */
+  const b = Array.from({ length: 24 }, (_, h) => ({ h, bande: "neutre", palier: null, texte: "", v: -1 }));
+  for (const s of top) for (const c of s.creneaux) {
+    const ev = c.ev, f = ev.favorabilite;
+    const niveau = A.niveauPublication({ affichage: ev.affichage, horsPlage: f.horsPlage, securite: ev.securite.etat });
+    if (niveau === "non_recommande" || niveau === "aucune" || niveau === "hors_plage" || ev.securite.etat !== "SAFE") continue;
+    const r = A.favorabilite({ niveau, valeur: f.valeur, bas: f.bas, haut: f.haut });
+    const v = r.palier ? (f.valeur ?? -1) : -0.5;
+    for (const h of heuresCouvertes(c.creneau)) if (v > b[h].v) b[h] = { h, bande: r.bande, palier: r.palier, texte: r.texte, v };
+  }
+  return b.map(({ h, bande, palier, texte }) => ({ h, bande, palier, texte }));
+}
+
+/** Compteurs des filtres de la Carte (C-24, MAP-04) : chacun égal au nombre de pastilles qu'il montre. @param {VueSpot[]} vues */
+export function compteurs(vues) {
+  return { tous: vues.length, favorables: vues.filter((v) => v.favorable).length, aVerifier: vues.filter((v) => v.aVerifier).length };
+}

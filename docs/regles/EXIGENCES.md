@@ -6,60 +6,60 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 14
-- tenue sur le prototype : 8
-- spécifiée et éprouvée sur l'étude : 14
-- écart : 9
-- à faire : 52
+- acceptée : 53
+- tenue sur le prototype : 7
+- spécifiée et éprouvée sur l'étude : 6
+- écart : 14
+- à faire : 17
 - à décider : 1
 
 ## Exigences
 
 | Exigence | Phase | État | Preuve, ou écart |
 | --- | --- | --- | --- |
-| POS-01 | 3, 10 | à faire, phase 10 | — |
-| POS-02 | 10 | à faire, phase 10 | — |
-| POS-03 | 10 | à faire, phase 10 | — |
-| POS-04 | 4, 10 | à faire, phase 10 | — |
-| POS-05 | 3, 10 | à faire, phase 10 | — |
-| POS-06 | 10 | à faire, phase 10 | — |
-| POS-07 | 3, 10 | à faire, phase 10 | — |
-| RTE-01 | 10 | à faire, phase 10 | — |
-| RTE-02 | 10 | à faire, phase 10 | — |
-| RTE-03 | 10 | à faire, phase 10 | — |
-| RTE-04 | 5, 7 | écart, acceptation finale en phase 10 | le point d'accès (stationnement) est une rubrique distincte du poste, connue pour 91 fiches sur 98 ; la mention « jusqu'au poste » quand il manque arrive avec l'intégration de l'écran (phase 10) ; `tests/spots-v3.mjs` |
-| REC-01 | 6, 10 | à faire, phase 10 | — |
-| REC-02 | 6, 10 | à faire, phase 10 | — |
-| REC-03 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs`, `tests/prototype-v3.mjs` |
-| REC-04 | 6, 10 | à faire, phase 10 | — |
-| REC-05 | 6, 10 | à faire, phase 10 | — |
-| REC-06 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` |
-| REC-07 | 3, 10 | à faire, phase 10 | — |
+| POS-01 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
+| POS-02 | 10 | acceptée | `tests/bord-v3.mjs`, `tests/services-v3.mjs` |
+| POS-03 | 10 | écart, acceptation finale en phase 11 | recherche IGN avec suggestions et coordonnées collées tenues ; l'épingle déplaçable sur la carte et la confirmation d'un résultat ambigu ne sont pas encore construites ; `tests/bord-v3.mjs`, `tests/services-v3.mjs` |
+| POS-04 | 4, 10 | acceptée | `tests/services-v3.mjs` |
+| POS-05 | 3, 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
+| POS-06 | 10 | acceptée | `tests/journee-v3.mjs` |
+| POS-07 | 3, 10 | acceptée | `tests/services-v3.mjs` |
+| RTE-01 | 10 | acceptée | `tests/moteur-bord-v3.mjs` |
+| RTE-02 | 10 | acceptée | `tests/services-v3.mjs` |
+| RTE-03 | 10 | acceptée | `tests/services-v3.mjs` |
+| RTE-04 | 5, 7 | acceptée | `tests/spots-v3.mjs`, `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
+| REC-01 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/presentation-v3.mjs` |
+| REC-02 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs` |
+| REC-03 | 6 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (11 déc. 2026) : preuves sur le moteur intégré (src/bord/v3) |
+| REC-04 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/journee-v3.mjs` |
+| REC-05 | 6, 10 | acceptée | `tests/journee-v3.mjs`, `tests/moteur-bord-v3.mjs` |
+| REC-06 | 6 | acceptée | `tests/moteur-bord-v3.mjs` ; reprise de conformité (11 déc. 2026) : preuve sur le moteur intégré |
+| REC-07 | 3, 10 | acceptée | `tests/journee-v3.mjs`, `tests/bord-v3.mjs` ; modifiée par Félix (11 déc. 2026, 1 h 08) : plus de mention « à vérifier » sur la carte, « ! » pour un danger avéré seulement ; Home et fiche disent ce qui n'est pas vérifié |
 | REC-08 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` |
-| REC-09 | 3, 10 | à faire, phase 10 | — |
-| REC-10 | 6, 10 | à faire, phase 10 | — |
+| REC-09 | 3, 10 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` |
+| REC-10 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs` ; aucun code V3 ne lit la boîte ; le conseil générique de leurres arrive avec SPOT-05, sans boîte |
 | REC-11 | 5 à 8 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/calibration.mjs`, `tests/etude-moteur-bord.mjs` ; phase 8 : épreuve sur 234 journées archivées (docs/validation/EPREUVE-MOTEUR-PHASE-8.md) ; aucune calibration sur le journal possible (3 sorties notées), écart porté par K-01 à K-03 (phase 13) |
-| REC-12 | 6, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `docs/specifications-v3/05-COMPOSANTS.md`, `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
-| SEC-01 | 6, 10 | à faire, phase 10 | — |
-| SEC-02 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` ; écart déclaré pour la visibilité (D6-16, rapport de phase 6) |
-| SEC-03 | 9, 10 | à faire, phase 10 | — |
-| SEC-04 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
-| SEC-05 | 6, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md` ; seuils BORD soumis à Félix (AP-09, AP-10) ; aucune mise en ligne sans sa décision |
-| MAP-01 | 3, 10 | à faire, phase 10 | — |
+| REC-12 | 6, 9 | acceptée | `tests/journee-v3.mjs`, `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; la clé V2 `bar:moteur` n'est lue par aucun code V3 |
+| SEC-01 | 6, 10 | acceptée | `tests/journee-v3.mjs`, `tests/moteur-bord-v3.mjs` |
+| SEC-02 | 6 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/bord-v3.mjs` ; visibilité : facteur non évalué, toujours listé (D6-16 (a)) |
+| SEC-03 | 9, 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` ; relais à déployer par Félix (scripts/relais-vigilance/LISEZMOI.md) ; d'ici là, rappel et lien affichés |
+| SEC-04 | 3 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/bord-v3.mjs` |
+| SEC-05 | 6, 9 | écart, acceptation finale en phase 13 | seuils BORD validés (13 nov. 2026) ; seuils BATEAU (questions 16 à 25) toujours à valider par Félix (BAT-04) ; aucune mise en ligne de la V3 avant ; `docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md` |
+| MAP-01 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | MAP-02 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
-| MAP-03 | 3, 10 | à faire, phase 10 | — |
-| MAP-04 | 10 | à faire, phase 10 | — |
-| MAP-05 | 3, 10 | à faire, phase 10 | — |
+| MAP-03 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
+| MAP-04 | 10 | acceptée | `tests/bord-v3.mjs`, `tests/journee-v3.mjs` |
+| MAP-05 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | MAP-06 | 5, 7 | acceptée | `tests/spots-v3.mjs` ; phase 7 : 98 positions en décimales ; 29 non contrôlées ou douteuses, signalées par QUAL-3 et jamais corroborées |
 | MAP-07 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
-| MAP-08 | 3, 10 | à faire, phase 10 | — |
-| MAP-09 | 3, 5, 10 | à faire, phase 10 | — |
+| MAP-08 | 3, 10 | acceptée | `tests/presentation-v3.mjs`, `tests/journee-v3.mjs` |
+| MAP-09 | 3, 5, 10 | écart, acceptation finale en phase 12 | typologie du terrain par spot (fond, structure, exposition, courant, effet, source, niveau de preuve) et couches de terrain sourcées non construites ; aucune couche sans donnée réelle n'est affichée (T-MAP-02 à écrire) |
 | SPOT-01 | toutes | acceptée | `tests/spots-v3.mjs`, `scripts/inventaire-spots-v2.mjs` |
 | SPOT-02 | 5, 7 | acceptée | `tests/spots-v3.mjs` |
-| SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
-| SPOT-04 | 5, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
-| SPOT-05 | 3, 10 | à faire, phase 10 | — |
-| SPOT-06 | 10 | à faire, phase 10 | — |
+| SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
+| SPOT-04 | 5, 9 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs` |
+| SPOT-05 | 3, 10 | écart, acceptation finale en phase 11 | conseil générique de leurres (04 § 9.1) pas encore construit dans la fiche : le moteur de leurres V2 part de la boîte, à reprendre sans elle ; d'ici là, aucune place vide ni bouton inerte (aide au grammage livrée à part) |
+| SPOT-06 | 10 | écart, acceptation finale en phase 13 | ajout manuel d'un spot privé : stockage de l'appareil, Journal et Profil V3 en phase 13 (PF-25) ; le formulaire V2 reste disponible dans le mode actuel |
 | SPOT-07 | 5, 7, 8 | acceptée | `docs/validation/REVUE-INDEPENDANTE-PHASES-5-7.md`, `docs/validation/AUDIT-FICHES-PHASE-8.md`, `tests/calibration.mjs` ; phase 8 : revue indépendante sans constat MAJEUR après contre-vérification ; aucun ajout sans source ; le Trégor reste le trou le plus long (COUVERTURE.md § 7) |
 | SPOT-08 | 3 | écart, acceptation finale en phase 12 | le prototype affiche « Illustration » sur ses photos, mais aucun test ne le vérifie (PF-31) |
 | SPOT-09 | 3, 7 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` ; courbe juste contre le calcul de marée et horaires identiques à Home : à éprouver sur l'application intégrée |
@@ -75,7 +75,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | MAT-01 | 12 | à faire, phase 12 | — |
 | BAT-01 | toutes | acceptée | `tests/e2e.mjs` |
 | BAT-02 | 4 | acceptée | `tests/upgrade.mjs` |
-| BAT-03 | 9, 10 | à faire, phase 10 | — |
+| BAT-03 | 9, 10 | écart, acceptation finale en phase 13 | « Sortir aujourd'hui ? » dépend des seuils BATEAU (questions 16 à 25) non validés (BAT-04) ; le mode BATEAU en ligne n'est pas touché en phase 10 ; `tests/layers.mjs` |
 | BAT-04 | 9 | écart, acceptation finale en phase 13 | seuils BATEAU (questions 16 à 25) toujours à valider par Félix ; verdict BATEAU gelé d'ici là (AC-P11-02) |
 | BAT-05 | 9 | écart, acceptation finale en phase 13 | espèces BATEAU spécifiées après la validation des seuils BATEAU (BAT-04) |
 | BAT-06 | 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 13 | `docs/specifications-v3/03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md` |
@@ -92,26 +92,26 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | UX-02 | 3 | acceptée | `tests/design-v3.mjs` |
 | UX-03 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs`, `tests/pare-feux.mjs` |
 | UX-04 | 3 | écart, acceptation finale en phase 12 | le test de compréhension (4 personnes sur 5 expliquent « 53/100, à vérifier » et « 69/100, moyenne ») n'a pas été mené : hypothèses H4 et H5 « À VALIDER » (docs/design/DISCOVERY.md) |
-| UX-05 | 3, 10 | à faire, phase 10 | — |
+| UX-05 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | UX-06 | 3, 14 | à faire, phase 14 | — |
 | UX-07 | 3 | écart, acceptation finale en phase 12 | aucune capture au chargement ne vérifie l'absence de « à vérifier » provisoire |
-| UX-08 | 3, 10 | à faire, phase 10 | — |
-| UX-09 | 3, 10 | à faire, phase 10 | — |
-| OFF-01 | 4 | acceptée | `tests/upgrade.mjs` |
+| UX-08 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
+| UX-09 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
+| OFF-01 | 4 | acceptée | `tests/upgrade.mjs`, `tests/bord-v3.mjs` |
 | OFF-02 | 3, 13 | à faire, phase 13 | — |
-| OFF-03 | 10 | à faire, phase 10 | — |
+| OFF-03 | 10 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` |
 | OFF-04 | 4 | écart, acceptation finale en phase 13 | `test:upgrade` couvre la V2 ; la V3 n'a pas encore de stockage à migrer (Journal, Profil et synchronisation : phase 13) ; `tests/upgrade.mjs` |
 | OFF-05 | 13 | à faire, phase 13 | — |
-| PRV-01 | 4, 10 | à faire, phase 10 | — |
+| PRV-01 | 4, 10 | acceptée | `tests/services-v3.mjs` ; la position n'est jamais écrite sur l'appareil (seule la clé arrondie part vers l'IGN) ; spots personnels privés : SPOT-06, phase 13 |
 | PRV-02 | 2, 14 | à faire, phase 14 | — |
-| PRV-03 | 10 | à faire, phase 10 | — |
+| PRV-03 | 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
 | PRV-04 | 13 | à faire, phase 13 | — |
-| DAT-01 | 4 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `tsconfig.typecheck.json`, `tests/socle.mjs` |
-| DAT-02 | 4 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 10 | `tests/socle.mjs` ; adaptateur IGN et validation de ses réponses posés en phase 4 ; le changement de fournisseur avec un simulateur s'éprouve à l'implémentation |
+| DAT-01 | 4 | acceptée | `tsconfig.typecheck.json`, `tests/socle.mjs`, `tests/services-v3.mjs` |
+| DAT-02 | 4 | acceptée | `tests/socle.mjs`, `tests/services-v3.mjs` |
 | QA-01 | 4 | acceptée | `docs/socle/perf-avant.json`, `docs/regles/KPI.md` ; mesure AVANT consignée (phase 4) ; seuils : ceux des Core Web Vitals, fixés par la norme, et planchers de qualité graphique (PF-43), par délégation de Félix (25 nov. 2026, 10 h 31) ; tenue des seuils : K-21 à K-24, phase 12 |
 | QA-02 | 4 à 14 | à faire, phase 14 | — |
 | QA-03 | toutes | acceptée | `.github/workflows/tests.yml` |
 | OPS-01 | toutes | acceptée | `.githooks/pre-push`, `scripts/pare-feux/branche.mjs` |
 | OPS-02 | 4 | acceptée | `docs/DECISIONS_LOG.md` |
 | OPS-03 | 15 | à faire, phase 15 | — |
-| OPS-04 | 10 | à faire, phase 10 | — |
+| OPS-04 | 10 | acceptée | `tests/bord-v3.mjs` |

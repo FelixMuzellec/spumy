@@ -1,0 +1,146 @@
+// MOTEUR BORD V3 — lecture d'une fiche V3 (data/spots/fiches, schéma data/schema/spot-v3.schema.json) en entrées du
+// moteur (contrat 06 § 2). Une rubrique INCONNUE reste inconnue (null) : rien n'est deviné, aucune valeur V2 n'est reprise
+// en silence (AP-09 (a), SEC-02). Les champs V2 non repris (secteur, distance fixe, Pertinence) ne sont jamais lus.
+
+/** @typedef {import("./types.js").Creneau} Creneau */
+/** @typedef {import("./types.js").Regime} Regime */
+/** @typedef {import("./types.js").StatutPlage} StatutPlage */
+/** @typedef {{ statut?: string, valeur?: any, texte?: string, raison?: string }} Rubrique */
+
+/**
+ * Spot lu dans sa fiche : ce qui ne dépend pas du jour.
+ * @typedef {object} SpotV3
+ * @property {string} id
+ * @property {string} nom
+ * @property {number} lat
+ * @property {number} lon
+ * @property {Regime} regime
+ * @property {boolean} regimeDeduit le régime vient du type de poste écrit dans la fiche (Confiance : domaine)
+ * @property {boolean | null} rade inconnu en V3 (le secteur V2 n'est pas repris) : lu comme côte ouverte
+ * @property {number[]} exposes
+ * @property {number[]} abrites
+ * @property {number | null} azimutCoteDeg D4 : renseigné seulement avec une source
+ * @property {{ statut: StatutPlage, valeur: number[] | undefined }} plageCoef
+ * @property {number | null} engagement
+ * @property {number | null} houleMaxM
+ * @property {number | null} coefMaxDur
+ * @property {string[] | null} accesMaree contraintes de marée ; [] : aucune ; null : inconnu
+ * @property {boolean} fenetreSecuriteConnue
+ * @property {string[]} consignes
+ * @property {boolean | null} fermetureOfficielle false seulement si la réglementation locale est lue et sans réserve
+ * @property {{ statut: string, positionControlee: boolean }} fiche
+ * @property {boolean} positionControlee
+ * @property {boolean} accesConnu
+ * @property {boolean} cotentin zone lue sur la position, jamais affichée (PF-09)
+ * @property {{ id: string, reference: "BM" | "PM", debutH: number, finH: number, priorite: "prime" | "bon" }[]} fenetres
+ * @property {"v2_preserved" | string} origine
+ * @property {string | null} portMaree port de marée de la fiche (INFÉRÉ), sinon null
+ * @property {string | null} guideV2 guide V2 d'origine (son port par défaut sert quand la fiche n'en a pas : règle V2)
+ */
+
+/** @param {Rubrique | undefined} r */
+const connue = (r) => (r && r.statut && r.statut !== "INCONNU" ? r.valeur ?? null : null);
+/** @type {(x: unknown) => x is number} */
+const fini = (x) => typeof x === "number" && Number.isFinite(x);
+/** @param {unknown} v @returns {number[]} */
+const angles = (v) => (Array.isArray(v) ? v.filter(fini) : []);
+
+/** Régime du poste d'après son type écrit (même règle que la V2, `regimeOf`) : abri, plage ou roche. @param {string} texte @returns {Regime} */
+export function regimeDuType(texte) {
+  const ty = String(texte || "").toUpperCase();
+  if (/HAVRE|RIA|ESTUAIRE|EMBOUCHURE/.test(ty)) return "abri";
+  if (/PLAGE|ESTRAN SABLEUX|POINTE SABLEUSE/.test(ty)) return "plage";
+  return "roche";
+}
+
+/** Cotentin (règle de Confiance AP-08 seulement) : même borne que l'épreuve de la phase 8 (`zoneDe`). @param {number} lat @param {number} lon */
+export const auCotentin = (lat, lon) => lon > -2 && lat >= 48.75;
+
+/** @param {any} ta @returns {SpotV3["fenetres"]} */
+function fenetresDe(ta) {
+  /** @type {SpotV3["fenetres"]} */
+  const out = [];
+  for (const phase of ["basse", "montante", "haute", "descendante"]) {
+    for (const w of Array.isArray(connue(ta?.[phase])) ? connue(ta[phase]) : []) {
+      if (!fini(w?.debut_h) || !fini(w?.fin_h) || !["BM", "PM"].includes(w?.reference)) continue;
+      out.push({ id: String(w.id), reference: w.reference, debutH: w.debut_h, finH: w.fin_h, priorite: w.priorite === "prime" ? "prime" : "bon" });
+    }
+  }
+  return out;
+}
+
+/** Consignes de la fiche (texte) ; une consigne générale reste une consigne, pas une fenêtre de sécurité. @param {any} S */
+const consignesDe = (S) => (Array.isArray(S?.consignes) ? S.consignes.filter((/** @type {Rubrique} */ c) => c && c.statut !== "INCONNU" && c.texte).map((/** @type {Rubrique} */ c) => String(c.texte)) : []);
+
+/** @param {any} plage @returns {SpotV3["plageCoef"]} */
+function plageDe(plage) {
+  const statut = /** @type {StatutPlage} */ (plage?.statut === "VÉRIFIÉ" || plage?.statut === "INFÉRÉ" ? plage.statut : "INCONNU");
+  return { statut, valeur: statut === "INCONNU" ? undefined : plage.valeur };
+}
+/** @param {unknown} v */
+const nombreOuNul = (v) => (fini(v) ? v : null);
+
+/** Rubriques de sécurité de la fiche. @param {any} S @param {any} W */
+function securiteDe(S, W) {
+  const e = connue(S.engagement), acces = connue(S.acces_maree);
+  return {
+    engagement: e === 1 || e === 2 || e === 3 ? e : null,
+    houleMaxM: nombreOuNul(connue(S.houle_max_m)),
+    coefMaxDur: nombreOuNul(connue(S.coef_max)),
+    accesMaree: Array.isArray(acces) ? acces.map(String) : null,
+    fenetreSecuriteConnue: W?.securite?.statut != null && W.securite.statut !== "INCONNU",
+    consignes: consignesDe(S),
+  };
+}
+
+/** Qualité et accès : preuves du poste, réglementation lue, stationnement. @param {any} f */
+function qualiteDe(f) {
+  const Q = f.quality?.criteres || {}, positionControlee = Q["QUAL-3"]?.ok === true;
+  const st = f.access?.stationnement?.statut;
+  return {
+    fermetureOfficielle: Q["QUAL-6"]?.ok === true ? false : null,
+    fiche: { statut: String(f.quality?.statut || "candidate"), positionControlee }, positionControlee,
+    accesConnu: st != null && st !== "INCONNU",
+  };
+}
+
+/** @param {any} f fiche V3 @returns {SpotV3} */
+export function lireFiche(f) {
+  const C = f.conditions || {}, lat = f.coordinates?.lat, lon = f.coordinates?.lon;
+  return {
+    id: f.id, nom: f.name, lat, lon,
+    regime: regimeDuType(f.environment?.milieu?.texte), regimeDeduit: true, rade: null,
+    exposes: angles(connue(C.defavorables)?.exposition_deg), abrites: angles(connue(C.favorables)?.abri_deg),
+    // D4 : aucune fiche n'a encore d'orientation de côte sourcée ; le champ du schéma se pose avec ses données (phase 10).
+    azimutCoteDeg: null,
+    plageCoef: plageDe(f.tide_approaches?.coefficients),
+    ...securiteDe(f.safety || {}, f.windows), ...qualiteDe(f),
+    cotentin: auCotentin(lat, lon), fenetres: fenetresDe(f.tide_approaches), origine: f.origin,
+    portMaree: typeof connue(f.tide_approaches?.port_maree) === "string" ? connue(f.tide_approaches.port_maree) : null,
+    guideV2: typeof f.legacy?.guide === "string" ? f.legacy.guide : null,
+  };
+}
+
+/**
+ * Isolement par la marée pour un créneau (D6-21) : aucune contrainte connue → false ; contrainte sans fenêtre de sécurité
+ * documentée → null (rien ne situe le créneau) ; accès inconnu → null. Le calcul d'une fenêtre documentée viendra avec
+ * elle : aujourd'hui une seule fiche en a une, et elle n'est pas encore lue (null, donc « à vérifier »).
+ * @param {SpotV3} s @returns {boolean | null}
+ */
+export function isolementDe(s) {
+  if (s.accesMaree == null) return null;
+  if (!s.accesMaree.length) return false;
+  return null;
+}
+
+/**
+ * Entrées statiques du créneau tirées de la fiche ; le créneau (marée, lumière, mois) et la météo s'y ajoutent.
+ * @param {SpotV3} s @returns {Creneau}
+ */
+export function entreesFiche(s) {
+  return {
+    regime: s.regime, regimeDeduit: s.regimeDeduit, rade: s.rade, exposes: s.exposes, abrites: s.abrites, azimutCoteDeg: s.azimutCoteDeg, plageCoef: s.plageCoef,
+    engagement: s.engagement, houleMaxM: s.houleMaxM, coefMaxDur: s.coefMaxDur, isolement: isolementDe(s),
+    fermetureOfficielle: s.fermetureOfficielle, fiche: s.fiche, cotentin: s.cotentin,
+  };
+}
