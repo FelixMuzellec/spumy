@@ -144,7 +144,13 @@ Félix : « je suis très surpris que tu n'aies pas réussi à identifier de spo
 - Pare-feu PF-51 (`tests/couverture-v3.mjs`, lancé par la CI) : une zone obligatoire ne peut pas disparaître, et un poste à deux éditeurs ne reste pas en note. En mode `--cloture`, toute zone « a_rechercher » bloque.
 
 **À faire en session 1.**
-1. **Positions.** Récupérer l'artefact « collecte-acces » du passage CI de la proposition n° 31 (sortie `CANDIDAT …`). Choisir à la main le toponyme et la commune d'`etel`, `berchis`, `penvins` et `arcouest`, et les enregistrer dans `data/spots/collecte/candidats-2026-12-11.json`. Puis lancer `node scripts/fiches-candidats.mjs data/spots/collecte/candidats-2026-12-11.json`, la réglementation, la qualification, le registre et les tests. Les fiches portent la date du 11 déc. (champ `date` du candidat).
+1. **Positions (faites le 11 déc. vers 10 h 50).** La CI, passage 48756971310, a trouvé un repère IGN pour les quatre postes. Le journal est sauvegardé dans `data/spots/collecte/candidats-2026-12-11.json` ; le choix et sa raison sont dans `data/spots/candidats-v3.json` (`toponyme`, `commune`, `categorie`, `note_position`) :
+   - Étel : le Magouër (Plouhinec), un lieu-dit habité ; le poste reste à placer sur la barre ;
+   - le Berchis : la Plage de Berchis (Larmor-Baden, adresse BAN) ;
+   - Penvins : la chapelle Notre-Dame de la Côte (Sarzeau) ;
+   - l'Arcouest : la Pointe de l'Arcouest (Ploubazlanec, lieu-dit BAN).
+
+   Reste à lancer `node scripts/fiches-candidats.mjs data/spots/collecte/candidats-2026-12-11.json`, puis la réglementation (`scripts/reglementation-fiches.mjs`, `reglementation-locale.mjs`), la qualification (`scripts/qualifier-fiches.mjs`), le registre des sources, la construction et tous les tests. Les fiches doivent dire que la position est celle d'un repère, avec sa précision.
 2. **Île Callot.** Lire la zone « Île Callot » de lechasseursousmarin.com : si elle nomme le poste, faire la fiche. L'accès par la chaussée submersible, praticable seulement autour de la basse mer (Routard), entre dans la sécurité de la fiche, « à vérifier ».
 3. **Zones encore à rechercher.** Chercher les huit zones « a_rechercher » (rivière d'Auray, rivière de Crac'h, Vilaine, Trieux et Jaudy, Léguer, Île Grande / Milliau / Renote, Rance, Chausey) avec la même méthode. Pour chaque zone, faire la fiche si deux éditeurs nomment le poste, sinon noter la trace datée. `node tests/couverture-v3.mjs --cloture` doit passer avant la clôture de la phase.
 4. **Îles et temps de route.** Vérifier comment le temps de route du BORD (60 min, IGN) traite une île sans pont, et le documenter. Le spot doit apparaître quand la position de référence est sur l'île ; la traversée n'est jamais comptée comme de la route.

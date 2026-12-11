@@ -61,7 +61,6 @@
    "requete": "Pointe du Berchis",
    "departement": "56",
    "milieu": "pointe rocheuse du golfe du Morbihan (Larmor-Baden)",
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) ; nouvelles requêtes (toponymes voisins et adresses) demandées le 11 déc. 2026",
    "autres_requetes": [
     "Le Berchis",
     "Berchis",
@@ -73,7 +72,11 @@
     "Berchis, Larmor-Baden",
     "Chemin du Berchis, Larmor-Baden"
    ],
-   "date": "2026-12-11"
+   "date": "2026-12-11",
+   "toponyme": "Plage de Berchis",
+   "commune": "Larmor-Baden",
+   "categorie": "adresse BAN",
+   "note_position": "le Berchis « prolonge la plage du même nom » (carnet-de-peche.com) ; repère de la Base Adresse Nationale, à environ 300 m du poste (INFÉRÉ) (choix du 11 déc. 2026)"
   },
   {
    "id": "begenaud",
@@ -192,12 +195,15 @@
     "Le Magouër",
     "Pointe du Magouër"
    ],
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) ; nouvelles requêtes (toponymes voisins et adresses) demandées le 11 déc. 2026",
    "requetes_adresse": [
     "Le Magouër, Plouhinec",
     "Quai d'Étel, Étel"
    ],
-   "date": "2026-12-11"
+   "date": "2026-12-11",
+   "toponyme": "le Magouër",
+   "commune": "Plouhinec",
+   "categorie": "lieu-dit habité",
+   "note_position": "rive de Plouhinec de l'embouchure, en face du port d'Étel (carnet-de-peche.com : « rive Plouhinec ») ; position d'un lieu-dit habité, le poste reste à placer sur la barre (choix du 11 déc. 2026)"
   },
   {
    "id": "perherel",
@@ -324,7 +330,6 @@
    "requete": "Pointe de Penvins",
    "departement": "56",
    "milieu": "éperon rocheux entre la plage et la sortie de la rivière de Pénerf (Sarzeau)",
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes dans le département (géocodage du 23 nov. 2026) ; nouvelles requêtes (toponymes voisins et adresses) demandées le 11 déc. 2026",
    "autres_requetes": [
     "Penvins",
     "Chapelle Notre-Dame de la Côte"
@@ -332,7 +337,11 @@
    "requetes_adresse": [
     "Penvins, Sarzeau"
    ],
-   "date": "2026-12-11"
+   "date": "2026-12-11",
+   "toponyme": "Chapelle Notre-Dame de la Côte",
+   "commune": "Sarzeau",
+   "categorie": "culte chrétien",
+   "note_position": "la chapelle est bâtie sur l'éperon de Penvins (INFÉRÉ) ; repère le plus proche du poste parmi les résultats de l'IGN (choix du 11 déc. 2026)"
   },
   {
    "id": "chatsgroix",
@@ -441,7 +450,11 @@
    "requetes_adresse": [
     "L'Arcouest, Ploubazlanec"
    ],
-   "date": "2026-12-11"
+   "date": "2026-12-11",
+   "toponyme": "Pointe de l'Arcouest",
+   "commune": "Ploubazlanec",
+   "categorie": "adresse BAN",
+   "note_position": "nom exact du poste, servi par la Base Adresse Nationale (lieu-dit) (choix du 11 déc. 2026)"
   },
   {
    "id": "callot",
