@@ -72,7 +72,14 @@ Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise 
     - Contenu : les fiches d'Étel, du Berchis, de Penvins, de l'Arcouest et de l'île Callot existent ; les postes à un seul éditeur et les zones de chasse sous-marine atteignables du bord sont intégrés selon la décision de Félix ; les huit zones restantes sont recherchées.
     - Preuves : `node tests/couverture-v3.mjs --cloture` sort avec le code 0, et `node tests/spots-v3.mjs` est vert (section « Couverture des spots »).
 
-La barre compte donc **12 critères**. Les critères 11 et 12 ont été ajoutés le 11 déc. vers 11 h 10, à la question de Félix « C'est inscrit dans la phase 10 ? ». Une session dont la consigne parle de « 10 critères » applique les 12.
+13. **Règle permanente de qualité** (Félix, 11 déc. 2026, 11 h 22 ; `CLAUDE.md`, PF-52). Le contrôle de clôture existe et passe, avec un test de sabotage par point :
+    - il est tiré du cahier des charges : les identifiants `T-` et `AC-` sont présents dans les tests, et les tests cités existent et sont verts ;
+    - il refuse tout écart sans décision datée de Félix ;
+    - il exige le rapport de contrôle indépendant `PHASE-NN-CONTROLE.md` et les captures comparées ;
+    - il vérifie que chaque décision de Félix est testée partout où elle s'applique ;
+    - il ne lit plus une phase comme close parce que son rapport existe : il exige le statut validé par Félix.
+
+La barre compte donc **13 critères**. Les critères 11 et 12 ont été ajoutés le 11 déc. vers 11 h 10, à la question de Félix « C'est inscrit dans la phase 10 ? ». Le critère 13 a été ajouté à 11 h 22. Une session dont la consigne parle de « 10 » ou de « 12 critères » applique les 13.
 
 ## Organisation en trois sessions (Félix, 11 déc. 2026, 10 h 01)
 

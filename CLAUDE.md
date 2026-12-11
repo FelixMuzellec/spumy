@@ -28,6 +28,14 @@ Les règles vivent dans les tests : ne pas les recopier dans les messages ni les
 - Logo BRAND : le dessin du poisson et l'orange de l'aplat (#C76A31, mesuré sur `assets/brand/sources/spumy.jpg`) ne changent jamais, ni par recoloration, ni par filtre, ni par transparence. Logos Inshore et Offshore facultatifs (décision de Félix, 20 nov. 2026).
 - Un seul slogan dans l'application : « Read the sea. Fish the moment. », en tête de Home (Félix, 23 nov. 2026, V3-028 ; modifie le référentiel § 6.2.2). Aucun autre. « V2 » n'apparaît pas à l'écran.
 - Poser tout de suite une question qui bloque, une à la fois.
+- Qualité de chaque phase (Félix, 11 déc. 2026, 11 h 22 ; complète le § 16 du référentiel) :
+  1. trois temps : construction, contrôle par une session séparée qui n'a rien produit (rapport `docs/rapports/v3/PHASE-NN-CONTROLE.md`), puis correction ;
+  2. la liste des critères de fin est tirée du cahier des charges (identifiants `T-` et `AC-`) ; chaque critère a un test qui existe et passe ; un écart n'est accepté que sur décision datée de Félix ;
+  3. chaque écran est capturé (téléphone et ordinateur) et comparé au prototype validé et au Design System ; les captures vont à Félix avant sa validation ;
+  4. tout « reste à faire » a sa phase de rattachement et bloque la clôture tant qu'il est ouvert ;
+  5. chaque décision de Félix liste tous les endroits où elle s'applique, avec un test pour chacun.
+
+  Rien n'est annoncé « clos » avant la validation de Félix.
 
 ## Dépôt
 
