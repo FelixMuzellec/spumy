@@ -89,3 +89,19 @@ Conséquences :
 - la fusion, donc la mise en ligne, se fait seulement avec son accord explicite (règle du dépôt, inchangée).
 
 Si la barre n'est pas remplie, aucune proposition n'est faite : Félix reçoit l'état exact et ce qui manque.
+
+## Icône d'application (question de Félix, 11 déc. 2026, 10 h 17)
+
+Félix demande si l'icône de l'application sur le téléphone sera bien le poisson avec le cercle orange.
+
+Constat (Claude, 11 déc. 2026, vers 10 h 20) :
+- VÉRIFIÉ : les icônes de la V3 (`assets/brand/v3/` : iPhone 180 px, 192 et 512 px, version « maskable » 512 px) sont le médaillon de la marque, le poisson sur le disque orange, sur le fond crème d'origine. Elles sont dérivées de `assets/brand/sources/spumy.jpg` sans retouche du dessin ni des couleurs (`assets/brand/v3/ORIGINE.txt`).
+- VÉRIFIÉ : la V3 publiée (`bord-v3/index.html` sur `main`) déclare l'icône iPhone et la petite icône d'onglet, mais aucun fichier d'installation (manifeste) ; le script `scripts/build-bord-v3.mjs` n'en produit pas.
+- INFÉRÉ : sur iPhone, « Sur l'écran d'accueil » affiche donc bien le médaillon. Sur Android, sans manifeste, la V3 ne s'installe pas comme une application ; le navigateur crée un simple raccourci, dont il choisit lui-même l'icône.
+
+À faire en session 1 (exigence OFF-01, « Application installable ») :
+- un manifeste propre à la V3, avec le nom SPUMY, les icônes de `assets/brand/v3/` (dont la version « maskable », dont la zone sûre garde le disque entier sous un masque rond) et un identifiant distinct de celui de la V2 ;
+- un test qui vérifie que la page déclare ce manifeste, que chaque icône déclarée existe, et que ces icônes sont celles de `assets/brand/v3/`, sans copie retouchée ;
+- l'icône d'écran d'accueil ajoutée à la comparaison écran par écran (iPhone et Android).
+
+Le fonctionnement hors ligne et la synchronisation suivent le cahier des charges : la synchronisation relève de la phase 13.
