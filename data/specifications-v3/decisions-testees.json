@@ -2,6 +2,16 @@
   "//": "Décisions de Félix qui changent l'écran ou le moteur, et les tests qui les font respecter partout où elles s'appliquent (critère 13 de la phase 10 : « chaque décision de Félix testée partout où elle s'applique » ; Félix, 11 déc. 2026, 11 h 22). journal : texte exact d'une ligne de docs/DECISIONS_LOG.md ; gardes : [fichier de test lancé par la CI, marque présente dans ce fichier]. Contrôlé par tests/pare-feux.mjs et scripts/ecarts.mjs --cloture.",
   "decisions": [
     {
+      "decision": "Icône de l'application : symbole sans anneau crème sur le marine #172B3A ; manifeste propre à la V3",
+      "journal": "Félix, 11 déc. 2026, 10 h 21 : « Non ce n'est pas l'icône validé de l'application »",
+      "gardes": [
+        ["tests/brand.py", "symbole sans anneau crème sur #172B3A, poisson et disque intacts (Félix, 11 déc. 2026)"],
+        ["tests/brand.py", "contrôle négatif : l'ancienne icône sur fond crème est refusée"],
+        ["tests/bord-v3.mjs", "OFF-01 : chaque icône déclarée existe et vient de assets/brand/v3/"],
+        ["tests/bord-v3.mjs", "OFF-01 : identifiant du manifeste V3 distinct de celui de la V2"]
+      ]
+    },
+    {
       "decision": "Home : 5 cartes, dont une très proche (15 min ou moins) s'il en existe ; vérifiées d'abord, non vérifiées à part",
       "journal": "Félix, 11 déc. 2026, 1 h 40 (heure de lecture par Claude)",
       "gardes": [

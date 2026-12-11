@@ -88,6 +88,24 @@ def icon(med, size, scale, bg=NAVY, radius_ratio=0.0):
     return canvas
 
 
+SYMBOLE = OUT / "spumy-symbole-744.png"
+SYM_INK = 2 * INK_R / (2 * MEDAL_R)  # part de l'encre (diamètre 717,4 px) dans le carré du symbole (744 px)
+# (fichier, côté, diamètre de l'encre rapporté au côté, mode) : 84 % du côté (planche montrée à Félix) ; version à
+# masque : encre entière dans la zone sûre d'Android (cercle de 80 %) ; iPhone : opaque (iOS remplit le transparent en noir).
+ICONES = (("icon-512.png", 512, 0.84, "RGB"), ("icon-192.png", 192, 0.84, "RGB"), ("icon-maskable-512.png", 512, 0.78, "RGB"),
+          ("apple-touch-icon-180.png", 180, 0.84, "RGB"), ("favicon-32.png", 32, 0.90, "RGB"))
+
+
+def icone_marine(size, part):
+    """Symbole (disque orange et poisson, fond crème transparent) centré sur un carré plein marine #172B3A."""
+    sym = Image.open(SYMBOLE).convert("RGBA")
+    m = int(round(size * part / SYM_INK))
+    small = sym.resize((m, m), Image.LANCZOS)
+    canvas = Image.new("RGBA", (size, size), NAVY + (255,))
+    canvas.alpha_composite(small, ((size - m) // 2, (size - m) // 2))
+    return canvas
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     med, origin = medallion()
@@ -95,23 +113,22 @@ def main():
     for s in (512, 256, 128, 64):
         med.resize((s, s), Image.LANCZOS).save(OUT / f"spumy-medaillon-{s}.png", optimize=True)
     med.resize((256, 256), Image.LANCZOS).save(OUT / "spumy-medaillon-256.webp", quality=95, method=6)
-    # Icônes de l'application : le symbole sur son fond crème d'origine, plein cadre (version 2, après le retour de Félix).
-    # Côté du carré source : l'encre (rayon 358,7 px) tient dans 84 % (icônes), 80 % (iOS) et la zone sûre de 80 % (adaptative).
-    square(880).resize((512, 512), Image.LANCZOS).save(OUT / "icon-512.png", optimize=True)
-    square(880).resize((192, 192), Image.LANCZOS).save(OUT / "icon-192.png", optimize=True)
-    square(1000).resize((512, 512), Image.LANCZOS).save(OUT / "icon-maskable-512.png", optimize=True)
-    square(900).resize((180, 180), Image.LANCZOS).save(OUT / "apple-touch-icon-180.png", optimize=True)
-    square(760).resize((32, 32), Image.LANCZOS).save(OUT / "favicon-32.png", optimize=True)
+    # Icônes de l'application (Félix, 11 déc. 2026, 10 h 24, planche n° 2 « symbole sur marine » ; modifie V3-027) :
+    # le symbole sans anneau crème (spumy-symbole-744.png) sur un fond plein #172B3A, réduction Lanczos seulement.
+    for name, size, part, mode in ICONES:
+        icone_marine(size, part).convert(mode).save(OUT / name, optimize=True)
     # Logo complet (écran de lancement, à propos) : recadrage puis réduction proportionnelle.
     full = lockup()
     full.resize((960, round(960 * full.height / full.width)), Image.LANCZOS).save(OUT / "spumy-logo-960.webp", quality=92, method=6)
     full.resize((480, round(480 * full.height / full.width)), Image.LANCZOS).save(OUT / "spumy-logo-480.png", optimize=True)
+    # Les paragraphes suivants (écrits par les scripts des logos de mode et du symbole) sont gardés tels quels.
+    suite = (OUT / "ORIGINE.txt").read_text(encoding="utf-8").partition("\n\n")[2] if (OUT / "ORIGINE.txt").exists() else ""
     (OUT / "ORIGINE.txt").write_text(
         "Dérivés de assets/brand/sources/spumy.jpg par scripts/logos-v3.py.\n"
         f"Médaillon : recadrage circulaire de rayon {MEDAL_R} px centré en ({CX}, {CY}), origine {origin} ; "
         "pixels du disque orange, du poisson et du fond crème inchangés.\n"
-        "Icônes : carré de la source centré sur le symbole (fond crème d'origine), réduit proportionnellement.\n"
-        f"Logo complet (spumy-logo-960.webp, spumy-logo-480.png) : recadrage {LOCKUP_BOX} de la source, puis réduction proportionnelle ; aucune retouche.\n", encoding="utf-8")
+        "Icônes (Félix, 11 déc. 2026, symbole sur marine) : spumy-symbole-744.png réduit (Lanczos) et centré sur un fond plein #172B3A, encre à 84 % du côté (192, 512, iPhone 180), 78 % pour la version à masque (zone sûre de 80 %), 90 % pour l'onglet de 32 px ; aucun anneau crème.\n"
+        f"Logo complet (spumy-logo-960.webp, spumy-logo-480.png) : recadrage {LOCKUP_BOX} de la source, puis réduction proportionnelle ; aucune retouche.\n" + (f"\n{suite}" if suite else ""), encoding="utf-8")
     print("exports V3 :", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

@@ -42,6 +42,19 @@ const dossier = path.join(root, "data/spots/fiches");
 const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
 fs.writeFileSync(path.join(OUT, "fiches.json"), JSON.stringify(fiches));
 fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.json"));
+// Manifeste propre à la V3 (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 : icône « symbole sur marine ») :
+// identifiant distinct de celui de la V2 (…/spumy/, sans champ id), icônes de assets/brand/v3/ seulement.
+const MANIFESTE_V3 = {
+  id: "/spumy/bord-v3/", name: "SPUMY", short_name: "SPUMY", lang: "fr", dir: "ltr",
+  description: "SPUMY : où et quand pêcher le bar aux leurres du bord, depuis ta position.",
+  start_url: "./", scope: "./", display: "standalone", background_color: "#172B3A", theme_color: "#172B3A",
+  icons: [
+    { src: "../assets/brand/v3/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "../assets/brand/v3/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "../assets/brand/v3/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ],
+};
+fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify(MANIFESTE_V3, null, 2) + "\n");
 fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <html lang="fr">
 <head>
@@ -53,6 +66,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <meta name="theme-color" content="#172B3A">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/v3/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/brand/v3/apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>

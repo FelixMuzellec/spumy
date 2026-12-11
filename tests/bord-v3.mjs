@@ -13,7 +13,7 @@ import { chromium } from "playwright";
 import { termesInterdits } from "../src/app/presentation/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -74,6 +74,29 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   t("AC-UX-06 : un seul slogan, en tête de Home, balisé en anglais", (tx.match(/Read the sea\./g) || []).length === 1 && await page.$eval(".slogan6", (e) => e.getAttribute("lang")) === "en");
   t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU actuel, intact", await page.$eval('a.modecard6[href="../index.html"]', (e) => /Offshore/.test(e.textContent)));
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+
+// 1 bis. Application installable avec l'icône validée (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 :
+// « symbole sur marine ») : manifeste propre à la V3, icônes de assets/brand/v3/, identifiant distinct de la V2.
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 });
+  await page.waitForSelector("h1");
+  const href = await page.$eval('link[rel="manifest"]', (e) => e.getAttribute("href")).catch(() => null);
+  const url = href && new URL(href, BASE).href;
+  const m = url ? await (await page.request.get(url)).json() : null;
+  const icones = m?.icons ?? [];
+  const existeIcone = icones.length >= 3 && icones.every((i) => { const p = new URL(i.src, url).pathname; return p.startsWith("/assets/brand/v3/") && fs.existsSync(path.join(root, p)); });
+  t("OFF-01 : la page V3 déclare son manifeste (nom SPUMY, marine #172B3A)", !!m && m.name === "SPUMY" && m.theme_color === "#172B3A" && m.background_color === "#172B3A" && m.display === "standalone");
+  t("OFF-01 : chaque icône déclarée existe et vient de assets/brand/v3/ (192, 512, à masque)", existeIcone && icones.some((i) => i.purpose === "maskable") && ["192x192", "512x512"].every((s) => icones.some((i) => i.sizes === s)));
+  const v2 = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+  t("OFF-01 : identifiant du manifeste V3 distinct de celui de la V2", !!m?.id && m.id !== (v2.id ?? v2.start_url) && new URL(m.id, "https://felixmuzellec.github.io/spumy/").pathname !== "/spumy/");
+  const cdp = await ctx.newCDPSession(page);
+  const am = await cdp.send("Page.getAppManifest").catch(() => ({ errors: [{ message: "illisible" }] }));
+  t("OFF-01 : manifeste lu par le navigateur sans erreur", (am.errors ?? []).length === 0, JSON.stringify(am.errors));
+  const ie = await cdp.send("Page.getInstallabilityErrors").catch(() => ({ installabilityErrors: [{ errorId: "inconnu" }] }));
+  t("OFF-01 : application installable (aucune erreur d'installation)", (ie.installabilityErrors ?? []).length === 0, JSON.stringify(ie.installabilityErrors));
+  t("icône iPhone : apple-touch-icon de assets/brand/v3/ (symbole sur marine)", await page.$eval('link[rel="apple-touch-icon"]', (e) => e.getAttribute("href")) === "../assets/brand/v3/apple-touch-icon-180.png");
   await ctx.close();
 }
 

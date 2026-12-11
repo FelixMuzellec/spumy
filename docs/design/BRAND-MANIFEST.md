@@ -36,10 +36,10 @@ Le **médaillon** est un recadrage circulaire de la source, de 372 px de rayon. 
 | `spumy-medaillon-744.png` | 744 px, taille native | recadrage et masque circulaire ; les hauts de lettres entrés dans le cercle reçoivent la couleur du fond, hors zone protégée | référence dérivée ; grands formats |
 | `spumy-medaillon-512.png`, `-256.png`, `-256.webp`, `-128.png`, `-64.png` | 512 à 64 px | réduction proportionnelle (Lanczos) du médaillon | en-têtes, écran de lancement, accueil |
 | `spumy-logo-960.webp`, `spumy-logo-480.png` | 960, 480 px de large | **logo complet d'origine** (symbole et mot SPUMY) : recadrage de la source autour de l'encre (424–1624 × 518–1521), puis réduction proportionnelle ; aucune retouche | écran de lancement, à propos |
-| `icon-512.png`, `icon-192.png` | 512, 192 px | **version 2** (20 nov., après le retour de Félix) : carré de la source centré sur le symbole, sur son fond crème d'origine, plein cadre (le symbole occupe 82 % du côté) | icônes de l'application installée |
-| `icon-maskable-512.png` | 512 px | même carré, symbole à 72 % : il tient dans la zone sûre de 80 % | icône adaptative (Android) |
-| `apple-touch-icon-180.png` | 180 px | même carré, symbole à 80 % | iOS |
-| `favicon-32.png` | 32 px | même carré, symbole à 94 % | onglet du navigateur (silhouette seulement à cette taille) |
+| `icon-512.png`, `icon-192.png` | 512, 192 px | **version 3** (Félix, 11 déc. 2026, 10 h 24, planche n° 2 « symbole sur marine » ; modifie V3-027) : symbole sans anneau crème (`spumy-symbole-744.png`) réduit (Lanczos) sur un fond plein #172B3A, encre à 84 % du côté | icônes de l'application installée (manifeste `bord-v3/manifest.webmanifest`) |
+| `icon-maskable-512.png` | 512 px | même composition, encre à 78 % : entière dans la zone sûre de 80 % | icône adaptative (Android) |
+| `apple-touch-icon-180.png` | 180 px | même composition, encre à 84 %, opaque (iOS remplit le transparent en noir) | iOS |
+| `favicon-32.png` | 32 px | même composition, encre à 90 % | onglet du navigateur |
 
 **Preuve de conservation** (`python3 tests/brand.py`, 29/29, code de sortie 0) :
 1. Le médaillon natif est identique à la source, pixel pour pixel, dans toute la zone protégée, qui y est entièrement opaque.
@@ -76,7 +76,7 @@ Félix les rend facultatifs (ADR-V3-002). Proposition de la Phase 3, à valider 
 | Mot SPUMY (texte) | marque | à côté du médaillon | 16 px | marine : crème #F3F1EB ; clair : marine #172B3A | typographie de la marque ; écrit `SPUMY` ; jamais de slogan à côté |
 | Logo complet d'origine | marque | écran de lancement (fond crème d'origine, plein écran, 1,5 s), Profil (à propos) | 240 px de large | crème d'origine #E9E2D2 seulement | jamais sur une photo ni sur le marine ; aucun slogan |
 | Médaillon et mot SPUMY | marque | en-tête de tous les écrans : médaillon de 44 px, mot SPUMY en Montserrat 800, interlettrage 0,16 em | 44 px | marine, ardoise | le mot est du texte, jamais une image recolorée |
-| Icônes V3 | application installée | icône d'écran d'accueil, favicon | — | crème d'origine | produites par le script seulement |
+| Icônes V3 | application installée | icône d'écran d'accueil, favicon | — | marine #172B3A (Félix, 11 déc. 2026) | produites par `scripts/logos-v3.py` seulement ; contrôlées par `tests/brand.py` (contrôles négatifs compris) |
 | INSHORE, OFFSHORE | modes (facultatif) | écran d'entrée de mode, au choix | 96 px | leur fond d'origine | jamais dans la navigation ni sur les cartes |
 
 ## Symbole détouré (prototype V6, 23 nov. 2026)
