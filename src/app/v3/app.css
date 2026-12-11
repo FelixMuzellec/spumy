@@ -75,3 +75,5 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 .semaine-v3 { display: grid; gap: var(--sp-2); padding: 0; list-style: none; }
 .semaine-v3 .jour-v3 { display: grid; gap: 4px; }
 .semaine-v3 .jour-v3 b:first-child { text-transform: capitalize; }
+/* Profil (PRO-03) : champ du nom et listes de choix, cibles de 48 px. */
+.champ-v3, .screen select { min-height: 48px; max-width: 100%; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); font: inherit; }

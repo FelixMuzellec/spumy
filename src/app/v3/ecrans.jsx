@@ -62,11 +62,19 @@ export function Journal() {
 }
 
 /** @param {{ ordre: string[], setOrdre: (o: string[]) => void, soleil: boolean, setSoleil: (b: boolean) => void }} p */
-export function Profil({ ordre, setOrdre, soleil, setSoleil }) {
+/**
+ * Profil (PRO-01, PRO-03, T-PRO-01) : pêcheur (facultatif), Affichage (ordre des onglets, photo de fond de Home, thème,
+ * mode plein soleil) ; chaque réglage est gardé sur l'appareil et rétabli au rechargement.
+ */
+export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglage, photos }) {
   const bouger = (/** @type {number} */ i, /** @type {number} */ d) => { const o = [...ordre], j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; setOrdre(o); };
   return (
     <div className="screen">
       <h1>Profil</h1>
+      <section className="card" aria-labelledby="pch"><b id="pch">Pêcheur</b>
+        <label className="lrow"><span>Ton nom, facultatif (il signe tes sorties)</span>
+          <input className="champ-v3" value={reglages.pecheur} maxLength={40} autoComplete="nickname" onChange={(e) => setReglage("pecheur", e.target.value)} /></label>
+      </section>
       <a className="card lrow" href="#journal"><b>Journal</b><span className="meta">Sorties et prises <Icon name="right" size={16} /></span></a>
       <section className="card" aria-labelledby="aff"><b id="aff">Affichage</b>
         <span className="sec">Ordre des onglets : les 4 premiers sont visibles sans faire défiler la barre.</span>
@@ -76,6 +84,11 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil }) {
             <span className="row"><button className="btn small" aria-label={`Monter ${LIBELLE[/** @type {keyof typeof LIBELLE} */ (t)]}`} disabled={i === 0} onClick={() => bouger(i, -1)}><Icon name="up" size={18} /></button>
               <button className="btn small" aria-label={`Descendre ${LIBELLE[/** @type {keyof typeof LIBELLE} */ (t)]}`} disabled={i === ordre.length - 1} onClick={() => bouger(i, 1)}><Icon name="down" size={18} /></button></span>
           </li>))}</ol>
+        <label className="lrow"><span><b>Thème</b><br /><span className="meta">« Système » suit le réglage du téléphone.</span></span>
+          <select className="sel-theme" value={reglages.theme} onChange={(e) => setReglage("theme", e.target.value)}><option value="systeme">Système</option><option value="sombre">Sombre (nuit marine)</option><option value="clair">Clair</option></select></label>
+        <label className="lrow"><span><b>Photo de fond de Home</b><br /><span className="meta">Toujours marquée « Illustration » : ce n'est pas le lieu.</span></span>
+          <select className="sel-photo" value={reglages.photo} onChange={(e) => setReglage("photo", e.target.value)}><option value="auto">Automatique, selon les conditions</option>
+            {photos.map((/** @type {{ id: string, alt: string }} */ p) => <option key={p.id} value={p.id}>{p.alt}</option>)}</select></label>
         <label className="lrow soleil"><span><b>Mode plein soleil</b><br /><span className="meta">Texte plus grand et contraste renforcé, pour lire dehors.</span></span>
           <input type="checkbox" role="switch" checked={soleil} onChange={(e) => setSoleil(e.target.checked)} /></label>
       </section>

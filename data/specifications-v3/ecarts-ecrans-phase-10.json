@@ -15,7 +15,7 @@
       "etat": "corrige",
       "test": [
         "tests/bord-v3.mjs",
-        "C-04 : Aujourd'hui, Demain, 7 jours ; Aujourd'hui choisi au départ"
+        "PRO-03 : la photo choisie est celle de Home"
       ]
     },
     {
@@ -41,7 +41,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/avant-home-entiere-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "PRO-03 : la photo choisie est celle de Home"
+      ]
     },
     {
       "ecran": "Carte",
@@ -91,7 +95,7 @@
       "ecran": "Profil",
       "largeur": "390",
       "reference": "prototype profil ; PRO-01, PRO-03 ; T-PRO-01",
-      "ecart": "Profil sans nom du pêcheur, thème imposé, photo de fond, statistiques, mes spots ; « Mes données » (export, effacement) absent",
+      "ecart": "Profil sans statistiques ni « Mes spots » ; « Mes données » (export, effacement) absent (faits le 11 déc. : pêcheur, thème imposé, photo de fond de Home, gardés au rechargement)",
       "captures": [
         "docs/rapports/v3/captures-phase-10/proto-profil-390.png",
         "docs/rapports/v3/captures-phase-10/avant-profil-390.png"

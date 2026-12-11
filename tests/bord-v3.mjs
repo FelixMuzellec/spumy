@@ -240,6 +240,29 @@ async function geolocaliser(page) {
   await ctx.close();
 }
 
+// 4 quater. Profil (PRO-01, PRO-03, T-PRO-01) : pêcheur, ordre des onglets, photo de fond, thème, mode plein soleil, gardés
+// après rechargement.
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { scheme: "light", hash: "#profil" });
+  await page.waitForSelector(".champ-v3");
+  await page.fill(".champ-v3", "Pêcheur d'essai");
+  await page.selectOption(".sel-theme", "sombre");
+  const photo = await page.$$eval(".sel-photo option", (l) => l[2]?.value);
+  await page.selectOption(".sel-photo", photo);
+  await page.click('[aria-label="Monter Journal"]');
+  await page.reload(); await page.waitForSelector(".champ-v3");
+  const apres = await page.evaluate(() => ({ nom: document.querySelector(".champ-v3").value, theme: document.documentElement.getAttribute("data-theme"),
+    selects: [...document.querySelectorAll(".screen select")].map((x) => x.value), ordre: [...document.querySelectorAll('[aria-label="Ordre des onglets"] b')].map((b) => b.textContent).join() }));
+  t("T-PRO-01, PRO-03 : pêcheur, thème, photo de fond et ordre des onglets gardés après rechargement", apres.nom === "Pêcheur d'essai" && apres.theme === "dark" && apres.selects[0] === "sombre" && apres.selects[1] === photo && /Journal,Profil|Profil,Journal/.test(apres.ordre) && apres.ordre.indexOf("Journal") < apres.ordre.indexOf("Grammage"), JSON.stringify(apres));
+  await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(300);
+  t("PRO-03 : la photo choisie est celle de Home, marquée « Illustration »", await page.$$eval(".heroc6 img", (l, id) => l.some((i) => (i.currentSrc || i.src).includes(id)), photo) && /Illustration/.test(await page.textContent(".heroc6")));
+  await page.evaluate(() => { location.hash = "profil"; }); await page.waitForSelector(".champ-v3");
+  await page.check(".soleil input"); await page.reload(); await page.waitForSelector(".champ-v3");
+  t("T-PRO-01 : mode plein soleil gardé après rechargement (thème clair imposé)", await page.isChecked(".soleil input") && await page.evaluate(() => document.documentElement.hasAttribute("data-soleil") && document.documentElement.getAttribute("data-theme") === "light"));
+  t("Profil : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
 // 4 bis. Sécurité au premier écran de la fiche (SEC-04, AC-P3-01) ; hors ligne signalé sur chaque écran avec l'heure des
 // dernières données, et au-delà de 12 h la sécurité « à vérifier » (AC-P13-01, AC-P13-04, T-OFF-01, PT9-14, PT9-01).
 {
