@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, compteurs, heuresCouvertes, journeeBord, phrase } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, journeeBord, phrase } from "../src/app/v3/journee.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -77,12 +77,21 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 {
   const p = phrase([], 12);
   t("T-AFF-07 : Top vide : « Aucun spot vérifié aujourd'hui », sans heure ni nom", p === "Aucun spot vérifié aujourd'hui" && phrase([], 0) === p);
-  // Décision de Félix (11 déc. 2026) : Home a 3 cartes ; les non vérifiés complètent, à part, les mieux notés d'abord ;
-  // jamais un non recommandé ; le Top du moteur n'est pas changé.
-  const ok3 = J.top.length + J.candidats.length === Math.min(3, J.top.length + J.aVerifier.length);
-  const ordre = J.candidats.every((v, i, l) => !i || (l[i - 1].fav.nombre ?? -1) >= (v.fav.nombre ?? -1));
-  t("Home : 3 cartes, les non vérifiés complètent le Top, mieux notés d'abord, jamais un non recommandé ni plus loin qu'1 h", ok3 && ordre
-    && J.candidats.every((v) => v.aVerifier && v.securite.libelle !== "Non recommandé" && v.trajetMin != null && v.trajetMin <= 60) && J.top.every((v) => !v.aVerifier), `${J.top.length}+${J.candidats.length}`);
+  // Décision de Félix (11 déc. 2026) : Home a 5 cartes, dont une très proche (15 min ou moins) s'il en existe ; les vérifiés
+  // d'abord, puis les mieux notés non vérifiés ; jamais un non recommandé ; le Top du moteur n'est pas changé.
+  const cartes = [...J.verifies, ...J.candidats];
+  const ok5 = cartes.length === Math.min(5, J.top.length + J.documentes.length + J.aVerifier.length);
+  t("Home : 5 cartes, les vérifiés d'abord puis les non vérifiés, jamais un non recommandé ni plus loin qu'1 h", ok5
+    && J.candidats.every((v) => v.aVerifier && v.securite.libelle !== "Non recommandé" && v.trajetMin != null && v.trajetMin <= 60) && J.verifies.every((v) => !v.aVerifier) && J.top.every((v) => !v.aVerifier), `${J.verifies.length}+${J.candidats.length}`);
+  const S = (id, trajetMin, x = {}) => ({ id, trajetMin, ...x });
+  const loin = [S("a", 40), S("b", 35), S("c", 50), S("d", 30), S("e", 45), S("f", 55)];
+  const h1 = cartesHome([], [...loin, S("p", 12)]);
+  t("Home : aucune carte très proche → la 5ᵉ va au mieux noté des spots à 15 min ou moins, nommé « Le plus proche »", h1.candidats.length === 5 && h1.candidats[4].id === "p" && h1.candidats[4].placeReservee === true && h1.candidats.slice(0, 4).map((v) => v.id).join() === "a,b,c,d");
+  const h2 = cartesHome([S("v1", 30), S("v2", 25), S("v3", 10)], loin);
+  t("Home : un spot très proche déjà parmi les 5 → rien n'est remplacé ; vérifiés d'abord", h2.verifies.map((v) => v.id).join() === "v1,v2,v3" && h2.candidats.map((v) => v.id).join() === "a,b" && !h2.candidats.some((v) => v.placeReservee));
+  const h3 = cartesHome([S("v1", 30), S("v2", 25), S("v3", 40), S("v4", 20), S("v5", 50), S("v6", 9)], [S("n", 5)]);
+  t("Home : 5 vérifiés sans spot très proche → le vérifié très proche passe avant un non vérifié très proche", h3.verifies.length === 5 && h3.verifies[4].id === "v6" && h3.verifies[4].placeReservee === true && h3.candidats.length === 0);
+  t("Home : aucun spot très proche nulle part → 5 cartes dans l'ordre, sans place réservée", cartesHome([], loin).candidats.map((v) => v.id).join() === "a,b,c,d,e");
   t("T-AFF-07 : Top vide : bande de 24 h neutre", bande24h([]).every((h) => h.bande === "neutre" && h.palier === null));
   if (J.topVide) t("T-AFF-07 : journée réelle à Top vide : phrase sans heure", !/\d{2}:\d{2}/.test(J.phrase));
   else t("phrase : le spot n° 1 et sa fenêtre, sans promesse", J.phrase.includes(J.top[0].nom) && !/garanti|sûr/.test(J.phrase));

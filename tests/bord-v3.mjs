@@ -124,7 +124,7 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
   } else {
     // Décision de Félix (11 déc. 2026) : Top vide → 3 cartes « Sécurité non vérifiée », chacune avec ce qui n'est pas vérifié.
     const nv = await page.$$eval("article.rc.nv", (l) => l.map((e) => e.textContent));
-    t(`T-AFF-07 ${nom} : Top vide : « Aucun spot vérifié », 3 cartes « Non vérifié » avec leur raison`, /Aucun spot vérifié aujourd'hui/.test(tx) && nv.length === 3 && nv.every((x) => /Non vérifié : \S/.test(x)), String(nv.length));
+    t(`T-AFF-07 ${nom} : Top vide : « Aucun spot vérifié », 5 cartes « Non vérifié » avec leur raison`, /Aucun spot vérifié aujourd'hui/.test(tx) && nv.length === 5 && nv.every((x) => /Non vérifié : \S/.test(x)), String(nv.length));
     const h1 = await page.$eval("h1", (e) => { const b = e.getBoundingClientRect(); return b.bottom <= innerHeight && !/\d{2}:\d{2}/.test(e.textContent); });
     t(`T-AFF-11 ${nom} : phrase de synthèse visible sans défiler, sans heure promise`, h1);
   }

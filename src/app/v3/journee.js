@@ -3,7 +3,7 @@
 // ni du stockage. Chaque texte passe par la présentation unique (src/app/presentation, 04 § 1) : la carte de Home, la
 // pastille de la Carte, la liste « à vérifier » et la fiche lisent la même vue, donc le même texte et la même couleur.
 import { classer, evaluerJournee } from "../../bord/v3/index.js";
-import { TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
+import { PROCHE_MIN, TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
 import * as A from "../presentation/index.js";
 
 /** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
@@ -100,15 +100,39 @@ export function journeeBord(o) {
   const nonRecommandes = c.nonRecommandes.filter((s) => proche(s.id)).map((s) => vue(s.id, "nonRecommande"));
   const exclus = [...c.exclus.map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: s.raison })),
     ...c.nonRecommandes.filter((s) => !proche(s.id)).map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: `${s.raison}, au-delà d'1 h de route ou temps inconnu` }))];
-  // Home (Félix, 11 déc. 2026) : 3 cartes ; s'il y a moins de 3 spots vérifiés, les meilleurs non vérifiés complètent,
-  // à part et nommés comme tels. Le Top du moteur n'est pas changé (PF-27, REC-05) : ils n'y entrent jamais.
-  const candidats = aVerifier.slice(0, Math.max(0, CARTES_HOME - top.length));
-  return { top, documentes, aVerifier, nonRecommandes, exclus, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
+  // Home (Félix, 11 déc. 2026) : 5 cartes, dont une obligatoirement très proche (15 min ou moins, V3-016 étendue). Les
+  // spots vérifiés d'abord ; s'il en manque, les mieux notés non vérifiés complètent, à part et nommés comme tels (jamais un
+  // non recommandé). Si aucune carte n'est très proche, la dernière va au mieux noté des spots très proches (vérifié
+  // d'abord). Le Top du moteur n'est pas changé (PF-27, REC-05) : un non vérifié n'y entre jamais.
+  const { verifies, candidats } = cartesHome([...top, ...documentes], aVerifier);
+  return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
     phrase: phrase(top, aVerifier.length), bande: bande24h(top) };
 }
 
-/** Cartes de Home (Top 3, V3-016). */
-export const CARTES_HOME = 3;
+/** Cartes de Home (Félix, 11 déc. 2026 : 5, dont une très proche). */
+export const CARTES_HOME = 5;
+/** Très proche : temps de route connu de 15 min ou moins (V3-016). @param {{ trajetMin: number | null }} v */
+export const tresProche = (v) => typeof v.trajetMin === "number" && v.trajetMin <= PROCHE_MIN;
+
+/**
+ * Cartes de Home : vérifiés (dans l'ordre du classement) puis non vérifiés ; une place très proche garantie s'il en existe.
+ * @template {{ id: string, trajetMin: number | null }} V
+ * @param {V[]} verifiesOrdonnes @param {V[]} nonVerifies
+ * @returns {{ verifies: (V & { rang: number, placeReservee?: boolean })[], candidats: (V & { placeReservee?: boolean })[] }}
+ */
+export function cartesHome(verifiesOrdonnes, nonVerifies) {
+  /** @type {(V & { placeReservee?: boolean, nv: boolean })[]} */
+  const l = [...verifiesOrdonnes.slice(0, CARTES_HOME).map((v) => ({ ...v, nv: false })),
+    ...nonVerifies.slice(0, Math.max(0, CARTES_HOME - verifiesOrdonnes.length)).map((v) => ({ ...v, nv: true }))];
+  if (!l.some(tresProche)) {
+    const pris = new Set(l.map((v) => v.id));
+    const pv = verifiesOrdonnes.find((v) => tresProche(v) && !pris.has(v.id)), pn = nonVerifies.find((v) => tresProche(v) && !pris.has(v.id));
+    const p = pv ? { ...pv, nv: false, placeReservee: true } : pn ? { ...pn, nv: true, placeReservee: true } : null;
+    if (p) { if (l.length >= CARTES_HOME) l.pop(); l.push(p); }
+  }
+  const sans = (/** @type {any} */ { nv, ...v }) => v;
+  return { verifies: l.filter((v) => !v.nv).map((v, i) => ({ ...sans(v), rang: i + 1 })), candidats: l.filter((v) => v.nv).map(sans) };
+}
 
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
 export function phrase(top, nAVerifier) {

@@ -138,7 +138,7 @@ function Champ({ pos, ouvrirPosition }) {
 }
 
 function CarteReco({ v, photo, aller, nonVerifie = false }) {
-  const rang = nonVerifie ? "Non vérifié" : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
+  const rang = nonVerifie ? (v.placeReservee ? "Non vérifié · Le plus proche" : "Non vérifié") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
   return (
     <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité non vérifiée` : `${v.rang}. ${v.nom}`}>
       <div className="rc-media">
@@ -204,8 +204,8 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
           <>
             <section className="sect" aria-labelledby="h-reco">
               <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
-                <p className="sect-sub">{j.topVide ? "Aucun spot vérifié à moins d'1 h de route aujourd'hui" : `${j.top.length} spot${j.top.length > 1 ? "s" : ""} vérifié${j.top.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité`}</p></div>
-              {!j.topVide && <div className="cards2">{j.top.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
+                <p className="sect-sub">{j.verifies.length === 0 ? "Aucun spot vérifié à moins d'1 h de route aujourd'hui" : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
+              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
               {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
               {j.candidats.length > 0 && (
                 <>
