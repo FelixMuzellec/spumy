@@ -48,3 +48,20 @@
 7. **Relecture indépendante.** Au moins une passe confiée à un agent séparé (lecture seule, contexte minimal : registre, cahier des charges, captures), puis contre-vérifiée.
 8. **Remarques de Félix.** Celles qu'il envoie, avec ou sans captures, entrent au registre en priorité.
 9. **Clôture.** Registre à zéro écart non décidé, suite complète, CI verte, rapport `PHASE-10.md` refait d'après le registre (14 parties, PF-48), statut soumis à Félix. **Rien n'est republié** sur le site sans un nouvel accord de Félix.
+
+## Barre de sortie : « résultat top tier » (Félix, 11 déc. 2026, 9 h 57)
+
+Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise à Félix que si **tous** ces critères sont remplis et prouvés dans le rapport (commande, code de sortie, capture ou mesure). À défaut, elle reste `IN PROGRESS`.
+
+1. **Exigences.** Toutes les exigences BORD de la phase 10 sont `accepte`, avec des tests qui existent et passent. Les seules exceptions sont les reports décidés par Félix lui-même, datés dans le journal.
+2. **Tests d'acceptation.** Tous les identifiants `T-…` et `AC-…` de `07-ACCEPTATION-ET-TESTS.md` qui relèvent du BORD de la phase 10 existent dans les tests et sont verts.
+3. **Écrans.** Aucun écart non décidé avec le cahier des charges, le prototype validé et le Design System, sur téléphone (320 et 390 px) et sur ordinateur. Les captures avant et après sont jointes au registre. Les décisions de Félix du 11 déc. sont respectées (Home à 5 cartes dont une très proche ; sur la carte, seulement les dangers avérés).
+4. **Accessibilité.** WCAG 2.2 AA : aucune violation sérieuse ou critique d'axe sur chaque écran ; clavier, texte agrandi à 200 % et mode plein soleil vérifiés.
+5. **Performance avec qualité.**
+   - Budgets validés tenus (blocage ≤ 200 ms, au plus 16 tuiles et 400 Ko au premier affichage de la carte, K-22 et K-23 mesurés en laboratoire).
+   - Aucune perte de qualité visible : définition servie ≥ 2 fois la largeur affichée, contrôlée par comparaison d'images.
+6. **Sécurité.** Aucune règle assouplie ; aucune donnée inconnue au vert ; tests de sécurité et pare-feux verts, sabotage compris.
+7. **Indicateurs.** Aucun recul sur la référence (`data/kpi/reference.json`) ; chaque indicateur dû en phase 10 est mesuré.
+8. **Relecture indépendante.** Aucun défaut bloquant ni majeur ouvert ; chaque constat porte sa réponse.
+9. **Rapport.** Ses chiffres sont ceux du registre, contrôlés par un test. Il dit honnêtement ce qui reste et pourquoi.
+10. **Remarques de Félix.** Toutes celles reçues avant la soumission sont traitées, ou présentées pour décision.
