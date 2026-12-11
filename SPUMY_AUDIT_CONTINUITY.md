@@ -49,6 +49,8 @@ Statut : **terminée, soumise à Félix** (rapport `docs/rapports/v3/PHASE-10.md
 - **Questions à Félix** (une à la fois, rapport § 12) : validation de la phase ; déploiement du relais ; `09-AIDE-GRAMMAGE.md` ; Pellay (publier ou garder privé).
 - **Suite complète** (`npm run -s verifier`, sur `6bed409` plus le rapport) : 8/8 suites au vert, code 0 (npm test 678 s, accessibilité 0 violation, mise à jour 12/12, prototypes 244/244 et 227/227, marque 35/35, indicateurs sans recul) ; CI **verte** sur `d37e29d` (Tests, contrats IGN et Open-Meteo).
 
+- **Publication** (Félix, 11 déc. 2026, « déverse la V3 dans main ») : proposition n° 32 fusionnée dans `main` (`d72ebde`), CI verte sur `222e2d9`, GitHub Pages déployé ; le site reste la V2 (reconstruite), la V3 BORD est à `/spumy/bord-v3/`. Retour arrière : `main` sur `v2-final`. Décisions du 11 déc. (1 h 08, 1 h 40) : Home à 5 cartes dont une très proche, non vérifiés à part ; carte sans « à vérifier », « ! » pour un danger avéré, dézoom au-delà d'1 h.
+
 ## Prochaine action
 
 Attendre la décision de Félix sur la phase 10 (rapport § 12). Rien de planifié. Jamais de phase 11 sans son jeton « APPROVED — PROCEED TO PHASE 11 » ; jamais de fusion dans `main`. Si Félix donne l'adresse du relais : l'écrire dans `RELAIS` (`src/core/meteo/vigilance.js`), vérifier la première vraie réponse, relancer les tests.
