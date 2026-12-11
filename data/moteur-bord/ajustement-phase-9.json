@@ -1,0 +1,1910 @@
+{
+ "titre": "Note ajustée d'un spot : réglages candidats sur des journaux synthétiques (phase 9)",
+ "avertissement": "Sorties tirées d'un modèle connu ; aucune sortie réelle ; ce n'est pas une preuve de prédiction.",
+ "essai": {
+  "psi": 0.6,
+  "k": 2,
+  "lambdaHeure": 0.45,
+  "effortMin": 1,
+  "effortMax": 4,
+  "noteModele": 70,
+  "repetitions": 120,
+  "graine": 20261201
+ },
+ "seuil": {
+  "sorties": 5,
+  "avecPrise": 2
+ },
+ "resultats": [
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.592,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.648,
+   "multiplicateurMedian": 1.073,
+   "densiteAuBordMax": 3.5e-7
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.592,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.648,
+   "multiplicateurMedian": 1.073,
+   "densiteAuBordMax": 3.5e-7
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.592,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.648,
+   "multiplicateurMedian": 1.073,
+   "densiteAuBordMax": 3.5e-7
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.592,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 22,
+   "partEcartAuMoins10": 0.423,
+   "multiplicateurMedian": 1.031,
+   "densiteAuBordMax": 9.8e-16
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.592,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.423,
+   "multiplicateurMedian": 1.031,
+   "densiteAuBordMax": 9.8e-16
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.592,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 22,
+   "partEcartAuMoins10": 0.423,
+   "multiplicateurMedian": 1.031,
+   "densiteAuBordMax": 9.8e-16
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.592,
+   "ecartMedianPoints": 5,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.183,
+   "multiplicateurMedian": 1.014,
+   "densiteAuBordMax": 3.7e-30
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.592,
+   "ecartMedianPoints": 5,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.183,
+   "multiplicateurMedian": 1.014,
+   "densiteAuBordMax": 3.7e-30
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.592,
+   "ecartMedianPoints": 5,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.183,
+   "multiplicateurMedian": 1.014,
+   "densiteAuBordMax": 3.7e-30
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.917,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.627,
+   "multiplicateurMedian": 1.047,
+   "densiteAuBordMax": 2.06e-8
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.917,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.627,
+   "multiplicateurMedian": 1.047,
+   "densiteAuBordMax": 2.06e-8
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.917,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 29,
+   "partEcartAuMoins10": 0.627,
+   "multiplicateurMedian": 1.047,
+   "densiteAuBordMax": 2.06e-8
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.917,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 20,
+   "partEcartAuMoins10": 0.445,
+   "multiplicateurMedian": 1.014,
+   "densiteAuBordMax": 4.57e-17
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.917,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.445,
+   "multiplicateurMedian": 1.014,
+   "densiteAuBordMax": 4.57e-17
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.917,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 20,
+   "partEcartAuMoins10": 0.445,
+   "multiplicateurMedian": 1.014,
+   "densiteAuBordMax": 4.57e-17
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.917,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.236,
+   "multiplicateurMedian": 1.003,
+   "densiteAuBordMax": 1.47e-31
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.917,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.236,
+   "multiplicateurMedian": 1.003,
+   "densiteAuBordMax": 1.47e-31
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.917,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.236,
+   "multiplicateurMedian": 1.003,
+   "densiteAuBordMax": 1.47e-31
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.992,
+   "ecartMedianPoints": 15,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.672,
+   "multiplicateurMedian": 1.02,
+   "densiteAuBordMax": 1.17e-9
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.992,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.672,
+   "multiplicateurMedian": 1.02,
+   "densiteAuBordMax": 1.17e-9
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.992,
+   "ecartMedianPoints": 15,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.672,
+   "multiplicateurMedian": 1.02,
+   "densiteAuBordMax": 1.17e-9
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.992,
+   "ecartMedianPoints": 12,
+   "ecartP90Points": 27,
+   "partEcartAuMoins10": 0.555,
+   "multiplicateurMedian": 1.006,
+   "densiteAuBordMax": 3.02e-18
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.992,
+   "ecartMedianPoints": 12,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.555,
+   "multiplicateurMedian": 1.006,
+   "densiteAuBordMax": 3.02e-18
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.992,
+   "ecartMedianPoints": 12,
+   "ecartP90Points": 24,
+   "partEcartAuMoins10": 0.555,
+   "multiplicateurMedian": 1.006,
+   "densiteAuBordMax": 3.02e-18
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.992,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.445,
+   "multiplicateurMedian": 0.999,
+   "densiteAuBordMax": 1.14e-32
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.992,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 17,
+   "partEcartAuMoins10": 0.445,
+   "multiplicateurMedian": 0.999,
+   "densiteAuBordMax": 1.14e-32
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.992,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.445,
+   "multiplicateurMedian": 0.999,
+   "densiteAuBordMax": 1.14e-32
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 12,
+   "ecartP90Points": 27,
+   "partEcartAuMoins10": 0.567,
+   "multiplicateurMedian": 1.013,
+   "densiteAuBordMax": 6.78e-15
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 12,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.567,
+   "multiplicateurMedian": 1.013,
+   "densiteAuBordMax": 6.78e-15
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 12,
+   "ecartP90Points": 26,
+   "partEcartAuMoins10": 0.567,
+   "multiplicateurMedian": 1.013,
+   "densiteAuBordMax": 6.78e-15
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 22,
+   "partEcartAuMoins10": 0.492,
+   "multiplicateurMedian": 1.008,
+   "densiteAuBordMax": 1.28e-23
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.492,
+   "multiplicateurMedian": 1.008,
+   "densiteAuBordMax": 1.28e-23
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 22,
+   "partEcartAuMoins10": 0.492,
+   "multiplicateurMedian": 1.008,
+   "densiteAuBordMax": 1.28e-23
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.367,
+   "multiplicateurMedian": 1.003,
+   "densiteAuBordMax": 3.71e-38
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 17,
+   "partEcartAuMoins10": 0.367,
+   "multiplicateurMedian": 1.003,
+   "densiteAuBordMax": 3.71e-38
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.367,
+   "multiplicateurMedian": 1.003,
+   "densiteAuBordMax": 3.71e-38
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 20,
+   "partEcartAuMoins10": 0.433,
+   "multiplicateurMedian": 1.03,
+   "densiteAuBordMax": 2.09e-23
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 17,
+   "partEcartAuMoins10": 0.433,
+   "multiplicateurMedian": 1.03,
+   "densiteAuBordMax": 2.09e-23
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 20,
+   "partEcartAuMoins10": 0.433,
+   "multiplicateurMedian": 1.03,
+   "densiteAuBordMax": 2.09e-23
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 7,
+   "ecartP90Points": 19,
+   "partEcartAuMoins10": 0.408,
+   "multiplicateurMedian": 1.026,
+   "densiteAuBordMax": 4.39e-32
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 7,
+   "ecartP90Points": 15,
+   "partEcartAuMoins10": 0.408,
+   "multiplicateurMedian": 1.026,
+   "densiteAuBordMax": 4.39e-32
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 7,
+   "ecartP90Points": 19,
+   "partEcartAuMoins10": 0.408,
+   "multiplicateurMedian": 1.026,
+   "densiteAuBordMax": 4.39e-32
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 16,
+   "partEcartAuMoins10": 0.317,
+   "multiplicateurMedian": 1.02,
+   "densiteAuBordMax": 1.44e-46
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.317,
+   "multiplicateurMedian": 1.02,
+   "densiteAuBordMax": 1.44e-46
+  },
+  {
+   "thetaVrai": 1,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 16,
+   "partEcartAuMoins10": 0.317,
+   "multiplicateurMedian": 1.02,
+   "densiteAuBordMax": 1.44e-46
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.433,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 21,
+   "partEcartAuMoins10": 0.558,
+   "multiplicateurMedian": 0.987,
+   "densiteAuBordMax": 1.96e-8
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.433,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 17,
+   "partEcartAuMoins10": 0.558,
+   "multiplicateurMedian": 0.987,
+   "densiteAuBordMax": 1.96e-8
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.433,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 21,
+   "partEcartAuMoins10": 0.558,
+   "multiplicateurMedian": 0.987,
+   "densiteAuBordMax": 1.96e-8
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.433,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.231,
+   "multiplicateurMedian": 0.98,
+   "densiteAuBordMax": 3.69e-17
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.433,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.231,
+   "multiplicateurMedian": 0.98,
+   "densiteAuBordMax": 3.69e-17
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.433,
+   "ecartMedianPoints": 6,
+   "ecartP90Points": 13,
+   "partEcartAuMoins10": 0.231,
+   "multiplicateurMedian": 0.98,
+   "densiteAuBordMax": 3.69e-17
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.433,
+   "ecartMedianPoints": 4,
+   "ecartP90Points": 8,
+   "partEcartAuMoins10": 0.019,
+   "multiplicateurMedian": 0.984,
+   "densiteAuBordMax": 1.06e-31
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.433,
+   "ecartMedianPoints": 4,
+   "ecartP90Points": 8,
+   "partEcartAuMoins10": 0.019,
+   "multiplicateurMedian": 0.984,
+   "densiteAuBordMax": 1.06e-31
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.433,
+   "ecartMedianPoints": 4,
+   "ecartP90Points": 8,
+   "partEcartAuMoins10": 0.019,
+   "multiplicateurMedian": 0.984,
+   "densiteAuBordMax": 1.06e-31
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.692,
+   "ecartMedianPoints": 16,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.759,
+   "multiplicateurMedian": 0.792,
+   "densiteAuBordMax": 4.41e-9
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.692,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.759,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 4.41e-9
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.692,
+   "ecartMedianPoints": 16,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.759,
+   "multiplicateurMedian": 0.792,
+   "densiteAuBordMax": 4.41e-9
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.692,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 19,
+   "partEcartAuMoins10": 0.578,
+   "multiplicateurMedian": 0.856,
+   "densiteAuBordMax": 8.29e-18
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.692,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.578,
+   "multiplicateurMedian": 0.856,
+   "densiteAuBordMax": 8.29e-18
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.692,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 19,
+   "partEcartAuMoins10": 0.578,
+   "multiplicateurMedian": 0.856,
+   "densiteAuBordMax": 8.29e-18
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.692,
+   "ecartMedianPoints": 7,
+   "ecartP90Points": 12,
+   "partEcartAuMoins10": 0.325,
+   "multiplicateurMedian": 0.909,
+   "densiteAuBordMax": 2.37e-32
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.692,
+   "ecartMedianPoints": 7,
+   "ecartP90Points": 12,
+   "partEcartAuMoins10": 0.325,
+   "multiplicateurMedian": 0.909,
+   "densiteAuBordMax": 2.37e-32
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.692,
+   "ecartMedianPoints": 7,
+   "ecartP90Points": 12,
+   "partEcartAuMoins10": 0.325,
+   "multiplicateurMedian": 0.909,
+   "densiteAuBordMax": 2.37e-32
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.975,
+   "ecartMedianPoints": 19,
+   "ecartP90Points": 36,
+   "partEcartAuMoins10": 0.803,
+   "multiplicateurMedian": 0.723,
+   "densiteAuBordMax": 5.41e-11
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.975,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.803,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 5.41e-11
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.975,
+   "ecartMedianPoints": 19,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.803,
+   "multiplicateurMedian": 0.723,
+   "densiteAuBordMax": 5.41e-11
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.975,
+   "ecartMedianPoints": 15,
+   "ecartP90Points": 28,
+   "partEcartAuMoins10": 0.735,
+   "multiplicateurMedian": 0.787,
+   "densiteAuBordMax": 1.03e-19
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.975,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.735,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 1.03e-19
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.975,
+   "ecartMedianPoints": 15,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.735,
+   "multiplicateurMedian": 0.787,
+   "densiteAuBordMax": 1.03e-19
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.975,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 20,
+   "partEcartAuMoins10": 0.564,
+   "multiplicateurMedian": 0.847,
+   "densiteAuBordMax": 2.95e-34
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.975,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.564,
+   "multiplicateurMedian": 0.847,
+   "densiteAuBordMax": 2.95e-34
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.975,
+   "ecartMedianPoints": 11,
+   "ecartP90Points": 20,
+   "partEcartAuMoins10": 0.564,
+   "multiplicateurMedian": 0.847,
+   "densiteAuBordMax": 2.95e-34
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 25,
+   "ecartP90Points": 39,
+   "partEcartAuMoins10": 0.883,
+   "multiplicateurMedian": 0.642,
+   "densiteAuBordMax": 2.66e-16
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.883,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 2.66e-16
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 23,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.883,
+   "multiplicateurMedian": 0.67,
+   "densiteAuBordMax": 2.66e-16
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 22,
+   "ecartP90Points": 34,
+   "partEcartAuMoins10": 0.867,
+   "multiplicateurMedian": 0.688,
+   "densiteAuBordMax": 5.21e-25
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.867,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 5.21e-25
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 22,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.867,
+   "multiplicateurMedian": 0.688,
+   "densiteAuBordMax": 5.21e-25
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 27,
+   "partEcartAuMoins10": 0.842,
+   "multiplicateurMedian": 0.752,
+   "densiteAuBordMax": 1.56e-39
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.842,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 1.56e-39
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.842,
+   "multiplicateurMedian": 0.752,
+   "densiteAuBordMax": 1.56e-39
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 27,
+   "ecartP90Points": 38,
+   "partEcartAuMoins10": 0.975,
+   "multiplicateurMedian": 0.62,
+   "densiteAuBordMax": 6.37e-27
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.975,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 6.37e-27
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 23,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.975,
+   "multiplicateurMedian": 0.67,
+   "densiteAuBordMax": 6.37e-27
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 25,
+   "ecartP90Points": 35,
+   "partEcartAuMoins10": 0.967,
+   "multiplicateurMedian": 0.65,
+   "densiteAuBordMax": 1.64e-35
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.967,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 1.64e-35
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 23,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.967,
+   "multiplicateurMedian": 0.67,
+   "densiteAuBordMax": 1.64e-35
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 22,
+   "ecartP90Points": 31,
+   "partEcartAuMoins10": 0.933,
+   "multiplicateurMedian": 0.692,
+   "densiteAuBordMax": 6.96e-50
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 14,
+   "partEcartAuMoins10": 0.933,
+   "multiplicateurMedian": 0.8,
+   "densiteAuBordMax": 6.96e-50
+  },
+  {
+   "thetaVrai": 0.6,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 22,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.933,
+   "multiplicateurMedian": 0.692,
+   "densiteAuBordMax": 6.96e-50
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.708,
+   "ecartMedianPoints": 25,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.788,
+   "multiplicateurMedian": 1.364,
+   "densiteAuBordMax": 0.00000608
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.708,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.788,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 0.00000608
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.708,
+   "ecartMedianPoints": 25,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.788,
+   "multiplicateurMedian": 1.364,
+   "densiteAuBordMax": 0.00000608
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.708,
+   "ecartMedianPoints": 13,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.588,
+   "multiplicateurMedian": 1.193,
+   "densiteAuBordMax": 4.81e-14
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.708,
+   "ecartMedianPoints": 13,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.588,
+   "multiplicateurMedian": 1.193,
+   "densiteAuBordMax": 4.81e-14
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.708,
+   "ecartMedianPoints": 13,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.588,
+   "multiplicateurMedian": 1.193,
+   "densiteAuBordMax": 4.81e-14
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.708,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.435,
+   "multiplicateurMedian": 1.107,
+   "densiteAuBordMax": 4.21e-28
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.708,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.435,
+   "multiplicateurMedian": 1.107,
+   "densiteAuBordMax": 4.21e-28
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 5,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.708,
+   "ecartMedianPoints": 8,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.435,
+   "multiplicateurMedian": 1.107,
+   "densiteAuBordMax": 4.21e-28
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 0.958,
+   "ecartMedianPoints": 24,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.809,
+   "multiplicateurMedian": 1.333,
+   "densiteAuBordMax": 1.43e-7
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.958,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.809,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 1.43e-7
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.958,
+   "ecartMedianPoints": 23,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.809,
+   "multiplicateurMedian": 1.333,
+   "densiteAuBordMax": 1.43e-7
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 0.958,
+   "ecartMedianPoints": 15,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.67,
+   "multiplicateurMedian": 1.2,
+   "densiteAuBordMax": 4.84e-16
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.958,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.67,
+   "multiplicateurMedian": 1.2,
+   "densiteAuBordMax": 4.84e-16
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.958,
+   "ecartMedianPoints": 15,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.67,
+   "multiplicateurMedian": 1.2,
+   "densiteAuBordMax": 4.84e-16
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 0.958,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.478,
+   "multiplicateurMedian": 1.124,
+   "densiteAuBordMax": 2.15e-30
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 0.958,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.478,
+   "multiplicateurMedian": 1.124,
+   "densiteAuBordMax": 2.15e-30
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 10,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 0.958,
+   "ecartMedianPoints": 9,
+   "ecartP90Points": 23,
+   "partEcartAuMoins10": 0.478,
+   "multiplicateurMedian": 1.124,
+   "densiteAuBordMax": 2.15e-30
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 28,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.817,
+   "multiplicateurMedian": 1.393,
+   "densiteAuBordMax": 3.61e-9
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.817,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 3.61e-9
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 28,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.817,
+   "multiplicateurMedian": 1.393,
+   "densiteAuBordMax": 3.61e-9
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 20,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.725,
+   "multiplicateurMedian": 1.281,
+   "densiteAuBordMax": 1.21e-17
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.725,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 1.21e-17
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 20,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.725,
+   "multiplicateurMedian": 1.281,
+   "densiteAuBordMax": 1.21e-17
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.633,
+   "multiplicateurMedian": 1.197,
+   "densiteAuBordMax": 5.72e-32
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.633,
+   "multiplicateurMedian": 1.197,
+   "densiteAuBordMax": 5.72e-32
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 20,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 14,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.633,
+   "multiplicateurMedian": 1.197,
+   "densiteAuBordMax": 5.72e-32
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 28,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.858,
+   "multiplicateurMedian": 1.404,
+   "densiteAuBordMax": 1.29e-13
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.858,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 1.29e-13
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 28,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.858,
+   "multiplicateurMedian": 1.404,
+   "densiteAuBordMax": 1.29e-13
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 23,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.808,
+   "multiplicateurMedian": 1.329,
+   "densiteAuBordMax": 4.42e-22
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.808,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 4.42e-22
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 23,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.808,
+   "multiplicateurMedian": 1.329,
+   "densiteAuBordMax": 4.42e-22
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.725,
+   "multiplicateurMedian": 1.258,
+   "densiteAuBordMax": 3.88e-36
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.725,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 3.88e-36
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 40,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.725,
+   "multiplicateurMedian": 1.258,
+   "densiteAuBordMax": 3.88e-36
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 30,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.958,
+   "multiplicateurMedian": 1.507,
+   "densiteAuBordMax": 8.05e-23
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.958,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 8.05e-23
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 2,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 30,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.958,
+   "multiplicateurMedian": 1.5,
+   "densiteAuBordMax": 8.05e-23
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 30,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.958,
+   "multiplicateurMedian": 1.456,
+   "densiteAuBordMax": 2.55e-31
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.958,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 2.55e-31
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 5,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 30,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.958,
+   "multiplicateurMedian": 1.456,
+   "densiteAuBordMax": 2.55e-31
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": null,
+   "partActive": 1,
+   "ecartMedianPoints": 27,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.933,
+   "multiplicateurMedian": 1.391,
+   "densiteAuBordMax": 1.42e-45
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": [
+    0.8,
+    1.25
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 18,
+   "ecartP90Points": 18,
+   "partEcartAuMoins10": 0.933,
+   "multiplicateurMedian": 1.25,
+   "densiteAuBordMax": 1.42e-45
+  },
+  {
+   "thetaVrai": 1.5,
+   "sorties": 80,
+   "b0": 10,
+   "bornes": [
+    0.67,
+    1.5
+   ],
+   "partActive": 1,
+   "ecartMedianPoints": 27,
+   "ecartP90Points": 30,
+   "partEcartAuMoins10": 0.933,
+   "multiplicateurMedian": 1.391,
+   "densiteAuBordMax": 1.42e-45
+  }
+ ]
+}

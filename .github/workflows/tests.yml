@@ -15,56 +15,208 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+# Trois jobs en parallèle (optimisation du 4 déc. 2026 : environ 14 min → 6 à 7 min, mêmes contrôles), puis le job
+# « tests », seul contrôle exigé par la protection de main, qui n'est vert que si les trois le sont.
 jobs:
-  tests:
-    runs-on: ubuntu-24.04   # Playwright 1.56 ne prend pas en charge Ubuntu 26.04
-    timeout-minutes: 40
+  statique:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # historique complet : lignes d'attribution des commits de la proposition (pare-feux)
+          persist-credentials: false   # jeton GitHub jamais gardé dans .git/config pendant le job (OpenSSF, zizmor « artipacked »)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci --ignore-scripts   # aucun script d'installation des bibliothèques (vers npm de 2026), PF-47
+      - name: Pare-feux de la proposition (nom de branche, phase autorisée, lignes d'attribution des commits)
+        # Consignes de Félix (docs/regles/PARE-FEUX.md, PF-13 à PF-15). Valeurs passées par l'environnement, jamais
+        # insérées dans le script (un nom de branche peut contenir des caractères du shell).
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCHE: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+          TETE: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/pare-feux/branche.mjs "$BRANCHE"
+          node scripts/pare-feux/commits.mjs "origin/$BASE..$TETE"
+      - name: Bibliothèques (failles connues graves ou critiques, versions publiées depuis moins de 7 jours)
+        # Félix, 25 nov. 2026, 8 h 13 (PF-47). Sur une proposition : délai comparé à sa base ; sur main : failles seules.
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE" ]; then node scripts/pare-feux/bibliotheques.mjs --base "origin/$BASE"; else node scripts/pare-feux/bibliotheques.mjs; fi
       - run: npm run -s build
       - name: Les fichiers publiés correspondent-ils aux sources ?
-        # Fichiers modifiés, ajoutés ou supprimés par la construction : la PR doit contenir le site reconstruit.
+        # Tout fichier modifié, ajouté ou supprimé par la construction : la PR doit contenir le site reconstruit.
         run: |
-          changes="$(git status --porcelain --untracked-files=all -- '*.html' '*.js' '*.json' '*.png' ':!tests/**' ':!node_modules/**')"
+          changes="$(git status --porcelain --untracked-files=all -- . ':!tests/**' ':!node_modules/**')"   # tout fichier publié, polices et logos WebP compris (4 déc. 2026)
           echo "$changes"
           test -z "$changes"
       - name: Contrôle du code
         run: npm run -s lint
+      - name: Contrôle de types (JSDoc, tsc --checkJs, ADR-V3-020)
+        run: npm run -s typecheck
+      - name: Aucun secret dans le dépôt
+        run: node tests/secrets.mjs
+      - name: Pare-feux des consignes de Félix (registre versionné, contrôles directs)
+        run: npm run -s test:pare-feux
+      - name: Essais de sabotage des pare-feux (chaque violation simulée doit être arrêtée)
+        run: npm run -s test:pare-feux-sabotage
+      - name: Indicateurs des standards internationaux (mesure, cliquet, seuils ou écarts écrits)
+        # Félix, 25 nov. 2026, 9 h 37 (PF-49) : couverture du moteur, qualité des données, contraste, complexité, etc.
+        run: node scripts/kpi/mesurer.mjs --verifier
       - name: Règles de couches (bord, bateau, commun, design)
         run: npm run -s test:layers
+      - name: Socle commun (erreur commune, validation des entrées)
+        run: npm run -s test:socle
       - name: Fiches des sites (schéma, données pures, empreinte de chaque spot)
         run: npm run -s test:data
+      - name: Spots V2 inventoriés et sauvegardés, inchangés (phase 5)
+        run: npm run -s test:spots-v2
+      - name: Fiches de spots V3 (schéma § 7.4, aucune perte V2, registre central)
+        run: npm run -s test:spots-v3
+      - name: Étude du moteur BORD (phase 6 V3, identités ZINB, Gamma–Poisson, classement proposé, résultats reproductibles)
+        run: npm run -s test:etude-moteur
+      - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
+        run: npm run -s test:moteur-v3
+      - name: Services communs V3 (phase 10, position et routage IGN, sans réseau)
+        run: npm run -s test:services-v3
+      - name: Présentation unique V3 (phase 10, src/app/presentation, libellés, unités, niveaux de publication)
+        run: npm run -s test:presentation-v3
+      - name: Journée BORD V3 pour les écrans (phase 10, 98 fiches, classement, vues, compteurs, sans réseau)
+        run: npm run -s test:journee-v3
+      - name: Aide au grammage V3 (phase 10, AG-01 à AG-09)
+        run: npm run -s test:grammage-v3
+      - name: Calibration et épreuve du moteur BORD (phase 8 V3, outil K-01 à K-03, jeux synthétiques, journées archivées)
+        run: npm run -s test:calibration
+      - name: Révision de la saison (proposition de la phase 7 à jour)
+        run: npm run -s test:revision-saison
+      - name: Spécifications V3 (phase 9, matrice des exigences, critères, tests, règle des rafales)
+        run: npm run -s test:specifications-v3
       - name: Connaissances halieutiques (niveaux de preuve, sources, rubriques des spots)
         run: npm run -s test:knowledge
       - name: Système de design (contrastes WCAG des deux thèmes)
         run: npm run -s test:design
+      - name: Design System V3 (jetons, paliers 0–100, contrastes, CSS généré à jour)
+        run: npm run -s test:design-v3
       - name: Moteur v2 (16 scénarios de la spécification, trois scores)
         run: npm run -s test:v2
       - name: Tests unitaires (7 guides + fuseau Auckland)
         run: npm run -s test:unit
-      - name: Parcours complets (Chromium)
-        run: npm run -s test:e2e
       - name: Contrat Open-Meteo (simulé)
         run: CONTRACT_MOCK=1 npm run -s test:contract
+      - name: Logo de marque (poisson et orange intacts dans tous les exports)
+        run: |
+          python3 -m venv .venv-marque
+          .venv-marque/bin/pip install --quiet -r tests/requirements-marque.txt
+          .venv-marque/bin/python tests/brand.py
+
+  parcours:
+    runs-on: ubuntu-24.04   # Playwright 1.56 ne prend pas en charge Ubuntu 26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        date: [fixe, aujourdhui]   # date fixée (reproductible) et date du jour (couverture des dates), en parallèle
+    env:
+      E2E_DATE: ${{ matrix.date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Cache du navigateur de test (Félix, 4 déc. 2026, 8 h 27 : confié à la passe 4). Clé = version exacte de Playwright
+      # installée, donc un navigateur toujours accordé à la bibliothèque ; cache manqué : installation complète.
+      - name: Version exacte de Playwright (clé du cache)
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-navigateur
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-chromium
+      - name: Navigateur et dépendances système (cache manqué)
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Dépendances système seules (navigateur en cache)
+        if: steps.cache-navigateur.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Parcours complets (Chromium)
+        run: npm run -s test:e2e
+      - name: Application BORD V3 (phase 10, Home, fiche, position, services simulés, axe)
+        run: npm run -s test:bord-v3
       - name: Mise à jour d'un téléphone (version publiée → cette version)
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
           npm run -s test:upgrade
       - name: Studio photo
         run: npm run -s test:studio
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures-e2e-${{ matrix.date }}
+          path: tests/shots/
+          if-no-files-found: ignore
+
+  ecrans:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Cache du navigateur de test (Félix, 4 déc. 2026, 8 h 27 : confié à la passe 4). Clé = version exacte de Playwright
+      # installée, donc un navigateur toujours accordé à la bibliothèque ; cache manqué : installation complète.
+      - name: Version exacte de Playwright (clé du cache)
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-navigateur
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-chromium
+      - name: Navigateur et dépendances système (cache manqué)
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Dépendances système seules (navigateur en cache)
+        if: steps.cache-navigateur.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: Accessibilité (axe-core)
         run: npm run -s test:a11y
       - name: Prototype de la phase 11 (23 écrans, deux largeurs, deux thèmes, axe-core)
         run: npm run -s test:prototype
+      - name: Prototype V3 (parcours, règles, 4 largeurs, deux thèmes, axe)
+        run: npm run -s test:prototype-v3
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: captures-e2e
+          name: captures-ecrans
           path: tests/shots/
           if-no-files-found: ignore
+
+  tests:
+    if: always()
+    needs: [statique, parcours, ecrans]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Les trois jobs sont au vert
+        env:
+          RESULTATS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTATS"
+          test -z "$(echo "$RESULTATS" | tr ' ' '\n' | grep -v '^success$')"

@@ -1,0 +1,5 @@
+{
+  "//": "Failles graves acceptées (PF-47) : paquet, avis (adresse GHSA), raison, jusqu_au (AAAA-MM-JJ) ; une acceptation échue bloque à nouveau. delai_examinees : versions publiées depuis moins de 7 jours, examinées, avec leur raison et une date de fin.",
+  "acceptees": [],
+  "delai_examinees": []
+}

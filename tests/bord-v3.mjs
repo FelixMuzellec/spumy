@@ -1,0 +1,491 @@
+// Phase 10 V3 — application BORD (bord-v3/, construite par scripts/build-bord-v3.mjs), éprouvée dans Chromium sans réseau
+// extérieur : Open-Meteo et la Géoplateforme IGN sont simulés (page.route) ; toute autre requête vers un tiers fait
+// échouer le test (PRV-03, T-POS-02). Tests : T-AFF-11 (éléments de base, spot n° 1 ou Top vide visibles sans défiler),
+// T-AFF-07 (Top vide), T-AFF-04 et AC-UX-05/06 (termes interdits, un seul slogan), AC-UX-08 (Illustration), POS-02
+// (refus de la géolocalisation : saisie ouverte, rien d'inventé), POS-03 (coordonnées collées, recherche IGN), fiche
+// et « Pourquoi ? », ancre inconnue, aucun défilement horizontal (320 à 1 280 px), axe-core (deux thèmes).
+// Usage : node scripts/build-bord-v3.mjs && node tests/bord-v3.mjs [--captures <dossier>]
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { termesInterdits } from "../src/app/presentation/index.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json" };
+const server = http.createServer((req, res) => {
+  const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
+  if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(res);
+}).listen(0);
+const CAP = process.argv.includes("--captures") ? path.resolve(process.argv[process.argv.indexOf("--captures") + 1]) : null;
+const ORIGINE = `http://127.0.0.1:${server.address().port}`;
+const BASE = `${ORIGINE}/bord-v3/index.html`;
+
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+
+/** Réponses simulées : temps calme et complet ; IGN : isochrone large, itinéraire de 20 min, géocodage de Brest. */
+const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures,
+  wind_speed_10m_meteofrance_seamless: plat(4), wind_gusts_10m_meteofrance_seamless: plat(6), wind_direction_10m_meteofrance_seamless: plat(315), cloud_cover_meteofrance_seamless: plat(30),
+  wind_speed_10m_ecmwf_ifs025: plat(4), wind_gusts_10m_ecmwf_ifs025: plat(6), wind_direction_10m_ecmwf_ifs025: plat(320), cloud_cover_ecmwf_ifs025: plat(40) } });
+const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.5), sea_surface_temperature: plat(11) } });
+const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number); const r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
+const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
+
+const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
+const FICHES = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/fiches.json"), "utf8"));
+const SANS_ACCES = new Set(FICHES.filter((f) => { const a = f.access?.stationnement; return !(a && a.statut !== "INCONNU" && typeof a.valeur?.lat === "number"); }).map((f) => f.id));
+const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id]));
+const browser = await chromium.launch();
+/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean }} o */
+async function ouvrir(vue, o = {}) {
+  const ctx = await browser.newContext({ viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
+    ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+  const tiers = [], erreurs = [], tuiles = [];
+  await ctx.route("**/*", async (route) => {
+    const u = route.request().url();
+    if (u.startsWith(ORIGINE)) return route.continue();
+    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
+    if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
+    if (u.startsWith("https://data.geopf.fr/wmts")) { tuiles.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); }
+    if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest" } }] } });
+    tiers.push(u); return route.abort();
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => erreurs.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+  await page.goto(`${BASE}${o.hash ?? ""}`);
+  return { ctx, page, tiers, erreurs, tuiles };
+}
+const texte = (page) => page.evaluate(() => document.body.innerText);
+const sansDefilementHorizontal = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+
+// 1. Premier écran sans position : éléments de base demandés, rien d'inventé (T-AFF-11, POS-02).
+{
+  const { ctx, page, tiers, erreurs } = await ouvrir({ width: 390, height: 844 });
+  await page.waitForSelector("h1");
+  const tx = await texte(page);
+  t("T-AFF-11 : sans position, la position est demandée et aucun spot n° 1 n'est montré", /Choisir une position/.test(tx) && !(await page.$("article.rc")));
+  t("AC-UX-06 : un seul slogan, en tête de Home, balisé en anglais", (tx.match(/Read the sea\./g) || []).length === 1 && await page.$eval(".slogan6", (e) => e.getAttribute("lang")) === "en");
+  t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU actuel, intact", await page.$eval('a.modecard6[href="../index.html"]', (e) => /Offshore/.test(e.textContent)));
+  t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+
+// 2. Géolocalisation refusée : la saisie s'ouvre, aucune position ni région inventée (POS-02) ; coordonnées collées (POS-03).
+{
+  const { ctx, page, tiers } = await ouvrir({ width: 375, height: 812 });
+  await page.click(".place6-f");
+  await page.click("text=Me géolocaliser");
+  await page.waitForSelector('[role="dialog"]');
+  t("POS-02 : permission refusée : la feuille de saisie reste ouverte, aucune position inventée", await page.isVisible('[role="dialog"] input') && /Choisir une position/.test(await page.textContent(".place6-f")));
+  await page.fill('[role="dialog"] input', "48.39, -4.49");
+  await page.click('[role="dialog"] button[type="submit"]');
+  await page.waitForSelector("article.rc", { timeout: 15000 });
+  t("POS-03 : coordonnées collées acceptées : puce « 48,390 ; -4,490 »", /48,390 ; -4,490/.test(await page.textContent(".place6-f")));
+  t("PRV-03 : seules Open-Meteo et l'IGN sont appelées", tiers.length === 0, tiers.join(" | "));
+  await ctx.close();
+}
+
+// 2 bis. POS-01, POS-05 : depuis Home et Carte, à 320 et 1 280 px, la puce de position (libellé visible) ouvre en un geste
+// la feuille où « Me géolocaliser » et la saisie sont visibles ensemble ; la position se change en 2 gestes au plus.
+for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau", { width: 1280, height: 800 }]]) {
+  for (const ecran of ["#home", "#carte"]) {
+    const { ctx, page } = await ouvrir(vue, { geo: true, hash: ecran });
+    const puce = await page.$eval(".place6-f", (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && /Choisir une position/.test(e.textContent); });
+    await page.click(".place6-f");
+    const deux = await page.evaluate(() => { const v = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; };
+      return v([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))) && v(document.querySelector('[role="dialog"] input')); });
+    await page.click("text=Me géolocaliser");
+    await page.waitForFunction(() => /Ma position/.test(document.querySelector(".place6-f")?.textContent ?? ""), null, { timeout: 15000 });
+    t(`POS-01 ${nom} ${ecran} : « Me géolocaliser » et « Saisir une position » visibles ensemble, en un geste depuis la puce`, puce && deux);
+    t(`POS-05 ${nom} ${ecran} : libellé de la position active visible, changé en 2 gestes`, /Ma position/.test(await page.textContent(".place6-f")));
+    await ctx.close();
+  }
+}
+
+// 3. Position de l'appareil (Brest) : journée réelle, à 320 × 568 et 390 × 844 (T-AFF-11, T-AFF-07).
+for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 844", { width: 390, height: 844 }], ["bureau", { width: 1280, height: 800 }]]) {
+  const { ctx, page, tiers, erreurs } = await ouvrir(vue, { geo: true });
+  await page.click(".place6-f");
+  await page.click("text=Me géolocaliser");
+  await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.waitForTimeout(300);
+  const tx = await texte(page);
+  const premier = await page.$("article.rc:not(.nv)");
+  if (premier) {
+    const r = await page.$eval("article.rc .badge", (e) => { const b = e.getBoundingClientRect(); return b.bottom <= innerHeight; });
+    t(`T-AFF-11 ${nom} : spot n° 1 et son libellé de sécurité visibles sans défiler`, r);
+  } else {
+    // Décision de Félix (11 déc. 2026) : Top vide → 3 cartes « Sécurité non vérifiée », chacune avec ce qui n'est pas vérifié.
+    const nv = await page.$$eval("article.rc.nv", (l) => l.map((e) => e.textContent));
+    t(`T-AFF-07 ${nom} : Top vide : « Aucun spot vérifié », 5 cartes « Non vérifié » avec leur raison`, /Aucun spot vérifié aujourd'hui/.test(tx) && nv.length === 5 && nv.every((x) => /Non vérifié : \S/.test(x)), String(nv.length));
+    const h1 = await page.$eval("h1", (e) => { const b = e.getBoundingClientRect(); return b.bottom <= innerHeight && !/\d{2}:\d{2}/.test(e.textContent); });
+    t(`T-AFF-11 ${nom} : phrase de synthèse visible sans défiler, sans heure promise`, h1);
+  }
+  t(`AC-UX-05 ${nom} : aucun terme interdit à l'écran`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`AC-UX-08 ${nom} : chaque photo marquée « Illustration »`, (await page.$$eval("img[src*='/photos/']", (l) => l.length)) <= (tx.match(/Illustration/g) || []).length);
+  t(`${nom} : aucun défilement horizontal`, await sansDefilementHorizontal(page));
+  t(`${nom} : vigilance « non lue » écrite, jamais « aucune vigilance »`, /Vigilance non lue/.test(tx) && !/aucune vigilance/i.test(tx));
+  t(`${nom} : source et âge de la météo écrits`, /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx), tx.match(/Météo[^\n]*/)?.[0]);
+  t(`${nom} : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await page.screenshot({ path: path.join(CAP, `home-${vue.width}.png`), fullPage: true }); }
+  if (nom === "390 × 844") {
+    // Fiche et « Pourquoi ? » depuis une carte de Home.
+    const lien = await page.$("article.rc .rc-name a");
+    const id = await lien.getAttribute("href");
+    await lien.click();
+    await page.waitForSelector("text=Pourquoi ?");
+    const fx = await texte(page);
+    t("fiche : sécurité, Favorabilité, Confiance « ne change pas le rang », fenêtre, route", /Favorabilité/.test(fx) && /ne change pas le rang/.test(fx) && /Fenêtre/.test(fx) && /Route/.test(fx), id);
+    await page.click("text=Pourquoi ?");
+    if (CAP) await page.screenshot({ path: path.join(CAP, "fiche-390.png"), fullPage: true });
+    t("« Pourquoi ? » : créneau, sécurité, critères, calcul, non évalués", /Créneau retenu/.test(await texte(page)) && /Non évalués/.test(await texte(page)));
+    t("AC-UX-05 fiche : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+    await page.goto(`${BASE}#spot=inconnu-xyz`);
+    await page.waitForSelector("text=Spot introuvable");
+    t("ancre d'un spot inconnu : « Spot introuvable », jamais un autre spot", true);
+  }
+  await ctx.close();
+}
+
+/** Position de l'appareil (Brest), puis l'onglet demandé. */
+async function geolocaliser(page) {
+  await page.click(".place6-f");
+  await page.click("text=Me géolocaliser");
+}
+
+// 5. Carte (P4) : pastilles, groupes, filtres et compteurs, bulle, fond attribué, hors ligne (MAP-01 à 05, MAP-08, C-20 à C-25,
+// AC-UX-10, T-AFF-09, T-MAP-01, T-RTE-04, REC-07).
+for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 568", { width: 320, height: 568 }], ["bureau", { width: 1280, height: 800 }]]) {
+  const { ctx, page, tiers, erreurs, tuiles } = await ouvrir(vue, { geo: true, hash: "#carte" });
+  await geolocaliser(page);
+  await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+  await page.waitForTimeout(600);
+  const tx = await texte(page);
+  // MAP-01 : position et spots visibles sans geste.
+  const vis = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; };
+    const ref = document.querySelector(".ref6"); return { ref: !!ref && r(ref), rings: [...document.querySelectorAll(".mk6 .ring")].filter(r).length }; });
+  t(`MAP-01 ${nom} : position active et pastilles visibles sans geste`, vis.ref && vis.rings > 0, JSON.stringify(vis));
+  // MAP-04, C-24 : chaque compteur égale le nombre de spots qu'il montre (pastilles seules et membres des groupes).
+  for (const [i, f] of ["Tous", "Favorables"].entries()) {
+    await page.click(`.chip6:nth-child(${i + 1})`, { force: true });
+    await page.waitForTimeout(150);
+    const r = await page.evaluate(() => {
+      const c = Number(document.querySelector('.chip6[aria-pressed="true"] b').textContent);
+      const seuls = document.querySelectorAll(".mk6 .ring:not(.cluster)").length, grp = [...document.querySelectorAll(".mk6 .ring.cluster")].reduce((s, e) => s + e.dataset.groupe.split("+").length, 0);
+      return { c, n: seuls + grp };
+    });
+    // Pastilles hors de l'écran : non dessinées ; le cadrage montre tous les spots du filtre, donc l'égalité est exacte.
+    t(`MAP-04 ${nom} : filtre « ${f} » : compteur ${r.c} = spots montrés ${r.n}`, r.c === r.n, JSON.stringify(r));
+  }
+  await page.click(".chip6:nth-child(1)", { force: true });
+  // D-11 : zones de toucher de 48 px, sans chevauchement.
+  const zones = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }));
+  const chev = zones.some((a, i) => zones.some((b, j) => j > i && a[0] < b[2] - 0.5 && b[0] < a[2] - 0.5 && a[1] < b[3] - 0.5 && b[1] < a[3] - 0.5));
+  t(`D-11 ${nom} : pastilles de 48 px au moins, sans chevauchement`, zones.every((z) => z[2] - z[0] >= 47.9 && z[3] - z[1] >= 47.9) && !chev);
+  // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
+  const attrib = await page.$eval(".attrib", (e) => { const b = e.getBoundingClientRect(); return { t: e.textContent, ok: b.width > 0 && b.bottom <= innerHeight && b.right <= innerWidth && parseFloat(getComputedStyle(e).fontSize) >= 12 }; });
+  t(`T-MAP-01 ${nom} : attribution « Plan IGN » visible et lisible`, /Plan IGN/.test(attrib.t) && attrib.ok, JSON.stringify(attrib));
+  // Au zoom affiché, chaque tuile demandée est dans la vue ; à chaque autre zoom (vue de la position, avant le cadrage sur
+  // les spots), pas plus de tuiles qu'un écran n'en contient : aucun préchargement.
+  const [zA, x0, x1, y0, y1] = (await page.getAttribute(".map6", "data-tuiles")).split(",").map(Number);
+  const tq = tuiles.map((u) => { const q = new URL(u).searchParams; return { z: Number(q.get("TILEMATRIX")), x: Number(q.get("TILECOL")), y: Number(q.get("TILEROW")) }; });
+  const maxTuiles = (Math.ceil(vue.width / 256) + 1) * (Math.ceil(vue.height / 256) + 1);
+  const horsVue = tq.filter((q) => q.z === zA && (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1));
+  // Autres zooms : vues passées (position, puis cadrage), deux écrans au plus chacun ; la machine de CI peut en compter deux.
+  const parZ = Object.entries(tq.reduce((a, q) => ({ ...a, [q.z]: (a[q.z] ?? 0) + 1 }), {})).filter(([z]) => Number(z) !== zA).map(([, n]) => n);
+  t(`T-MAP-01 ${nom} : tuiles Plan IGN de la vue seulement, aucun préchargement`, tq.some((q) => q.z === zA) && horsVue.length === 0 && parZ.every((n) => n <= 2 * maxTuiles), `${tq.length} tuiles, ${horsVue.length} hors de la vue, autres zooms ${parZ}, ${2 * maxTuiles} au plus chacun`);
+  t(`AC-UX-05 ${nom} : aucun terme interdit sur la Carte`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`${nom} Carte : aucun défilement horizontal`, await sansDefilementHorizontal(page));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `carte-${vue.width}.png`) });
+  if (nom === "390 × 844") {
+    // T-AFF-09, AC-UX-10 : à chaque zoom de 9 à 13, chaque spot est atteint par sa pastille (sous le doigt) ou en un toucher
+    // de plus (groupe déplié) ; le toucher ouvre la bulle de ce spot, d'aucun autre.
+    const tous = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].flatMap((e) => e.dataset.spot ? [e.dataset.spot] : e.dataset.groupe.split("+")));
+    let zOk = 0, zTot = 0, manque = [];
+    for (const z of [9, 10, 11, 12, 13]) {
+      for (let k = 0; k < 8 && Number(await page.getAttribute(".map6", "data-zoom")) !== z; k++) {
+        await page.click(Number(await page.getAttribute(".map6", "data-zoom")) < z ? '[aria-label="Zoomer"]' : '[aria-label="Dézoomer"]', { force: true });
+        await page.waitForTimeout(350);
+      }
+      for (const id of tous) {
+        // Spot touché sous le doigt, au centre de sa pastille ou de son groupe.
+        const r = await page.evaluate((id) => {
+          const pas = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); const x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2;
+            if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return { horsVue: true }; // au bord : atteint en déplaçant la carte
+            const h = document.elementFromPoint(x, y);
+            if (h && e.contains(h)) return { x, y };
+            // Sous l'en-tête, les boutons ou la légende : atteint en déplaçant la carte ; sous une autre pastille : défaut.
+            return h && h.closest(".top6, .ctl6, .legend6, .hdr6, .navwrap, .attrib, .pop6") ? { horsVue: true } : { x, y, cache: true }; };
+          const seul = pas(`.mk6 .ring[data-spot="${CSS.escape(id)}"]`);
+          if (seul) return seul.horsVue ? seul : { seul };
+          const g = [...document.querySelectorAll(".mk6 .ring.cluster")].find((e) => e.dataset.groupe.split("+").includes(id));
+          if (!g) return { horsVue: true };
+          const q = pas(`.mk6 .ring.cluster[data-groupe="${CSS.escape(g.dataset.groupe)}"]`);
+          return q.horsVue ? q : { groupe: q };
+        }, id);
+        if (r.horsVue) continue; // hors de l'écran à ce zoom : atteint en déplaçant la carte (non compté)
+        zTot++;
+        const p = r.seul ?? r.groupe;
+        if (!p || p.cache) { manque.push(`${id}@${z} caché`); continue; }
+        await page.mouse.click(p.x, p.y);
+        if (r.groupe) {
+          await page.waitForSelector(".liste-v3", { timeout: 2000 }).catch(() => null);
+          const b = page.locator(`.liste-v3 .ring[data-spot="${id}"]`);
+          if (!(await b.count())) { manque.push(`${id}@${z} absent du groupe`); await page.keyboard.press("Escape"); continue; }
+          await b.click({ timeout: 5000 }); // localisateur : retrouvé à chaque essai, même si la liste vient d'être redessinée
+        }
+        const titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
+        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre}`);
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(30);
+      }
+    }
+    t("T-AFF-09 : chaque spot visible atteint en un toucher, ou deux par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk === zTot, `${zOk}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
+    await page.click('[aria-label="Vue d\'ensemble"]', { force: true });
+    await page.waitForTimeout(300);
+    // C-25, T-RTE-04 : bulle d'un spot sans point d'accès : « jusqu'au poste » ; avec accès : sans cette mention.
+    const ids = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring[data-spot]")].map((e) => e.dataset.spot));
+    let rte = 0, rteKo = [];
+    for (const id of ids.slice(0, 12)) {
+      await page.click(`.mk6 .ring[data-spot="${id}"]`, { force: true });
+      const b = await page.waitForSelector(".pop6:not(.liste-v3)").then((e) => e.textContent());
+      if (/jusqu'au poste/.test(b) === SANS_ACCES.has(id) && /km à vol d'oiseau/.test(b)) rte++; else rteKo.push(id);
+      await page.keyboard.press("Escape");
+      if (await page.$(".pop6:not(.liste-v3)")) rteKo.push(`${id} : Échap ne ferme pas`);
+    }
+    t("T-RTE-04, C-25 : bulle : « jusqu'au poste » si et seulement si l'accès manque ; distance à vol d'oiseau dite ; Échap ferme", rte === Math.min(12, ids.length) && rteKo.length === 0, rteKo.join());
+    // Décision de Félix (11 déc. 2026) : aucune mention « à vérifier » sur la carte ; « ! » seulement pour un danger avéré ;
+    // la fiche d'un spot non vérifié dit ce qui n'a pas pu l'être (REC-07, modifiée).
+    const txc = await texte(page);
+    const bangs = await page.$$eval(".mk6 .ring .bang", (l) => l.length), barres = await page.$$eval(".mk6 .ring.nr, .mk6 .ring.danger", (l) => l.length);
+    t("Carte : aucune mention « à vérifier », aucun ⚠ ; « ! » seulement sur un danger avéré", !/à vérifier/i.test(txc) && (await page.$$(".mk6 .ring.verify")).length === 0 && bangs === barres, `${bangs}/${barres}`);
+    const nv = await page.$(".mk6 .ring[data-spot]");
+    if (nv) {
+      const id = await nv.getAttribute("data-spot");
+      await page.goto(`${BASE}#spot=${id}`);
+      await page.waitForTimeout(300);
+      if (await page.$(".place6-f")) await geolocaliser(page); // la position reste dans la page : la fiche peut s'ouvrir tout de suite
+      await page.waitForSelector("text=Pourquoi ?", { timeout: 20000 });
+      t("REC-07 : la fiche dit ce qui n'a pas pu être vérifié (sécurité « À vérifier » et sa raison)", /À vérifier|Aucune alerte connue|Non recommandé/.test(await texte(page)), id);
+    }
+    // Dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins.
+    await page.goto(`${BASE}#carte`);
+    await page.waitForTimeout(300);
+    if (!(await page.$(".carte-v3 .ring"))) await geolocaliser(page);
+    await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+    await page.click('[aria-label="Vue d\'ensemble"]', { force: true });
+    await page.waitForTimeout(400);
+    const compte = () => page.$eval('.chip6[aria-pressed="true"] b', (e) => Number(e.textContent));
+    const n0 = await compte();
+    for (let k = 0; k < 3; k++) { await page.click('[aria-label="Dézoomer"]', { force: true }); await page.waitForTimeout(350); }
+    const n1 = await compte();
+    for (let k = 0; k < 5; k++) { await page.click('[aria-label="Zoomer"]', { force: true }); await page.waitForTimeout(350); }
+    const n2 = await compte();
+    t("Carte : dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins ; compteur = spots de la vue", n1 > n0 && n2 < n1, `${n0} → ${n1} → ${n2}`);
+    // Hors ligne : « carte indisponible hors ligne », aucune tuile demandée (MAP-05).
+    await page.goto(`${BASE}#carte`);
+    await geolocaliser(page);
+    await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+    await ctx.setOffline(true);
+    await page.waitForTimeout(300);
+    const avant = tuiles.length;
+    await page.click('[aria-label="Zoomer"]', { force: true });
+    await page.waitForTimeout(400);
+    t("MAP-05 hors ligne : « Carte indisponible hors ligne », aucune tuile demandée", /Carte indisponible hors ligne/.test(await texte(page)) && tuiles.length === avant);
+    await ctx.setOffline(false);
+  }
+  t(`${nom} Carte : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+
+// 6. Barre d'onglets (UX-05, UX-08) : 4 onglets visibles, Journal atteint en faisant défiler et au clavier ; ordre enregistré.
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 });
+  await page.waitForSelector(".nav a");
+  const l = await page.$$eval(".nav a", (as) => as.map((a) => { const b = a.getBoundingClientRect(); return { t: a.textContent, vis: b.left >= -1 && b.right <= innerWidth + 1 }; }));
+  t("UX-05 : ordre par défaut Home, Carte, Météo, Profil, puis Journal et Grammage ; 4 visibles", l.map((x) => x.t).join() === "Home,Carte,Météo,Profil,Journal,Grammage" && l.filter((x) => x.vis).length === 4, JSON.stringify(l));
+  // Clavier : Tab jusqu'à Journal, qui défile dans la vue ; Entrée l'ouvre.
+  await page.focus('.nav a[href="#journal"]');
+  await page.waitForTimeout(400);
+  const vu = await page.$eval('.nav a[href="#journal"]', (a) => { const b = a.getBoundingClientRect(); return b.right <= innerWidth + 1 && b.left >= 0; });
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("h1:has-text('Journal')");
+  t("UX-08 : Journal atteint au clavier, la barre défile jusqu'à lui ; l'onglet actif reste visible", vu && await page.$eval('.nav a[aria-current="page"]', (a) => { const b = a.getBoundingClientRect(); return a.textContent === "Journal" && b.right <= innerWidth + 1; }));
+  // Toucher : la barre défile au doigt (défilement natif) ; le contenu ne change pas d'onglet par glissement.
+  await page.goto(`${BASE}#profil`);
+  await page.click('[aria-label="Monter Journal"]');
+  await page.reload();
+  await page.waitForSelector(".nav a");
+  const o = await page.$$eval(".nav a", (as) => as.map((a) => a.textContent).join());
+  t("UX-05 : ordre modifié dans Profil, enregistré et rétabli au rechargement", o === "Home,Carte,Météo,Journal,Profil,Grammage", o);
+  t("barre : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
+// 7. Anciennes adresses des guides (OPS-04, T-NAV-03) : 7 adresses, chacune vers l'écran attendu, position du guide à confirmer.
+{
+  const { ctx, page, erreurs, tiers } = await ouvrir({ width: 390, height: 844 });
+  const id = FICHES[0].id;
+  const cas = [["pirou", "spots", "Carte"], ["logonna", "synthese", "Home"], ["audierne", `spot=${id}`, "fiche"], ["carantec", "meteo", "Météo"], ["concarneau", "journal", "Journal"], ["crozon", "leurres", "Grammage"], ["plouguerneau", "maree", "Météo"]];
+  let ok = 0; const ko = [];
+  for (const [g, a, ecran] of cas) {
+    await page.goto(`${ORIGINE}/bord-v3/guides/${g}.html#${a}`);
+    await page.waitForURL(/bord-v3\/index\.html/, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    const h = await page.evaluate(() => location.hash);
+    const actif = await page.$eval('.nav a[aria-current="page"]', (e) => e.textContent).catch(() => "fiche");
+    const tx = await texte(page);
+    const bonEcran = ecran === "fiche" ? h === `#spot=${id}` : actif === ecran;
+    if (bonEcran && /position proposée, à confirmer/.test(tx)) ok++; else ko.push(`${g}#${a} → ${h} ${actif}`);
+  }
+  t("T-NAV-03 : les 7 anciennes adresses mènent à l'écran attendu, position du guide « à confirmer »", ok === 7, ko.join(" ; "));
+  // Pôles recopiés des guides : identiques aux configurations publiées.
+  const { POLES } = await import("../src/app/v3/poles.js");
+  {
+    const ecarts = [];
+    for (const [g, p] of Object.entries(POLES)) {
+      const src = fs.readFileSync(path.join(root, `data/sites/${g}.config.js`), "utf8"), m = src.match(/lat:\s*([\d.-]+),\s*lon:\s*([\d.-]+)/);
+      if (!m || Number(m[1]) !== p.lat || Number(m[2]) !== p.lon) ecarts.push(g);
+    }
+    t("OPS-04 : pôles des 7 guides identiques aux configurations des guides", ecarts.length === 0, ecarts.join());
+  }
+  t("anciennes adresses : aucun tiers, aucune erreur", erreurs.length === 0 && tiers.length === 0, [...erreurs, ...tiers].join(" | "));
+  await ctx.close();
+}
+
+// 8. Mode plein soleil (AC-UX-11, T-ACC-08) : texte de 16 px au moins, contraste de 7:1 au moins sur Home, Carte, Météo,
+// Profil, Journal et la fiche (fonds unis ; un texte posé sur une photo garde son voile, contrôlé par axe).
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true });
+  await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.evaluate(() => { location.hash = "#profil"; });
+  await page.check(".soleil input");
+  const mesure = () => page.evaluate(() => {
+    const rgb = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : null; };
+    const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const fond = (e) => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage !== "none" && !/gradient/.test(s.backgroundImage)) return null; if (x.tagName === "IMG") return null; const c = rgb(s.backgroundColor); if (c && (c.length < 4 || c[3] > 0.9)) return c; } return [255, 255, 255]; };
+    const ko = [];
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const e = n.parentElement; if (!e || !n.textContent.trim()) continue;
+      const s = getComputedStyle(e), b = e.getBoundingClientRect();
+      if (s.visibility === "hidden" || s.display === "none" || b.width === 0 || e.closest(".vh, [aria-hidden='true'], .heroc6, .rc-media, .leaflet-v3")) continue;
+      const fs = parseFloat(s.fontSize), f = fond(e), c = rgb(s.color);
+      if (fs < 16) ko.push(`${n.textContent.trim().slice(0, 30)} : ${fs} px`);
+      if (f && c) { const [a, d] = [lum(c), lum(f)].sort((x, y) => y - x); const r = (a + 0.05) / (d + 0.05); if (r < 7) ko.push(`${n.textContent.trim().slice(0, 30)} : contraste ${r.toFixed(2)}`); }
+    }
+    return ko;
+  });
+  const routes = ["#profil", "#home", "#carte", "#meteo", "#journal", "#grammage"];
+  const ko = [];
+  for (const r of routes) {
+    await page.evaluate((h) => { location.hash = h; }, r);
+    await page.waitForTimeout(r === "#home" || r === "#carte" ? 2500 : 400);
+    ko.push(...(await mesure()).map((x) => `${r} ${x}`));
+  }
+  t("T-ACC-08 : mode plein soleil : 16 px et 7:1 au moins sur les six onglets", ko.length === 0, [...new Set(ko)].slice(0, 12).join(" | "));
+  await page.reload();
+  await page.waitForSelector(".nav a");
+  t("T-ACC-08 : le mode plein soleil est gardé au rechargement", await page.evaluate(() => document.documentElement.hasAttribute("data-soleil")));
+  t("plein soleil : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
+// 10. Onglet Grammage (09-AIDE-GRAMMAGE, AG-05, AG-08, AG-10) : saisie au clavier, repère, source, rien d'interdit.
+{
+  const { ctx, page, erreurs, tiers } = await ouvrir({ width: 390, height: 844 }, { hash: "#grammage" });
+  await page.waitForSelector("h1:has-text('Grammage')");
+  t("AG-01 : sans saisie, ce qui manque est écrit", /Indique la profondeur \(m\) et la vitesse du courant \(nœuds\)/.test(await texte(page)));
+  await page.getByLabel("Profondeur (m)").fill("3");
+  await page.getByLabel("Courant (nœuds)").fill("0,5");
+  await page.keyboard.press("Tab");
+  let tx = await texte(page);
+  t("AG-02 : 3 m, 0,5 nœud, linéaire : 5 g pour commencer, de 3 à 10 g", /5 g pour commencer · de 3 à 10 g/.test(tx));
+  t("AG-08 : source primaire citée avec son lien", /Thierry Cendrier/.test(tx) && await page.$eval('a[href^="https://www.peche.com/article/34833/"]', (a) => a.rel.includes("noopener")));
+  await page.getByLabel("Courant (nœuds)").fill("1,5");
+  tx = await texte(page);
+  t("AG-04 : 1,5 nœud : deux repères, « entre » le faible et le soutenu", (tx.match(/g pour commencer/g) || []).length === 2 && /entre le courant faible/.test(tx));
+  await page.getByLabel("Courant (nœuds)").fill("5");
+  t("AG-05 : 5 nœuds : aucun repère, l'écran le dit", /Au-delà de 4 nœuds/.test(await texte(page)) && !/g pour commencer/.test(await texte(page)));
+  t("AC-UX-05 Grammage : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+  t("Grammage : aucun défilement horizontal, aucun tiers, aucune erreur", await sansDefilementHorizontal(page) && tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+
+// 9. Images (T-PERF-07, PT9-16) : AVIF avec repli WebP, tailles 720, 1 200 et 1 600 aux largeurs réelles ; définition servie
+// au moins double de la largeur affichée (écran de densité 2) dans la limite du plus grand fichier ; chaque dérivé au-dessus
+// du seuil de similarité écrit d'avance (data/photos/derives.json, scripts/photos-derives.py).
+{
+  const D = JSON.parse(fs.readFileSync(path.join(root, "data/photos/derives.json"), "utf8"));
+  const ko = [], fichiers = [];
+  for (const [id, p] of Object.entries(D.photos)) for (const [k, v] of Object.entries(p)) {
+    const f = `${id}-${k}`;
+    if (!fs.existsSync(path.join(root, "assets/photos", f))) { ko.push(`${f} absent`); continue; }
+    fichiers.push({ f, w: v.w, h: v.h });
+    if (v.ssim != null && v.ssim < D.seuilSsim) ko.push(`${id}-${k} SSIM ${v.ssim}`);
+    if (k.endsWith(".avif") && p[k.replace(".avif", ".webp")] && v.ko >= p[k.replace(".avif", ".webp")].ko) ko.push(`${id}-${k} plus lourd que le WebP`);
+  }
+  // Dimensions lues par le navigateur (décodeurs WebP et AVIF de Chromium).
+  {
+    const ctx = await browser.newContext(), page = await ctx.newPage();
+    await page.goto(`${ORIGINE}/bord-v3/index.html`);
+    const dims = await page.evaluate(async (l) => Promise.all(l.map((x) => new Promise((ok) => { const i = new Image(); i.onload = () => ok({ ...x, W: i.naturalWidth, H: i.naturalHeight }); i.onerror = () => ok({ ...x, W: 0, H: 0 }); i.src = `../assets/photos/${x.f}`; }))), fichiers);
+    for (const d of dims) if (d.W !== d.w || d.H !== d.h) ko.push(`${d.f} ${d.W}×${d.H} ≠ ${d.w}×${d.h}`);
+    await ctx.close();
+  }
+  t("T-PERF-07 : dérivés présents, aux dimensions écrites, SSIM au-dessus du seuil, AVIF seulement s'il est plus léger", ko.length === 0 && D.seuilSsim >= 0.97, ko.slice(0, 5).join(" ; "));
+  const { ctx, page } = await (async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    await ctx.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
+      if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+      if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+      if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
+      if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15 } });
+      return route.abort(); });
+    const page = await ctx.newPage(); await page.goto(BASE); return { ctx, page };
+  })();
+  await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.waitForTimeout(800);
+  const imgs = await page.$$eval("picture img", (l) => l.filter((i) => i.complete && i.naturalWidth).map((i) => {
+    const b = i.getBoundingClientRect(), r = i.naturalWidth / i.naturalHeight, need = Math.max(b.width, b.height * r) * 2;
+    const src = i.parentElement.querySelector("source[type='image/avif']")?.getAttribute("srcset") ?? "", web = i.getAttribute("srcset") ?? "";
+    const cands = `${src}, ${web}`.split(",").map((x) => x.trim().split(" ")).filter((x) => x[0]).map(([u, w]) => ({ f: u.split("/").pop(), w: Number((w || "0w").slice(0, -1)) }));
+    const max = Math.max(...cands.map((c) => c.w)), cur = i.currentSrc.split("/").pop();
+    // naturalWidth est corrigé de la densité choisie : la largeur réelle est celle du candidat servi.
+    return { cur, nat: cands.find((c) => c.f === cur)?.w ?? i.naturalWidth, need: Math.round(need), max, avif: !!src, tailles: web.split(",").length };
+  }));
+  const defaut = imgs.filter((i) => i.nat < Math.min(i.need, i.max) * 0.98 || i.tailles < 2);
+  t("T-PERF-07 : définition servie ≥ 2 fois la largeur affichée (ou le plus grand fichier) ; plusieurs tailles proposées", imgs.length > 0 && defaut.length === 0, JSON.stringify(defaut.slice(0, 3)));
+  await ctx.close();
+}
+
+// 4. Accessibilité (axe-core), deux thèmes, Home avec la journée réelle.
+{
+  const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
+  for (const scheme of /** @type {const} */ (["light", "dark"])) {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, csp: false });
+    await page.click(".place6-f");
+    await page.click("text=Me géolocaliser");
+    await page.waitForSelector("article.rc", { timeout: 20000 });
+    await page.addScriptTag({ content: axe });
+    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length,
+      ex: x.nodes.slice(0, 5).map((n) => `${n.target.join(" ")} : ${(n.any[0]?.message || "").slice(0, 120)}`) })));
+    const grave = v.filter((x) => x.impact === "serious" || x.impact === "critical");
+    t(`axe ${scheme} : aucune violation grave (WCAG 2.2 AA)`, grave.length === 0, JSON.stringify(grave));
+    await ctx.close();
+  }
+}
+
+await browser.close();
+server.close();
+console.log(`[bord-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

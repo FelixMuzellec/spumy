@@ -1,7 +1,7 @@
 {
   "titre": "Connaissances du mode BATEAU — espèces prioritaires, réglementation et sécurité en mer",
   "version": 1,
-  "relu_le": "2026-11-19",
+  "relu_le": "2026-12-03",
   "mode": "BATEAU",
   "echelle": {
     "1": "Scientifique ou institutionnel : publication scientifique, Ifremer, SHOM, Météo-France, MNHN (INPN), Région (inventaire du patrimoine), textes réglementaires",
@@ -681,10 +681,59 @@
       }
     },
     {
+      "id": "sec-houle",
+      "espece": "toutes",
+      "domaine": "sécurité",
+      "enonce": "Les limites de vagues des catégories de conception sont des hauteurs significatives (H1/3) : D 0,3 m (vagues occasionnelles de 0,5 m au plus), C 2 m, B 4 m. L'échelle de Météo-France classe la mer « agitée » de 1,25 à 2,5 m et « forte » de 2,5 à 4 m. La vague maximale vaut environ deux fois la hauteur significative ; une vague déferle au-delà d'une cambrure d'environ 1/7 et dépasse rarement 1/10 ; des vagues courtes et cambrées sont aussi critiques que de plus grandes pour un petit bateau ; les vagues contre le courant sont plus cambrées et plus hautes.",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : SEC_HOULE"
+      ],
+      "niveau": 1,
+      "sources": [
+        {
+          "ref": "Directive 2013/53/UE relative aux bateaux de plaisance, annexe I, A, 1 (catégories de conception) — copie de legislation.gov.uk",
+          "url": "https://www.legislation.gov.uk/eudr/2013/53/annex/I/division/A/data.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Météo-France — Guide marine (octobre 2022) : BMS, échelle de l'état de la mer, termes de visibilité, bulletins côtiers",
+          "url": "https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Guide_marine_octobre2022.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "OMM n° 702 — Guide to Wave Analysis and Forecasting, 2ᵉ éd. 1998, § 1.2.5, 1.2.7, 1.3.6 et 8.3.1",
+          "url": "https://old.wmo.int/extranet/pages/prog/amp/mmop/documents/WMO%20No%20702/WMO702.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Cerema et Shom — fiche « États de mer » (GT Tempêtes et submersions historiques, février 2024), p. 4 : H1/3 jusqu'à 10 à 25 % au-dessus de Hm0 en faible profondeur",
+          "url": "https://refmar.shom.fr/sites/default/files/2025-01/GT-TSH_CatD_Fiche_Etats_de_mer.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Wolfson Unit — rapport 2900 Rev11 (oct. 2024), essais sur maquette en vagues régulières d'un bateau de pêche côtier de 10 m, § 10 et 11.2",
+          "url": "https://wumtia.soton.ac.uk/wp-content/uploads/sites/508/2024/10/2900ms_Rev11.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Ardhuin et al. 2012, J. Phys. Oceanogr. 42(12):2101-2120 — modulation de la hauteur des vagues par la marée en Iroise (jusqu'à la moitié de la moyenne en vives-eaux, houle de nord-ouest)",
+          "url": "https://archimer.ifremer.fr/doc/00130/24159",
+          "niveau": 1
+        }
+      ],
+      "limites": "Les seuils de la spécification sont validés par Félix (3 déc. 2026, 17 h 43), mais seules les limites de catégorie et l'échelle sont écrites dans les sources : le facteur 1,25 à la côte, les seuils de cambrure (0,05 et 0,035), le doublement en zone de raz et « à vérifier » dès 0,25 m en catégorie D sont déduits ou supposés. Sources contre-vérifiées et liens reportés en passe 3 (3 déc. 2026). Wolfson : vagues régulières sur maquette, pas un état de mer réel.",
+      "verdict": "conserver ; seuils déduits à éprouver en phase 10",
+      "statut": "VÉRIFIÉ",
+      "valeurs": {
+        "texte": "Hs = 1,25 × Hm0 à la côte ; non recommandé au-delà de la limite de catégorie ou dès S ≥ 0,05 ; à vérifier dès « agitée » (C), « forte » (B), 0,25 m (D), S ≥ 0,035, ou T < 5 s avec 0,8 m ; Hs doublée en raz par vent contre le courant ; inconnu : à vérifier",
+        "niveau": 4
+      }
+    },
+    {
       "id": "sec-limites-felix",
       "espece": "toutes",
       "domaine": "sécurité",
-      "enonce": "Limites personnelles proposées : à vérifier dès la force 5 ou 50 km/h de rafales, non recommandé dès la force 6 ou 60 km/h ; seul à bord, marges serrées d'un cran ; jamais au-delà de la catégorie du bateau.",
+      "enonce": "Limites décidées par Félix (2 déc. 2026, 10 h 23 et 10 h 53) : vent « à vérifier » à force 4, « non recommandé » dès force 5, lus sur les rafales converties en Beaufort quand elles sont connues, sinon force du vent moyen + 1 ; jamais au-delà de la catégorie du bateau. Pour la mer, la nuit et le cas seul à bord : règles générales (réglementation, catégorie, échelle de Météo-France), aucune limite personnelle ajoutée.",
       "utilise_par": [
         "docs/SPEC-MOTEUR-BATEAU.md : SEC_VENT",
         "docs/SPEC-MOTEUR-BATEAU.md : SEC_MER",
@@ -692,9 +741,9 @@
       ],
       "niveau": 5,
       "sources": [],
-      "limites": "Propositions de départ, sans source : à décider par Félix pour son bateau.",
-      "verdict": "à décider",
-      "statut": "À DÉCIDER"
+      "limites": "Décision de Félix pour son usage, sans source externe : la conversion des rafales en Beaufort est une lecture (INFÉRÉ) confirmée le 2 déc. 2026 (11 h 38). Seul à bord : pas de cran supplémentaire (lecture INFÉRÉE de « reste sur les règles générales »), à confirmer à la validation d'ensemble.",
+      "verdict": "décidé ; codé en phase 13",
+      "statut": "HYPOTHÈSE"
     },
     {
       "id": "sec-visibilite",
@@ -805,9 +854,9 @@
       ],
       "niveau": 5,
       "sources": [],
-      "limites": "Règle de prudence sans source ; à décider par Félix.",
-      "verdict": "à décider",
-      "statut": "À DÉCIDER"
+      "limites": "Règle de prudence générale sans source (feux réglementaires, retour plus risqué) ; gardée comme règle générale d'après la réponse de Félix du 2 déc. 2026 (10 h 53, « reste sur les règles générales », lecture INFÉRÉE), à éprouver.",
+      "verdict": "garder à l'essai",
+      "statut": "HYPOTHÈSE"
     },
     {
       "id": "sec-age-prevision",

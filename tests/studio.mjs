@@ -24,8 +24,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "Content-Type": p.endsWith(".html") ? "text/html; charset=utf-8" : p.endsWith(".json") ? "application/json" : p.endsWith(".js") ? "text/javascript" : "image/png" });
   fs.createReadStream(path.join(ROOT, p)).pipe(res);
 });
-await new Promise((r) => server.listen(8771, r));
-const BASE = "http://localhost:8771";
+await new Promise((r) => server.listen(0, r));   // port libre (4 déc. 2026)
+const BASE = `http://localhost:${server.address().port}`;
 const results = [];
 const ok = (c, l) => results.push([!!c, l]);
 const T = (page) => page.evaluate(() => document.body.innerText);

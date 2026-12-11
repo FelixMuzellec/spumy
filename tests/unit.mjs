@@ -8,7 +8,7 @@ import { mockFetch, calls } from "./om_mock.mjs";
 const [label] = process.argv.slice(2);
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, "..");
 fs.mkdirSync(path.join(here, ".build"), { recursive: true });
-const out = path.join(here, ".build", `unit_${label}.mjs`);
+const out = path.join(here, ".build", `unit_${label}_${(process.env.TZ || "local").replace(/\W/g, "-")}.mjs`);   // un fichier par fuseau : exécutions parallèles sans collision (4 déc. 2026)
 await build({
   entryPoints: [path.join(root, "src/engine.js")], bundle: true, format: "esm", platform: "node", outfile: out,
   jsx: "automatic", external: ["react", "react/jsx-runtime", "react-dom"], logLevel: "warning",
@@ -1069,7 +1069,9 @@ if (E.SITE.id === "pirou-plage") {
   const m = readme.match(/avec les (\d+) fichiers du site\n\(([^)]*)\)/);
   const listed = m ? [...m[2].matchAll(/`([^`]+)`/g)].map((x) => x[1]) : [];
   t("README : la liste des fichiers à déposer est celle du site (nombre et noms)", m && +m[1] === SITE_FILES.length && listed.join() === SITE_FILES.join(), m ? listed.join() : "liste absente");
-  t("README : version courante", /Version 9\.2 /.test(readme));
+  // Version affichée = version de package.json sans le « .0 » final (scripts/build.mjs).
+  const VERSION_PUBLIEE = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version.replace(/\.0$/, "");
+  t("README : version courante", readme.includes(`Version ${VERSION_PUBLIEE} `), VERSION_PUBLIEE);
 }
 
 // ── 16 septies. v8.9 : corrections de l'audit complet (moteur, interface, sécurité) ──

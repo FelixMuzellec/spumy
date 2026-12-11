@@ -1,5 +1,22 @@
 # Journal des versions
 
+## Non publié — V3, phases 5 à 9 (23 nov. au 3 déc. 2026)
+
+Branches `claude/v3-phase-6`, `claude/v3-phase-07-enrichissement-halieutique`, `claude/v3-phase-08-validation-calibration`, `claude/v3-phase-09-specifications-finales` (propositions en brouillon jusqu'au n° 30). Rien n'est publié ; aucun changement du moteur dans `src/`.
+
+- **Phase 5** : audit BORD et référentiel de 98 fiches de spots (66 spots V2 gardés, 32 recherchés) (`docs/rapports/v3/PHASE-5.md`).
+- **Phases 6 et 7** : conception du moteur BORD V3 (`docs/moteur-bord/`) et enrichissement halieutique ; validées par Félix le 2 déc. 2026 sous condition d'architecture inchangée.
+- **Phase 8** : validation indépendante et calibration (validée le 27 nov. 2026).
+- **Phase 9** (en cours) : spécifications finales (`docs/specifications-v3/`), moteur BATEAU (`docs/SPEC-MOTEUR-BATEAU.md`), guide d'architecture (`docs/architecture/GUIDE-ARCHITECTURE.md`), décisions de Félix des 2 et 3 déc. ; `cross-spawn` 7.1.0 (faille corrigée, 3 déc.).
+
+## Non publié — V3, phases 2 à 4 (novembre 2026)
+
+Branches `claude/v3-phase-2`, `claude/v3-phase-3`, `claude/v3-phase-4` (propositions n° 16, 17 et 18, en brouillon). Rien n'est publié : le site en ligne reste la 10.0.
+
+- **Phase 2** : vision, 98 exigences, architecture cible (`docs/VISION-V3.md`, `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE-V3.md`).
+- **Phase 3** : conception UX/UI, Design System V3, prototype V3 jusqu'à la version 6.2 d'après les maquettes de Félix (Home, Carte vue pêche, Météo vue conditions, note expliquée par le calcul du moteur v2), logo détouré pour les fonds sombres (`docs/rapports/v3/PHASE-3.md`).
+- **Phase 4** : socle — audit mesuré, architecture détaillée et budgets de performance, contrats JSDoc vérifiés par `tsc --checkJs`, erreur commune et validation des entrées, CI complétée (types, secrets, socle, marque), détection de secrets, `.env.example`, conventions, nettoyage contrôlé, documentation d'exploitation, protection de `main` préparée (`docs/socle/`) ; ESLint 10, actions GitHub épinglées par empreinte, contrat IGN quotidien (CORS ouvert, validité, délais, cohérence et trajet de référence), validation des réponses IGN (`src/core/ign/`), Dependabot pour les actions, export du journal dans le Journal et dans Profil (prototype), cibles de 48 px décidées pour l'intégration.
+
 ## 10.0 — la charte SPUMY dans l'application (phase 12)
 
 Branche `claude/phase-12`. Consignes de Félix du 19 novembre (20 h 14 et 23 h 11).
