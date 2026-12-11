@@ -54,7 +54,8 @@ export const PREUVES = {
   ilepercee: [["src-mieuxpecher-finistere-sud", "« Île Percée à Moëlan-sur-Mer »"], ["src-decathlon-chasse-cap-levi", "« On y croise de très gros bars à basse mer » (île Percée, chasse sous-marine)"]],
   grandbe: [["src-mieuxpecher-ille-et-vilaine", "« Le Petit Bé » (liste de Saint-Malo)"], ["src-oupecher-saint-malo-bar", "« La pêche du bar est assez prolifique depuis Grand Bé et Petit Bé »"]],
   rosaires: [["src-mieuxpecher-cotes-darmor", "« La pointe de Pordic au dessus de la Plage des Rosaires »"], ["src-carnet-de-peche-sillon-talbert", "« Plage des Rosaires · Bar »"]],
-  etel: [["src-mieuxpecher-morbihan", "« Embouchure de la rivière d'Etel »"], ["src-carnet-de-peche-mulet", "« Barre d'Étel — rive Plouhinec ESTUAIRE » (spots à mulet)"]],
+  etel: [["src-mieuxpecher-morbihan", "« Embouchure de la rivière d'Etel »"], ["src-pecheaubar-coins-de-peche", "« Étel : la barre et le chenal » : « un spot de choix pour le bar et la sole »"], ["src-carnet-de-peche-mulet", "« Barre d'Étel — rive Plouhinec ESTUAIRE » (spots à mulet)"]],
+  arcouest: [["src-pecheaubar-coins-de-peche", "« Paimpol : pointe de l'Arcouest » : « un des meilleurs postes du Trégor pour pêcher le bar au leurre souple »"], ["src-carnet-de-peche-sillon-talbert", "« Pointe de l'Arcouest · Bar »"]],
   gattemare: [["src-mieuxpecher-normandie", "« Anse de Gattemare »"], ["src-pechemercotentin-gattemare", "« J'ai déjà pêché à Gattemare !!! C'est au coude à coude, là-bas !!! »"]],
 };
 
@@ -72,21 +73,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // Toponyme choisi à la main (candidats-v3.json : nom exact et commune) parmi les résultats de l'IGN.
     const topo = (r?.toponymes || []).find((t) => t.nom === c.toponyme && t.commune === c.commune && (!c.categorie || (t.categorie || "").startsWith(c.categorie)));
     if (!topo) { bilan.sansPosition.push(c.id); continue; }
+    const jour = c.date || JOUR; // date de la passe qui a trouvé le candidat (11 déc. 2026 pour les ajouts de Félix)
     const preuves = PREUVES[c.id] || [];
     const f = {
       id: c.id, name: c.nom, origin: "v3_researched",
       coordinates: { lat: +topo.lat.toFixed(6), lon: +topo.lon.toFixed(6), precision_m: NATUREL.test(topo.categorie) ? 300 : 1000,
-        info: { statut: "VÉRIFIÉ", origine: "v3", sources: ["src-ign-geocodage-poi"], verifie_le: JOUR, niveau: 1,
+        info: { statut: "VÉRIFIÉ", origine: "v3", sources: ["src-ign-geocodage-poi"], verifie_le: jour, niveau: 1,
           texte: `Position du toponyme officiel « ${topo.nom} » (${topo.categorie || "catégorie non donnée"}${topo.commune ? `, ${topo.commune}` : ""}). Le poste exact reste à confirmer sur place.` } },
       access: { stationnement: inconnu("À collecter (BD TOPO de l'IGN) après la création de la fiche."), approche: inconnu("Aucune source ne décrit l'approche du poste."),
         marche_min: inconnu("À calculer (itinéraire piéton de l'IGN)."), difficulte: inconnu("Aucune source ne décrit la difficulté de l'accès."), restrictions: inconnu("Restrictions d'accès non recherchées au-delà des règles de pêche.") },
-      environment: { milieu: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: JOUR, texte: c.milieu },
+      environment: { milieu: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: jour, texte: c.milieu },
         fond: inconnu("Nature du fond non décrite par les sources lues."), exposition: inconnu("Exposition non documentée."), profondeur: inconnu("Profondeur non documentée (aucune courbe inventée)."),
         structures: inconnu("Structures du poste non décrites par les sources lues."), courant: inconnu("Courant non documenté.") },
       tide_approaches: { basse: inconnu("Aucune source ne décrit la basse mer à ce poste."), montante: inconnu("Aucune source ne décrit la montante à ce poste."),
         haute: inconnu("Aucune source ne décrit la pleine mer à ce poste."), descendante: inconnu("Aucune source ne décrit la descendante à ce poste."), coefficients: inconnu("Aucun coefficient documenté pour ce poste.") },
       conditions: { favorables: inconnu("Conditions favorables non documentées."), defavorables: inconnu("Conditions défavorables non documentées."), dangereuses: inconnu("Conditions dangereuses non documentées : à rechercher avant tout affichage.") },
-      species: [{ espece: "bar", priorite: 1, presence: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: JOUR, niveau: 4,
+      species: [{ espece: "bar", priorite: 1, presence: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: jour, niveau: 4,
         texte: `Poste nommé par deux éditeurs indépendants : ${preuves.map(([, a]) => a).join(" ; ")}.` } }],
       strategies: [], lure_guidance: [],
       safety: { engagement: inconnu("Engagement de l'accès non documenté."), consignes: [], houle_max_m: inconnu("Houle maximale non documentée."), coef_max: inconnu("Coefficient maximal non documenté."),
@@ -95,7 +97,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       windows: { habituelles: inconnu("Aucune fenêtre de fonctionnement documentée (§ 7.6)."), securite: inconnu("Aucune fenêtre d'accessibilité documentée (§ 7.6).") },
       photos: inconnu("Photos non inventoriées."),
       provenance: { sources: [...new Set(["src-ign-geocodage-poi", ...preuves.map(([s]) => s)])].sort() },
-      quality: { statut: "candidate", derniere_verification: JOUR, completude: 0, inconnus: [], anomalies: ["Fiche créée par la passe exhaustive (5.12) : sécurité, accès et conditions à documenter avant tout affichage.",
+      quality: { statut: "candidate", derniere_verification: jour, completude: 0, inconnus: [], anomalies: [`Fiche créée par ${c.date ? `la recherche du ${c.date} (îles, ria d'Étel, golfe du Morbihan ; data/spots/couverture-v3.json)` : "la passe exhaustive (5.12)"} : sécurité, accès et conditions à documenter avant tout affichage.`,
         ...(HABITE.test(topo.categorie || "") ? [`Position d'un lieu habité (« ${topo.nom} »), pas du poste : à positionner sur le poste réel.`] : []),
         ...(LOISIRS.test(topo.categorie || "") ? [`Position d'un équipement de loisirs (« ${topo.nom} », ${topo.categorie}), pas du poste : à positionner sur le poste réel.`] : []),
         ...(!NATUREL.test(topo.categorie || "") && !HABITE.test(topo.categorie || "") && !LOISIRS.test(topo.categorie || "") ? [`Position repérée sur « ${topo.nom} » (${topo.categorie}), à proximité du poste : précision 1 km.`] : [])] },

@@ -124,3 +124,28 @@ Constat (Claude, 11 déc. 2026, vers 10 h 20) :
 7. Ajouter l'icône d'écran d'accueil (iPhone et Android) à la comparaison écran par écran.
 
 Les icônes de la V2 en ligne ne changent pas : elles seront remplacées quand la V3 remplacera la V2. Le hors-ligne et la synchronisation suivent le cahier des charges ; la synchronisation relève de la phase 13.
+
+## Couverture des spots (Félix, 11 déc. 2026, 10 h 28 ; décision « Maintenant, ici » vers 10 h 35)
+
+Félix : « je suis très surpris que tu n'aies pas réussi à identifier de spot sur les îles bretonnes, dans la ria d'Étel ou encore dans le golfe du Morbihan ».
+
+**Constat (VÉRIFIÉ dans le dépôt).** Le catalogue compte deux spots sur des îles bretonnes : Groix (pointe des Chats) et Belle-Île (pointe des Poulains).
+- Le 23 nov., la recherche avait trouvé, chacun avec deux éditeurs, l'embouchure d'Étel, la pointe du Berchis (golfe) et la pointe de Penvins. Ils ont été écartés parce que le géocodage IGN ne connaissait pas leur nom, et aucune autre recherche n'a suivi.
+- Les îles n'avaient jamais été cherchées une à une.
+
+**Fait le 11 déc. par cette session.**
+- Pages lues et sources ajoutées à `data/sources/manuelles.json` : pecheaubar.com (auteurs nommés sur sa page « Qui sommes-nous »), aucoindepeche.fr (Kévin Moineau), peche.com (bar à la mouche en Bretagne).
+- Positions redemandées pour Étel, le Berchis et Penvins, avec des toponymes voisins et des adresses de la Base Adresse Nationale. `scripts/collecte-candidats.mjs` gagne pour cela l'index « address » de la Géoplateforme ; la fiche signale alors une position de repère.
+- Nouveaux candidats :
+  - `arcouest` : pointe de l'Arcouest, face à Bréhat, nommée par pecheaubar.com et carnet-de-peche.com ;
+  - `callot` : île Callot ; le second éditeur, lechasseursousmarin.com, reste à lire.
+- Demande de collecte : `data/spots/collecte/demande.json`, « candidats ». La CI la traite sur la proposition n° 31.
+- Registre de couverture `data/spots/couverture-v3.json` (34 zones). Chaque recherche y est datée, avec ses requêtes, ses pages lues, ce qui a été trouvé et la raison quand rien n'entre.
+- Pare-feu PF-51 (`tests/couverture-v3.mjs`, lancé par la CI) : une zone obligatoire ne peut pas disparaître, et un poste à deux éditeurs ne reste pas en note. En mode `--cloture`, toute zone « a_rechercher » bloque.
+
+**À faire en session 1.**
+1. **Positions.** Récupérer l'artefact « collecte-acces » du passage CI de la proposition n° 31 (sortie `CANDIDAT …`). Choisir à la main le toponyme et la commune d'`etel`, `berchis`, `penvins` et `arcouest`, et les enregistrer dans `data/spots/collecte/candidats-2026-12-11.json`. Puis lancer `node scripts/fiches-candidats.mjs data/spots/collecte/candidats-2026-12-11.json`, la réglementation, la qualification, le registre et les tests. Les fiches portent la date du 11 déc. (champ `date` du candidat).
+2. **Île Callot.** Lire la zone « Île Callot » de lechasseursousmarin.com : si elle nomme le poste, faire la fiche. L'accès par la chaussée submersible, praticable seulement autour de la basse mer (Routard), entre dans la sécurité de la fiche, « à vérifier ».
+3. **Zones encore à rechercher.** Chercher les huit zones « a_rechercher » (rivière d'Auray, rivière de Crac'h, Vilaine, Trieux et Jaudy, Léguer, Île Grande / Milliau / Renote, Rance, Chausey) avec la même méthode. Pour chaque zone, faire la fiche si deux éditeurs nomment le poste, sinon noter la trace datée. `node tests/couverture-v3.mjs --cloture` doit passer avant la clôture de la phase.
+4. **Îles et temps de route.** Vérifier comment le temps de route du BORD (60 min, IGN) traite une île sans pont, et le documenter. Le spot doit apparaître quand la position de référence est sur l'île ; la traversée n'est jamais comptée comme de la route.
+5. **Postes à un seul éditeur.** Sujet à présenter à Félix à part, comme un changement d'un point validé (PF-18). Il peut décider qu'un poste nommé par un seul éditeur de pêche s'affiche en Confiance basse, « à vérifier », jamais dans le Top 3. Sont concernés aujourd'hui : Pont-Lorois, Port-Blanc et Kerners, Penboc'h, pointe sud d'Arzon, trois pointes de Groix, quatre zones de Belle-Île, trois de Rhuys. C'est un enjeu de couverture, avec un risque de fiabilité. Tant que Félix n'a pas décidé, rien n'est publié.

@@ -53,7 +53,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 
 ## Prochaine action
 
-Attendre la décision de Félix sur la phase 10 (rapport § 12). Rien de planifié. Jamais de phase 11 sans son jeton « APPROVED — PROCEED TO PHASE 11 » ; jamais de fusion dans `main`. Si Félix donne l'adresse du relais : l'écrire dans `RELAIS` (`src/core/meteo/vigilance.js`), vérifier la première vraie réponse, relancer les tests.
+Reprise de conformité de la phase 10, en trois sessions : construction le 11 déc. à 19 h 01 (suite à 0 h 01), contrôle le 12 déc. à 5 h 01, correction à 10 h 01 (suite à 15 h 01). Suivre `docs/phases/PHASE-10-CONFORMITE.md`, dont « Icône d'application » (symbole sur marine, Félix 11 déc. 10 h 24) et « Couverture des spots » (Félix 11 déc. 10 h 28). Pour la couverture : la collecte CI des positions d'Étel, du Berchis, de Penvins et de l'Arcouest est demandée sur la proposition n° 31 ; registre `data/spots/couverture-v3.json`, pare-feu PF-51. Jamais de phase 11 sans son jeton « APPROVED — PROCEED TO PHASE 11 » ; jamais de fusion dans `main`. Si Félix donne l'adresse du relais : l'écrire dans `RELAIS` (`src/core/meteo/vigilance.js`), vérifier la première vraie réponse, relancer les tests.
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 

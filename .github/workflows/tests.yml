@@ -78,6 +78,8 @@ jobs:
         run: npm run -s test:spots-v2
       - name: Fiches de spots V3 (schéma § 7.4, aucune perte V2, registre central)
         run: npm run -s test:spots-v3
+      - name: Couverture du catalogue BORD (îles, rias, golfes, estuaires ; PF-51)
+        run: npm run -s test:couverture-v3
       - name: Étude du moteur BORD (phase 6 V3, identités ZINB, Gamma–Poisson, classement proposé, résultats reproductibles)
         run: npm run -s test:etude-moteur
       - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)

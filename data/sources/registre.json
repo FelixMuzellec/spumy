@@ -1,22 +1,22 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 380,
+  "sources": 383,
   "aEvaluer": 258,
-  "avecUrl": 137,
-  "editeurs": 123,
-  "editeurClasse": 365,
-  "groupes": 105,
+  "avecUrl": 140,
+  "editeurs": 124,
+  "editeurClasse": 368,
+  "groupes": 106,
   "parFamille": {
    "1": 26,
    "2": 53,
    "3": 10,
-   "4": 260,
+   "4": 263,
    "6": 19,
    "non fixée": 12
   },
   "parType": {
-   "site, guide ou presse spécialisée": 278,
+   "site, guide ou presse spécialisée": 281,
    "institutionnel ou scientifique": 42,
    "texte réglementaire": 3,
    "administration": 5,
@@ -661,6 +661,33 @@
     "spot:sciotot"
    ],
    "groupe": "editeur:attitude-manche"
+  },
+  {
+   "id": "src-aucoindepeche-morbihan",
+   "texte": "aucoindepeche.fr — « Pêche au bar Morbihan du bord : spots, techniques et leurres »",
+   "editeur": "aucoindepeche.fr",
+   "url": "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Kévin Moineau",
+    "date": "2026-06-06",
+    "url_lue": "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "article de blog, sans méthode publiée",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "une seule voix ; communes rarement données",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-11",
+    "affirmation": "« Pointe du Percho » ; « Pointe Sud d'Arzon » : « Entrée de baie stratégique » ; « Îles du Golfe, Houat et Thinic » : « nécessitent un bateau-taxi » ; « Jetée de Penboc'h » : « des bars postés près des blocs »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:aucoindepeche-fr"
   },
   {
    "id": "src-baiedemorlaix-bzh-149505",
@@ -10852,6 +10879,45 @@
    }
   },
   {
+   "id": "src-peche-com-bar-mouche-bretagne",
+   "texte": "peche.com — « Où pratiquer la pêche du bar à la mouche en Bretagne pour réussir ? »",
+   "editeur": "peche.com",
+   "url": "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "rédaction de peche.com (photos Enjoy Fishing / Jean-Baptiste Vidal)",
+    "date": "non donnée",
+    "url_lue": "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne",
+    "lecture": "extrait de la page renvoyé par le moteur de recherche (lecture directe refusée par le site)",
+    "methode": "article de conseil",
+    "precision": "zone ou lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "pêche à la mouche ; liste « vraiment non exhaustive »",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-11",
+    "affirmation": "« La Ria d'Etel est un coin exceptionnel notamment au Pont de Lorois pour la pêche du bord » ; le golfe du Morbihan, « hot spot » du bar, « sur les pointes qui permettent de pêcher du bord » ; « les îles comme Bréhat »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "peche-com-bateaux-com",
+   "editeur_classe": {
+    "nature": "presse spécialisée en ligne ; articles signés, souvent par des moniteurs-guides de pêche ou des pêcheurs locaux nommés",
+    "domaines": [
+     "halieutique",
+     "technique",
+     "spots (secteurs)"
+    ],
+    "limites": "retours d'expérience : postes rarement précis, conditions de la sortie pas toujours datées ; les deux titres renvoient l'un vers l'autre et forment une seule voix",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "constat": "bateaux.com renvoie vers peche.com (« Retrouvez toute l'actualité de la pêche sur Peche.com ») : un seul groupe d'indépendance (INFÉRÉ) ; articles signés (par exemple Benjamin Le Provost, Jean-Baptiste Vidal, moniteur-guide de pêche), recherche du 23 nov. 2026",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
    "id": "src-peche-com-bc916e",
    "texte": "peche.com — principes des plateaux rocheux et du flot sur estran",
    "editeur": "peche.com",
@@ -11644,6 +11710,43 @@
     "limites": "auteur et date souvent absents ; observations non reproductibles ; à recouper",
     "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
     "famille_inferee": 4,
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-pecheaubar-coins-de-peche",
+   "texte": "pecheaubar.com — « Où pêcher en mer en France : la carte des 25 spots »",
+   "editeur": "pecheaubar.com",
+   "url": "https://pecheaubar.com/sortie-coin-de-peche/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "équipe Peche au bar (fondateurs nommés sur la page « Qui sommes-nous » : Hubert, Vincent et Timothée Guillois, site ouvert en 1999)",
+    "date": "modifiée le 2026-10-15",
+    "url_lue": "https://pecheaubar.com/sortie-coin-de-peche/",
+    "lecture": "page entière (outil de lecture) ; page « Qui sommes-nous » lue pour l'auteur",
+    "methode": "carte de spots par façade, sans méthode publiée",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "auteur de la page non nommé ; coordonnées publiées par l'éditeur jamais reprises (position IGN seulement)",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-11",
+    "affirmation": "« Étel : la barre et le chenal » : « un spot de choix pour le bar et la sole » ; « Paimpol : pointe de l'Arcouest » : « un des meilleurs postes du Trégor pour pêcher le bar au leurre souple » ; « Golfe du Morbihan : Port-Blanc et la pointe de Kerners » : « avec des bars qui travaillent entre les mouillages » ; « Baie de Morlaix : Carantec et l'île Callot » : « c'est le terrain de jeu du bar au leurre souple »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:pecheaubar-com",
+   "editeur_classe": {
+    "nature": "blog ou site de pêcheurs (auteur souvent sous pseudonyme)",
+    "domaines": [
+     "halieutique",
+     "accès"
+    ],
+    "limites": "auteur et date souvent absents ; observations non reproductibles ; à recouper",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
     "classe_le": "2026-11-23"
    }
   },

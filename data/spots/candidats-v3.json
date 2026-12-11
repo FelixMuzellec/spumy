@@ -1,5 +1,5 @@
 {
- "//": "Candidats de la passe exhaustive (5.12, 23 nov. 2026) : postes des quatre zones sans fiche, nommés par au moins deux éditeurs indépendants dans des pages lues. Les positions viennent du géocodage IGN (collecte CI), jamais des sources de pêche. Le toponyme retenu (nom exact et commune) est choisi à la main parmi les résultats de l'IGN : Querqueville n'a pas de toponyme naturel, le port sert de repère (précision 1 km) ; au cap Lévi, le phare marque la pointe.",
+ "//": "Candidats de la passe exhaustive (5.12, 23 nov. 2026) : postes des quatre zones sans fiche, nommés par au moins deux éditeurs indépendants dans des pages lues. Les positions viennent du géocodage IGN (collecte CI), jamais des sources de pêche. Le toponyme retenu (nom exact et commune) est choisi à la main parmi les résultats de l'IGN : Querqueville n'a pas de toponyme naturel, le port sert de repère (précision 1 km) ; au cap Lévi, le phare marque la pointe. Ajouts du 11 déc. 2026 (Félix, 10 h 28, recherche des îles, de la ria d'Étel et du golfe du Morbihan) : variantes de toponymes et requêtes d'adresse (index « address » de la Géoplateforme, lieux-dits de la BAN) pour Étel, le Berchis et Penvins ; nouveaux candidats « arcouest » et « callot » (data/spots/couverture-v3.json).",
  "candidats": [
   {
    "id": "percho",
@@ -61,11 +61,19 @@
    "requete": "Pointe du Berchis",
    "departement": "56",
    "milieu": "pointe rocheuse du golfe du Morbihan (Larmor-Baden)",
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) : pas de fiche tant que la position n'est pas sourcée",
+   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) ; nouvelles requêtes (toponymes voisins et adresses) demandées le 11 déc. 2026",
    "autres_requetes": [
     "Le Berchis",
-    "Berchis"
-   ]
+    "Berchis",
+    "Plage du Berchis",
+    "Pointe de Berchis",
+    "Locmiquel"
+   ],
+   "requetes_adresse": [
+    "Berchis, Larmor-Baden",
+    "Chemin du Berchis, Larmor-Baden"
+   ],
+   "date": "2026-12-11"
   },
   {
    "id": "begenaud",
@@ -179,9 +187,17 @@
    "autres_requetes": [
     "Barre d'Etel",
     "Embouchure de la rivière d'Étel",
-    "Plage de Kervégant"
+    "Plage de Kervégant",
+    "Pointe du Mât Fenoux",
+    "Le Magouër",
+    "Pointe du Magouër"
    ],
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) : pas de fiche tant que la position n'est pas sourcée"
+   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) ; nouvelles requêtes (toponymes voisins et adresses) demandées le 11 déc. 2026",
+   "requetes_adresse": [
+    "Le Magouër, Plouhinec",
+    "Quai d'Étel, Étel"
+   ],
+   "date": "2026-12-11"
   },
   {
    "id": "perherel",
@@ -308,7 +324,15 @@
    "requete": "Pointe de Penvins",
    "departement": "56",
    "milieu": "éperon rocheux entre la plage et la sortie de la rivière de Pénerf (Sarzeau)",
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes dans le département (géocodage du 23 nov. 2026) : pas de fiche tant que la position n'est pas sourcée"
+   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes dans le département (géocodage du 23 nov. 2026) ; nouvelles requêtes (toponymes voisins et adresses) demandées le 11 déc. 2026",
+   "autres_requetes": [
+    "Penvins",
+    "Chapelle Notre-Dame de la Côte"
+   ],
+   "requetes_adresse": [
+    "Penvins, Sarzeau"
+   ],
+   "date": "2026-12-11"
   },
   {
    "id": "chatsgroix",
@@ -403,6 +427,34 @@
    ],
    "toponyme": "Île Tatihou",
    "commune": "Saint-Vaast-la-Hougue"
+  },
+  {
+   "id": "arcouest",
+   "nom": "Pointe de l'Arcouest",
+   "requete": "Pointe de l'Arcouest",
+   "departement": "22",
+   "milieu": "pointe rocheuse face à l'île de Bréhat (Ploubazlanec)",
+   "autres_requetes": [
+    "L'Arcouest",
+    "Embarcadère de l'Arcouest"
+   ],
+   "requetes_adresse": [
+    "L'Arcouest, Ploubazlanec"
+   ],
+   "date": "2026-12-11"
+  },
+  {
+   "id": "callot",
+   "nom": "Carantec : île Callot",
+   "requete": "Île Callot",
+   "departement": "29",
+   "milieu": "île de la baie de Morlaix reliée à marée basse par une chaussée submersible",
+   "autres_requetes": [
+    "Ile Callot",
+    "Chapelle Notre-Dame de Callot"
+   ],
+   "date": "2026-12-11",
+   "second_editeur_a_lire": "pecheaubar.com nomme l'île Callot pour le bar ; lechasseursousmarin.com a une zone « Île Callot » dont le texte n'est pas encore lu : pas de fiche avant cette lecture (deux éditeurs indépendants, PF-18)"
   }
  ]
 }
