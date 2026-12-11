@@ -84,7 +84,8 @@ Conséquences :
 - Une session qui trouve la précédente en cours (dernier commit de moins de 20 minutes) ne fait rien.
 
 **Livraison à Félix.** C'est ainsi que Claude lit « m'envoyer une version aboutie », ce que Félix peut corriger. Quand toute la barre de sortie est remplie et prouvée :
-- la version de contrôle est mise en ligne à l'adresse de la V3, `/spumy/bord-v3/`. Félix y a déjà placé la V3 le 11 déc. ; la V2 publiée ne change pas. Le retour arrière est documenté ;
-- Félix reçoit le lien et le rapport, et la phase lui est soumise.
+- la mise à jour de la V3 en ligne (`/spumy/bord-v3/`, où Félix a placé la V3 le 11 déc.) est préparée en proposition vers `main`, en brouillon, CI verte ; la V2 publiée ne change pas ; le retour arrière est documenté ;
+- Félix reçoit le rapport et le lien de la proposition, et la phase lui est soumise ;
+- la fusion, donc la mise en ligne, se fait seulement avec son accord explicite (règle du dépôt, inchangée).
 
-Si la barre n'est pas remplie, rien n'est mis en ligne : Félix reçoit l'état exact et ce qui manque.
+Si la barre n'est pas remplie, aucune proposition n'est faite : Félix reçoit l'état exact et ce qui manque.
