@@ -129,7 +129,7 @@ export const REGLES = [
       v3: { etat: "controle", gardes: [["tests/spots-v3.mjs", "Texte privé (décision de Félix"]] },
     } },
   { id: "PF-18", titre: "Sources : pages publiques seulement (ni page de membre, ni connexion), deux éditeurs indépendants ; coordonnées de carnet-de-peche.com jamais reprises ; données OpenStreetMap jamais stockées",
-    sources: ["23 nov. 2026, 23 h 10"], portee: "produit",
+    sources: ["23 nov. 2026, 23 h 10", "11 déc. 2026, vers 10 h 51"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/spots-v3.mjs", "une source privée bloque"], [PF, "coordonnées tirées de carnet-de-peche.com ou d'OpenStreetMap"]] },
