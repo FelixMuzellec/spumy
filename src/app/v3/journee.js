@@ -112,7 +112,8 @@ export const CARTES_HOME = 3;
 
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
 export function phrase(top, nAVerifier) {
-  if (!top.length) return nAVerifier ? "Aucun spot vérifié aujourd'hui · voici les mieux notés, sécurité non vérifiée" : "Aucun spot vérifié aujourd'hui";
+  // Phrase courte : elle doit tenir sans défiler à 320 px (T-AFF-11) ; les cartes « Sécurité non vérifiée » disent la suite.
+  if (!top.length) return "Aucun spot vérifié aujourd'hui";
   const s = top[0];
   return `Meilleur créneau vérifié : ${s.nom}, ${s.fenetre} (${s.fav.texte})`;
 }

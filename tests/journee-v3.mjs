@@ -76,7 +76,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 // ——— T-AFF-07 : Top vide ———
 {
   const p = phrase([], 12);
-  t("T-AFF-07 : Top vide : « Aucun spot vérifié aujourd'hui », sans heure ni nom", p === "Aucun spot vérifié aujourd'hui · voici les mieux notés, sécurité non vérifiée" && phrase([], 0) === "Aucun spot vérifié aujourd'hui");
+  t("T-AFF-07 : Top vide : « Aucun spot vérifié aujourd'hui », sans heure ni nom", p === "Aucun spot vérifié aujourd'hui" && phrase([], 0) === p);
   // Décision de Félix (11 déc. 2026) : Home a 3 cartes ; les non vérifiés complètent, à part, les mieux notés d'abord ;
   // jamais un non recommandé ; le Top du moteur n'est pas changé.
   const ok3 = J.top.length + J.candidats.length === Math.min(3, J.top.length + J.aVerifier.length);
