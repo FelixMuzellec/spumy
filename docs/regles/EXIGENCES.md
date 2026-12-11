@@ -6,10 +6,10 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 52
+- acceptée : 53
 - tenue sur le prototype : 7
 - spécifiée et éprouvée sur l'étude : 6
-- écart : 15
+- écart : 14
 - à faire : 17
 - à décider : 1
 
@@ -96,7 +96,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | UX-06 | 3, 14 | à faire, phase 14 | — |
 | UX-07 | 3 | écart, acceptation finale en phase 12 | aucune capture au chargement ne vérifie l'absence de « à vérifier » provisoire |
 | UX-08 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
-| UX-09 | 3, 10 | écart, acceptation finale en phase 12 | Home : photo automatique marquée « Illustration », phrase de synthèse et bande de 24 h tenues ; photo choisie dans Profil et partie haute fixe au défilement non construites ; `tests/bord-v3.mjs` |
+| UX-09 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | OFF-01 | 4 | acceptée | `tests/upgrade.mjs`, `tests/bord-v3.mjs` |
 | OFF-02 | 3, 13 | à faire, phase 13 | — |
 | OFF-03 | 10 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` |

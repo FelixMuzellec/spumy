@@ -11,8 +11,8 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | Mesure | Nombre |
 | --- | --- |
 | Exigences de la phase 10 (tracabilite.json) | 82 |
-| … état `accepte` | 45 |
-| … état `ecart` | 11 |
+| … état `accepte` | 46 |
+| … état `ecart` | 10 |
 | … état `prototype` | 7 |
 | … état `sans état` | 13 |
 | … état `specifie` | 6 |
@@ -96,7 +96,7 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | UX-06 | WCAG 2.2 AA mesuré ; largeurs 320, 375, 390 px et ordinateur ; thème Plein soleil ; mouvement réduit | BORD | sans état | aucun | à faire |
 | UX-07 | Le chargement n'affiche pas de statut provisoire comme s'il était réel | BORD | ecart | aucun |  (écrit pour la phase 12 : non décidé par Félix) |
 | UX-08 | On change d'onglet en le touchant ; glisser la barre fait apparaître les autres onglets (défilement par onglet entier, repère de suite, onglet actif toujours visible) ; le contenu ne change pas d'onglet par glissement ; sans animation si le mouvement est réduit | BORD | accepte | `tests/bord-v3.mjs` « UX-08 : Journal atteint au clavier » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
-| UX-09 | Home : photo de fond (automatique selon les conditions, ou choisie dans Profil), marquée « Illustration », et phrase de synthèse de la pêche probable, horaires compris ; bande de 24 h colorée heure par heure selon le score réel ; partie haute (marque, Shore / Offshore, lieu, jours) fixe en faisant défiler, resserrée (V3-028) | BORD | ecart | `tests/bord-v3.mjs` « chaque photo marquée « Illustration » » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer |  (écrit pour la phase 12 : non décidé par Félix) |
+| UX-09 | Home : photo de fond (automatique selon les conditions, ou choisie dans Profil), marquée « Illustration », et phrase de synthèse de la pêche probable, horaires compris ; bande de 24 h colorée heure par heure selon le score réel ; partie haute (marque, Shore / Offshore, lieu, jours) fixe en faisant défiler, resserrée (V3-028) | BORD | accepte | `tests/bord-v3.mjs` « chaque photo marquée « Illustration » » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « PRO-03 : la photo choisie est celle de Home » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « UX-09 : en faisant défiler, la partie haute reste  » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « T-AFF-11 ${nom} : phrase de synthèse visible sans  » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
 | OFF-01 | Application installable, cache versionné | BORD | accepte | `tests/upgrade.mjs` « la nouvelle version marche hors ligne » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « OFF-01 : application installable (aucune erreur d' » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
 | OFF-02 | États affichés : disponible hors ligne, obsolète, connexion requise, synchronisé, en attente, échec de synchronisation | BORD | sans état | aucun | à faire |
 | OFF-03 | Une donnée en cache affiche son âge, jamais « en direct » | BORD | accepte | `tests/presentation-v3.mjs` « OFF-03 âge » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « source et âge de la météo écrits » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
