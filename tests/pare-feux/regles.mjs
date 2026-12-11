@@ -92,7 +92,7 @@ export const REGLES = [
         aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
     } },
   { id: "PF-10", titre: "Logo BRAND : le dessin du poisson et l'orange #C76A31 ne changent jamais (ni recoloration, ni filtre, ni transparence)",
-    sources: ["CLAUDE.md « Logo BRAND »", "V3-002"], portee: "produit",
+    sources: ["CLAUDE.md « Logo BRAND »", "V3-002", "11 déc. 2026, 10 h 21"], portee: "produit",
     versions: {
       v2: { etat: "controle", gardes: [["tests/brand.py", "orange de l'aplat"], [PF, "icône de guide différente de l'icône SPUMY"]] },
       v3: { etat: "controle", gardes: [["tests/brand.py", "orange de l'aplat"], ["tests/design-v3.mjs", "brand-logo-orange = #C76A31"], ["tests/prototype-v3.mjs", "logo complet sur le fond crème d'origine"]] },

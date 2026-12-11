@@ -90,18 +90,37 @@ Conséquences :
 
 Si la barre n'est pas remplie, aucune proposition n'est faite : Félix reçoit l'état exact et ce qui manque.
 
-## Icône d'application (question de Félix, 11 déc. 2026, 10 h 17)
+## Icône d'application (Félix, 11 déc. 2026, 10 h 17 à 10 h 24)
 
-Félix demande si l'icône de l'application sur le téléphone sera bien le poisson avec le cercle orange.
+Félix a demandé si l'icône du téléphone serait le poisson avec le cercle orange. Claude a répondu que oui, avec le médaillon sur fond crème. Félix : « Non ce n'est pas l'icône validé de l'application ». Sur une planche de trois icônes, il a choisi le n° 2, « symbole sur marine » (décision au journal ; modifie V3-027, « icônes sur le fond crème »).
+
+**Icône validée.** Le symbole de la correction du 23 nov., c'est-à-dire le disque orange et le poisson sans anneau crème (`assets/brand/v3/spumy-symbole-744.png`), posé sur le marine de l'application, #172B3A (`PALETTE.navy`), comme sur la maquette Home (`docs/design/maquettes-v6/home.jpg`). Planche montrée à Félix : symbole à 84 % du côté, coins arrondis par le téléphone.
 
 Constat (Claude, 11 déc. 2026, vers 10 h 20) :
-- VÉRIFIÉ : les icônes de la V3 (`assets/brand/v3/` : iPhone 180 px, 192 et 512 px, version « maskable » 512 px) sont le médaillon de la marque, le poisson sur le disque orange, sur le fond crème d'origine. Elles sont dérivées de `assets/brand/sources/spumy.jpg` sans retouche du dessin ni des couleurs (`assets/brand/v3/ORIGINE.txt`).
-- VÉRIFIÉ : la V3 publiée (`bord-v3/index.html` sur `main`) déclare l'icône iPhone et la petite icône d'onglet, mais aucun fichier d'installation (manifeste) ; le script `scripts/build-bord-v3.mjs` n'en produit pas.
-- INFÉRÉ : sur iPhone, « Sur l'écran d'accueil » affiche donc bien le médaillon. Sur Android, sans manifeste, la V3 ne s'installe pas comme une application ; le navigateur crée un simple raccourci, dont il choisit lui-même l'icône.
+- VÉRIFIÉ : les icônes actuelles de la V3 (`assets/brand/v3/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`, `favicon-32.png`) sont le médaillon sur fond crème : ce n'est pas l'icône validée.
+- VÉRIFIÉ : la V3 publiée (`bord-v3/index.html` sur `main`) déclare l'icône iPhone et l'icône d'onglet, mais aucun fichier d'installation (manifeste) ; `scripts/build-bord-v3.mjs` n'en produit pas.
+- INFÉRÉ : sans manifeste, la V3 ne s'installe pas comme une application sur Android ; le navigateur crée un raccourci dont il choisit l'icône.
 
-À faire en session 1 (exigence OFF-01, « Application installable ») :
-- un manifeste propre à la V3, avec le nom SPUMY, les icônes de `assets/brand/v3/` (dont la version « maskable », dont la zone sûre garde le disque entier sous un masque rond) et un identifiant distinct de celui de la V2 ;
-- un test qui vérifie que la page déclare ce manifeste, que chaque icône déclarée existe, et que ces icônes sont celles de `assets/brand/v3/`, sans copie retouchée ;
-- l'icône d'écran d'accueil ajoutée à la comparaison écran par écran (iPhone et Android).
+À faire en session 1 (exigences OFF-01, « Application installable », et PF-10) :
+1. Régénérer les cinq icônes de la V3 depuis `spumy-symbole-744.png` sur un fond plein #172B3A, par `scripts/logos-v3.py`, réduction Lanczos seulement :
+   - 192 et 512 px : symbole à 84 % du côté ;
+   - version à masque (Android) : symbole entier dans la zone sûre de 80 % ;
+   - iPhone 180 px : fond plein, sans transparence, car iOS remplit le transparent en noir ;
+   - onglet 32 px.
+2. Étendre `tests/brand.py` :
+   - pixels du poisson et du disque identiques à ceux du symbole réduit, orange ±2 ;
+   - fond #172B3A, sans aucun anneau crème ;
+   - contrôle négatif : l'ancienne icône sur fond crème est refusée.
+3. Mettre à jour `assets/brand/v3/ORIGINE.txt` et `docs/design/BRAND-MANIFEST.md`.
+4. Garde de la maquette : `tests/prototype-v3.mjs` attend aujourd'hui le « logo complet sur le fond crème d'origine » pour l'écran de lancement, qui n'est pas l'icône. Ne pas toucher à l'écran de lancement sans décision de Félix.
+5. Manifeste propre à la V3 :
+   - nom SPUMY ;
+   - ces icônes ;
+   - `theme_color` et `background_color` #172B3A ;
+   - un identifiant distinct de celui de la V2.
 
-Le fonctionnement hors ligne et la synchronisation suivent le cahier des charges : la synchronisation relève de la phase 13.
+   Un test vérifie que la page le déclare et que chaque icône déclarée existe et vient de `assets/brand/v3/`.
+6. Vérifier à taille réelle (captures 180 et 48 px) que le bout de la queue, sombre sur le marine, reste lisible. Le poisson ne se retouche jamais ; si la lisibilité pose problème, la question va à Félix.
+7. Ajouter l'icône d'écran d'accueil (iPhone et Android) à la comparaison écran par écran.
+
+Les icônes de la V2 en ligne ne changent pas : elles seront remplacées quand la V3 remplacera la V2. Le hors-ligne et la synchronisation suivent le cahier des charges ; la synchronisation relève de la phase 13.
