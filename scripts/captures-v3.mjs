@@ -12,6 +12,10 @@ import { chromium } from "playwright";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(root, "docs/rapports/v3/captures-phase-10");
 const PREFIXE = process.argv.includes("--prefixe") ? process.argv[process.argv.indexOf("--prefixe") + 1] : "v3";
+// Thème du système simulé (Félix, 11 déc. 2026, 20 h 39 : « Tu ne m'as pas présenté de version claire et foncée ») :
+// « --theme sombre » ou « --theme clair » ; par défaut, celui du navigateur sans préférence (clair).
+const THEME = process.argv.includes("--theme") ? process.argv[process.argv.indexOf("--theme") + 1] : null;
+const COULEURS = THEME === "sombre" ? "dark" : THEME === "clair" ? "light" : undefined;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -30,7 +34,7 @@ const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
 
 const browser = await chromium.launch();
 async function ouvrir(url, vue) {
-  const ctx = await browser.newContext({ viewport: vue, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+  const ctx = await browser.newContext({ viewport: vue, ...(COULEURS ? { colorScheme: COULEURS } : {}), permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();

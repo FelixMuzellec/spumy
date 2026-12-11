@@ -31,7 +31,7 @@ Les règles vivent dans les tests : ne pas les recopier dans les messages ni les
 - Qualité de chaque phase (Félix, 11 déc. 2026, 11 h 22 ; complète le § 16 du référentiel) :
   1. trois temps : construction, contrôle par une session séparée qui n'a rien produit (rapport `docs/rapports/v3/PHASE-NN-CONTROLE.md`), puis correction ;
   2. la liste des critères de fin est tirée du cahier des charges (identifiants `T-` et `AC-`) ; chaque critère a un test qui existe et passe ; un écart n'est accepté que sur décision datée de Félix ;
-  3. chaque écran est capturé (téléphone et ordinateur) et comparé au prototype validé et au Design System ; les captures vont à Félix avant sa validation ;
+  3. chaque écran est capturé (téléphone et ordinateur, en thème clair et en thème foncé ; Félix, 11 déc. 2026, 20 h 40) et comparé au prototype validé et au Design System ; les captures vont à Félix avant sa validation ;
   4. tout « reste à faire » a sa phase de rattachement et bloque la clôture tant qu'il est ouvert ;
   5. chaque décision de Félix liste tous les endroits où elle s'applique, avec un test pour chacun.
 

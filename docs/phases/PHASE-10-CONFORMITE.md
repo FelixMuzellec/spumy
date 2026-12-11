@@ -55,7 +55,7 @@ Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise 
 
 1. **Exigences.** Toutes les exigences BORD de la phase 10 sont `accepte`, avec des tests qui existent et passent. Les seules exceptions sont les reports décidés par Félix lui-même, datés dans le journal.
 2. **Tests d'acceptation.** Tous les identifiants `T-…` et `AC-…` de `07-ACCEPTATION-ET-TESTS.md` qui relèvent du BORD de la phase 10 existent dans les tests et sont verts.
-3. **Écrans.** Aucun écart non décidé avec le cahier des charges, le prototype validé et le Design System, sur téléphone (320 et 390 px) et sur ordinateur. Les captures avant et après sont jointes au registre. Les décisions de Félix du 11 déc. sont respectées (Home à 5 cartes dont une très proche ; sur la carte, seulement les dangers avérés).
+3. **Écrans.** Aucun écart non décidé avec le cahier des charges, le prototype validé et le Design System, sur téléphone (320 et 390 px) et sur ordinateur, en thème clair et en thème foncé (Félix, 11 déc. 2026, 20 h 40 : « Tu ne m'as pas présenté de version claire et foncée » ; `node scripts/captures-v3.mjs --prefixe clair --theme clair` et `--prefixe sombre --theme sombre`). Les captures avant et après sont jointes au registre. Les décisions de Félix du 11 déc. sont respectées (Home à 5 cartes dont une très proche ; sur la carte, seulement les dangers avérés).
 4. **Accessibilité.** WCAG 2.2 AA : aucune violation sérieuse ou critique d'axe sur chaque écran ; clavier, texte agrandi à 200 % et mode plein soleil vérifiés.
 5. **Performance avec qualité.**
    - Budgets validés tenus (blocage ≤ 200 ms, au plus 16 tuiles et 400 Ko au premier affichage de la carte, K-22 et K-23 mesurés en laboratoire).
@@ -82,6 +82,8 @@ Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise 
 La barre compte donc **13 critères**. Les critères 11 et 12 ont été ajoutés le 11 déc. vers 11 h 10, à la question de Félix « C'est inscrit dans la phase 10 ? ». Le critère 13 a été ajouté à 11 h 22. Une session dont la consigne parle de « 10 » ou de « 12 critères » applique les 13.
 
 ## Organisation en trois sessions (Félix, 11 déc. 2026, 10 h 01)
+
+> **Remplacée le 11 déc. 2026 à 20 h 40** : à la demande de Félix, la suite de la phase 10 se fait en dix sessions à partir du jeudi 17 déc. à 8 h 01 ; le déroulé est dans `docs/phases/PHASE-10-SESSIONS.md`. Le texte ci-dessous reste comme trace.
 
 Félix : « Ça serait trop long. Tu dois m'envoyer une version aboutie top tier respectant scrupuleusement le cahier des charges que l'on s'est fixé pendant notre conversation. Si cela nécessite 3 sessions avec une version de contrôle et de correction. Fais le. »
 

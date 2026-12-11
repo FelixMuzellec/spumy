@@ -132,6 +132,17 @@
       "ecart": "ajout manuel d'un spot privé absent de la V3",
       "captures": [],
       "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte (thème foncé)",
+      "largeur": "320, 390",
+      "reference": "Design System (thème sombre « nuit marine », src/design/v3/tokens.js) ; prototype validé",
+      "ecart": "en thème foncé, la partie haute posée sur la carte est délavée : mot SPUMY presque invisible, barre « Ma position » et filtres grisés et translucides, nom du spot en blanc sur le fond de carte clair (relevé le 11 déc. 2026 à 20 h 45, à la demande de Félix : « Tu ne m'as pas présenté de version claire et foncée »)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/sombre-carte-390.png",
+        "docs/rapports/v3/captures-phase-10/clair-carte-390.png"
+      ],
+      "etat": "ouvert"
     }
   ]
 }

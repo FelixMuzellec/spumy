@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 5 reportées par Félix ; 0 critères verts sur 195, 17 reportés par Félix ; 7 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 5 reportées par Félix ; 0 critères verts sur 195, 17 reportés par Félix ; 8 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754ae5444987` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -21,7 +21,7 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | … absents de tout test lancé | 123 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 7 |
+| Écarts d'écran ouverts | 8 |
 
 ## Exigences
 
@@ -327,3 +327,4 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Fiche | 390 | prototype spot.jsx ; SPOT-02, SPOT-03, SPOT-05 ; AC-P3-02 à AC-P3-05 | fiche sans photo « Illustration », sans pression ni lune parmi les indicateurs du jour, sans « Leurres conseillés » (faits le 11 déc. : sécurité au premier écran, courbe de marée et heures favorables, indicateurs sourcés, marée et fenêtres, approche, stratégie, « Pourquoi ? » dans l'ordre du contrat, réglementation règle par règle, sources) | `docs/rapports/v3/captures-phase-10/avant-fiche-390.png` `docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png` | ouvert |
 | Comparaison | 390 | prototype ; T-CMP-01 ; AC-P6-01 à 03 | écran de comparaison de deux spots absent |  | corrige (`tests/bord-v3.mjs`) |
 | Ajout d'un spot | 390 | SPOT-06 ; T-SPOT-01 | ajout manuel d'un spot privé absent de la V3 |  | ouvert |
+| Carte (thème foncé) | 320, 390 | Design System (thème sombre « nuit marine », src/design/v3/tokens.js) ; prototype validé | en thème foncé, la partie haute posée sur la carte est délavée : mot SPUMY presque invisible, barre « Ma position » et filtres grisés et translucides, nom du spot en blanc sur le fond de carte clair (relevé le 11 déc. 2026 à 20 h 45, à la demande de Félix : « Tu ne m'as pas présenté de version claire et foncée ») | `docs/rapports/v3/captures-phase-10/sombre-carte-390.png` `docs/rapports/v3/captures-phase-10/clair-carte-390.png` | ouvert |
