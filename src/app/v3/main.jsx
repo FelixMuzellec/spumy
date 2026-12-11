@@ -105,24 +105,74 @@ function Bande({ bande }) {
 
 // ——— Home ———
 
-function HomeTop({ pos, ouvrirPosition }) {
+/** Jours (C-04) : Aujourd'hui, Demain, 7 jours ; le choix est gardé entre les onglets. */
+const JOURS_C04 = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
+
+/**
+ * Haut de Home (maquette de Félix, V3-028 ; prototype validé HomeTop) : logo, SPUMY et slogan, cartes Shore et Offshore,
+ * lieu, jours. En faisant défiler, il se resserre en une bande fixe (mode, lieu, jour) et reprend sa taille en remontant
+ * (UX-09).
+ */
+function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
+  const fin = useRef(/** @type {HTMLSpanElement | null} */ (null));
+  const [serre, setSerre] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || !fin.current) return undefined;
+    const io = new IntersectionObserver(([e]) => setSerre(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(fin.current); return () => io.disconnect();
+  }, []);
+  const suivant = JOURS_C04[(JOURS_C04.findIndex(([k]) => k === jour) + 1) % 3][0];
   return (
-    <div className="htop6">
-      <div className="hbrand6">
-        <img src={brandSrc("spumy-symbole-256.png")} alt="" width="60" height="60" />
-        <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
-        <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
+    <>
+      <div className="htop6">
+        <div className="hbrand6">
+          <img src={brandSrc("spumy-symbole-256.png")} alt="" width="60" height="60" />
+          <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
+          <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
+        </div>
+        <div className="modes6" role="group" aria-label="Mode">
+          <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
+          <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
+        </div>
+        <div className="place6 home">
+          <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+            <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
+          </button>
+        </div>
+        <div className="chips6 days6" role="group" aria-label="Jour">
+          {JOURS_C04.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}
+        </div>
+        <span ref={fin} className="htop6-end" aria-hidden="true" />
       </div>
-      <div className="modes6" role="group" aria-label="Mode">
-        <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
-        <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
+      <div className={`hbar6${serre ? " on" : ""}`} aria-hidden={!serre} inert={serre ? undefined : ""}>
+        <div className="mode6 sm" role="group" aria-label="Mode">
+          <a className="mode6-l" aria-current="page" href="#home"><img src={brandSrc("inshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Shore</span></a>
+          <a className="mode6-l" href="../index.html"><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Offshore</span></a>
+        </div>
+        <button className="hbar6-place" onClick={ouvrirPosition}><Icon name="pin" size={18} /><span>{pos ? pos.label : "Position"}</span></button>
+        <button className="hbar6-day" onClick={() => setJour(suivant)} aria-label={`Jour : ${JOURS_C04.find(([k]) => k === jour)?.[1]} ; passer à ${JOURS_C04.find(([k]) => k === suivant)?.[1]}`}>{JOURS_C04.find(([k]) => k === jour)?.[1]}</button>
       </div>
-      <div className="place6 home">
-        <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
-          <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
-        </button>
-      </div>
-    </div>
+    </>
+  );
+}
+
+/** Vue « 7 jours » (C-04) : pour chaque jour couvert par la prévision, le meilleur spot vérifié et son créneau ; sinon ce
+ * qui manque, et le mieux noté des spots non vérifiés, nommé comme tel. Aucune journée n'est inventée au-delà de la prévision. */
+function Semaine({ semaine, aller }) {
+  return (
+    <section className="sect" aria-labelledby="h-sem"><div><h2 className="sect-h" id="h-sem">7 jours</h2>
+      <p className="sect-sub">Le meilleur spot vérifié de chaque jour, à moins d'1 h de route ; la prévision s'affine en approchant du jour.</p></div>
+      <ul className="list semaine-v3">{semaine.map((d) => {
+        const v = d.journee?.verifies[0] ?? null, c = d.journee?.candidats[0] ?? null;
+        return (
+          <li key={d.date} className="card jour-v3"><b>{d.libelle}</b>
+            {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
+              : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
+                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => aller("spot", c.id)}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
+          </li>
+        );
+      })}</ul>
+    </section>
   );
 }
 
@@ -172,9 +222,10 @@ function LigneSpot({ v, aller }) {
   );
 }
 
-function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPosition, aller, enLigne }) {
+function Home({ etat, pos, posEtat, journee, semaine, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller }) {
   const hero = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.label ?? "" })?.id ?? null, [pos?.label]);
-  const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} />;
+  const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
+  const quand = jour === "demain" ? "demain" : "aujourd'hui";
   if (!pos) {
     return (
       <div className="screen flush home6">{top}
@@ -200,11 +251,11 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
       </section>
       <div className="screen home">
         {posEtat.cle !== "ok" && <p className="why" role="status"><Icon name="info" size={16} /> {posEtat.quoi} : {posEtat.queFaire}.</p>}
-        {!j ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
+        {jour === "semaine" && semaine ? <Semaine semaine={semaine} aller={aller} /> : !j ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
           <>
             <section className="sect" aria-labelledby="h-reco">
               <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
-                <p className="sect-sub">{j.verifies.length === 0 ? "Aucun spot vérifié à moins d'1 h de route aujourd'hui" : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
+                <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
               {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
               {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
               {j.candidats.length > 0 && (
@@ -325,6 +376,7 @@ function App() {
   const [soleil, setSoleilEtat] = useState(() => { try { return localStorage.getItem("spumy:v3:soleil") === "1"; } catch { return false; } });
   const setSoleil = useCallback((/** @type {boolean} */ b) => { setSoleilEtat(b); try { localStorage.setItem("spumy:v3:soleil", b ? "1" : "0"); } catch { /* préférence de la visite */ } }, []);
   const [choisi, setChoisiEtat] = useState(/** @type {string | null} */ (null));
+  const [jour, setJour] = useState(/** @type {"aujourdhui" | "demain" | "semaine"} */ ("aujourdhui"));
 
   useEffect(() => { const f = () => setNav(lireAncre()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   // Thème du système, posé en attribut comme dans le prototype validé (les variables V6 suivent [data-theme]).
@@ -389,9 +441,21 @@ function App() {
 
   const journee = useMemo(() => {
     if (!pos || !donnees || !meteo) return null;
-    return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourParis(maintenant), registre: donnees.registre, series: meteo.series,
-      trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant) });
-  }, [pos, donnees, meteo, trajets, maintenant, vigilance]);
+    return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourParis(maintenant + (jour === "demain" ? 864e5 : 0)), registre: donnees.registre, series: meteo.series,
+      trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant), quand: jour === "demain" ? "demain" : "aujourd'hui" });
+  }, [pos, donnees, meteo, trajets, maintenant, vigilance, jour]);
+  // « 7 jours » (C-04) : une journée par jour couvert par la prévision reçue ; au-delà, « prévision non disponible ».
+  const semaine = useMemo(() => {
+    if (jour !== "semaine" || !pos || !donnees || !meteo) return null;
+    const fin = Math.max(0, ...Object.values(meteo.series).filter(Boolean).map((x) => x.t[x.t.length - 1] ?? 0)) * 1000;
+    const libelle = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" });
+    return Array.from({ length: 7 }, (_, k) => {
+      const ms = maintenant + k * 864e5, date = jourParis(ms);
+      const couvert = fin >= Date.parse(`${date}T20:00:00Z`);
+      return { date, libelle: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : libelle.format(ms), journee: couvert ? journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: date, registre: donnees.registre,
+        series: meteo.series, trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant) }) : null };
+    });
+  }, [jour, pos, donnees, meteo, trajets, maintenant, vigilance]);
 
   const infoMeteo = useMemo(() => {
     const i = meteo ? Object.values(meteo.infos).find(Boolean) : null;
@@ -438,7 +502,7 @@ function App() {
   else if (page === "journal") corps = <Journal />;
   else if (page === "grammage") corps = <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.fiche]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} />;
-  else corps = <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} enLigne={enLigne} />;
+  else corps = <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} semaine={semaine} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} />;
 
   return (
     <div className={`app page-v3-${page}${page === "carte" ? " page-carte" : ""}`}>

@@ -67,3 +67,11 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 /* Hors ligne signalé en permanence (AC-P13-04, PT9-14) : bandeau fixe en haut de chaque écran, sur les jetons. */
 .horsligne6 { position: sticky; top: 0; z-index: 20; display: flex; gap: var(--sp-2); align-items: center; margin: 0; padding: var(--sp-2) var(--gutter);
   background: var(--surface-sunken); color: var(--text-primary); border-bottom: 1px solid var(--border-strong); font-size: 14px; }
+/* Mode actif sur Home (prototype validé : carte choisie bordée d'orange) ; jours (C-04) ; vue « 7 jours ». */
+a.modecard6[aria-current="page"] { background: var(--v6-card-on); border: 1.5px solid color-mix(in srgb, var(--v6-orange) 88%, black); }
+a.modecard6:not([aria-current]) { opacity: .86; }
+.hbar6 .mode6 a.mode6-l { display: inline-flex; align-items: center; gap: 6px; }
+.hbar6 .mode6 img { border-radius: 6px; }
+.semaine-v3 { display: grid; gap: var(--sp-2); padding: 0; list-style: none; }
+.semaine-v3 .jour-v3 { display: grid; gap: 4px; }
+.semaine-v3 .jour-v3 b:first-child { text-transform: capitalize; }

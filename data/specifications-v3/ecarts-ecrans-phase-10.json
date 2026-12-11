@@ -7,12 +7,16 @@
       "ecran": "Home",
       "largeur": "320, 390, 1 280",
       "reference": "prototype home.jsx ; maquette home.jpg ; UX-09",
-      "ecart": "sélecteur de jours « Aujourd'hui · Demain · 7 jours » absent de la partie haute",
+      "ecart": "photo de fond non choisie dans Profil (la partie haute fixe au défilement est faite le 11 déc., testée : « UX-09 : en faisant défiler »)",
       "captures": [
         "docs/rapports/v3/captures-phase-10/proto-home-390.png",
         "docs/rapports/v3/captures-phase-10/avant-home-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "C-04 : Aujourd'hui, Demain, 7 jours ; Aujourd'hui choisi au départ"
+      ]
     },
     {
       "ecran": "Home",
@@ -23,13 +27,17 @@
         "docs/rapports/v3/captures-phase-10/proto-home-390.png",
         "docs/rapports/v3/captures-phase-10/avant-home-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "UX-05 : la carte du mode actif (Shore) est marquée comme choisie"
+      ]
     },
     {
       "ecran": "Home",
       "largeur": "390",
       "reference": "UX-09 ; V3-028",
-      "ecart": "partie haute (marque, Shore / Offshore, lieu, jours) non fixe au défilement ; photo de fond non choisie dans Profil",
+      "ecart": "photo de fond non choisie dans Profil (la partie haute fixe au défilement est faite le 11 déc., testée : « UX-09 : en faisant défiler »)",
       "captures": [
         "docs/rapports/v3/captures-phase-10/avant-home-entiere-390.png"
       ],

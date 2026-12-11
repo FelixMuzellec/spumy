@@ -71,7 +71,7 @@ export function vueSpot(spot, j, trajet, groupe) {
  * @param {{ spots: SpotV3[], dateISO: string, registre: import("../../bord/v3/creneaux.js").RegistrePorts,
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
  *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
- *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null } }} o
+ *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string }} o
  * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot ; sinon `vigilance` vaut pour tous.
  */
 export function journeeBord(o) {
@@ -106,7 +106,7 @@ export function journeeBord(o) {
   // d'abord). Le Top du moteur n'est pas changé (PF-27, REC-05) : un non vérifié n'y entre jamais.
   const { verifies, candidats } = cartesHome([...top, ...documentes], aVerifier);
   return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
-    phrase: phrase(top, aVerifier.length), bande: bande24h(top) };
+    phrase: phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
 }
 
 /** Cartes de Home (Félix, 11 déc. 2026 : 5, dont une très proche). */
@@ -135,9 +135,9 @@ export function cartesHome(verifiesOrdonnes, nonVerifies) {
 }
 
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
-export function phrase(top, nAVerifier) {
+export function phrase(top, nAVerifier, quand = "aujourd'hui") {
   // Phrase courte : elle doit tenir sans défiler à 320 px (T-AFF-11) ; les cartes « Sécurité non vérifiée » disent la suite.
-  if (!top.length) return "Aucun spot vérifié aujourd'hui";
+  if (!top.length) return `Aucun spot vérifié ${quand}`;
   const s = top[0];
   return `Meilleur créneau vérifié : ${s.nom}, ${s.fenetre} (${s.fav.texte})`;
 }

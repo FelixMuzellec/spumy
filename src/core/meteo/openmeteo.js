@@ -24,7 +24,7 @@ export const DELAI_MS = 8000;              // proposé (06 § 3), à éprouver
 export const VALIDITE_MS = 3600 * 1000;    // cache d'1 h (06 § 3)
 export const AGE_MAX_MS = 12 * 3600 * 1000; // PT9-01 : au-delà, la sécurité passe « à vérifier » (moteur, ageMin > 720)
 export const POINTS_PAR_APPEL = 50;        // HYPOTHÈSE : adresse courte, réponse de taille raisonnable
-export const JOURS = 3;
+export const JOURS = 7;   // « 7 jours » de Home (C-04) ; AROME couvre les premiers jours, ECMWF la suite (AP-04)
 
 /** Bornes de validation (unités : m/s, degrés, %, m, °C). Une valeur hors bornes devient null. */
 export const BORNES = Object.freeze({

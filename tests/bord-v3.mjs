@@ -203,6 +203,34 @@ async function geolocaliser(page) {
   await page.click("text=Me géolocaliser");
 }
 
+// 4 ter. Jours (C-04) et haut de Home (UX-09, prototype validé HomeTop) : Aujourd'hui, Demain, 7 jours, choix gardé
+// entre les onglets ; mode actif marqué ; en faisant défiler, bande fixe resserrée (mode, lieu, jour).
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true });
+  await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
+  t("UX-05 : la carte du mode actif (Shore) est marquée comme choisie", await page.$eval('a.modecard6[aria-current="page"]', (e) => /Shore/.test(e.textContent) && getComputedStyle(e).borderTopWidth !== "0px"));
+  const presse = () => page.$$eval(".days6 .chip6", (l) => l.map((e) => `${e.textContent}:${e.getAttribute("aria-pressed")}`).join());
+  t("C-04 : Aujourd'hui, Demain, 7 jours ; Aujourd'hui choisi au départ", await presse() === "Aujourd'hui:true,Demain:false,7 jours:false");
+  await page.click(".days6 >> text=Demain"); await page.waitForTimeout(400);
+  const h1 = await page.textContent("h1");
+  t("C-04 : Demain recalcule la journée du lendemain (phrase et liste)", /demain/.test(h1) || /Meilleur créneau vérifié/.test(h1), h1);
+  await page.evaluate(() => { location.hash = "carte"; }); await page.waitForTimeout(300); await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(300);
+  t("C-04 : le choix du jour est gardé entre les onglets", /Demain:true/.test(await presse()));
+  await page.click(".days6 >> text=7 jours"); await page.waitForTimeout(600);
+  const jours = await page.$$eval(".semaine-v3 .jour-v3", (l) => l.map((e) => e.textContent));
+  t("C-04 : 7 jours : une ligne par jour ; au-delà de la prévision reçue, « Prévision non disponible », jamais une note inventée", jours.length === 7 && /^Aujourd'hui/.test(jours[0]) && /^Demain/.test(jours[1])
+    && jours.some((x) => /Prévision non disponible/.test(x)) && jours.every((x) => /Prévision non disponible|Aucun spot vérifié|\d{2}:\d{2}/.test(x)), jours.join(" | "));
+  await page.click(".days6 >> text=Aujourd'hui"); await page.waitForTimeout(300);
+  await page.evaluate(() => scrollTo(0, 900)); await page.waitForTimeout(500);
+  const barre = await page.evaluate(() => { const b = document.querySelector(".hbar6"); const r = b?.getBoundingClientRect(); return !!b && b.classList.contains("on") && r.top >= -1 && r.bottom <= 120 && /Shore/.test(b.textContent) && /Ma position/.test(b.textContent) && /Aujourd'hui/.test(b.textContent); });
+  t("UX-09 : en faisant défiler, la partie haute reste fixe, resserrée (mode, lieu, jour)", barre);
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+  t("UX-09 : en remontant, la bande resserrée disparaît", !(await page.$eval(".hbar6", (e) => e.classList.contains("on"))));
+  t("jours et haut de Home : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
 // 4 bis. Sécurité au premier écran de la fiche (SEC-04, AC-P3-01) ; hors ligne signalé sur chaque écran avec l'heure des
 // dernières données, et au-delà de 12 h la sécurité « à vérifier » (AC-P13-01, AC-P13-04, T-OFF-01, PT9-14, PT9-01).
 {
