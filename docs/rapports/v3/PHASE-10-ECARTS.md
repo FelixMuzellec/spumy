@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 0 reportées par Félix ; 0 critères verts sur 195, 0 reportés par Félix ; 10 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 0 reportées par Félix ; 0 critères verts sur 195, 0 reportés par Félix ; 9 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb5cabadbf0` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -21,7 +21,7 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | … absents de tout test lancé | 127 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 10 |
+| Écarts d'écran ouverts | 9 |
 
 ## Exigences
 
@@ -319,8 +319,7 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Home | 320, 390, 1 280 | prototype home.jsx ; maquette home.jpg ; UX-09 | photo de fond non choisie dans Profil (la partie haute fixe au défilement est faite le 11 déc., testée : « UX-09 : en faisant défiler ») | `docs/rapports/v3/captures-phase-10/proto-home-390.png` `docs/rapports/v3/captures-phase-10/avant-home-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Home | 390 | prototype ; maquette home.jpg ; UX-05 | la carte du mode actif (Shore) n'est pas marquée comme choisie | `docs/rapports/v3/captures-phase-10/proto-home-390.png` `docs/rapports/v3/captures-phase-10/avant-home-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Home | 390 | UX-09 ; V3-028 | photo de fond non choisie dans Profil (la partie haute fixe au défilement est faite le 11 déc., testée : « UX-09 : en faisant défiler ») | `docs/rapports/v3/captures-phase-10/avant-home-entiere-390.png` | ouvert |
-| Carte | 320, 390, 1 280 | prototype carte6.jsx ; maquette carte-vue-peche.jpg | pastilles sans le nom du spot à côté (le prototype et la maquette les nomment) | `docs/rapports/v3/captures-phase-10/proto-carte-390.png` `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
-| Carte | 390 | prototype ; Design System | bouton « − » à demi hors de l'écran en haut à droite (commande de zoom en double) | `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
+| Carte | 320, 390, 1 280 | prototype carte6.jsx ; maquette carte-vue-peche.jpg | à 320 et 390 px, les spots proches sont surtout groupés (« +N ») et peu de noms s'affichent ; le prototype écarte d'abord les pastilles le long de la côte, avec un trait de rappel, et ne groupe qu'en dernier recours (noms à côté des pastilles faits le 11 déc., sans chevauchement, testés) | `docs/rapports/v3/captures-phase-10/proto-carte-390.png` `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
 | Carte | 390 | MAP-09 ; AC-P4-03 ; AC-P4-04 ; AC-P4-05 | bulle du spot et typologie du terrain sourcée (fond, structure, exposition, courant) absentes | `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
 | Météo | 320, 390, 1 280 | prototype meteo ; maquettes meteo-video-*.jpg ; MET-01 à MET-05 | Météo est une liste de textes : ni carte, ni couche de vent animée, ni pastilles, ni jours, ni légende, ni panneau « Comment la météo a pesé » avec la formule | `docs/rapports/v3/captures-phase-10/proto-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png` | ouvert |
 | Journal | 320, 390, 1 280 | prototype journal ; JRN-01 à JRN-06 ; P7, P8 | Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties | `docs/rapports/v3/captures-phase-10/proto-journal-390.png` `docs/rapports/v3/captures-phase-10/avant-journal-390.png` | ouvert |

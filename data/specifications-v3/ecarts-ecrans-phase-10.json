@@ -47,19 +47,9 @@
       "ecran": "Carte",
       "largeur": "320, 390, 1 280",
       "reference": "prototype carte6.jsx ; maquette carte-vue-peche.jpg",
-      "ecart": "pastilles sans le nom du spot à côté (le prototype et la maquette les nomment)",
+      "ecart": "à 320 et 390 px, les spots proches sont surtout groupés (« +N ») et peu de noms s'affichent ; le prototype écarte d'abord les pastilles le long de la côte, avec un trait de rappel, et ne groupe qu'en dernier recours (noms à côté des pastilles faits le 11 déc., sans chevauchement, testés)",
       "captures": [
         "docs/rapports/v3/captures-phase-10/proto-carte-390.png",
-        "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
-      ],
-      "etat": "ouvert"
-    },
-    {
-      "ecran": "Carte",
-      "largeur": "390",
-      "reference": "prototype ; Design System",
-      "ecart": "bouton « − » à demi hors de l'écran en haut à droite (commande de zoom en double)",
-      "captures": [
         "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
       ],
       "etat": "ouvert"

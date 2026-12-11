@@ -299,6 +299,14 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   const zones = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }));
   const chev = zones.some((a, i) => zones.some((b, j) => j > i && a[0] < b[2] - 0.5 && b[0] < a[2] - 0.5 && a[1] < b[3] - 0.5 && b[1] < a[3] - 0.5));
   t(`D-11 ${nom} : pastilles de 48 px au moins, sans chevauchement`, zones.every((z) => z[2] - z[0] >= 47.9 && z[3] - z[1] >= 47.9) && !chev);
+  // Noms des spots à côté des pastilles (prototype validé, maquette Carte) : lisibles, sans chevauchement (MAP-03).
+  const noms = await page.evaluate(() => {
+    const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+    const n = [...document.querySelectorAll(".carte-v3 .ring .nm")].map(r), p = [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map(r);
+    const inter = (a, b) => a[0] < b[2] - 0.5 && a[2] > b[0] + 0.5 && a[1] < b[3] - 0.5 && a[3] > b[1] + 0.5;
+    return { n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
+  });
+  t(`Carte ${nom} : noms des spots à côté des pastilles, sans chevauchement ni débordement (MAP-03)`, (nom !== "bureau" || noms.n > 0) && !noms.chev && !noms.dehors, JSON.stringify(noms));
   // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
   const attrib = await page.$eval(".attrib", (e) => { const b = e.getBoundingClientRect(); return { t: e.textContent, ok: b.width > 0 && b.bottom <= innerHeight && b.right <= innerWidth && parseFloat(getComputedStyle(e).fontSize) >= 12 }; });
   t(`T-MAP-01 ${nom} : attribution « Plan IGN » visible et lisible`, /Plan IGN/.test(attrib.t) && attrib.ok, JSON.stringify(attrib));

@@ -57,7 +57,23 @@ export function grouper(pts) {
 const tuilesVue = (m) => { const b = m.getPixelBounds(), z = m.getZoom(); return [z, Math.floor(b.min.x / 256), Math.floor((b.max.x - 1) / 256), Math.floor(b.min.y / 256), Math.floor((b.max.y - 1) / 256)].join(","); };
 
 /** Pastille (C-20) : anneau du palier pour un nombre ; neutre pour « ≥ N », « – » ou un mot ; « ! » pour un danger avéré ; barrée si non recommandé. */
-function Pastille({ v, choisi, surChoix }) {
+/** Largeur d'un nom (16 px, police du texte), mesurée au canevas ; estimation sinon. @type {Map<string, number>} */
+const LARGEURS = new Map();
+/** @type {CanvasRenderingContext2D | null} */
+let ctx2d = null;
+/** @param {string} nom */
+function largeurNom(nom) {
+  const x = LARGEURS.get(nom); if (x) return x;
+  let w = nom.length * 8.3 + 6;
+  try {
+    ctx2d = ctx2d || document.createElement("canvas").getContext("2d");
+    if (ctx2d) { ctx2d.font = `400 16px ${getComputedStyle(document.documentElement).getPropertyValue("--font-text") || "sans-serif"}`; w = Math.ceil(ctx2d.measureText(nom).width) + 14; }
+    if (document.fonts?.status === "loaded") LARGEURS.set(nom, w);
+  } catch { /* estimation */ }
+  return w;
+}
+
+function Pastille({ v, choisi, surChoix, cote = null }) {
   const f = v.fav, nr = f.pastille.barre, danger = dangerAvere(v);
   const palier = f.palier && f.pastille.anneau === "palier" && !nr ? f.palier : null;
   const mot = !/^[\d–≥ ]+$/.test(f.pastille.texte);
@@ -71,6 +87,7 @@ function Pastille({ v, choisi, surChoix }) {
       </svg>
       <span className={`v num${mot ? " mot" : ""}`}>{f.pastille.texte}</span>
       {danger && <span className="badge-warn bang" aria-hidden="true">!</span>}
+      {cote && <span className={`nm ${cote}`} aria-hidden="true">{v.nom}</span>}
     </button>
   );
 }
@@ -200,6 +217,21 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const ref = pos && m ? ecran(pos) : null;
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
+  // Noms des spots (prototype validé, geomap.jsx) : à gauche, sinon à droite, sinon cachés ; jamais sur une pastille, un autre
+  // nom, l'en-tête, les boutons ou la légende (MAP-03 : aucun chevauchement illisible). Le spot choisi d'abord, puis les meilleures notes.
+  /** @type {Record<string, "left" | "right">} */
+  const cotes = {};
+  if (taille.w) {
+    const R = 24, boites = visibles.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R]);
+    boites.push([0, 0, taille.w, TOP], [taille.w - 70, taille.h - 290, taille.w, taille.h], [0, taille.h - 84, 168, taille.h]);
+    const touche = (/** @type {number[]} */ b) => boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
+    for (const G of visibles.filter((q) => q.items.length === 1).sort((a, b) => rang(b) - rang(a))) {
+      const w = largeurNom(G.items[0].nom), g = [G.x - R - 9 - w, G.y - 11, G.x - R - 8, G.y + 11], d = [G.x + R + 8, G.y - 11, G.x + R + 9 + w, G.y + 11];
+      const cote = g[0] >= 4 && !touche(g) ? "left" : d[2] < taille.w - 74 && !touche(d) ? "right" : null;
+      if (cote) { cotes[G.items[0].id] = cote; boites.push(cote === "left" ? g : d); }
+    }
+  }
   const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", 0]]);
 
   return (
@@ -221,7 +253,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
             </div>
           ))}
           {visibles.filter((G) => G.items.length === 1).map((G) => (
-            <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}><Pastille v={G.items[0]} choisi={choisi === G.items[0].id} surChoix={choisir} /></div>
+            <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}><Pastille v={G.items[0]} choisi={choisi === G.items[0].id} surChoix={choisir} cote={cotes[G.items[0].id] ?? null} /></div>
           ))}
         </div>
         {gDeplie && !vChoisi && (
