@@ -1,0 +1,5 @@
+{
+  "//": "Comparaison écran par écran de la V3 BORD avec le cahier des charges (01, 04, 05), le prototype validé (src/prototype-v3/) et le Design System (docs/phases/PHASE-10-CONFORMITE.md, point 4). Une ligne par différence observée, avec ses captures. etat : ouvert (bloque la clôture), corrige (avec le test qui l'empêche de revenir : [fichier, marque]), decide (avec la ligne datée de Félix au journal qui le tranche).",
+  "captures": "docs/rapports/v3/captures-phase-10",
+  "ecarts": []
+}

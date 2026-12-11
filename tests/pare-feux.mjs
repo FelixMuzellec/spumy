@@ -19,6 +19,7 @@ import { rendreDoc as rendreKpi, atteint as kpiAtteint } from "../scripts/kpi/me
 import { fichiersSansUsage, gardesAuRegistre } from "../scripts/pare-feux/inutiles.mjs";
 import { verifierBranche, phaseAutorisee } from "../scripts/pare-feux/branche.mjs";
 import { verifierMessage, verifierPlage } from "../scripts/pare-feux/commits.mjs";
+import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester } from "../scripts/ecarts.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), "utf8");
@@ -72,7 +73,12 @@ const lancesCI = (f) => commandesCI.includes(f);
 const lanceParUnTest = (f) => [...commandesCI.matchAll(/(tests\/[\w./-]+\.(?:mjs|py))/g)].map((m) => m[1]).filter(existe)
   .some((g) => g !== f && new RegExp(`(?:from|import\\()\\s*["'\`][^"'\`]*/${path.basename(f).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`).test(lire(g)));   // importé (import réel) par un test lancé
 const crochetsActives = /git config core\.hooksPath \.githooks/.test(CLAUDE);
-const rapportsClos = new Set(fs.readdirSync(path.join(RACINE, "docs/rapports/v3")).map((f) => /^PHASE-(\d+)\.md$/.exec(f)).filter(Boolean).map((m) => Number(m[1])));
+// Critère 13 de la phase 10 (Félix, 11 déc. 2026, 11 h 22) : une phase n'est plus lue comme close parce que son rapport
+// existe ; il faut aussi son statut de clôture validé (tableau « État des phases V3 » de la continuité : VALIDATED, TESTED
+// ou « close »). Un rapport « IN PROGRESS » ou « soumis » laisse la phase ouverte.
+const statutPhase = (n) => [...lire("SPUMY_AUDIT_CONTINUITY.md").matchAll(/^\| (\d+)\. [^|]*\| ([^|]*)\|/gm)].find((m) => Number(m[1]) === n)?.[2].replace(/\*/g, "").trim() ?? "";
+const valideeParFelix = (n) => /^(VALIDATED|TESTED|close)\b/.test(statutPhase(n));
+const rapportsClos = new Set(fs.readdirSync(path.join(RACINE, "docs/rapports/v3")).map((f) => /^PHASE-(\d+)\.md$/.exec(f)).filter(Boolean).map((m) => Number(m[1])).filter(valideeParFelix));
 const ids = new Set();
 for (const r of REGLES) {
   t(`${r.id} : identifiant unique`, !ids.has(r.id)); ids.add(r.id);
@@ -275,6 +281,24 @@ for (const x of exigences) {
   if (e.etat === "ecart") t(`${nom} : raison de l'écart`, !!e.raison && (x.echeance === null || e.phase > x.echeance));
   if (e.etat !== "ecart") t(`${nom} : au moins un contrôle`, (e.gardes || []).length > 0);
   t(`${nom} : contrôles présents, marqués et lancés`, preuve(e), (e.gardes || []).map(([f]) => f).join(", "));
+}
+
+// ——— 4 bis (suite). Registre des écarts et contrôle de clôture renforcé (PF-46, PF-52 ; Félix, 11 déc. 2026) ———
+// Le registre généré (scripts/ecarts.mjs) est à jour ; une phase qui se dit terminée (rapport « Statut proposé : phase N
+// terminée » ou « soumise », hors texte barré) ou validée ne passe que si le contrôle de clôture ne trouve rien : chaque
+// exigence acceptée avec ses tests présents, lancés et verts, ou reportée par Félix lui-même ; chaque T- et AC- présent et
+// vert ; aucun écart d'écran ouvert ; rapport de contrôle indépendant et captures ; chiffres du rapport = registre ;
+// décisions de Félix testées partout où elles s'appliquent.
+for (const n of [10, 11, 12, 13, 14, 15].filter((k) => existe(`data/specifications-v3/perimetre-phase-${k}.json`))) {
+  const reg = await calculerEcarts({ racine: RACINE, phase: n });
+  t(`registre des écarts de la phase ${n} à jour (node scripts/ecarts.mjs --phase ${n})`, existe(`docs/rapports/v3/PHASE-${n}-ECARTS.md`) && lire(`docs/rapports/v3/PHASE-${n}-ECARTS.md`) === rendreEcarts(reg));
+  const rap = existe(`docs/rapports/v3/PHASE-${n}.md`) ? lire(`docs/rapports/v3/PHASE-${n}.md`).replace(/~~[^~]*~~/g, "") : "";
+  const declaree = new RegExp(`Statut proposé : (?:\\*\\*)?phase ${n} (?:terminée|soumise)`, "i").test(rap) || valideeParFelix(n);
+  if (declaree) { const m = clotureEcarts(reg, { racine: RACINE }); t(`clôture de la phase ${n} possible`, m.length === 0, `clôture de la phase ${n} refusée : ${m.length} conditions manquent`); for (const x of m) t(`clôture de la phase ${n} refusée : ${x}`, false); }
+}
+for (const d of decisionsATester(RACINE)) {
+  t(`décision de Félix « ${d.decision.slice(0, 50)} » : datée au journal`, lire("docs/DECISIONS_LOG.md").split("\n").some((l) => l.includes(d.journal) && /Félix/.test(l)));
+  for (const [f, marque] of d.gardes) t(`décision de Félix « ${d.decision.slice(0, 50)} » testée : ${f}`, existe(f) && lire(f).includes(marque) && (lancesCI(f) || lanceParUnTest(f)));
 }
 
 // ——— 4 ter. Indicateurs des standards internationaux (PF-49) ———
