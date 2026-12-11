@@ -189,6 +189,15 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     t("T-FIC-04, AC-P3-05 : « Pourquoi ? » dans l'ordre du contrat (règle, sécurité, fenêtre, présence, critères, manquants, note, Confiance, rang, alternatives)", ordre.join() === "regle,securite,fenetre,presence,critere,manquants,publication,confiance,rang,alternatives" || ordre.join() === "regle,securite,fenetre,presence,manquants,publication,confiance,rang,alternatives", ordre.join());
     t("T-FIC-04 : aucune part de la note attribuée à un critère non calculé", fiche.etapes.filter(([e]) => e === "critere").every(([, x]) => /: \d+(,\d)? \/ \d+ —/.test(x)) && !/inconnu[^)]*\d+ \/ /.test(fiche.etapes.find(([e]) => e === "manquants")?.[1] ?? ""));
     t("T-FIC-03, AC-P3-03 : chaque règle affichée porte sa source et sa date", fiche.regles.length > 0 && fiche.regles.every((x) => /source : \S/.test(x) && / le \d{1,2} \S+ \d{4}/.test(x)), fiche.regles[0]);
+    // Comparaison (P6, T-CMP-01) depuis la fiche : tableau des deux spots, écart ou « Avantage non établi » et sa raison.
+    const urlFiche = page.url();
+    await page.click("a.btn >> text=Comparer"); await page.waitForSelector(".comparer-v3 table.cmp");
+    const cmp = await page.evaluate(() => ({ cols: document.querySelectorAll(".comparer-v3 thead th").length, lignes: [...document.querySelectorAll(".comparer-v3 tbody th")].map((e) => e.textContent).join(), res: document.querySelector(".cmp-res")?.textContent ?? "" }));
+    t("T-CMP-01, AC-P6-01, AC-P6-02 : comparaison depuis la fiche : sécurité, Favorabilité, Confiance, horaires, route ; écart ou « Avantage non établi » avec sa raison, sans verdict", cmp.cols === 3 && /Sécurité,Favorabilité,Confiance,Horaires,Route/.test(cmp.lignes)
+      && (/min de route pour [+−]\d+ points de Favorabilité/.test(cmp.res) || /Avantage non établi\S/.test(cmp.res)) && !/vaut le détour|recommandé :/i.test(cmp.res), JSON.stringify(cmp));
+    t("AC-UX-05 comparaison : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+    await page.goto(urlFiche); await page.waitForSelector("text=Pourquoi ?");
+    await page.$$eval("details", (l) => l.forEach((d) => { d.open = true; }));
     t("AC-UX-05 fiche : aucun terme interdit, toutes rubriques ouvertes", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
     await page.goto(`${BASE}#spot=inconnu-xyz`);
     await page.waitForSelector("text=Spot introuvable");

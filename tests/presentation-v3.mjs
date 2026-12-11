@@ -5,7 +5,7 @@
 import * as A from "../src/app/presentation/index.js";
 import { securite } from "../src/bord/v3/securite.js";
 import fs from "node:fs";
-import { champsRegle, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
+import { champsRegle, comparer, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
@@ -149,6 +149,24 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   t("statut d'une information : vérifié, déduit, non documenté (PF-01)", statutInfo({ statut: "VÉRIFIÉ", verifie_le: "2026-11-23" }) === "vérifié le 23 nov. 2026" && statutInfo({ statut: "INFÉRÉ" }) === "déduit, à confirmer" && statutInfo({ statut: "INCONNU" }) === "non documenté");
   const h = Date.UTC(2026, 11, 11, 5) / 1000; // 06:00 à Paris
   t("AC-P3-02 : indicateurs lus à l'heure pleine du début du créneau retenu, le jour de Paris", debutCreneau("06:12–09:12", { t: [h - 3600, h, h + 3600] }, "2026-12-11") === h * 1000 && debutCreneau("06:12–09:12", { t: [h] }, "2026-12-12") === null);
+}
+
+// ——— T-CMP-01 : comparaison de deux spots (AC-P6-01 à 03, REC-01, REC-09) ———
+{
+  const V = (id, x = {}) => ({ id, nom: id, fenetre: "06:00–09:00", fav: A.favorabilite({ niveau: "nombre", valeur: 70 }), etat: "SAFE", aVerifier: false, securite: A.securite("SAFE"), trajetMin: 20, trajet: "20 min", raisons: [], confiance: A.confiance({ score: 70, niveau: "haute" }), ...x });
+  const ok = comparer(V("a"), V("b", { fav: A.favorabilite({ niveau: "nombre", valeur: 82 }), trajetMin: 35, trajet: "35 min" }));
+  t("T-CMP-01, AC-P6-01 : même fenêtre, deux notes complètes, données comparables → « +15 min de route pour +12 points de Favorabilité »", ok.etabli && ok.texte === "+15 min de route pour +12 points de Favorabilité");
+  const moins = comparer(V("a", { fav: A.favorabilite({ niveau: "nombre", valeur: 80 }) }), V("b", { trajetMin: 10, trajet: "10 min" }));
+  t("T-CMP-01 : écart négatif écrit avec le signe « − »", moins.texte === "−10 min de route pour −10 points de Favorabilité");
+  const fen = comparer(V("a"), V("b", { fenetre: "07:00–10:00" }));
+  t("T-CMP-01, AC-P6-03, REC-09 : fenêtres différentes → « Avantage non établi », fenêtres signalées", !fen.etabli && fen.fenetresDifferentes && /fenêtres différentes : a 06:00–09:00, b 07:00–10:00/.test(fen.raisons[0]));
+  const av = comparer(V("a"), V("b", { aVerifier: true, etat: "INSUFFICIENT_DATA", securite: A.securite("INSUFFICIENT_DATA") }));
+  t("T-CMP-01 : un spot à vérifier → « Avantage non établi » et la raison", !av.etabli && av.raisons.some((r) => /^b : sécurité/.test(r)));
+  const fo = comparer(V("a"), V("b", { fav: A.favorabilite({ niveau: "fourchette", bas: 60, haut: 75 }) }));
+  t("T-CMP-01 : une note en fourchette → « Avantage non établi » (pas de note complète)", !fo.etabli && fo.raisons.some((r) => /pas de note complète/.test(r)));
+  const est = comparer(V("a"), V("b", { trajet: "~20 min, estimation" }));
+  t("T-CMP-01 : temps de route de nature différente → non comparables", !est.etabli);
+  t("AC-P6-02 : aucun verdict, aucun seuil de détour, aucun score composite dans les textes", [ok, moins, fen, av, fo, est].every((c) => !/meilleur|recommand|vaut le détour|score|\/100/i.test(`${c.texte} ${c.raisons.join(" ")}`)));
 }
 
 console.log(`[presentation-v3] ${pass}/${pass + fail}`);

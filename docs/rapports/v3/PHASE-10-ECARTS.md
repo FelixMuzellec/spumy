@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 0 reportées par Félix ; 0 critères verts sur 195, 0 reportés par Félix ; 9 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 0 reportées par Félix ; 0 critères verts sur 195, 0 reportés par Félix ; 8 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb5cabadbf0` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -11,17 +11,17 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | Mesure | Nombre |
 | --- | --- |
 | Exigences de la phase 10 (tracabilite.json) | 82 |
-| … état `accepte` | 44 |
-| … état `ecart` | 12 |
+| … état `accepte` | 45 |
+| … état `ecart` | 11 |
 | … état `prototype` | 7 |
 | … état `sans état` | 13 |
 | … état `specifie` | 6 |
 | … acceptées avec tests présents, lancés et verts | 1 |
 | Critères T- et AC- | 195 |
-| … absents de tout test lancé | 127 |
+| … absents de tout test lancé | 123 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 9 |
+| Écarts d'écran ouverts | 8 |
 
 ## Exigences
 
@@ -46,7 +46,7 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | REC-06 | Place réservée à un spot admissible à 15 min ou moins de route vérifiée, sans bonus de Favorabilité, jamais à un spot « à vérifier » ou bloqué | BORD | accepte | `tests/moteur-bord-v3.mjs` « T-MOT-06 : place réservée au spot proche documenté » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
 | REC-07 | « À vérifier » ne dépend jamais du seul chiffre et reste visible dans la liste et dans la fiche ; sur la carte, seul un danger avéré est signalé (« ! ») (Félix, 11 déc. 2026, 1 h 08) | BORD | accepte | `tests/journee-v3.mjs` « REC-07 : chaque spot « à vérifier » porte ⚠ » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « REC-07 : la fiche dit ce qui n'a pas pu être vérif » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « Carte : aucune mention « à vérifier », aucun ⚠ » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « 5 cartes « Non vérifié » avec leur raison » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
 | REC-08 | Une donnée absente n'est jamais remplacée par zéro ni par une valeur neutre ; la couverture est affichée ; pas de note si les données critiques manquent | BORD | specifie | `tests/etude-moteur-bord.mjs` « un vent inconnu ne publie jamais un nombre » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer |  (écrit pour la phase 11 : non décidé par Félix) |
-| REC-09 | Fenêtre horaire `HH:MM–HH:MM`, ou « Fenêtre non déterminable » avec sa raison ; la comparaison signale des fenêtres différentes | BORD | ecart | `tests/presentation-v3.mjs` « T-AFF-05 fenêtre » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer |  (écrit pour la phase 12 : non décidé par Félix) |
+| REC-09 | Fenêtre horaire `HH:MM–HH:MM`, ou « Fenêtre non déterminable » avec sa raison ; la comparaison signale des fenêtres différentes | BORD | accepte | `tests/presentation-v3.mjs` « T-AFF-05 fenêtre » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/presentation-v3.mjs` « T-CMP-01, AC-P6-03, REC-09 : fenêtres différentes » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « T-CMP-01, AC-P6-01, AC-P6-02 : comparaison depuis  » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
 | REC-10 | La boîte à leurres n'agit sur aucun indicateur ni sur le rang ; le conseil générique est identique, quelle que soit la boîte | BORD | accepte | `tests/moteur-bord-v3.mjs` « REC-10 : trois boîtes (vide, garnie, autre) » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/moteur-bord-v3.mjs` « T-MOT-10 : champs V2 de Pertinence et boîte sans e » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
 | REC-11 | Favorabilité BORD refondée sur la biologie du bar ; paramètres tracés, calibrés et éprouvés | BORD | specifie | `tests/calibration.mjs` « V-01 : aucune carte publiée en nombre avec un crit » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/calibration.mjs` « V-04 : aucun créneau non SAFE dans un Top » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/etude-moteur-bord.mjs` « ne lit jamais la Confiance, la Pertinence ni la bo » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer |  (écrit pour la phase 11 : non décidé par Félix) |
 | REC-12 | Aucune note sur 10 : option v1 retirée en BORD ; modèle BATEAU présenté « d'après tes sorties » | BORD | accepte | `tests/journee-v3.mjs` « AC-UX-05 : aucun terme interdit dans les vues des  » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/presentation-v3.mjs` « AC-UX-05 : aucun terme interdit dans les textes » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer<br>`tests/bord-v3.mjs` « AC-UX-05 ${nom} : aucun terme interdit à l'écran » ✓ · ✓ · verte le 2026-12-11 18:23 UTC, à relancer | à faire |
@@ -142,9 +142,9 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | AC-P5-02 | AC | « Comment la météo a pesé dans la note » : les points de chaque critère sur leur maximum, leur somme, le facteur de présence P et la formule ; `arrondi(P × somme)` redonne exactement la note théorique (modèle seul) (MET- | MET-05 | BORD | absent | **manque** |
 | AC-P5-03 | AC | Aucune zone nommée ; la couleur du vent ne reprend jamais celle des paliers (MET-03) | MET-03 | BORD | absent | **manque** |
 | AC-P5-04 | AC | Mouvement réduit : image fixe ; animation en pause quand l'écran est caché (CR-16) | MET-01 | BORD | absent | **manque** |
-| AC-P6-01 | AC | « +X min de route pour +Y points de Favorabilité » seulement si même fenêtre de comparaison, deux notes complètes et données comparables ; sinon « avantage non établi » et la raison | REC-09 | BORD | absent | **manque** |
-| AC-P6-02 | AC | Aucun verdict automatique, aucun seuil de détour, aucun score composite | REC-01 | BORD | absent | **manque** |
-| AC-P6-03 | AC | Les fenêtres différentes sont signalées (REC-09) | REC-09 | BORD | absent | **manque** |
+| AC-P6-01 | AC | « +X min de route pour +Y points de Favorabilité » seulement si même fenêtre de comparaison, deux notes complètes et données comparables ; sinon « avantage non établi » et la raison | REC-09 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer) | présent, non vert |
+| AC-P6-02 | AC | Aucun verdict automatique, aucun seuil de détour, aucun score composite | REC-01 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer) | présent, non vert |
+| AC-P6-03 | AC | Les fenêtres différentes sont signalées (REC-09) | REC-09 | BORD | `tests/presentation-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer) | présent, non vert |
 | AC-P7-01 | AC | Une sortie sans bilan reste `resultat_inconnu` ; jamais comptée comme bredouille (JRN-01) | JRN-01 | BORD | absent | **manque** |
 | AC-P7-02 | AC | Une bredouille se note en 3 gestes (Start, Stop, « 0 ») (UX-V3 S7) | JRN-02 | BORD | absent | **manque** |
 | AC-P7-03 | AC | L'effort compté est la durée du chrono, pauses exclues (document 03 § 3) | JRN-06 | BORD | absent | **manque** |
@@ -226,7 +226,7 @@ Résultats des suites : exécutées le 2026-12-11 18:23 UTC sur l'arbre `4600ffb
 | T-BAT-10 | U | BATEAU, donnée inconnue : critère inconnu = plage entière (fourchette), jamais retiré du calcul ; aucune donnée manquante ne fait monter la note ; **avantage du multi-espèces** : la réponse d'une zone suit la meilleure e |  | BATEAU | absent | **manque** |
 | T-BAT-11 | U | BATEAU, critères des espèces : aucun critère « proies » ni « saison » ; la saison n'agit que par la présence ; total de chaque espèce = 100 |  | BATEAU | absent | **manque** |
 | T-BAT-12 | U | BATEAU, Confiance : les six dimensions du BORD et leur minimum, dimension limitante nommée ; une prévision inconnue donne 0 à « données » (jamais 60) |  | BATEAU | absent | **manque** |
-| T-CMP-01 | C | comparaison : « +X min de route pour +Y points » seulement avec la même fenêtre, deux notes complètes et des données comparables ; sinon « avantage non établi » et la raison ; aucun verdict, aucun seuil de détour, aucun  | REC-01, REC-09 | BORD | absent | **manque** |
+| T-CMP-01 | C | comparaison : « +X min de route pour +Y points » seulement avec la même fenêtre, deux notes complètes et des données comparables ; sinon « avantage non établi » et la raison ; aucun verdict, aucun seuil de détour, aucun  | REC-01, REC-09 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer) | présent, non vert |
 | T-DON-01 | U | âge d'une prévision = maintenant − heure de récupération (`ageMin`, 06 § 2) ; âge inconnu → Confiance 0 ; journée et mois lus en heure de Paris (bascule à minuit à Paris, pas en UTC) ; vent comparé en m/s aux bornes de B | DAT-01 | BORD | absent | **manque** |
 | T-DON-02 | U | adaptateurs : un simulateur au même contrat remplace un fournisseur sans changer une ligne des moteurs, et les mêmes valeurs donnent les mêmes notes ; chaque adaptateur donne le nom de son fournisseur pour l'attribution | DAT-02 | BORD | absent | **manque** |
 | T-EXP-01 | U | export partagé sans coordonnées des spots personnels (option cochée) | JRN-04, PRV-01, PRV-04 | BORD | `tests/specifications-v3.mjs` (verte le 2026-12-11 18:23 UTC, à relancer) | présent, non vert |
@@ -324,6 +324,6 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Météo | 320, 390, 1 280 | prototype meteo ; maquettes meteo-video-*.jpg ; MET-01 à MET-05 | Météo est une liste de textes : ni carte, ni couche de vent animée, ni pastilles, ni jours, ni légende, ni panneau « Comment la météo a pesé » avec la formule | `docs/rapports/v3/captures-phase-10/proto-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png` | ouvert |
 | Journal | 320, 390, 1 280 | prototype journal ; JRN-01 à JRN-06 ; P7, P8 | Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties | `docs/rapports/v3/captures-phase-10/proto-journal-390.png` `docs/rapports/v3/captures-phase-10/avant-journal-390.png` | ouvert |
 | Profil | 390 | prototype profil ; PRO-01, PRO-03 ; T-PRO-01 | Profil sans nom du pêcheur, thème imposé, photo de fond, statistiques, mes spots ; « Mes données » (export, effacement) absent | `docs/rapports/v3/captures-phase-10/proto-profil-390.png` `docs/rapports/v3/captures-phase-10/avant-profil-390.png` | ouvert |
-| Fiche | 390 | prototype spot.jsx ; SPOT-02, SPOT-03, SPOT-05 ; AC-P3-02 à AC-P3-05 | fiche sans photo « Illustration », sans pression ni lune parmi les indicateurs du jour, sans « Leurres conseillés » ni bouton Comparer (faits le 11 déc. : sécurité au premier écran, courbe de marée et heures favorables, indicateurs sourcés, marée et fenêtres, approche, stratégie, « Pourquoi ? » dans l'ordre du contrat, réglementation règle par règle, sources) | `docs/rapports/v3/captures-phase-10/avant-fiche-390.png` `docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png` | ouvert |
-| Comparaison | 390 | prototype ; T-CMP-01 ; AC-P6-01 à 03 | écran de comparaison de deux spots absent |  | ouvert |
+| Fiche | 390 | prototype spot.jsx ; SPOT-02, SPOT-03, SPOT-05 ; AC-P3-02 à AC-P3-05 | fiche sans photo « Illustration », sans pression ni lune parmi les indicateurs du jour, sans « Leurres conseillés » (faits le 11 déc. : sécurité au premier écran, courbe de marée et heures favorables, indicateurs sourcés, marée et fenêtres, approche, stratégie, « Pourquoi ? » dans l'ordre du contrat, réglementation règle par règle, sources) | `docs/rapports/v3/captures-phase-10/avant-fiche-390.png` `docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png` | ouvert |
+| Comparaison | 390 | prototype ; T-CMP-01 ; AC-P6-01 à 03 | écran de comparaison de deux spots absent |  | corrige (`tests/bord-v3.mjs`) |
 | Ajout d'un spot | 390 | SPOT-06 ; T-SPOT-01 | ajout manuel d'un spot privé absent de la V3 |  | ouvert |

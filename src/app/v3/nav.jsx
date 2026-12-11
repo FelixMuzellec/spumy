@@ -44,6 +44,7 @@ export function lireAdresse(hash) {
   }
   if (h.startsWith("spot=")) return { page: "spot", arg: decodeURIComponent(h.slice(5)), guide: null };
   if (h.startsWith("carte=")) return { page: "carte", arg: decodeURIComponent(h.slice(6)), guide: null };
+  if (h.startsWith("comparer=")) return { page: /** @type {any} */ ("comparer"), arg: decodeURIComponent(h.slice(9)), guide: null };
   return { page: /** @type {Onglet} */ (ONGLETS.includes(/** @type {Onglet} */ (h)) ? h : "home"), arg: null, guide: null };
 }
 

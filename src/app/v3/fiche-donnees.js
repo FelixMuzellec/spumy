@@ -66,3 +66,26 @@ export function mareeDuJour(o) {
   return { port: m.label, methode: m.method, courbe: m.curve, extremes: m.dayEvents.map((/** @type {any} */ e) => ({ type: e.type, dec: e.dec, h: e.h, coef: e.coef ?? null, heure: A.heure(e.ms) })),
     lever: sol.sunrise, coucher: sol.sunset, favorables };
 }
+
+/**
+ * Comparaison de deux spots (P6, AC-P6-01 à 03, T-CMP-01, REC-09) : « +X min de route pour +Y points de Favorabilité »
+ * seulement avec la même fenêtre, deux notes complètes et des données comparables (sécurité vérifiée des deux côtés, temps
+ * de route de même nature) ; sinon « Avantage non établi » et la raison. Aucun verdict, aucun seuil de détour, aucun score
+ * composite : la phrase dit l'écart, le pêcheur décide.
+ * @param {any} a spot de référence (vue) @param {any} b alternative (vue)
+ * @returns {{ etabli: boolean, texte: string, raisons: string[], fenetresDifferentes: boolean }}
+ */
+export function comparer(a, b) {
+  const raisons = [];
+  const fenetresDifferentes = a.fenetre !== b.fenetre;
+  if (fenetresDifferentes) raisons.push(`fenêtres différentes : ${a.nom} ${a.fenetre}, ${b.nom} ${b.fenetre}`);
+  for (const v of [a, b]) {
+    if (v.fav.niveau !== "nombre") raisons.push(`${v.nom} : pas de note complète (${v.fav.texte})`);
+    if (v.etat !== "SAFE" || v.aVerifier) raisons.push(`${v.nom} : sécurité ${v.securite.libelle.toLowerCase()}`);
+    if (typeof v.trajetMin !== "number") raisons.push(`${v.nom} : temps de route inconnu`);
+  }
+  if (/estimation/.test(a.trajet) !== /estimation/.test(b.trajet)) raisons.push("temps de route de nature différente (un vérifié, un estimé)");
+  if (raisons.length) return { etabli: false, texte: "Avantage non établi", raisons, fenetresDifferentes };
+  const dm = b.trajetMin - a.trajetMin, dp = b.fav.nombre - a.fav.nombre, sg = (/** @type {number} */ x) => (x >= 0 ? "+" : "−");
+  return { etabli: true, texte: `${sg(dm)}${Math.abs(dm)} min de route pour ${sg(dp)}${Math.abs(dp)} points de Favorabilité`, raisons: [], fenetresDifferentes: false };
+}

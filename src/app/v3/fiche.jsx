@@ -7,7 +7,7 @@
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
 import { conditionsHeure } from "./ecrans.jsx";
-import { PHASES, champsRegle, debutCreneau, decalage, fenetresFiche, mareeDuJour, statutInfo } from "./fiche-donnees.js";
+import { PHASES, champsRegle, comparer, debutCreneau, decalage, fenetresFiche, mareeDuJour, statutInfo } from "./fiche-donnees.js";
 
 const NOMS = { fenetre: "Fenêtre de marée", coef: "Coefficient", vent: "Vent et mer", lumiere: "Lumière" };
 /** Courbe de marée du jour (SPOT-09, prototype validé TideCurve) : nuit grisée, « maintenant », BM et PM avec coefficient,
@@ -139,5 +139,30 @@ export function Terrain({ fiche }) {
       <details className="card"><summary className="row between"><b>Stratégie</b><Icon name="down" /></summary>
         {st.length ? <ul className="list">{st.map((x, i) => <li key={i}>{A.texteFiche(x.texte)} <span className="meta">({statutInfo(x)})</span></li>)}</ul> : <p className="meta">Stratégie non documentée pour ce poste.</p>}</details>
     </>
+  );
+}
+
+/** Comparaison de deux spots (P6, prototype validé Comparaison) : tableau, puis l'écart ou « Avantage non établi » et sa raison. */
+export function Comparaison({ a, b, autres, choisirAutre, retour }) {
+  if (!a || !b) return <div className="screen"><p role="alert">Comparaison impossible : spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
+  const c = comparer(a, b);
+  const lignes = /** @type {[string, (v: any) => any][]} */ ([["Sécurité", (v) => v.securite.libelle], ["Favorabilité", (v) => v.fav.texte], ["Confiance", (v) => v.confiance.texte],
+    ["Horaires", (v) => v.fenetre], ["Route", (v) => v.trajet], ["À vérifier", (v) => v.raisons.join(" · ") || "—"]]);
+  return (
+    <div className="screen comparer-v3">
+      <div className="row"><button className="btn small" onClick={retour}><Icon name="left" size={18} />Retour</button></div>
+      <h1>Comparer</h1>
+      <p className="meta">Référence : {a.nom} · alternative : {b.nom} · même journée.</p>
+      {autres.length > 0 && <label className="row">Autre spot : <select value={b.id} onChange={(e) => choisirAutre(e.target.value)}>{autres.map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}</select></label>}
+      <div style={{ overflowX: "auto" }}>
+        <table className="cmp">
+          <thead><tr><th scope="col"><span className="vh">Critère</span></th><th scope="col">{a.nom}</th><th scope="col">{b.nom}</th></tr></thead>
+          <tbody>{lignes.map(([k, f]) => <tr key={k}><th scope="row">{k}</th><td className="num">{f(a)}</td><td className="num">{f(b)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      {c.etabli ? <div className="card cmp-res"><b className="num">{c.texte}</b><span className="meta">Même fenêtre ({a.fenetre}), deux notes complètes, sécurité vérifiée des deux côtés.</span></div>
+        : <div className="card zone-verify cmp-res"><b>{c.texte}</b><ul className="list">{c.raisons.map((r) => <li key={r} className={/^fenêtres différentes/.test(r) ? "fen-diff" : ""}>{r}</li>)}</ul></div>}
+      <p className="meta">Aucun verdict automatique, aucun seuil de détour. La sécurité, la réglementation et l'accès ne se compensent pas.</p>
+    </div>
   );
 }

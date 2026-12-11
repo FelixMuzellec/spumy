@@ -20,7 +20,7 @@ import { Icon } from "./icones.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { Carte } from "./carte.jsx";
 import { Grammage, Journal, Meteo, Profil } from "./ecrans.jsx";
-import { CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
+import { Comparaison, CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
 
 /* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
 const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
@@ -288,7 +288,8 @@ function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, source
   if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
   return (
     <div className="screen fiche-v3">
-      <button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button>
+      <div className="row between"><button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button>
+        {alternatives.length > 0 && <a className="btn small" href={`#comparer=${encodeURIComponent(`${v.id},${alternatives[0].id}`)}`}>Comparer</a>}</div>
       <h1>{v.nom}</h1>
       <div className="row"><Statut s={v.securite} /><span className="meta">{v.securite.aide}</span></div>
       {v.raisons.length > 0 && <ul className="list">{v.raisons.map((r) => <li key={r} className="meta"><Icon name="warn" size={14} /> {r}</li>)}</ul>}
@@ -497,6 +498,12 @@ function App() {
   const page = nav.page;
   let corps;
   if (page === "spot") corps = <Fiche v={vue} fiche={fiche} spot={donnees?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={donnees?.registre ?? null} maintenant={maintenant} serie={meteo?.series?.[nav.arg] ?? null} info={meteo?.infos?.[nav.arg] ?? null} jour={jourParis(maintenant)} sources={donnees?.sources ?? null} alternatives={alternatives} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  else if (page === "comparer") {
+    const [ia, ib] = String(nav.arg ?? "").split(",");
+    const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];
+    corps = <Comparaison a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
+      choisirAutre={(id) => history.replaceState(null, "", `#comparer=${encodeURIComponent(`${ia},${id}`)}`) || setNav(lireAncre())} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  }
   else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} />;
   else if (page === "meteo") corps = <Meteo journee={journee} series={meteo?.series ?? null} infoMeteo={infoMeteo} maintenant={maintenant} aller={aller} Champ={champ} />;
   else if (page === "journal") corps = <Journal />;
@@ -509,7 +516,7 @@ function App() {
       {page !== "home" && <EnTete brandSrc={brandSrc} />}
       {horsLigne}
       <main id="contenu">{corps}</main>
-      {page !== "spot" && <Barre ordre={ordre} page={page} />}
+      {page !== "spot" && page !== "comparer" && <Barre ordre={ordre} page={page} />}
       {feuille && <FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} />}
       <p className="vh" role="status">{annonce}</p>
     </div>
