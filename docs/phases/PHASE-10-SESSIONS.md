@@ -1,8 +1,10 @@
 # Phase 10 : sessions de fin, à partir du jeudi 17 déc. 2026
 
+Félix, 11 déc. 2026, 20 h 58 : « Assure toi que tout soit top tier jusqu'à la fin. Je t'ai dit à partir de jeudi 08h01. » Les sessions continuent donc jusqu'à ce que la phase soit soumise, sans s'arrêter à un nombre fixé. Finir vite ne justifie aucun raccourci : aucun critère allégé, aucun écart sans décision datée de Félix, aucune soumission sans les 13 critères prouvés.
+
 Félix, 11 déc. 2026, 20 h 40 : « Pourquoi es tu perdu ? Sauvegarde tout ton travail et planifie l'ensemble des sessions pour terminer la phase 10 à partir de jeudi prochain 08h01. » Ce fichier remplace l'organisation en trois sessions de `PHASE-10-CONFORMITE.md` ; la méthode, la barre de sortie (13 critères) et les sections « Icône d'application » et « Couverture des spots » de ce fichier restent la référence.
 
-## Calendrier (dix sessions, une toutes les cinq heures)
+## Calendrier (une session toutes les cinq heures, jusqu'à la fin)
 
 | N° | Quand (heure de Paris) |
 |---|---|
@@ -16,6 +18,11 @@ Félix, 11 déc. 2026, 20 h 40 : « Pourquoi es tu perdu ? Sauvegarde tout ton t
 | 8 | vendredi 18 déc., 19 h 01 |
 | 9 | samedi 19 déc., 0 h 01 |
 | 10 | samedi 19 déc., 5 h 01 |
+| 11 | samedi 19 déc., 10 h 01 |
+| 12 | samedi 19 déc., 15 h 01 |
+| 13 | samedi 19 déc., 20 h 01 |
+| 14 | dimanche 20 déc., 1 h 01 |
+| suite | une session toutes les cinq heures, planifiée par la précédente, jusqu'à la soumission (point 6) |
 
 Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigences et l'outillage de clôture en une heure de session) : 5 à 6 sessions de construction, 1 de contrôle, 2 à 3 de correction. Les sessions sans travail restant ne font rien.
 
@@ -30,7 +37,12 @@ Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigen
    - **Soumise.** Ne rien faire.
 4. **Questions à Félix.** Une à la fois, avec contexte, enjeu, recommandation, risques et lien. Elles ne bloquent pas le reste du travail. Question en attente depuis le 11 déc. à 20 h 3x : garder dans la phase 10 la synchronisation, l'essai d'utilisation et les réglages de l'hébergeur, ou les reporter (le mode bateau est reporté en phase 12). La session 1 la repose si elle n'a pas de réponse au journal.
 5. **Limite d'utilisation.** Appliquer le § 3.6 de `CLAUDE.md` : arrêt au premier point sûr, `STOP_REASON: CREDIT_LIMIT`, prochaine action précise. La session suivante reprend.
-6. **Session 10.** Si la phase n'est pas soumise, elle s'arrête au premier point sûr et écrit à Félix ce qui est fait, ce qui reste (en exigences, critères et écarts d'écran) et le nombre de sessions encore nécessaires, en lui demandant quand reprendre.
+6. **Jusqu'à la fin.** La session 14, puis chaque session suivante, planifie elle-même la suivante cinq heures plus tard, avec le même texte, si la phase n'est pas soumise. Trois cas l'en empêchent :
+   - une question bloquante attend la réponse de Félix : elle la lui pose, et la session suivante attend sa réponse ;
+   - le registre n'a pas progressé sur les deux dernières sessions (même nombre d'exigences acceptées, de critères verts et d'écarts d'écran) : elle écrit à Félix ce qui bloque ;
+   - la planification lui est refusée : elle n'essaie pas d'y échapper et écrit à Félix ce qui est fait, ce qui reste et le nombre de sessions encore nécessaires, en lui demandant quand reprendre.
+
+   À chaque fin de session, la continuité dit ce qui est fait, ce qui reste (exigences, critères, écarts d'écran) et l'estimation du nombre de sessions restantes.
 
 ## Pourquoi le travail s'est perdu jusqu'ici (constat du 11 déc. 2026, pour ne pas recommencer)
 
