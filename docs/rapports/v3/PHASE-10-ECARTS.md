@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 0 reportées par Félix ; 0 critères verts sur 195, 0 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 0 reportées par Félix ; 0 critères verts sur 195, 0 reportés par Félix ; 12 écarts d'écran ouverts.**
 
 Résultats des suites : jamais exécutées (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -21,7 +21,7 @@ Résultats des suites : jamais exécutées (« verte » = la suite entière sort
 | … absents de tout test lancé | 138 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 0 |
+| Écarts d'écran ouverts | 12 |
 
 ## Exigences
 
@@ -316,4 +316,15 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 
 | Écran | Largeur | Référence | Écart observé | Captures | État |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | comparaison à faire | — | — |
+| Home | 320, 390, 1 280 | prototype home.jsx ; maquette home.jpg ; UX-09 | sélecteur de jours « Aujourd'hui · Demain · 7 jours » absent de la partie haute | `docs/rapports/v3/captures-phase-10/proto-home-390.png` `docs/rapports/v3/captures-phase-10/avant-home-390.png` | ouvert |
+| Home | 390 | prototype ; maquette home.jpg ; UX-05 | la carte du mode actif (Shore) n'est pas marquée comme choisie | `docs/rapports/v3/captures-phase-10/proto-home-390.png` `docs/rapports/v3/captures-phase-10/avant-home-390.png` | ouvert |
+| Home | 390 | UX-09 ; V3-028 | partie haute (marque, Shore / Offshore, lieu, jours) non fixe au défilement ; photo de fond non choisie dans Profil | `docs/rapports/v3/captures-phase-10/avant-home-entiere-390.png` | ouvert |
+| Carte | 320, 390, 1 280 | prototype carte6.jsx ; maquette carte-vue-peche.jpg | pastilles sans le nom du spot à côté (le prototype et la maquette les nomment) | `docs/rapports/v3/captures-phase-10/proto-carte-390.png` `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
+| Carte | 390 | prototype ; Design System | bouton « − » à demi hors de l'écran en haut à droite (commande de zoom en double) | `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
+| Carte | 390 | MAP-09 ; AC-P4-03 ; AC-P4-04 ; AC-P4-05 | bulle du spot et typologie du terrain sourcée (fond, structure, exposition, courant) absentes | `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
+| Météo | 320, 390, 1 280 | prototype meteo ; maquettes meteo-video-*.jpg ; MET-01 à MET-05 | Météo est une liste de textes : ni carte, ni couche de vent animée, ni pastilles, ni jours, ni légende, ni panneau « Comment la météo a pesé » avec la formule | `docs/rapports/v3/captures-phase-10/proto-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png` | ouvert |
+| Journal | 320, 390, 1 280 | prototype journal ; JRN-01 à JRN-06 ; P7, P8 | Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties | `docs/rapports/v3/captures-phase-10/proto-journal-390.png` `docs/rapports/v3/captures-phase-10/avant-journal-390.png` | ouvert |
+| Profil | 390 | prototype profil ; PRO-01, PRO-03 ; T-PRO-01 | Profil sans nom du pêcheur, thème imposé, photo de fond, statistiques, mes spots ; « Mes données » (export, effacement) absent | `docs/rapports/v3/captures-phase-10/proto-profil-390.png` `docs/rapports/v3/captures-phase-10/avant-profil-390.png` | ouvert |
+| Fiche | 390 | prototype spot.jsx ; SPOT-02, SPOT-03, SPOT-05 ; AC-P3-02 à AC-P3-05 | fiche sans photo « Illustration », courbe de marée et heures favorables, indicateurs du jour sourcés, approche par phase de marée, stratégie, « Leurres conseillés », bouton Comparer | `docs/rapports/v3/captures-phase-10/avant-fiche-390.png` `docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png` | ouvert |
+| Comparaison | 390 | prototype ; T-CMP-01 ; AC-P6-01 à 03 | écran de comparaison de deux spots absent |  | ouvert |
+| Ajout d'un spot | 390 | SPOT-06 ; T-SPOT-01 | ajout manuel d'un spot privé absent de la V3 |  | ouvert |
