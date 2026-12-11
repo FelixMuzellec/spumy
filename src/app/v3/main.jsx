@@ -137,10 +137,10 @@ function Champ({ pos, ouvrirPosition }) {
   );
 }
 
-function CarteReco({ v, photo, aller }) {
-  const rang = v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
+function CarteReco({ v, photo, aller, nonVerifie = false }) {
+  const rang = nonVerifie ? "Non vérifié" : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
   return (
-    <article className="rc" aria-label={`${v.rang}. ${v.nom}`}>
+    <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité non vérifiée` : `${v.rang}. ${v.nom}`}>
       <div className="rc-media">
         {photo && <Photo id={photo} sizes={TAILLES_CARTE} lazy />}
         <div className="rc-tags"><span className={`rc-rank${v.placeReservee ? " near" : ""}`}>{rang}</span><span className="rc-illus">Illustration</span></div>
@@ -153,8 +153,9 @@ function CarteReco({ v, photo, aller }) {
         </div>
       </div>
       <div className="rc-body">
-        <div className="rc-facts num"><Statut s={v.securite} /><span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
-        {v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
+        <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">Non vérifié</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
+        {nonVerifie ? <span className="rc-meta">Non vérifié : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
+          : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
       </div>
     </article>
   );
@@ -203,16 +204,16 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
           <>
             <section className="sect" aria-labelledby="h-reco">
               <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
-                <p className="sect-sub">{j.topVide ? `Aucun spot documenté aujourd'hui · ${j.aVerifier.length} à vérifier` : `${j.top.length} spot${j.top.length > 1 ? "s" : ""} documenté${j.top.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité`}</p></div>
-              {!j.topVide && <div className="cards2">{j.top.map((v, i) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
+                <p className="sect-sub">{j.topVide ? "Aucun spot vérifié à moins d'1 h de route aujourd'hui" : `${j.top.length} spot${j.top.length > 1 ? "s" : ""} vérifié${j.top.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité`}</p></div>
+              {!j.topVide && <div className="cards2">{j.top.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
               {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
-            </section>
-            <section className="sect" aria-labelledby="h-verif">
-              <div><h2 className="sect-h" id="h-verif">À vérifier avant d'y aller</h2><p className="sect-sub">Jamais promus parmi les recommandations ; ce n'est pas un « mauvais spot » : vérifie sur place.</p></div>
-              <details className="card zone-verify" open={j.topVide}>
-                <summary><span>À vérifier ({j.aVerifier.length})</span><Icon name="down" /></summary>
-                <ul className="list">{j.aVerifier.map((v) => <LigneSpot key={v.id} v={v} aller={aller} />)}</ul>
-              </details>
+              {j.candidats.length > 0 && (
+                <>
+                  <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
+                    <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
+                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>
+                </>
+              )}
             </section>
             {j.nonRecommandes.length > 0 && (
               <section className="sect" aria-labelledby="h-nr">
@@ -220,7 +221,7 @@ function Home({ etat, pos, posEtat, journee, chargement, infoMeteo, ouvrirPositi
                   <ul className="list">{j.nonRecommandes.map((v) => <LigneSpot key={v.id} v={v} aller={aller} />)}</ul></details>
               </section>
             )}
-            <p className="meta">{j.exclus.length} spots au-delà d'1 h de route (ou sans temps de route connu) ne sont pas proposés.</p>
+            <p className="meta">Plus de spots : la Carte montre tous ceux à 1 h de route ou moins ; dézoome pour voir plus loin.</p>
           </>
         )}
       </div>
@@ -391,6 +392,19 @@ function App() {
     return () => { fini = true; };
   }, [maintenant]);
 
+  // Carte dézoomée (Félix, 11 déc. 2026) : météo des spots de la vue qui n'en ont pas encore, 50 au plus par demande.
+  const enCours = useRef(/** @type {Set<string>} */ (new Set()));
+  const surVue = useCallback((/** @type {{ sud: number, nord: number, ouest: number, est: number }} */ b) => {
+    if (!donnees || !meteo || !navigator.onLine) return;
+    const manquants = donnees.spots.map((x) => x.spot).filter((sp) => sp.lat >= b.sud && sp.lat <= b.nord && sp.lon >= b.ouest && sp.lon <= b.est
+      && !(sp.id in meteo.series) && !enCours.current.has(sp.id)).slice(0, 50);
+    if (!manquants.length) return;
+    for (const sp of manquants) enCours.current.add(sp.id);
+    meteoDesSpots(manquants, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => {
+      setMeteo((x) => (x ? { series: { ...x.series, ...r.series }, infos: { ...x.infos, ...r.infos } } : x));
+    }).finally(() => { for (const sp of manquants) enCours.current.delete(sp.id); });
+  }, [donnees, meteo]);
+
   const journee = useMemo(() => {
     if (!pos || !donnees || !meteo) return null;
     return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourParis(maintenant), registre: donnees.registre, series: meteo.series,
@@ -424,7 +438,7 @@ function App() {
   const page = nav.page;
   let corps;
   if (page === "spot") corps = <Fiche v={vue} fiche={fiche} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
-  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} />;
+  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} />;
   else if (page === "meteo") corps = <Meteo journee={journee} series={meteo?.series ?? null} infoMeteo={infoMeteo} maintenant={maintenant} aller={aller} Champ={champ} />;
   else if (page === "journal") corps = <Journal />;
   else if (page === "grammage") corps = <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.fiche]))} />;

@@ -86,7 +86,7 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   t("POS-02 : permission refusée : la feuille de saisie reste ouverte, aucune position inventée", await page.isVisible('[role="dialog"] input') && /Choisir une position/.test(await page.textContent(".place6-f")));
   await page.fill('[role="dialog"] input', "48.39, -4.49");
   await page.click('[role="dialog"] button[type="submit"]');
-  await page.waitForSelector("article.rc, .zone-verify", { timeout: 15000 });
+  await page.waitForSelector("article.rc", { timeout: 15000 });
   t("POS-03 : coordonnées collées acceptées : puce « 48,390 ; -4,490 »", /48,390 ; -4,490/.test(await page.textContent(".place6-f")));
   t("PRV-03 : seules Open-Meteo et l'IGN sont appelées", tiers.length === 0, tiers.join(" | "));
   await ctx.close();
@@ -114,15 +114,17 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
   const { ctx, page, tiers, erreurs } = await ouvrir(vue, { geo: true });
   await page.click(".place6-f");
   await page.click("text=Me géolocaliser");
-  await page.waitForSelector(".zone-verify", { timeout: 20000 });
+  await page.waitForSelector("article.rc", { timeout: 20000 });
   await page.waitForTimeout(300);
   const tx = await texte(page);
-  const premier = await page.$("article.rc");
+  const premier = await page.$("article.rc:not(.nv)");
   if (premier) {
     const r = await page.$eval("article.rc .badge", (e) => { const b = e.getBoundingClientRect(); return b.bottom <= innerHeight; });
     t(`T-AFF-11 ${nom} : spot n° 1 et son libellé de sécurité visibles sans défiler`, r);
   } else {
-    t(`T-AFF-07 ${nom} : Top vide : phrase « Aucun spot documenté aujourd'hui », zone « À vérifier » ouverte`, /Aucun spot documenté aujourd'hui/.test(tx) && await page.$eval(".zone-verify", (e) => e.open));
+    // Décision de Félix (11 déc. 2026) : Top vide → 3 cartes « Sécurité non vérifiée », chacune avec ce qui n'est pas vérifié.
+    const nv = await page.$$eval("article.rc.nv", (l) => l.map((e) => e.textContent));
+    t(`T-AFF-07 ${nom} : Top vide : « Aucun spot vérifié », 3 cartes « Non vérifié » avec leur raison`, /Aucun spot vérifié aujourd'hui/.test(tx) && nv.length === 3 && nv.every((x) => /Non vérifié : \S/.test(x)), String(nv.length));
     const h1 = await page.$eval("h1", (e) => { const b = e.getBoundingClientRect(); return b.bottom <= innerHeight && !/\d{2}:\d{2}/.test(e.textContent); });
     t(`T-AFF-11 ${nom} : phrase de synthèse visible sans défiler, sans heure promise`, h1);
   }
@@ -134,8 +136,8 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
   t(`${nom} : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await page.screenshot({ path: path.join(CAP, `home-${vue.width}.png`), fullPage: true }); }
   if (nom === "390 × 844") {
-    // Fiche et « Pourquoi ? » depuis la liste « à vérifier ».
-    const lien = await page.$(".zone-verify a.btn");
+    // Fiche et « Pourquoi ? » depuis une carte de Home.
+    const lien = await page.$("article.rc .rc-name a");
     const id = await lien.getAttribute("href");
     await lien.click();
     await page.waitForSelector("text=Pourquoi ?");
@@ -171,7 +173,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const ref = document.querySelector(".ref6"); return { ref: !!ref && r(ref), rings: [...document.querySelectorAll(".mk6 .ring")].filter(r).length }; });
   t(`MAP-01 ${nom} : position active et pastilles visibles sans geste`, vis.ref && vis.rings > 0, JSON.stringify(vis));
   // MAP-04, C-24 : chaque compteur égale le nombre de spots qu'il montre (pastilles seules et membres des groupes).
-  for (const [i, f] of ["Tous", "Favorables", "À vérifier"].entries()) {
+  for (const [i, f] of ["Tous", "Favorables"].entries()) {
     await page.click(`.chip6:nth-child(${i + 1})`, { force: true });
     await page.waitForTimeout(150);
     const r = await page.evaluate(() => {
@@ -259,15 +261,34 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
       if (await page.$(".pop6:not(.liste-v3)")) rteKo.push(`${id} : Échap ne ferme pas`);
     }
     t("T-RTE-04, C-25 : bulle : « jusqu'au poste » si et seulement si l'accès manque ; distance à vol d'oiseau dite ; Échap ferme", rte === Math.min(12, ids.length) && rteKo.length === 0, rteKo.join());
-    // REC-07 : un spot « à vérifier » porte ⚠ sur la carte et « À vérifier » dans sa fiche.
-    const av = await page.$(".mk6 .ring.verify[data-spot]");
-    if (av) {
-      const id = await av.getAttribute("data-spot");
+    // Décision de Félix (11 déc. 2026) : aucune mention « à vérifier » sur la carte ; « ! » seulement pour un danger avéré ;
+    // la fiche d'un spot non vérifié dit ce qui n'a pas pu l'être (REC-07, modifiée).
+    const txc = await texte(page);
+    const bangs = await page.$$eval(".mk6 .ring .bang", (l) => l.length), barres = await page.$$eval(".mk6 .ring.nr, .mk6 .ring.danger", (l) => l.length);
+    t("Carte : aucune mention « à vérifier », aucun ⚠ ; « ! » seulement sur un danger avéré", !/à vérifier/i.test(txc) && (await page.$$(".mk6 .ring.verify")).length === 0 && bangs === barres, `${bangs}/${barres}`);
+    const nv = await page.$(".mk6 .ring[data-spot]");
+    if (nv) {
+      const id = await nv.getAttribute("data-spot");
       await page.goto(`${BASE}#spot=${id}`);
-      await geolocaliser(page);
+      await page.waitForTimeout(300);
+      if (await page.$(".place6-f")) await geolocaliser(page); // la position reste dans la page : la fiche peut s'ouvrir tout de suite
       await page.waitForSelector("text=Pourquoi ?", { timeout: 20000 });
-      t("REC-07 : même spot « à vérifier » sur la carte (⚠) et dans la fiche", /À vérifier/.test(await texte(page)), id);
+      t("REC-07 : la fiche dit ce qui n'a pas pu être vérifié (sécurité « À vérifier » et sa raison)", /À vérifier|Aucune alerte connue|Non recommandé/.test(await texte(page)), id);
     }
+    // Dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins.
+    await page.goto(`${BASE}#carte`);
+    await page.waitForTimeout(300);
+    if (!(await page.$(".carte-v3 .ring"))) await geolocaliser(page);
+    await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+    await page.click('[aria-label="Vue d\'ensemble"]', { force: true });
+    await page.waitForTimeout(400);
+    const compte = () => page.$eval('.chip6[aria-pressed="true"] b', (e) => Number(e.textContent));
+    const n0 = await compte();
+    for (let k = 0; k < 3; k++) { await page.click('[aria-label="Dézoomer"]', { force: true }); await page.waitForTimeout(350); }
+    const n1 = await compte();
+    for (let k = 0; k < 5; k++) { await page.click('[aria-label="Zoomer"]', { force: true }); await page.waitForTimeout(350); }
+    const n2 = await compte();
+    t("Carte : dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins ; compteur = spots de la vue", n1 > n0 && n2 < n1, `${n0} → ${n1} → ${n2}`);
     // Hors ligne : « carte indisponible hors ligne », aucune tuile demandée (MAP-05).
     await page.goto(`${BASE}#carte`);
     await geolocaliser(page);
@@ -344,7 +365,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
 {
   const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true });
   await geolocaliser(page);
-  await page.waitForSelector(".zone-verify", { timeout: 20000 });
+  await page.waitForSelector("article.rc", { timeout: 20000 });
   await page.evaluate(() => { location.hash = "#profil"; });
   await page.check(".soleil input");
   const mesure = () => page.evaluate(() => {
@@ -432,7 +453,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const page = await ctx.newPage(); await page.goto(BASE); return { ctx, page };
   })();
   await geolocaliser(page);
-  await page.waitForSelector(".zone-verify", { timeout: 20000 });
+  await page.waitForSelector("article.rc", { timeout: 20000 });
   await page.waitForTimeout(800);
   const imgs = await page.$$eval("picture img", (l) => l.filter((i) => i.complete && i.naturalWidth).map((i) => {
     const b = i.getBoundingClientRect(), r = i.naturalWidth / i.naturalHeight, need = Math.max(b.width, b.height * r) * 2;
@@ -454,7 +475,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, csp: false });
     await page.click(".place6-f");
     await page.click("text=Me géolocaliser");
-    await page.waitForSelector(".zone-verify", { timeout: 20000 });
+    await page.waitForSelector("article.rc", { timeout: 20000 });
     await page.addScriptTag({ content: axe });
     const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length,
       ex: x.nodes.slice(0, 5).map((n) => `${n.target.join(" ")} : ${(n.any[0]?.message || "").slice(0, 120)}`) })));

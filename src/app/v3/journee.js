@@ -100,16 +100,21 @@ export function journeeBord(o) {
   const nonRecommandes = c.nonRecommandes.filter((s) => proche(s.id)).map((s) => vue(s.id, "nonRecommande"));
   const exclus = [...c.exclus.map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: s.raison })),
     ...c.nonRecommandes.filter((s) => !proche(s.id)).map((s) => ({ ...vue(s.id, "exclu"), raisonExclusion: `${s.raison}, au-delà d'1 h de route ou temps inconnu` }))];
-  return { top, documentes, aVerifier, nonRecommandes, exclus, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
+  // Home (Félix, 11 déc. 2026) : 3 cartes ; s'il y a moins de 3 spots vérifiés, les meilleurs non vérifiés complètent,
+  // à part et nommés comme tels. Le Top du moteur n'est pas changé (PF-27, REC-05) : ils n'y entrent jamais.
+  const candidats = aVerifier.slice(0, Math.max(0, CARTES_HOME - top.length));
+  return { top, documentes, aVerifier, nonRecommandes, exclus, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
     phrase: phrase(top, aVerifier.length), bande: bande24h(top) };
 }
 
-/** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot « à vérifier ». @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
+/** Cartes de Home (Top 3, V3-016). */
+export const CARTES_HOME = 3;
+
+/** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
 export function phrase(top, nAVerifier) {
-  const av = `${nAVerifier} spot${nAVerifier > 1 ? "s" : ""} à vérifier`;
-  if (!top.length) return `Aucun spot documenté aujourd'hui · ${av}`;
+  if (!top.length) return nAVerifier ? "Aucun spot vérifié aujourd'hui · voici les mieux notés, sécurité non vérifiée" : "Aucun spot vérifié aujourd'hui";
   const s = top[0];
-  return `Meilleur créneau documenté : ${s.nom}, ${s.fenetre} (${s.fav.texte})${nAVerifier ? ` · ${av}` : ""}`;
+  return `Meilleur créneau vérifié : ${s.nom}, ${s.fenetre} (${s.fav.texte})`;
 }
 
 /** Heures « HH:MM–HH:MM » couvertes (heures pleines de Paris). @param {string} f @returns {number[]} */

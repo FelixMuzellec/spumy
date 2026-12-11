@@ -34,7 +34,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | REC-04 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/journee-v3.mjs` |
 | REC-05 | 6, 10 | acceptée | `tests/journee-v3.mjs`, `tests/moteur-bord-v3.mjs` |
 | REC-06 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` |
-| REC-07 | 3, 10 | acceptée | `tests/journee-v3.mjs`, `tests/bord-v3.mjs` |
+| REC-07 | 3, 10 | acceptée | `tests/journee-v3.mjs`, `tests/bord-v3.mjs` ; modifiée par Félix (11 déc. 2026, 1 h 08) : plus de mention « à vérifier » sur la carte, « ! » pour un danger avéré seulement ; Home et fiche disent ce qui n'est pas vérifié |
 | REC-08 | 6 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 11 | `tests/etude-moteur-bord.mjs` |
 | REC-09 | 3, 10 | écart, acceptation finale en phase 12 | format « HH:MM–HH:MM » ou « Fenêtre non déterminable » avec sa raison tenu ; l'écran de comparaison (T-CMP-01) entre à l'intégration ; `tests/presentation-v3.mjs` |
 | REC-10 | 6, 10 | acceptée | `tests/moteur-bord-v3.mjs` ; aucun code V3 ne lit la boîte ; le conseil générique de leurres arrive avec SPOT-05, sans boîte |

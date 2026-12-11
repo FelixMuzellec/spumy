@@ -1,6 +1,9 @@
 // V3, phase 10 — Carte BORD (P4, V3-028, V3-029) : fond Plan IGN de la Géoplateforme (Leaflet), pastilles à anneau du
 // prototype validé (C-20, classes `.ring`), groupes dépliés au toucher (C-22, AC-UX-10), filtres et compteurs (C-24,
-// MAP-04, MAP-08), bulle du spot (C-25), légende (C-23). Un groupe se déplie en liste au toucher : un toucher de plus
+// MAP-04, MAP-08), bulle du spot (C-25), légende (C-23). Décision de Félix (11 déc. 2026) : au départ, la carte cadre les
+// spots à 1 h de route ou moins ; en dézoomant, les spots plus loin apparaissent (leur météo est demandée à l'affichage) ;
+// aucune mention « à vérifier » sur la carte ; un « ! » seulement pour un danger avéré (non recommandé, ou alerte due à une
+// condition dangereuse, AP-09) ; la fiche dit ce qui n'a pas pu être vérifié. Un groupe se déplie en liste au toucher : un toucher de plus
 // par spot, sans chevauchement, quel que soit le nombre de spots (AC-UX-10). Chaque pastille lit la même vue que Home et la fiche
 // (src/app/v3/journee.js) : même texte, même couleur, même statut (REC-07). Aucune couche de terrain sans données
 // réelles (MAP-09) : le bouton « Couches » le dit. Hors ligne : « carte indisponible hors ligne », aucune tuile demandée.
@@ -9,7 +12,6 @@ import L from "leaflet";
 import { TIERS } from "../../design/v3/tokens.js";
 import { km } from "../../core/routage/routage.js";
 import * as A from "../presentation/index.js";
-import { compteurs } from "./journee.js";
 import { Icon } from "./icones.jsx";
 
 /** Plan IGN (WMTS de la Géoplateforme, licence ouverte) : seules les tuiles de la vue sont demandées (MAP-05, V3-012). */
@@ -21,16 +23,18 @@ const TOP = 150; // en-tête de la carte (champ de lieu, filtres) : les pastille
 const BW = 196; // largeur de la bulle (maquette Carte)
 
 const REGLE = {
-  tous: "Tous : les spots à 1 h de route ou moins de ta position.",
-  favorables: `Favorables : Favorabilité affichée de 75 ou plus, sans alerte de sécurité et rien à vérifier ; jamais « sans danger ».`,
-  aVerifier: "À vérifier : sécurité, accès ou données à confirmer avant d'y aller ; leur note ne change pas.",
+  tous: "Tous : les spots de la zone affichée ; au départ, ceux à 1 h de route ou moins. Dézoome pour voir plus loin.",
+  favorables: `Favorables : Favorabilité affichée de 75 ou plus, sécurité vérifiée sans alerte ; jamais « sans danger ».`,
   mine: "Mes spots : ceux que tu as ajoutés, privés sur cet appareil.",
 };
 
 /** @typedef {import("./journee.js").VueSpot} VueSpot */
 
 /** Spots montrés par un filtre (C-24) ; les compteurs comptent exactement ces pastilles (MAP-04). @param {VueSpot[]} vues @param {string} f */
-export const filtrer = (vues, f) => vues.filter((v) => (f === "favorables" ? v.favorable : f === "aVerifier" ? v.aVerifier : f === "mine" ? false : true));
+export const filtrer = (vues, f) => vues.filter((v) => (f === "favorables" ? v.favorable : f === "mine" ? false : true));
+
+/** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
+export const dangerAvere = (v) => v.fav.pastille.barre === true || v.securite.alerte === true;
 
 /**
  * Groupes de pastilles à l'écran (C-22) : dans l'ordre de la note, chaque pastille rejoint le premier groupe dont la
@@ -52,21 +56,21 @@ export function grouper(pts) {
 /** Tuiles 256 px couvertes par la vue au zoom affiché, « z,xmin,xmax,ymin,ymax » (contrôle de MAP-05 : aucune tuile hors de la vue). @param {L.Map} m */
 const tuilesVue = (m) => { const b = m.getPixelBounds(), z = m.getZoom(); return [z, Math.floor(b.min.x / 256), Math.floor((b.max.x - 1) / 256), Math.floor(b.min.y / 256), Math.floor((b.max.y - 1) / 256)].join(","); };
 
-/** Pastille (C-20) : anneau du palier pour un nombre ; neutre pour « ≥ N », « – » ou un mot ; ⚠ si à vérifier ; barrée si non recommandé. */
+/** Pastille (C-20) : anneau du palier pour un nombre ; neutre pour « ≥ N », « – » ou un mot ; « ! » pour un danger avéré ; barrée si non recommandé. */
 function Pastille({ v, choisi, surChoix }) {
-  const f = v.fav, nr = f.pastille.barre, verif = v.aVerifier || (f.pastille.alerte && !nr);
+  const f = v.fav, nr = f.pastille.barre, danger = dangerAvere(v);
   const palier = f.palier && f.pastille.anneau === "palier" && !nr ? f.palier : null;
   const mot = !/^[\d–≥ ]+$/.test(f.pastille.texte);
   return (
-    <button className={`ring${choisi ? " sel" : ""}${nr ? " nr" : ""}${verif ? " verify" : ""}${!palier ? " empty" : ""}`} data-spot={v.id}
+    <button className={`ring${choisi ? " sel" : ""}${nr ? " nr" : ""}${danger ? " danger" : ""}${!palier ? " empty" : ""}`} data-spot={v.id}
       style={/** @type {any} */ ({ "--tier": palier ? `var(--tier-${palier.id})` : "var(--v6-ring-muted)" })}
-      aria-label={`${v.nom}, ${f.aria.nom}${v.aVerifier ? ", à vérifier" : ""}, ${v.trajet}`} aria-pressed={choisi} onClick={() => surChoix(v.id)}>
+      aria-label={`${v.nom}, ${f.aria.nom}${danger ? `, danger : ${v.securite.libelle.toLowerCase()}` : ""}, ${v.trajet}`} aria-pressed={choisi} onClick={() => surChoix(v.id)}>
       <svg className="arc" viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="21" className="track" />
         <circle cx="24" cy="24" r="21" className="val" pathLength="100" strokeDasharray={`${palier && f.nombre != null ? f.nombre : 0} 100`} />
       </svg>
       <span className={`v num${mot ? " mot" : ""}`}>{f.pastille.texte}</span>
-      {verif && <span className="badge-warn" aria-hidden="true"><Icon name="warn" size={13} /></span>}
+      {danger && <span className="badge-warn bang" aria-hidden="true">!</span>}
     </button>
   );
 }
@@ -80,7 +84,8 @@ function Legende() {
         <div className="lg-body" id="lg-body">
           <b>Favorabilité</b>
           <ul>{[...TIERS].reverse().map((t) => <li key={t.id}><i style={{ background: `var(--tier-${t.id})` }} /><span>{t.word}</span><span className="num">{t.min}–{t.max}</span></li>)}</ul>
-          <p className="lg-note"><Icon name="warn" size={13} /> à vérifier · « ≥ 60 » fourchette, sans couleur · <s>–</s> non recommandé · – sans note ou hors plage utile</p>
+          <p className="lg-note"><b className="bang-lg">!</b> danger avéré (vent, houle, marée, fermeture) · « ≥ 60 » fourchette, sans couleur · <s>–</s> non recommandé · – sans note ou hors plage utile</p>
+          <p className="lg-note">Sans « ! » : aucun danger connu, ce qui ne veut pas dire sans risque ; la fiche dit ce qui n'a pas pu être vérifié.</p>
         </div>
       )}
       <button className="lg-btn" aria-expanded={ouverte} aria-controls="lg-body" onClick={() => setOuverte((o) => !o)}>
@@ -105,7 +110,7 @@ function Bulle({ v, p, w, h, depart, cibleDe, aller, fermer }) {
         <li className="best6"><Icon name="clock" size={20} /><span>{/^\d/.test(v.fenetre) ? <>Meilleur moment<br /><b className="num">{v.fenetre}</b></> : v.fenetre}</span></li>
         <li><Icon name="fish" size={20} /><span>{v.fav.texte}</span></li>
       </ul>
-      <p className="pop6-src">{v.securite.libelle}{v.raisons[0] ? ` · ${v.raisons[0]}` : ""}</p>
+      {dangerAvere(v) && <p className="pop6-src">! {v.securite.libelle}{v.raisons[0] ? ` · ${v.raisons[0]}` : ""}</p>}
       <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a>
     </div>
   );
@@ -115,7 +120,7 @@ function Bulle({ v, p, w, h, depart, cibleDe, aller, fermer }) {
  * @param {{ journee: any, pos: any, enLigne: boolean, choisi: string | null, setChoisi: (id: string | null) => void,
  *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any }} p
  */
-export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ }) {
+export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   const [, setTic] = useState(0);
   const [taille, setTaille] = useState({ w: 0, h: 0 });
@@ -123,9 +128,12 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const [deplie, setDeplie] = useState(/** @type {string | null} */ (null));
   const [message, setMessage] = useState("");
   /** @type {VueSpot[]} */
-  const vues = useMemo(() => (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []), [journee]);
-  const montres = useMemo(() => filtrer(vues, filtre).sort((a, b) => (b.fav.nombre ?? b.fav.jauge.bas ?? -1) - (a.fav.nombre ?? a.fav.jauge.bas ?? -1)), [vues, filtre]);
-  const n = compteurs(vues);
+  const proches = useMemo(() => (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []), [journee]);
+  // Tous les spots : les proches, puis ceux au-delà d'1 h (montrés seulement quand la vue les atteint, en dézoomant).
+  const vues = useMemo(() => (journee ? [...proches, ...journee.exclus] : []), [journee, proches]);
+  const note = (/** @type {VueSpot} */ v) => v.fav.nombre ?? v.fav.jauge.bas ?? -1;
+  const montres = useMemo(() => filtrer(vues, filtre).sort((a, b) => note(b) - note(a)), [vues, filtre]);
+  const cadres = useMemo(() => filtrer(proches, filtre), [proches, filtre]);
 
   // Carte Leaflet créée une fois ; fond Plan IGN seulement en ligne (aucune tuile demandée hors ligne).
   useLayoutEffect(() => {
@@ -149,25 +157,38 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Cadrage (MAP-01) : position active et spots montrés, sous l'en-tête et au-dessus des boutons.
   const cadrer = useCallback(() => {
     const m = carte.current; if (!m || !pos) return;
-    const pts = [[pos.lat, pos.lon], ...montres.map((v) => [v.lat, v.lon])];
+    const pts = [[pos.lat, pos.lon], ...cadres.map((v) => [v.lat, v.lon])];
     if (pts.length === 1) m.setView([pos.lat, pos.lon], 11, { animate: false });
     else m.fitBounds(L.latLngBounds(/** @type {any} */ (pts)), { paddingTopLeft: [28, TOP], paddingBottomRight: [84, 72], maxZoom: 13, animate: false });
-  }, [pos, montres]);
+  }, [pos, cadres]);
   const cadre = useRef("");
   useEffect(() => {
     // Recadrage à un changement de position ou de filtre, et à l'arrivée des spots ; jamais pendant qu'on regarde la carte.
     // Aucune vue (donc aucune tuile) avant que la journée soit calculée : un seul cadrage, sur les spots retenus.
-    const cle = `${pos?.lat},${pos?.lon},${filtre},${montres.length > 0}`;
+    const cle = `${pos?.lat},${pos?.lon},${filtre},${cadres.length > 0}`;
     if (taille.w && journee && cle !== cadre.current) { cadre.current = cle; cadrer(); }
-  }, [taille.w, pos, filtre, montres.length, cadrer, journee]);
+  }, [taille.w, pos, filtre, cadres.length, cadrer, journee]);
+
+  // Vue déplacée ou dézoomée : la page demande la météo des spots de la vue qui n'en ont pas encore (coordonnées des spots seules).
+  useEffect(() => {
+    const mm = carte.current; if (!mm || !surVue) return;
+    const f = () => { const b = mm.getBounds(); surVue({ sud: b.getSouth(), nord: b.getNorth(), ouest: b.getWest(), est: b.getEast() }); };
+    mm.on("moveend", f);
+    return () => { mm.off("moveend", f); };
+  }, [surVue]);
 
   // Le spot de l'adresse (#carte=<id>) : sa bulle s'ouvre s'il est sur la carte.
   const m = carte.current && /** @type {any} */ (carte.current)._loaded ? carte.current : null;
   const ecran = (/** @type {{ lat: number, lon: number }} */ v) => { const p = m ? m.latLngToContainerPoint([v.lat, v.lon]) : { x: -1e4, y: -1e4 }; return { x: p.x, y: p.y }; };
   const pts = taille.w && m ? montres.map((v) => ({ ...v, ...ecran(v) })) : [];
   const groupes = grouper(pts);
-  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x > -ZONE && p.y > -ZONE && p.x < taille.w + ZONE && p.y < taille.h + ZONE;
+  // Une pastille (ou un groupe) est dessinée si son centre est dans la vue : en dézoomant, les spots plus loin entrent.
+  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h;
   const visibles = groupes.filter(dansVue);
+  // Compteurs = spots dessinés dans la vue, membres des groupes compris (MAP-04), pour chaque filtre.
+  const compter = (/** @type {string} */ f) => (taille.w && m ? grouper(filtrer(vues, f).sort((a, b) => note(b) - note(a)).map((v) => ({ ...v, ...ecran(v) })))
+    .filter(dansVue).reduce((x, G) => x + G.items.length, 0) : 0);
+  const n = { tous: compter("tous"), favorables: compter("favorables") };
   const gDeplie = deplie ? visibles.find((G) => G.cle === deplie) ?? null : null;
 
   /** @type {Record<string, { x: number, y: number }>} */
@@ -179,7 +200,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const ref = pos && m ? ecran(pos) : null;
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
-  const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["aVerifier", "À vérifier", n.aVerifier], ["mine", "Mes spots", 0]]);
+  const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", 0]]);
 
   return (
     <div className="screen6 carte-v3">
@@ -228,7 +249,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           <div className="chips6" role="group" aria-label="Filtres">
             {chips.map(([k, l, c]) => (
               <button key={k} className="chip6" aria-pressed={filtre === k} aria-description={REGLE[k]} onClick={() => { setFiltre(k); setChoisi(null); setDeplie(null); }}>
-                {k === "favorables" && <i className="dot6" aria-hidden="true" />}{k === "aVerifier" && <span className="warn6" aria-hidden="true"><Icon name="warn" size={18} /></span>}
+                {k === "favorables" && <i className="dot6" aria-hidden="true" />}
                 {l}<b className="num">{c}</b></button>
             ))}
           </div>

@@ -76,7 +76,13 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 // ——— T-AFF-07 : Top vide ———
 {
   const p = phrase([], 12);
-  t("T-AFF-07 : Top vide : « Aucun spot documenté aujourd'hui · 12 spots à vérifier »", p === "Aucun spot documenté aujourd'hui · 12 spots à vérifier");
+  t("T-AFF-07 : Top vide : « Aucun spot vérifié aujourd'hui », sans heure ni nom", p === "Aucun spot vérifié aujourd'hui · voici les mieux notés, sécurité non vérifiée" && phrase([], 0) === "Aucun spot vérifié aujourd'hui");
+  // Décision de Félix (11 déc. 2026) : Home a 3 cartes ; les non vérifiés complètent, à part, les mieux notés d'abord ;
+  // jamais un non recommandé ; le Top du moteur n'est pas changé.
+  const ok3 = J.top.length + J.candidats.length === Math.min(3, J.top.length + J.aVerifier.length);
+  const ordre = J.candidats.every((v, i, l) => !i || (l[i - 1].fav.nombre ?? -1) >= (v.fav.nombre ?? -1));
+  t("Home : 3 cartes, les non vérifiés complètent le Top, mieux notés d'abord, jamais un non recommandé ni plus loin qu'1 h", ok3 && ordre
+    && J.candidats.every((v) => v.aVerifier && v.securite.libelle !== "Non recommandé" && v.trajetMin != null && v.trajetMin <= 60) && J.top.every((v) => !v.aVerifier), `${J.top.length}+${J.candidats.length}`);
   t("T-AFF-07 : Top vide : bande de 24 h neutre", bande24h([]).every((h) => h.bande === "neutre" && h.palier === null));
   if (J.topVide) t("T-AFF-07 : journée réelle à Top vide : phrase sans heure", !/\d{2}:\d{2}/.test(J.phrase));
   else t("phrase : le spot n° 1 et sa fenêtre, sans promesse", J.phrase.includes(J.top[0].nom) && !/garanti|sûr/.test(J.phrase));
