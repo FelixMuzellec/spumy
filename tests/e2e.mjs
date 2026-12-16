@@ -535,7 +535,8 @@ const btn = (page, name) => page.getByRole("button", { name }).first();
   };
   // Témoin : sans manifeste, Chromium doit refuser (sinon le contrôle ne prouverait rien).
   await ctx.route(/\/manifest\.json$/, (route) => route.fulfill({ status: 404, body: "" }));
-  const neg = await check("");
+  let neg = await check(""); // Chromium évalue le manifeste en différé : la réponse peut être vide un instant (CI, 16 déc. 2026) ; 5 s au plus
+  for (let k = 0; k < 10 && neg.errs.length === 0; k++) { await page.waitForTimeout(500); neg = await check(""); }
   ok(neg.errs.length > 0, "témoin : manifeste absent → Chromium refuse l'installation (" + neg.errs.join(", ") + ")");
   await ctx.unroute(/\/manifest\.json$/);
   const ids = [];
