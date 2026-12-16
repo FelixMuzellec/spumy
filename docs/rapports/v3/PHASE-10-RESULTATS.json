@@ -1,21 +1,21 @@
 {
-  "arbre": "082fc513f35b1dbd",
-  "date": "2026-12-16 17:01 UTC",
+  "arbre": "c5a51fd6e7322f64",
+  "date": "2026-12-16 17:31 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 62
+      "secondes": 65
     },
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 166
+      "secondes": 168
     },
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 55
+      "secondes": 60
     },
     "tests/design-v3.mjs": {
       "commande": "npm run -s test:design-v3",
@@ -55,7 +55,7 @@
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 38
+      "secondes": 37
     },
     "tests/presentation-v3.mjs": {
       "commande": "npm run -s test:presentation-v3",
@@ -65,7 +65,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 44
+      "secondes": 45
     },
     "tests/services-v3.mjs": {
       "commande": "npm run -s test:services-v3",
@@ -80,7 +80,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 30
+      "secondes": 27
     },
     "tests/spots-v3.mjs": {
       "commande": "npm run -s test:spots-v3",
