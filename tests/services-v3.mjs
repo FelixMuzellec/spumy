@@ -245,7 +245,7 @@ const N = Date.UTC(2026, 11, 10, 8);
 // ——— Îles sans pont : la traversée n'est jamais comptée comme de la route (couverture des spots, point 4 ; RTE-01, RTE-02) ———
 {
   const F = fs.readdirSync(path.join(racine, "data/spots/fiches")).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches", f), "utf8")))), surIle = F.filter((s) => R.ileDe(s)).map((s) => s.id).sort();
-  t("RTE-01 : spots sur une île sans pont : Groix et Belle-Île seulement ; Callot, Tatihou, l'Arcouest et Port-Blanc sont joints à pied ou par la route", surIle.join() === "chatsgroix,poulains", surIle.join());
+  t("RTE-01 : spots sur une île sans pont : Groix, Belle-Île et Chausey seulement ; Callot, Tatihou, l'Arcouest et Port-Blanc sont joints à pied ou par la route", surIle.join() === "arzic,bangor,chatsgroix,croixgroix,poulains,talut,tourchausey", surIle.join());
   const g = F.find((s) => s.id === "chatsgroix"), lorient = { lat: 47.7483, lon: -3.3702 }, port = { lat: 47.6436, lon: -3.4463 }, sp = { id: g.id, poste: { lat: g.lat, lon: g.lon } };
   const loin = R.trajet(sp, lorient, { itineraireMin: 55 }), la = R.trajet(sp, port, { itineraireMin: 12 });
   t("RTE-01, RTE-02 : Groix depuis Lorient : aucun temps de route, même si le service en donne un ; depuis l'île, le temps normal", loin.minutes === null && loin.statut === "inconnu" && /traversée vers ou depuis Groix, non comptée/.test(R.texteTrajet(loin)) && la.minutes === 12 && la.statut === "verifie");

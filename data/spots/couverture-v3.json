@@ -185,8 +185,11 @@
    "nom": "Presqu'île de Rhuys, côte océane",
    "type": "presqu'île",
    "departement": "56",
-   "etat": "recherchee",
-   "fiches": [],
+   "etat": "couverte",
+   "fiches": [
+    "saintjacques",
+    "grandrohu"
+   ],
    "candidats": [
     "saintjacques",
     "grandrohu"
@@ -263,7 +266,8 @@
    "departement": "56",
    "etat": "couverte",
    "fiches": [
-    "chatsgroix"
+    "chatsgroix",
+    "croixgroix"
    ],
    "candidats": [
     "saintnicolas",
@@ -317,7 +321,7 @@
        "editeurs": [
         "lechasseursousmarin.com"
        ],
-       "statut": "un seul éditeur : candidat, gardé par décision de Félix (saintnicolas)"
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (saintnicolas) ; position IGN introuvable le 16 déc. 2026"
       },
       {
        "nom": "Pointe de la Croix",
@@ -345,7 +349,10 @@
    "departement": "56",
    "etat": "couverte",
    "fiches": [
-    "poulains"
+    "poulains",
+    "talut",
+    "arzic",
+    "bangor"
    ],
    "candidats": [
     "talut",
@@ -678,8 +685,10 @@
    "nom": "Rivière de Crac'h (La Trinité-sur-Mer)",
    "type": "estuaire",
    "departement": "56",
-   "etat": "recherchee",
-   "fiches": [],
+   "etat": "couverte",
+   "fiches": [
+    "kerbihan"
+   ],
    "candidats": [
     "kerbihan"
    ],
@@ -1213,8 +1222,10 @@
    "nom": "Estuaire du Léguer",
    "type": "estuaire",
    "departement": "22",
-   "etat": "recherchee",
-   "fiches": [],
+   "etat": "couverte",
+   "fiches": [
+    "servel"
+   ],
    "candidats": [
     "servel"
    ],
@@ -1261,8 +1272,12 @@
    "nom": "Île Grande, Île Milliau, Île Renote",
    "type": "île",
    "departement": "22",
-   "etat": "recherchee",
-   "fiches": [],
+   "etat": "couverte",
+   "fiches": [
+    "renote",
+    "corbeau",
+    "landrellec"
+   ],
    "candidats": [
     "renote",
     "corbeau",
@@ -1335,8 +1350,12 @@
    "nom": "Estuaire de la Rance",
    "type": "estuaire",
    "departement": "35",
-   "etat": "recherchee",
-   "fiches": [],
+   "etat": "couverte",
+   "fiches": [
+    "passagere",
+    "vicomte",
+    "solidor"
+   ],
    "candidats": [
     "passagere",
     "vicomte",
@@ -1426,8 +1445,10 @@
    "nom": "Îles Chausey",
    "type": "île",
    "departement": "50",
-   "etat": "recherchee",
-   "fiches": [],
+   "etat": "couverte",
+   "fiches": [
+    "tourchausey"
+   ],
    "candidats": [
     "tourchausey"
    ],

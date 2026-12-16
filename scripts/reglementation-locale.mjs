@@ -30,6 +30,8 @@ const cantonnement = (lieu, arrete) => ({ statut: "INFÉRÉ", origine: "v3", sou
 const MANCHE_IDS = ["agon", "caplevi", "carteret", "gattemare", "gatteville", "goury", "gouville", "granville", "loge", "pirou", "portbail", "querqueville", "regneville", "saire", "surtainville", "tatihou"];
 export const LOCALES = {
   ...Object.fromEntries(MANCHE_IDS.map((id) => [id, [MANCHE]])),
+  tourchausey: [MANCHE, { statut: "INFÉRÉ", origine: "v3", sources: ["src-figaro-nautisme-chausey", S50], verifie_le: "2026-12-16", niveau: 4, valeur: { portee: "cantonnement de Chausey", application_au_poste: "à vérifier" },
+    texte: "Chausey : cantonnement à crustacés au nord et à l'est de la Grande Île, où « la pêche y est strictement interdite, que ce soit à pied, en bateau ou en plongée », sauf lignes tenues à la main (Le Figaro Nautisme, 2025) ; le texte officiel et son périmètre ne sont pas lus : avant de pêcher, vérifier auprès des Affaires maritimes." }],
   gouville: [MANCHE, cantonnement("Blainville-sur-Mer", "1er février 1977")],
   loge: [MANCHE, cantonnement("Cosqueville", "18 mai 1965")],
   pirou: [MANCHE, cantonnement("Pirou", "13 juin 1978")],

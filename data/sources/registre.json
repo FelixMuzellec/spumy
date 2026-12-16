@@ -1,22 +1,22 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 395,
+  "sources": 396,
   "aEvaluer": 258,
-  "avecUrl": 152,
+  "avecUrl": 153,
   "editeurs": 126,
-  "editeurClasse": 380,
+  "editeurClasse": 381,
   "groupes": 108,
   "parFamille": {
    "1": 26,
    "2": 53,
    "3": 10,
-   "4": 275,
+   "4": 276,
    "6": 19,
    "non fixée": 12
   },
   "parType": {
-   "site, guide ou presse spécialisée": 292,
+   "site, guide ou presse spécialisée": 293,
    "institutionnel ou scientifique": 42,
    "texte réglementaire": 3,
    "administration": 5,
@@ -265,6 +265,8 @@
     "spot:agon",
     "spot:arcouest",
     "spot:armorique",
+    "spot:arzic",
+    "spot:bangor",
     "spot:barnenez",
     "spot:becdevir",
     "spot:begenaud",
@@ -285,7 +287,9 @@
     "spot:carteret",
     "spot:chatsgroix",
     "spot:conguel",
+    "spot:corbeau",
     "spot:corsen",
+    "spot:croixgroix",
     "spot:decolle",
     "spot:dinan",
     "spot:espagnols",
@@ -297,9 +301,11 @@
     "spot:gouville",
     "spot:goyen",
     "spot:grandbe",
+    "spot:grandrohu",
     "spot:granville",
     "spot:gwinzegal",
     "spot:ilepercee",
+    "spot:kerbihan",
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
@@ -307,6 +313,7 @@
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
+    "spot:landrellec",
     "spot:latte",
     "spot:lauberlach",
     "spot:leyde",
@@ -322,6 +329,7 @@
     "spot:mousterlin",
     "spot:odet",
     "spot:paluden",
+    "spot:passagere",
     "spot:pelguent",
     "spot:penboch",
     "spot:penhir",
@@ -344,6 +352,7 @@
     "spot:querqueville",
     "spot:raz",
     "spot:regneville",
+    "spot:renote",
     "spot:rosaires",
     "spot:rospico",
     "spot:rostiviec",
@@ -351,22 +360,28 @@
     "spot:saintcolomban",
     "spot:saintemarguerite",
     "spot:saintguenole",
+    "spot:saintjacques",
     "spot:saintjean",
     "spot:sainttugen",
     "spot:saire",
     "spot:sciotot",
     "spot:sehar",
+    "spot:servel",
+    "spot:solidor",
     "spot:surtainville",
+    "spot:talut",
     "spot:tatihou",
     "spot:terenez",
     "spot:torche",
     "spot:toulhars",
+    "spot:tourchausey",
     "spot:trenaouret",
     "spot:trepasses",
     "spot:trevignon",
     "spot:trezbellec",
     "spot:van",
-    "spot:varde"
+    "spot:varde",
+    "spot:vicomte"
    ],
    "groupe": "editeur:journal-officiel-de-la-republiqu"
   },
@@ -396,6 +411,8 @@
     "spot:agon",
     "spot:arcouest",
     "spot:armorique",
+    "spot:arzic",
+    "spot:bangor",
     "spot:barnenez",
     "spot:becdevir",
     "spot:begenaud",
@@ -416,7 +433,9 @@
     "spot:carteret",
     "spot:chatsgroix",
     "spot:conguel",
+    "spot:corbeau",
     "spot:corsen",
+    "spot:croixgroix",
     "spot:decolle",
     "spot:dinan",
     "spot:espagnols",
@@ -428,9 +447,11 @@
     "spot:gouville",
     "spot:goyen",
     "spot:grandbe",
+    "spot:grandrohu",
     "spot:granville",
     "spot:gwinzegal",
     "spot:ilepercee",
+    "spot:kerbihan",
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
@@ -438,6 +459,7 @@
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
+    "spot:landrellec",
     "spot:latte",
     "spot:lauberlach",
     "spot:leyde",
@@ -453,6 +475,7 @@
     "spot:mousterlin",
     "spot:odet",
     "spot:paluden",
+    "spot:passagere",
     "spot:pelguent",
     "spot:penboch",
     "spot:penhir",
@@ -475,6 +498,7 @@
     "spot:querqueville",
     "spot:raz",
     "spot:regneville",
+    "spot:renote",
     "spot:rosaires",
     "spot:rospico",
     "spot:rostiviec",
@@ -482,22 +506,28 @@
     "spot:saintcolomban",
     "spot:saintemarguerite",
     "spot:saintguenole",
+    "spot:saintjacques",
     "spot:saintjean",
     "spot:sainttugen",
     "spot:saire",
     "spot:sciotot",
     "spot:sehar",
+    "spot:servel",
+    "spot:solidor",
     "spot:surtainville",
+    "spot:talut",
     "spot:tatihou",
     "spot:terenez",
     "spot:torche",
     "spot:toulhars",
+    "spot:tourchausey",
     "spot:trenaouret",
     "spot:trepasses",
     "spot:trevignon",
     "spot:trezbellec",
     "spot:van",
-    "spot:varde"
+    "spot:varde",
+    "spot:vicomte"
    ],
    "groupe": "editeur:journal-officiel-de-la-republiqu"
   },
@@ -3603,7 +3633,8 @@
     "spot:saire",
     "spot:sciotot",
     "spot:surtainville",
-    "spot:tatihou"
+    "spot:tatihou",
+    "spot:tourchausey"
    ],
    "groupe": "editeur:dirm-manche-est-mer-du-nord"
   },
@@ -3915,7 +3946,11 @@
     "bar_au_poste": false
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:passagere",
+    "spot:solidor",
+    "spot:vicomte"
+   ],
    "groupe": "editeur:edf-fr"
   },
   {
@@ -3985,6 +4020,46 @@
     "limites": "jamais une preuve seule : remonter aux sources de l'article",
     "droits": "CC BY-SA 4.0 (attribution, partage à l'identique)",
     "famille_inferee": 6,
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-figaro-nautisme-chausey",
+   "texte": "Le Figaro Nautisme — « Pêcher autour des îles Chausey : bar, courants et bons coins »",
+   "editeur": "figaronautisme.meteoconsult.fr",
+   "url": "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2025-06-12/78877-pecher-autour-des-iles-chausey-bar-courants-et-bons-coins",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Le Figaro Nautisme",
+    "date": "2025-06-16",
+    "url_lue": "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2025-06-12/78877-pecher-autour-des-iles-chausey-bar-courants-et-bons-coins",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "article de conseil",
+    "precision": "archipel",
+    "independance": "groupe de l'éditeur",
+    "limites": "aucun poste nommé ; mode (bord ou bateau) non précisé ; règle rapportée par la presse",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "cantonnement à crustacés au nord et à l'est de Grande Île : « La pêche y est strictement interdite, que ce soit à pied, en bateau ou en plongée », sauf lignes tenues à la main",
+    "bar_au_poste": false
+   },
+   "manuelle": true,
+   "utilise_par": [
+    "spot:tourchausey"
+   ],
+   "groupe": "meteo-consult-figaro-nautisme",
+   "editeur_classe": {
+    "nature": "presse nautique en ligne (Météo Consult, Le Figaro Nautisme)",
+    "domaines": [
+     "halieutique (secteurs)",
+     "météo"
+    ],
+    "limites": "articles de synthèse souvent généraux, sans poste précis",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "constat": "articles signés « Le Figaro Nautisme » ou d'un auteur ; site édité avec Météo Consult (recherche du 23 nov. 2026)",
     "classe_le": "2026-11-23"
    }
   },
@@ -4550,6 +4625,7 @@
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
+    "spot:kerners",
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
@@ -4569,6 +4645,7 @@
     "spot:odet",
     "spot:paluden",
     "spot:pelguent",
+    "spot:penboch",
     "spot:penhir",
     "spot:penhors",
     "spot:penmarch",
@@ -4580,7 +4657,9 @@
     "spot:perherel",
     "spot:pirou",
     "spot:plougrescant",
+    "spot:pontlorois",
     "spot:portbail",
+    "spot:portblanc56",
     "spot:portmanech",
     "spot:poulains",
     "spot:primel",
@@ -4677,6 +4756,7 @@
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
+    "spot:kerners",
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
@@ -4696,6 +4776,7 @@
     "spot:odet",
     "spot:paluden",
     "spot:pelguent",
+    "spot:penboch",
     "spot:penhir",
     "spot:penhors",
     "spot:penmarch",
@@ -4707,7 +4788,9 @@
     "spot:perherel",
     "spot:pirou",
     "spot:plougrescant",
+    "spot:pontlorois",
     "spot:portbail",
+    "spot:portblanc56",
     "spot:portmanech",
     "spot:poulains",
     "spot:primel",
@@ -5115,6 +5198,7 @@
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
+    "spot:kerners",
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
@@ -5134,6 +5218,7 @@
     "spot:odet",
     "spot:paluden",
     "spot:pelguent",
+    "spot:penboch",
     "spot:penhir",
     "spot:penhors",
     "spot:penmarch",
@@ -5144,7 +5229,9 @@
     "spot:percho",
     "spot:perherel",
     "spot:plougrescant",
+    "spot:pontlorois",
     "spot:portbail",
+    "spot:portblanc56",
     "spot:portmanech",
     "spot:poulains",
     "spot:primel",
@@ -5200,6 +5287,8 @@
     "spot:agon",
     "spot:arcouest",
     "spot:armorique",
+    "spot:arzic",
+    "spot:bangor",
     "spot:barnenez",
     "spot:becdevir",
     "spot:begenaud",
@@ -5218,7 +5307,9 @@
     "spot:carteret",
     "spot:chatsgroix",
     "spot:conguel",
+    "spot:corbeau",
     "spot:corsen",
+    "spot:croixgroix",
     "spot:decolle",
     "spot:dinan",
     "spot:espagnols",
@@ -5230,9 +5321,11 @@
     "spot:gouville",
     "spot:goyen",
     "spot:grandbe",
+    "spot:grandrohu",
     "spot:granville",
     "spot:gwinzegal",
     "spot:ilepercee",
+    "spot:kerbihan",
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
@@ -5240,6 +5333,7 @@
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
+    "spot:landrellec",
     "spot:latte",
     "spot:leyde",
     "spot:loge",
@@ -5253,6 +5347,7 @@
     "spot:mousterlin",
     "spot:odet",
     "spot:paluden",
+    "spot:passagere",
     "spot:pelguent",
     "spot:penboch",
     "spot:penhir",
@@ -5273,6 +5368,7 @@
     "spot:querqueville",
     "spot:raz",
     "spot:regneville",
+    "spot:renote",
     "spot:rosaires",
     "spot:rospico",
     "spot:rostiviec",
@@ -5280,22 +5376,28 @@
     "spot:saintcolomban",
     "spot:saintemarguerite",
     "spot:saintguenole",
+    "spot:saintjacques",
     "spot:saintjean",
     "spot:sainttugen",
     "spot:saire",
     "spot:sciotot",
     "spot:sehar",
+    "spot:servel",
+    "spot:solidor",
     "spot:surtainville",
+    "spot:talut",
     "spot:tatihou",
     "spot:terenez",
     "spot:torche",
     "spot:toulhars",
+    "spot:tourchausey",
     "spot:trenaouret",
     "spot:trepasses",
     "spot:trevignon",
     "spot:trezbellec",
     "spot:van",
-    "spot:varde"
+    "spot:varde",
+    "spot:vicomte"
    ],
    "groupe": "editeur:ign"
   },
@@ -5360,6 +5462,7 @@
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
+    "spot:kerners",
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
@@ -5379,6 +5482,7 @@
     "spot:odet",
     "spot:paluden",
     "spot:pelguent",
+    "spot:penboch",
     "spot:penhir",
     "spot:penhors",
     "spot:penmarch",
@@ -5389,7 +5493,9 @@
     "spot:percho",
     "spot:perherel",
     "spot:plougrescant",
+    "spot:pontlorois",
     "spot:portbail",
+    "spot:portblanc56",
     "spot:portmanech",
     "spot:poulains",
     "spot:primel",
@@ -5837,7 +5943,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:grandrohu"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -5913,7 +6021,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:bangor"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -5989,7 +6099,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:corbeau"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6065,7 +6177,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:renote"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6180,7 +6294,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:arzic"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6412,7 +6528,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:croixgroix"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6527,7 +6645,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:tourchausey"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6835,7 +6955,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:saintjacques"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -7184,7 +7306,9 @@
     "bar_au_poste": true
    },
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:talut"
+   ],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -7553,6 +7677,8 @@
     "spot:agon",
     "spot:arcouest",
     "spot:armorique",
+    "spot:arzic",
+    "spot:bangor",
     "spot:barnenez",
     "spot:becdevir",
     "spot:begenaud",
@@ -7573,7 +7699,9 @@
     "spot:carteret",
     "spot:chatsgroix",
     "spot:conguel",
+    "spot:corbeau",
     "spot:corsen",
+    "spot:croixgroix",
     "spot:decolle",
     "spot:dinan",
     "spot:espagnols",
@@ -7585,9 +7713,11 @@
     "spot:gouville",
     "spot:goyen",
     "spot:grandbe",
+    "spot:grandrohu",
     "spot:granville",
     "spot:gwinzegal",
     "spot:ilepercee",
+    "spot:kerbihan",
     "spot:kerjean",
     "spot:kerlouan",
     "spot:kermorvan",
@@ -7595,6 +7725,7 @@
     "spot:kernic",
     "spot:laita",
     "spot:landevennec",
+    "spot:landrellec",
     "spot:latte",
     "spot:lauberlach",
     "spot:leyde",
@@ -7610,6 +7741,7 @@
     "spot:mousterlin",
     "spot:odet",
     "spot:paluden",
+    "spot:passagere",
     "spot:pelguent",
     "spot:penboch",
     "spot:penhir",
@@ -7632,6 +7764,7 @@
     "spot:querqueville",
     "spot:raz",
     "spot:regneville",
+    "spot:renote",
     "spot:rosaires",
     "spot:rospico",
     "spot:rostiviec",
@@ -7639,22 +7772,28 @@
     "spot:saintcolomban",
     "spot:saintemarguerite",
     "spot:saintguenole",
+    "spot:saintjacques",
     "spot:saintjean",
     "spot:sainttugen",
     "spot:saire",
     "spot:sciotot",
     "spot:sehar",
+    "spot:servel",
+    "spot:solidor",
     "spot:surtainville",
+    "spot:talut",
     "spot:tatihou",
     "spot:terenez",
     "spot:torche",
     "spot:toulhars",
+    "spot:tourchausey",
     "spot:trenaouret",
     "spot:trepasses",
     "spot:trevignon",
     "spot:trezbellec",
     "spot:van",
-    "spot:varde"
+    "spot:varde",
+    "spot:vicomte"
    ],
    "groupe": "editeur:legifrance"
   },
@@ -7800,7 +7939,8 @@
     "spot:saire",
     "spot:sciotot",
     "spot:surtainville",
-    "spot:tatihou"
+    "spot:tatihou",
+    "spot:tourchausey"
    ],
    "groupe": "editeur:reseau-littorea"
   },
@@ -9742,8 +9882,10 @@
     "spot:bihit",
     "spot:brehec",
     "spot:capfrehel",
+    "spot:landrellec",
     "spot:plougrescant",
-    "spot:rosaires"
+    "spot:rosaires",
+    "spot:servel"
    ],
    "groupe": "editeur:mieuxpecher-com",
    "editeur_classe": {
@@ -9869,7 +10011,10 @@
     "spot:grandbe",
     "spot:meinga",
     "spot:mouliere",
-    "spot:varde"
+    "spot:passagere",
+    "spot:solidor",
+    "spot:varde",
+    "spot:vicomte"
    ],
    "groupe": "editeur:mieuxpecher-com",
    "editeur_classe": {
@@ -9913,6 +10058,7 @@
     "spot:chatsgroix",
     "spot:conguel",
     "spot:etel",
+    "spot:kerbihan",
     "spot:penvins",
     "spot:percho",
     "spot:saintcolomban",

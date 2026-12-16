@@ -1,13 +1,24 @@
 {
- "//": "Demande du 16 déc. 2026, seconde (reprise de conformité de la phase 10) : position IGN des seize postes à un seul éditeur trouvés dans les huit zones restantes, à Groix, Belle-Île et Rhuys ; accès et risques de Pont-Lorois, Kerners, Port-Blanc et Penboc'h.",
+ "//": "Demande du 16 déc. 2026, troisième : accès et risques officiels des quinze fiches créées à partir des postes à un seul éditeur.",
  "ids": [
-  "pontlorois",
-  "kerners",
-  "portblanc56",
-  "penboch"
+  "renote",
+  "corbeau",
+  "talut",
+  "arzic",
+  "bangor",
+  "croixgroix",
+  "saintjacques",
+  "grandrohu",
+  "tourchausey",
+  "kerbihan",
+  "servel",
+  "landrellec",
+  "passagere",
+  "vicomte",
+  "solidor"
  ],
  "requetes": {},
  "photos": false,
  "risques": true,
- "candidats": true
+ "candidats": false
 }

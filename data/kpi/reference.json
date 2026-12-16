@@ -5,15 +5,15 @@
     "couverture.moteur.instructions": 98.53,
     "donnees.securite_documentee": 22,
     "donnees.credibilite": 52,
-    "donnees.exactitude": 75,
-    "donnees.completude": 65.49,
-    "donnees.reglementation": 68,
+    "donnees.exactitude": 89,
+    "donnees.completude": 69.12,
+    "donnees.reglementation": 72,
     "donnees.confidentialite": 100,
     "donnees.actualite": 100,
     "accessibilite.contraste_texte_min": 4.71,
     "performance.lcp_v3_max": 2820,
     "compatibilite.navigateurs": 1,
-    "donnees.spots": 107,
+    "donnees.spots": 122,
     "code.v3_complexite_non_justifiee": 0
   },
   "historique": [
@@ -188,6 +188,28 @@
         "donnees.spots": [
           103,
           107
+        ]
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "raison": "progrès ou première mesure",
+      "changements": {
+        "donnees.exactitude": [
+          75,
+          89
+        ],
+        "donnees.completude": [
+          65.49,
+          69.12
+        ],
+        "donnees.reglementation": [
+          68,
+          72
+        ],
+        "donnees.spots": [
+          107,
+          122
         ]
       }
     }

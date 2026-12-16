@@ -1,5 +1,5 @@
 // SPUMY V3 — application BORD (phase 10) : Home, fiche avec « Pourquoi ? », feuille de position. Données réelles :
-// 107 fiches, moteur BORD V3, Open-Meteo, Géoplateforme IGN. Composants et classes du prototype 6.2 validé (V3-028),
+// 122 fiches, moteur BORD V3, Open-Meteo, Géoplateforme IGN. Composants et classes du prototype 6.2 validé (V3-028),
 // sur les jetons du Design System (src/design/v3) : aucun langage visuel parallèle. Chaque texte de score, de statut,
 // d'unité ou de temps vient de la présentation unique (src/app/presentation). Le mode BATEAU reste l'application
 // actuelle, inchangée : la carte « Offshore » y mène.

@@ -586,7 +586,12 @@
     "Île Renote, Trégastel"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Île Renote",
+   "commune": "Trégastel",
+   "categorie": "ile",
+   "note_position": "toponyme de la presqu'île ; l'éditeur nomme sa pointe nord-est (choix du 16 déc. 2026)",
+   "precision_m": 800
   },
   {
    "id": "corbeau",
@@ -604,7 +609,11 @@
     "Île Grande, Pleumeur-Bodou"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Porz Gélen",
+   "commune": "Pleumeur-Bodou",
+   "categorie": "lieu-dit habité",
+   "note_position": "repère du lieu-dit, la plage et la rampe sont à côté (choix du 16 déc. 2026)"
   },
   {
    "id": "talut",
@@ -619,7 +628,11 @@
     "Le Talut, Bangor"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe du Talut",
+   "commune": "Bangor",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
   },
   {
    "id": "arzic",
@@ -634,7 +647,11 @@
     "Port Blanc, Locmaria"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe d'Arzic",
+   "commune": "Locmaria",
+   "categorie": "cap",
+   "note_position": "nom exact ; la plage de Port Blanc est juste à l'ouest (choix du 16 déc. 2026)"
   },
   {
    "id": "bangor",
@@ -647,7 +664,12 @@
    ],
    "requetes_adresse": [],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Île de Bangor",
+   "commune": "Bangor",
+   "categorie": "ile",
+   "note_position": "toponyme de l'îlot ; le bord est la falaise en face (choix du 16 déc. 2026)",
+   "precision_m": 800
   },
   {
    "id": "saintnicolas",
@@ -663,7 +685,8 @@
     "Port Saint-Nicolas, Groix"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "sans_position": "aucun toponyme IGN de Port Saint-Nicolas à Groix (géocodage du 16 déc. 2026) : pas de fiche tant que la position n'est pas sourcée"
   },
   {
    "id": "croixgroix",
@@ -674,7 +697,11 @@
    "autres_requetes": [],
    "requetes_adresse": [],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Phare de la Pointe de la Croix",
+   "commune": "Groix",
+   "categorie": "feu",
+   "note_position": "feu de la pointe (choix du 16 déc. 2026)"
   },
   {
    "id": "saintjacques",
@@ -690,7 +717,11 @@
     "Saint-Jacques, Sarzeau"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Rue du Port Saint Jacques",
+   "commune": "Sarzeau",
+   "categorie": "adresse BAN",
+   "note_position": "rue du port, au pied de la pointe ; aucun toponyme de la pointe à l'IGN (choix du 16 déc. 2026)"
   },
   {
    "id": "grandrohu",
@@ -707,7 +738,11 @@
     "Le Rohu, Saint-Gildas-de-Rhuys"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Le Grand Rohu",
+   "commune": "Saint-Gildas-de-Rhuys",
+   "categorie": "adresse BAN",
+   "note_position": "lieu-dit, la plage est devant (choix du 16 déc. 2026)"
   },
   {
    "id": "tourchausey",
@@ -723,7 +758,12 @@
     "Grande Île, Granville"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Grande Île",
+   "commune": "Granville",
+   "categorie": "ile",
+   "note_position": "toponyme de l'île entière ; la pointe de la Tour n'a pas de toponyme servi (choix du 16 déc. 2026)",
+   "precision_m": 1500
   },
   {
    "id": "kerbihan",
@@ -738,7 +778,11 @@
     "Kerbihan, La Trinité-sur-Mer"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe de Kerbihan",
+   "commune": "La Trinité-sur-Mer",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
   },
   {
    "id": "servel",
@@ -755,7 +799,11 @@
     "Servel, Lannion"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe Servel",
+   "commune": "Lannion",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
   },
   {
    "id": "landrellec",
@@ -770,7 +818,11 @@
     "Landrellec, Pleumeur-Bodou"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Landrellec",
+   "commune": "Pleumeur-Bodou",
+   "categorie": "adresse BAN",
+   "note_position": "lieu-dit de la pointe (choix du 16 déc. 2026)"
   },
   {
    "id": "passagere",
@@ -786,7 +838,11 @@
     "La Passagère, Saint-Malo"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Plage de la passagère",
+   "commune": "Saint-Malo",
+   "categorie": "adresse BAN",
+   "note_position": "plage au pied de la pointe (choix du 16 déc. 2026)"
   },
   {
    "id": "vicomte",
@@ -801,7 +857,11 @@
     "La Vicomté, Dinard"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe de la Vicomté",
+   "commune": "Dinard",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
   },
   {
    "id": "solidor",
@@ -818,7 +878,11 @@
     "Tour Solidor, Saint-Malo"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Tour Solidor",
+   "commune": "Saint-Malo",
+   "categorie": "construction",
+   "note_position": "la cale est au pied de la tour (choix du 16 déc. 2026)"
   }
  ]
 }

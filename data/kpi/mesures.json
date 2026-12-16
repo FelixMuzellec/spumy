@@ -10,37 +10,37 @@
       "detail": "872/885 instructions"
     },
     "donnees.spots": {
-      "valeur": 107,
-      "detail": "66 spots V2 gardés et 41 spots V3 recherchés"
+      "valeur": 122,
+      "detail": "66 spots V2 gardés et 56 spots V3 recherchés"
     },
     "donnees.securite_documentee": {
-      "valeur": 20.6,
+      "valeur": 18,
       "compte": 22,
-      "detail": "22 fiches sur 107"
+      "detail": "22 fiches sur 122"
     },
     "donnees.credibilite": {
-      "valeur": 48.6,
+      "valeur": 42.6,
       "compte": 52,
-      "detail": "52 fiches sur 107"
+      "detail": "52 fiches sur 122"
     },
     "donnees.exactitude": {
-      "valeur": 70.1,
-      "compte": 75,
-      "detail": "75 fiches sur 107"
+      "valeur": 73,
+      "compte": 89,
+      "detail": "89 fiches sur 122"
     },
     "donnees.completude": {
-      "valeur": 61.2,
-      "compte": 65.49,
-      "detail": "moyenne sur 107 fiches"
+      "valeur": 56.7,
+      "compte": 69.12,
+      "detail": "moyenne sur 122 fiches"
     },
     "donnees.reglementation": {
-      "valeur": 63.6,
-      "compte": 68,
-      "detail": "68 fiches sur 107"
+      "valeur": 59,
+      "compte": 72,
+      "detail": "72 fiches sur 122"
     },
     "donnees.confidentialite": {
       "valeur": 100,
-      "detail": "107 fiches sur 107"
+      "detail": "122 fiches sur 122"
     },
     "donnees.actualite": {
       "valeur": 100,

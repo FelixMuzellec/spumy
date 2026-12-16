@@ -139,7 +139,7 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   t("AC-UX-05 : aucun terme interdit dans les textes produits par la présentation", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length).join(" | "));
 }
 
-// ——— Fiche d'un spot sur les 107 fiches réelles (T-FIC-02, T-FIC-03, AC-P3-03, AC-UX-05 ; reprise de conformité, 11 déc. 2026) ———
+// ——— Fiche d'un spot sur les 122 fiches réelles (T-FIC-02, T-FIC-03, AC-P3-03, AC-UX-05 ; reprise de conformité, 11 déc. 2026) ———
 {
   const dir = new URL("../data/spots/fiches/", import.meta.url);
   const fiches = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(new URL(f, dir), "utf8")));
@@ -147,12 +147,12 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   t("T-FIC-02 : les 66 fiches qui ont des fenêtres de marée en donnent au moins une, chacune avec son statut", avec.length === 66 && avec.every((f) => fenetresFiche(f).every((w) => ["VÉRIFIÉ", "INFÉRÉ"].includes(w.statut) && typeof w.debut_h === "number" && typeof w.fin_h === "number")), String(avec.length));
   t("T-FIC-02 : les autres ne donnent aucune fenêtre (« Fenêtre non déterminable », jamais une fenêtre devinée)", fiches.filter((f) => !avec.includes(f)).every((f) => fenetresFiche(f).length === 0 && ["basse", "montante", "haute", "descendante"].every((k) => !Array.isArray(f.tide_approaches?.[k]?.valeur))));
   const regles = fiches.flatMap((f) => (Array.isArray(f.regulations) ? f.regulations : []));
-  t("T-FIC-03 : chaque règle des 107 fiches porte sa source et sa date de vérification", regles.length > 0 && regles.every((r) => (r.sources ?? []).length > 0 && /^\d{4}-\d{2}-\d{2}/.test(r.verifie_le ?? "") && / le \d/.test(statutInfo(r))));
+  t("T-FIC-03 : chaque règle des 122 fiches porte sa source et sa date de vérification", regles.length > 0 && regles.every((r) => (r.sources ?? []).length > 0 && /^\d{4}-\d{2}-\d{2}/.test(r.verifie_le ?? "") && / le \d/.test(statutInfo(r))));
   t("T-FIC-03, AC-P3-03 : chaque fiche dit l'espèce, la zone, la taille minimale et le quota de ses règles", fiches.every((f) => { const c = (f.regulations ?? []).flatMap(champsRegle).join(" ; "); return /espèce : bar/.test(c) && /zone : /.test(c) && /taille minimale : \d+ cm/.test(c) && /quota : \d+ par pêcheur/.test(c); }));
   t("T-FIC-03 : la période de relâcher est écrite en jours et mois", champsRegle({ valeur: { relacher_seul: { du: "02-01", au: "03-31" } } }).join() === "période : relâcher seulement du 01/02 au 31/03");
   const textes = fiches.flatMap((f) => { const l = []; JSON.stringify(f, (k, v) => { if (["texte", "raison", "libelle"].includes(k) && typeof v === "string") l.push(v); return v; }); return l; });
   const fautifs = textes.map((x) => A.texteFiche(x)).filter((x) => A.termesInterdits(x).length);
-  t("AC-UX-05 : aucun terme interdit dans les textes des 107 fiches tels qu'affichés", fautifs.length === 0, fautifs.slice(0, 3).join(" | "));
+  t("AC-UX-05 : aucun terme interdit dans les textes des 122 fiches tels qu'affichés", fautifs.length === 0, fautifs.slice(0, 3).join(" | "));
   t("AC-UX-05 : texteFiche garde le sens (prudence, dates, renvois internes retirés)", A.texteFiche("ne s'en approcher que si c'est sûr (§ 7.5), vérifié le 29/10/2026 en V2") === "ne s'en approcher que si les conditions le permettent, vérifié le 29 oct. 2026 dans les guides");
   t("statut d'une information : vérifié, déduit, non documenté (PF-01)", statutInfo({ statut: "VÉRIFIÉ", verifie_le: "2026-11-23" }) === "vérifié le 23 nov. 2026" && statutInfo({ statut: "INFÉRÉ" }) === "déduit, à confirmer" && statutInfo({ statut: "INCONNU" }) === "non documenté");
   const h = Date.UTC(2026, 11, 11, 5) / 1000; // 06:00 à Paris
@@ -215,10 +215,10 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   t("MET-04 : sans prévision, chaque valeur est inconnue, jamais zéro", [c.vent, c.dir, c.rafales, c.nuages, c.houle, c.eau, c.air, c.pluie, c.pression, c.source].every((x) => x === null) && M.ciel(c) === "Ciel inconnu");
   const d = M.conditions({ serie: null, detail: { t: T, air: plat(12), pluie: plat(0), pression: T.map((_, i) => 1010 + i) }, info: { source: "Open-Meteo (AROME)", recupereLe: t0 * 1000 }, ms: (t0 + 5 * 3600) * 1000 });
   t("MET-04 : pression de l'heure et sa tendance sur 3 h, source et heure de réception", d.pression === 1015 && d.tendance === "hausse" && /Open-Meteo \(AROME\), reçue à \d{2}:\d{2}/.test(d.source));
-  // Terrain (MAP-09) et leurres (SPOT-05) sur les 107 fiches, au même temps d'essai.
+  // Terrain (MAP-09) et leurres (SPOT-05) sur les 122 fiches, au même temps d'essai.
   const F = Object.fromEntries(fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).map((f) => { const x = JSON.parse(fs.readFileSync(dossier + f, "utf8")); return [x.id, x]; }));
   const cond = { houle: 0.6, eau: 13, nuages: 50, vent: 5 }, TT = V.map((v) => terrain(v, F[v.id], sav, {}, cond)), T0 = V.map((v) => terrain(v, F[v.id], null, {}, cond));
-  t("T-MAP-02, AC-P4-05 : chaque effet annoncé renvoie à une règle sourcée et à son niveau ; sans règle, aucun effet", TT.length === 107 && TT.every((x) => x.lignes.length === 4 && x.lignes.every((l) => l.effet === "inconnu" || (l.regles.length > 0 && l.regles.every((r) => r.niveau >= 1 && r.niveau <= 5)))) && T0.every((x) => x.lignes.filter((l) => l.cle !== "houle").every((l) => l.effet === "inconnu")));
+  t("T-MAP-02, AC-P4-05 : chaque effet annoncé renvoie à une règle sourcée et à son niveau ; sans règle, aucun effet", TT.length === 122 && TT.every((x) => x.lignes.length === 4 && x.lignes.every((l) => l.effet === "inconnu" || (l.regles.length > 0 && l.regles.every((r) => r.niveau >= 1 && r.niveau <= 5)))) && T0.every((x) => x.lignes.filter((l) => l.cle !== "houle").every((l) => l.effet === "inconnu")));
   t("T-MAP-02, AC-P4-04 : une rubrique non documentée le dit avec sa raison ; aucune profondeur chiffrée inventée", TT.every((x) => [...x.contexte, ...x.lignes.map((l) => l.fiche)].every((c) => (c.texte ? true : !!c.raison))));
   const SS = V.map((v) => ({ v, s: situation(v, F[v.id], cond, 6, lireFiche(F[v.id])) })), CC = SS.map(({ s }) => conseilLeurres(s));
   t("T-LEU-01, REC-10 : le conseil ne lit que le spot et le créneau ; une boîte ajoutée aux entrées ne change rien", SS.every(({ s }) => [[], ["Asturie 130"], [{ nom: "autre" }]].every((boite) => JSON.stringify(conseilLeurres({ ...s, boite, inventaire: boite })) === JSON.stringify(conseilLeurres(s)))) && !/boite|boîte possédée|inventaire|CATALOGUE/.test(fs.readFileSync("src/bord/v3/leurres.js", "utf8").replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "")));
@@ -229,7 +229,7 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   t("T-LEU-04 : aucune règle générique fondée sur une source de niveau 5 ; chaque source publique a son adresse", Object.entries(SOURCES_LEURRES).every(([k, x]) => x.niveau <= 4 && (["fiche", "deduit"].includes(k) || /^https:/.test(x.url))));
   t("SPOT-09 : lune du jour : pleine le 24 déc. 2026, nouvelle le 9, croissante entre les deux", lune(Date.UTC(2026, 11, 24, 1)).eclairee > 0.99 && lune(Date.UTC(2026, 11, 9, 1)).eclairee < 0.01 && lune(Date.UTC(2026, 11, 16)).croissante && !lune(Date.UTC(2026, 11, 28)).croissante);
   const ecrits = [...TT.flatMap((x) => [x.verdict, ...x.lignes.flatMap((l) => [l.jour, l.fiche.texte ?? ""]), ...x.contexte.map((q) => q.texte ?? "")]), ...CC.flatMap((q) => [...raisons(q).map((r) => r.t), ...q.absents.map((a) => a.raison)])];
-  t("AC-UX-05 : aucun terme interdit dans le terrain ni les leurres des 107 spots", ecrits.every((x) => A.termesInterdits(x).length === 0), ecrits.filter((x) => A.termesInterdits(x).length)[0]);
+  t("AC-UX-05 : aucun terme interdit dans le terrain ni les leurres des 122 spots", ecrits.every((x) => A.termesInterdits(x).length === 0), ecrits.filter((x) => A.termesInterdits(x).length)[0]);
   const textes = X.flatMap(([, x]) => x.criteres.flatMap((q) => [q.jour, q.poids, q.bareme])).concat(M.sansEffet(c, sav).flatMap((i) => [i.valeur, i.pourquoi]));
   t("AC-UX-05 : aucun terme interdit dans les explications de la Météo", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length)[0]);
 }

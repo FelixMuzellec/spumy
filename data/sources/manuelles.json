@@ -2206,6 +2206,30 @@
     "affirmation": "« La pêche à la ligne est possible sur le barrage de la Rance » ; très forts courants créés par l'usine ; zone balisée par des bouées rouges : « Il est interdit d'y pénétrer »",
     "bar_au_poste": false
    }
+  },
+  {
+   "id": "src-figaro-nautisme-chausey",
+   "texte": "Le Figaro Nautisme — « Pêcher autour des îles Chausey : bar, courants et bons coins »",
+   "editeur": "figaronautisme.meteoconsult.fr",
+   "url": "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2025-06-12/78877-pecher-autour-des-iles-chausey-bar-courants-et-bons-coins",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Le Figaro Nautisme",
+    "date": "2025-06-16",
+    "url_lue": "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2025-06-12/78877-pecher-autour-des-iles-chausey-bar-courants-et-bons-coins",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "article de conseil",
+    "precision": "archipel",
+    "independance": "groupe de l'éditeur",
+    "limites": "aucun poste nommé ; mode (bord ou bateau) non précisé ; règle rapportée par la presse",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "cantonnement à crustacés au nord et à l'est de Grande Île : « La pêche y est strictement interdite, que ce soit à pied, en bateau ou en plongée », sauf lignes tenues à la main",
+    "bar_au_poste": false
+   }
   }
  ]
 }
