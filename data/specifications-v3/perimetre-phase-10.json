@@ -84,6 +84,17 @@
     "BAT-07": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
     "BAT-08": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
     "BAT-09": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
-    "MET-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)"
+    "MET-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "OFF-05": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-P9-03": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-P12-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SYNC-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SYNC-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-UX-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-03": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-04": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SEC-04": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)"
   }
 }

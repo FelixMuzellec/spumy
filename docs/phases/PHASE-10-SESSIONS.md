@@ -26,6 +26,8 @@ Félix, 11 déc. 2026, 20 h 40 : « Pourquoi es tu perdu ? Sauvegarde tout ton t
 
 Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigences et l'outillage de clôture en une heure de session) : 5 à 6 sessions de construction, 1 de contrôle, 2 à 3 de correction. Les sessions sans travail restant ne font rien.
 
+**Horaires avancés le mercredi 16 déc. 2026** (constaté par la session 1 : les quatorze sessions ont été déplacées à 12 h 03, la première est partie à 12 h 05, les suivantes toutes les cinq heures jusqu'au samedi 19 déc. à 5 h 05). Le tableau ci-dessus reste comme trace ; l'ordre et le contenu ne changent pas.
+
 ## Ce que fait chaque session
 
 1. **Entrée.** Suivre l'entrée de session de `CLAUDE.md`. Lancer `npm run -s contexte -- 10` et lire l'état Git réel. Lire la section « Conformité » et la « Prochaine action » de `SPUMY_AUDIT_CONTINUITY.md`.
@@ -35,7 +37,7 @@ Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigen
    - **Contrôle.** Seulement dans une session qui n'a rien construit. C'est un audit indépendant qui ne corrige rien, sauf ce qui empêche de mesurer. Il comprend la suite complète, le registre exécuté, les captures de chaque écran (320 px, 390 px et ordinateur, en clair et en foncé), la confrontation de chaque critère de la barre, et une relecture par un agent séparé, contre-vérifiée. Il écrit `docs/rapports/v3/PHASE-10-CONTROLE.md`, avec les défauts classés et leurs preuves. Puis il écrit `Étape : correction` et s'arrête.
    - **Correction.** Corriger chaque défaut, bloquants d'abord, chacun avec un test, puis faire revérifier par un agent séparé. Prouver les 13 critères. Refaire `PHASE-10.md` d'après le registre. Envoyer à Félix les captures en clair et en foncé. Préparer la mise à jour de la V3 en ligne (`/spumy/bord-v3/`) en proposition vers `main`, en brouillon, CI verte, V2 inchangée. Ne jamais fusionner. Écrire `Étape : soumise` et envoyer à Félix un message court : le rapport, le lien de la proposition, ce qu'il a à décider.
    - **Soumise.** Ne rien faire.
-4. **Questions à Félix.** Une à la fois, avec contexte, enjeu, recommandation, risques et lien. Elles ne bloquent pas le reste du travail. Question en attente depuis le 11 déc. à 20 h 3x : garder dans la phase 10 la synchronisation, l'essai d'utilisation et les réglages de l'hébergeur, ou les reporter (le mode bateau est reporté en phase 12). La session 1 la repose si elle n'a pas de réponse au journal.
+4. **Questions à Félix.** Une à la fois, avec contexte, enjeu, recommandation, risques et lien. Elles ne bloquent pas le reste du travail. La question du 11 déc. (synchronisation, essai d'utilisation, réglages de l'hébergeur) est tranchée : reportés par Félix le 16 déc. 2026 à 12 h 07 (journal).
 5. **Limite d'utilisation.** Appliquer le § 3.6 de `CLAUDE.md` : arrêt au premier point sûr, `STOP_REASON: CREDIT_LIMIT`, prochaine action précise. La session suivante reprend.
 6. **Jusqu'à la fin.** La session 14, puis chaque session suivante, planifie elle-même la suivante cinq heures plus tard, avec le même texte, si la phase n'est pas soumise. Trois cas l'en empêchent :
    - une question bloquante attend la réponse de Félix : elle la lui pose, et la session suivante attend sa réponse ;

@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 5 reportées par Félix ; 0 critères verts sur 195, 17 reportés par Félix ; 8 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 8 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754ae5444987` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -101,7 +101,7 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | OFF-02 | États affichés : disponible hors ligne, obsolète, connexion requise, synchronisé, en attente, échec de synchronisation | BORD | sans état | aucun | à faire |
 | OFF-03 | Une donnée en cache affiche son âge, jamais « en direct » | BORD | accepte | `tests/presentation-v3.mjs` « OFF-03 âge » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/bord-v3.mjs` « source et âge de la météo écrits » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | OFF-04 | Migrations de schéma testées ; aucune perte à la mise à jour | BORD | ecart | `tests/upgrade.mjs` « ce qui a été saisi avec la version publiée est tou » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer |  (écrit pour la phase 13 : non décidé par Félix) |
-| OFF-05 | Conflits de synchronisation : aucun écrasement silencieux | STOCKAGE-13 | sans état | aucun | synchronisation : stockage de la phase 13 |
+| OFF-05 | Conflits de synchronisation : aucun écrasement silencieux | STOCKAGE-13 | sans état | aucun | reporté par Félix : Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07) |
 | PRV-01 | Position précise non conservée au-delà du besoin (cache arrondi à 100 m) ; aucun historique ; spots personnels privés par défaut | BORD | accepte | `tests/services-v3.mjs` « T-POS-03 : clé de cache arrondie à 100 m » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | PRV-03 | Les tiers ne reçoivent que le minimum : coordonnées pour la météo et le routage, aucune adresse IP envoyée à un service de localisation | BORD | accepte | `tests/services-v3.mjs` « PRV-03 : le client de routage n'appelle que data.g » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/bord-v3.mjs` « PRV-03 : seules Open-Meteo et l'IGN sont appelées » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « PRV-03 : l'appel au relais ne porte aucune donnée » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « T-POS-02 : aucun service de localisation par l'adr » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | PRV-04 | Export et suppression des données de l'utilisateur disponibles | BORD | sans état | aucun | à faire |
@@ -157,13 +157,13 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | AC-P8-05 | AC | Seules les sorties du pêcheur de l'appareil entrent dans sa note ajustée | JRN-05 | BORD | absent | **manque** |
 | AC-P9-01 | AC | Importer les sorties d'un autre ne change aucune note ajustée (test d'invariance) | JRN-05 | BORD | absent | **manque** |
 | AC-P9-02 | AC | L'export partagé ne contient aucune coordonnée de spot personnel si l'option est cochée | PRV-01 | BORD | absent | **manque** |
-| AC-P9-03 | AC | Deux noms de pêcheur différents dans un même dépôt de sauvegarde déclenchent l'avertissement avant écriture | OFF-05 | STOCKAGE-13 | absent | **manque** |
+| AC-P9-03 | AC | Deux noms de pêcheur différents dans un même dépôt de sauvegarde déclenchent l'avertissement avant écriture | OFF-05 | STOCKAGE-13 | absent | reporté par Félix |
 | AC-P11-01 | AC | Aucun verdict sans bateau enregistré ou saisi (BAT-09) | BAT-09 | BATEAU | absent | reporté par Félix |
 | AC-P11-02 | AC | Tant que Félix n'a pas validé les seuils BATEAU (questions 16 à 25, BAT-04), le verdict BATEAU n'est pas mis en ligne ; l'onglet garde le fonctionnement actuel (BAT-01) |  | BATEAU | absent | reporté par Félix |
 | AC-P11-03 | AC | Aucune Pertinence, aucune note sur 10 ; modèle présenté « d'après tes sorties » (BAT-06, REC-12) | REC-12, BAT-06 | BATEAU | absent | reporté par Félix |
 | AC-P11-04 | AC | Aucun temps de navigation sans profil et abri choisis (BAT-07) | BAT-07 | BATEAU | absent | reporté par Félix |
 | AC-P12-01 | AC | Export depuis le Journal et depuis Profil, même action (D-15) | JRN-04 | BORD | absent | **manque** |
-| AC-P12-02 | AC | Conflit de synchronisation : jamais d'écrasement silencieux ; choix « garder l'une, l'autre ou les deux » (OFF-05) | OFF-05 | STOCKAGE-13 | absent | **manque** |
+| AC-P12-02 | AC | Conflit de synchronisation : jamais d'écrasement silencieux ; choix « garder l'une, l'autre ou les deux » (OFF-05) | OFF-05 | STOCKAGE-13 | absent | reporté par Félix |
 | AC-P12-03 | AC | Effacement : confirmation dans la page, focus sur l'action prudente ; aucune boîte du navigateur | PRV-04 | BORD | absent | **manque** |
 | AC-P13-01 | AC | Bandeau « Hors ligne : données de HH:MM » ; chaque valeur en cache affiche son âge (OFF-03) | OFF-02, OFF-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P13-02 | AC | Marée et lumière calculées sur place ; temps de route « estimation » ; carte et météo disent qu'elles ont besoin du réseau | MAP-05 | BORD | absent | **manque** |
@@ -171,7 +171,7 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | AC-P13-04 | AC | **Hors ligne signalé en permanence (PT9-14)** : un signal visible sur chaque écran tant que l'appareil est hors ligne, avec l'heure des dernières données ; au-delà de 12 h, la sécurité passe « à vérifier » (PT9-01) (test | OFF-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) | POS-02 | BORD | absent | **manque** |
 | AC-P14-02 | AC | Sans position : phrase d'aide, aucune recommandation, aucune position inventée | POS-02 | BORD | absent | **manque** |
-| AC-UX-01 | AC | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et des proches volontaires ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; **nombre de personnes (PT9-17, | UX-04 | HUMAIN | absent | **manque** |
+| AC-UX-01 | AC | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et des proches volontaires ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; **nombre de personnes (PT9-17, | UX-04 | HUMAIN | absent | reporté par Félix |
 | AC-UX-02 | AC | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) \| tests automatiques | MAP-07, UX-02, UX-06 | BORD | absent | **manque** |
 | AC-UX-03 | AC | Cibles tactiles de 48 px au moins à l'intégration (MAP-03, D-11) ; 44 px tolérés dans le prototype \| test | MAP-03 | BORD | absent | **manque** |
 | AC-UX-04 | AC | Texte de 12 px au moins ; chiffres tabulaires pour les scores \| test | UX-06 | BORD | absent | **manque** |
@@ -235,10 +235,10 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | T-FIC-02 | C | fenêtres de marée lues dans `tide_approaches.<phase>.valeur[]` (06 § 2) : les 66 fiches qui en ont donnent au moins une fenêtre avec son statut ; les autres donnent « Fenêtre non déterminable » et sa raison, jamais une f | SPOT-02 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-FIC-03 | C | réglementation : chaque règle porte zone, espèce, taille, période, quota, source et date de vérification ; sans règle lue, « réglementation locale non lue » et l'état de sécurité qui en découle | SPOT-04 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-FIC-04 | C | « Pourquoi ? » suit l'ordre des étapes du contrat (02 § 6) ; aucune part de la note attribuée à un critère que le moteur n'a pas calculée |  | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| T-H-01 | H | test d'utilisabilité T1 à T8 (AC-UX-01) | UX-04 | HUMAIN | absent | **manque** |
-| T-H-02 | H | essai au bord de l'eau, plein soleil, main mouillée (CR-05) | UX-06 | HUMAIN | absent | **manque** |
-| T-H-03 | H | iPhone et Android réels (CR-06) | MAP-07 | HUMAIN | absent | **manque** |
-| T-H-04 | H | une dizaine de trajets réels notés par Félix (étalonnage du routage) | RTE-02 | HUMAIN | absent | **manque** |
+| T-H-01 | H | test d'utilisabilité T1 à T8 (AC-UX-01) | UX-04 | HUMAIN | absent | reporté par Félix |
+| T-H-02 | H | essai au bord de l'eau, plein soleil, main mouillée (CR-05) | UX-06 | HUMAIN | absent | reporté par Félix |
+| T-H-03 | H | iPhone et Android réels (CR-06) | MAP-07 | HUMAIN | absent | reporté par Félix |
+| T-H-04 | H | une dizaine de trajets réels notés par Félix (étalonnage du routage) | RTE-02 | HUMAIN | absent | reporté par Félix |
 | T-JRN-01 | U | Stop sans bilan : `resultat_inconnu` | JRN-01 | BORD | absent | **manque** |
 | T-JRN-02 | E | bredouille notée en 3 gestes | JRN-02 | BORD | absent | **manque** |
 | T-JRN-03 | U | effort = chrono moins les pauses ; sortie saisie après coup : durée déclarée (D1 refusé, 3 déc. 2026) | JRN-06 | BORD | absent | **manque** |
@@ -301,12 +301,12 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | T-SEC-01 | C | signe « ! » : présent avec son mot quand « Non recommandé » ou « À vérifier » vient du vent, de la houle ou de la marée ; absent quand seule une donnée manque ; jamais seul ni couleur seule | SEC-02 | BORD | `tests/moteur-bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-SEC-02 | C | vigilance Météo-France, une fois le relais en place et si D6-20 (a) est retenue : orange ou rouge → DANGER, jaune → CAUTION ; avant le relais, rappel toujours affiché, jamais « aucune vigilance » | SEC-03 | BORD | `tests/moteur-bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/services-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-SEC-03 | S | sabotage de chaque règle de sécurité (BORD et SEC_* du BATEAU) : la règle retirée fait échouer au moins un test | SEC-01, SEC-02 | BORD | `tests/moteur-bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| T-SEC-04 | C | hébergement en fin de projet (après les essais de la carte et du hors-ligne) : en-têtes de sécurité servis (CSP avec `frame-ancestors 'none'`, HSTS, Permissions-Policy, Trusted Types) par le fichier d'en-têtes de l'héber |  | HEBERGEMENT | absent | **manque** |
+| T-SEC-04 | C | hébergement en fin de projet (après les essais de la carte et du hors-ligne) : en-têtes de sécurité servis (CSP avec `frame-ancestors 'none'`, HSTS, Permissions-Policy, Trusted Types) par le fichier d'en-têtes de l'héber |  | HEBERGEMENT | absent | reporté par Félix |
 | T-SPOT-01 | E | ajout manuel d'un spot : privé par défaut, rattaché à aucun guide, classé depuis la position active comme les autres (temps de route, filtre de 60 min, rang) | SPOT-06 | BORD | absent | **manque** |
 | T-SRV-01 | C | chaque erreur de service donne l'état d'écran du tableau 06 § 3, jamais un écran bloqué | SEC-02, MET-04 | BORD | `tests/specifications-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-SRV-02 | U | vigilance inconnue : jamais « aucune vigilance » | SEC-03 | BORD | `tests/services-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| T-SYNC-01 | U | conflit : les deux versions gardées, aucune perte | OFF-05 | STOCKAGE-13 | absent | **manque** |
-| T-SYNC-02 | U | deux noms de pêcheur dans un dépôt : avertissement avant écriture | OFF-05 | STOCKAGE-13 | absent | **manque** |
+| T-SYNC-01 | U | conflit : les deux versions gardées, aucune perte | OFF-05 | STOCKAGE-13 | absent | reporté par Félix |
+| T-SYNC-02 | U | deux noms de pêcheur dans un dépôt : avertissement avant écriture | OFF-05 | STOCKAGE-13 | absent | reporté par Félix |
 | T-VIS-01 | V | captures de la Carte à 320, 375, 390 et 1 280 px, dans les deux thèmes : carte, pastilles et boutons visibles, aucun défilement horizontal | MAP-07 | BORD | absent | **manque** |
 | T-VIS-02 | V | capture au chargement de chaque écran : squelettes sans chiffre ni statut ; aucun « à vérifier » provisoire | UX-07 | BORD | absent | **manque** |
 
