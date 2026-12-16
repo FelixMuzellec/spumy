@@ -93,8 +93,8 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 // T-ACC-02 : ordinateur, retour au clavier vers la barre du haut : la bande resserrée s'efface aussitôt, sans attendre son repli.
 {
   const { ctx, page } = await ouvrir({ vue: { width: 1280, height: 800 }, reduit: true });
-  await page.evaluate(() => scrollTo(0, 1200)); await page.waitForSelector(".hbar6.on");
-  const r = await page.evaluate(() => { const h = document.querySelector(".hbar6"), avant = getComputedStyle(h).visibility; /** @type {HTMLElement} */ (document.querySelector(".navwrap a:last-child")).focus({ focusVisible: true }); return { avant, on: h.classList.contains("on"), apres: getComputedStyle(h).visibility }; });
+  await page.keyboard.press("Tab"); await page.evaluate(() => scrollTo(0, 1200)); await page.waitForSelector(".hbar6.on"); // dernier geste au clavier : le focus posé ensuite est « visible » dans tous les navigateurs
+  const r = await page.evaluate(() => { const h = document.querySelector(".hbar6"), avant = getComputedStyle(h).visibility; /** @type {HTMLElement} */ (document.querySelector(".navwrap a:last-child")).focus(); return { avant, on: h.classList.contains("on"), apres: getComputedStyle(h).visibility }; });
   t("T-ACC-02 1280 px : l'onglet au clavier n'est jamais couvert par la bande resserrée", r.avant === "visible" && r.on && r.apres === "hidden", JSON.stringify(r));
   await ctx.close();
 }
