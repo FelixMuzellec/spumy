@@ -195,4 +195,7 @@ html { scroll-padding: 76px 0 84px; }   /* un élément au clavier n'arrive jama
   .page-carte:not(.page-meteo) .attrib { left: 16px; right: 76px; bottom: 4px; width: fit-content; max-width: none; text-align: left; }
   .page-carte:not(.page-meteo) .legend6 { bottom: 34px; }
 }
-@media (max-width: 374px) { .page-meteo .legend6 { bottom: 72px; } }
+/* À 320 px, l'attribution peut passer sur deux lignes selon la police rendue : la légende lui laisse la place. */
+@media (max-width: 374px) { .page-carte:not(.page-meteo) .legend6 { bottom: 52px; } .page-meteo .legend6 { bottom: 72px; } }
+/* Carte entière cliquable (Profil : Journal ; Home : sortie en cours) : couleurs du texte, pas celles d'un lien du navigateur. */
+a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-content: space-between; color: var(--text-primary); text-decoration: none; }

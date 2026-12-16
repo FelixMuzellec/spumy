@@ -212,7 +212,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const aEcran = (/** @type {any} */ G) => ({ ...G, x: G.x - origine.x, y: G.y - origine.y, vx: G.vx - origine.x, vy: G.vy - origine.y });
   // Une pastille (ou un groupe) est dessinée si son centre est dans la vue : en dézoomant, les spots plus loin entrent.
   // Sous l'en-tête, les boutons ou la légende, elle serait hors d'atteinte : elle n'est ni dessinée ni comptée, déplacer la carte la montre.
-  const basLegende = meteo ? (taille.w < 375 ? 134 : 110) : taille.w <= 480 ? 98 : 84;
+  const basLegende = meteo ? (taille.w < 375 ? 134 : 110) : taille.w < 375 ? 116 : taille.w <= 480 ? 98 : 84;
   const couverts = taille.w ? [[0, 0, haut.current ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 18], [taille.w - 76, taille.h - (meteo ? 230 : 290), taille.w, taille.h], [0, taille.h - basLegende, 172, taille.h]] : [];
   const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
   const dessinees = (/** @type {"tous" | "favorables" | "mine"} */ k) => (taille.w && m ? places[k].map(aEcran).filter(dansVue) : []);

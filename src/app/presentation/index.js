@@ -214,9 +214,10 @@ export const age = (minutes) => (minutes < 60 ? `il y a ${Math.max(0, Math.round
 /**
  * Temps de route (04 § 7, RTE-02, RTE-04) : « 24 min », « ~25 min, estimation », « 24 min jusqu'au poste »,
  * « ~25 min jusqu'au poste, estimation ». Jamais « vérifié » sans réponse du service.
- * @param {{ minutes: number | null, statut: "verifie" | "estimation" | "inconnu", jusquAuPoste: boolean, approximatif?: boolean } | null} t
+ * @param {{ minutes: number | null, statut: "verifie" | "estimation" | "inconnu", jusquAuPoste: boolean, approximatif?: boolean, traversee?: string } | null} t
  */
 export function trajet(t) {
+  if (t?.traversee) return `pas de route : traversée vers ou depuis ${t.traversee}, non comptée`;
   if (!t || !fini(t.minutes)) return "temps de route inconnu";
   const poste = t.jusquAuPoste ? " jusqu'au poste" : "";
   if (t.statut === "verifie" && !t.approximatif) return `${t.minutes} min${poste}`;

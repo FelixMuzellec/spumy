@@ -1,18 +1,18 @@
 {
  "//": "Registre central des spots V3 (phase 5). Généré par scripts/registre-spots.mjs à partir de data/spots/fiches/ ; ne pas modifier à la main.",
  "totaux": {
-  "spots": 103,
+  "spots": 107,
   "parOrigine": {
    "v2_preserved": 66,
-   "v3_researched": 37
+   "v3_researched": 41
   },
   "parStatut": {
    "a_verifier": 63,
-   "candidate": 37,
+   "candidate": 41,
    "TOP_TIER": 2,
    "corroboree": 1
   },
-  "stationnementConnu": 91
+  "stationnementConnu": 96
  },
  "spots": [
   {
@@ -86,16 +86,16 @@
    "lat": 48.820237,
    "lon": -3.011723,
    "precision_m": 1000,
-   "stationnement_connu": false,
+   "stationnement_connu": true,
    "niveau_preuve": {
     "meilleur": 1,
     "plus_faible": 4
    },
-   "sources": 6,
+   "sources": 10,
    "sources_v2": 0,
    "derniere_verification": "2026-11-23",
-   "completude": 0.19,
-   "inconnus": 25,
+   "completude": 0.29,
+   "inconnus": 24,
    "anomalies": 2
   },
   {
@@ -250,16 +250,16 @@
    "lat": 47.582441,
    "lon": -2.905749,
    "precision_m": 1000,
-   "stationnement_connu": false,
+   "stationnement_connu": true,
    "niveau_preuve": {
     "meilleur": 1,
     "plus_faible": 4
    },
-   "sources": 6,
+   "sources": 10,
    "sources_v2": 0,
    "derniere_verification": "2026-11-23",
-   "completude": 0.19,
-   "inconnus": 25,
+   "completude": 0.32,
+   "inconnus": 23,
    "anomalies": 2
   },
   {
@@ -352,16 +352,16 @@
    "lat": 48.687168,
    "lon": -3.924373,
    "precision_m": 1500,
-   "stationnement_connu": false,
+   "stationnement_connu": true,
    "niveau_preuve": {
     "meilleur": 1,
     "plus_faible": 4
    },
-   "sources": 6,
+   "sources": 10,
    "sources_v2": 0,
    "derniere_verification": "2026-11-23",
-   "completude": 0.25,
-   "inconnus": 24,
+   "completude": 0.37,
+   "inconnus": 22,
    "anomalies": 1
   },
   {
@@ -619,16 +619,16 @@
    "lat": 47.660117,
    "lon": -3.213925,
    "precision_m": 1000,
-   "stationnement_connu": false,
+   "stationnement_connu": true,
    "niveau_preuve": {
     "meilleur": 1,
     "plus_faible": 4
    },
-   "sources": 7,
+   "sources": 11,
    "sources_v2": 0,
    "derniere_verification": "2026-11-23",
-   "completude": 0.19,
-   "inconnus": 25,
+   "completude": 0.32,
+   "inconnus": 23,
    "anomalies": 2
   },
   {
@@ -898,6 +898,26 @@
    "inconnus": 7,
    "anomalies": 0,
    "guide_v2": "plouguerneau"
+  },
+  {
+   "id": "kerners",
+   "name": "Pointe de Kerners (golfe du Morbihan)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.563998,
+   "lon": -2.880434,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 1
   },
   {
    "id": "kernic",
@@ -1294,6 +1314,26 @@
    "guide_v2": "plouguerneau"
   },
   {
+   "id": "penboch",
+   "name": "Jetée de Penboc'h (Arradon)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.620715,
+   "lon": -2.801803,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "penhir",
    "name": "Pointe de Pen-Hir",
    "origin": "v2_preserved",
@@ -1406,16 +1446,16 @@
    "lat": 47.493584,
    "lon": -2.681007,
    "precision_m": 1000,
-   "stationnement_connu": false,
+   "stationnement_connu": true,
    "niveau_preuve": {
     "meilleur": 1,
     "plus_faible": 4
    },
-   "sources": 6,
+   "sources": 10,
    "sources_v2": 0,
    "derniere_verification": "2026-11-23",
-   "completude": 0.19,
-   "inconnus": 25,
+   "completude": 0.32,
+   "inconnus": 23,
    "anomalies": 2
   },
   {
@@ -1521,6 +1561,26 @@
    "anomalies": 1
   },
   {
+   "id": "pontlorois",
+   "name": "Pont-Lorois (ria d'Étel)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.675723,
+   "lon": -3.19643,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "portbail",
    "name": "Portbail",
    "origin": "v2_preserved",
@@ -1540,6 +1600,26 @@
    "inconnus": 8,
    "anomalies": 0,
    "guide_v2": "pirou"
+  },
+  {
+   "id": "portblanc56",
+   "name": "Port-Blanc (Baden)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.602713,
+   "lon": -2.860331,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
   },
   {
    "id": "portmanech",

@@ -1,4 +1,4 @@
-// Phase 10 V3 — journée BORD pour les écrans (src/app/v3/journee.js) sur les 103 fiches réelles, sans réseau : météo
+// Phase 10 V3 — journée BORD pour les écrans (src/app/v3/journee.js) sur les 107 fiches réelles, sans réseau : météo
 // simulée au format Open-Meteo, temps de route estimés depuis deux positions publiques (centres de Brest et de Cherbourg).
 // Tests : MAP-04 (liste, groupes et compteurs concordent), REC-05 et REC-07, T-AFF-01 (même rendu sur toutes les
 // surfaces), T-AFF-06 (un seul chiffre), T-AFF-07 (Top vide), POS-06 (la position change la liste), AC-UX-05.
@@ -34,13 +34,13 @@ const depuis = (/** @type {{ lat: number, lon: number }} */ d, series = Object.f
 });
 const BREST = { lat: 48.3904, lon: -4.4861 }, CHERBOURG = { lat: 49.6386, lon: -1.6163 };
 
-t("103 fiches lues", spots.length === 103, String(spots.length));
+t("107 fiches lues", spots.length === 107, String(spots.length));
 const J = depuis(BREST);
 const groupes = [...J.top, ...J.documentes, ...J.aVerifier, ...J.nonRecommandes, ...J.exclus];
 const ids = groupes.map((v) => v.id);
 
 // ——— MAP-04 et REC-05 ———
-t("MAP-04 : chaque spot dans un seul groupe, aucun perdu", ids.length === 103 && new Set(ids).size === 103, `${ids.length}/${new Set(ids).size}`);
+t("MAP-04 : chaque spot dans un seul groupe, aucun perdu", ids.length === 107 && new Set(ids).size === 107, `${ids.length}/${new Set(ids).size}`);
 t("REC-05 : Top de 5 au plus, jamais un spot « à vérifier » ni non recommandé", J.top.length <= 5 && J.top.every((v) => !v.aVerifier && v.etat === "SAFE"));
 t("RTE-01 : aucun spot à plus de 60 min dans le Top ni dans « à vérifier »", [...J.top, ...J.aVerifier].every((v) => v.trajetMin != null && v.trajetMin <= 60));
 t("RTE-01 : les exclus le sont avec leur raison", J.exclus.length > 0 && J.exclus.every((v) => typeof v.raisonExclusion === "string" && v.raisonExclusion.length > 0));
@@ -69,7 +69,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 {
   const textes = groupes.flatMap((v) => [v.nom, v.fav.texte, v.fav.pastille.texte, v.fav.aria.nom, v.securite.libelle, v.securite.aide, v.fenetre, v.trajet, ...v.raisons]);
   const ko = textes.filter((x) => A.termesInterdits(x).length);
-  t("AC-UX-05 : aucun terme interdit dans les vues des 103 spots", ko.length === 0, ko.slice(0, 3).join(" | "));
+  t("AC-UX-05 : aucun terme interdit dans les vues des 107 spots", ko.length === 0, ko.slice(0, 3).join(" | "));
   t("SEC : aucun « Non recommandé » ne remonte dans le Top ni dans « à vérifier »", ![...J.top, ...J.aVerifier].some((v) => v.securite.libelle === "Non recommandé"));
 }
 

@@ -58,6 +58,10 @@ export const PREUVES = {
   arcouest: [["src-pecheaubar-coins-de-peche", "« Paimpol : pointe de l'Arcouest » : « un des meilleurs postes du Trégor pour pêcher le bar au leurre souple »"], ["src-carnet-de-peche-sillon-talbert", "« Pointe de l'Arcouest · Bar »"]],
   // Un seul éditeur : gardé pour le BORD par décision de Félix (11 déc. 2026, vers 10 h 51), statut « à vérifier » au mieux.
   callot: [["src-pecheaubar-coins-de-peche", "« Baie de Morlaix : Carantec et l'île Callot » : « c'est le terrain de jeu du bar au leurre souple »"]],
+  pontlorois: [["src-peche-com-bar-mouche-bretagne", "« La Ria d'Etel est un coin exceptionnel notamment au Pont de Lorois pour la pêche du bord »"]],
+  kerners: [["src-pecheaubar-coins-de-peche", "« Golfe du Morbihan : Port-Blanc et la pointe de Kerners » : « avec des bars qui travaillent entre les mouillages »"]],
+  portblanc56: [["src-pecheaubar-coins-de-peche", "« Golfe du Morbihan : Port-Blanc et la pointe de Kerners » : « avec des bars qui travaillent entre les mouillages »"]],
+  penboch: [["src-aucoindepeche-morbihan", "« Jetée de Penboc'h » : « des bars postés près des blocs »"]],
   gattemare: [["src-mieuxpecher-normandie", "« Anse de Gattemare »"], ["src-pechemercotentin-gattemare", "« J'ai déjà pêché à Gattemare !!! C'est au coude à coude, là-bas !!! »"]],
 };
 

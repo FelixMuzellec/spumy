@@ -489,7 +489,11 @@
     "Pont Lorois, Plouhinec"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "peche.com (« Pont de Lorois », pêche du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51) ; position IGN demandée le 16 déc. 2026, pas de fiche avant"
+   "un_seul_editeur": "peche.com (« Pont de Lorois », pêche du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pont Lorois",
+   "commune": "Belz",
+   "categorie": "lieu-dit habité",
+   "note_position": "rive de Belz du pont ; repère d'un lieu-dit habité, le poste reste à placer au pont (choix du 16 déc. 2026)"
   },
   {
    "id": "kerners",
@@ -505,7 +509,11 @@
     "Kerners, Arzon"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "pecheaubar.com (« Port-Blanc et la pointe de Kerners ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51) ; position IGN demandée le 16 déc. 2026, pas de fiche avant"
+   "un_seul_editeur": "pecheaubar.com (« Port-Blanc et la pointe de Kerners ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe de Kerners",
+   "commune": "Arzon",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
   },
   {
    "id": "portblanc56",
@@ -521,7 +529,11 @@
     "Port Blanc, Baden"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "pecheaubar.com (« Port-Blanc et la pointe de Kerners ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51) ; position IGN demandée le 16 déc. 2026, pas de fiche avant"
+   "un_seul_editeur": "pecheaubar.com (« Port-Blanc et la pointe de Kerners ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Port-Blanc",
+   "commune": "Baden",
+   "categorie": "adresse BAN",
+   "note_position": "lieu-dit de l'embarcadère (choix du 16 déc. 2026)"
   },
   {
    "id": "penboch",
@@ -537,7 +549,11 @@
     "Penboc'h, Arradon"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "aucoindepeche.fr (« Jetée de Penboc'h ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51) ; position IGN demandée le 16 déc. 2026, pas de fiche avant"
+   "un_seul_editeur": "aucoindepeche.fr (« Jetée de Penboc'h ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Penboc'h",
+   "commune": "Arradon",
+   "categorie": "lieu-dit habité",
+   "note_position": "repère d'un lieu-dit habité ; la jetée reste à placer (choix du 16 déc. 2026)"
   },
   {
    "id": "arzonsud",
@@ -554,7 +570,8 @@
     "Port Navalo, Arzon"
    ],
    "date": "2026-12-16",
-   "un_seul_editeur": "aucoindepeche.fr (« Pointe Sud d'Arzon » : lieu peu précis, pointe à choisir parmi les toponymes) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51) ; position IGN demandée le 16 déc. 2026, pas de fiche avant"
+   "un_seul_editeur": "aucoindepeche.fr (« Pointe Sud d'Arzon » : lieu peu précis, pointe à choisir parmi les toponymes) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "sans_position": "l'éditeur ne nomme pas la pointe : aucun toponyme IGN ne peut être choisi sans deviner (16 déc. 2026) ; pas de fiche tant que le poste n'est pas nommé"
   }
  ]
 }

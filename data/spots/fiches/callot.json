@@ -15,13 +15,39 @@
    "verifie_le": "2026-12-11",
    "niveau": 1,
    "texte": "Position du toponyme officiel « Île Callot » (ile, élément topographique ou forestier, détail orographique, Carantec). Le poste exact reste à confirmer sur place."
+  },
+  "controle": {
+   "statut": "VÉRIFIÉ",
+   "origine": "v3",
+   "sources": [
+    "src-ign-geocodage-poi"
+   ],
+   "verifie_le": "2026-12-16",
+   "niveau": 1,
+   "valeur": {
+    "toponyme": "Île Callot",
+    "ecart_m": 0
+   },
+   "texte": "Toponyme officiel « Île Callot » (ile, élément topographique ou forestier, détail orographique) à 0 m de la position de la fiche."
   }
  },
  "access": {
   "stationnement": {
-   "statut": "INCONNU",
+   "statut": "INFÉRÉ",
    "origine": "v3",
-   "raison": "À collecter (BD TOPO de l'IGN) après la création de la fiche."
+   "sources": [
+    "src-ign-bdtopo-parkings"
+   ],
+   "verifie_le": "2026-12-16",
+   "niveau": 1,
+   "valeur": {
+    "lat": 48.685279,
+    "lon": -3.923467,
+    "ign": "equipement_de_transport.79036",
+    "nature": "Parking touristique",
+    "ecart_m": 220
+   },
+   "texte": "Parking touristique recensé par la BD TOPO de l'IGN, à 220 m du point du spot ; le plus proche à pied. À confirmer sur place (ouverture, tarif, accès au poste)."
   },
   "approche": {
    "statut": "INCONNU",
@@ -29,9 +55,15 @@
    "raison": "Aucune source ne décrit l'approche du poste."
   },
   "marche_min": {
-   "statut": "INCONNU",
+   "statut": "INFÉRÉ",
    "origine": "v3",
-   "raison": "À calculer (itinéraire piéton de l'IGN)."
+   "sources": [
+    "src-ign-itineraire-pieton"
+   ],
+   "verifie_le": "2026-12-16",
+   "niveau": 1,
+   "valeur": 5,
+   "texte": "5 min à pied (0,29 km) depuis ce parking jusqu'au point du spot, selon l'itinéraire piéton de l'IGN. L'estran, la grève et les rochers ne sont pas comptés."
   },
   "difficulte": {
    "statut": "INCONNU",
@@ -39,9 +71,13 @@
    "raison": "Aucune source ne décrit la difficulté de l'accès."
   },
   "restrictions": {
-   "statut": "INCONNU",
+   "statut": "INFÉRÉ",
    "origine": "v3",
-   "raison": "Restrictions d'accès non recherchées au-delà des règles de pêche."
+   "sources": [
+    "src-routard-ile-callot"
+   ],
+   "verifie_le": "2026-12-16",
+   "texte": "Le temps de route passe par la chaussée submersible : il ne vaut qu'autour de la basse mer. Voiture interdite sur l'île en juillet, en août et les week-ends de grandes marées (Routard). Le parking retenu est sur l'île."
   }
  },
  "environment": {
@@ -181,6 +217,39 @@
    ],
    "verifie_le": "2026-12-16",
    "texte": "Accès praticable seulement autour de la basse mer ; le flot peut couper le retour. Classement relu à la main depuis les consignes sourcées de la fiche."
+  },
+  "mouvements_terrain": {
+   "statut": "INCONNU",
+   "origine": "v3",
+   "sources": [
+    "src-georisques-bdmvt"
+   ],
+   "verifie_le": "2026-12-16",
+   "raison": "Aucun mouvement de terrain recensé par le BRGM à 500 m du point (Géorisques, 2026-12-16) ; le recensement n'est pas exhaustif, ce qui ne prouve pas l'absence de risque."
+  },
+  "risques_commune": {
+   "statut": "VÉRIFIÉ",
+   "origine": "v3",
+   "sources": [
+    "src-georisques-gaspar"
+   ],
+   "verifie_le": "2026-12-16",
+   "niveau": 1,
+   "valeur": [
+    {
+     "commune": "CARANTEC",
+     "code_insee": "29023",
+     "risques": [
+      "Inondation",
+      "Par submersion marine",
+      "Mouvement de terrain",
+      "Affaissements et effondrements d'origine anthropique (anciennes carrières souterraines, hors mines)",
+      "Séisme",
+      "Radon"
+     ]
+    }
+   ],
+   "texte": "Risques recensés pour la commune (CARANTEC) : Par submersion marine ; Mouvement de terrain. Portée communale : ne décrit pas le poste."
   }
  },
  "regulations": [
@@ -250,7 +319,11 @@
   "sources": [
    "src-arrete-bar-loisir-2026",
    "src-arrete-peche-loisir-2026-recfishing",
+   "src-georisques-bdmvt",
+   "src-georisques-gaspar",
+   "src-ign-bdtopo-parkings",
    "src-ign-geocodage-poi",
+   "src-ign-itineraire-pieton",
    "src-legifrance-tailles-minimales-2026",
    "src-pecheaubar-coins-de-peche",
    "src-routard-ile-callot"
@@ -259,13 +332,10 @@
  "quality": {
   "statut": "candidate",
   "derniere_verification": "2026-11-23",
-  "completude": 0.25,
+  "completude": 0.37,
   "inconnus": [
-   "access.stationnement",
    "access.approche",
-   "access.marche_min",
    "access.difficulte",
-   "access.restrictions",
    "environment.fond",
    "environment.exposition",
    "environment.profondeur",
@@ -282,6 +352,7 @@
    "safety.engagement",
    "safety.houle_max_m",
    "safety.coef_max",
+   "safety.mouvements_terrain",
    "windows.habituelles",
    "windows.securite",
    "photos"
@@ -303,16 +374,16 @@
     "detail": "position contrôlée par l'IGN (toponyme officiel naturel à 1,5 km au plus) ou corrigée"
    },
    "QUAL-4": {
-    "ok": false,
-    "detail": "stationnement ou temps de marche inconnu"
+    "ok": true,
+    "detail": "stationnement et marche documentés (5 min)"
    },
    "QUAL-5": {
     "ok": false,
     "detail": "engagement inconnu, 1 consigne sourcée sur 1, contrainte de marée praticable_a_basse_mer_seulement, isolement_au_flot, mouvements de terrain 0"
    },
    "QUAL-6": {
-    "ok": false,
-    "detail": "règles locales du département inconnu non recherchées dans un texte officiel"
+    "ok": true,
+    "detail": "réglementation nationale ; règles locales du département recherchées, aucune à vérifier au poste"
    },
    "QUAL-7": {
     "ok": true,
@@ -321,9 +392,7 @@
   },
   "raisons": [
    "QUAL-1 : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:pecheaubar-com",
-   "QUAL-4 : stationnement ou temps de marche inconnu",
-   "QUAL-5 : engagement inconnu, 1 consigne sourcée sur 1, contrainte de marée praticable_a_basse_mer_seulement, isolement_au_flot, mouvements de terrain 0",
-   "QUAL-6 : règles locales du département inconnu non recherchées dans un texte officiel"
+   "QUAL-5 : engagement inconnu, 1 consigne sourcée sur 1, contrainte de marée praticable_a_basse_mer_seulement, isolement_au_flot, mouvements de terrain 0"
   ]
  }
 }

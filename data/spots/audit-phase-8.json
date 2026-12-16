@@ -1,7 +1,7 @@
 {
  "//": "Audit stratifié de la phase 8 V3. Régénérer : node scripts/audit-fiches-phase-8.mjs. Lecture : docs/validation/AUDIT-FICHES-PHASE-8.md",
- "fiches": 103,
- "tirees": 90,
+ "fiches": 107,
+ "tirees": 94,
  "strates": {
   "1-top-tier-corroboree": {
    "fiches": 3,
@@ -12,8 +12,8 @@
    "tirees": 15
   },
   "2b-engagement-inconnu": {
-   "fiches": 37,
-   "tirees": 37
+   "fiches": 41,
+   "tirees": 41
   },
   "3-contrainte-maree": {
    "fiches": 15,
@@ -29,22 +29,22 @@
   }
  },
  "constatsParCode": {
-  "P": 21,
-  "S": 43,
+  "P": 20,
+  "S": 47,
   "D": 0,
-  "M": 37,
-  "G": 90,
+  "M": 41,
+  "G": 94,
   "C": 0,
   "I": 3,
   "T": 0
  },
  "phasesNonDocumentees": {
-  "haute": 78,
-  "basse": 84,
-  "montante": 41,
-  "descendante": 50
+  "haute": 82,
+  "basse": 88,
+  "montante": 45,
+  "descendante": 54
  },
- "sourcesDistinctesCitees": 283,
+ "sourcesDistinctesCitees": 285,
  "sourcesDistinctesNonEvaluees": 174,
  "sitesIsolesSurToutesLesFiches": [
   "dinan",
@@ -806,7 +806,7 @@
     "montante",
     "descendante"
    ],
-   "sources": 6,
+   "sources": 10,
    "corroboree": true,
    "sourcesNonEvaluees": 0,
    "engagement": null,
@@ -815,11 +815,6 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "P",
-     "grave": false,
-     "texte": "position jamais contrôlée par l'IGN"
-    },
     {
      "code": "M",
      "grave": false,
@@ -972,7 +967,7 @@
     "montante",
     "descendante"
    ],
-   "sources": 6,
+   "sources": 10,
    "corroboree": true,
    "sourcesNonEvaluees": 0,
    "engagement": null,
@@ -981,11 +976,6 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "P",
-     "grave": false,
-     "texte": "position jamais contrôlée par l'IGN"
-    },
     {
      "code": "M",
      "grave": false,
@@ -1094,7 +1084,7 @@
     "montante",
     "descendante"
    ],
-   "sources": 6,
+   "sources": 10,
    "corroboree": false,
    "sourcesNonEvaluees": 0,
    "engagement": null,
@@ -1103,11 +1093,6 @@
    "contrainteMaree": true,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "P",
-     "grave": false,
-     "texte": "position jamais contrôlée par l'IGN"
-    },
     {
      "code": "S",
      "grave": false,
@@ -1343,7 +1328,7 @@
     "montante",
     "descendante"
    ],
-   "sources": 7,
+   "sources": 11,
    "corroboree": true,
    "sourcesNonEvaluees": 0,
    "engagement": null,
@@ -1352,11 +1337,6 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "P",
-     "grave": false,
-     "texte": "position jamais contrôlée par l'IGN"
-    },
     {
      "code": "M",
      "grave": false,
@@ -1547,6 +1527,55 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "kerners",
+   "nom": "Pointe de Kerners (golfe du Morbihan)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:pecheaubar-com"
+    },
     {
      "code": "M",
      "grave": false,
@@ -1765,8 +1794,8 @@
    ]
   },
   {
-   "id": "penvins",
-   "nom": "Pointe de Penvins",
+   "id": "penboch",
+   "nom": "Jetée de Penboc'h (Arradon)",
    "origine": "v3_researched",
    "statut": "candidate",
    "strate": "2b-engagement-inconnu",
@@ -1777,8 +1806,8 @@
     "montante",
     "descendante"
    ],
-   "sources": 6,
-   "corroboree": true,
+   "sources": 5,
+   "corroboree": false,
    "sourcesNonEvaluees": 0,
    "engagement": null,
    "consignes": 0,
@@ -1791,6 +1820,50 @@
      "grave": false,
      "texte": "position jamais contrôlée par l'IGN"
     },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "penvins",
+   "nom": "Pointe de Penvins",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 10,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
     {
      "code": "M",
      "grave": false,
@@ -1908,6 +1981,104 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "pontlorois",
+   "nom": "Pont-Lorois (ria d'Étel)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : peche-com-bateaux-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "portblanc56",
+   "nom": "Port-Blanc (Baden)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
     {
      "code": "M",
      "grave": false,

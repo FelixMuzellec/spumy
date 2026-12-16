@@ -6,7 +6,7 @@ import { lireMeteo } from "../../core/meteo/openmeteo.js";
 import { cleCache } from "../../core/position/position.js";
 import * as IGN from "../../core/routage/ign.js";
 import * as valider from "../../core/ign/reponses.js";
-import { TRAJET_MAX_MIN, cible, estimationMin, trajet, triIsochrone } from "../../core/routage/routage.js";
+import { TRAJET_MAX_MIN, cible, estimationMin, trajet, traversee, triIsochrone } from "../../core/routage/routage.js";
 
 /** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
 /** @typedef {import("./journee.js").Trajet} Trajet */
@@ -41,8 +41,8 @@ export async function trajetsIgn(spots, d, o) {
   const iso = await IGN.isochrone(depart, o);
   if (!iso.ok) return { ok: false, erreur: iso.error };
   const zone = /** @type {any} */ (iso.value);
-  const proches = spots.filter(({ spot, acces }) => triIsochrone(cible({ acces, poste: { lat: spot.lat, lon: spot.lon } }).point, zone) !== "dehors"
-    || estimationMin(d, acces ?? spot) <= TRAJET_MAX_MIN);
+  const proches = spots.filter(({ spot, acces }) => !traversee(d, spot) && (triIsochrone(cible({ acces, poste: { lat: spot.lat, lon: spot.lon } }).point, zone) !== "dehors"
+    || estimationMin(d, acces ?? spot) <= TRAJET_MAX_MIN));
   const enFile = IGN.file();
   await Promise.all(proches.map(({ spot, acces }) => enFile(async () => {
     if (o.signal?.aborted) return;

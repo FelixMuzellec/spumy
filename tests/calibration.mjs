@@ -119,7 +119,7 @@ t("épreuve : aucune session du journal dans les résultats (PF-17)", !/journal|
   t("audit stratifié des fiches à jour (scripts/audit-fiches-phase-8.mjs --verifier)", ok);
   const A = JSON.parse(fs.readFileSync(path.join(root, "data/spots/audit-phase-8.json"), "utf8"));
   t("audit : toutes les fiches TOP_TIER, corroborées, engagées, d'engagement inconnu, à contrainte de marée et à position douteuse sont tirées", ["1", "2", "2b", "3", "4"].every((k) => Object.entries(A.strates).filter(([s]) => s.startsWith(k)).every(([, v]) => v.fiches === v.tirees)));
-  t("audit : aucune contradiction, position hors zone, source hors registre ni statut incohérent, sur les 103 fiches", A.graveHorsSecuriteSurToutesLesFiches.length === 0, JSON.stringify(A.graveHorsSecuriteSurToutesLesFiches)); }
+  t("audit : aucune contradiction, position hors zone, source hors registre ni statut incohérent, sur les 107 fiches", A.graveHorsSecuriteSurToutesLesFiches.length === 0, JSON.stringify(A.graveHorsSecuriteSurToutesLesFiches)); }
 
 console.log(`[calibration et épreuve] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
