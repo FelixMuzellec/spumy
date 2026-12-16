@@ -2,7 +2,7 @@
 
 **Verdict : la phase 10 n'est pas prête à être soumise.** Le registre annonçait 0 écart. Le contrôle trouve 6 défauts bloquants, 17 majeurs et 8 mineurs. Étape suivante : correction.
 
-Session n° 3, qui n'a rien construit ; code audité : `52dea60`. Aucune source de l'application n'a été modifiée. Deux relecteurs séparés (écrans ; moteur, sécurité et preuves) ont travaillé sans connaître les constats de la session, qui a ensuite relu le code ou rejoué chaque point retenu. `VÉRIFIÉ` : reproduit à l'exécution ou lu sans ambiguïté dans le code. Services simulés : aucun service réel n'a été appelé.
+Session n° 3, qui n'a rien construit ; code audité : `52dea60`. Aucune source de l'application n'a été modifiée ; seul un essai de sabotage a été ajusté (il supposait que ce rapport n'existait pas ; il le retire maintenant lui-même avant d'essayer). Deux relecteurs séparés (écrans ; moteur, sécurité et preuves) ont travaillé sans connaître les constats de la session, qui a ensuite relu le code ou rejoué chaque point retenu. `VÉRIFIÉ` : reproduit à l'exécution ou lu sans ambiguïté dans le code. Services simulés : aucun service réel n'a été appelé.
 
 À savoir : avec les 122 fiches actuelles, aucun spot ne peut être « Aucune alerte connue » (D6-15 et D6-21, consignés au journal). CT-01, CT-03 et CT-05 sont donc en partie masqués aujourd'hui ; ils donneraient un faux « vert » dès qu'une fiche sera complétée. Pour voir ces cas, cinq fiches ont été rendues complètes dans les données simulées.
 

@@ -102,7 +102,7 @@ const ESSAIS = [
   ["écart reporté sans décision de Félix au journal", "POS-01 : report invoqué sans ligne datée de Félix", () => { remplacer("data/specifications-v3/perimetre-phase-10.json", '"reports": {', '"reports": { "POS-01": "report écrit par la session",'); ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**\n"); }],
   ["registre des écarts non régénéré", "registre des écarts de la phase 10 à jour", () => ajouter("docs/rapports/v3/PHASE-10-ECARTS.md", "\n| POS-99 | ajout à la main |\n")],
   ["décision de Félix dont le test a disparu", "décision de Félix « Home : 5 cartes", () => remplacer("tests/journee-v3.mjs", "Home : 5 cartes, les vérifiés d'abord", "Home : cartes, les vérifiés d'abord")],
-  ["phase lue close sur son seul rapport (sans contrôle ni captures)", "rapport de contrôle indépendant absent", () => ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 soumise**\n")],
+  ["phase lue close sur son seul rapport (sans contrôle ni captures)", "rapport de contrôle indépendant absent", () => { fs.rmSync(path.join(COPIE, "docs/rapports/v3/PHASE-10-CONTROLE.md"), { force: true }); ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 soumise**\n"); }],
 ];
 let arretees = 0;
 const trous = [];
