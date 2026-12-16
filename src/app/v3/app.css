@@ -177,6 +177,8 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 .screen select, .screen .sel-photo { width: 100%; min-width: 0; } .lrow > select { flex: 0 1 60%; }
 .grammage-v3 .chips { flex-wrap: wrap; row-gap: 14px; }
 html { scroll-padding: 76px 0 84px; }   /* un élément au clavier n'arrive jamais sous la bande ou la barre fixes (T-ACC-02) */
+/* Ordinateur : la barre d'onglets est en haut ; la bande resserrée s'efface dès qu'un onglet prend le clavier (elle le couvrait quelques images, le temps de se replier). */
+@media (min-width: 1024px) { .app:has(.navwrap :focus-visible) .hbar6 { visibility: hidden; } }
 .slogan6 { overflow: visible; white-space: normal; }
 .carte-v3 .attrib { padding: 2px 8px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink-2); text-shadow: none; }
 
