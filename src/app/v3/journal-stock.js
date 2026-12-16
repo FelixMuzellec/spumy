@@ -3,7 +3,7 @@
 // changement relit puis réécrit dans une seule transaction : deux onglets ouverts ne s'effacent pas l'un l'autre. Une
 // lecture ratée n'est jamais prise pour un journal vide ; une écriture refusée est dite, jamais silencieuse.
 import { SpumyError } from "../../core/errors.js";
-import { etatVide, reprendreV2 } from "./journal.js";
+import { etatVide, migrer, reprendreV2 } from "./journal.js";
 
 const BASE = "guide-bar", MAGASIN = "kv", CLE = "v3:journal", PHOTOS = "v3:photo:";
 /** @typedef {import("./journal.js").Etat} Etat */
@@ -21,14 +21,14 @@ function ouvrir() {
 }
 /** @param {unknown} e */
 const erreur = (e) => (e instanceof SpumyError ? e : new SpumyError(/** @type {any} */ (e)?.name === "QuotaExceededError" ? "STOCKAGE_PLEIN" : "STOCKAGE_INDISPONIBLE", { cause: /** @type {any} */ (e) }));
-/** Une transaction ; `f` agit sur le magasin et rend la valeur finale par `rendre`. @template T @param {IDBTransactionMode} mode @param {(m: IDBObjectStore, rendre: (v: T) => void) => void} f @returns {Promise<T>} */
+/** Une transaction ; `f` agit sur le magasin et rend la valeur finale par `rendre`, ou annule tout par `refuser`. @template T @param {IDBTransactionMode} mode @param {(m: IDBObjectStore, rendre: (v: T) => void, refuser: (message: string) => void) => void} f @returns {Promise<T>} */
 async function transaction(mode, f) {
   const db = await ouvrir();
   try {
     return await new Promise((ok, ko) => {
-      const tx = db.transaction(MAGASIN, mode); let v = /** @type {any} */ (null);
-      tx.oncomplete = () => ok(v); tx.onerror = () => ko(erreur(tx.error)); tx.onabort = () => ko(erreur(tx.error));
-      f(tx.objectStore(MAGASIN), (x) => { v = x; });
+      const tx = db.transaction(MAGASIN, mode); let v = /** @type {any} */ (null), refus = /** @type {SpumyError | null} */ (null);
+      tx.oncomplete = () => ok(v); tx.onerror = () => ko(erreur(tx.error)); tx.onabort = () => ko(refus ?? erreur(tx.error));
+      f(tx.objectStore(MAGASIN), (x) => { v = x; }, (message) => { refus = new SpumyError("DONNEE_INVALIDE", { message }); tx.abort(); });
     });
   } catch (e) { throw erreur(e); } finally { db.close(); }
 }
@@ -40,20 +40,18 @@ export function textesActuels() {
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith("bar:journal:") || k === "bar:offshore:trips")) t[k] = localStorage.getItem(k); } } catch { /* stockage refusé */ }
   return t;
 }
-/** @param {unknown} x @returns {x is Etat} */
-const lisible = (x) => !!x && typeof x === "object" && /** @type {any} */ (x).schema === "spumy-journal" && Array.isArray(/** @type {any} */ (x).sorties);
-
 /**
  * Change le journal : relit, applique `f`, réécrit, dans une transaction. `f` rend le nouvel état (le même objet : rien
- * n'est écrit). Un contenu illisible bloque l'écriture. @param {(e: Etat) => Etat} f @returns {Promise<Etat>}
+ * n'est écrit). Un journal d'une version antérieure est migré (OFF-04) ; un contenu illisible ou plus récent bloque l'écriture. @param {(e: Etat) => Etat} f @returns {Promise<Etat>}
  */
 export function modifier(f) {
-  return transaction("readwrite", (m, rendre) => {
+  return transaction("readwrite", (m, rendre, refuser) => {
     const r = m.get(CLE);
     r.onsuccess = () => {
-      if (r.result !== undefined && !lisible(r.result)) { m.transaction.abort(); return; }
-      const avant = r.result ?? etatVide(), apres = f(avant);
-      if (apres !== avant || r.result === undefined) m.put(apres, CLE);
+      const lu = r.result === undefined ? { etat: etatVide(), change: true } : migrer(r.result);
+      if ("refus" in lu) { refuser(lu.refus); return; }
+      const avant = lu.etat, apres = f(avant);
+      if (apres !== avant || lu.change) m.put(apres, CLE);
       rendre(apres);
     };
   });

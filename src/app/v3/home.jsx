@@ -1,0 +1,192 @@
+// V3, phase 10 — Home (P1, UX-09 ; maquette de Félix, V3-028) : premier écran de l'application. Rendu aussi à la construction
+// (coquille.jsx) : la marque et la photo s'affichent avant l'application (T-PERF-01, T-PERF-02).
+import { useEffect, useMemo, useRef, useState } from "react";
+import { pickPhoto } from "../../design/ds/ambiance.js";
+import * as A from "../presentation/index.js";
+import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
+import { Icon } from "./icones.jsx";
+
+// ——— Home ———
+
+/** Jours (C-04) : Aujourd'hui, Demain, 7 jours ; le choix est gardé entre les onglets. */
+const JOURS_C04 = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
+
+/**
+ * Haut de Home (maquette de Félix, V3-028 ; prototype validé HomeTop) : logo, SPUMY et slogan, cartes Shore et Offshore,
+ * lieu, jours. En faisant défiler, il se resserre en une bande fixe (mode, lieu, jour) et reprend sa taille en remontant
+ * (UX-09).
+ */
+function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
+  const fin = useRef(/** @type {HTMLSpanElement | null} */ (null));
+  const [serre, setSerre] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || !fin.current) return undefined;
+    const io = new IntersectionObserver(([e]) => setSerre(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(fin.current); return () => io.disconnect();
+  }, []);
+  const suivant = JOURS_C04[(JOURS_C04.findIndex(([k]) => k === jour) + 1) % 3][0];
+  return (
+    <>
+      <div className="htop6">
+        <div className="hbrand6">
+          <img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" />
+          <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
+          <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
+        </div>
+        <div className="modes6" role="group" aria-label="Mode">
+          <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
+          <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
+        </div>
+        <div className="place6 home">
+          <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+            <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
+          </button>
+        </div>
+        <div className="chips6 days6" role="group" aria-label="Jour">
+          {JOURS_C04.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}
+        </div>
+        <span ref={fin} className="htop6-end" aria-hidden="true" />
+      </div>
+      <div className={`hbar6${serre ? " on" : ""}`} aria-hidden={!serre} inert={serre ? undefined : ""}>
+        <div className="mode6 sm" role="group" aria-label="Mode">
+          <a className="mode6-l" aria-current="page" href="#home"><img src={brandSrc("inshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Shore</span></a>
+          <a className="mode6-l" href="../index.html"><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Offshore</span></a>
+        </div>
+        <button className="hbar6-place" onClick={ouvrirPosition}><Icon name="pin" size={18} /><span>{pos ? pos.label : "Position"}</span></button>
+        <button className="hbar6-day" onClick={() => setJour(suivant)} aria-label={`Jour : ${JOURS_C04.find(([k]) => k === jour)?.[1]} ; passer à ${JOURS_C04.find(([k]) => k === suivant)?.[1]}`}>{JOURS_C04.find(([k]) => k === jour)?.[1]}</button>
+      </div>
+    </>
+  );
+}
+
+/** Vue « 7 jours » (C-04) : pour chaque jour couvert par la prévision, le meilleur spot vérifié et son créneau ; sinon ce
+ * qui manque, et le mieux noté des spots non vérifiés, nommé comme tel. Aucune journée n'est inventée au-delà de la prévision. */
+function Semaine({ semaine, aller }) {
+  return (
+    <section className="sect" aria-labelledby="h-sem"><div><h2 className="sect-h" id="h-sem">7 jours</h2>
+      <p className="sect-sub">Le meilleur spot vérifié de chaque jour, à moins d'1 h de route ; la prévision s'affine en approchant du jour.</p></div>
+      <ul className="list semaine-v3">{semaine.map((d) => {
+        const v = d.journee?.verifies[0] ?? null, c = d.journee?.candidats[0] ?? null;
+        return (
+          <li key={d.date} className="card jour-v3"><b>{d.libelle}</b>
+            {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
+              : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
+                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => aller("spot", c.id)}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
+          </li>
+        );
+      })}</ul>
+    </section>
+  );
+}
+
+/** Champ de lieu des onglets Carte et Météo (C-02) : loupe et bouton de visée (maquette Carte). */
+export function Champ({ pos, ouvrirPosition }) {
+  return (
+    <div className="place6">
+      <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+        <Icon name="search" size={22} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
+      </button>
+      <button className="place6-loc" onClick={ouvrirPosition} aria-label="Me géolocaliser ou saisir une position"><Icon name="locate" size={24} /></button>
+    </div>
+  );
+}
+
+function CarteReco({ v, photo, aller, nonVerifie = false }) {
+  const rang = nonVerifie ? (v.placeReservee ? "Non vérifié · Le plus proche" : "Non vérifié") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
+  return (
+    <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité non vérifiée` : `${v.rang}. ${v.nom}`}>
+      <div className="rc-media">
+        {photo && <Photo id={photo} sizes={TAILLES_CARTE} lazy />}
+        <div className="rc-tags"><span className={`rc-rank${v.placeReservee ? " near" : ""}`}>{rang}</span><span className="rc-illus">Illustration</span></div>
+        <div className="rc-over">
+          <div className="rc-id">
+            <span className="rc-time">{v.fenetre}</span>
+            <span className="rc-name"><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a></span>
+          </div>
+          <div className="rc-score"><Disque fav={v.fav} /></div>
+        </div>
+      </div>
+      <div className="rc-body">
+        <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">Non vérifié</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
+        {nonVerifie ? <span className="rc-meta">Non vérifié : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
+          : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
+      </div>
+    </article>
+  );
+}
+
+function LigneSpot({ v, aller }) {
+  return (
+    <li className="lrow">
+      <span><b>{v.nom}</b> <span className="num">· {v.fav.texte}</span><br /><span className="meta">{v.trajet} · {v.fenetre}</span><br />
+        <span className="meta">{v.raisons.join(" · ") || "vérifie sur place avant de pêcher"}</span></span>
+      <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)} aria-label={`Fiche de ${v.nom}`}>Fiche</a>
+    </li>
+  );
+}
+
+/** Majuscule en tête de phrase (états de position, POS-07 : ce qui se passe, pourquoi, que faire). @param {string} x */
+const phraseCap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+export function Home({ etat, pos, vigilance, posEtat, journee, semaine, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
+  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.label ?? "" })?.id ?? null, [pos?.label]);
+  const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
+  const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
+  const quand = jour === "demain" ? "demain" : "aujourd'hui";
+  if (!pos) {
+    return (
+      <div className="screen flush home6">{top}
+        <section className="heroc6" aria-label="Synthèse du jour">{hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
+          <div className="heroc6-in"><h1>{phraseCap(posEtat.quoi)}</h1>{posEtat.cle !== "aucune" && <p className="heroc6-sub" role="status">{phraseCap(posEtat.pourquoi)} : {posEtat.queFaire}.</p>}<p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
+            <button className="btn primary" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div>
+        </section>
+      </div>
+    );
+  }
+  const j = journee;
+  return (
+    <div className="screen flush home6">
+      {top}
+      <section className="heroc6" aria-label="Synthèse du jour">
+        {hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
+        <div className="heroc6-in">
+          <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
+          <p className="heroc6-sub"><Vigilance v={vigilance} /></p>
+          {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
+          {j && <Bande bande={j.bande} />}
+        </div>
+      </section>
+      <div className="screen home">
+        {sortie ? <a className="card lrow encours-v3" href="#journal"><b>Sortie en cours · {sortie.zone || "Autre endroit"}</b><span className="meta">Depuis {A.heure(sortie.debut)} <Icon name="right" size={16} /></span></a>
+          : <a className="btn noter-v3" href="#journal"><Icon name="plus" size={18} />Noter une sortie</a>}
+        {posEtat.cle !== "ok" && <p className="why" role="status"><Icon name="info" size={16} /> {phraseCap(posEtat.quoi)} ({posEtat.pourquoi}) : {posEtat.queFaire}.</p>}
+        {jour === "semaine" && semaine ? <Semaine semaine={semaine} aller={aller} /> : !j || jour === "semaine" ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
+          <>
+            <section className="sect" aria-labelledby="h-reco">
+              <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
+                <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
+              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
+              {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
+              {j.candidats.length > 0 && (
+                <>
+                  <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
+                    <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
+                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>
+                </>
+              )}
+            </section>
+            {j.nonRecommandes.length > 0 && (
+              <section className="sect" aria-labelledby="h-nr">
+                <details className="card"><summary className="row between"><b id="h-nr">Non recommandés ({j.nonRecommandes.length})</b><Icon name="down" /></summary>
+                  <ul className="list">{j.nonRecommandes.map((v) => <LigneSpot key={v.id} v={v} aller={aller} />)}</ul></details>
+              </section>
+            )}
+            <p className="meta maj-v3">Liste mise à jour à <span className="num">{majA}</span>, depuis {pos.label}.</p>
+            <p className="meta">Plus de spots : la Carte montre tous ceux à 1 h de route ou moins ; dézoome pour voir plus loin.</p>
+          </>
+        )}
+      </div>
+      <p className="vh" role="status">{etat}</p>
+    </div>
+  );
+}

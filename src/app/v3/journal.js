@@ -45,6 +45,20 @@ const id = (/** @type {number} */ ms, /** @type {() => number} */ alea) => `s-${
 /** Journal vide. @param {() => number} [alea] @returns {Etat} */
 export const etatVide = (alea = Math.random) => ({ schema: SCHEMA, version: VERSION, pecheur: { id: `p-${Math.floor(alea() * 2176782336).toString(36)}`, nom: "" }, sorties: [], remises: {}, versionsAjustement: [], spots: [], nomDemande: false });
 
+/**
+ * Journal enregistré par une version antérieure → forme d'aujourd'hui (OFF-04) : chaque rubrique absente prend sa valeur vide,
+ * tout le reste est gardé tel quel (champs inconnus compris) ; relue, la migration ne change plus rien. Une version plus
+ * récente que l'application, ou un contenu étranger, est refusé : jamais réécrit, jamais pris pour un journal vide.
+ * @param {any} x @returns {{ etat: Etat, change: boolean } | { refus: string }}
+ */
+export function migrer(x) {
+  if (!x || typeof x !== "object" || x.schema !== SCHEMA || !Array.isArray(x.sorties)) return { refus: "Journal de l'appareil illisible : il n'est ni modifié ni effacé." };
+  const version = Number.isInteger(x.version) ? x.version : 0;
+  if (version > VERSION) return { refus: "Journal fait par une version plus récente de SPUMY : recharge l'application. Il n'est ni modifié ni effacé." };
+  const v = /** @type {any} */ (etatVide()), complet = version === VERSION && Object.keys(v).every((k) => x[k] !== undefined) && typeof x.pecheur?.id === "string";
+  return complet ? { etat: x, change: false } : { etat: { ...v, ...Object.fromEntries(Object.entries(x).filter(([, y]) => y !== undefined)), pecheur: { ...v.pecheur, ...x.pecheur }, version: VERSION }, change: true };
+}
+
 /** Nouvelle entrée. @param {Etat} etat @param {Partial<Entree> & { debut: string }} x @param {number} ms @param {() => number} alea @returns {Entree} */
 const entree = (etat, x, ms, alea) => ({ id: id(ms, alea), mode: "BORD", pecheur: { ...etat.pecheur }, spotId: null, zone: "", fin: null, effortMin: null, pauses: [], issue: "incomplete", bilanConfirme: false, nombre: null, prises: [],
   conditions: { prevues: null, observees: null }, leurres: [], notes: "", derangement: false, importeDe: null, suivieEnDirect: false, instantane: null, aSauvegarder: true, version: 1, misAJour: iso(ms), ...x });

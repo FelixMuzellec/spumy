@@ -108,6 +108,14 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
   const err = (x) => { try { J.lireExport(x); return null; } catch (e) { return e.message; } };
   t("JRN-04 : fichier abîmé, étranger ou trop récent : refusé, en clair", /illisible/.test(err("{")) && /n'est pas un export/.test(err("[]")) && /plus récente/.test(err(JSON.stringify({ schema: "spumy-journal", version: 9, pecheur: { id: "x" }, sorties: [] }))));
 }
+// ——— Migrations de schéma (OFF-04) ———
+{
+  const ancien = { schema: "spumy-journal", sorties: riche.sorties, pecheur: { id: "p-1" }, champFutur: { a: 1 } }, m = J.migrer(structuredClone(ancien));
+  t("OFF-04 : journal d'une version antérieure : rubriques absentes ajoutées, chaque sortie et chaque champ inconnu gardés", m.change === true && JSON.stringify(m.etat.sorties) === JSON.stringify(riche.sorties) && m.etat.pecheur.id === "p-1" && m.etat.champFutur.a === 1
+    && Array.isArray(m.etat.spots) && Array.isArray(m.etat.versionsAjustement) && m.etat.version === J.etatVide().version);
+  t("OFF-04 : relue, la migration ne change plus rien", J.migrer(m.etat).change === false && J.migrer(riche).etat === riche);
+  t("OFF-04 : journal d'une version plus récente, ou contenu étranger : refusé, jamais pris pour un journal vide", /plus récente/.test(J.migrer({ ...riche, version: 99 }).refus) && [null, 3, {}, { schema: "autre", sorties: [] }].every((x) => /illisible/.test(J.migrer(x).refus)));
+}
 // ——— Note ajustée dans la journée (T-AJ-03, AC-P8-04) ———
 {
   const dossier = path.join(racine, "data/spots/fiches"), reg = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));

@@ -128,8 +128,9 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
 for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau", { width: 1280, height: 800 }]]) {
   for (const ecran of ["#home", "#carte"]) {
     const { ctx, page } = await ouvrir(vue, { geo: true, hash: ecran });
+    await page.waitForSelector(".place6-f"); // les écrans autres que Home arrivent par morceaux
     const puce = await page.$eval(".place6-f", (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && /Choisir une position/.test(e.textContent); });
-    await page.click(".place6-f");
+    await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] input');
     const deux = await page.evaluate(() => { const v = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; };
       return v([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))) && v(document.querySelector('[role="dialog"] input')); });
     await page.click("text=Me géolocaliser");

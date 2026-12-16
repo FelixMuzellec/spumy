@@ -127,5 +127,63 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   t("C-04 : Demain et 7 jours : l'application donne au moteur le nombre de jours d'avance", /joursAvant: decal/.test(main) && /joursAvant: k,/.test(main));
 }
 
+// ——— Fiches complétées (fixtures) : AC-P1-01 à AC-P1-06, AC-P4-01, AC-P4-02, AC-P3-06, AC-P14-02 ———
+// Aucune fiche réelle n'est encore documentée au point d'entrer dans le Top (phase 8) : ces essais complètent des fiches
+// réelles en mémoire (position, accès, consignes), sans rien écrire sur disque, pour éprouver Home avec un Top rempli.
+{
+  const complete = (/** @type {any} */ s, i) => ({ ...s, consignes: [], engagement: 1, houleMaxM: 1.5, coefMaxDur: null, accesMaree: [], fenetreSecuriteConnue: true, fermetureOfficielle: false,
+    fiche: { statut: "TOP_TIER", positionControlee: true }, positionControlee: true, accesConnu: true, regimeDeduit: false, exposes: [(i % 2 ? 315 : 90)], abrites: [(i % 2 ? 135 : 270)], plageCoef: { statut: "INFÉRÉ", valeur: [20, 30, 110, 120] } });
+  const route = (/** @type {number} */ m, x = {}) => ({ spotId: "x", minutes: m, statut: /** @type {const} */ ("verifie"), fournisseur: /** @type {const} */ ("IGN"), at: new Date(N).toISOString(), jusquAuPoste: true, approximatif: false, ...x });
+  const journee = (/** @type {any[]} */ l, min = (/** @type {number} */ i) => 20 + i, vent = 4) => journeeBord({ spots: l, dateISO: DATE, registre, maintenantMs: N, vigilance: { lue: false },
+    series: Object.fromEntries(l.map((s) => [s.id, serieCalme(s, vent, vent + 2)])), trajets: Object.fromEntries(l.map((s, i) => [s.id, route(min(i))])) });
+  const base = spots.filter((s) => J.aVerifier.some((v) => v.id === s.id && v.creneaux.length > 0)).slice(0, 12);
+  const pleins = base.map(complete), P = journee(pleins);
+  t("fixture : au moins 5 spots documentés, notes différentes", P.top.length >= 3 && P.top.length + P.documentes.length >= 5 && new Set([...P.top, ...P.documentes].map((v) => v.fav.nombre)).size >= 2, `${P.top.length}+${P.documentes.length}`);
+
+  // Ordre recalculé ici, sans le classement de l'application : note décroissante, puis route, puis nom d'identifiant.
+  const brut = pleins.map((s, i) => {
+    const c = [...P.top, ...P.documentes, ...P.aVerifier].find((v) => v.id === s.id);
+    const notes = (c?.creneaux ?? []).filter((k) => k.ev.securite.etat === "SAFE" && k.ev.favorabilite.publication === "nombre").map((k) => ({ h: k.creneau, n: /** @type {number} */ (k.ev.favorabilite.valeur) }));
+    const m = notes.reduce((a, b) => (!a || b.n > a.n ? b : a), /** @type {{ h: string, n: number } | null} */ (null));
+    return { id: s.id, min: 20 + i, m };
+  }).filter((x) => x.m);
+  const attendu = [...brut].sort((a, b) => /** @type {any} */ (b.m).n - /** @type {any} */ (a.m).n || a.min - b.min || a.id.localeCompare(b.id));
+  t("AC-P1-01 : les cartes de Home montrent les spots et l'ordre de la règle (note, puis route), recalculés à part", P.verifies.map((v) => v.id).join() === attendu.slice(0, 5).map((x) => x.id).join() && P.verifies.length > 0, `${P.verifies.map((v) => v.id)} / ${attendu.map((x) => x.id)}`);
+  t("AC-P1-02 : l'horaire de chaque carte est celui du créneau qui donne la note du rang", P.verifies.every((v) => { const a = attendu.find((x) => x.id === v.id)?.m; return a && v.fenetre === a.h && v.fav.nombre === a.n; }));
+  const sans = journee([{ ...pleins[0], fenetres: [] }]), vs = [...sans.top, ...sans.aVerifier, ...sans.exclus, ...sans.nonRecommandes][0];
+  t("AC-P1-02 : sans créneau déterminable : « Fenêtre non déterminable » et sa raison, jamais une heure", /^Fenêtre non déterminable : \S/.test(vs.fenetre) && !/\d{2}:\d{2}/.test(vs.fenetre) && sans.top.length === 0, vs.fenetre);
+  const colorees = P.bande.filter((h) => h.bande === "palier").map((h) => h.h), n1 = P.top[0];
+  t("AC-P1-03 : la phrase, la carte n° 1 et la bande de 24 h donnent les mêmes horaires", P.phrase.includes(`${n1.nom}, ${n1.fenetre} (${n1.fav.texte})`) && P.verifies[0].id === n1.id && P.verifies[0].fenetre === n1.fenetre
+    && heuresCouvertes(n1.fenetre).length > 0 && heuresCouvertes(n1.fenetre).every((h) => colorees.includes(h))
+    && colorees.every((h) => P.top.some((v) => v.creneaux.some((c) => heuresCouvertes(c.creneau).includes(h)))), P.phrase);
+  const melange = [...pleins.slice(0, 6), ...base.slice(6)], Q = journee(melange), incomplets = new Set(base.slice(6).map((s) => s.id));
+  t("AC-P1-04 : ni spot « à vérifier », ni non recommandé, ni note incomplète parmi les cartes vérifiées", Q.verifies.length > 0 && Q.verifies.every((v) => !incomplets.has(v.id) && !v.aVerifier && v.etat === "SAFE" && v.fav.niveau === "nombre") && Q.candidats.every((v) => v.aVerifier));
+  const deux = journee([...pleins.slice(0, 2), ...base.slice(2, 4)]);
+  t("AC-P1-05 : deux spots admissibles : ces deux-là seulement, puis les non vérifiés nommés comme tels, aucune place vide", deux.verifies.length === 2 && deux.candidats.length === 2 && deux.candidats.every((v) => v.aVerifier && v.raisons.length > 0));
+  t("AC-P1-06 : aucun spot documenté : la phrase ne promet rien, les spots à vérifier sont montrés avec leur raison", J.topVide && J.phrase === "Aucun spot vérifié aujourd'hui" && J.verifies.length === 0 && J.candidats.length > 0 && J.candidats.every((v) => v.raisons.length > 0));
+  t("AC-P1-07 : la phrase ne promet jamais et ne dit jamais « sûr »", [P, Q, deux, J].every((x) => A.termesInterdits(x.phrase).length === 0 && !/garanti|assuré|certain/i.test(x.phrase)), P.phrase);
+
+  // AC-P4-01, AC-P4-02 : les trois filtres de la Carte, recomptés depuis l'évaluation du moteur.
+  const tousV = [...Q.top, ...Q.documentes, ...Q.aVerifier], k = compteurs(tousV);
+  const favorables = tousV.filter((v) => v.retenu?.ev.securite.etat === "SAFE" && v.retenu.ev.favorabilite.publication === "nombre" && /** @type {number} */ (v.retenu.ev.favorabilite.valeur) >= 75 && !v.aVerifier);
+  t("AC-P4-01 : le nombre de chaque filtre est celui des pastilles qu'il garde", k.tous === tousV.length && k.favorables === tousV.filter((v) => v.favorable).length && k.aVerifier === tousV.filter((v) => v.aVerifier).length && k.aVerifier === Q.aVerifier.length);
+  const bords = [74, 75].map((n) => A.estFavorable({ niveau: "nombre", valeur: n, securite: "SAFE", aVerifier: false }));
+  t("AC-P4-02 : « Favorables » : 75 ou plus, sans alerte, jamais « à vérifier » (74 : non ; 75 : oui ; 90 à vérifier : non)", bords.join() === "false,true" && !A.estFavorable({ niveau: "nombre", valeur: 90, securite: "SAFE", aVerifier: true }) && !A.estFavorable({ niveau: "nombre", valeur: 90, securite: "CAUTION", aVerifier: false })
+    && favorables.map((v) => v.id).sort().join() === tousV.filter((v) => v.favorable).map((v) => v.id).sort().join());
+
+  // AC-P3-06 (RTE-04) : « jusqu'au poste » quand la fiche n'a pas de point d'accès ; sans mention avec un accès.
+  const dep = { lat: pleins[0].lat + 0.1, lon: pleins[0].lon }, poste = { lat: pleins[0].lat, lon: pleins[0].lon };
+  const tp = trajetDe({ id: "x", poste }, dep), ta = trajetDe({ id: "x", poste, acces: { lat: poste.lat + 0.01, lon: poste.lon } }, dep);
+  t("AC-P3-06 : sans point d'accès : « jusqu'au poste » ; avec un point d'accès : temps jusqu'à l'accès, sans mention", /jusqu'au poste/.test(A.trajet(tp)) && tp.jusquAuPoste && !/poste/.test(A.trajet(ta)) && /** @type {number} */ (ta.minutes) < /** @type {number} */ (tp.minutes) && P.verifies.every((v) => /jusqu'au poste/.test(v.trajet)), `${A.trajet(tp)} / ${A.trajet(ta)}`);
+  t("AC-P3-06 : la carte de Home, la bulle et la fiche lisent le même texte de route", ["home.jsx", "carte.jsx", "fiche-ecran.jsx"].every((f) => /\.trajet\b|distanceTemps/.test(fs.readFileSync(path.join(racine, "src/app/v3", f), "utf8"))));
+  const nul = journeeBord({ spots: pleins, dateISO: DATE, registre, maintenantMs: N, series: {}, trajets: {} });
+  t("AC-P14-02 : sans position (aucun temps de route) : aucune recommandation", nul.top.length === 0 && nul.verifies.length === 0 && nul.candidats.length === 0 && nul.phrase === "Aucun spot vérifié aujourd'hui");
+  // QA-02 : le rang ne dépend ni de la Confiance, ni de l'ordre de lecture des fiches, ni des leurres (fixture du § 13.2).
+  const inverse = journee([...pleins].reverse(), (i) => 20 + (pleins.length - 1 - i)), faible = journeeBord({ spots: pleins.map((s) => ({ ...s, fiche: { statut: "a_verifier", positionControlee: true } })), dateISO: DATE, registre, maintenantMs: N, vigilance: { lue: false }, series: Object.fromEntries(pleins.map((s) => [s.id, serieCalme(s)])), trajets: Object.fromEntries(pleins.map((s, i) => [s.id, route(20 + i)])) });
+  const rang = (/** @type {typeof P} */ x) => [...x.top, ...x.documentes].map((v) => v.id).join();
+  t("QA-02 : rang invariant : fiches lues à l'envers, même ordre", rang(inverse) === rang(P) && P.top.length > 0, `${rang(inverse)} / ${rang(P)}`);
+  t("QA-02, PF-08 : rang invariant : Confiance plus basse, même ordre", faible.top.every((v, i) => (v.retenu?.ev.confiance.score ?? 0) <= (P.top[i].retenu?.ev.confiance.score ?? 0)) && rang(faible) === rang(P), `${rang(faible)} / ${rang(P)}`);
+}
+
 console.log(`[journee-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

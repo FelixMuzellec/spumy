@@ -3,62 +3,35 @@
 // sur les jetons du Design System (src/design/v3) : aucun langage visuel parallèle. Chaque texte de score, de statut,
 // d'unité ou de temps vient de la présentation unique (src/app/presentation). Le mode BATEAU reste l'application
 // actuelle, inchangée : la carte « Offshore » y mène.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import catalogue from "../../../data/photos/catalogue.json";
-import derives from "../../../data/photos/derives.json";
 import { pickPhoto } from "../../design/ds/ambiance.js";
-import { TIER_INK } from "../../design/v3/tokens.js";
+import { mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
 import { lireFiche, serieOpenMeteo } from "../../bord/v3/index.js";
 import { cacheMemoire, lireArchive } from "../../core/meteo/openmeteo.js";
 import { lireVigilance, vigilanceDe } from "../../core/meteo/vigilance.js";
-import { etatPosition, lireCoordonnees, positionAppareil, positionManuelle } from "../../core/position/position.js";
+import { etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
-import { favorabiliteAffichee, journeeBord } from "./journee.js";
-import { accesDe, chercherLieu, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
+import { journeeBord } from "./journee.js";
+import { accesDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
+import { PHOTOS, brandSrc } from "./base.jsx";
+import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
-import { Carte } from "./carte.jsx";
-import { AjoutSpot, MesSpots } from "./ajout-spot.jsx";
-import { Epingle } from "./epingle.jsx";
 import { ficheDe } from "./mes-spots.js";
-import { Leurres, Terrain6 } from "./terrain.jsx";
-import { Grammage, Profil } from "./ecrans.jsx";
 import { mareeDuJour } from "./fiche-donnees.js";
-import { Ajustements, ApresSorties, Journal, MesDonnees, Statistiques } from "./journal.jsx";
 import * as J from "./journal.js";
 import { charger, modifier } from "./journal-stock.js";
 import { jourHeure, prevuesAu } from "./meteo-donnees.js";
-import { Meteo } from "./meteo.jsx";
-import { Comparaison, CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
 
-/* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
-const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
-const brandSrc = (/** @type {string} */ f) => `${typeof BRAND_BASE === "string" ? BRAND_BASE : "brand/"}${f}`;
+// Écrans chargés à part : le premier écran (Home) ne les attend pas (T-PERF-05). Ils sont lus d'avance une fois la page au
+// repos, ou dès le premier geste : ils sont donc là si le réseau tombe ensuite (P13).
+const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), feuille: () => import("./feuille.jsx") };
+/** Écran nommé d'un module, chargé à la demande. @param {keyof typeof MODULES} m @param {string} nom @returns {any} */
+const ecran = (m, nom) => lazy(() => /** @type {Promise<any>} */ (MODULES[m]()).then((x) => ({ default: x[nom] })));
+const Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
+  Ajustements = ecran("journal", "Ajustements"), MesDonnees = ecran("journal", "MesDonnees"), Statistiques = ecran("journal", "Statistiques"), Grammage = ecran("ecrans", "Grammage"), Profil = ecran("ecrans", "Profil"), AjoutSpot = ecran("spot", "AjoutSpot"), MesSpots = ecran("spot", "MesSpots"), FeuillePosition = ecran("feuille", "FeuillePosition");
 const CANDIDATS_MIN = 90; // météo demandée pour les spots à 90 min estimées au plus (budget d'appels, 06 § 3)
-/**
- * Photo (T-PERF-07) : AVIF puis WebP en repli, tailles 720, 1 200 et 1 600 avec leurs largeurs réelles (derives.json) ;
- * le navigateur prend la plus petite qui couvre la largeur affichée × la densité de l'écran.
- * @param {{ id: string, sizes: string, lazy?: boolean }} p
- */
-function Photo({ id, sizes, lazy }) {
-  const d = /** @type {Record<string, { w: number }>} */ (/** @type {any} */ (derives.photos)[id] ?? {});
-  const liste = (/** @type {string} */ ext) => [720, 1200, 1600].filter((t) => d[`${t}.${ext}`]).map((t) => `${photoSrc(id, t).replace(/\.webp$/, `.${ext}`)} ${d[`${t}.${ext}`].w}w`).join(", ");
-  const avif = liste("avif"), webp = liste("webp");
-  return (
-    <picture>
-      {avif && <source type="image/avif" srcSet={avif} sizes={sizes} />}
-      <img src={photoSrc(id, 1600)} srcSet={webp || undefined} sizes={sizes} alt="" {...(lazy ? { loading: "lazy" } : {})} decoding="async" />
-    </picture>
-  );
-}
-const TAILLES_HERO = "(min-width: 1024px) min(1280px, 100vw), min(560px, 100vw)";
-const TAILLES_CARTE = "(min-width: 1024px) 420px, min(560px, 100vw)";
-
-// Photos publiées dans assets/photos (liste fixée à la construction) : jamais une photo absente.
-const DISPO = new Set(typeof PHOTOS_DISPONIBLES === "string" ? PHOTOS_DISPONIBLES.split(",") : []);
-const PHOTOS = catalogue.photos.filter((p) => !p.remplacee_par && DISPO.has(p.id));
-
 /** Date du jour à Paris (AAAA-MM-JJ). @param {number} ms */
 const jourParis = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms));
 
@@ -68,327 +41,6 @@ const signer = (e, nom) => ({ ...e, nomDemande: true, ...(nom ? { pecheur: { ...
 /** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
 const lireAncre = () => lireAdresse(location.hash);
 
-// ——— Composants de base (Design System § 7, classes du prototype) ———
-
-/** Statut de sécurité : toujours un pictogramme et un mot ; jamais de vert (04 § 4). */
-function Statut({ s }) {
-  const cls = s.ton === "rouge" ? "danger" : s.ton === "ambre" ? "verify" : s.ton === "ambre-clair" ? "warn" : "neutre";
-  const ic = s.signe === "octogone" ? "stop" : s.signe === "question" ? "help" : s.signe ? "warn" : "info";
-  return <span className={`badge ${cls}`}><Icon name={ic} size={16} dashed={s.signe === "question"} />{s.libelle}{s.alerte && <b aria-hidden="true"> !</b>}</span>;
-}
-
-/** Disque de score : le seul chiffre publié, sur la couleur de son palier ; sinon neutre (04 § 2.1). */
-function Disque({ fav }) {
-  const p = fav.palier;
-  const style = p && fav.niveau === "nombre" ? { background: `var(--tier-${p.id})`, color: `var(--palette-${TIER_INK[/** @type {0|1|2|3|4|5} */ (p.id)] === "navy" ? "navy" : "off-white"})` }
-    : { background: "var(--surface-sunken)", color: "var(--text-primary)" };
-  return <span className={`disc${fav.pastille.barre ? " barre" : ""}`} style={style} role="img" aria-label={`Favorabilité : ${fav.aria.nom}`}>{fav.pastille.texte}</span>;
-}
-
-/** Jauge (C-10) : remplie au palier pour un nombre ; bornes sans couleur pour une fourchette ; `meter` seulement si un nombre est publié. */
-function Jauge({ fav, label = "Favorabilité" }) {
-  const j = fav.jauge, a = fav.aria;
-  return (
-    <div className="gauge big">
-      <div className="lbl"><span>{label}</span><span className="val">{fav.texte}</span></div>
-      {j.forme !== "aucune" && (
-        <div className={`track${j.forme === "bornes" || j.forme === "borne" ? " neutre" : ""}`} {...(a.meter ? { role: "meter", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": a.valuenow ?? undefined, "aria-valuetext": a.valuetext ?? undefined } : { "aria-hidden": true })}>
-          {j.forme === "remplie" && fav.palier && <><div className="fill" style={{ width: `${j.valeur}%`, background: `var(--tier-${fav.palier.id})` }} /><div className="index" style={{ left: `${j.valeur}%` }} /></>}
-          {(j.forme === "bornes" || j.forme === "borne") && <span className="borne" style={{ left: `${j.bas}%` }} />}
-          {j.forme === "bornes" && <span className="borne" style={{ left: `${j.haut}%` }} />}
-        </div>
-      )}
-      {fav.raison && fav.niveau !== "nombre" && <p className="meta">{fav.raison}</p>}
-    </div>
-  );
-}
-
-/** Bande de 24 h (C-17) : heures au palier, hachurées (fourchette) ou neutres ; horaires écrits à côté. */
-function Bande({ bande }) {
-  const notees = bande.filter((h) => h.bande !== "neutre");
-  return (
-    <div className="band6">
-      <div className="band6-bar" role="img" aria-label={notees.length ? `Heures notées : ${notees.map((h) => `${String(h.h).padStart(2, "0")} h (${h.texte})`).join(", ")}` : "Aucune heure notée : aucun spot documenté"}>
-        {notees.map((h) => <span key={h.h} className={`fv${h.bande === "hachure" ? " hachure" : ""}`} style={{ left: `${(h.h / 24) * 100}%`, width: `${100 / 24}%`, ...(h.palier ? { background: `var(--tier-${h.palier.id})` } : {}) }} />)}
-      </div>
-      <div className="band6-h num" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-    </div>
-  );
-}
-
-// ——— Home ———
-
-/** Jours (C-04) : Aujourd'hui, Demain, 7 jours ; le choix est gardé entre les onglets. */
-const JOURS_C04 = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
-
-/**
- * Haut de Home (maquette de Félix, V3-028 ; prototype validé HomeTop) : logo, SPUMY et slogan, cartes Shore et Offshore,
- * lieu, jours. En faisant défiler, il se resserre en une bande fixe (mode, lieu, jour) et reprend sa taille en remontant
- * (UX-09).
- */
-function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
-  const fin = useRef(/** @type {HTMLSpanElement | null} */ (null));
-  const [serre, setSerre] = useState(false);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined" || !fin.current) return undefined;
-    const io = new IntersectionObserver(([e]) => setSerre(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(fin.current); return () => io.disconnect();
-  }, []);
-  const suivant = JOURS_C04[(JOURS_C04.findIndex(([k]) => k === jour) + 1) % 3][0];
-  return (
-    <>
-      <div className="htop6">
-        <div className="hbrand6">
-          <img src={brandSrc("spumy-symbole-256.png")} alt="" width="60" height="60" />
-          <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
-          <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
-        </div>
-        <div className="modes6" role="group" aria-label="Mode">
-          <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
-          <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
-        </div>
-        <div className="place6 home">
-          <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
-            <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
-          </button>
-        </div>
-        <div className="chips6 days6" role="group" aria-label="Jour">
-          {JOURS_C04.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}
-        </div>
-        <span ref={fin} className="htop6-end" aria-hidden="true" />
-      </div>
-      <div className={`hbar6${serre ? " on" : ""}`} aria-hidden={!serre} inert={serre ? undefined : ""}>
-        <div className="mode6 sm" role="group" aria-label="Mode">
-          <a className="mode6-l" aria-current="page" href="#home"><img src={brandSrc("inshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Shore</span></a>
-          <a className="mode6-l" href="../index.html"><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Offshore</span></a>
-        </div>
-        <button className="hbar6-place" onClick={ouvrirPosition}><Icon name="pin" size={18} /><span>{pos ? pos.label : "Position"}</span></button>
-        <button className="hbar6-day" onClick={() => setJour(suivant)} aria-label={`Jour : ${JOURS_C04.find(([k]) => k === jour)?.[1]} ; passer à ${JOURS_C04.find(([k]) => k === suivant)?.[1]}`}>{JOURS_C04.find(([k]) => k === jour)?.[1]}</button>
-      </div>
-    </>
-  );
-}
-
-/** Vue « 7 jours » (C-04) : pour chaque jour couvert par la prévision, le meilleur spot vérifié et son créneau ; sinon ce
- * qui manque, et le mieux noté des spots non vérifiés, nommé comme tel. Aucune journée n'est inventée au-delà de la prévision. */
-function Semaine({ semaine, aller }) {
-  return (
-    <section className="sect" aria-labelledby="h-sem"><div><h2 className="sect-h" id="h-sem">7 jours</h2>
-      <p className="sect-sub">Le meilleur spot vérifié de chaque jour, à moins d'1 h de route ; la prévision s'affine en approchant du jour.</p></div>
-      <ul className="list semaine-v3">{semaine.map((d) => {
-        const v = d.journee?.verifies[0] ?? null, c = d.journee?.candidats[0] ?? null;
-        return (
-          <li key={d.date} className="card jour-v3"><b>{d.libelle}</b>
-            {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
-              : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
-                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => aller("spot", c.id)}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
-          </li>
-        );
-      })}</ul>
-    </section>
-  );
-}
-
-/** Champ de lieu des onglets Carte et Météo (C-02) : loupe et bouton de visée (maquette Carte). */
-function Champ({ pos, ouvrirPosition }) {
-  return (
-    <div className="place6">
-      <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
-        <Icon name="search" size={22} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
-      </button>
-      <button className="place6-loc" onClick={ouvrirPosition} aria-label="Me géolocaliser ou saisir une position"><Icon name="locate" size={24} /></button>
-    </div>
-  );
-}
-
-function CarteReco({ v, photo, aller, nonVerifie = false }) {
-  const rang = nonVerifie ? (v.placeReservee ? "Non vérifié · Le plus proche" : "Non vérifié") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
-  return (
-    <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité non vérifiée` : `${v.rang}. ${v.nom}`}>
-      <div className="rc-media">
-        {photo && <Photo id={photo} sizes={TAILLES_CARTE} lazy />}
-        <div className="rc-tags"><span className={`rc-rank${v.placeReservee ? " near" : ""}`}>{rang}</span><span className="rc-illus">Illustration</span></div>
-        <div className="rc-over">
-          <div className="rc-id">
-            <span className="rc-time">{v.fenetre}</span>
-            <span className="rc-name"><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a></span>
-          </div>
-          <div className="rc-score"><Disque fav={v.fav} /></div>
-        </div>
-      </div>
-      <div className="rc-body">
-        <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">Non vérifié</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
-        {nonVerifie ? <span className="rc-meta">Non vérifié : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
-          : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
-      </div>
-    </article>
-  );
-}
-
-function LigneSpot({ v, aller }) {
-  return (
-    <li className="lrow">
-      <span><b>{v.nom}</b> <span className="num">· {v.fav.texte}</span><br /><span className="meta">{v.trajet} · {v.fenetre}</span><br />
-        <span className="meta">{v.raisons.join(" · ") || "vérifie sur place avant de pêcher"}</span></span>
-      <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)} aria-label={`Fiche de ${v.nom}`}>Fiche</a>
-    </li>
-  );
-}
-
-function Home({ etat, pos, posEtat, journee, semaine, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
-  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.label ?? "" })?.id ?? null, [pos?.label]);
-  const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
-  const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
-  const quand = jour === "demain" ? "demain" : "aujourd'hui";
-  if (!pos) {
-    return (
-      <div className="screen flush home6">{top}
-        <section className="heroc6" aria-label="Synthèse du jour">{hero && <Photo id={hero} sizes={TAILLES_HERO} />}<span className="illus6">Illustration</span>
-          <div className="heroc6-in"><h1>{posEtat.quoi}</h1><p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
-            <button className="btn primary" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div>
-        </section>
-      </div>
-    );
-  }
-  const j = journee;
-  return (
-    <div className="screen flush home6">
-      {top}
-      <section className="heroc6" aria-label="Synthèse du jour">
-        {hero && <Photo id={hero} sizes={TAILLES_HERO} />}<span className="illus6">Illustration</span>
-        <div className="heroc6-in">
-          <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
-          <p className="heroc6-sub">{A.vigilance(null)}</p>
-          {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
-          {j && <Bande bande={j.bande} />}
-        </div>
-      </section>
-      <div className="screen home">
-        {sortie ? <a className="card lrow encours-v3" href="#journal"><b>Sortie en cours · {sortie.zone || "Autre endroit"}</b><span className="meta">Depuis {A.heure(sortie.debut)} <Icon name="right" size={16} /></span></a>
-          : <a className="btn noter-v3" href="#journal"><Icon name="plus" size={18} />Noter une sortie</a>}
-        {posEtat.cle !== "ok" && <p className="why" role="status"><Icon name="info" size={16} /> {posEtat.quoi} : {posEtat.queFaire}.</p>}
-        {jour === "semaine" && semaine ? <Semaine semaine={semaine} aller={aller} /> : !j ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
-          <>
-            <section className="sect" aria-labelledby="h-reco">
-              <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
-                <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
-              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
-              {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
-              {j.candidats.length > 0 && (
-                <>
-                  <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
-                    <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
-                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>
-                </>
-              )}
-            </section>
-            {j.nonRecommandes.length > 0 && (
-              <section className="sect" aria-labelledby="h-nr">
-                <details className="card"><summary className="row between"><b id="h-nr">Non recommandés ({j.nonRecommandes.length})</b><Icon name="down" /></summary>
-                  <ul className="list">{j.nonRecommandes.map((v) => <LigneSpot key={v.id} v={v} aller={aller} />)}</ul></details>
-              </section>
-            )}
-            <p className="meta maj-v3">Liste mise à jour à <span className="num">{majA}</span>, depuis {pos.label}.</p>
-            <p className="meta">Plus de spots : la Carte montre tous ceux à 1 h de route ou moins ; dézoome pour voir plus loin.</p>
-          </>
-        )}
-      </div>
-      <p className="vh" role="status">{etat}</p>
-    </div>
-  );
-}
-
-// ——— Fiche spot et « Pourquoi ? » ———
-
-
-function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, sources, alternatives, retour, apres, detail, photo }) {
-  if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
-  return (
-    <div className="screen fiche-v3">
-      <div className="row between"><button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button>
-        {alternatives.length > 0 && <a className="btn small" href={`#comparer=${encodeURIComponent(`${v.id},${alternatives[0].id}`)}`}>Comparer</a>}</div>
-      <h1>{v.nom}</h1>
-      <div className="row"><Statut s={v.securite} /><span className="meta">{v.securite.aide}</span></div>
-      {v.raisons.length > 0 && <ul className="list">{v.raisons.map((r) => <li key={r} className="meta"><Icon name="warn" size={14} /> {r}</li>)}</ul>}
-      <div className="card">
-        <Jauge fav={v.fav} />
-        <div className="gauge thin"><div className="lbl"><span>Confiance</span><span className="val">{v.confiance.texte}</span></div><p className="meta">{v.confiance.aide}</p></div>
-        <p><b>Fenêtre</b> : <span className="num">{v.fenetre}</span></p>
-        <p><b>Route</b> : {v.trajet}</p>
-      </div>
-      {photo && <figure className="photo-fiche"><Photo id={photo} sizes={TAILLES_CARTE} lazy /><figcaption className="rc-illus">Illustration</figcaption></figure>}
-      <CourbeMaree v={v} spot={spot} registre={registre} jour={jour} maintenant={maintenant} />
-      <Indicateurs v={v} serie={serie} info={info} jour={jour} detail={detail} />
-      <MareeFiche fiche={fiche} />
-      <details className="card"><summary className="row between"><b>Créneaux du jour ({v.creneaux.length})</b><Icon name="down" /></summary>
-        <ul className="list">{v.creneaux.map((c) => {
-          const n = A.niveauPublication({ affichage: c.ev.affichage, horsPlage: c.ev.favorabilite.horsPlage, securite: c.ev.securite.etat });
-          const f = A.favorabilite({ niveau: n, valeur: favorabiliteAffichee(c.ev, v.ajustement).valeur ?? c.ev.favorabilite.bas, bas: c.ev.favorabilite.bas, haut: c.ev.favorabilite.haut });
-          return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}</span></li>;
-        })}</ul></details>
-      <Terrain fiche={fiche} />
-      <Leurres v={v} fiche={fiche} spot={spot} serie={serie} info={info} jour={jour} />
-      {apres}
-      <Pourquoi v={v} alternatives={alternatives} />
-      <Reglementation fiche={fiche} sources={sources} />
-      <Sources fiche={fiche} sources={sources} />
-    </div>
-  );
-}
-
-// ——— Feuille de position (C-21) ———
-
-function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, pos, permission }) {
-  const [q, setQ] = useState("");
-  const [lieux, setLieux] = useState(/** @type {{ label: string, detail: string, lat: number, lon: number, precis: boolean }[]} */ ([]));
-  const [aConfirmer, setAConfirmer] = useState(/** @type {{ label: string, lat: number, lon: number } | null} */ (null)), [carte, setCarte] = useState(false), demande = useRef(0);
-  const [msg, setMsg] = useState("");
-  const titre = useRef(/** @type {HTMLHeadingElement | null} */ (null));
-  useEffect(() => { titre.current?.focus(); const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") fermer(); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [fermer]);
-  const chercher = async (/** @type {boolean} */ frappe) => {
-    const c = lireCoordonnees(q);
-    if (c && frappe) return;
-    if (c) { choisir({ ...c, label: `${A.nombre(c.lat, 3)} ; ${A.nombre(c.lon, 3)}` }); return; }
-    if (!enLigne) { setMsg("Hors ligne : la recherche de lieu est indisponible ; colle des coordonnées (par exemple 48.39, -4.49)."); return; }
-    const n = ++demande.current; setMsg("Recherche…");
-    const r = await chercherLieu(q, { fetch: (u, i) => fetch(u, i) });
-    if (n !== demande.current) return; // une frappe plus récente a sa propre réponse
-    setLieux(r.lieux); setMsg(!r.ok ? "Aucun lieu trouvé : reformule, colle des coordonnées ou pose l'épingle." : r.lieux.length > 1 ? `${r.lieux.length} lieux possibles : touche le bon.` : "Touche le lieu pour le confirmer.");
-  };
-  // Propositions pendant la frappe (UX-V3 § 5), après une pause de 400 ms et 3 caractères.
-  useEffect(() => { if (q.trim().length < 3 || !enLigne) { setLieux([]); return undefined; } const i = setTimeout(() => chercher(true), 400); return () => clearTimeout(i); }, [q, enLigne]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Commune ou rue entière : le point est son centre ; il se confirme tel quel ou se précise à l'épingle (POS-03).
-  const toucher = (/** @type {typeof lieux[number]} */ l) => { if (l.precis) choisir(l); else { setAConfirmer(l); setCarte(false); } };
-  return (
-    <>
-      <div className="scrim" onClick={fermer} />
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="t-pos">
-        <span className="grip" aria-hidden="true" />
-        <div className="row between" style={{ flexWrap: "nowrap" }}><h2 id="t-pos" tabIndex={-1} ref={titre}>Position</h2><button className="iconbtn" aria-label="Fermer" onClick={fermer}><Icon name="x" size={20} /></button></div>
-        <button className="optrow" onClick={demanderAppareil}>
-          <span className="optic"><Icon name="locate" size={20} /></span>
-          <span className="grow"><b>Me géolocaliser</b><br /><span className="meta">Position du téléphone, avec sa précision</span></span><Icon name="right" size={18} />
-        </button>
-        {permission === "denied" && <p className="meta">Position refusée par le téléphone : saisis un lieu ou pose l'épingle. Pour l'autoriser : réglages du navigateur, autorisations du site, Position.</p>}
-        <form onSubmit={(e) => { e.preventDefault(); chercher(false); }}>
-          <label className="searchf"><Icon name="search" size={20} /><span className="vh">Ville, adresse, code postal ou coordonnées</span>
-            <input value={q} onChange={(e) => { setQ(e.target.value); setAConfirmer(null); }} placeholder="Ville, adresse, code postal ou coordonnées" autoComplete="off" /></label>
-          <button className="btn" type="submit">Chercher</button>
-        </form>
-        {msg && <p className="meta" role="status">{msg}</p>}
-        {aConfirmer ? (
-          <div className="card confirme-v3" role="group" aria-label="Confirmer la position"><b>{aConfirmer.label}</b><span className="meta">Le point est le centre du lieu : précise-le si tu pars d'ailleurs.</span>
-            <div className="row"><button className="btn primary" onClick={() => choisir({ lat: aConfirmer.lat, lon: aConfirmer.lon, label: aConfirmer.label })}>Partir du centre</button><button className="btn" onClick={() => setCarte(true)}>Préciser à l'épingle</button></div></div>)
-          : lieux.length > 0 && <div className="suggest" role="group" aria-label="Propositions">{lieux.map((l) => (
-            <button key={`${l.label}|${l.detail}`} onClick={() => toucher(l)}><Icon name="pin" size={18} /><span><b>{l.label}</b>{l.detail && <><br /><span className="meta">{l.detail}</span></>}</span></button>))}</div>}
-        {carte ? <Epingle depart={aConfirmer ?? pos ?? { lat: 48.45, lon: -3.2 }} zoom={aConfirmer || pos ? 13 : 7} aPlacer={!aConfirmer && !pos} enLigne={enLigne} action="Partir d'ici" valider={(p) => choisir({ ...p, label: aConfirmer ? `${aConfirmer.label}, épingle` : "Épingle" })} />
-          : !aConfirmer && <button className="optrow" onClick={() => setCarte(true)}><span className="optic"><Icon name="pin" size={20} /></span><span className="grow"><b>Poser l'épingle sur la carte</b><br /><span className="meta">Déplace la carte sous l'épingle</span></span><Icon name="right" size={18} /></button>}
-        <p className="meta">La position reste sur ton appareil ; seule une position arrondie à 100 m sert au calcul des trajets.</p>
-      </div>
-    </>
-  );
-}
-
 // ——— Application ———
 
 function App() {
@@ -396,6 +48,7 @@ function App() {
   const [catalogue, setCatalogue] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any, sources: Record<string, { texte: string, url: string | null }> | null } | null} */ (null));
   const [pos, setPos] = useState(/** @type {any} */ (null));
   const [permission, setPermission] = useState(/** @type {"granted" | "denied" | "prompt" | "unavailable"} */ ("prompt"));
+  const [attente, setAttente] = useState(false); // demande d'autorisation du système en cours (état « premier », POS-07)
   const [feuille, setFeuille] = useState(false);
   const [trajets, setTrajets] = useState(/** @type {Record<string, any>} */ ({}));
   const [meteo, setMeteo] = useState(/** @type {{ series: Record<string, any>, infos: Record<string, any>, details: Record<string, any> } | null} */ (null));
@@ -451,11 +104,23 @@ function App() {
   useEffect(() => { if (nav.page === "carte") setChoisiEtat(nav.arg); }, [nav]);
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   useEffect(() => { const id = setInterval(() => setMaintenant(Date.now()), 5 * 6e4); return () => clearInterval(id); }, []);
+  // Fiches, ports et sources : lus dès qu'on en a besoin (position, feuille ouverte, autre écran), ou une fois la page au repos.
+  const [repos, setRepos] = useState(false), lues = useRef(false), besoin = !!pos || feuille || nav.page !== "home" || repos;
   useEffect(() => {
+    let i = /** @type {any} */ (0);
+    const f = () => { clearTimeout(i); removeEventListener("pointerdown", f); removeEventListener("keydown", f); setRepos(true); for (const m of Object.values(MODULES)) m().catch(() => null); };
+    const attendre = () => { i = setTimeout(f, 5000); };
+    addEventListener("pointerdown", f); addEventListener("keydown", f);
+    if (document.readyState === "complete") attendre(); else addEventListener("load", attendre, { once: true });
+    return () => { clearTimeout(i); removeEventListener("pointerdown", f); removeEventListener("keydown", f); removeEventListener("load", attendre); };
+  }, []);
+  useEffect(() => {
+    if (!besoin || lues.current) return;
+    lues.current = true;
     Promise.all([fetch("fiches.json").then((r) => r.json()), fetch("ports.json").then((r) => r.json()), fetch("sources.json").then((r) => r.json()).catch(() => null)]).then(([fiches, registre, sources]) => {
       setCatalogue({ spots: fiches.map((/** @type {any} */ f) => ({ spot: lireFiche(f), fiche: f, acces: accesDe(f) })), registre, sources });
-    }).catch(() => setAnnonce("Fiches des spots indisponibles : recharge la page."));
-  }, []);
+    }).catch(() => { lues.current = false; setAnnonce("Fiches des spots indisponibles : recharge la page."); });
+  }, [besoin]);
 
   // Connaissances sourcées (MET-05, MAP-09) : lues à l'ouverture de la Météo ou de la Carte seulement.
   useEffect(() => {
@@ -507,15 +172,24 @@ function App() {
     const i = setTimeout(() => agir((e) => signer(e, reglages.pecheur.trim()), ""), 800); return () => clearTimeout(i);
   }, [reglages.pecheur, journal, agir]);
   const ajustements = useMemo(() => (journal ? J.ajustements(journal) : {}), [journal]);
+  // Marées calculées par petites tranches avant la journée : l'écran reste réactif (T-PERF-04, K-22).
+  const [marees, setMarees] = useState(/** @type {Record<string, boolean>} */ ({})), datesVoulues = pos && donnees ? (jour === "semaine" ? Array.from({ length: 7 }, (_, k) => jourParis(maintenant + k * 864e5)) : [jourParis(maintenant + (jour === "demain" ? 864e5 : 0))]).filter((d) => !marees[d]).join() : "";
+  useEffect(() => {
+    if (!datesVoulues || !donnees) return undefined;
+    const R = donnees.registre, ports = [...new Set(donnees.spots.map((x) => portDe(x.spot, R)?.cle).filter(Boolean))], file = datesVoulues.split(",").flatMap((d) => ports.map((p) => /** @type {[string, string]} */ ([d, String(p)])));
+    let i = 0, t = /** @type {any} */ (0);
+    const tranche = () => { const fin = performance.now() + 12; while (i < file.length && performance.now() < fin) { mareeDuPort(file[i][0], file[i][1], R); i++; } if (i < file.length) t = setTimeout(tranche, 0); else setMarees((m) => ({ ...m, ...Object.fromEntries(datesVoulues.split(",").map((d) => [d, true])) })); };
+    t = setTimeout(tranche, 0); return () => clearTimeout(t);
+  }, [datesVoulues, donnees]);
   const decal = jour === "demain" ? 1 : jour === "semaine" && page === "meteo" ? rang : 0; // jours entre aujourd'hui et le jour noté
   const journee = useMemo(() => {
-    if (!pos || !donnees || !meteo) return null;
+    if (!pos || !donnees || !meteo || !marees[jourParis(maintenant + decal * 864e5)]) return null;
     return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourParis(maintenant + decal * 864e5), joursAvant: decal, registre: donnees.registre, series: meteo.series,
       trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant), quand: decal === 1 ? "demain" : "aujourd'hui", ajustements });
-  }, [pos, donnees, meteo, trajets, maintenant, vigilance, decal, ajustements]);
+  }, [pos, donnees, meteo, trajets, maintenant, vigilance, decal, ajustements, marees]);
   // « 7 jours » (C-04) : une journée par jour couvert par la prévision reçue ; au-delà, « prévision non disponible ».
   const semaine = useMemo(() => {
-    if (jour !== "semaine" || !pos || !donnees || !meteo) return null;
+    if (jour !== "semaine" || !pos || !donnees || !meteo || datesVoulues) return null;
     const fin = Math.max(0, ...Object.values(meteo.series).filter(Boolean).map((x) => x.t[x.t.length - 1] ?? 0)) * 1000;
     const libelle = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" });
     return Array.from({ length: 7 }, (_, k) => {
@@ -524,7 +198,7 @@ function App() {
       return { date, libelle: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : libelle.format(ms), journee: couvert ? journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: date, joursAvant: k, registre: donnees.registre,
         series: meteo.series, trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant), ajustements }) : null };
     });
-  }, [jour, pos, donnees, meteo, trajets, maintenant, vigilance, ajustements]);
+  }, [jour, pos, donnees, meteo, trajets, maintenant, vigilance, ajustements, datesVoulues]);
 
   const infoMeteo = useMemo(() => {
     const i = meteo ? Object.values(meteo.infos).find(Boolean) : null;
@@ -544,10 +218,11 @@ function App() {
 
   const demanderAppareil = useCallback(() => {
     if (!("geolocation" in navigator)) { setPermission("unavailable"); return; }
+    setAttente(true);
     navigator.geolocation.getCurrentPosition((p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
-      setPermission("granted"); if (P) setPos(P); setFeuille(false);
-    }, (e) => { setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      setAttente(false); setPermission("granted"); if (P) setPos(P); setFeuille(false);
+    }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }, []);
   const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { setPos(P); setFeuille(false); } }, [permission]);
   const aller = useCallback((/** @type {string} */ page, /** @type {string | null} */ arg) => { location.hash = page === "spot" ? `spot=${encodeURIComponent(String(arg))}` : page; }, []);
@@ -575,8 +250,14 @@ function App() {
     return figer(spotId, serie, { source: r.source, recupereLe: ms }, ms, "archive");
   }, [donnees, figer]);
 
+  // Changement de jour annoncé (T-ACC-06), une fois la journée recalculée.
+  const jourDit = useRef(jour);
+  useEffect(() => { if (jourDit.current !== jour) { jourDit.current = jour; setAnnonce(`Jour : ${{ aujourdhui: "Aujourd'hui", demain: "Demain", semaine: "7 jours" }[jour]}. Liste mise à jour.`); } }, [jour]);
+  // Feuille fermée : le clavier revient au bouton qui l'a ouverte (WCAG 2.4.3).
+  const ouvreur = useRef(/** @type {HTMLElement | null} */ (null));
+  useEffect(() => { if (feuille) { ouvreur.current = /** @type {HTMLElement | null} */ (document.activeElement); return; } const o = ouvreur.current; ouvreur.current = null; if (o) (o.isConnected ? o : /** @type {HTMLElement | null} */ (document.querySelector(".place6-f")))?.focus({ preventScroll: true }); }, [feuille]);
   const majA = useMemo(() => A.heure(Date.now()), [journee]); // eslint-disable-line react-hooks/exhaustive-deps
-  const posEtat = etatPosition({ position: pos, permission, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length === 0 });
+  const posEtat = etatPosition({ position: pos, permission, premierLancement: attente && !pos, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length === 0 });
   const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
   const vue = nav.page === "spot" ? tous.find((v) => v.id === nav.arg) ?? null : null;
   const fiche = nav.page === "spot" ? donnees?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
@@ -589,7 +270,7 @@ function App() {
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
   const nommer = (/** @type {string} */ nom) => { if (nom) setReglage("pecheur", nom); agir((e) => signer(e, nom), nom ? "Nom enregistré." : ""); };
   let corps;
-  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} spot={donnees?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={donnees?.registre ?? null} maintenant={maintenant} serie={meteo?.series?.[nav.arg] ?? null} info={meteo?.infos?.[nav.arg] ?? null} detail={meteo?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourParis(maintenant)} sources={donnees?.sources ?? null} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} spot={donnees?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={donnees?.registre ?? null} maintenant={maintenant} serie={meteo?.series?.[nav.arg] ?? null} info={meteo?.infos?.[nav.arg] ?? null} detail={meteo?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourParis(maintenant)} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant) : null} sources={donnees?.sources ?? null} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "comparer") {
     const [ia, ib] = String(nav.arg ?? "").split(",");
     const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];
@@ -605,15 +286,15 @@ function App() {
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => ({ ...e, spots: e.spots.filter((x) => x.id !== id) }), "")} /></>}
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
-  else corps = <Home etat={annonce} pos={pos} posEtat={posEtat} journee={journee} semaine={semaine} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} />;
+  else corps = <Home etat={annonce} pos={pos} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant) : null} posEtat={posEtat} journee={journee} semaine={semaine} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} />;
 
   return (
-    <div className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
+    <div data-pret="" className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
       {page !== "home" && <EnTete brandSrc={brandSrc} />}
       {horsLigne}
-      <main id="contenu">{corps}</main>
+      <main id="contenu"><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
-      {feuille && <FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} pos={pos} permission={permission} />}
+      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} pos={pos} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>
   );

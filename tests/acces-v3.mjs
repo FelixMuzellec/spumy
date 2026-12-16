@@ -1,0 +1,129 @@
+// Phase 10 V3 — accessibilité et rendu de l'application BORD sur chaque écran (UX-06, MAP-07, UX-07 ; AC-UX-02, AC-UX-03,
+// AC-UX-04, AC-UX-07 ; T-ACC-01, 02, 03, 06 ; T-VIS-01, T-VIS-02 ; T-AFF-10 ; T-NAV-01). Chromium, services simulés.
+// Usage : node scripts/build-bord-v3.mjs && node tests/acces-v3.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+import { contexte, geolocaliser, root, servir } from "./simulation-v3.mjs";
+
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const { s, origine } = servir(), browser = await chromium.launch(), AXE = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
+const BASE = `${origine}/bord-v3/index.html`, LARGEURS = [[320, 568], [375, 812], [390, 844], [1280, 800]];
+const aller = async (page, h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForFunction(() => !document.querySelector('main > [aria-busy="true"]'), null, { timeout: 20000 }); await page.waitForTimeout(250); if (/carte|meteo/.test(h)) await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); };
+const ouvrir = async (o) => { const x = await contexte(browser, origine, o); await x.page.goto(BASE); await geolocaliser(x.page); await x.page.waitForSelector("article.rc", { timeout: 20000 }); const href = await x.page.$eval("article.rc .rc-name a", (a) => a.getAttribute("href")); return { ...x, fiche: href }; };
+const ecrans = (fiche) => ["#home", "#carte", "#meteo", "#profil", "#journal", "#grammage", "#ajouter", fiche];
+
+// T-ACC-01, AC-UX-02 : axe sur chaque écran, aux 4 largeurs, dans les 2 thèmes ; T-VIS-01, MAP-07 ; AC-UX-03 ; AC-UX-04.
+for (const [w, h] of LARGEURS) for (const scheme of ["light", "dark"]) {
+  const { ctx, page, erreurs, tiers, fiche } = await ouvrir({ vue: { width: w, height: h }, scheme, csp: false });
+  await page.addScriptTag({ content: AXE });
+  const graves = [], debord = [], petits = [], cibles = [], illus = [];
+  for (const e of ecrans(fiche)) {
+    await aller(page, e);
+    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} ${x.nodes.slice(0, 3).map((n) => `${n.target.join(" ")}${n.any[0]?.data?.contrastRatio ? ` ${n.any[0].data.contrastRatio}` : ""}`).join(" ; ")}`));
+    if (v.length) graves.push(`${e} ${v.join(" | ")}`);
+    const m = await page.evaluate(() => {
+      const vis = (x) => { const b = x.getBoundingClientRect(), c = getComputedStyle(x); return b.width > 0 && b.height > 0 && c.visibility !== "hidden" && !x.closest("[inert], .vh, .vh-focus"); };
+      const txt = []; const W = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = W.nextNode(); n; n = W.nextNode()) { const x = n.parentElement; if (x && n.textContent.trim() && vis(x) && !x.closest("svg") && parseFloat(getComputedStyle(x).fontSize) < 12) txt.push(`${n.textContent.trim().slice(0, 20)} ${getComputedStyle(x).fontSize}`); }
+      // Cible de 48 px (D-11) : hauteur de l'élément, de sa zone invisible (::after) ou de sa ligne étiquetée ; les liens au fil du texte sont hors du critère.
+      const bas = [...document.querySelectorAll("button, select, input, summary, .btn, .nav a, .chip6")].filter((x) => vis(x) && !x.disabled).flatMap((x) => { const b = x.getBoundingClientRect(), z = (q) => { const a = getComputedStyle(x, q); return a.content !== "none" && a.position === "absolute" ? b.height - (parseFloat(a.top) || 0) - (parseFloat(a.bottom) || 0) : 0; }, l = x.closest("label"), H = Math.max(b.height, z("::after"), z("::before"), l && /checkbox|radio|file/.test(x.type ?? "") ? l.getBoundingClientRect().height : 0); return H < 47.5 ? [`${(x.textContent || x.getAttribute("aria-label") || x.type || "").trim().slice(0, 22)} ${Math.round(H)}`] : []; });
+      const sans = [...document.querySelectorAll("picture")].filter((p) => vis(p) && !/Illustration/.test((p.closest(".heroc6, .rc-media, .photo-fiche") ?? p).textContent)).length;
+      return { d: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, txt, bas, sans };
+    });
+    if (m.d) debord.push(e); if (m.txt.length) petits.push(`${e} ${[...new Set(m.txt)].slice(0, 4).join(", ")}`); if (m.bas.length) cibles.push(`${e} ${[...new Set(m.bas)].slice(0, 5).join(", ")}`); if (m.sans) illus.push(e);
+    if (e === "#carte") {
+      const c = await page.evaluate(() => { const r = (x) => { const b = x?.getBoundingClientRect(); return !!b && b.width > 0 && b.left >= -1 && b.right <= innerWidth + 1 && b.top < innerHeight; }; return { carte: r(document.querySelector(".map6")), rings: [...document.querySelectorAll(".mk6 .ring")].filter(r).length, boutons: [...document.querySelectorAll(".ctl6 button")].every(r), legende: r(document.querySelector(".lg-btn")) }; });
+      t(`T-VIS-01, MAP-07 ${w} px ${scheme} : carte, pastilles, boutons et légende visibles`, c.carte && c.rings > 0 && c.boutons && c.legende, JSON.stringify(c));
+    }
+  }
+  t(`T-ACC-01, AC-UX-02 ${w} px ${scheme} : aucune violation grave sur les 8 écrans (WCAG 2.2 AA)`, graves.length === 0, graves.join(" || ").slice(0, 900));
+  t(`T-VIS-01, UX-06 ${w} px ${scheme} : aucun défilement horizontal, sur aucun écran`, debord.length === 0, debord.join());
+  t(`AC-UX-04 ${w} px ${scheme} : texte de 12 px au moins`, petits.length === 0, petits.join(" || ").slice(0, 500));
+  t(`AC-UX-03 ${w} px ${scheme} : cibles de toucher de 48 px au moins`, cibles.length === 0, cibles.join(" || ").slice(0, 900));
+  t(`T-AFF-10 ${w} px ${scheme} : chaque photo porte « Illustration »`, illus.length === 0, illus.join());
+  t(`${w} px ${scheme} : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | ").slice(0, 400));
+  await ctx.close();
+}
+
+// T-ACC-02 : tour de tabulation : ordre visuel, aucun piège, focus visible, jamais caché par la bande ou la barre fixes.
+for (const [w, h] of [[390, 844], [1280, 800]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h }, reduit: true });
+  for (const e of ecrans(fiche)) {
+    await aller(page, e); await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
+    const vus = [], caches = [], ternes = [], retours = []; let avant = null, boucle = false;
+    for (let k = 0; k < 160; k++) {
+      await page.keyboard.press("Tab");
+      const r = await page.evaluate(() => { const x = document.activeElement; if (!x || x === document.body) return null; x.dataset.tour ??= String(document.querySelectorAll("[data-tour]").length + 1);
+        const b = x.getBoundingClientRect(), c = getComputedStyle(x), cx = Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), cy = b.top + Math.min(b.height / 2, innerHeight / 2), q = document.elementFromPoint(cx, Math.min(innerHeight - 1, Math.max(0, cy))), fixe = q?.closest(".navwrap, .hbar6, .horsligne6, .hdr6, .ctl6, .top6, .panel6");
+        const focus = (y) => { const z = getComputedStyle(y); return (z.outlineStyle !== "none" && parseFloat(z.outlineWidth) >= 2) || /rgb/.test(z.boxShadow); };
+        return { id: x.dataset.tour, nom: (x.getAttribute("aria-label") || x.textContent || x.id || x.tagName).trim().slice(0, 30), y: b.top + scrollY, x: b.left, zone: x.closest(".navwrap") ? "barre" : x.closest(".hdr6") ? "tete" : x.closest(".mapwrap6") ? "carte" : "page", cache: b.bottom <= 0 || cy > innerHeight || (!!fixe && !fixe.contains(x)), terne: !focus(x) && !focus(x.parentElement) && c.outlineStyle === "none" }; });
+      if (!r && !vus.length && k < 3) continue; // le premier Tab part de la barre du navigateur
+      if (!r) { boucle = true; break; }
+      if (vus.includes(r.id)) { boucle = true; break; }
+      vus.push(r.id); if (r.cache) caches.push(r.nom); if (r.terne) ternes.push(r.nom);
+      if (avant && avant.zone === "page" && r.zone === "page" && r.y < avant.y - 60 && r.x <= avant.x) retours.push(`${avant.nom} → ${r.nom}`);
+      avant = r;
+    }
+    t(`T-ACC-02 ${w} px ${e.slice(0, 12)} : tour de tabulation complet, sans piège, dans l'ordre visuel`, vus.length > 3 && (boucle || vus.length === 160) && retours.length === 0, `${vus.length} ; ${retours.slice(0, 3).join(" ; ")}`);
+    t(`T-ACC-02 ${w} px ${e.slice(0, 12)} : focus visible, jamais caché par la bande ou la barre`, caches.length === 0 && ternes.length === 0, `cachés : ${caches.slice(0, 4).join(", ")} ; sans focus : ${ternes.slice(0, 4).join(", ")}`);
+  }
+  await ctx.close();
+}
+
+// T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue.
+{
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: 390, height: 844 }, csp: false });
+  for (const [nom, css] of [["espacement 1.4.12", "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }"], ["texte à 200 %", "html { -webkit-text-size-adjust: 200%; text-size-adjust: 200%; } .page-v3-home :is(p, span, b, h1, h2, a, button):not(svg *) { }"]]) {
+    const st = await page.addStyleTag({ content: css });
+    if (/200/.test(nom)) await page.setViewportSize({ width: 195, height: 844 }); // à 200 %, un téléphone de 390 px n'a plus que 195 px utiles (1.4.10 : redisposition à 320 px ; ici plus sévère)
+    const ko = [];
+    for (const e of ecrans(fiche)) {
+      await aller(page, e);
+      const r = await page.evaluate(() => [...document.querySelectorAll("main :is(p, li, h1, h2, h3, b, button, label, summary, th, td)")].filter((x) => { const c = getComputedStyle(x), b = x.getBoundingClientRect(); if (b.width < 2 || x.closest(".vh, .leaflet-v3, [aria-hidden='true'], [inert], .place6, .chips6, .mk6, .vh-focus")) return false; return (c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4; }).map((x) => x.textContent.trim().slice(0, 30)));
+      if (r.length) ko.push(`${e} ${r.slice(0, 3).join(", ")}`);
+    }
+    t(`T-ACC-03 ${nom} : aucun texte coupé sur les 8 écrans`, ko.length === 0, ko.join(" || ").slice(0, 600));
+    await st.evaluate((x) => x.remove()); await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await ctx.close();
+}
+
+// T-ACC-06 : annonces role=status après un changement de position, de jour ou de filtre ; mots anglais balisés.
+{
+  const { ctx, page } = await ouvrir({});
+  const dit = () => page.evaluate(() => [...document.querySelectorAll('[role="status"], [aria-live="polite"]')].map((x) => x.textContent.trim()).filter(Boolean).join(" | "));
+  t("T-ACC-06 : changement de position annoncé", /Position : Ma position\. Liste mise à jour/.test(await dit()), (await dit()).slice(0, 200));
+  await page.click(".days6 .chip6:nth-child(2)"); await page.waitForTimeout(600); t("T-ACC-06 : changement de jour annoncé", /Demain/.test(await dit()), (await dit()).slice(0, 200));
+  await aller(page, "#carte"); await page.click(".chip6:nth-child(2)"); await page.waitForTimeout(300); t("T-ACC-06 : changement de filtre annoncé, avec sa règle", /Favorables : /.test(await dit()), (await dit()).slice(0, 200));
+  const en = await page.evaluate(() => [...document.querySelectorAll("a, b, span, p")].filter((x) => x.children.length === 0 && /^(Shore|Offshore|Read the sea\.|Fish the moment\.)$/.test(x.textContent.trim()) && !x.closest('[lang="en"]')).length);
+  await aller(page, "#home"); const en2 = await page.evaluate(() => [...document.querySelectorAll("a, b, span, p")].filter((x) => x.children.length === 0 && /^(Shore|Offshore|Read the sea\.|Fish the moment\.)$/.test(x.textContent.trim()) && !x.closest('[lang="en"]')).length);
+  t("T-ACC-06 : slogan et noms de mode balisés lang=en", en === 0 && en2 === 0);
+  await ctx.close();
+}
+
+// T-VIS-02, UX-07, AC-UX-07 : au chargement, des squelettes sans chiffre ni statut ; aucun « à vérifier » provisoire.
+for (const scheme of ["light", "dark"]) {
+  const x = await contexte(browser, origine, { scheme, retardMs: 6000 }); await x.page.goto(BASE); await geolocaliser(x.page); await x.page.waitForTimeout(700);
+  const lire = () => x.page.evaluate(() => ({ t: document.querySelector("main")?.innerText ?? "", a: [...document.querySelectorAll("main [aria-label]")].map((e) => e.getAttribute("aria-label")).join(" "), sk: document.querySelectorAll(".skel").length, rings: document.querySelectorAll(".mk6 .ring").length }));
+  const PROV = /\d+\/100|à vérifier|non vérifié|non recommandé|aucun spot vérifié|aucune alerte|très bon|excellent|score|Favorabilité : \d/i;
+  for (const e of ["#home", "#carte", "#meteo"]) {
+    await x.page.evaluate((h) => { location.hash = h; }, e); await x.page.waitForTimeout(500); const r = await lire();
+    t(`T-VIS-02, UX-07, AC-UX-07 ${e} ${scheme} : pendant le chargement, ni chiffre ni statut provisoire`, !PROV.test(`${r.t} ${r.a}`.replace(/Favorables\s*: [^]*?danger ».|Légende/g, "")) && r.rings === 0 && (e !== "#home" || r.sk > 0), `${(`${r.t} ${r.a}`.match(PROV) ?? [""])[0]} ; squelettes ${r.sk} ; pastilles ${r.rings}`);
+  }
+  await x.ctx.close();
+}
+
+// T-NAV-01 : barre de 4 onglets visibles, glissée au doigt, onglet actif toujours visible.
+{
+  const { ctx, page } = await ouvrir({});
+  const etat = () => page.evaluate(() => { const n = document.querySelector(".nav"), W = n.getBoundingClientRect(); return { vis: [...n.querySelectorAll("a")].filter((a) => { const b = a.getBoundingClientRect(); return b.left >= W.left - 1 && b.right <= W.right + 1; }).map((a) => a.textContent), actif: (() => { const b = n.querySelector('[aria-current="page"]').getBoundingClientRect(); return b.left >= W.left - 1 && b.right <= W.right + 1; })() }; });
+  const a = await etat(); await page.evaluate(() => { const n = document.querySelector(".nav"); n.scrollTo({ left: n.scrollWidth }); }); await page.waitForTimeout(400); const b = await etat();
+  await aller(page, "#grammage"); const c = await etat();
+  t("T-NAV-01 : 4 onglets visibles ; glisser montre les autres ; l'onglet actif reste visible", a.vis.join() === "Home,Carte,Météo,Profil" && b.vis.includes("Journal") && b.vis.length === 4 && c.actif, JSON.stringify([a, b, c]));
+  await ctx.close();
+}
+await browser.close(); s.close();
+console.log(`[acces-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

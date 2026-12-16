@@ -148,6 +148,8 @@ src_crop = np.asarray(Image.open(L.SRC).convert("RGB"))[sy0:sy0 + sym.shape[0], 
 t("symbole : couleurs identiques à la source, pixel pour pixel (seule l'opacité change)", np.array_equal(sym[..., :3], src_crop))
 syy, sxx = np.mgrid[0:sym.shape[0], 0:sym.shape[1]]
 sd = np.hypot(sxx + 0.5 - (L.CX - sx0), syy + 0.5 - (L.CY - sy0))
+for k_ in (128, 256):
+    t(f"symbole {k_} px en WebP : mêmes pixels que le PNG, transparence comprise", np.array_equal(np.asarray(Image.open(L.OUT / f"spumy-symbole-{k_}.webp").convert("RGBA")), np.asarray(Image.open(L.OUT / f"spumy-symbole-{k_}.png").convert("RGBA"))))
 t("symbole : disque orange entièrement opaque (hors bord lissé de 2 px)", (sym[..., 3][sd <= L.DISC_R - 2] == 255).all())
 bgc = np.median(np.asarray(Image.open(L.SRC).convert("RGB"))[20:120, 20:120].reshape(-1, 3), axis=0)
 far = np.sqrt(((src_crop - bgc) ** 2).sum(-1)) >= S.CREAM_GAP

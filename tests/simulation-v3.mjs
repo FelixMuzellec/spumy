@@ -25,13 +25,14 @@ const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: h
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number), r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
 export const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
-/** Contexte simulé ; `retardMs` retarde la météo (écrans de chargement). `vu(url)` reçoit chaque demande vers un tiers connu. */
+/** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement). `vu(url)` reçoit chaque demande vers un tiers connu. */
 export async function contexte(browser, origine, o = {}) {
-  const ctx = await browser.newContext({ viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+  const ctx = await browser.newContext({ viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.sansPermission ? {} : { permissions: ["geolocation"] }), geolocation: o.position ?? { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
   const tiers = [], erreurs = [], demandes = [];
   await ctx.route((u) => u.origin !== origine, async (route) => {
     const u = route.request().url(); demandes.push(u);
     if (/open-meteo\.com/.test(u) && o.retardMs) await new Promise((r) => setTimeout(r, o.retardMs));
+    if (o.panne?.some((/** @type {RegExp} */ r) => r.test(u))) return route.abort("failed"); // service en panne (CR-04)
     if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }

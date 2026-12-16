@@ -73,7 +73,7 @@ export function Barre({ ordre, page }) {
     <div className="navwrap" ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onWheel={molette}>
       <nav className="nav" ref={ref} onScroll={mesurer} aria-label="Onglets (faire glisser la barre pour voir les autres)">
         {ordre.map((t) => (
-          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" })}>
+          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => { e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" }); mesurer(); }}>
             <Icon name={ICONE[/** @type {Onglet} */ (t)]} size={22} />{LIBELLE[/** @type {Onglet} */ (t)]}</a>
         ))}
       </nav>
@@ -87,7 +87,7 @@ export function Barre({ ordre, page }) {
 export function EnTete({ brandSrc }) {
   return (
     <header className="hdr6">
-      <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.png")} alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
+      <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
       <nav className="mode6" aria-label="Mode">
         <a className="mode6-l" href="#home" aria-current="page" lang="en">Shore</a>
         <a className="mode6-l" href="../index.html" lang="en">Offshore</a>

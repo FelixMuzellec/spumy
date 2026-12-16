@@ -157,6 +157,15 @@ jobs:
         run: npm run -s test:e2e
       - name: Application BORD V3 (phase 10, Home, fiche, position, services simulés, axe)
         run: npm run -s test:bord-v3
+      - name: Recette de l'application BORD V3 (phase 10, CR-01 à CR-16, états de position, pannes de services)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:recette-v3
+      - name: Accessibilité et rendu de l'application BORD V3 (phase 10, WCAG 2.2 AA, 4 largeurs, 2 thèmes, clavier)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:acces-v3
+      - name: Vitesse de l'application BORD V3 (phase 10, T-PERF-01 à T-PERF-06)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:perf-v3
       - name: Mise à jour d'un téléphone (version publiée → cette version)
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main

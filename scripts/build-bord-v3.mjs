@@ -5,6 +5,8 @@
 // Usage : node scripts/build-bord-v3.mjs
 import { build } from "esbuild";
 import fs from "node:fs";
+import os from "node:os";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,15 +23,24 @@ const photos = [...new Set(fs.readdirSync(path.join(root, "assets/photos")).filt
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-await build({
-  stdin: { contents: ['import "@fontsource-variable/roboto";', 'import "@fontsource-variable/roboto-condensed";', 'import "@fontsource-variable/montserrat";',
-    'import "leaflet/dist/leaflet.css";', 'import "./src/prototype-v3/styles.css";', 'import "./src/prototype-v3/v6.css";', 'import "./src/app/v3/app.css";', 'import "./src/app/v3/main.jsx";'].join("\n"),
-  resolveDir: root, loader: "js" },
-  bundle: true, format: "iife", minify: true, outfile: path.join(OUT, "app.js"), jsx: "automatic",
-  loader: { ".woff2": "file", ".woff": "file", ".json": "json", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]", logLevel: "warning", legalComments: "none",
-  define: { "process.env.NODE_ENV": '"production"', PHOTO_BASE: JSON.stringify("../assets/photos/"), BRAND_BASE: JSON.stringify("../assets/brand/v3/"), PHOTOS_DISPONIBLES: JSON.stringify(photos.join(",")) },
-  nodePaths: [path.join(root, "node_modules")],
-});
+const COMMUN = { bundle: true, minify: true, jsx: "automatic", legalComments: "none", logLevel: "warning", nodePaths: [path.join(root, "node_modules")],
+  define: { "process.env.NODE_ENV": '"production"', PHOTO_BASE: JSON.stringify("../assets/photos/"), BRAND_BASE: JSON.stringify("../assets/brand/v3/"), PHOTOS_DISPONIBLES: JSON.stringify(photos.join(",")) } };
+// Styles (une feuille) ; puis l'application en modules : le premier écran, et un morceau par écran chargé ensuite (T-PERF-05).
+await build({ ...COMMUN, stdin: { contents: ['import "@fontsource-variable/roboto";', 'import "@fontsource-variable/roboto-condensed";', 'import "@fontsource-variable/montserrat";',
+    'import "leaflet/dist/leaflet.css";', 'import "./src/prototype-v3/styles.css";', 'import "./src/prototype-v3/v6.css";', 'import "./src/app/v3/app.css";'].join("\n"), resolveDir: root, loader: "js" },
+  format: "iife", outfile: path.join(OUT, "app.js"), loader: { ".woff2": "file", ".woff": "file", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]" });
+fs.rmSync(path.join(OUT, "app.js"));
+const meta = (await build({ ...COMMUN, entryPoints: { app: path.join(root, "src/app/v3/main.jsx") }, format: "esm", splitting: true, outdir: OUT, chunkNames: "ecrans/[name]-[hash]", loader: { ".json": "json" }, target: "es2022", metafile: true })).metafile;
+await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant.js") }, format: "iife", outdir: OUT });
+// Coquille du premier écran, rendue par le même composant que l'application (src/app/v3/coquille.jsx).
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "coquille-"));
+await build({ ...COMMUN, entryPoints: [path.join(root, "src/app/v3/coquille.jsx")], format: "cjs", platform: "node", outfile: path.join(tmp, "coquille.cjs"), loader: { ".json": "json" } });
+const COQUILLE = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")).coquille();
+fs.rmSync(tmp, { recursive: true, force: true });
+// Photo d'en-tête demandée en premier (T-PERF-01), au même choix de taille que la balise de la page ; pas sur les autres écrans.
+const source = /<source type="image\/avif" srcSet="([^"]+)" sizes="([^"]+)"(?: media="([^"]+)")?/i.exec(COQUILLE);
+const PHOTO_TETE = source ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${source[1]}" imagesizes="${source[2]}"${source[3] ? ` media="${source[3]}"` : ""} fetchpriority="high">` : "";
+const PREMIERS = Object.entries(meta.outputs).find(([k]) => k.endsWith("/app.js"))[1].imports.filter((i) => i.kind === "import-statement").map((i) => path.relative(OUT, path.resolve(root, i.path)).split(path.sep).join("/"));
 // Polices : sous-ensembles latins seulement (application en français), comme le prototype.
 const css = path.join(OUT, "app.css"), kept = [];
 fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/@font-face\{[^}]*\}/g, (b) => {
@@ -79,11 +90,14 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/v3/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/brand/v3/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="avant.js"></script>
+${PHOTO_TETE}
 <link rel="stylesheet" href="app.css">
+${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low">`).join("\n")}
 </head>
 <body>
-<div id="app"></div>
-<script src="app.js"></script>
+<div id="app">${COQUILLE}</div>
+<script type="module" src="app.js" fetchpriority="low"></script>
 </body>
 </html>
 `);

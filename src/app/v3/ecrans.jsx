@@ -4,6 +4,7 @@
 // une donnée absente est écrite « inconnue ». Profil : ordre des onglets (UX-05) et mode plein soleil (AC-UX-11).
 import { useState } from "react";
 import * as A from "../presentation/index.js";
+import { Aide } from "./aide.jsx";
 import { SOURCE, TECHNIQUES, grammage } from "./grammage.js";
 import { LIBELLE } from "./nav.jsx";
 import { Icon } from "./icones.jsx";
@@ -55,6 +56,7 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglag
           <input type="checkbox" role="switch" checked={soleil} onChange={(e) => setSoleil(e.target.checked)} /></label>
       </section>
       {apres}
+      <Aide />
     </div>
   );
 }

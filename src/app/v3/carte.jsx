@@ -141,6 +141,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const [filtre, setFiltre] = useState("tous");
   const [deplie, setDeplie] = useState(/** @type {string | null} */ (null));
   const [message, setMessage] = useState("");
+  const [fondKo, setFondKo] = useState(false);
   /** @type {VueSpot[]} */
   const proches = useMemo(() => (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []), [journee]);
   // Tous les spots : les proches, puis ceux au-delà d'1 h (montrés seulement quand la vue les atteint, en dézoomant).
@@ -164,8 +165,12 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const m = carte.current; if (!m || !enLigne) return;
-    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 17, maxNativeZoom: 17, keepBuffer: 0, tileSize: 256, className: "tuiles-ign" }).addTo(m);
-    return () => { t.remove(); };
+    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 17, maxNativeZoom: 17, keepBuffer: 0, tileSize: 256, className: "tuiles-ign" });
+    // Fond indisponible (CR-04) : dit seulement si aucune tuile de la vue n'arrive ; une tuile reçue efface le message.
+    t.on("tileerror", () => { if (!t.getContainer()?.querySelector(".leaflet-tile-loaded")) setFondKo(true); });
+    t.on("tileload", () => setFondKo(false));
+    t.addTo(m);
+    return () => { t.remove(); setFondKo(false); };
   }, [enLigne]);
 
   // Cadrage (MAP-01) : position active et spots montrés, sous l'en-tête et au-dessus des boutons.
@@ -173,7 +178,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const m = carte.current; if (!m || !pos) return;
     const pts = [[pos.lat, pos.lon], ...cadres.map((v) => [v.lat, v.lon])];
     if (pts.length === 1) m.setView([pos.lat, pos.lon], 11, { animate: false });
-    else m.fitBounds(L.latLngBounds(/** @type {any} */ (pts)), { paddingTopLeft: [28, (haut.current ? haut.current.offsetTop + haut.current.offsetHeight : TOP_MIN) + 32], paddingBottomRight: [84, 72], maxZoom: 13, animate: false });
+    else m.fitBounds(L.latLngBounds(/** @type {any} */ (pts)), { paddingTopLeft: [28, (haut.current ? haut.current.offsetTop + haut.current.offsetHeight : TOP_MIN) + 40], paddingBottomRight: [104, meteo ? 136 : 110], maxZoom: 13, animate: false });
   }, [pos, cadres]);
   const cadre = useRef("");
   useEffect(() => {
@@ -206,7 +211,10 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const ecran = (/** @type {{ lat: number, lon: number }} */ v) => { if (!m) return { x: -1e4, y: -1e4 }; const p = monde(v); return { x: p.x - origine.x, y: p.y - origine.y }; };
   const aEcran = (/** @type {any} */ G) => ({ ...G, x: G.x - origine.x, y: G.y - origine.y, vx: G.vx - origine.x, vy: G.vy - origine.y });
   // Une pastille (ou un groupe) est dessinée si son centre est dans la vue : en dézoomant, les spots plus loin entrent.
-  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h;
+  // Sous l'en-tête, les boutons ou la légende, elle serait hors d'atteinte : elle n'est ni dessinée ni comptée, déplacer la carte la montre.
+  const basLegende = meteo ? (taille.w < 375 ? 134 : 110) : taille.w <= 480 ? 98 : 84;
+  const couverts = taille.w ? [[0, 0, haut.current ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 18], [taille.w - 76, taille.h - (meteo ? 230 : 290), taille.w, taille.h], [0, taille.h - basLegende, 172, taille.h]] : [];
+  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
   const dessinees = (/** @type {"tous" | "favorables" | "mine"} */ k) => (taille.w && m ? places[k].map(aEcran).filter(dansVue) : []);
   const visibles = dessinees(/** @type {any} */ (filtre));
   // Compteurs = spots dessinés dans la vue, membres des groupes compris (MAP-04), pour chaque filtre.
@@ -231,7 +239,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const cotes = {};
   if (taille.w) {
     const R = 24, boites = visibles.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R]);
-    boites.push([0, 0, taille.w, TOP - 8], [taille.w - 70, taille.h - 290, taille.w, taille.h], [0, taille.h - 84, 168, taille.h]);
+    boites.push([0, 0, taille.w, TOP - 8], [taille.w - 70, taille.h - 290, taille.w, taille.h], [0, taille.h - basLegende, 168, taille.h]);
     const touche = (/** @type {number[]} */ b) => boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
     const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
     for (const G of visibles.filter((q) => q.items.length === 1).sort((a, b) => rang(b) - rang(a))) {
@@ -249,6 +257,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         <h1 className="vh">{meteo ? "Météo : le vent et les conditions de chaque spot" : "Carte des spots autour de ta position"}</h1>
         <div className="map6 leaflet-v3" ref={boite} data-zoom={m ? m.getZoom() : ""} data-tuiles={m ? tuilesVue(m) : ""} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
         {!enLigne && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
+        {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les spots et leurs notes restent justes. Déplace la carte pour réessayer.</p>}
         {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
         {etirees.length > 0 && <svg className="lead6" width={taille.w} height={taille.h} aria-hidden="true">{etirees.map((G) => <g key={G.cle}><line x1={G.vx} y1={G.vy} x2={G.x} y2={G.y} /><circle cx={G.vx} cy={G.vy} r="4" /></g>)}</svg>}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}

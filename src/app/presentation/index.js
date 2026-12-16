@@ -95,6 +95,8 @@ export function favorabilite(f) {
   }
 }
 
+/** Seuil du filtre « Favorables » (MAP-08, V3-021). */
+export const SEUIL_FAVORABLE = FAVORABLE_MIN;
 /** Les six paliers et leurs bornes (légende de la carte, T-AFF-03). */
 export const PALIERS = TIERS.map((t) => ({ id: t.id, min: t.min, max: t.max, word: t.word, hex: t.hex }));
 

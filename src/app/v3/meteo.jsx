@@ -9,6 +9,7 @@ import { lireVent } from "../../core/meteo/openmeteo.js";
 import { km } from "../../core/routage/routage.js";
 import { heuresSoleil } from "../../core/soleil.js";
 import * as A from "../presentation/index.js";
+import { Vigilance } from "./base.jsx";
 import { Carte, PW, Pastille } from "./carte.jsx";
 import { mareeDuJour } from "./fiche-donnees.js";
 import { Icon } from "./icones.jsx";
@@ -181,7 +182,7 @@ function Resume({ v, dist, serie, c, jour, ms, vigilance }) {
         <li><b>Pression</b>{A.pression(c.pression, c.tendance)}</li>
         <li><b>Pluie</b>{c.pluie == null ? "inconnue" : `${A.nombre(c.pluie, 1)} mm dans l'heure`}</li>
         <li><b>Soleil</b>{sol.sunrise == null || sol.sunset == null ? "inconnu" : `lever ${hhmm(sol.sunrise)}, coucher ${hhmm(sol.sunset)}`}</li>
-        <li><b>Vigilance</b>{A.vigilance(vigilance).replace(/^Vigilance /, "")}</li>
+        <li><b>Vigilance</b><Vigilance v={vigilance} court /></li>
       </ul>
       {connus.length > 1 ? (
         <figure className="fig6"><figcaption>Vent et rafales du jour, en nœuds</figcaption>

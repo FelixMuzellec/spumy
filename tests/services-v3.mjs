@@ -10,9 +10,12 @@ import * as IGN from "../src/core/routage/ign.js";
 import * as OM from "../src/core/meteo/openmeteo.js";
 import * as VG from "../src/core/meteo/vigilance.js";
 import * as RELAIS from "../scripts/relais-vigilance/worker.mjs";
-import { securite, regleVigilance } from "../src/bord/v3/securite.js";
-import { vigilance as texteVigilance } from "../src/app/presentation/index.js";
-import { meteoCreneau, serieOpenMeteo, forceBeaufort } from "../src/bord/v3/index.js";
+import { reglePrevision, regleVigilance, securite } from "../src/bord/v3/securite.js";
+import { noeuds, vigilance as texteVigilance } from "../src/app/presentation/index.js";
+import { evaluerJournee, forceBeaufort, lireFiche, meteoCreneau, serieOpenMeteo } from "../src/bord/v3/index.js";
+import { dimDonnees } from "../src/bord/v3/confiance.js";
+import { creneauxDuJour } from "../src/bord/v3/creneaux.js";
+import { jourHeure } from "../src/app/v3/meteo-donnees.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -237,6 +240,46 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("PF-23 : relais sans clé → 503, aucun appel", (await RELAIS.traiter(new Request("https://relais.example/vigilance"), {}, { fetch: fMF, cache: null })).status === 503);
   const src = fs.readFileSync(path.join(racine, "scripts/relais-vigilance/worker.mjs"), "utf8") + fs.readFileSync(path.join(racine, "src/core/meteo/vigilance.js"), "utf8");
   t("PF-23 : aucune clé de Météo-France écrite dans le code (secret du relais seulement)", !/apikey\s*[:=]\s*["'][A-Za-z0-9]/.test(src) && /env\.MF_API_KEY/.test(src));
+}
+
+// ——— T-DON-01 : âge, heure de Paris, unités (06 § 2, 04 § 7) ———
+const FICHE_T = lireFiche(JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches/aberbenoit.json"), "utf8")));
+const heuresT = Array.from({ length: 48 }, (_, i) => Date.UTC(2026, 11, 10, 0) / 1000 + i * 3600), platT = (/** @type {number} */ v) => heuresT.map(() => v);
+const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
+  principal: { latitude: FICHE_T.lat, longitude: FICHE_T.lon, hourly: { time: heuresT, wind_speed_10m: platT(5.4), wind_gusts_10m: platT(8), wind_direction_10m: platT(315), cloud_cover: platT(30) } },
+  second: { latitude: FICHE_T.lat, longitude: FICHE_T.lon, hourly: { time: heuresT, wind_speed_10m: platT(5.4), wind_gusts_10m: platT(8), wind_direction_10m: platT(315) } },
+  marine: { latitude: FICHE_T.lat, longitude: FICHE_T.lon, hourly: { time: heuresT, wave_height: platT(0.5), sea_surface_temperature: platT(11) } } });
+{
+  const d = Date.UTC(2026, 11, 10, 9), c = meteoCreneau(serieT, d, d + 36e5, N, forceBeaufort);
+  t("T-DON-01 : âge = maintenant − heure de récupération, en minutes", c.prevision.ageMin === 47);
+  const sansAge = meteoCreneau({ ...serieT, recupereLe: NaN }, d, d + 36e5, N, forceBeaufort);
+  t("T-DON-01 : âge inconnu → dimension « données » de la Confiance à 0, sécurité jamais sans alerte", dimDonnees({ ageMin: sansAge.prevision.ageMin, joursAvant: 0 }) === 0 && dimDonnees({ joursAvant: 0 }) === 0 && dimDonnees({ ageMin: 47, joursAvant: 0 }) === 100
+    && reglePrevision(sansAge).some((r) => r.etat === "INSUFFICIENT_DATA" || r.etat === "CAUTION") && securite(sansAge).etat !== "SAFE");
+  const nuit = Date.UTC(2026, 11, 31, 23, 30), ete = Date.UTC(2026, 6, 31, 22, 30);
+  t("T-DON-01 : journée et mois à l'heure de Paris : 23 h 30 UTC le 31 décembre = 1er janvier ; 22 h 30 UTC le 31 juillet = 1er août", jourHeure(nuit).jour === "2027-01-01" && jourHeure(ete).jour === "2026-08-01");
+  const reg = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  const cj = creneauxDuJour(FICHE_T, jourHeure(nuit).jour, reg).creneaux, cj2 = creneauxDuJour(FICHE_T, jourHeure(ete).jour, reg).creneaux;
+  t("T-DON-01 : le moteur reçoit le mois de Paris (janvier, août), jamais celui d'UTC", cj.length > 0 && cj2.length > 0 && cj.every((x) => x.mois === 1) && cj2.every((x) => x.mois === 8));
+  t("T-DON-01 : vent comparé en m/s aux bornes de Beaufort (5,4 : force 3 ; 5,5 : force 4 ; 10,8 : force 6), nœuds à l'affichage seulement", forceBeaufort(5.4) === 3 && forceBeaufort(5.5) === 4 && forceBeaufort(10.7) === 5 && forceBeaufort(10.8) === 6
+    && noeuds(5.4) === 10 && !fs.readdirSync(path.join(racine, "src/bord/v3")).filter((f) => f.endsWith(".js")).some((f) => /1\.94\d*|0\.514/.test(fs.readFileSync(path.join(racine, "src/bord/v3", f), "utf8"))));
+}
+
+// ——— T-DON-02 (DAT-02) : un autre fournisseur au même contrat, sans toucher au moteur ———
+{
+  // Simulateur d'un fournisseur fictif : liste d'objets par heure, vent en km/h, vagues en cm ; son adaptateur rend le même contrat (Serie).
+  const brut = heuresT.map((s) => ({ quand: new Date(s * 1000).toISOString(), ventKmh: 5.4 * 3.6, rafalesKmh: 8 * 3.6, cap: 315, ciel: 0.3, vaguesCm: 50, eau: 11 }));
+  const r1 = (/** @type {number} */ x) => Math.round(x * 1e6) / 1e6, v = { vent: brut.map((b) => r1(b.ventKmh / 3.6)), rafales: brut.map((b) => r1(b.rafalesKmh / 3.6)), dir: brut.map((b) => b.cap) };
+  const adapte = { t: brut.map((b) => Date.parse(b.quand) / 1000), principal: { ...v, nuages: brut.map((b) => b.ciel * 100) }, second: v, vague: brut.map((b) => b.vaguesCm / 100), sst: brut.map((b) => b.eau), marineKm: 0, sstKm: 0, recupereLe: N - 47 * 6e4 };
+  const reg = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8")), o = { registre: reg, maintenantMs: N, vigilance: { lue: false }, trajetMin: 20, trajetVerifie: true };
+  const a = evaluerJournee(FICHE_T, "2026-12-10", { ...o, serie: serieT }), b = evaluerJournee(FICHE_T, "2026-12-10", { ...o, serie: adapte });
+  t("T-DON-02 : un simulateur au même contrat donne exactement les mêmes notes, la même sécurité et la même Confiance", a.creneaux.length > 0 && a.creneaux.some((c) => c.ev.favorabilite.bas != null) && JSON.stringify(a) === JSON.stringify(b));
+  const moteur = fs.readdirSync(path.join(racine, "src/bord/v3")).filter((f) => f.endsWith(".js")).flatMap((f) => (fs.readFileSync(path.join(racine, "src/bord/v3", f), "utf8").match(/open-meteo\.com|geopf\.fr|meteofrance\.(?:fr|com)|\bfetch\b|XMLHttpRequest/g) ?? []).map((x) => `${f} ${x}`));
+  t("T-DON-02 : le moteur n'appelle aucun fournisseur (aucune adresse de service, aucun appel réseau)", moteur.length === 0, moteur.join(" ; "));
+  const fx = async (/** @type {string} */ u) => ({ status: 200, headers: { get: () => null }, json: async () => { const q = new URL(u).searchParams; return /marine/.test(u) ? { latitude: +q.get("latitude"), longitude: +q.get("longitude"), hourly: { time: heuresT, wave_height: platT(0.5), sea_surface_temperature: platT(11) } }
+    : { latitude: +q.get("latitude"), longitude: +q.get("longitude"), hourly: { time: heuresT, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 5], ["wind_gusts_10m", 8], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, x]) => [`${k}_${m}`, platT(/** @type {number} */ (x))]))) } }; } });
+  const lu = await OM.lireMeteo([{ id: "x", lat: FICHE_T.lat, lon: FICHE_T.lon }], { fetch: fx, maintenantMs: N });
+  t("T-DON-02 : chaque adaptateur nomme son fournisseur (Open-Meteo, IGN, Météo-France)", /Open-Meteo/.test(lu.parId.x?.source ?? "") && R.trajet({ id: "x", poste: FICHE_T }, { lat: 48.5, lon: -4.6 }, { itineraireMin: 12 }).fournisseur === "IGN"
+    && VG.validerCarte({ source: "Météo-France", produiteLe: new Date(N).toISOString(), departements: { 29: { vent: 1, vagues: 1 } } })?.source === "Météo-France", JSON.stringify(lu.erreurs ?? lu));
 }
 
 console.log(`[services-v3] ${pass}/${pass + fail}`);
