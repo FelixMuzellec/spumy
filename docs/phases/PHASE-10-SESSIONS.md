@@ -1,4 +1,4 @@
-# Phase 10 : sessions de fin, à partir du jeudi 17 déc. 2026
+# Phase 10 : sessions de fin, à partir du mercredi 16 déc. 2026
 
 Félix, 11 déc. 2026, 20 h 58 : « Assure toi que tout soit top tier jusqu'à la fin. Je t'ai dit à partir de jeudi 08h01. » Les sessions continuent donc jusqu'à ce que la phase soit soumise, sans s'arrêter à un nombre fixé. Finir vite ne justifie aucun raccourci : aucun critère allégé, aucun écart sans décision datée de Félix, aucune soumission sans les 13 critères prouvés.
 
@@ -8,25 +8,25 @@ Félix, 11 déc. 2026, 20 h 40 : « Pourquoi es tu perdu ? Sauvegarde tout ton t
 
 | N° | Quand (heure de Paris) |
 |---|---|
-| 1 | jeudi 17 déc., 8 h 01 |
-| 2 | jeudi 17 déc., 13 h 01 |
-| 3 | jeudi 17 déc., 18 h 01 |
-| 4 | jeudi 17 déc., 23 h 01 |
-| 5 | vendredi 18 déc., 4 h 01 |
-| 6 | vendredi 18 déc., 9 h 01 |
-| 7 | vendredi 18 déc., 14 h 01 |
-| 8 | vendredi 18 déc., 19 h 01 |
-| 9 | samedi 19 déc., 0 h 01 |
-| 10 | samedi 19 déc., 5 h 01 |
-| 11 | samedi 19 déc., 10 h 01 |
-| 12 | samedi 19 déc., 15 h 01 |
-| 13 | samedi 19 déc., 20 h 01 |
-| 14 | dimanche 20 déc., 1 h 01 |
+| 1 | mercredi 16 déc., 12 h 05 (faite) |
+| 2 | mercredi 16 déc., 17 h 05 |
+| 3 | mercredi 16 déc., 22 h 05 |
+| 4 | jeudi 17 déc., 3 h 05 |
+| 5 | jeudi 17 déc., 8 h 05 |
+| 6 | jeudi 17 déc., 13 h 05 |
+| 7 | jeudi 17 déc., 18 h 05 |
+| 8 | jeudi 17 déc., 23 h 05 |
+| 9 | vendredi 18 déc., 4 h 05 |
+| 10 | vendredi 18 déc., 9 h 05 |
+| 11 | vendredi 18 déc., 14 h 05 |
+| 12 | vendredi 18 déc., 19 h 05 |
+| 13 | samedi 19 déc., 0 h 05 |
+| 14 | samedi 19 déc., 5 h 05 (planifie la suite, point 6) |
 | suite | une session toutes les cinq heures, planifiée par la précédente, jusqu'à la soumission (point 6) |
 
-Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigences et l'outillage de clôture en une heure de session) : 5 à 6 sessions de construction, 1 de contrôle, 2 à 3 de correction. Les sessions sans travail restant ne font rien.
+Horaires avancés par Félix (16 déc. 2026, 12 h 02) : « Est ce que tu peux décaler les sessions. La première doit commencer aujourd'hui à 12h05. Il me reste 30% de mon crédit jusqu'à demain 08h01. » Le calendrier d'origine commençait le jeudi 17 déc. à 8 h 01 ; l'ordre et le contenu ne changent pas. Jusqu'au 17 déc. à 8 h 01, le crédit est limité : petits lots enregistrés.
 
-**Horaires avancés le mercredi 16 déc. 2026** (constaté par la session 1 : les quatorze sessions ont été déplacées à 12 h 03, la première est partie à 12 h 05, les suivantes toutes les cinq heures jusqu'au samedi 19 déc. à 5 h 05). Le tableau ci-dessus reste comme trace ; l'ordre et le contenu ne changent pas.
+Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigences et l'outillage de clôture en une heure de session) : 5 à 6 sessions de construction, 1 de contrôle, 2 à 3 de correction. Les sessions sans travail restant ne font rien.
 
 ## Ce que fait chaque session
 

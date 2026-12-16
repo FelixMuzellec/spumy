@@ -2,34 +2,37 @@
 // Laboratoire : Chromium, processeur ralenti 4 fois, 1,6 Mbit/s descendant, 750 kbit/s montant, 150 ms d'aller-retour (méthode
 // de scripts/mesure-perf.mjs, « téléphone moyen en 4G lente » de Lighthouse), cache vide, médiane de 3 passages. Mesures
 // approchées (PT9-18) : elles ne remplacent pas un vrai téléphone. Aucun budget n'est tenu en baissant une image (PF-43).
+// En-tête de cache : celui de GitHub Pages (max-age=600), où l'application est publiée. Avec « no-store », le Chromium de la CI
+// rechargeait la photo du préchargement (534 Ko comptés au lieu de 337, 16 déc. 2026) ; un fichier demandé deux fois est nommé.
 // Usage : node scripts/build-bord-v3.mjs && node tests/perf-v3.mjs
 import { chromium } from "playwright";
 import { contexte, geolocaliser, servir, TUILE } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
-const { s, origine } = servir(), browser = await chromium.launch(), med = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
+const { s, origine } = servir("max-age=600"), browser = await chromium.launch(), med = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 const OBS = () => { window.__p = { lcp: 0, cls: 0, longs: [], el: "" }; new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__p.lcp = e.startTime; window.__p.el = e.element?.className || e.element?.tagName || ""; } }).observe({ type: "largest-contentful-paint", buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__p.cls += e.value; } }).observe({ type: "layout-shift", buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__p.longs.push([e.startTime, e.duration]); }).observe({ type: "longtask", buffered: true }); };
 async function passage(hash) {
   const x = await contexte(browser, origine, { dpr: 2 }); await x.page.addInitScript(OBS);
-  const cdp = await x.ctx.newCDPSession(x.page); await cdp.send("Network.enable"); let octets = 0; const gros = {};
-  const url = {}; cdp.on("Network.responseReceived", (e) => { url[e.requestId] = e.response.url; }); cdp.on("Network.loadingFinished", (e) => { const u = url[e.requestId] ?? ""; if (u.startsWith(origine)) { octets += e.encodedDataLength; gros[u.replace(origine, "")] = Math.round(e.encodedDataLength / 1024); } });
+  const cdp = await x.ctx.newCDPSession(x.page); await cdp.send("Network.enable"); let octets = 0; const gros = {}, deux = [];
+  const url = {}; cdp.on("Network.responseReceived", (e) => { url[e.requestId] = e.response.url; }); cdp.on("Network.loadingFinished", (e) => { const u = url[e.requestId] ?? ""; if (u.startsWith(origine)) { octets += e.encodedDataLength; if (u.replace(origine, "") in gros) deux.push(u.replace(origine, "")); gros[u.replace(origine, "")] = Math.round(e.encodedDataLength / 1024); } });
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 0.75e6 / 8 }); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await x.page.goto(`${origine}/bord-v3/index.html${hash}`, { waitUntil: "load" }); await x.page.waitForTimeout(3000);
   const m = await x.page.evaluate(() => { const f = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? Infinity; return { fcp: f, lcp: window.__p.lcp, el: window.__p.el, cls: window.__p.cls, tbt: window.__p.longs.filter(([d]) => d >= f).reduce((a, [, l]) => a + Math.max(0, l - 50), 0) }; });
-  return { ...x, cdp, m, octets: () => octets, gros };
+  return { ...x, cdp, m, octets: () => octets, gros, deux };
 }
 {
-  const r = []; let gros = {};
-  for (let i = 0; i < 3; i++) { const p = await passage(""); r.push({ ...p.m, ko: p.octets() / 1024 }); gros = p.gros; await p.ctx.close(); }
+  const r = [], deux = []; let gros = {};
+  for (let i = 0; i < 3; i++) { const p = await passage(""); r.push({ ...p.m, ko: p.octets() / 1024 }); gros = p.gros; deux.push(...p.deux); await p.ctx.close(); }
   const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
   console.log(`[perf-v3] Home, premier écran : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
   t("T-PERF-01 : plus grand affichage (LCP) ≤ 2,5 s", v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
   t("T-PERF-02 : premier affichage ≤ 1,5 s", v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
   t("T-PERF-03 : décalage de mise en page ≤ 0,1 au premier écran", v.cls <= 0.1, v.cls.toFixed(3));
   t("T-PERF-04 : temps de blocage ≤ 200 ms au premier écran", v.tbt <= 200, `${Math.round(v.tbt)} ms`);
+  t("T-PERF-05 : aucun fichier téléchargé deux fois au premier écran", deux.length === 0, [...new Set(deux)].join(", "));
   t("T-PERF-05 : premier écran ≤ 500 Ko compressés, polices comprises", v.ko <= 500, `${Math.round(v.ko)} Ko : ${Object.entries(gros).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 }
 {

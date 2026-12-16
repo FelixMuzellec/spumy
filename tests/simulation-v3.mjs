@@ -9,12 +9,13 @@ import { fileURLToPath } from "node:url";
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const COMPRESSE = new Set([".html", ".js", ".css", ".json", ".webmanifest"]), memo = new Map();
-export function servir() {
+/** `cache` : en-tête de cache servi ; « no-store » par défaut. Les mesures de vitesse prennent celui de GitHub Pages (max-age=600). */
+export function servir(cache = "no-store") {
   const s = http.createServer((req, res) => {
     const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname)), ext = path.extname(p);
     if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
     if (!memo.has(p)) memo.set(p, COMPRESSE.has(ext) ? zlib.gzipSync(fs.readFileSync(p), { level: 9 }) : fs.readFileSync(p));
-    res.writeHead(200, { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": "no-store", ...(COMPRESSE.has(ext) ? { "content-encoding": "gzip" } : {}) });
+    res.writeHead(200, { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": cache, ...(COMPRESSE.has(ext) ? { "content-encoding": "gzip" } : {}) });
     return res.end(memo.get(p));
   }).listen(0);
   return { s, origine: `http://127.0.0.1:${s.address().port}` };
