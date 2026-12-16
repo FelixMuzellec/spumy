@@ -6,10 +6,10 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 65
-- tenue sur le prototype : 3
+- acceptée : 69
+- tenue sur le prototype : 2
 - spécifiée et éprouvée sur l'étude : 6
-- écart : 13
+- écart : 10
 - à faire : 10
 - à décider : 1
 
@@ -53,16 +53,16 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | MAP-06 | 5, 7 | acceptée | `tests/spots-v3.mjs` ; phase 7 : 98 positions en décimales ; 29 non contrôlées ou douteuses, signalées par QUAL-3 et jamais corroborées |
 | MAP-07 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
 | MAP-08 | 3, 10 | acceptée | `tests/presentation-v3.mjs`, `tests/journee-v3.mjs` |
-| MAP-09 | 3, 5, 10 | écart, acceptation finale en phase 12 | typologie du terrain par spot (fond, structure, exposition, courant, effet, source, niveau de preuve) et couches de terrain sourcées non construites ; aucune couche sans donnée réelle n'est affichée (T-MAP-02 à écrire) |
+| MAP-09 | 3, 5, 10 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | SPOT-01 | toutes | acceptée | `tests/spots-v3.mjs`, `scripts/inventaire-spots-v2.mjs` |
 | SPOT-02 | 5, 7 | acceptée | `tests/spots-v3.mjs` |
 | SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
 | SPOT-04 | 5, 9 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs` |
-| SPOT-05 | 3, 10 | écart, acceptation finale en phase 11 | conseil générique de leurres (04 § 9.1) pas encore construit dans la fiche : le moteur de leurres V2 part de la boîte, à reprendre sans elle ; d'ici là, aucune place vide ni bouton inerte (aide au grammage livrée à part) |
+| SPOT-05 | 3, 10 | acceptée | `tests/bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | SPOT-06 | 10 | écart, acceptation finale en phase 13 | ajout manuel d'un spot privé : stockage de l'appareil, Journal et Profil V3 en phase 13 (PF-25) ; le formulaire V2 reste disponible dans le mode actuel |
 | SPOT-07 | 5, 7, 8 | acceptée | `docs/validation/REVUE-INDEPENDANTE-PHASES-5-7.md`, `docs/validation/AUDIT-FICHES-PHASE-8.md`, `tests/calibration.mjs` ; phase 8 : revue indépendante sans constat MAJEUR après contre-vérification ; aucun ajout sans source ; le Trégor reste le trou le plus long (COUVERTURE.md § 7) |
-| SPOT-08 | 3 | écart, acceptation finale en phase 12 | le prototype affiche « Illustration » sur ses photos, mais aucun test ne le vérifie (PF-31) |
-| SPOT-09 | 3, 7 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` ; courbe juste contre le calcul de marée et horaires identiques à Home : à éprouver sur l'application intégrée |
+| SPOT-08 | 3 | acceptée | `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
+| SPOT-09 | 3, 7 | acceptée | `tests/bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | JRN-01 | 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
 | JRN-02 | 13 | acceptée | `tests/bord-v3.mjs`, `tests/journal-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
 | JRN-03 | 4, 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs`, `tests/upgrade.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |

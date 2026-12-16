@@ -45,8 +45,10 @@ fs.writeFileSync(path.join(OUT, "fiches.json"), JSON.stringify(fiches));
 fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.json"));
 // Sources citées par les fiches (registre des sources) : texte et adresse seulement, pour la rubrique « Sources » de la fiche.
 const cites = new Set(JSON.stringify(fiches).match(/"src-[\w-]+"/g)?.map((x) => x.slice(1, -1)) ?? []);
+// Niveau de preuve d'une source (échelle de data/knowledge/bar-bord.json) : celui du registre, sinon celui que l'échelle donne à son type.
+const NIVEAU_TYPE = (t) => (/institutionnel|administration|réglementaire|cartographie/.test(t ?? "") ? 1 : /forum|communaut|blog|associatif/.test(t ?? "") ? 3 : /site, guide|tourisme|encyclopédie/.test(t ?? "") ? 2 : null);
 const registreSources = JSON.parse(fs.readFileSync(path.join(root, "data/sources/registre.json"), "utf8")).sources;
-fs.writeFileSync(path.join(OUT, "sources.json"), JSON.stringify(Object.fromEntries(registreSources.filter((x) => cites.has(x.id)).map((x) => [x.id, { texte: x.texte, url: x.url }]))));
+fs.writeFileSync(path.join(OUT, "sources.json"), JSON.stringify(Object.fromEntries(registreSources.filter((x) => cites.has(x.id)).map((x) => [x.id, { texte: x.texte, url: x.url, niveau: x.niveau_v2 ?? NIVEAU_TYPE(x.type) }]))));
 // Connaissances citées par la Météo et la Carte (MET-05, MAP-09) : énoncé, niveau de preuve et sources, sans les notes internes.
 const savoir = JSON.parse(fs.readFileSync(path.join(root, "data/knowledge/bar-bord.json"), "utf8"));
 const utiles = savoir.connaissances.filter((k) => CONNAISSANCES_UTILES.includes(k.id));

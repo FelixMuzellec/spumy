@@ -7,6 +7,9 @@ import { securite } from "../src/bord/v3/securite.js";
 import fs from "node:fs";
 import { TIERS } from "../src/design/v3/tokens.js";
 import { evaluerJournee, lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
+import { SOURCES_LEURRES, conseilLeurres } from "../src/bord/v3/leurres.js";
+import { situation, terrain } from "../src/app/v3/terrain-donnees.js";
+import { lune } from "../src/core/lune.js";
 import { disposer } from "../src/app/v3/disposition.js";
 import * as M from "../src/app/v3/meteo-donnees.js";
 import { vueSpot } from "../src/app/v3/journee.js";
@@ -212,6 +215,21 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   t("MET-04 : sans prévision, chaque valeur est inconnue, jamais zéro", [c.vent, c.dir, c.rafales, c.nuages, c.houle, c.eau, c.air, c.pluie, c.pression, c.source].every((x) => x === null) && M.ciel(c) === "Ciel inconnu");
   const d = M.conditions({ serie: null, detail: { t: T, air: plat(12), pluie: plat(0), pression: T.map((_, i) => 1010 + i) }, info: { source: "Open-Meteo (AROME)", recupereLe: t0 * 1000 }, ms: (t0 + 5 * 3600) * 1000 });
   t("MET-04 : pression de l'heure et sa tendance sur 3 h, source et heure de réception", d.pression === 1015 && d.tendance === "hausse" && /Open-Meteo \(AROME\), reçue à \d{2}:\d{2}/.test(d.source));
+  // Terrain (MAP-09) et leurres (SPOT-05) sur les 98 fiches, au même temps d'essai.
+  const F = Object.fromEntries(fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).map((f) => { const x = JSON.parse(fs.readFileSync(dossier + f, "utf8")); return [x.id, x]; }));
+  const cond = { houle: 0.6, eau: 13, nuages: 50, vent: 5 }, TT = V.map((v) => terrain(v, F[v.id], sav, {}, cond)), T0 = V.map((v) => terrain(v, F[v.id], null, {}, cond));
+  t("T-MAP-02, AC-P4-05 : chaque effet annoncé renvoie à une règle sourcée et à son niveau ; sans règle, aucun effet", TT.length === 98 && TT.every((x) => x.lignes.length === 4 && x.lignes.every((l) => l.effet === "inconnu" || (l.regles.length > 0 && l.regles.every((r) => r.niveau >= 1 && r.niveau <= 5)))) && T0.every((x) => x.lignes.filter((l) => l.cle !== "houle").every((l) => l.effet === "inconnu")));
+  t("T-MAP-02, AC-P4-04 : une rubrique non documentée le dit avec sa raison ; aucune profondeur chiffrée inventée", TT.every((x) => [...x.contexte, ...x.lignes.map((l) => l.fiche)].every((c) => (c.texte ? true : !!c.raison))));
+  const SS = V.map((v) => ({ v, s: situation(v, F[v.id], cond, 6, lireFiche(F[v.id])) })), CC = SS.map(({ s }) => conseilLeurres(s));
+  t("T-LEU-01, REC-10 : le conseil ne lit que le spot et le créneau ; une boîte ajoutée aux entrées ne change rien", SS.every(({ s }) => [[], ["Asturie 130"], [{ nom: "autre" }]].every((boite) => JSON.stringify(conseilLeurres({ ...s, boite, inventaire: boite })) === JSON.stringify(conseilLeurres(s)))) && !/boite|boîte possédée|inventaire|CATALOGUE/.test(fs.readFileSync("src/bord/v3/leurres.js", "utf8").replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "")));
+  const raisons = (c) => [...c.familles.flatMap((f) => f.raisons), ...[c.taille, c.couleurs, c.grammage].filter(Boolean).flatMap((x) => x.raisons), ...(c.animation ? [c.animation] : [])];
+  t("T-LEU-02 : chaque champ conseillé a une raison, une source et un niveau ; un champ indéterminable est absent avec sa raison", CC.every((c) => c.familles.length <= 3 && c.familles.every((f) => f.raisons.length > 0) && raisons(c).every((r) => r.t && SOURCES_LEURRES[r.s]?.niveau) && c.absents.every((a) => a.raison) && (c.familles.length === 0 || ["taille", "couleurs"].every((k) => c[k] || c.absents.some((a) => a.champ.toLowerCase() === k)))));
+  t("T-LEU-02 : profondeur inconnue : aucun grammage, la raison est écrite", (() => { const b = { mois: 6, lumiere: "nuit", nuagesPct: 10, houleM: 0.3, regime: "roche", eauC: 14, coef: 60, forceVent: 2, expo: "dos", contactFond: "oui", courantFort: null }, x = conseilLeurres({ ...b, profondeur: null }), y = conseilLeurres({ ...b, profondeur: "peu" }); return x.premiere === "plombe" && x.grammage === null && x.absents.some((a) => a.champ === "Grammage" && /profondeur/.test(a.raison)) && y.grammage.g.join() === "5,10"; })());
+  t("T-LEU-02 : rien de connu : aucune famille, la raison est écrite", (() => { const x = conseilLeurres({ mois: null, lumiere: null, nuagesPct: null, houleM: null, regime: "roche", eauC: null, coef: null, forceVent: null, expo: null, profondeur: null, contactFond: null, courantFort: null }); return x.familles.length === 0 && x.absents.length === 1; })());
+  t("T-LEU-04 : aucune règle générique fondée sur une source de niveau 5 ; chaque source publique a son adresse", Object.entries(SOURCES_LEURRES).every(([k, x]) => x.niveau <= 4 && (["fiche", "deduit"].includes(k) || /^https:/.test(x.url))));
+  t("SPOT-09 : lune du jour : pleine le 24 déc. 2026, nouvelle le 9, croissante entre les deux", lune(Date.UTC(2026, 11, 24, 1)).eclairee > 0.99 && lune(Date.UTC(2026, 11, 9, 1)).eclairee < 0.01 && lune(Date.UTC(2026, 11, 16)).croissante && !lune(Date.UTC(2026, 11, 28)).croissante);
+  const ecrits = [...TT.flatMap((x) => [x.verdict, ...x.lignes.flatMap((l) => [l.jour, l.fiche.texte ?? ""]), ...x.contexte.map((q) => q.texte ?? "")]), ...CC.flatMap((q) => [...raisons(q).map((r) => r.t), ...q.absents.map((a) => a.raison)])];
+  t("AC-UX-05 : aucun terme interdit dans le terrain ni les leurres des 98 spots", ecrits.every((x) => A.termesInterdits(x).length === 0), ecrits.filter((x) => A.termesInterdits(x).length)[0]);
   const textes = X.flatMap(([, x]) => x.criteres.flatMap((q) => [q.jour, q.poids, q.bareme])).concat(M.sansEffet(c, sav).flatMap((i) => [i.valeur, i.pourquoi]));
   t("AC-UX-05 : aucun terme interdit dans les explications de la Météo", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length)[0]);
 }

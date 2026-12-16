@@ -19,6 +19,7 @@ import { accesDe, chercherLieu, meteoDesSpots, trajetsEstimes, trajetsIgn } from
 import { Icon } from "./icones.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { Carte } from "./carte.jsx";
+import { Leurres, Terrain6 } from "./terrain.jsx";
 import { Grammage, Profil } from "./ecrans.jsx";
 import { mareeDuJour } from "./fiche-donnees.js";
 import { Ajustements, ApresSorties, Journal, MesDonnees } from "./journal.jsx";
@@ -296,7 +297,7 @@ function Home({ etat, pos, posEtat, journee, semaine, jour, setJour, chargement,
 // ——— Fiche spot et « Pourquoi ? » ———
 
 
-function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, sources, alternatives, retour, apres }) {
+function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, sources, alternatives, retour, apres, detail, photo }) {
   if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
   return (
     <div className="screen fiche-v3">
@@ -311,8 +312,9 @@ function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, source
         <p><b>Fenêtre</b> : <span className="num">{v.fenetre}</span></p>
         <p><b>Route</b> : {v.trajet}</p>
       </div>
+      {photo && <figure className="photo-fiche"><Photo id={photo} sizes={TAILLES_CARTE} lazy /><figcaption className="rc-illus">Illustration</figcaption></figure>}
       <CourbeMaree v={v} spot={spot} registre={registre} jour={jour} maintenant={maintenant} />
-      <Indicateurs v={v} serie={serie} info={info} jour={jour} />
+      <Indicateurs v={v} serie={serie} info={info} jour={jour} detail={detail} />
       <MareeFiche fiche={fiche} />
       <details className="card"><summary className="row between"><b>Créneaux du jour ({v.creneaux.length})</b><Icon name="down" /></summary>
         <ul className="list">{v.creneaux.map((c) => {
@@ -321,6 +323,7 @@ function Fiche({ v, fiche, spot, registre, maintenant, serie, info, jour, source
           return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}</span></li>;
         })}</ul></details>
       <Terrain fiche={fiche} />
+      <Leurres v={v} fiche={fiche} spot={spot} serie={serie} info={info} jour={jour} />
       {apres}
       <Pourquoi v={v} alternatives={alternatives} />
       <Reglementation fiche={fiche} sources={sources} />
@@ -560,14 +563,14 @@ function App() {
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
   const nommer = (/** @type {string} */ nom) => { if (nom) setReglage("pecheur", nom); agir((e) => signer(e, nom), nom ? "Nom enregistré." : ""); };
   let corps;
-  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} spot={donnees?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={donnees?.registre ?? null} maintenant={maintenant} serie={meteo?.series?.[nav.arg] ?? null} info={meteo?.infos?.[nav.arg] ?? null} jour={jourParis(maintenant)} sources={donnees?.sources ?? null} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={vue} fiche={fiche} spot={donnees?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={donnees?.registre ?? null} maintenant={maintenant} serie={meteo?.series?.[nav.arg] ?? null} info={meteo?.infos?.[nav.arg] ?? null} detail={meteo?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourParis(maintenant)} sources={donnees?.sources ?? null} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "comparer") {
     const [ia, ib] = String(nav.arg ?? "").split(",");
     const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];
     corps = <Comparaison a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
       choisirAutre={(id) => history.replaceState(null, "", `#comparer=${encodeURIComponent(`${ia},${id}`)}`) || setNav(lireAncre())} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   }
-  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} />;
+  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && <Terrain6 v={v} fiche={donnees?.spots.find((x) => x.spot.id === v.id)?.fiche} K={connaissances} sources={donnees?.sources ?? null} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourParis(maintenant + decal * 864e5)} />} />;
   else if (page === "meteo") corps = <Meteo journee={journee} meteo={meteo} pos={pos} enLigne={enLigne} maintenant={maintenant} jour={jour} setJour={setJour} rang={rang} setRang={setRang} heure={heure} setHeure={setHeure}
     aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant)} />;
   else if (page === "journal") corps = <Journal etat={journal} erreur={journalErreur} dit={journalDit} agir={agir} spots={lieux} demarrer={demarrerSortie} passee={sortiePassee} enLigne={enLigne} nommer={nommer} reprises={reprise.reprises} illisibles={reprise.illisibles} recharger={rechargerJournal} />;

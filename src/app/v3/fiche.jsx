@@ -5,6 +5,8 @@
 // réglementation règle par règle avec source et date (T-FIC-03), sources. Rien n'est inventé : une rubrique sans donnée
 // dit « non documenté » et sa raison (PF-01, PF-02).
 import * as A from "../presentation/index.js";
+import { lune } from "../../core/lune.js";
+import { conditions } from "./meteo-donnees.js";
 import { Icon } from "./icones.jsx";
 import { conditionsHeure } from "./ecrans.jsx";
 import { PHASES, champsRegle, comparer, debutCreneau, decalage, fenetresFiche, mareeDuJour, statutInfo } from "./fiche-donnees.js";
@@ -62,10 +64,11 @@ export function MareeFiche({ fiche }) {
 }
 
 /** Indicateurs du jour à l'heure du créneau retenu, chacun avec sa source et l'heure de réception (AC-P3-02). */
-export function Indicateurs({ v, serie, info, jour }) {
+export function Indicateurs({ v, serie, info, jour, detail = null }) {
   const debut = v.retenu ? debutCreneau(v.retenu.creneau, serie, jour) : null;
   const c = serie && debut != null ? conditionsHeure(serie, debut) : null;
   if (!c || !info) return <section className="card" aria-labelledby="t-ind"><h2 id="t-ind" className="h3">Indicateurs du jour</h2><p className="meta">Météo inconnue à ce spot : sécurité « à vérifier ».</p></section>;
+  const d = conditions({ serie, detail, info, ms: /** @type {number} */ (debut) }), L = lune(/** @type {number} */ (debut));
   const src = `${info.source}, reçue à ${A.heure(info.recupereLe)}`;
   return (
     <section className="card" aria-labelledby="t-ind"><h2 id="t-ind" className="h3">Indicateurs du jour, à {c.heure}</h2>
@@ -74,6 +77,8 @@ export function Indicateurs({ v, serie, info, jour }) {
         <li><b>Vagues</b> : {c.houle} <span className="meta">— Open-Meteo Marine, reçue à {A.heure(info.recupereLe)}</span></li>
         <li><b>Ciel</b> : {c.ciel} <span className="meta">— {src}</span></li>
         <li><b>Eau</b> : {c.eau} <span className="meta">— Open-Meteo Marine, reçue à {A.heure(info.recupereLe)}</span></li>
+        <li><b>Pression</b> : {A.pression(d.pression, d.tendance)} <span className="meta">— {src}</span></li>
+        <li className="calcule"><b>Lune</b> : {L.nom}, éclairée à {Math.round(100 * L.eclairee)} % <span className="meta">— calculée sur l'appareil ; sans effet sur la note</span></li>
       </ul>
     </section>
   );

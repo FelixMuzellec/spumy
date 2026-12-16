@@ -187,7 +187,7 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     t("SPOT-09 : courbe de marée du jour : pleine et basse mer avec l'heure et le coefficient, nuit, « maintenant », heures favorables écrites", /pleine mer \d{2}:\d{2}, coefficient \d+/.test(courbe) && /basse mer \d{2}:\d{2}/.test(courbe) && /Heures favorables : /.test(courbe)
       && await page.$$eval("svg.courbe-maree text", (l) => l.some((x) => x.textContent === "maintenant")) && /Port de référence : \S/.test(await texte(page)), courbe);
     t("SPOT-09 : indicateurs du jour : vent, vagues, ciel, eau", ["Vent", "Vagues", "Ciel", "Eau"].every((k) => fiche.ind.some((x) => x.startsWith(`${k} : `))), fiche.ind.map((x) => x.split(" :")[0]).join());
-    t("AC-P3-02 : chaque indicateur du jour porte sa source et son heure", fiche.ind.length >= 3 && fiche.ind.every((x) => /Open-Meteo[^,]*,? ?(\([^)]*\))?,? reçue à \d{2}:\d{2}/.test(x)), fiche.ind.join(" | "));
+    t("AC-P3-02 : chaque indicateur du jour porte sa source et son heure", fiche.ind.length >= 3 && fiche.ind.filter((x) => !/calculée sur l'appareil/.test(x)).every((x) => /Open-Meteo[^,]*,? ?(\([^)]*\))?,? reçue à \d{2}:\d{2}/.test(x)), fiche.ind.join(" | "));
     const ordre = fiche.etapes.map((x) => x[0]).filter((x, i, a) => a[i - 1] !== x);
     t("T-FIC-04, AC-P3-05 : « Pourquoi ? » dans l'ordre du contrat (règle, sécurité, fenêtre, présence, critères, manquants, note, Confiance, rang, alternatives)", ordre.join() === "regle,securite,fenetre,presence,critere,manquants,publication,confiance,rang,alternatives" || ordre.join() === "regle,securite,fenetre,presence,manquants,publication,confiance,rang,alternatives", ordre.join());
     t("T-FIC-04 : aucune part de la note attribuée à un critère non calculé", fiche.etapes.filter(([e]) => e === "critere").every(([, x]) => /: \d+(,\d)? \/ \d+ —/.test(x)) && !/inconnu[^)]*\d+ \/ /.test(fiche.etapes.find(([e]) => e === "manquants")?.[1] ?? ""));
@@ -413,6 +413,14 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
       await page.keyboard.press("Escape");
       if (await page.$(".pop6:not(.liste-v3)")) rteKo.push(`${id} : Échap ne ferme pas`);
     }
+    {
+      await page.click(`.mk6 .ring[data-spot="${ids[0]}"]`, { force: true });
+      const b = await page.waitForSelector(".pop6:not(.liste-v3)").then((e) => e.evaluate((x) => [...x.querySelectorAll("li")].map((l) => l.innerText.replace(/\s+/g, " "))));
+      t("T-MAP-03, AC-P4-03 : bulle : distance et temps, sorties et poissons du journal, meilleur moment, note ; rien d'autre", b.length === 4 && /min|inconnu/.test(b[0]) && /sortie.* · \d+ poisson/.test(b[1]) && /Meilleur moment|Fenêtre/.test(b[2]) && b[3].length > 0, JSON.stringify(b));
+      const tr = await page.evaluate(() => ({ t: document.querySelector("#h-terrain")?.textContent ?? "", nom: document.querySelector(".pop6-t")?.textContent ?? "", l: [...document.querySelectorAll("[data-terrain]")].map((e) => ({ e: e.querySelector(".eff")?.innerText ?? "", r: /Règle générale/.test(e.textContent), n: /niveau \d/.test(e.textContent) })), tout: document.querySelector(".terrain6")?.innerText ?? "" }));
+      t("MAP-09, AC-P4-05 : sous la Carte, le terrain du spot choisi : quatre effets en mots, chacun avec sa règle et son niveau ; fond, structures, profondeur dits ou « non documenté »", tr.t.includes(tr.nom) && tr.l.length === 4 && tr.l.every((x) => /Favorable|Défavorable|Neutre|Inconnu/.test(x.e) && x.r && x.n) && ["Milieu.", "Fond.", "Structures.", "Profondeur."].every((x) => tr.tout.includes(x)) && termesInterdits(tr.tout).length === 0, JSON.stringify(tr).slice(0, 300));
+      await page.keyboard.press("Escape");
+    }
     t("T-RTE-04, C-25 : bulle : « jusqu'au poste » si et seulement si l'accès manque ; distance à vol d'oiseau dite ; Échap ferme", rte === Math.min(12, ids.length) && rteKo.length === 0, rteKo.join());
     // Décision de Félix (11 déc. 2026) : aucune mention « à vérifier » sur la carte ; « ! » seulement pour un danger avéré ;
     // la fiche d'un spot non vérifié dit ce qui n'a pas pu l'être (REC-07, modifiée).
@@ -427,6 +435,13 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
       if (await page.$(".place6-f")) await geolocaliser(page); // la position reste dans la page : la fiche peut s'ouvrir tout de suite
       await page.waitForSelector("text=Pourquoi ?", { timeout: 20000 });
       t("REC-07 : la fiche dit ce qui n'a pas pu être vérifié (sécurité « À vérifier » et sa raison)", /À vérifier|Aucune alerte connue|Non recommandé/.test(await texte(page)), id);
+    }
+    // Fiche : photo marquée « Illustration », pression, lune, leurres conseillés sans boîte (SPOT-05, SPOT-08, SPOT-09, T-LEU-03).
+    {
+      const f = await page.evaluate(() => ({ illus: document.querySelector(".photo-fiche figcaption")?.textContent, img: !!document.querySelector(".photo-fiche img"), ind: document.querySelector(".ind-v3")?.innerText ?? "", leu: document.querySelector(".leurres-v3")?.innerText ?? "", inertes: document.querySelectorAll(".leurres-v3 button, .leurres-v3 input").length, liens: document.querySelectorAll('.leurres-v3 a[href^="https://"]').length }));
+      t("SPOT-08, AC-UX-08 : la photo de la fiche est marquée « Illustration »", f.img && f.illus === "Illustration", JSON.stringify(f.illus));
+      t("SPOT-09 : pression et lune parmi les indicateurs du jour, avec leur source", /Pression : 1\s?018 hPa, stable — Open-Meteo/.test(f.ind) && /Lune : .*éclairée à \d+ % — calculée sur l'appareil/.test(f.ind), f.ind);
+      t("SPOT-05, T-LEU-03 : leurres conseillés, sourcés ; ni place vide, ni bouton inerte, ni appel à saisir sa boîte", /Leurres conseillés/.test(f.leu) && f.liens > 0 && f.inertes === 0 && !/boîte|inventaire|Matériel/i.test(f.leu) && /niveau \d/.test(f.leu), f.leu.slice(0, 200));
     }
     // Dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins.
     await page.goto(`${BASE}#carte`);

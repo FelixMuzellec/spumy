@@ -104,16 +104,18 @@ function Legende({ vent = false }) {
 }
 
 /** Bulle du spot (C-25) : temps de route (« jusqu'au poste » si l'accès manque), distance à vol d'oiseau dite en clair, meilleur moment, note. */
-function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer }) {
+function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
   const droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
   const top = Math.min(Math.max(TOP, p.y - 40), h - 260);
   const c = cibleDe(v.id), d = c && depart ? km(depart, c) : null;
+  const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
   return (
     <div className={`pop6 ${droite ? "r" : "l"}`} style={/** @type {any} */ ({ left, top, width: BW, "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom}
       onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <b className="pop6-t">{v.nom}</b>
       <ul>
         <li><Icon name="pin" size={20} /><span className="num">{v.trajet}{d != null ? <><br /><span className="meta">{A.nombre(d, 1)} km à vol d'oiseau</span></> : null}</span></li>
+        <li><span className="cnt num" aria-hidden="true">{j.sorties}</span><span>sortie{j.sorties > 1 ? "s" : ""} · {j.poissons} poisson{j.poissons > 1 ? "s" : ""}</span></li>
         <li className="best6"><Icon name="clock" size={20} /><span>{/^\d/.test(v.fenetre) ? <>Meilleur moment<br /><b className="num">{v.fenetre}</b></> : v.fenetre}</span></li>
         <li><Icon name="fish" size={20} /><span>{v.fav.texte}</span></li>
       </ul>
@@ -127,9 +129,9 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer }) {
  * @param {{ journee: any, pos: any, enLigne: boolean, choisi: string | null, setChoisi: (id: string | null) => void,
  *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any, surVue?: any, meteo?: any, dessous?: any }} p
  * `meteo` : la même carte en vue conditions (onglet Météo) : `couche` (vent) sous les pastilles, `entete` (jours et heure) à
- * la place des filtres, `panneau` à la place de la bulle, `surCadre` prévenu de la zone affichée. `dessous` : sections sous la carte.
+ * la place des filtres, `panneau` à la place de la bulle, `surCadre` prévenu de la zone affichée. `dessous` : sections sous la carte, ou fonction du spot choisi (à défaut, du mieux noté). `journal` : sorties et poissons d'un spot (AC-P4-03).
  */
-export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null }) {
+export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null, journal = null }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   const [, setTic] = useState(0);
   const [taille, setTaille] = useState({ w: 0, h: 0 });
@@ -273,7 +275,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           </div>
         )}
         {meteo && vChoisi && meteo.panneau(vChoisi, () => setChoisi(null))}
-        {!meteo && vChoisi && pChoisi && <Bulle v={vChoisi} p={pChoisi} w={taille.w} h={taille.h} TOP={TOP} depart={pos} cibleDe={cibleDe} aller={aller} fermer={() => setChoisi(null)} />}
+        {!meteo && vChoisi && pChoisi && <Bulle v={vChoisi} p={pChoisi} w={taille.w} h={taille.h} TOP={TOP} depart={pos} cibleDe={cibleDe} aller={aller} journal={journal} fermer={() => setChoisi(null)} />}
         <div className="ctl6">
           <button className="ctlb" aria-label="Position : me géolocaliser ou saisir" onClick={ouvrirPosition}><Icon name="locate" size={24} /></button>
           {!meteo && <button className="ctlb" aria-label="Couches de terrain" onClick={() => setMessage("Couches de terrain (fonds, profondeurs, estran, courants) : aucune donnée réelle disponible pour l'instant ; rien n'est dessiné sans source.")}><Icon name="layers" size={24} /></button>}
@@ -301,7 +303,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         </div>
       </div>
       {journee && !meteo && <p className="meta carte-pied">{vues.length} spots à 1 h de route ou moins · {journee.exclus.length} au-delà (ou sans temps de route connu), non montrés.</p>}
-      {dessous}
+      {typeof dessous === "function" ? dessous(vChoisi ?? (proches.find((v) => v.groupe !== "nonRecommande") ?? proches[0] ?? null)) : dessous}
     </div>
   );
 }

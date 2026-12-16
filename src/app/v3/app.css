@@ -139,3 +139,10 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 :is(.encours-v3, .forme-v3) label { min-width: 0; } .sel-spot, .forme-v3 select { width: 100%; min-width: 0; }
 .sortie-v3 .row.between { flex-wrap: wrap; }
 .forme-v3 input[type="file"], .donnees-v3 input[type="file"] { width: 100%; min-width: 0; box-sizing: border-box; }
+/* Terrain sous la Carte (MAP-09) et leurres conseillés (SPOT-05). */
+.carte-v3 .verdict6 .ring { left: 0; top: 0; }
+.leurres-v3 .familles-v3 { padding-left: 20px; } .leurres-v3 .raison-v3 { display: inline; }
+.cnt + span { white-space: nowrap; }
+.photo-fiche { position: relative; margin: 0; height: 180px; border-radius: 18px; overflow: hidden; background: var(--surface-sunken); }
+.photo-fiche img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-fiche .rc-illus { position: absolute; right: 10px; bottom: 10px; }

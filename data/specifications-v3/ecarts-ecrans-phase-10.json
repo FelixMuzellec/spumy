@@ -68,9 +68,15 @@
       "reference": "MAP-09 ; AC-P4-03 ; AC-P4-04 ; AC-P4-05",
       "ecart": "bulle du spot et typologie du terrain sourcée (fond, structure, exposition, courant) absentes",
       "captures": [
-        "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
+        "docs/rapports/v3/captures-phase-10/avant-carte-390.png",
+        "docs/rapports/v3/captures-phase-10/clair-carte-390.png",
+        "docs/rapports/v3/captures-phase-10/sombre-carte-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "MAP-09, AC-P4-05 : sous la Carte, le terrain du spot choisi"
+      ]
     },
     {
       "ecran": "Météo",
@@ -125,9 +131,15 @@
       "ecart": "fiche sans photo « Illustration », sans pression ni lune parmi les indicateurs du jour, sans « Leurres conseillés » (faits le 11 déc. : sécurité au premier écran, courbe de marée et heures favorables, indicateurs sourcés, marée et fenêtres, approche, stratégie, « Pourquoi ? » dans l'ordre du contrat, réglementation règle par règle, sources)",
       "captures": [
         "docs/rapports/v3/captures-phase-10/avant-fiche-390.png",
-        "docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png"
+        "docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png",
+        "docs/rapports/v3/captures-phase-10/clair-fiche-entiere-390.png",
+        "docs/rapports/v3/captures-phase-10/sombre-fiche-entiere-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "SPOT-05, T-LEU-03 : leurres conseillés, sourcés"
+      ]
     },
     {
       "ecran": "Comparaison",
