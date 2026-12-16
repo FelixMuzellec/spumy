@@ -56,6 +56,8 @@ export const PREUVES = {
   rosaires: [["src-mieuxpecher-cotes-darmor", "« La pointe de Pordic au dessus de la Plage des Rosaires »"], ["src-carnet-de-peche-sillon-talbert", "« Plage des Rosaires · Bar »"]],
   etel: [["src-mieuxpecher-morbihan", "« Embouchure de la rivière d'Etel »"], ["src-pecheaubar-coins-de-peche", "« Étel : la barre et le chenal » : « un spot de choix pour le bar et la sole »"], ["src-carnet-de-peche-mulet", "« Barre d'Étel — rive Plouhinec ESTUAIRE » (spots à mulet)"]],
   arcouest: [["src-pecheaubar-coins-de-peche", "« Paimpol : pointe de l'Arcouest » : « un des meilleurs postes du Trégor pour pêcher le bar au leurre souple »"], ["src-carnet-de-peche-sillon-talbert", "« Pointe de l'Arcouest · Bar »"]],
+  // Un seul éditeur : gardé pour le BORD par décision de Félix (11 déc. 2026, vers 10 h 51), statut « à vérifier » au mieux.
+  callot: [["src-pecheaubar-coins-de-peche", "« Baie de Morlaix : Carantec et l'île Callot » : « c'est le terrain de jeu du bar au leurre souple »"]],
   gattemare: [["src-mieuxpecher-normandie", "« Anse de Gattemare »"], ["src-pechemercotentin-gattemare", "« J'ai déjà pêché à Gattemare !!! C'est au coude à coude, là-bas !!! »"]],
 };
 
@@ -75,9 +77,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!topo) { bilan.sansPosition.push(c.id); continue; }
     const jour = c.date || JOUR; // date de la passe qui a trouvé le candidat (11 déc. 2026 pour les ajouts de Félix)
     const preuves = PREUVES[c.id] || [];
+    if (!preuves.length) { bilan.nonRetenus.push(`${c.id} (aucune page lue)`); continue; } // jamais de fiche sans éditeur qui nomme le poste
     const f = {
       id: c.id, name: c.nom, origin: "v3_researched",
-      coordinates: { lat: +topo.lat.toFixed(6), lon: +topo.lon.toFixed(6), precision_m: NATUREL.test(topo.categorie) ? 300 : 1000,
+      coordinates: { lat: +topo.lat.toFixed(6), lon: +topo.lon.toFixed(6), precision_m: c.precision_m ?? (NATUREL.test(topo.categorie) ? 300 : 1000),
         info: { statut: "VÉRIFIÉ", origine: "v3", sources: ["src-ign-geocodage-poi"], verifie_le: jour, niveau: 1,
           texte: `Position du toponyme officiel « ${topo.nom} » (${topo.categorie || "catégorie non donnée"}${topo.commune ? `, ${topo.commune}` : ""}). Le poste exact reste à confirmer sur place.` } },
       access: { stationnement: inconnu("À collecter (BD TOPO de l'IGN) après la création de la fiche."), approche: inconnu("Aucune source ne décrit l'approche du poste."),
@@ -89,7 +92,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         haute: inconnu("Aucune source ne décrit la pleine mer à ce poste."), descendante: inconnu("Aucune source ne décrit la descendante à ce poste."), coefficients: inconnu("Aucun coefficient documenté pour ce poste.") },
       conditions: { favorables: inconnu("Conditions favorables non documentées."), defavorables: inconnu("Conditions défavorables non documentées."), dangereuses: inconnu("Conditions dangereuses non documentées : à rechercher avant tout affichage.") },
       species: [{ espece: "bar", priorite: 1, presence: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: jour, niveau: 4,
-        texte: `Poste nommé par deux éditeurs indépendants : ${preuves.map(([, a]) => a).join(" ; ")}.` } }],
+        texte: `${preuves.length > 1 ? "Poste nommé par deux éditeurs indépendants" : "Poste nommé par un seul éditeur (gardé à la demande de Félix, 11 déc. 2026 ; à confirmer sur place)"} : ${preuves.map(([, a]) => a).join(" ; ")}.` } }],
       strategies: [], lure_guidance: [],
       safety: { engagement: inconnu("Engagement de l'accès non documenté."), consignes: [], houle_max_m: inconnu("Houle maximale non documentée."), coef_max: inconnu("Coefficient maximal non documenté."),
         acces_maree: inconnu("Aucune contrainte d'accès liée à la marée documentée : ce qui ne veut pas dire sans risque.") },

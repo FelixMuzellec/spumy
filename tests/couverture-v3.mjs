@@ -71,7 +71,7 @@ const sansRequete = copie(); sansRequete.zones.find((z) => z.etat === "recherche
 t("sabotage refusé : recherche sans requête", defauts(sansRequete, ctx).some((x) => x.includes("sans requête")));
 const ficheFausse = copie(); ficheFausse.zones.find((z) => z.etat === "couverte").fiches.push("spot-invente");
 t("sabotage refusé : fiche inventée", defauts(ficheFausse, ctx).some((x) => x.includes("spot-invente")));
-const deuxSansCandidat = copie(); const zg = deuxSansCandidat.zones.find((z) => z.id === "golfe-morbihan"); zg.candidats = [];
+const deuxSansCandidat = copie(); const zg = deuxSansCandidat.zones.find((z) => z.id === "golfe-morbihan"); zg.candidats = []; zg.fiches = []; zg.etat = "recherchee";
 t("sabotage refusé : poste à deux éditeurs laissé en note", defauts(deuxSansCandidat, ctx).some((x) => x.includes("sans candidat")));
 t("sabotage refusé : « a_rechercher » à la clôture", defauts(reg, { ...ctx, enCloture: true }).some((x) => x.includes("à la clôture")) || !reg.zones.some((z) => z.etat === "a_rechercher"));
 

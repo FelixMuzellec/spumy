@@ -80,15 +80,17 @@ function familles(s, m) {
   const l = ORDRE.map((f) => { const r = REGLES.filter((x) => x.f === f && x.si(s, m)); return { f, score: r.reduce((a, x) => a + x.v, 0), raisons: r.filter((x) => x.v > 0).map((x) => /** @type {Raison} */ ({ t: x.t, s: x.s })) }; });
   return l.filter((x) => x.score > 0 && x.raisons.length).sort((a, b) => b.score - a.score || ORDRE.indexOf(a.f) - ORDRE.indexOf(b.f)).slice(0, 3);
 }
+/** @param {[number, number]} cm @param {string} t @param {Source} src @returns {{ cm: [number, number], raisons: { t: string, s: Source }[] }} */
+const plageCm = (cm, t, src) => ({ cm, raisons: [{ t, s: src }] });
+/** Automne (septembre à novembre). @param {boolean} souple @param {string} f */
+const tailleAutomne = (souple, f) => (souple ? plageCm([12, 15], "automne : souple de 12 à 15 cm", "automne") : f === "surface" ? plageCm([13, 15], "automne : surface de 13 à 15 cm", "automne") : null);
 /** @param {Situation} s @param {string | null} m @param {Famille} f */
 function taille(s, m, f) {
-  const souple = f === "plombe" || f === "texan", froid = fini(s.eauC) && s.eauC < 11.5, automne = fini(s.mois) && s.mois >= 9 && s.mois <= 11;
-  const R = (/** @type {[number, number]} */ cm, /** @type {string} */ t, /** @type {Source} */ src) => ({ cm, raisons: [{ t, s: src }] });
+  const souple = f === "plombe" || f === "texan", froid = fini(s.eauC) && s.eauC < 11.5, R = plageCm;
   if (m === "agitée" && f === "plombe") return R([12, 14], "dans les vagues : shad de 12 à 14 cm", "vagues");
   if (s.lumiere === "nuit" && souple && s.profondeur !== "tombant") return R([8.5, 10], "nuit en zone peu profonde : souple de 8,5 à 10 cm", "nuit");
   if (froid && souple) return f === "plombe" ? R([9, 12], "eau froide : shad de 9 à 12 cm", "ouverture") : R([10, 14], "eau froide : finesse de 10 à 14 cm", "ouverture");
-  if (automne) return souple ? R([12, 15], "automne : souple de 12 à 15 cm", "automne") : f === "surface" ? R([13, 15], "automne : surface de 13 à 15 cm", "automne") : null;
-  return null;
+  return fini(s.mois) && s.mois >= 9 && s.mois <= 11 ? tailleAutomne(souple, f) : null;
 }
 /** @param {Situation} s @param {ReturnType<typeof clarteDe>} c */
 function couleurs(s, c) {

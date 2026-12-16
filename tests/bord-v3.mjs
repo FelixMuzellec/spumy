@@ -289,7 +289,7 @@ async function geolocaliser(page) {
   t("C-04 : Demain recalcule la journée du lendemain (phrase et liste)", /demain/.test(h1) || /Meilleur créneau vérifié/.test(h1), h1);
   await page.evaluate(() => { location.hash = "carte"; }); await page.waitForTimeout(300); await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(300);
   t("C-04 : le choix du jour est gardé entre les onglets", /Demain:true/.test(await presse()));
-  await page.click(".days6 >> text=7 jours"); await page.waitForTimeout(600);
+  await page.click(".days6 >> text=7 jours"); await page.waitForSelector(".semaine-v3 .jour-v3", { timeout: 20000 });
   const jours = await page.$$eval(".semaine-v3 .jour-v3", (l) => l.map((e) => e.textContent));
   t("C-04 : 7 jours : une ligne par jour ; au-delà de la prévision reçue, « Prévision non disponible », jamais une note inventée", jours.length === 7 && /^Aujourd'hui/.test(jours[0]) && /^Demain/.test(jours[1])
     && jours.some((x) => /Prévision non disponible/.test(x)) && jours.every((x) => /Prévision non disponible|Aucun spot vérifié|\d{2}:\d{2}/.test(x)), jours.join(" | "));
@@ -567,13 +567,16 @@ for (const [nom, vue, o] of /** @type {any} */ ([["390 × 844", { width: 390, he
   t(`MET-01 Météo ${nom} : « 7 jours » : un bouton par jour`, (await page.$$(".jours7 .chip6")).length === 7);
   await page.click(".chip6.day:nth-child(1)", { force: true }); await page.waitForTimeout(400);
   // Panneau du spot (C-28, AC-P5-01) et note (AC-P5-02).
-  const id = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring[data-spot]")].find((e) => { const b = e.getBoundingClientRect(), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2; return x > 0 && x < innerWidth && y > 0 && y < innerHeight && e.contains(document.elementFromPoint(x, y)); })?.dataset.spot ?? null);
+  const seul = () => page.evaluate(() => [...document.querySelectorAll(".mk6 .ring[data-spot]")].find((e) => { const b = e.getBoundingClientRect(), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2; return x > 0 && x < innerWidth && y > 0 && y < innerHeight && e.contains(document.elementFromPoint(x, y)); })?.dataset.spot ?? null);
+  let id = await seul(); // tous groupés à ce zoom : on zoome jusqu'à voir une pastille seule
+  for (let k = 0; !id && k < 4; k++) { await page.click('[aria-label="Zoomer"]', { force: true }); await page.waitForTimeout(500); id = await seul(); }
+  t(`Météo ${nom} : une pastille seule à toucher`, !!id);
   if (id) {
     await page.click(`.mk6 .ring[data-spot="${id}"]`);
     await page.waitForSelector(".panel6");
     const pn = await page.$eval(".panel6", (e) => ({ l: [...e.querySelectorAll(".p6-l")].map((x) => x.textContent), w: e.getBoundingClientRect().width, t: e.innerText }));
     t(`AC-P5-01 Météo ${nom} : panneau : la sécurité d'abord, aucune ligne en double, source et heure écrites, 250 px au plus`, /^[^\n]+\n+(?:[^\n]{1,14}\n+)?Sécurité/.test(pn.t) && new Set(pn.l).size === pn.l.length && pn.l.length === 7 && /Pour 07:00\. Open-Meteo \(AROME\), reçue à \d{2}:\d{2}/.test(pn.t) && pn.w <= 250, JSON.stringify(pn).slice(0, 300));
-    const visible = await page.evaluate((x) => { const a = document.querySelector(`.mk6 .ring[data-spot="${x}"]`).getBoundingClientRect(), b = document.querySelector(".panel6").getBoundingClientRect(); return a.right <= b.left + 1 && a.left >= 0; }, id);
+    const visible = await page.waitForFunction((x) => { const a = document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.getBoundingClientRect(), b = document.querySelector(".panel6")?.getBoundingClientRect(); return !!a && !!b && a.right <= b.left + 1 && a.left >= 0; }, id, { timeout: 3000 }).then(() => true).catch(() => false);
     t(`C-28 Météo ${nom} : le spot choisi reste visible à côté du panneau`, visible);
     if (CAP) await page.screenshot({ path: path.join(CAP, `meteo-panneau-${vue.width}.png`) });
     await page.keyboard.press("Escape");

@@ -49,7 +49,7 @@ fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/@font-face\{[^}]*\}/
   return "";
 }));
 for (const f of fs.readdirSync(path.join(OUT, "fonts"))) if (!kept.some((k) => k.endsWith(f))) fs.rmSync(path.join(OUT, "fonts", f));
-// Données : les 98 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
+// Données : les 103 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
 const dossier = path.join(root, "data/spots/fiches");
 const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
 fs.writeFileSync(path.join(OUT, "fiches.json"), JSON.stringify(fiches));

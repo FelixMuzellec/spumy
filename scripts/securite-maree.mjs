@@ -43,6 +43,7 @@ export const CLASSEMENT = {
  * Fiches V3 : contrainte de marée tirée de sources lues (§ 7.1), jamais d'une consigne V2. Chaque consigne cite ses sources ;
  * la fenêtre reste INCONNU tant qu'aucune durée n'est lue sans ambiguïté.
  */
+/** @type {Record<string, { codes: string[], consignes: { texte: string, sources: string[], verifie_le?: string }[], fenetre: string }>} */
 export const CLASSEMENT_V3 = {
   grandbe: {
     codes: ["praticable_a_basse_mer_seulement", "isolement_au_flot"],
@@ -52,6 +53,13 @@ export const CLASSEMENT_V3 = {
       { texte: "« une remontée rapide de l'eau peut isoler l'îlot, et les indications locales priment toujours ».", sources: ["src-figaro-nautisme-forts-saint-malo"] },
     ],
     fenetre: "L'office de tourisme rapporte l'accès à l'heure de basse mer du jour (« 1? hours before and 1? hours after » : chiffre mal affiché sur la page lue) ; un pêcheur du site parle de « deux ou trois heures de pêche max ». Tant que la durée n'est pas relue sans ambiguïté, aucun intervalle HH:MM n'est calculé (§ 7.6) et le spot n'est jamais présenté comme praticable.",
+  },
+  callot: {
+    codes: ["praticable_a_basse_mer_seulement", "isolement_au_flot"],
+    consignes: [
+      { texte: "L'île est reliée au port de Carantec par une chaussée submersible, « praticable uniquement à marée basse » (Routard). Vérifier l'heure de la basse mer pour l'aller et surtout pour le retour : la mer peut bloquer sur l'île.", sources: ["src-routard-ile-callot"], verifie_le: "2026-12-16" },
+    ],
+    fenetre: "Un seul guide de voyage donne une durée (« environ deux heures avant et jusqu'à deux heures après » la basse mer), sans dire pour quels coefficients. Tant qu'une source officielle ne la confirme pas, aucun intervalle HH:MM n'est calculé (§ 7.6) et le spot n'est jamais présenté comme praticable.",
   },
 };
 /**
@@ -103,8 +111,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const v3 = CLASSEMENT_V3[f.id];
     if (v3) {
       const textes = new Set(v3.consignes.map((x) => x.texte));
-      s.consignes = [...s.consignes.filter((x) => !textes.has(x.texte)), ...v3.consignes.map((x) => ({ statut: "INFÉRÉ", origine: "v3", texte: x.texte, sources: x.sources, verifie_le: JOUR }))];
-      s.acces_maree = { statut: "INFÉRÉ", origine: "v3", valeur: v3.codes, sources: [...new Set(v3.consignes.flatMap((x) => x.sources))], verifie_le: JOUR,
+      s.consignes = [...s.consignes.filter((x) => !textes.has(x.texte)), ...v3.consignes.map((x) => ({ statut: "INFÉRÉ", origine: "v3", texte: x.texte, sources: x.sources, verifie_le: x.verifie_le ?? JOUR }))];
+      s.acces_maree = { statut: "INFÉRÉ", origine: "v3", valeur: v3.codes, sources: [...new Set(v3.consignes.flatMap((x) => x.sources))], verifie_le: v3.consignes[0].verifie_le ?? JOUR,
         texte: `${(([t]) => t[0].toUpperCase() + t.slice(1))([v3.codes.map((k) => LIBELLE[k]).join(" ; ")])}. Classement relu à la main depuis les consignes sourcées de la fiche.` };
       f.windows.securite = { statut: "INCONNU", origine: "v3", raison: v3.fenetre };
       ajouterConsignes(f);

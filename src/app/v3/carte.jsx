@@ -230,7 +230,12 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const pChoisi = vChoisi ? ou[vChoisi.id] ?? null : null;
   const ref = pos && m ? ecran(pos) : null;
   // Panneau Météo : le spot choisi reste visible à gauche du panneau (C-28).
-  useEffect(() => { if (meteo && pChoisi && m && pChoisi.x > taille.w - PW - 44) m.panBy([pChoisi.x - (taille.w - PW - 44), 0], { animate: false }); }, [choisi]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Il ne passe pas non plus sous la légende (bas gauche de l'écran étroit), où il ne serait plus dessiné.
+  useEffect(() => {
+    if (!meteo || !pChoisi || !m) return;
+    const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0;
+    if (dx || dy) m.panBy([dx, dy], { animate: false });
+  }, [choisi, !!pChoisi]); // eslint-disable-line react-hooks/exhaustive-deps
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
   // Noms des spots (prototype validé, geomap.jsx) : à gauche, sinon à droite, sinon cachés ; jamais sur une pastille, un autre

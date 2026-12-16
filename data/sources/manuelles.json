@@ -1918,6 +1918,30 @@
     "affirmation": "« La Ria d'Etel est un coin exceptionnel notamment au Pont de Lorois pour la pêche du bord » ; le golfe du Morbihan, « hot spot » du bar, « sur les pointes qui permettent de pêcher du bord » ; « les îles comme Bréhat »",
     "bar_au_poste": true
    }
+  },
+  {
+   "id": "src-routard-ile-callot",
+   "texte": "Routard.com — « Île Callot » (baie de Morlaix, Finistère)",
+   "editeur": "routard.com",
+   "url": "https://www.routard.com/fr/guide/france/bretagne/finistere/baie-de-morlaix/ile-callot",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "non nommé (rédaction du Routard)",
+    "date": "non donnée",
+    "url_lue": "https://www.routard.com/fr/guide/france/bretagne/finistere/baie-de-morlaix/ile-callot",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "guide de voyage",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "guide de voyage : aucun coefficient précisé pour la durée d'accès ; ne parle que de pêche à pied",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« La chaussée submersible qui la relie au port de Carantec », « praticable uniquement à marée basse » ; « environ deux heures avant et jusqu'à deux heures après l'heure de basse mer » ; voiture interdite en juillet et août et les week-ends de grandes marées",
+    "bar_au_poste": false
+   }
   }
  ]
 }

@@ -1,14 +1,14 @@
 {
  "//": "Registre central des spots V3 (phase 5). Généré par scripts/registre-spots.mjs à partir de data/spots/fiches/ ; ne pas modifier à la main.",
  "totaux": {
-  "spots": 98,
+  "spots": 103,
   "parOrigine": {
    "v2_preserved": 66,
-   "v3_researched": 32
+   "v3_researched": 37
   },
   "parStatut": {
    "a_verifier": 63,
-   "candidate": 32,
+   "candidate": 37,
    "TOP_TIER": 2,
    "corroboree": 1
   },
@@ -77,6 +77,26 @@
    "inconnus": 9,
    "anomalies": 0,
    "guide_v2": "pirou"
+  },
+  {
+   "id": "arcouest",
+   "name": "Pointe de l'Arcouest",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.820237,
+   "lon": -3.011723,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
   },
   {
    "id": "armorique",
@@ -223,6 +243,26 @@
    "guide_v2": "logonna"
   },
   {
+   "id": "berchis",
+   "name": "Pointe du Berchis",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.582441,
+   "lon": -2.905749,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "bihit",
    "name": "Pointe de Bihit",
    "origin": "v3_researched",
@@ -303,6 +343,26 @@
    "inconnus": 9,
    "anomalies": 0,
    "guide_v2": "audierne"
+  },
+  {
+   "id": "callot",
+   "name": "Carantec : île Callot",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.687168,
+   "lon": -3.924373,
+   "precision_m": 1500,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.25,
+   "inconnus": 24,
+   "anomalies": 1
   },
   {
    "id": "camfrout",
@@ -550,6 +610,26 @@
    "inconnus": 6,
    "anomalies": 0,
    "guide_v2": "logonna"
+  },
+  {
+   "id": "etel",
+   "name": "Étel : embouchure et estuaire",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.660117,
+   "lon": -3.213925,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 7,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
   },
   {
    "id": "feunteunaod",
@@ -1317,6 +1397,26 @@
    "inconnus": 8,
    "anomalies": 0,
    "guide_v2": "crozon"
+  },
+  {
+   "id": "penvins",
+   "name": "Pointe de Penvins",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.493584,
+   "lon": -2.681007,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
   },
   {
    "id": "penze",

@@ -1221,25 +1221,26 @@
   }
  },
  "e9_admissibiliteStatique": {
-  "fiches": 98,
+  "fiches": 103,
   "fichesV2": 66,
   "peuventEtreSAFE": 0,
   "dontV2": 0,
   "lesquelles": [],
   "raisonsParFiche": {
-   "engagement": 32,
-   "accesMaree": 75,
-   "fenetreSecurite": 22,
-   "houleMax": 32,
-   "reglementation": 35
+   "engagement": 37,
+   "accesMaree": 79,
+   "fenetreSecurite": 23,
+   "houleMax": 37,
+   "reglementation": 40
   },
   "combinaisons": {
    "fenetreSecurite+reglementation": 14,
    "accesMaree+reglementation": 13,
+   "engagement+accesMaree+houleMax+reglementation": 12,
    "accesMaree": 31,
    "fenetreSecurite": 8,
    "engagement+accesMaree+houleMax": 23,
-   "engagement+accesMaree+houleMax+reglementation": 8,
+   "engagement+fenetreSecurite+houleMax+reglementation": 1,
    "engagement+houleMax": 1
   }
  }

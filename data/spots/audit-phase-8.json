@@ -1,7 +1,7 @@
 {
  "//": "Audit stratifié de la phase 8 V3. Régénérer : node scripts/audit-fiches-phase-8.mjs. Lecture : docs/validation/AUDIT-FICHES-PHASE-8.md",
- "fiches": 98,
- "tirees": 85,
+ "fiches": 103,
+ "tirees": 90,
  "strates": {
   "1-top-tier-corroboree": {
    "fiches": 3,
@@ -12,8 +12,8 @@
    "tirees": 15
   },
   "2b-engagement-inconnu": {
-   "fiches": 32,
-   "tirees": 32
+   "fiches": 37,
+   "tirees": 37
   },
   "3-contrainte-maree": {
    "fiches": 15,
@@ -29,22 +29,22 @@
   }
  },
  "constatsParCode": {
-  "P": 16,
-  "S": 42,
+  "P": 21,
+  "S": 43,
   "D": 0,
-  "M": 32,
-  "G": 85,
+  "M": 37,
+  "G": 90,
   "C": 0,
   "I": 3,
   "T": 0
  },
  "phasesNonDocumentees": {
-  "haute": 73,
-  "basse": 79,
-  "montante": 36,
-  "descendante": 45
+  "haute": 78,
+  "basse": 84,
+  "montante": 41,
+  "descendante": 50
  },
- "sourcesDistinctesCitees": 279,
+ "sourcesDistinctesCitees": 283,
  "sourcesDistinctesNonEvaluees": 174,
  "sitesIsolesSurToutesLesFiches": [
   "dinan",
@@ -90,6 +90,12 @@
   },
   {
    "id": "kermorvan",
+   "constats": [
+    "G : contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
+   ]
+  },
+  {
+   "id": "callot",
    "constats": [
     "G : contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
    ]
@@ -788,6 +794,50 @@
    ]
   },
   {
+   "id": "arcouest",
+   "nom": "Pointe de l'Arcouest",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "becdevir",
    "nom": "Pointe du Bec de Vir",
    "origine": "v3_researched",
@@ -910,6 +960,50 @@
    ]
   },
   {
+   "id": "berchis",
+   "nom": "Pointe du Berchis",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "bihit",
    "nom": "Pointe de Bihit",
    "origine": "v3_researched",
@@ -984,6 +1078,55 @@
      "code": "G",
      "grave": false,
      "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "callot",
+   "nom": "Carantec : île Callot",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": true,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:pecheaubar-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": true,
+     "texte": "contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
     }
    ]
   },
@@ -1170,6 +1313,50 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "etel",
+   "nom": "Étel : embouchure et estuaire",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 7,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
     {
      "code": "M",
      "grave": false,
@@ -1560,6 +1747,50 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "penvins",
+   "nom": "Pointe de Penvins",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
     {
      "code": "M",
      "grave": false,
