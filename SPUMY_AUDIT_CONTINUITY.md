@@ -20,9 +20,8 @@
 
 ## Checkpoint
 
-- Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
+- Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition n° 30 en brouillon.
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
-- Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
 - Contrôles : `npm run -s verifier` (toutes les suites, une ligne chacune) ; CI de chaque proposition (pare-feux, sabotage, bibliothèques, indicateurs).
 - Pare-feux : `docs/regles/PARE-FEUX.md` (50 règles), `docs/regles/EXIGENCES.md` (98 exigences), `docs/regles/KPI.md` (37 indicateurs, 10 sections). Crochets Git : `git config core.hooksPath .githooks` à chaque session.
@@ -56,7 +55,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 
 ## Prochaine action
 
-Étape : contrôle (`docs/phases/PHASE-10-SESSIONS.md`), par une session qui n'a rien construit. Estimation : 1 session de contrôle, 1 ou 2 de correction. Registre exécuté le 16 déc. : 76 exigences acceptées sur 82 (6 reportées par Félix), 170 critères verts sur 195 (25 reportés), 0 écart d'écran ; 18 suites citées à 0 ; CI verte sur `c0e24c5`.
+Étape : contrôle (`docs/phases/PHASE-10-SESSIONS.md`), par une session qui n'a rien construit. Estimation : 1 session de contrôle, 1 ou 2 de correction. Registre exécuté le 16 déc. (dans le dépôt, jamais avec un `node_modules` en lien : la construction diffère) : 76 exigences acceptées sur 82 (6 reportées par Félix), 170 critères verts sur 195 (25 reportés), 0 écart d'écran ; CI verte sur `c0e24c5`.
 1. Contrôle : suite complète, registre exécuté, captures de chaque écran (320, 390 px, ordinateur ; clair et foncé), 13 critères confrontés un à un, relecture par un agent séparé ; écrire `docs/rapports/v3/PHASE-10-CONTROLE.md`, puis `Étape : correction`.
 2. Questions à Félix, une à la fois. **Posée le 16 déc. 2026 (session n° 2)** : six postes de rade (pointe de l'Armorique, Bendy, Lauberlac'h, Moulin Mer, Térénez, Barnénez) sont « abri » en V2 et lus « roche » par la V3 ; recommandation : « abri », comme en V2. Après sa réponse : `"valeur": "abri"` dans `environment.milieu` de chaque fiche, liste du test T-MOT-09 (« type de côte des 66 spots V2 ») vidée, `epreuve-v10.json` relancé. Ensuite : l'analyse de photos de prises par la clé de l'utilisateur, « conservée » dans `docs/REQUIREMENTS.md` (frontières V2) mais absente des spécifications finales et de l'application V3.
 3. À dire au contrôle : captures avec un vent uniforme et un fond uni (météo simulée de `scripts/captures-v3.mjs`, changement refusé à la session n° 1).
