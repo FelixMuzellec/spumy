@@ -1,26 +1,31 @@
 {
-  "arbre": "9ce2754ae5444987",
-  "date": "2026-12-11 18:50 UTC",
+  "arbre": "082fc513f35b1dbd+modifié",
+  "date": "2026-12-16 16:41 UTC",
   "suites": {
+    "tests/acces-v3.mjs": {
+      "commande": "npm run -s test:acces-v3",
+      "code": 0,
+      "secondes": 61
+    },
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 82
+      "secondes": 167
     },
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 50
+      "secondes": 57
     },
     "tests/design-v3.mjs": {
       "commande": "npm run -s test:design-v3",
       "code": 0,
       "secondes": 0
     },
-    "tests/etude-moteur-bord.mjs": {
-      "commande": "npm run -s test:etude-moteur",
+    "tests/journal-v3.mjs": {
+      "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 25
+      "secondes": 1
     },
     "tests/journee-v3.mjs": {
       "commande": "npm run -s test:journee-v3",
@@ -40,22 +45,27 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 2
+      "secondes": 3
     },
     "tests/pare-feux.mjs": {
       "commande": "npm run -s test:pare-feux",
       "code": 0,
       "secondes": 1
     },
+    "tests/perf-v3.mjs": {
+      "commande": "npm run -s test:perf-v3",
+      "code": 0,
+      "secondes": 37
+    },
     "tests/presentation-v3.mjs": {
       "commande": "npm run -s test:presentation-v3",
       "code": 0,
-      "secondes": 0
+      "secondes": 1
     },
-    "tests/prototype-v3.mjs": {
-      "commande": "npm run -s test:prototype-v3",
+    "tests/recette-v3.mjs": {
+      "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 26
+      "secondes": 44
     },
     "tests/services-v3.mjs": {
       "commande": "npm run -s test:services-v3",
@@ -70,17 +80,17 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 18
+      "secondes": 24
     },
     "tests/spots-v3.mjs": {
       "commande": "npm run -s test:spots-v3",
       "code": 0,
-      "secondes": 1
+      "secondes": 2
     },
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 9
+      "secondes": 10
     }
   }
 }

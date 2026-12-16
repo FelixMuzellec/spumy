@@ -56,8 +56,8 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 
 ## Prochaine action
 
-Étape : construction (`docs/phases/PHASE-10-SESSIONS.md`). Estimation : 1 session de contrôle, 1 ou 2 de correction. Reste à faire, sans rien refaire :
-1. `node scripts/ecarts.mjs --executer` dans une copie de travail, CI verte, puis `Étape : contrôle`.
+Étape : contrôle (`docs/phases/PHASE-10-SESSIONS.md`), par une session qui n'a rien construit. Estimation : 1 session de contrôle, 1 ou 2 de correction. Registre exécuté le 16 déc. : 76 exigences acceptées sur 82 (6 reportées par Félix), 170 critères verts sur 195 (25 reportés), 0 écart d'écran ; 18 suites citées à 0 ; CI verte sur `c0e24c5`.
+1. Contrôle : suite complète, registre exécuté, captures de chaque écran (320, 390 px, ordinateur ; clair et foncé), 13 critères confrontés un à un, relecture par un agent séparé ; écrire `docs/rapports/v3/PHASE-10-CONTROLE.md`, puis `Étape : correction`.
 2. Questions à Félix, une à la fois. **Posée le 16 déc. 2026 (session n° 2)** : six postes de rade (pointe de l'Armorique, Bendy, Lauberlac'h, Moulin Mer, Térénez, Barnénez) sont « abri » en V2 et lus « roche » par la V3 ; recommandation : « abri », comme en V2. Après sa réponse : `"valeur": "abri"` dans `environment.milieu` de chaque fiche, liste du test T-MOT-09 (« type de côte des 66 spots V2 ») vidée, `epreuve-v10.json` relancé. Ensuite : l'analyse de photos de prises par la clé de l'utilisateur, « conservée » dans `docs/REQUIREMENTS.md` (frontières V2) mais absente des spécifications finales et de l'application V3.
 3. À dire au contrôle : captures avec un vent uniforme et un fond uni (météo simulée de `scripts/captures-v3.mjs`, changement refusé à la session n° 1).
 Rien publié ; ni phase 11, ni fusion dans `main`.
