@@ -572,6 +572,253 @@
    "date": "2026-12-16",
    "un_seul_editeur": "aucoindepeche.fr (« Pointe Sud d'Arzon » : lieu peu précis, pointe à choisir parmi les toponymes) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
    "sans_position": "l'éditeur ne nomme pas la pointe : aucun toponyme IGN ne peut être choisi sans deviner (16 déc. 2026) ; pas de fiche tant que le poste n'est pas nommé"
+  },
+  {
+   "id": "renote",
+   "nom": "Île Renote (Trégastel)",
+   "requete": "Île Renote",
+   "departement": "22",
+   "milieu": "presqu'île rocheuse et algues, côte de Granit rose",
+   "autres_requetes": [
+    "Ile Renote"
+   ],
+   "requetes_adresse": [
+    "Île Renote, Trégastel"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "corbeau",
+   "nom": "Île Grande : Porz Gélen",
+   "requete": "Porz Gelen",
+   "departement": "22",
+   "milieu": "sable peu profond et roche au nord-ouest de l'Île Grande (Pleumeur-Bodou)",
+   "autres_requetes": [
+    "Porz Gélen",
+    "Plage de Porz Gelen",
+    "Île Grande"
+   ],
+   "requetes_adresse": [
+    "Porz Gelen, Pleumeur-Bodou",
+    "Île Grande, Pleumeur-Bodou"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "talut",
+   "nom": "Pointe du Talut (Belle-Île)",
+   "requete": "Pointe du Talut",
+   "departement": "56",
+   "milieu": "pointe rocheuse de la côte sauvage (Bangor)",
+   "autres_requetes": [
+    "Pointe du Talus"
+   ],
+   "requetes_adresse": [
+    "Le Talut, Bangor"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "arzic",
+   "nom": "Pointe d'Arzic et Port Blanc (Belle-Île)",
+   "requete": "Pointe d'Arzic",
+   "departement": "56",
+   "milieu": "plage et pointe du sud de Belle-Île (Locmaria)",
+   "autres_requetes": [
+    "Port Blanc"
+   ],
+   "requetes_adresse": [
+    "Port Blanc, Locmaria"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "bangor",
+   "nom": "Île de Bangor (Belle-Île)",
+   "requete": "Île de Bangor",
+   "departement": "56",
+   "milieu": "falaise et îlot de la côte sauvage (Bangor)",
+   "autres_requetes": [
+    "Ile de Bangor"
+   ],
+   "requetes_adresse": [],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "saintnicolas",
+   "nom": "Port Saint-Nicolas (Groix)",
+   "requete": "Port Saint-Nicolas",
+   "departement": "56",
+   "milieu": "port-abri et pointes rocheuses du sud de Groix",
+   "autres_requetes": [
+    "Pointe Saint-Nicolas",
+    "Port-Saint-Nicolas"
+   ],
+   "requetes_adresse": [
+    "Port Saint-Nicolas, Groix"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "croixgroix",
+   "nom": "Pointe de la Croix (Groix)",
+   "requete": "Pointe de la Croix",
+   "departement": "56",
+   "milieu": "plage et pointe de l'est de Groix",
+   "autres_requetes": [],
+   "requetes_adresse": [],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "saintjacques",
+   "nom": "Pointe de Saint-Jacques (Sarzeau)",
+   "requete": "Pointe de Saint-Jacques",
+   "departement": "56",
+   "milieu": "pointe et plage de la côte océane de Rhuys",
+   "autres_requetes": [
+    "Pointe Saint-Jacques",
+    "Saint-Jacques"
+   ],
+   "requetes_adresse": [
+    "Saint-Jacques, Sarzeau"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "grandrohu",
+   "nom": "Grand Rohu (Saint-Gildas-de-Rhuys)",
+   "requete": "Grand Rohu",
+   "departement": "56",
+   "milieu": "plage et roches de la côte océane de Rhuys",
+   "autres_requetes": [
+    "Le Grand Rohu",
+    "Plage du Rohu",
+    "Le Rohu"
+   ],
+   "requetes_adresse": [
+    "Le Rohu, Saint-Gildas-de-Rhuys"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "tourchausey",
+   "nom": "Chausey : pointe de la Tour",
+   "requete": "Pointe de la Tour",
+   "departement": "50",
+   "milieu": "pointe rocheuse de la Grande Île",
+   "autres_requetes": [
+    "Grande Île",
+    "Îles Chausey"
+   ],
+   "requetes_adresse": [
+    "Grande Île, Granville"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "kerbihan",
+   "nom": "Pointe de Kerbihan (La Trinité-sur-Mer)",
+   "requete": "Pointe de Kerbihan",
+   "departement": "56",
+   "milieu": "pointe de la rivière de Crac'h",
+   "autres_requetes": [
+    "Kerbihan"
+   ],
+   "requetes_adresse": [
+    "Kerbihan, La Trinité-sur-Mer"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "servel",
+   "nom": "Pointe de Servel (Lannion)",
+   "requete": "Pointe de Servel",
+   "departement": "22",
+   "milieu": "rochers de l'estuaire du Léguer",
+   "autres_requetes": [
+    "Pointe Servel",
+    "Servel"
+   ],
+   "requetes_adresse": [
+    "Pointe de Servel, Lannion",
+    "Servel, Lannion"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "landrellec",
+   "nom": "Pointe de Landrellec (Pleumeur-Bodou)",
+   "requete": "Pointe de Landrellec",
+   "departement": "22",
+   "milieu": "pointe rocheuse entre l'Île Grande et Trégastel",
+   "autres_requetes": [
+    "Landrellec"
+   ],
+   "requetes_adresse": [
+    "Landrellec, Pleumeur-Bodou"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "passagere",
+   "nom": "Pointe de la Passagère (Rance)",
+   "requete": "Pointe de la Passagère",
+   "departement": "35",
+   "milieu": "pointe de l'estuaire de la Rance, en amont du barrage",
+   "autres_requetes": [
+    "La Passagère",
+    "Passagère"
+   ],
+   "requetes_adresse": [
+    "La Passagère, Saint-Malo"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "vicomte",
+   "nom": "Pointe de la Vicomté (Dinard)",
+   "requete": "Pointe de la Vicomté",
+   "departement": "35",
+   "milieu": "pointe de l'embouchure de la Rance, en aval du barrage",
+   "autres_requetes": [
+    "La Vicomté"
+   ],
+   "requetes_adresse": [
+    "La Vicomté, Dinard"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
+  },
+  {
+   "id": "solidor",
+   "nom": "Cale sous la tour Solidor (Saint-Malo)",
+   "requete": "Tour Solidor",
+   "departement": "35",
+   "milieu": "cale de Saint-Servan, à l'embouchure de la Rance",
+   "autres_requetes": [
+    "Cale Solidor",
+    "Port Solidor"
+   ],
+   "requetes_adresse": [
+    "Cale Solidor, Saint-Malo",
+    "Tour Solidor, Saint-Malo"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)"
   }
  ]
 }

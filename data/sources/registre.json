@@ -1,27 +1,28 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 384,
+  "sources": 395,
   "aEvaluer": 258,
-  "avecUrl": 141,
-  "editeurs": 125,
-  "editeurClasse": 369,
-  "groupes": 107,
+  "avecUrl": 152,
+  "editeurs": 126,
+  "editeurClasse": 380,
+  "groupes": 108,
   "parFamille": {
    "1": 26,
    "2": 53,
    "3": 10,
-   "4": 264,
+   "4": 275,
    "6": 19,
    "non fixée": 12
   },
   "parType": {
-   "site, guide ou presse spécialisée": 282,
+   "site, guide ou presse spécialisée": 292,
    "institutionnel ou scientifique": 42,
    "texte réglementaire": 3,
    "administration": 5,
    "collectivité ou tourisme": 23,
    "forum ou communauté": 7,
+   "document officiel ou institutionnel": 1,
    "encyclopédie collaborative": 12,
    "associatif": 2,
    "cartographie": 4,
@@ -3891,6 +3892,33 @@
    }
   },
   {
+   "id": "src-edf-rance-securite",
+   "texte": "EDF — dépliant de sécurité de l'usine marémotrice de la Rance",
+   "editeur": "edf.fr",
+   "url": "https://www.edf.fr/sites/groupe/files/2024-12/usine-maremotice-rance-securite.pdf",
+   "type": "document officiel ou institutionnel",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "EDF",
+    "date": "fichier de décembre 2024 ; sans date écrite",
+    "url_lue": "https://www.edf.fr/sites/groupe/files/2024-12/usine-maremotice-rance-securite.pdf",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "consignes de l'exploitant",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "ne parle pas du bar ; zones autorisées sur le barrage fixées par un arrêté préfectoral non lu",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« La pêche à la ligne est possible sur le barrage de la Rance » ; très forts courants créés par l'usine ; zone balisée par des bouées rouges : « Il est interdit d'y pénétrer »",
+    "bar_au_poste": false
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:edf-fr"
+  },
+  {
    "id": "src-en-wikipedia-org-5f5106",
    "texte": "en.wikipedia.org — Pointe des Espagnols : « Formed by a cliff that is more than 60m high », vers le nord-est par le rocher de la Cormorandière",
    "editeur": "en.wikipedia.org",
@@ -5786,6 +5814,43 @@
    }
   },
   {
+   "id": "src-lcsm-grand-rohu",
+   "texte": "lechasseursousmarin.com — zone « Grand Rohu » (Saint-Gildas-de-Rhuys)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/grand-rohu/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 14 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/grand-rohu/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« vous pourrez pêcher bars, mulets, plats, seiches et crustacés » ; « Partez à l'étale de basse mer ou pendant la montante depuis la plage »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
    "id": "src-lcsm-gwin-zegal",
    "texte": "lechasseursousmarin.com — zone « Gwin Zégal » (Plouha)",
    "editeur": "lechasseursousmarin.com",
@@ -5812,6 +5877,43 @@
    "utilise_par": [
     "spot:gwinzegal"
    ],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-ile-de-bangor",
+   "texte": "lechasseursousmarin.com — zone « Île de Bangor » (Bangor, Belle-Île)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/ile-de-bangor/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 13 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/ile-de-bangor/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« des bars et mulets de passage » ; mise à l'eau au pied de la falaise, selon la légende de la photo",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -5864,6 +5966,43 @@
    }
   },
   {
+   "id": "src-lcsm-ile-grande-le-corbeau",
+   "texte": "lechasseursousmarin.com — zone « Île Grande - Le Corbeau » (Pleumeur-Bodou)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/ile-grande-le-corbeau/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 20 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/ile-grande-le-corbeau/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« une pêche de plats, bars et mulets » ; « depuis la petite rampe de mise à l'eau au nord de la plage de Porz Gélen »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
    "id": "src-lcsm-ile-percee",
    "texte": "lechasseursousmarin.com — zone « Île Percée » (Moëlan-sur-Mer)",
    "editeur": "lechasseursousmarin.com",
@@ -5890,6 +6029,43 @@
    "utilise_par": [
     "spot:ilepercee"
    ],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-ile-renote",
+   "texte": "lechasseursousmarin.com — zone « Île Renote » (Trégastel)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/ile-renote/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Jean-Pierre Juges",
+    "date": "mise à jour le 20 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/ile-renote/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« les grandes algues japonaises qui peuvent cacher des bars de belle taille » ; « marchez une dizaine de minutes jusqu'à la plage en pointe nord-est de l'île Renote »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -5968,6 +6144,43 @@
    "utilise_par": [
     "spot:gatteville"
    ],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-pointe-darzic",
+   "texte": "lechasseursousmarin.com — zone « Pointe d'Arzic » (Locmaria, Belle-Île)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/pointe-darzic/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 13 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/pointe-darzic/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« dorades grises et de bars face à la plage » ; « sur la plage de Port Blanc »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6176,6 +6389,43 @@
    }
   },
   {
+   "id": "src-lcsm-pointe-de-la-croix",
+   "texte": "lechasseursousmarin.com — zone « Pointe de la Croix » (Groix)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/pointe-de-la-croix/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 13 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/pointe-de-la-croix/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« des bancs de petits bars (jusqu'à 1 kg) » ; « depuis la petite plage au pied du village de vacances du VVF »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
    "id": "src-lcsm-pointe-de-la-loge",
    "texte": "lechasseursousmarin.com — zone « Pointe de la Loge » (Cosqueville)",
    "editeur": "lechasseursousmarin.com",
@@ -6241,6 +6491,43 @@
    "utilise_par": [
     "spot:mouliere"
    ],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-pointe-de-la-tour-grande-ile-de-chausey",
+   "texte": "lechasseursousmarin.com — zone « Pointe de la Tour - Grande île de Chausey » (Granville)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/pointe-de-la-tour-grande-ile-de-chausey/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Jacques Dardenne",
+    "date": "mise à jour le 9 décembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/pointe-de-la-tour-grande-ile-de-chausey/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« Bars, mulets et grosses vieilles circulent aussi » ; « en partant de l'une des plages de la Grande Île »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6512,6 +6799,43 @@
    "utilise_par": [
     "spot:querqueville"
    ],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-pointe-de-saint-jacques",
+   "texte": "lechasseursousmarin.com — zone « Pointe de Saint-Jacques » (Sarzeau)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/pointe-de-saint-jacques/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 14 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/pointe-de-saint-jacques/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« une faune variée et abondante : bar, mulet, rouget, congre » ; « Depuis la petite plage de sable à l'ouest de la pointe de Saint-Jacques »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -6824,6 +7148,80 @@
    "utilise_par": [
     "spot:meinga"
    ],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-pointe-du-talut",
+   "texte": "lechasseursousmarin.com — zone « Pointe du Talut » (Bangor, Belle-Île)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/pointe-du-talut/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Hugues Maldent",
+    "date": "mise à jour le 13 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/pointe-du-talut/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« Mulets et bars de passage sont aussi possibles » ; « descente franche mais non dangereuse par le sentier, côté nord de la pointe »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:lechasseursousmarin-com",
+   "editeur_classe": {
+    "nature": "site de chasse sous-marine",
+    "domaines": [
+     "présence d'espèces",
+     "fonds"
+    ],
+    "limites": "observation sous l'eau, pas de la pêche du bord",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-lcsm-pointe-saint-nicolas",
+   "texte": "lechasseursousmarin.com — zone « Pointe Saint-Nicolas » (Groix)",
+   "editeur": "lechasseursousmarin.com",
+   "url": "https://www.lechasseursousmarin.com/zones/pointe-saint-nicolas/",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Xavier Maldent",
+    "date": "mise à jour le 13 novembre 2025",
+    "url_lue": "https://www.lechasseursousmarin.com/zones/pointe-saint-nicolas/",
+    "lecture": "extrait public de la page (outil de lecture)",
+    "methode": "fiche de zone et de parcours de chasse sous-marine",
+    "precision": "zone nommée",
+    "independance": "groupe de l'éditeur",
+    "limites": "observation sous l'eau en chasse sous-marine (parcours à la palme depuis le bord), pas pêche au leurre du bord ; seule l'introduction publique est lue, le détail réservé aux abonnés ne l'est pas",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-16",
+    "affirmation": "« gros bars à trou, mulets, balistes, sars » ; « De la plage du port Saint-Nicolas »",
+    "bar_au_poste": true
+   },
+   "manuelle": true,
+   "utilise_par": [],
    "groupe": "editeur:lechasseursousmarin-com",
    "editeur_classe": {
     "nature": "site de chasse sous-marine",
@@ -9332,7 +9730,7 @@
     "limites": "liste ancienne ; nom seul",
     "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
     "consulte_le": "2026-11-23",
-    "affirmation": "liste qui cite « La Pointe du Château à Plougrescant », « La Pointe de Bihit à Trébeurden », « Pointe du Dourvin », « Les Alentours de Bréhec », « Cap Fréhél » ; « La pointe de Pordic au dessus de la Plage des Rosaires » ; « La pointe du Bec de Vir » ; « L'anse des Sévignés près du cap Fréhél »",
+    "affirmation": "liste qui cite « La Pointe du Château à Plougrescant », « La Pointe de Bihit à Trébeurden », « Pointe du Dourvin », « Les Alentours de Bréhec », « Cap Fréhél » ; « La pointe de Pordic au dessus de la Plage des Rosaires » ; « La pointe du Bec de Vir » ; « L'anse des Sévignés près du cap Fréhél » ; relue le 16 déc. 2026 : « Les Rochers de la pointe Servel à Lannion », « Pointe de Landrellec à Pleumeur-Bodou », « Le Trieux »",
     "bar_au_poste": false
    },
    "type": "site, guide ou presse spécialisée",
@@ -9460,7 +9858,7 @@
     "limites": "liste ancienne ; nom seul, espèce rarement donnée",
     "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
     "consulte_le": "2026-11-23",
-    "affirmation": "liste qui cite, à Saint-Malo, « Pointe du christ », « Pointe de la Varde », « Le Petit Bé », « Le môle », « La cale qui se trouve sous la Tour Solidor », et ailleurs « Pointe du Meinga à Saint-Coulomb », « Pointe du Décolle à Saint Lunaire » ; « Entre la pointe du Grouin et l'île des Landes (maquereau) » ; « La pointe de la Moulière »",
+    "affirmation": "liste qui cite, à Saint-Malo, « Pointe du christ », « Pointe de la Varde », « Le Petit Bé », « Le môle », « La cale qui se trouve sous la Tour Solidor », et ailleurs « Pointe du Meinga à Saint-Coulomb », « Pointe du Décolle à Saint Lunaire » ; « Entre la pointe du Grouin et l'île des Landes (maquereau) » ; « La pointe de la Moulière » ; relue le 16 déc. 2026 : « Pointe de la Passagère dans la Rance », « Pointe de la Vicomté », « La cale qui se trouve sous la Tour Solidor »",
     "bar_au_poste": false
    },
    "famille": 4,
@@ -9503,7 +9901,7 @@
     "limites": "liste ancienne ; nom seul",
     "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
     "consulte_le": "2026-11-23",
-    "affirmation": "liste qui cite « Pointe du Percho », « Pointe du Conguel », « La pointe de Saint Colomban », « Pointe du Berchis », « Roches de Toulhars » (Larmor-Plage) ; « Embouchure de la rivière d'Etel » ; « La pointe de Penvins » ; « Pointe des Chats »",
+    "affirmation": "liste qui cite « Pointe du Percho », « Pointe du Conguel », « La pointe de Saint Colomban », « Pointe du Berchis », « Roches de Toulhars » (Larmor-Plage) ; « Embouchure de la rivière d'Etel » ; « La pointe de Penvins » ; « Pointe des Chats » ; relue le 16 déc. 2026 : « Pointe de Kerbihan à La Trinité-sur-Mer », « L'estuaire de la Vilaine »",
     "bar_au_poste": false
    },
    "type": "site, guide ou presse spécialisée",

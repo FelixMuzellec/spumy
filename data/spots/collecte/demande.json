@@ -1,11 +1,10 @@
 {
- "//": "Demande du 16 déc. 2026 (reprise de conformité de la phase 10) : accès (parkings, marche) et risques officiels des cinq fiches créées ce jour (Étel, Berchis, Penvins, Arcouest, île Callot) ; position IGN des postes à un seul éditeur gardés par décision de Félix (11 déc. 2026, vers 10 h 51 ; data/spots/candidats-v3.json).",
+ "//": "Demande du 16 déc. 2026, seconde (reprise de conformité de la phase 10) : position IGN des seize postes à un seul éditeur trouvés dans les huit zones restantes, à Groix, Belle-Île et Rhuys ; accès et risques de Pont-Lorois, Kerners, Port-Blanc et Penboc'h.",
  "ids": [
-  "etel",
-  "berchis",
-  "penvins",
-  "arcouest",
-  "callot"
+  "pontlorois",
+  "kerners",
+  "portblanc56",
+  "penboch"
  ],
  "requetes": {},
  "photos": false,

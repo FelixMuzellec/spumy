@@ -187,7 +187,10 @@
    "departement": "56",
    "etat": "recherchee",
    "fiches": [],
-   "candidats": [],
+   "candidats": [
+    "saintjacques",
+    "grandrohu"
+   ],
    "recherches": [
     {
      "date": "2026-12-11",
@@ -214,6 +217,42 @@
       }
      ],
      "conclusion": "Trois zones nommées par un seul éditeur : second éditeur à chercher."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "presqu'île de Rhuys Grand Mont, Grand Rohu, Saint-Jacques (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-de-saint-jacques/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/grand-rohu/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-du-grand-mont/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de Saint-Jacques",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (saintjacques)"
+      },
+      {
+       "nom": "Grand Rohu",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (grandrohu)"
+      },
+      {
+       "nom": "Pointe du Grand Mont",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur ; l'extrait public ne nomme pas le bar : pas de candidat"
+      }
+     ],
+     "conclusion": "Deux postes atteignables du bord."
     }
    ]
   },
@@ -226,7 +265,10 @@
    "fiches": [
     "chatsgroix"
    ],
-   "candidats": [],
+   "candidats": [
+    "saintnicolas",
+    "croixgroix"
+   ],
    "recherches": [
     {
      "date": "2026-12-11",
@@ -257,6 +299,42 @@
       }
      ],
      "conclusion": "Une fiche (pointe des Chats). Trois autres pointes nommées par un seul éditeur ; l'office de tourisme dit seulement que « tous les coins sont bons »."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Groix Port Saint-Nicolas pointe de la Croix Pen Men (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-de-pen-men/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-saint-nicolas/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-de-la-croix/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Port Saint-Nicolas",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (saintnicolas)"
+      },
+      {
+       "nom": "Pointe de la Croix",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (croixgroix)"
+      },
+      {
+       "nom": "Pointe de Pen Men",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "« La zone n'est accessible qu'en bateau » : poste BATEAU, à reprendre avec le mode bateau"
+      }
+     ],
+     "conclusion": "Deux postes atteignables du bord, un poste bateau."
     }
    ]
   },
@@ -269,7 +347,11 @@
    "fiches": [
     "poulains"
    ],
-   "candidats": [],
+   "candidats": [
+    "talut",
+    "arzic",
+    "bangor"
+   ],
    "recherches": [
     {
      "date": "2026-12-11",
@@ -300,6 +382,50 @@
       }
      ],
      "conclusion": "Une fiche (pointe des Poulains). Quatre zones nommées par un seul éditeur ; un guide de pêche du bord exerce sur l'île sans nommer ses postes."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Belle-Île pointe du Talut, pointe d'Arzic, île de Bangor, anse du Vazen (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-du-talut/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-darzic/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/ile-de-bangor/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/anse-de-vazen/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe du Talut",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (talut)"
+      },
+      {
+       "nom": "Pointe d'Arzic",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (arzic)"
+      },
+      {
+       "nom": "Île de Bangor",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (bangor)"
+      },
+      {
+       "nom": "Anse du Vazen",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur ; l'extrait public ne nomme pas le bar : pas de candidat"
+      }
+     ],
+     "conclusion": "Trois postes atteignables du bord."
     }
    ]
   },
@@ -507,7 +633,7 @@
    "nom": "Rivière d'Auray",
    "type": "estuaire",
    "departement": "56",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
    "candidats": [],
    "recherches": [
@@ -521,19 +647,42 @@
       "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
      ],
      "trouve": [],
-     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/morbihan-spots-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Cale de Locmariaquer",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "une cale de mise à l'eau, pas un poste"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé dans la rivière d'Auray par les éditeurs lus."
     }
-   ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)"
+   ]
   },
   {
    "id": "riviere-crach",
    "nom": "Rivière de Crac'h (La Trinité-sur-Mer)",
    "type": "estuaire",
    "departement": "56",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
-   "candidats": [],
+   "candidats": [
+    "kerbihan"
+   ],
    "recherches": [
     {
      "date": "2026-12-16",
@@ -545,17 +694,38 @@
       "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
      ],
      "trouve": [],
-     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/morbihan-spots-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de Kerbihan à La Trinité-sur-Mer",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (kerbihan)"
+      }
+     ],
+     "conclusion": "Un poste nommé, à un seul éditeur."
     }
-   ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)"
+   ]
   },
   {
    "id": "vilaine",
    "nom": "Estuaire de la Vilaine (Pénestin)",
    "type": "estuaire",
    "departement": "56",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
    "candidats": [],
    "recherches": [
@@ -569,10 +739,31 @@
       "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
      ],
      "trouve": [],
-     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/morbihan-spots-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "L'estuaire de la Vilaine",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur ; estuaire entier, aucun poste nommé : aucune position ne peut être choisie sans deviner"
+      }
+     ],
+     "conclusion": "L'estuaire est cité, sans poste."
     }
-   ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)"
+   ]
   },
   {
    "id": "glenan",
@@ -800,6 +991,26 @@
       }
      ],
      "conclusion": "Un éditeur confirmé ; la zone du second éditeur est à lire avant toute fiche."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Île Callot Carantec chasse sous-marine parcours bars mise à l'eau (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/ile-callot/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Île Callot",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "départ à pied par la route submersible, « 2 à 3 h avant la basse mer » ; l'extrait public ne nomme pas le bar : ne compte pas comme second éditeur du bar"
+      }
+     ],
+     "conclusion": "La fiche reste à un seul éditeur."
     }
    ]
   },
@@ -943,7 +1154,7 @@
    "nom": "Estuaires du Trieux et du Jaudy",
    "type": "estuaire",
    "departement": "22",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
    "candidats": [],
    "recherches": [
@@ -957,19 +1168,56 @@
       "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
      ],
      "trouve": [],
-     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/cotes-darmor-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Le Trieux",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur ; rivière entière, aucun poste nommé"
+      },
+      {
+       "nom": "Pointe de l'Arcouest",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "fiche arcouest, à l'embouchure du Trieux"
+      },
+      {
+       "nom": "La Pointe du Château à Plougrescant",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "fiche plougrescant, à l'ouest du Jaudy"
+      }
+     ],
+     "conclusion": "Le Trieux est cité, sans poste ; les deux pointes voisines ont leur fiche."
     }
-   ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)"
+   ]
   },
   {
    "id": "leguer",
    "nom": "Estuaire du Léguer",
    "type": "estuaire",
    "departement": "22",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
-   "candidats": [],
+   "candidats": [
+    "servel"
+   ],
    "recherches": [
     {
      "date": "2026-12-16",
@@ -981,10 +1229,31 @@
       "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
      ],
      "trouve": [],
-     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/cotes-darmor-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Les Rochers de la pointe Servel à Lannion",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (servel)"
+      }
+     ],
+     "conclusion": "Un poste nommé, à un seul éditeur."
     }
    ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)",
    "note": "le plus long trou du catalogue (Locquirec → Plougrescant), mesuré le 26 nov. 2026"
   },
   {
@@ -992,9 +1261,13 @@
    "nom": "Île Grande, Île Milliau, Île Renote",
    "type": "île",
    "departement": "22",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
-   "candidats": [],
+   "candidats": [
+    "renote",
+    "corbeau",
+    "landrellec"
+   ],
    "recherches": [
     {
      "date": "2026-12-16",
@@ -1006,10 +1279,55 @@
       "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
      ],
      "trouve": [],
-     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Île Grande Île Milliau Île Renote Côtes-d'Armor zone parcours bars (lechasseursousmarin.com)",
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/ile-renote/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/ile-milliau/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/ile-grande-le-corbeau/ (extrait public)",
+      "https://mieuxpecher.com/cotes-darmor-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Île Renote",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (renote)"
+      },
+      {
+       "nom": "Île Grande, Porz Gélen",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (corbeau)"
+      },
+      {
+       "nom": "Pointe de Landrellec",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (landrellec)"
+      },
+      {
+       "nom": "Île Milliau",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur ; départ à pied, mais l'extrait public ne nomme pas le bar : pas de candidat"
+      }
+     ],
+     "conclusion": "Trois postes nommés, chacun par un éditeur."
     }
    ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)",
    "note": "zones de lechasseursousmarin.com ; pecheaubar.com cite Trébeurden et Ploumanac'h (zone)"
   },
   {
@@ -1017,9 +1335,13 @@
    "nom": "Estuaire de la Rance",
    "type": "estuaire",
    "departement": "35",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
-   "candidats": [],
+   "candidats": [
+    "passagere",
+    "vicomte",
+    "solidor"
+   ],
    "recherches": [
     {
      "date": "2026-12-16",
@@ -1040,10 +1362,52 @@
        "statut": "« La pêche à la ligne est possible sur le barrage de la Rance », dans les zones fixées par un arrêté préfectoral ; le bar n'est pas cité ; forts courants de l'usine : aucun éditeur de pêche, pas de candidat"
       }
      ],
-     "conclusion": "Un lieu de pêche à la ligne autorisé (barrage), sans éditeur qui y nomme le bar. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Un lieu de pêche à la ligne autorisé (barrage), sans éditeur qui y nomme le bar. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/ille-et-vilaine-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de la Passagère dans la Rance",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (passagere)"
+      },
+      {
+       "nom": "Pointe de la Vicomté",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (vicomte)"
+      },
+      {
+       "nom": "Cale sous la Tour Solidor",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (solidor)"
+      },
+      {
+       "nom": "Digues de la Rance",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "un seul éditeur ; lieu peu précis"
+      }
+     ],
+     "conclusion": "Trois postes nommés, chacun par un éditeur ; le barrage commande la marée en amont."
     }
-   ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)"
+   ]
   },
   {
    "id": "tatihou",
@@ -1062,9 +1426,11 @@
    "nom": "Îles Chausey",
    "type": "île",
    "departement": "50",
-   "etat": "a_rechercher",
+   "etat": "recherchee",
    "fiches": [],
-   "candidats": [],
+   "candidats": [
+    "tourchausey"
+   ],
    "recherches": [
     {
      "date": "2026-12-16",
@@ -1085,10 +1451,29 @@
        "statut": "zone interdite, sauf lignes tenues à la main : une règle, pas un poste"
       }
      ],
-     "conclusion": "Le bar est cité autour de l'archipel, sans poste nommé ni mode (bord ou bateau) précisé. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). La zone reste « à rechercher »."
+     "conclusion": "Le bar est cité autour de l'archipel, sans poste nommé ni mode (bord ou bateau) précisé. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-de-la-tour-grande-ile-de-chausey/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de la Tour, Grande Île",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (tourchausey) ; départ d'une plage de l'île"
+      }
+     ],
+     "conclusion": "Un poste atteignable du bord, une fois sur l'île ; la traversée n'est jamais comptée comme de la route."
     }
    ],
-   "echeance": "phase 10, reprise de conformité (prochaine session de construction)",
    "note": "accès en bateau : à classer bord ou bateau"
   }
  ]
