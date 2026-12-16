@@ -65,12 +65,16 @@ export async function meteoDesSpots(spots, o) {
   const series = {};
   /** @type {Record<string, { ageMs: number, source: string, recupereLe: number } | null>} */
   const infos = {};
+  /** Affichage seulement (air, pression, pluie), hors du moteur. @type {Record<string, { t: number[], air: (number | null)[], pression: (number | null)[], pluie: (number | null)[] } | null>} */
+  const details = {};
   for (const s of spots) {
     const m = r.parId[s.id];
     series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe }) : null;
+    const h = m?.principal?.hourly;
+    details[s.id] = h ? { t: h.time, air: h.temperature_2m, pression: h.pressure_msl, pluie: h.precipitation } : null;
     infos[s.id] = m ? { ageMs: m.ageMs, source: m.source, recupereLe: m.recupereLe } : null;
   }
-  return { series, infos, erreurs: r.erreurs };
+  return { series, infos, details, erreurs: r.erreurs };
 }
 
 /** Géocodage IGN : lieux proposés { label, lat, lon } ; en échec, la liste est vide et l'erreur est rendue. @param {string} texte @param {{ fetch: IGN.Fetch, signal?: AbortSignal }} o */

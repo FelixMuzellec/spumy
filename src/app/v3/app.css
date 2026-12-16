@@ -13,6 +13,10 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 .mode6 a.mode6-l[aria-current="page"] { background: var(--v6-pill-on); color: var(--v6-pill-on-ink); font-weight: 700; }
 .leaflet-v3 { background: var(--v6-sea); font: inherit; }
 .leaflet-v3 .leaflet-tile-pane { filter: saturate(.85); }
+/* Thème sombre (« nuit marine ») : le Plan IGN n'existe qu'en clair ; ses tuiles sont inversées à l'écran, teintes gardées,
+   pour que l'en-tête, les noms et les boutons restent lisibles (Félix, 11 déc. 2026, 20 h 40 : clair et foncé). */
+:root[data-theme="dark"] .leaflet-v3 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.55) brightness(.82) contrast(.86); }
+:root[data-theme="dark"] .leaflet-v3 { background: var(--v6-sea); }
 .carte-v3 .ring { width: 48px; height: 48px; left: -24px; top: -24px; }          /* zone de toucher de 48 px (D-11) */
 .carte-v3 .ring .arc { width: 48px; height: 48px; }
 .carte-v3 .ring .v.mot { font-size: 11px; line-height: 1.05; max-width: 40px; text-align: center; white-space: normal; }
@@ -77,3 +81,35 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 .semaine-v3 .jour-v3 b:first-child { text-transform: capitalize; }
 /* Profil (PRO-03) : champ du nom et listes de choix, cibles de 48 px. */
 .champ-v3, .screen select { min-height: 48px; max-width: 100%; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); font: inherit; }
+/* Météo, vue conditions (P5) : heure choisie, jours, panneau, résumé du lieu. */
+.heure6 { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 999px; background: var(--v6-glass); border: 1px solid var(--v6-line-2); color: var(--v6-ink); }
+.heure6 b { font: 700 17px/1 var(--font-text); }
+.heure6 input { flex: 1; min-width: 0; height: 48px; margin: 0; accent-color: var(--v6-orange); cursor: pointer; }
+.heure6-now { min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--v6-ink); font: 600 14px/1 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.jours7 .chip6 { padding: 0 12px; }
+.alerte6 { position: static; display: flex; gap: 8px; align-items: flex-start; border-color: var(--danger-ink); font-weight: 600; }
+.alerte6 svg { flex: none; }
+.page-meteo .leaflet-v3 ~ canvas { z-index: 0; }
+.page-meteo .attrib { font-size: 12px; }
+.page-meteo .panel6 { top: calc(90px + env(safe-area-inset-top, 0px)); z-index: 8; }
+.p6-sec { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--v6-line); font-size: 14px; line-height: 1.3; }
+.p6-sec svg { flex: none; }
+.page-meteo .p6-src { margin-top: 0; }
+.inconnu6 { display: grid; place-items: center; color: var(--v6-ink-2); }
+.p6-fermer { min-height: 48px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--v6-line-2); background: none; color: var(--v6-ink); font: 600 15px/1 var(--font-text); cursor: pointer; }
+.res6 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.res6 li { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--v6-line); background: var(--v6-glass); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.res6 b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--v6-ink-2); }
+.fig6 { margin: 0; display: grid; gap: 8px; } .fig6 figcaption { font-weight: 700; } .fig6 svg { width: 100%; max-width: 640px; height: auto; }
+.suite6 { padding-top: 0; border-top: 0; }
+.ctx6 .why6 { border-top: 0; padding-top: 0; }
+.why6 summary { min-height: 48px; }
+[data-soleil] :is(.sec6, .panel6) :is(p, li, span, b, summary, a, figcaption, .src6, .ctx6, button, em), [data-soleil] .page-meteo :is(.attrib, .heure6-now, .rule6, .lg-note, .wind-ticks, .lg-body *) { font-size: max(16px, 1em); color: var(--v6-ink); }
+.page-meteo .attrib { left: 168px; max-width: none; }
+[data-soleil] .fig6 text { font-size: 16px; }
+@media (min-width: 1024px) { .carte-v3 .mapwrap6 .top6 { max-width: 480px; } }   /* bureau : l'en-tête ne couvre pas les spots */
+@media (max-width: 1023px) {   /* téléphone : source et âge du vent sur toute la largeur, sous la légende, jamais sur une pastille seule */
+  .page-meteo .attrib { left: 16px; right: 76px; bottom: 4px; text-align: left; padding: 2px 8px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink-2); text-shadow: none; }
+  .page-meteo .legend6 { bottom: 48px; }
+}
+.carte-v3 .panel6-h .ring { left: 0; top: 0; }

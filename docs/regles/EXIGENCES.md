@@ -6,10 +6,10 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 53
-- tenue sur le prototype : 7
+- acceptée : 58
+- tenue sur le prototype : 3
 - spécifiée et éprouvée sur l'étude : 6
-- écart : 14
+- écart : 13
 - à faire : 17
 - à décider : 1
 
@@ -46,7 +46,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | SEC-04 | 3 | acceptée | `tests/moteur-bord-v3.mjs`, `tests/bord-v3.mjs` |
 | SEC-05 | 6, 9 | écart, acceptation finale en phase 13 | seuils BORD validés (13 nov. 2026) ; seuils BATEAU (questions 16 à 25) toujours à valider par Félix (BAT-04) ; aucune mise en ligne de la V3 avant ; `docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md` |
 | MAP-01 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
-| MAP-02 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
+| MAP-02 | 3 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) ; « à vérifier » n'est plus un signe de la carte (Félix, 11 déc. 2026, 1 h 08) |
 | MAP-03 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | MAP-04 | 10 | acceptée | `tests/bord-v3.mjs`, `tests/journee-v3.mjs` |
 | MAP-05 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
@@ -83,11 +83,11 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | BAT-08 | 3 | écart, acceptation finale en phase 12 | aucune donnée BORD dans BATEAU : tenu par les couches (tests/layers.mjs) ; le test de tâche 6 auprès d'utilisateurs n'a pas été mené (hypothèse H6 « À VALIDER », docs/design/DISCOVERY.md) ; `tests/layers.mjs` |
 | BAT-09 | 3, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 13 | `docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md` |
 | BAT-10 | à décider | à décider | — |
-| MET-01 | 3, 6 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` |
+| MET-01 | 3, 6 | acceptée | `tests/bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | MET-02 | 3, 9 | spécifiée et éprouvée sur l'étude, acceptation finale en phase 12 | `docs/specifications-v3/05-COMPOSANTS.md`, `docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md` |
-| MET-03 | 3 | écart, acceptation finale en phase 12 | aucune couleur de palier ni nom de zone dans la couche de vent : respecté par le prototype, sans test dédié |
-| MET-04 | 3, 6 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` ; « dans tous les états » (hors ligne, obsolète) reste à éprouver sur l'application intégrée |
-| MET-05 | 3, 5, 6 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs`, `tests/knowledge.mjs` |
+| MET-03 | 3 | acceptée | `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
+| MET-04 | 3, 6 | acceptée | `tests/bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
+| MET-05 | 3, 5, 6 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs`, `tests/knowledge.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | UX-01 | 3 | acceptée | `tests/brand.py` |
 | UX-02 | 3 | acceptée | `tests/design-v3.mjs` |
 | UX-03 | 3 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs`, `tests/pare-feux.mjs` |

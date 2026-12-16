@@ -23,31 +23,6 @@ export function conditionsHeure(s, ms) {
     ciel: typeof p.nuages?.[i] === "number" ? `${Math.round(p.nuages[i])} % du ciel couvert` : "couverture nuageuse inconnue" };
 }
 
-export function Meteo({ journee, series, infoMeteo, maintenant, aller, Champ }) {
-  const vues = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier].slice(0, 12) : [];
-  return (
-    <div className="screen">
-      <h1>Météo</h1>
-      {Champ}
-      <p className="meta">Conditions de l'heure en cours aux spots proches (vent en nœuds ; d'où il vient). {infoMeteo ? `Source : ${infoMeteo}.` : ""} {A.vigilance(null)}.</p>
-      {!journee && <p className="why" role="status"><Icon name="info" size={16} /> Choisis une position : la météo des spots à 1 h de route ou moins s'affiche ici.</p>}
-      <ul className="list meteo-v3">
-        {vues.map((v) => {
-          const c = conditionsHeure(series?.[v.id], maintenant);
-          const vent = v.retenu?.ev.favorabilite.criteres.find((/** @type {any} */ x) => x.cle === "vent");
-          return (
-            <li key={v.id} className="card">
-              <div className="row between"><b>{v.nom}</b><a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)} aria-label={`Fiche de ${v.nom}`}>Fiche</a></div>
-              {c ? <p className="num">{c.heure} · {c.vent} · {c.houle} · {c.eau}</p> : <p className="meta">Météo inconnue à ce spot : sécurité « à vérifier ».</p>}
-              <p className="meta">Comment le vent a pesé : {vent ? (typeof vent.pts === "number" ? `${A.nombre(vent.pts, vent.pts % 1 ? 1 : 0)} / ${vent.max} points` : `inconnu (0 à ${vent.max} points)`) : "aucun créneau notable aujourd'hui"} · {v.securite.libelle}</p>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 export function Journal() {
   return (
     <div className="screen">

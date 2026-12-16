@@ -30,7 +30,8 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
 const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
 const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures,
   wind_speed_10m_meteofrance_seamless: plat(4), wind_gusts_10m_meteofrance_seamless: plat(6), wind_direction_10m_meteofrance_seamless: plat(315), cloud_cover_meteofrance_seamless: plat(30),
-  wind_speed_10m_ecmwf_ifs025: plat(4), wind_gusts_10m_ecmwf_ifs025: plat(6), wind_direction_10m_ecmwf_ifs025: plat(320), cloud_cover_ecmwf_ifs025: plat(40) } });
+  wind_speed_10m_ecmwf_ifs025: plat(4), wind_gusts_10m_ecmwf_ifs025: plat(6), wind_direction_10m_ecmwf_ifs025: plat(320), cloud_cover_ecmwf_ifs025: plat(40),
+  temperature_2m_meteofrance_seamless: plat(10.4), pressure_msl_meteofrance_seamless: plat(1018), precipitation_meteofrance_seamless: plat(0.4) } });
 const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.5), sea_surface_temperature: plat(11) } });
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number); const r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
@@ -40,10 +41,10 @@ const FICHES = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/fiches.json")
 const SANS_ACCES = new Set(FICHES.filter((f) => { const a = f.access?.stationnement; return !(a && a.statut !== "INCONNU" && typeof a.valeur?.lat === "number"); }).map((f) => f.id));
 const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id]));
 const browser = await chromium.launch();
-/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
-    ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
   const tiers = [], erreurs = [], tuiles = [];
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
@@ -452,6 +453,86 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     await ctx.setOffline(false);
   }
   t(`${nom} Carte : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+
+// 5 bis. Météo, vue conditions (P5 ; MET-01, MET-03 à MET-05 ; AC-P5-01 à 04 ; T-ACC-04) : carte du vent, panneau, formule.
+for (const [nom, vue, o] of /** @type {any} */ ([["390 × 844", { width: 390, height: 844 }, {}], ["320 × 568, mouvement réduit", { width: 320, height: 568 }, { reduit: true }], ["bureau, sombre", { width: 1280, height: 800 }, { scheme: "dark" }]])) {
+  const { ctx, page, tiers, erreurs } = await ouvrir(vue, { geo: true, hash: "#meteo", ...o });
+  const demandes = []; page.on("request", (r) => { if (r.url().startsWith("https://api.open-meteo.com/") && !/cloud_cover/.test(r.url())) demandes.push(r.url()); });
+  await geolocaliser(page);
+  await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+  await page.waitForFunction(() => /Open-Meteo/.test(document.querySelector(".attrib")?.textContent ?? ""), null, { timeout: 15000 });
+  await page.waitForTimeout(500);
+  const image = () => page.$eval(".wind-parts", (c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let s = 0, n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) { n++; s = (s * 31 + d[i] + i) % 1e9; } return { n, s }; });
+  const nappe = await page.$eval(".wind-field", (c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return n / (d.length / 4); });
+  const i1 = await image(); await page.waitForTimeout(500); const i2 = await image();
+  t(`MET-01 Météo ${nom} : nappe de vent sur toute la vue, traits visibles`, nappe > 0.95 && i1.n > 0, `${nappe.toFixed(2)} ${i1.n}`);
+  t(`T-ACC-04, AC-P5-04 Météo ${nom} : ${o.reduit ? "mouvement réduit : image fixe sur 500 ms" : "vent animé"}`, o.reduit ? i1.s === i2.s : i1.s !== i2.s);
+  if (!o.reduit) {
+    await page.evaluate(() => Object.defineProperty(document, "hidden", { configurable: true, get: () => true }));
+    await page.waitForTimeout(100);
+    const c1 = await image(); await page.waitForTimeout(400); const c2 = await image();
+    t(`T-ACC-04 Météo ${nom} : écran caché : animation en pause`, c1.s === c2.s);
+    await page.evaluate(() => { delete document.hidden; });
+  }
+  t(`MET-03, PRV-03 Météo ${nom} : points demandés sur la grille seulement, 100 au plus, jamais la position de la personne`, demandes.length > 0 && demandes.every((u) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number); return la.length <= 50 && la.every((x) => Math.abs(x * 5 - Math.round(x * 5)) < 1e-6); }) && !demandes.some((u) => /48\.39/.test(u)), demandes[0]);
+  let tx = await texte(page);
+  t(`MET-04 Météo ${nom} : source, modèle et âge du vent écrits`, /Vent : Open-Meteo \(AROME\), il y a \d+ min/.test(tx));
+  t(`MET-04 Météo ${nom} : résumé du lieu : vent, mer, eau, air, pression, pluie, soleil et vigilance`, /8 nœuds de NO, rafales 12/.test(tx) && /1\s?018 hPa, stable/.test(tx) && /10,4 °C/.test(tx) && /0,4 mm dans l'heure/.test(tx) && /lever \d{2}:\d{2}, coucher \d{2}:\d{2}/.test(tx) && /non lue : consulte vigilance/.test(tx) && !!(await page.$(".fig6 svg")));
+  // Heure choisie : écrite, gardée d'un jour et d'un onglet à l'autre (MET-01).
+  await page.focus("#h-vent"); await page.keyboard.press("Home"); for (let k = 0; k < 7; k++) await page.keyboard.press("ArrowRight");
+  await page.click(".chip6.day:nth-child(2)", { force: true });
+  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(200); await page.evaluate(() => { location.hash = "#meteo"; });
+  await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+  t(`MET-01 Météo ${nom} : heure choisie au clavier, gardée en changeant de jour et d'onglet`, await page.inputValue("#h-vent") === "7" && /07:00/.test(await page.textContent(".heure6")) && await page.getAttribute(".chip6.day:nth-child(2)", "aria-pressed") === "true");
+  await page.click(".chip6.day:nth-child(3)", { force: true });
+  t(`MET-01 Météo ${nom} : « 7 jours » : un bouton par jour`, (await page.$$(".jours7 .chip6")).length === 7);
+  await page.click(".chip6.day:nth-child(1)", { force: true }); await page.waitForTimeout(400);
+  // Panneau du spot (C-28, AC-P5-01) et note (AC-P5-02).
+  const id = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring[data-spot]")].find((e) => { const b = e.getBoundingClientRect(), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2; return x > 0 && x < innerWidth && y > 0 && y < innerHeight && e.contains(document.elementFromPoint(x, y)); })?.dataset.spot ?? null);
+  if (id) {
+    await page.click(`.mk6 .ring[data-spot="${id}"]`);
+    await page.waitForSelector(".panel6");
+    const pn = await page.$eval(".panel6", (e) => ({ l: [...e.querySelectorAll(".p6-l")].map((x) => x.textContent), w: e.getBoundingClientRect().width, t: e.innerText }));
+    t(`AC-P5-01 Météo ${nom} : panneau : la sécurité d'abord, aucune ligne en double, source et heure écrites, 250 px au plus`, /^[^\n]+\n+(?:[^\n]{1,14}\n+)?Sécurité/.test(pn.t) && new Set(pn.l).size === pn.l.length && pn.l.length === 7 && /Pour 07:00\. Open-Meteo \(AROME\), reçue à \d{2}:\d{2}/.test(pn.t) && pn.w <= 250, JSON.stringify(pn).slice(0, 300));
+    const visible = await page.evaluate((x) => { const a = document.querySelector(`.mk6 .ring[data-spot="${x}"]`).getBoundingClientRect(), b = document.querySelector(".panel6").getBoundingClientRect(); return a.right <= b.left + 1 && a.left >= 0; }, id);
+    t(`C-28 Météo ${nom} : le spot choisi reste visible à côté du panneau`, visible);
+    if (CAP) await page.screenshot({ path: path.join(CAP, `meteo-panneau-${vue.width}.png`) });
+    await page.keyboard.press("Escape");
+    t(`Météo ${nom} : Échap ferme le panneau`, !(await page.$(".panel6")));
+  } else t(`Météo ${nom} : un spot seul à toucher`, nom.startsWith("320"));
+  tx = await texte(page);
+  const fo = await page.$eval(".formula6", (e) => ({ d: e.dataset.formule, t: e.innerText }));
+  const m = /arrondi de ([\d,]+) \(présence\) × ([\d,]+) = (\d+)/.exec(fo.t.replace(/\s+/g, " ")), nb = (x) => Number(x.replace(",", "."));
+  t(`T-MET-03, AC-P5-02 Météo ${nom} : la formule écrite redonne la note affichée, ou aucune somme n'est écrite`, fo.d === "sans-somme" ? !/Somme des points/.test(fo.t) && /Inconnus/.test(fo.t) : !!m && Math.round(nb(m[1]) * nb(m[2])) === Number(m[3]) && fo.t.includes(`${m[3]}/100`), fo.t.slice(0, 200));
+  t(`MET-05 Météo ${nom} : chaque critère : sens en mots, raison du jour, règle, niveau de preuve et source`, await page.$$eval(".w6-row[data-critere]", (l) => l.length === 5 && l.filter((e) => e.dataset.critere !== "presence").every((e) => /Favorable|Défavorable|Neutre|Inconnu/.test(e.querySelector(".eff")?.textContent ?? "")) && l.every((e) => /Ce jour-là/.test(e.textContent) && /Règle générale/.test(e.textContent) && /niveau \d/.test(e.textContent) && /Source|http/.test(e.innerHTML))));
+  t(`MET-05 Météo ${nom} : pression, pluie, ciel, courant : affichés « sans effet sur la note »`, ["Rafales", "Houle", "Pression", "Pluie", "Ciel", "Courant"].every((x) => new RegExp(`${x} · `).test(tx)) && /Affichés, sans effet sur la note/.test(tx));
+  t(`AC-UX-05 Météo ${nom} : aucun terme interdit`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`Météo ${nom} : aucun défilement horizontal, aucun tiers, aucune erreur`, await sansDefilementHorizontal(page) && tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  // Hors ligne : la dernière prévision reste, avec son âge ; rien n'est dit « en direct » (MET-04, OFF-03).
+  await ctx.setOffline(true); await page.waitForTimeout(300);
+  t(`MET-04 Météo ${nom} : hors ligne, la dernière prévision reste affichée avec son âge`, /Vent : Open-Meteo \(AROME\), il y a/.test(await texte(page)) && /Hors ligne : données de/.test(await texte(page)));
+  await ctx.close();
+}
+// Carte et Météo en thème foncé (Félix, 11 déc. 2026, 20 h 40) : fond de carte assombri, textes posés dessus lisibles (4,5:1).
+for (const h of ["#carte", "#meteo"]) for (const scheme of /** @type {const} */ (["dark", "light"])) {
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, hash: h, scheme });
+  await geolocaliser(page);
+  await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(800);
+  const boites = await page.evaluate(() => [".word6", ".place6-f span", ".chip6:not([aria-pressed='true'])"].map((q) => { const e = document.querySelector(q), b = e.getBoundingClientRect(); return { q, c: getComputedStyle(e).color, x: b.left, y: b.top, width: Math.min(b.width, 385 - b.left), height: b.height }; }));
+  await page.addStyleTag({ content: ".word6, .place6-f span, .chip6 { color: transparent !important; }" }).catch(() => null);
+  await page.evaluate(() => { for (const e of document.querySelectorAll(".word6, .place6-f span, .chip6, .chip6 *")) e.style.color = "transparent"; });
+  const ko = [];
+  for (const b of boites) {
+    const png = (await page.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } })).toString("base64");
+    const r = await page.evaluate(async ([src, c]) => { const i = new Image(); i.src = `data:image/png;base64,${src}`; await i.decode(); const k = document.createElement("canvas"); k.width = i.width; k.height = i.height; const x = k.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, k.width, k.height).data;
+      const lum = (R, G, B) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(R) + 0.7152 * f(G) + 0.0722 * f(B); };
+      const [R, G, B] = c.match(/[\d.]+/g).map(Number), T = lum(R, G, B), l = []; for (let p = 0; p < d.length; p += 16) { const F = lum(d[p], d[p + 1], d[p + 2]); l.push((Math.max(T, F) + 0.05) / (Math.min(T, F) + 0.05)); }
+      l.sort((a, z) => a - z); return l[Math.floor(l.length * 0.05)]; }, [png, b.c]);
+    if (r < 4.5) ko.push(`${b.q} ${r.toFixed(2)}`);
+  }
+  t(`Carte en foncé : ${h} en thème ${scheme === "dark" ? "foncé" : "clair"} : marque, lieu et boutons lisibles sur le fond de carte (4,5:1)`, ko.length === 0, ko.join(" | "));
   await ctx.close();
 }
 

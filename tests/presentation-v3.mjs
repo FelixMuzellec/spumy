@@ -5,6 +5,11 @@
 import * as A from "../src/app/presentation/index.js";
 import { securite } from "../src/bord/v3/securite.js";
 import fs from "node:fs";
+import { TIERS } from "../src/design/v3/tokens.js";
+import { evaluerJournee, lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
+import { disposer } from "../src/app/v3/disposition.js";
+import * as M from "../src/app/v3/meteo-donnees.js";
+import { vueSpot } from "../src/app/v3/journee.js";
 import { champsRegle, comparer, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
 
 let pass = 0, fail = 0;
@@ -167,6 +172,59 @@ const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log
   const est = comparer(V("a"), V("b", { trajet: "~20 min, estimation" }));
   t("T-CMP-01 : temps de route de nature différente → non comparables", !est.etabli);
   t("AC-P6-02 : aucun verdict, aucun seuil de détour, aucun score composite dans les textes", [ok, moins, fen, av, fo, est].every((c) => !/meilleur|recommand|vaut le détour|score|\/100/i.test(`${c.texte} ${c.raisons.join(" ")}`)));
+}
+
+// ——— Météo, vue conditions (MET-01, MET-03 à MET-05, T-MET-02, T-MET-03) ———
+{
+  const b = { sud: 47.6, nord: 49.1, ouest: -5.4, est: -3.2 }, g = M.grille(b);
+  t("MET-01 : la grille couvre la vue, 100 points au plus, aux nœuds d'un pas fixe", g && M.couvre(g, b) && g.points.length <= 100 && g.points.every((p) => Math.abs(p.lat / g.pas - Math.round(p.lat / g.pas)) < 0.03 && Math.abs(p.lon / g.pas - Math.round(p.lon / g.pas)) < 0.03));
+  const g2 = M.grille({ sud: 47.61, nord: 49.09, ouest: -5.39, est: -3.21 });
+  t("PRV-03 : deux vues voisines demandent les mêmes points : la position de la personne n'est jamais un point demandé", JSON.stringify(g.points) === JSON.stringify(g2.points));
+  t("T-MET-02, MET-03 : un point de grille n'a que des coordonnées, aucune zone nommée", g.points.every((p) => Object.keys(p).join() === "id,lat,lon" && /^\d+,\d+$/.test(p.id)));
+  t("MET-01 : grand écran : pas plus large, jamais plus de 100 points", M.grille({ sud: 44, nord: 52, ouest: -12, est: 4 }).points.length <= 100);
+  const sec = 1765886400, pt = (ms, deg) => ({ t: [sec, sec + 3600], vent: [ms, ms], dir: [deg, deg], rafales: [ms, ms], modele: ["x", "x"] });
+  const f = M.champ(g, Object.fromEntries(g.points.map((p) => [p.id, pt(10, 315)])), sec * 1000), x = f(48.39, -4.49);
+  t("MET-01 : vent de nord-ouest : les traits vont vers le sud-est, à la force reçue", x && x.u > 6.9 && x.v < -6.9 && Math.abs(x.ms - 10) < 1e-6, JSON.stringify(x));
+  const trou = M.champ(g, {}, sec * 1000);
+  t("MET-01 : hors de la grille ou sans donnée : aucune valeur, rien n'est prolongé", trou(48.39, -4.49) === null && f(40, 0) === null && M.champ(g, Object.fromEntries(g.points.map((p) => [p.id, pt(10, 315)])), (sec + 7200) * 1000)(48.39, -4.49) === null);
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), ecart = Math.min(...Array.from({ length: 61 }, (_, kn) => M.couleurVent(kn)).flatMap((c) => TIERS.map((T) => Math.hypot(...rgb(T.hex).map((v, i) => v - c[i])))));
+  t("T-MET-02, AC-P5-03 : de 0 à 60 nœuds, aucune couleur du vent n'est celle d'un palier de Favorabilité", ecart >= 30, `écart minimal ${ecart.toFixed(0)}`);
+  t("T-MET-02, MET-03 : avertissement écrit à partir de la force 6, en rafales aussi ; rien en dessous ni sans donnée", M.avertissement([10.9], [10.9])?.includes("force 6") && /force 6 en rafales/.test(M.avertissement([6], [11]) ?? "") && M.avertissement([7.9], [10.7]) === null && M.avertissement([null], [null]) === null);
+  t("MET-01 : un jour a 24 heures, 23 et 25 aux changements d'heure (Paris)", M.heuresDuJour("2026-12-16").length === 24 && M.heuresDuJour("2026-03-29").length === 23 && M.heuresDuJour("2026-10-25").length === 25);
+}
+{
+  const reg = JSON.parse(fs.readFileSync("data/maree/ports.json", "utf8")), dossier = "data/spots/fiches/", K = JSON.parse(fs.readFileSync("data/knowledge/bar-bord.json", "utf8"));
+  const sav = Object.fromEntries(K.connaissances.map((k) => [k.id, k]));
+  t("MET-05 : chaque règle affichée existe dans les connaissances sourcées, avec son niveau", M.CONNAISSANCES_UTILES.every((id) => sav[id] && sav[id].niveau >= 1 && sav[id].niveau <= 5));
+  const t0 = Date.parse("2026-06-15T00:00:00Z") / 1000, T = Array.from({ length: 48 }, (_, i) => t0 + i * 3600), plat = (v) => T.map(() => v);
+  const vues = (eau) => fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).map((f) => {
+    const s = lireFiche(JSON.parse(fs.readFileSync(dossier + f, "utf8"))), h = { time: T, wind_speed_10m: plat(5), wind_gusts_10m: plat(6), wind_direction_10m: plat(290), cloud_cover: plat(50) };
+    const serie = serieOpenMeteo({ principal: { latitude: s.lat, longitude: s.lon, hourly: h }, second: { latitude: s.lat, longitude: s.lon, hourly: h }, marine: { latitude: s.lat, longitude: s.lon, hourly: { time: T, wave_height: plat(0.6), sea_surface_temperature: plat(eau) } }, poste: s, recupereLe: t0 * 1000 });
+    return vueSpot(s, evaluerJournee(s, "2026-06-15", { registre: reg, serie, maintenantMs: t0 * 1000, trajetMin: 20, trajetVerifie: true }), null, "top");
+  });
+  const V = vues(13), X = V.map((v) => [v, M.explication(v, sav)]).filter(([, x]) => x), nombres = X.filter(([, x]) => x.formule), reste = X.filter(([, x]) => !x.formule);
+  t("T-MET-03, AC-P5-02 : arrondi(P × somme) égale la note théorique sur chaque spot noté", nombres.length > 10 && nombres.every(([v, x]) => x.formule.note === v.retenu.ev.favorabilite.valeur && Math.round(x.formule.presence * x.criteres.reduce((a, c) => a + c.pts, 0)) === x.formule.note), `${nombres.length} notes`);
+  t("T-MET-03 : chaque critère a ses points sur son maximum, total 100, et sa raison du jour", X.every(([, x]) => x.criteres.length === 4 && x.criteres.reduce((a, c) => a + c.max, 0) === 100 && x.criteres.every((c) => c.jour && (c.pts === null || (c.pts >= 0 && c.pts <= c.max)))));
+  const Y = vues(null).map((v) => M.explication(v, sav)).filter(Boolean);
+  t("T-MET-03 : un critère ou l'eau inconnus : connus et inconnus listés, aucune somme inventée", Y.length > 0 && Y.every((x) => x.formule === null) && reste.every(([, x]) => x.inconnus.length > 0 && x.inconnus.every((c) => c.pts === null && c.sens === "inconnu")));
+  t("MET-05 : sans règle sourcée, aucun effet annoncé", M.explication(X[0][0], null).criteres.every((c) => c.sens === "inconnu" && c.regle === null));
+  const c = M.conditions({ serie: null, detail: null, info: null, ms: t0 * 1000 });
+  t("MET-04 : sans prévision, chaque valeur est inconnue, jamais zéro", [c.vent, c.dir, c.rafales, c.nuages, c.houle, c.eau, c.air, c.pluie, c.pression, c.source].every((x) => x === null) && M.ciel(c) === "Ciel inconnu");
+  const d = M.conditions({ serie: null, detail: { t: T, air: plat(12), pluie: plat(0), pression: T.map((_, i) => 1010 + i) }, info: { source: "Open-Meteo (AROME)", recupereLe: t0 * 1000 }, ms: (t0 + 5 * 3600) * 1000 });
+  t("MET-04 : pression de l'heure et sa tendance sur 3 h, source et heure de réception", d.pression === 1015 && d.tendance === "hausse" && /Open-Meteo \(AROME\), reçue à \d{2}:\d{2}/.test(d.source));
+  const textes = X.flatMap(([, x]) => x.criteres.flatMap((q) => [q.jour, q.poids, q.bareme])).concat(M.sansEffet(c, sav).flatMap((i) => [i.valeur, i.pourquoi]));
+  t("AC-UX-05 : aucun terme interdit dans les explications de la Météo", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length)[0]);
+}
+// ——— Pastilles écartées avant d'être groupées (MAP-02, MAP-03 ; prototype validé) ———
+{
+  const p = (id, x, y) => ({ id, x, y }), sans = (n) => n.every((a, i) => n.every((b, j) => i === j || Math.abs(a.x - b.x) >= 48 || Math.abs(a.y - b.y) >= 48));
+  const d = disposer([p("a", 100, 100), p("b", 110, 105), p("c", 400, 100)]);
+  t("MAP-02, MAP-03 : deux spots proches sont écartés, reliés à leur vraie place, sans groupe", d.length === 3 && d.every((n) => n.items.length === 1) && sans(d) && d.find((n) => n.cle === "b").vx === 110 && d.find((n) => n.cle === "a").x === 100);
+  const foule = disposer(Array.from({ length: 9 }, (_, i) => p(`s${i}`, 100 + i, 100 + i)));
+  t("MAP-02 : au-delà de quatre spots serrés, un groupe, le mieux noté en tête, aucun spot perdu", foule.length === 1 && foule[0].items.length === 9 && foule[0].items[0].id === "s0");
+  let ok = true; let g = 7; const al = () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
+  for (let k = 0; k < 60; k++) { const l = Array.from({ length: 40 }, (_, i) => p(`q${i}`, al() * 390, al() * 700)), n = disposer(l); if (!sans(n) || n.reduce((a, x) => a + x.items.length, 0) !== 40) ok = false; }
+  t("MAP-03 : sur 60 dispositions tirées, jamais deux zones de toucher l'une sur l'autre, aucun spot perdu", ok);
 }
 
 console.log(`[presentation-v3] ${pass}/${pass + fail}`);

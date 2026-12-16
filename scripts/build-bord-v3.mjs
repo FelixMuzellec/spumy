@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = path.join(root, "bord-v3");
+import { CONNAISSANCES_UTILES } from "../src/app/v3/meteo-donnees.js";
 import { RELAIS } from "../src/core/meteo/vigilance.js";
 export const CONNECT = ["https://api.open-meteo.com", "https://marine-api.open-meteo.com", "https://data.geopf.fr", ...(RELAIS ? [new URL(RELAIS).origin] : [])];
 export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data: blob: https://data.geopf.fr",
@@ -46,6 +47,11 @@ fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.
 const cites = new Set(JSON.stringify(fiches).match(/"src-[\w-]+"/g)?.map((x) => x.slice(1, -1)) ?? []);
 const registreSources = JSON.parse(fs.readFileSync(path.join(root, "data/sources/registre.json"), "utf8")).sources;
 fs.writeFileSync(path.join(OUT, "sources.json"), JSON.stringify(Object.fromEntries(registreSources.filter((x) => cites.has(x.id)).map((x) => [x.id, { texte: x.texte, url: x.url }]))));
+// Connaissances citées par la Météo et la Carte (MET-05, MAP-09) : énoncé, niveau de preuve et sources, sans les notes internes.
+const savoir = JSON.parse(fs.readFileSync(path.join(root, "data/knowledge/bar-bord.json"), "utf8"));
+const utiles = savoir.connaissances.filter((k) => CONNAISSANCES_UTILES.includes(k.id));
+if (utiles.length !== CONNAISSANCES_UTILES.length) throw new Error("connaissance absente de data/knowledge/bar-bord.json");
+fs.writeFileSync(path.join(OUT, "connaissances.json"), JSON.stringify(Object.fromEntries(utiles.map((k) => [k.id, { enonce: k.enonce, niveau: k.niveau, limites: k.limites ?? null, sources: k.sources.map((x) => ({ ref: x.ref, url: x.url, niveau: x.niveau })) }]))));
 // Manifeste propre à la V3 (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 : icône « symbole sur marine ») :
 // identifiant distinct de celui de la V2 (…/spumy/, sans champ id), icônes de assets/brand/v3/ seulement.
 const MANIFESTE_V3 = {

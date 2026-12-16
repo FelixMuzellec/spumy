@@ -20,6 +20,10 @@ export const VARIABLES = Object.freeze({
   prevision: ["wind_speed_10m", "wind_gusts_10m", "wind_direction_10m", "cloud_cover"],
   marine: ["wave_height", "sea_surface_temperature"],
 });
+/** Affichage seulement (Météo et fiche : MET-04, SPOT-09) : jamais lues par le moteur ; leur présence ne rend pas un point valide. */
+export const COMPLEMENT = Object.freeze(["temperature_2m", "pressure_msl", "precipitation"]);
+/** Nappe de vent (MET-01) : vent seul, aux nœuds d'une grille fixe. */
+export const VARIABLES_VENT = Object.freeze(["wind_speed_10m", "wind_gusts_10m", "wind_direction_10m"]);
 export const DELAI_MS = 8000;              // proposé (06 § 3), à éprouver
 export const VALIDITE_MS = 3600 * 1000;    // cache d'1 h (06 § 3)
 export const AGE_MAX_MS = 12 * 3600 * 1000; // PT9-01 : au-delà, la sécurité passe « à vérifier » (moteur, ageMin > 720)
@@ -30,6 +34,7 @@ export const JOURS = 7;   // « 7 jours » de Home (C-04) ; AROME couvre les pre
 export const BORNES = Object.freeze({
   wind_speed_10m: [0, 75], wind_gusts_10m: [0, 100], wind_direction_10m: [0, 360], cloud_cover: [0, 100],
   wave_height: [0, 25], sea_surface_temperature: [-3, 35],
+  temperature_2m: [-40, 50], pressure_msl: [870, 1085], precipitation: [0, 200],
 });
 
 /** @type {(x: unknown) => x is number} */
@@ -40,7 +45,9 @@ export const cle = (p) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
 /** Adresses (06 § 3) : coordonnées seulement, vent en m/s, heures en secondes UTC. @param {{ lat: number, lon: number }[]} pts */
 export const url = {
   prevision: (/** @type {{ lat: number, lon: number }[]} */ pts) => `${HOTES.prevision}/v1/forecast?latitude=${pts.map((p) => p.lat.toFixed(2)).join(",")}&longitude=${pts.map((p) => p.lon.toFixed(2)).join(",")}`
-    + `&hourly=${VARIABLES.prevision.join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
+    + `&hourly=${[...VARIABLES.prevision, ...COMPLEMENT].join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
+  vent: (/** @type {{ lat: number, lon: number }[]} */ pts) => `${HOTES.prevision}/v1/forecast?latitude=${pts.map((p) => p.lat.toFixed(2)).join(",")}&longitude=${pts.map((p) => p.lon.toFixed(2)).join(",")}`
+    + `&hourly=${VARIABLES_VENT.join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
   marine: (/** @type {{ lat: number, lon: number }[]} */ pts) => `${HOTES.marine}/v1/marine?latitude=${pts.map((p) => p.lat.toFixed(2)).join(",")}&longitude=${pts.map((p) => p.lon.toFixed(2)).join(",")}`
     + `&hourly=${VARIABLES.marine.join(",")}&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
 };
@@ -57,9 +64,9 @@ function colonne(col, n, bornes) {
 /**
  * Valide une réponse d'un point ; `suffixe` lit les colonnes d'un modèle (`wind_speed_10m_meteofrance_seamless`).
  * Heures strictement croissantes, en secondes ; sinon la réponse est refusée (null).
- * @param {any} rep @param {readonly string[]} variables @param {string} [suffixe] @returns {ReponsePoint | null}
+ * @param {any} rep @param {readonly string[]} variables @param {string} [suffixe] @param {readonly string[]} [complement] colonnes d'affichage, jamais comptées @returns {ReponsePoint | null}
  */
-export function validerPoint(rep, variables, suffixe = "") {
+export function validerPoint(rep, variables, suffixe = "", complement = []) {
   const h = rep?.hourly, t = h?.time;
   if (!rep || !fini(rep.latitude) || !fini(rep.longitude) || !Array.isArray(t) || !t.length) return null;
   if (!t.every((x, i) => fini(x) && x > 1e9 && x < 1e11 && (i === 0 || x > t[i - 1]))) return null;
@@ -71,6 +78,7 @@ export function validerPoint(rep, variables, suffixe = "") {
     hourly[v] = colonne(brute, t.length, /** @type {readonly number[]} */ (BORNES[/** @type {keyof typeof BORNES} */ (v)]));
     if (hourly[v].some((x) => x !== null)) connues++;
   }
+  for (const v of complement) hourly[v] = colonne(h[`${v}${suffixe}`] ?? (suffixe ? undefined : h[v]), t.length, /** @type {readonly number[]} */ (BORNES[/** @type {keyof typeof BORNES} */ (v)]));
   return connues ? { latitude: rep.latitude, longitude: rep.longitude, hourly } : null;
 }
 
@@ -135,8 +143,8 @@ export async function lireMeteo(points, o) {
     const lp = prev.ok ? liste(prev.value, pts.length) : [], lm = mar.ok ? liste(mar.value, pts.length) : [];
     if (prev.ok && lp.length !== pts.length) erreurs.push(new SpumyError("SERVICE_REPONSE_INVALIDE", { details: { attendu: pts.length, recu: lp.length } }));
     lot.forEach(([k], j) => {
-      const principal = lp.length === pts.length ? validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.principal}`) : null;
-      const second = lp.length === pts.length ? validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.second}`) : null;
+      const principal = lp.length === pts.length ? validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.principal}`, COMPLEMENT) : null;
+      const second = lp.length === pts.length ? validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.second}`, COMPLEMENT) : null;
       const marine = lm.length === pts.length ? validerPoint(lm[j], VARIABLES.marine) : null;
       // Secours (AP-04, 06 § 3 point 1) : sans AROME, ECMWF devient le principal, sans second (Confiance « un seul modèle »).
       const v = principal ? { principal, second, marine, secours: false } : { principal: second, second: null, marine, secours: true };
@@ -151,4 +159,32 @@ export async function lireMeteo(points, o) {
     parId[p.id] = e && age <= AGE_MAX_MS ? { ...e.v, ageMs: age, source: e.v.secours ? SOURCES.second : SOURCES.principal } : null;
   }
   return { parId, erreurs, appels };
+}
+
+/**
+ * Vent aux nœuds de la grille (MET-01, MET-03) : heure par heure, AROME puis, quand AROME ne va pas jusque-là, ECMWF ; le
+ * modèle de chaque heure est gardé. Un nœud en cache depuis moins d'1 h n'est pas redemandé ; un nœud sans réponse vaut null.
+ * @param {{ id: string, lat: number, lon: number }[]} points
+ * @param {{ fetch: Fetch, maintenantMs: number, cache?: Map<string, { v: any, at: number }>, signal?: AbortSignal, attendre?: (ms: number) => Promise<void> }} o
+ */
+export async function lireVent(points, o) {
+  const cache = o.cache ?? new Map();
+  const aLire = points.filter((p) => { const e = cache.get(cle(p)); return !e || o.maintenantMs - e.at >= VALIDITE_MS; });
+  /** @type {SpumyError[]} */
+  const erreurs = [];
+  for (let i = 0; i < aLire.length; i += POINTS_PAR_APPEL) {
+    const lot = aLire.slice(i, i + POINTS_PAR_APPEL), rep = await appeler(url.vent(lot), o);
+    if (!rep.ok) { erreurs.push(rep.error); continue; }
+    const l = liste(rep.value, lot.length);
+    if (l.length !== lot.length) { erreurs.push(new SpumyError("SERVICE_REPONSE_INVALIDE", { details: { attendu: lot.length, recu: l.length } })); continue; }
+    lot.forEach((p, k) => {
+      const a = validerPoint(l[k], VARIABLES_VENT, `_${MODELES.principal}`), b = validerPoint(l[k], VARIABLES_VENT, `_${MODELES.second}`), t = (a ?? b)?.hourly.time;
+      if (!t) return;
+      const complet = (/** @type {ReponsePoint | null} */ m, /** @type {number} */ x) => !!m && fini(m.hourly.wind_speed_10m[x]) && fini(m.hourly.wind_direction_10m[x]);
+      const de = t.map((_, x) => (complet(a, x) ? a : complet(b, x) ? b : null));
+      const col = (/** @type {string} */ v) => de.map((m, x) => (m ? m.hourly[v][x] : null));
+      cache.set(cle(p), { at: o.maintenantMs, v: { t, vent: col("wind_speed_10m"), rafales: col("wind_gusts_10m"), dir: col("wind_direction_10m"), modele: de.map((m) => (m ? (m === a ? SOURCES.principal : SOURCES.second) : null)), recupereLe: o.maintenantMs } });
+    });
+  }
+  return { parId: Object.fromEntries(points.map((p) => { const e = cache.get(cle(p)); return [p.id, e && o.maintenantMs - e.at <= AGE_MAX_MS ? e.v : null]; })), erreurs };
 }

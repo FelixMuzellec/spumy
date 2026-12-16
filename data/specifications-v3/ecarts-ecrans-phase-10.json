@@ -56,7 +56,11 @@
         "docs/rapports/v3/captures-phase-10/proto-carte-390.png",
         "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/presentation-v3.mjs",
+        "MAP-02, MAP-03 : deux spots proches sont écartés, reliés à leur vraie place, sans groupe"
+      ]
     },
     {
       "ecran": "Carte",
@@ -76,9 +80,15 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/proto-meteo-390.png",
         "docs/rapports/v3/captures-phase-10/avant-meteo-390.png",
-        "docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png"
+        "docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png",
+        "docs/rapports/v3/captures-phase-10/clair-meteo-390.png",
+        "docs/rapports/v3/captures-phase-10/sombre-meteo-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "T-MET-03, AC-P5-02 Météo ${nom} : la formule écrite redonne la note affichée"
+      ]
     },
     {
       "ecran": "Journal",
@@ -142,7 +152,11 @@
         "docs/rapports/v3/captures-phase-10/sombre-carte-390.png",
         "docs/rapports/v3/captures-phase-10/clair-carte-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "Carte en foncé : ${h} en thème"
+      ]
     }
   ]
 }

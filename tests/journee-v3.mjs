@@ -28,8 +28,8 @@ const serieCalme = (/** @type {{ lat: number, lon: number }} */ p, vent = 4, raf
   marine: { latitude: p.lat, longitude: p.lon, hourly: { time: heures, wave_height: plat(houle), sea_surface_temperature: plat(11) } },
   poste: p, recupereLe: N - 30 * 6e4,
 });
-const depuis = (/** @type {{ lat: number, lon: number }} */ d, series = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s)]))) => journeeBord({
-  spots, dateISO: DATE, registre, series, maintenantMs: N, vigilance: { lue: false },
+const depuis = (/** @type {{ lat: number, lon: number }} */ d, series = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s)])), joursAvant = 0) => journeeBord({
+  spots, joursAvant, dateISO: DATE, registre, series, maintenantMs: N, vigilance: { lue: false },
   trajets: Object.fromEntries(spots.map((s) => [s.id, trajetDe({ id: s.id, poste: { lat: s.lat, lon: s.lon } }, d)])),
 });
 const BREST = { lat: 48.3904, lon: -4.4861 }, CHERBOURG = { lat: 49.6386, lon: -1.6163 };
@@ -117,6 +117,14 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const proches = (/** @type {typeof J} */ x) => new Set([...x.top, ...x.documentes, ...x.aVerifier].map((v) => v.id));
   const b = proches(J), c = proches(C);
   t("POS-06 : depuis Cherbourg, d'autres spots ; aucun spot à moins d'1 h des deux villes", [...c].some((id) => !b.has(id)) && [...c].every((id) => !b.has(id)), `${b.size} / ${c.size}`);
+}
+
+// ——— Jour suivant (C-04, 02 AP-08) : l'échéance de la prévision compte dans la Confiance ———
+{
+  const main = fs.readFileSync(path.join(racine, "src/app/v3/main.jsx"), "utf8"), score = (/** @type {any} */ x) => Object.fromEntries([...x.top, ...x.documentes, ...x.aVerifier].map((v) => [v.id, v.retenu?.ev.confiance]));
+  const j0 = score(J), j3 = score(depuis(BREST, undefined, 3)), l = Object.keys(j0).filter((id) => j0[id] && j3[id]);
+  t("C-04 : à trois jours, la dimension « données » de la Confiance baisse, jamais ne monte ; la note ne change pas", l.length > 0 && l.every((id) => j3[id].dims.donnees < j0[id].dims.donnees && j3[id].score <= j0[id].score));
+  t("C-04 : Demain et 7 jours : l'application donne au moteur le nombre de jours d'avance", /joursAvant: decal/.test(main) && /joursAvant: k,/.test(main));
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);
