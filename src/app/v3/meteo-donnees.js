@@ -194,3 +194,19 @@ export function sansEffet(c, K) {
 export const motNiveau = (n) => (n <= 2 ? "fait sourcé" : n === 3 ? "retour local" : "hypothèse");
 /** Connaissances utiles à l'écran (publiées par scripts/build-bord-v3.mjs). */
 export const CONNAISSANCES_UTILES = Object.freeze([...new Set(Object.values(REGLES))]);
+
+/**
+ * Valeurs prévues au départ d'une sortie (JournalEntry.conditions.prevues, 03 § 3.2) : celles de l'heure, avec le modèle et
+ * l'heure de la prévision ; écrites une fois. null sans prévision pour cette heure.
+ * @param {{ serie: any, info: { source: string, recupereLe: number } | null, maree: any, ms: number }} o maree : mareeDuJour du spot
+ */
+export function prevuesAu({ serie, info, maree, ms }) {
+  const c = conditions({ serie, detail: null, info, ms });
+  if (!info || c.vent == null) return null;
+  const { h } = jourHeure(ms), m = mareeA(maree, h + new Date(ms).getUTCMinutes() / 60), pm = (maree?.extremes ?? []).filter((/** @type {any} */ e) => e.coef);
+  const proche = pm.length ? pm.reduce((/** @type {any} */ a, /** @type {any} */ e) => (Math.abs(e.dec - h) < Math.abs(a.dec - h) ? e : a)) : null;
+  const lever = maree?.lever ?? null, coucher = maree?.coucher ?? null;
+  const lumiere = lever == null || coucher == null ? null : Math.abs(h - lever) <= 1 ? "aube" : Math.abs(h - coucher) <= 1 ? "crépuscule" : h > lever && h < coucher ? "jour" : "nuit";
+  return { modele: info.source, previsionDe: new Date(info.recupereLe).toISOString(), heure: new Date(Math.floor(ms / 36e5) * 36e5).toISOString(), ventMs: c.vent, directionDeg: c.dir, rafalesMs: c.rafales, nuagesPct: c.nuages, houleM: c.houle, eauC: c.eau,
+    coef: proche?.coef ?? null, maree: m?.sens ?? null, lumiere };
+}

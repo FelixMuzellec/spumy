@@ -33,6 +33,7 @@ const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time
   wind_speed_10m_ecmwf_ifs025: plat(4), wind_gusts_10m_ecmwf_ifs025: plat(6), wind_direction_10m_ecmwf_ifs025: plat(320), cloud_cover_ecmwf_ifs025: plat(40),
   temperature_2m_meteofrance_seamless: plat(10.4), pressure_msl_meteofrance_seamless: plat(1018), precipitation_meteofrance_seamless: plat(0.4) } });
 const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.5), sea_surface_temperature: plat(11) } });
+const archive = (u) => { const q = new URL(u).searchParams, d = Date.parse(`${q.get("start_date")}T00:00:00Z`) / 1000, h = Array.from({ length: 48 }, (_, i) => d + i * 3600), p = (v) => h.map(() => v), r = prevision(Number(q.get("latitude")), Number(q.get("longitude"))); return { ...r, hourly: { time: h, ...Object.fromEntries(Object.entries(r.hourly).filter(([k]) => k !== "time").map(([k, v]) => [k, p(v[0])])) } }; };
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number); const r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
 
@@ -51,6 +52,7 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith(ORIGINE)) return route.continue();
     if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://historical-forecast-api.open-meteo.com/")) return route.fulfill({ json: archive(u) });
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
     if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
     if (u.startsWith("https://data.geopf.fr/wmts")) { tuiles.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); }
@@ -588,6 +590,100 @@ for (const h of ["#carte", "#meteo"]) for (const scheme of /** @type {const} */ 
     t("OPS-04 : pôles des 7 guides identiques aux configurations des guides", ecarts.length === 0, ecarts.join());
   }
   t("anciennes adresses : aucun tiers, aucune erreur", erreurs.length === 0 && tiers.length === 0, [...erreurs, ...tiers].join(" | "));
+  await ctx.close();
+}
+
+// 6 ter. Journal (P7, P8, P12 ; JRN-01 à JRN-06, T-JRN-02, T-OFF-02, T-EXP-02) : trois gestes, hors ligne, reprise, effacement.
+for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 390, height: 844 }, "light"], ["320 × 568, foncé", { width: 320, height: 568 }, "dark"]])) {
+  const { ctx, page, tiers, erreurs } = await ouvrir(vue, { geo: true, scheme });
+  // Journal de l'application actuelle, inventé pour l'essai : repris sans y toucher.
+  const V2 = JSON.stringify([{ id: 7, spotId: "porz-meur", date: "2026-07-14", heure: "06:30", duree: 2, fish: 2 }, { id: 8, spotId: "porz-meur", date: "2026-07-15", fish: null }]);
+  await page.evaluate((v) => localStorage.setItem("bar:journal:logonna", v), V2);
+  await page.reload(); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  t(`JRN-02 ${nom} : « Noter une sortie » est sur Home`, await page.isVisible(".noter-v3"));
+  await page.click(".noter-v3"); await page.waitForSelector("h1:has-text('Journal')");
+  t(`JRN-03 ${nom} : les sorties de l'application actuelle sont reprises, une sortie sans bilan reste « Résultat inconnu »`, /2 sorties de l'application actuelle reprises/.test(await texte(page)) && (await page.$$('.sortie-v3[data-issue="resultat_inconnu"]')).length === 1 && (await page.$$('.sortie-v3[data-issue="capture"]')).length === 1);
+  // Hors ligne : trois gestes, Démarrer, Terminer, 0 (T-JRN-02, AC-P7-02, T-OFF-02, AC-P13-03).
+  await ctx.setOffline(true);
+  await page.click("text=Démarrer"); await page.waitForSelector(".encours-v3 .chrono-v3");
+  await page.click("text=Terminer"); await page.waitForSelector(".encours-v3 .bilan-v3");
+  t(`AC-P7-01 ${nom} : le bilan est demandé, aucune valeur présélectionnée`, !(await page.$('.bilan-v3 [aria-pressed="true"], .bilan-v3 .primary')) && await page.inputValue(".encours-v3 .bilan-v3 input") === "");
+  await page.click('.encours-v3 [aria-label="0, bredouille"]');
+  await page.waitForSelector('.sortie-v3[data-issue="sans_capture"]');
+  let tx = await texte(page);
+  t(`T-JRN-02, AC-P7-02 ${nom} : bredouille notée en 3 gestes`, /Bredouille enregistrée/.test(tx) && (await page.$$('.sortie-v3[data-issue="sans_capture"]')).length === 1);
+  t(`T-OFF-02, AC-P13-03, OFF-02 ${nom} : notée hors ligne : enregistrée sur l'appareil, marquée « à sauvegarder »`, /1 sortie à sauvegarder/.test(tx) && /À sauvegarder : gardée sur cet appareil/.test(tx));
+  await ctx.setOffline(false);
+  t(`AC-P7-05, T-JRN-06 ${nom} : le nom est demandé une fois, sans bloquer`, /demandé une fois/.test(tx));
+  await page.click("text=Plus tard"); await page.waitForTimeout(150);
+  // Sortie, prise, pause ; note figée au départ.
+  await page.click("text=Démarrer"); await page.waitForSelector(".chrono-v3");
+  await page.click("text=Ajouter une prise"); await page.getByLabel("Taille (cm), facultatif").fill("44"); await page.click("text=Enregistrer la prise"); await page.waitForTimeout(150);
+  await page.click(".encours-v3 >> text=Pause"); await page.waitForSelector("text=En pause ·"); await page.click("text=Reprendre"); await page.waitForTimeout(100);
+  await page.reload(); await page.waitForSelector(".chrono-v3");
+  t(`JRN-02 ${nom} : la sortie en cours et sa prise survivent au rechargement`, /1 prise/.test(await page.textContent(".encours-v3")) && !/demandé une fois/.test(await texte(page)));
+  await page.click("text=Terminer"); await page.click('.encours-v3 [aria-label="2 bars"]'); await page.waitForTimeout(200);
+  const etat = () => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open("guide-bar", 1); r.onsuccess = () => { const g = r.result.transaction("kv").objectStore("kv").get("v3:journal"); g.onsuccess = () => { ok(g.result); r.result.close(); }; }; }));
+  let e = await etat(); const suivies = e.sorties.filter((s) => s.suivieEnDirect);
+  t(`JRN-06 ${nom} : la note affichée au départ, sa version et les valeurs prévues sont figées`, suivies.length === 2 && suivies[0].instantane?.versionModele === "bord-v3" && typeof suivies[0].conditions.prevues?.ventMs === "number" && suivies[1].nombre === 2 && suivies[1].pauses.length === 1, JSON.stringify(suivies[0]?.instantane));
+  // Sortie passée : prévision archivée de son jour (T-JRN-05).
+  await geolocaliser(page).catch(() => null);
+  await page.click("text=Noter une sortie passée");
+  await page.click("text=Enregistrer sur cet appareil"); t(`JRN-01 ${nom} : sortie passée incomplète : refusée, ce qui manque est dit`, /Indique la date/.test(await texte(page)));
+  await page.locator('.forme-v3 input[type="date"]').fill("2026-09-10"); await page.locator('.forme-v3 input[type="time"]').first().fill("07:00"); await page.locator('.forme-v3 input[type="time"]').nth(1).fill("09:30"); await page.getByLabel("Nombre de bars (0 : bredouille)").fill("1");
+  await page.click("text=Enregistrer sur cet appareil"); await page.waitForSelector("text=/avec la prévision archivée/", { timeout: 15000 }).catch(() => null);
+  e = await etat(); const p = e.sorties.find((s) => s.debut === "2026-09-10T05:00:00.000Z");
+  t(`T-JRN-05, T-JRN-04 ${nom} : sortie passée gardée avec sa durée et la prévision archivée de son jour`, p?.effortMin === 150 && p.nombre === 1 && /archivée/.test(p.conditions.prevues?.modele ?? "") && p.instantane?.origine === "archive", JSON.stringify(p?.conditions));
+  tx = await texte(page);
+  t(`JRN-06 ${nom} : les notes face aux sorties : aucune conclusion, ce qui manque est dit`, /Pas encore de conclusion : il manque \d+ sorties complètes/.test(tx));
+  t(`AC-UX-05 Journal ${nom} : aucun terme interdit`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`Journal ${nom} : aucun défilement horizontal`, await sansDefilementHorizontal(page));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `journal-${vue.width}.png`), fullPage: true });
+  // Export : la même action dans le Journal et dans Profil (D-15, AC-P12-01).
+  const [d1] = await Promise.all([page.waitForEvent("download"), page.click("text=Exporter le journal")]); const f1 = JSON.parse(fs.readFileSync(await d1.path(), "utf8"));
+  await page.evaluate(() => { location.hash = "#profil"; }); await page.waitForSelector(".donnees-v3");
+  const [d2] = await Promise.all([page.waitForEvent("download"), page.click(".donnees-v3 >> text=Exporter le journal")]); const f2 = JSON.parse(fs.readFileSync(await d2.path(), "utf8"));
+  t(`AC-P12-01, JRN-04, T-EXP-02 ${nom} : export depuis le Journal et depuis Profil : même contenu, complet`, f1.schema === "spumy-journal" && f1.sorties.length === 5 && JSON.stringify(f1.sorties) === JSON.stringify(f2.sorties) && Array.isArray(f1.versionsAjustement));
+  // Effacement (AC-P12-03) : dans la page, focus sur l'action prudente ; le journal actuel n'est pas touché.
+  let boite = false; page.on("dialog", (x) => { boite = true; x.dismiss(); });
+  await page.click("text=Effacer mon journal"); await page.waitForSelector('[role="alertdialog"]');
+  t(`AC-P12-03 ${nom} : confirmation dans la page, focus sur « Garder mon journal »`, await page.evaluate(() => document.activeElement?.textContent) === "Garder mon journal" && !boite);
+  await page.keyboard.press("Enter"); await page.waitForTimeout(100); t(`AC-P12-03 ${nom} : l'action prudente ne supprime rien`, (await etat()).sorties.length === 5);
+  await page.click("text=Effacer mon journal"); await page.click("text=Tout effacer"); await page.waitForSelector("text=Journal effacé de cet appareil");
+  await page.reload(); await page.waitForSelector(".donnees-v3"); e = await etat();
+  t(`T-EXP-02, PRV-04 ${nom} : après effacement, plus aucune sortie, même au rechargement ; le journal actuel est intact`, e.sorties.length === 0 && await page.evaluate(() => localStorage.getItem("bar:journal:logonna")) === V2);
+  // Relire son export le rétablit.
+  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(f1)) }); await page.waitForSelector("text=/5 sorties ajoutées/");
+  t(`JRN-04 ${nom} : l'export relu rétablit le journal`, (await etat()).sorties.length === 5);
+  t(`Journal ${nom} : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+// 6 quater. Note ajustée à l'écran (P8, AC-P8-01 à 03) : journal d'essai chargé par import, un seul chiffre, détail dans la fiche, remise à zéro.
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, hash: "#carte" });
+  await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(400);
+  const cible = await page.evaluate(() => { const e = [...document.querySelectorAll(".mk6 .ring[data-spot]:not(.empty)")].find((x) => /^\d+$/.test(x.querySelector(".v").textContent)); return e ? { id: e.dataset.spot, note: Number(e.querySelector(".v").textContent) } : null; });
+  const sortie = (spot, n, i) => ({ id: `s-essai${spot}${i}`, mode: "BORD", pecheur: { id: "p-essai", nom: "Essai" }, spotId: spot, zone: spot, debut: `2026-0${1 + (i % 8)}-1${i % 9}T06:00:00.000Z`, fin: `2026-0${1 + (i % 8)}-1${i % 9}T08:00:00.000Z`, effortMin: 120, pauses: [], issue: n ? "capture" : "sans_capture", bilanConfirme: true, nombre: n, prises: [], conditions: { prevues: { ventMs: 4, coef: 60, maree: "montante", lumiere: "aube" }, observees: null }, leurres: [], notes: "", derangement: false, importeDe: null, suivieEnDirect: false, instantane: { favorabiliteAffichee: 70, favorabiliteModele: 70, publication: "nombre", confiance: 60, versionModele: "bord-v3", versionAjustement: null, creneau: null, origine: "depart" }, aSauvegarder: false, version: 1, misAJour: "2026-09-01T00:00:00.000Z" });
+  const fichier = { schema: "spumy-journal", version: 1, pecheur: { id: "p-essai", nom: "Essai" }, versionsAjustement: [], remises: {}, sorties: cible ? [...[0, 0, 1, 0, 0, 1, 0, 0].map((n, i) => sortie(cible.id, n, i)), ...[4, 5, 3, 4, 6, 4].map((n, i) => sortie("autre-poste", n, i))] : [] };
+  await page.evaluate(() => { location.hash = "#profil"; }); await page.waitForSelector(".donnees-v3");
+  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fichier)) }); await page.waitForSelector("text=/14 sorties ajoutées/");
+  const mult = Number((/× ([\d,]+)/.exec(await page.textContent(".ajust-v3")) ?? [])[1]?.replace(",", "."));
+  await page.evaluate(() => { location.hash = "#carte"; }); await page.waitForSelector(".carte-v3 .ring"); await page.waitForTimeout(500);
+  const lire = async () => { // seule, ou dans son groupe déplié
+    const g = await page.evaluate((id) => [...document.querySelectorAll(".mk6 .ring.cluster")].find((e) => e.dataset.groupe.split("+").includes(id))?.dataset.groupe ?? null, cible.id);
+    if (g) { await page.evaluate((k) => document.querySelector(`.mk6 .ring.cluster[data-groupe="${CSS.escape(k)}"]`).click(), g); await page.waitForSelector(".liste-v3"); }
+    return lue(); };
+  const lue = () => page.evaluate((id) => { const e = document.querySelector(`.ring[data-spot="${CSS.escape(id)}"]`); return e ? { v: Number(e.querySelector(".v").textContent), n: e.getAttribute("aria-label") } : null; }, cible.id);
+  const a = await lire();
+  t("AC-P8-02, T-AJ-03 : la pastille montre un seul chiffre, la note ajustée, sans libellé", !!cible && !!a && a.v < cible.note && Math.abs(a.v - cible.note * mult) <= 1 && a.n.includes(`${a.v}/100`) && !/ajust|théori|sorties/i.test(a.n), JSON.stringify({ cible, mult, a }));
+  await page.evaluate((id) => { location.hash = `#spot=${encodeURIComponent(id)}`; }, cible.id); await page.waitForSelector(".apres-v3");
+  const fi = await page.textContent(".apres-v3");
+  t("AC-P8-02, P8 : la fiche donne la note théorique, la part des sorties et leurs conditions", fi.includes(`Note théorique : ${cible.note}/100`) && /environ \d+ % du chiffre affiché vient de tes 8 sorties/.test(fi) && /aube \(2\)/.test(fi) && /aube \(6\)/.test(fi), fi.slice(0, 300));
+  await page.evaluate(() => { location.hash = "#profil"; }); await page.click("text=Remettre à zéro ce spot"); await page.waitForTimeout(200);
+  t("AC-P8-01, AC-P8-03 : remise à zéro dans Profil : versions consultables, ce qui manque est dit", /Encore 5 sorties et 2 sorties avec prise/.test(await page.textContent(".ajust-v3")) && /Versions \(2\)/.test(await page.textContent(".ajust-v3")));
+  await page.evaluate(() => { location.hash = "#carte"; }); await page.waitForSelector(".carte-v3 .ring"); await page.waitForTimeout(500);
+  t("AC-P8-03 : la note théorique revient exactement", (await lire())?.v === cible.note);
+  t("note ajustée : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
   await ctx.close();
 }
 

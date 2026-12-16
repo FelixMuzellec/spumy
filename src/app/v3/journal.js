@@ -1,0 +1,281 @@
+// V3, phase 10 — journal BORD (P7 à P9 ; JRN-01 à JRN-06 ; docs/specifications-v3/03 et 06 § 7), en fonctions pures : états
+// typés, chrono et pauses, bilan jamais supposé, instantané figé, reprise du journal actuel sans perte, export et import.
+// Le stockage est dans journal-stock.js ; aucune horloge lue ici (l'heure est passée en argument).
+import { forceBeaufort } from "../../bord/v3/favorabilite.js";
+import { ajuster } from "../../bord/v3/ajustement.js";
+
+export const SCHEMA = "spumy-journal", VERSION = 1, VERSION_MODELE = "bord-v3";
+export const ISSUES = /** @type {const} */ (["capture", "sans_capture", "resultat_inconnu", "incomplete", "annulee", "absence_saisie"]);
+export const LIBELLES = Object.freeze({ capture: "Avec prise", sans_capture: "Bredouille", resultat_inconnu: "Résultat inconnu", incomplete: "Incomplète", annulee: "Annulée", absence_saisie: "Rien de saisi" });
+export const EFFORT_COURT_MIN = 15;
+/** @typedef {typeof ISSUES[number]} Issue */
+/** @typedef {{ id: string, at: string, espece: string, tailleCm: number | null, leurre: string, photo: string | null }} Prise */
+/** @typedef {{ favorabiliteAffichee: number | null, favorabiliteModele: number | null, publication: string, confiance: number | null, versionModele: string, versionAjustement: number | null, creneau: string | null, origine: "depart" | "archive" }} Instantane */
+/**
+ * @typedef {object} Entree
+ * @property {string} id
+ * @property {"BORD" | "BATEAU"} mode
+ * @property {{ id: string, nom: string }} pecheur
+ * @property {string | null} spotId
+ * @property {string} zone nom du lieu au moment de la saisie
+ * @property {string} debut
+ * @property {string | null} fin
+ * @property {number | null} effortMin
+ * @property {{ debut: string, fin: string | null }[]} pauses
+ * @property {Issue} issue
+ * @property {boolean} bilanConfirme
+ * @property {number | null} nombre bars pris, déclaré ; null : inconnu
+ * @property {Prise[]} prises
+ * @property {{ prevues: any, observees: any }} conditions
+ * @property {string[]} leurres
+ * @property {string} notes
+ * @property {boolean} derangement
+ * @property {string | null} importeDe
+ * @property {boolean} suivieEnDirect
+ * @property {Instantane | null} instantane
+ * @property {boolean} aSauvegarder
+ * @property {number} version
+ * @property {string} misAJour
+ * @property {any} [origineV2] entrée d'origine du journal actuel, gardée telle quelle
+ */
+/** @typedef {{ schema: string, version: number, pecheur: { id: string, nom: string }, sorties: Entree[], remises: Record<string, string>, versionsAjustement: any[], spots: any[], nomDemande: boolean }} Etat */
+
+const iso = (/** @type {number} */ ms) => new Date(ms).toISOString();
+const id = (/** @type {number} */ ms, /** @type {() => number} */ alea) => `s-${ms.toString(36)}${Math.floor(alea() * 1679616).toString(36).padStart(4, "0")}`;
+/** Journal vide. @param {() => number} [alea] @returns {Etat} */
+export const etatVide = (alea = Math.random) => ({ schema: SCHEMA, version: VERSION, pecheur: { id: `p-${Math.floor(alea() * 2176782336).toString(36)}`, nom: "" }, sorties: [], remises: {}, versionsAjustement: [], spots: [], nomDemande: false });
+
+/** Nouvelle entrée. @param {Etat} etat @param {Partial<Entree> & { debut: string }} x @param {number} ms @param {() => number} alea @returns {Entree} */
+const entree = (etat, x, ms, alea) => ({ id: id(ms, alea), mode: "BORD", pecheur: { ...etat.pecheur }, spotId: null, zone: "", fin: null, effortMin: null, pauses: [], issue: "incomplete", bilanConfirme: false, nombre: null, prises: [],
+  conditions: { prevues: null, observees: null }, leurres: [], notes: "", derangement: false, importeDe: null, suivieEnDirect: false, instantane: null, aSauvegarder: true, version: 1, misAJour: iso(ms), ...x });
+/** @param {Etat} etat @param {string} idS @param {(s: Entree) => Entree} f @returns {Etat} */
+const changer = (etat, idS, f) => ({ ...etat, sorties: etat.sorties.map((s) => (s.id === idS ? f(s) : s)) });
+/** Correction : la version corrigée remplace l'ancienne (jamais comptée deux fois) ; l'instantané et les prévisions du départ restent figés. @param {Entree} s @param {Partial<Entree>} x @param {number} ms @returns {Entree} */
+const corrigee = (s, x, ms) => ({ ...s, ...x, id: s.id, instantane: s.instantane, conditions: { ...s.conditions, prevues: s.conditions.prevues }, version: s.version + 1, misAJour: iso(ms), aSauvegarder: true });
+
+/** Sortie en cours (une seule à la fois), ou null. @param {Etat} etat */
+export const enCours = (etat) => etat.sorties.find((s) => s.suivieEnDirect && s.fin === null && s.issue === "incomplete" && !s.importeDe) ?? null;
+/** Vrai si la sortie est en pause. @param {Entree} s */
+export const enPause = (s) => s.pauses.some((p) => p.fin === null);
+
+/** Durée du chrono en minutes, pauses exclues (AC-P7-03). @param {Entree} s @param {number} ms */
+export function dureeMin(s, ms) {
+  const fin = s.fin ? Date.parse(s.fin) : ms, d = Date.parse(s.debut);
+  const pauses = s.pauses.reduce((a, p) => a + Math.max(0, Math.min(fin, p.fin ? Date.parse(p.fin) : fin) - Math.max(d, Date.parse(p.debut))), 0);
+  return Math.max(0, (fin - d - pauses) / 6e4);
+}
+
+/** Start : l'instantané de la note et les valeurs prévues sont écrits ici, une fois (JRN-06, T-AJ-13). Une sortie déjà en cours n'est jamais remplacée.
+ * @param {Etat} etat @param {{ spotId: string | null, zone: string, instantane: Instantane | null, prevues: any }} o @param {number} ms @param {() => number} [alea] @returns {Etat} */
+export function demarrer(etat, o, ms, alea = Math.random) {
+  if (enCours(etat)) return etat;
+  return { ...etat, sorties: [...etat.sorties, entree(etat, { spotId: o.spotId, zone: o.zone, debut: iso(ms), suivieEnDirect: true, instantane: o.instantane, conditions: { prevues: o.prevues, observees: null } }, ms, alea)] };
+}
+/** Pause ou reprise. @param {Etat} etat @param {string} idS @param {number} ms @returns {Etat} */
+export const basculerPause = (etat, idS, ms) => changer(etat, idS, (s) => (s.fin ? s : { ...s, pauses: enPause(s) ? s.pauses.map((p) => (p.fin === null ? { ...p, fin: iso(ms) } : p)) : [...s.pauses, { debut: iso(ms), fin: null }], misAJour: iso(ms) }));
+/** Stop : sans bilan, le résultat est inconnu, jamais une bredouille (JRN-01). @param {Etat} etat @param {string} idS @param {number} ms @returns {Etat} */
+export const arreter = (etat, idS, ms) => changer(etat, idS, (s) => {
+  if (s.fin) return s;
+  const x = { ...s, fin: iso(ms), pauses: s.pauses.map((p) => (p.fin === null ? { ...p, fin: iso(ms) } : p)) };
+  return { ...x, effortMin: Math.round(dureeMin(x, ms) * 10) / 10, issue: /** @type {Issue} */ ("resultat_inconnu"), misAJour: iso(ms) };
+});
+/** Bilan déclaré : nombre de bars, ou null (« je ne sais pas »). Les prises déjà notées comptent au moins. @param {Etat} etat @param {string} idS @param {number | null} n @param {number} ms @returns {Etat} */
+export const bilan = (etat, idS, n, ms) => changer(etat, idS, (s) => {
+  const bars = s.prises.filter((p) => p.espece === "bar").length;
+  if (n === null) return corrigee(s, { nombre: null, issue: bars ? "capture" : "resultat_inconnu", bilanConfirme: false }, ms);
+  if (!Number.isInteger(n) || n < 0 || n > 200) return s;
+  const total = Math.max(n, bars);
+  return corrigee(s, { nombre: total, issue: total > 0 ? "capture" : "sans_capture", bilanConfirme: true }, ms);
+});
+/** Prise ajoutée à une sortie, ou isolée (une entrée sans effort, descriptive seulement). @param {Etat} etat @param {string | null} idS
+ * @param {{ espece?: string, tailleCm?: number | null, leurre?: string, photo?: string | null, spotId?: string | null, zone?: string }} p @param {number} ms @param {() => number} [alea] @returns {Etat} */
+export function ajouterPrise(etat, idS, p, ms, alea = Math.random) {
+  const prise = { id: id(ms, alea), at: iso(ms), espece: p.espece || "bar", tailleCm: p.tailleCm ?? null, leurre: p.leurre ?? "", photo: p.photo ?? null };
+  if (!idS) return { ...etat, sorties: [...etat.sorties, entree(etat, { debut: iso(ms), spotId: p.spotId ?? null, zone: p.zone ?? "", issue: "capture", prises: [prise] }, ms, alea)] };
+  return changer(etat, idS, (s) => { const prises = [...s.prises, prise], bars = prises.filter((x) => x.espece === "bar").length;
+    return corrigee(s, { prises, ...(s.nombre != null ? { nombre: Math.max(s.nombre, bars), issue: Math.max(s.nombre, bars) ? "capture" : s.issue } : s.fin ? { issue: "capture" } : {}) }, ms); });
+}
+/** Sortie passée, durée déclarée (D1 refusé : elle compte comme les autres, T-JRN-04). @param {Etat} etat @param {{ spotId: string | null, zone: string, debut: string, fin: string, nombre: number | null, instantane: Instantane | null, prevues: any, notes?: string }} o @param {number} ms @param {() => number} [alea] @returns {Etat} */
+export function saisirPassee(etat, o, ms, alea = Math.random) {
+  const effort = (Date.parse(o.fin) - Date.parse(o.debut)) / 6e4;
+  if (!(effort > 0) || effort > 24 * 60 || Date.parse(o.fin) > ms) return etat;
+  const n = o.nombre, ok = Number.isInteger(n) && /** @type {number} */ (n) >= 0;
+  return { ...etat, sorties: [...etat.sorties, entree(etat, { spotId: o.spotId, zone: o.zone, debut: o.debut, fin: o.fin, effortMin: effort, nombre: ok ? n : null, bilanConfirme: ok,
+    issue: ok ? (/** @type {number} */ (n) > 0 ? "capture" : "sans_capture") : "resultat_inconnu", instantane: o.instantane, conditions: { prevues: o.prevues, observees: null }, notes: o.notes ?? "" }, ms, alea)] };
+}
+/** Correction libre d'une sortie (lieu, note écrite, dérangement, annulation). @param {Etat} etat @param {string} idS @param {Partial<Pick<Entree, "notes" | "derangement" | "issue" | "spotId" | "zone">>} x @param {number} ms @returns {Etat} */
+export const corriger = (etat, idS, x, ms) => changer(etat, idS, (s) => {
+  if (x.spotId !== undefined && x.spotId !== s.spotId) return { ...corrigee(s, x, ms), instantane: null, conditions: { ...s.conditions, prevues: null } }; // autre spot : la note figée n'était pas la sienne
+  return corrigee(s, x, ms);
+});
+
+// ——— Apprentissage (03 § 3.1) : ce qu'une sortie apporte ———
+
+/** Pourquoi une sortie ne compte pas pour la note de son spot ; null : elle compte. @param {Entree} s @param {string} pecheurId @returns {string | null} */
+export function horsApprentissage(s, pecheurId) {
+  if (s.mode !== "BORD") return "autre mode";
+  if (s.importeDe || s.pecheur.id !== pecheurId) return "autre pêcheur";
+  if (!s.spotId) return "lieu non choisi";
+  if (s.issue !== "capture" && s.issue !== "sans_capture") return LIBELLES[s.issue].toLowerCase();
+  if (s.bilanConfirme !== true || s.nombre == null) return "bilan non confirmé";
+  if (!(typeof s.effortMin === "number" && s.effortMin > 0)) return "durée inconnue";
+  if (s.derangement) return "sortie dérangée";
+  if (!s.conditions.prevues) return "prévision du créneau absente";
+  const i = s.instantane;
+  if (!i || i.publication !== "nombre" || !(typeof i.favorabiliteModele === "number" && i.favorabiliteModele > 0)) return "note du modèle absente ce jour-là";
+  return null;
+}
+/** Sorties exploitables pour la note ajustée. @param {Etat} etat @returns {import("../../bord/v3/ajustement.js").Sortie[]} */
+export const exploitables = (etat) => etat.sorties.filter((s) => horsApprentissage(s, etat.pecheur.id) === null)
+  .map((s) => ({ spotId: /** @type {string} */ (s.spotId), y: /** @type {number} */ (s.nombre), effortH: /** @type {number} */ (s.effortMin) / 60, note: /** @type {number} */ (s.instantane?.favorabiliteModele), bilanConfirme: s.bilanConfirme, debut: s.debut }));
+/** Ajustement de chaque spot pêché. Une erreur de calcul laisse la note théorique. @param {Etat} etat @returns {Record<string, ReturnType<typeof ajuster>>} */
+export function ajustements(etat) {
+  const l = exploitables(etat);
+  /** @type {Record<string, ReturnType<typeof ajuster>>} */
+  const r = {};
+  for (const spot of new Set(l.map((s) => s.spotId))) { try { r[spot] = ajuster(spot, l, { depuis: etat.remises[spot] ?? null }); } catch { /* note théorique */ } }
+  return r;
+}
+/** Versions d'ajustement : une de plus quand le multiplicateur d'un spot change ; jamais réécrites (03 § 4.6). @param {Etat} etat @param {number} ms @returns {Etat} */
+export function versionner(etat, ms) {
+  const nouvelles = [];
+  for (const [spotId, a] of Object.entries(ajustements(etat))) {
+    if (a.etat === "theorique") continue;
+    const d = [...etat.versionsAjustement].reverse().find((v) => v.spotId === spotId && v.pecheur === etat.pecheur.id);
+    if (d && !d.remiseAZero && d.sorties === a.sorties && Math.abs(d.theta - a.theta) < 1e-9) continue;
+    nouvelles.push({ spotId, pecheur: etat.pecheur.id, version: (d?.version ?? 0) + 1, at: iso(ms), sorties: a.sorties, theta: a.theta, q05: a.q05, q95: a.q95, b0: 10, bornes: [0.8, 1.25], versionModele: VERSION_MODELE, remiseAZero: false });
+  }
+  return nouvelles.length ? { ...etat, versionsAjustement: [...etat.versionsAjustement, ...nouvelles] } : etat;
+}
+/** « Remettre à zéro ce spot » : note théorique exacte ; sorties et versions gardées (AC-P8-03). @param {Etat} etat @param {string} spotId @param {number} ms @returns {Etat} */
+export function remettreAZero(etat, spotId, ms) {
+  const d = [...etat.versionsAjustement].reverse().find((v) => v.spotId === spotId);
+  return { ...etat, remises: { ...etat.remises, [spotId]: iso(ms) }, versionsAjustement: [...etat.versionsAjustement, { spotId, pecheur: etat.pecheur.id, version: (d?.version ?? 0) + 1, at: iso(ms), sorties: 0, theta: 1, q05: null, q95: null, b0: 10, bornes: [0.8, 1.25], versionModele: VERSION_MODELE, remiseAZero: true }] };
+}
+
+// ——— Les notes face aux sorties (AE-05) ———
+
+export const CLASSES = /** @type {const} */ ([[0, 39], [40, 59], [60, 74], [75, 100]]);
+export const SEUIL_BILAN = Object.freeze({ sorties: 40, avecPrise: 10, bredouilles: 10 });
+/** Aire ROC : probabilité qu'une sortie avec prise ait eu un score plus haut qu'une bredouille (égalités : un demi). @param {number[]} avec @param {number[]} sans */
+const aire = (avec, sans) => avec.reduce((t, a) => t + sans.reduce((u, b) => u + (a > b ? 1 : a === b ? 0.5 : 0), 0), 0) / (avec.length * sans.length);
+/**
+ * K-03 (AE-05, PT9-12) : aire ROC de la note × durée, avec son intervalle à 90 % (1 000 rééchantillonnages, graine fixe) ; le
+ * verdict porte sur la borne basse : mieux que le hasard si elle dépasse 0,5 ; la barre de 0,7 seulement dès 50 prises et 50
+ * bredouilles. @param {import("../../bord/v3/ajustement.js").Sortie[]} l
+ */
+export function discrimination(l) {
+  const A = l.filter((s) => s.y > 0).map((s) => s.note * s.effortH), B = l.filter((s) => s.y === 0).map((s) => s.note * s.effortH);
+  if (!A.length || !B.length) return null;
+  let g = 20261216; const u = () => { g = (g * 16807) % 2147483647; return g / 2147483647; }, tirer = (/** @type {number[]} */ x) => x.map(() => x[Math.floor(u() * x.length)]);
+  const t = Array.from({ length: 1000 }, () => aire(tirer(A), tirer(B))).sort((a, b) => a - b), bas = t[50], haut = t[949];
+  return { aire: aire(A, B), bas, haut, verdict: A.length >= 50 && B.length >= 50 && bas >= 0.7 ? "les notes séparent bien les bonnes journées des mauvaises" : bas > 0.5 ? "les notes font mieux que le hasard" : "pas encore de différence établie avec le hasard" };
+}
+/** Agrégats, sur l'appareil seulement. @param {Etat} etat */
+export function facesorties(etat) {
+  const moi = etat.sorties.filter((s) => s.mode === "BORD" && !s.importeDe && s.issue !== "annulee" && s.fin), ok = exploitables(etat);
+  const avecPrise = ok.filter((s) => s.y > 0).length, bredouilles = ok.length - avecPrise;
+  const classes = CLASSES.map(([a, b]) => { const l = ok.filter((s) => s.note >= a && s.note <= b), h = l.reduce((t, s) => t + s.effortH, 0); return { de: a, a: b, sorties: l.length, heures: h, parHeure: h > 0 ? l.reduce((t, s) => t + s.y, 0) / h : null }; });
+  const manque = { sorties: Math.max(0, SEUIL_BILAN.sorties - ok.length), avecPrise: Math.max(0, SEUIL_BILAN.avecPrise - avecPrise), bredouilles: Math.max(0, SEUIL_BILAN.bredouilles - bredouilles) };
+  return { completes: ok.length, avecPrise, bredouilles, sansBilan: moi.filter((s) => s.issue === "resultat_inconnu").length, horsCompte: moi.length - ok.length, total: moi.length, classes, manque, concluant: !manque.sorties && !manque.avecPrise && !manque.bredouilles, roc: !manque.sorties && !manque.avecPrise && !manque.bredouilles ? discrimination(ok) : null };
+}
+/** Sorties et poissons d'un spot, du pêcheur de l'appareil (bulle de la carte, AC-P4-03). @param {Etat | null} etat @param {string} spotId */
+export function auSpot(etat, spotId) {
+  const l = (etat?.sorties ?? []).filter((s) => s.spotId === spotId && s.mode === "BORD" && !s.importeDe && s.issue !== "annulee" && s.issue !== "absence_saisie");
+  return { sorties: l.length, poissons: l.reduce((a, s) => a + Math.max(s.nombre ?? 0, s.prises.length), 0) };
+}
+
+/**
+ * Rubrique « D'après tes sorties » (03 § 6, AC-P8-01) : sous le seuil, seulement ce qui manque ; ensuite des comptes de
+ * conditions prévues, sorties avec prise et bredouilles côte à côte. Descriptif : aucun effet.
+ * @param {Etat | null} etat @param {string} spotId
+ */
+export function apresSorties(etat, spotId) {
+  const l = etat ? etat.sorties.filter((s) => s.spotId === spotId && ((x) => x === null || x === "note du modèle absente ce jour-là")(horsApprentissage(s, etat.pecheur.id))) : [];
+  const avec = l.filter((s) => (s.nombre ?? 0) > 0), sans = l.filter((s) => s.nombre === 0), manquantes = { sorties: Math.max(0, 5 - l.length), avecPrise: Math.max(0, 2 - avec.length) };
+  if (manquantes.sorties || manquantes.avecPrise) return { sorties: l.length, avecPrise: avec.length, manquantes, lignes: [] };
+  const classes = /** @type {[string, (p: any) => string | null][]} */ ([["Marée", (p) => p.maree], ["Coefficient", (p) => (typeof p.coef === "number" ? `${Math.floor(p.coef / 20) * 20} à ${Math.floor(p.coef / 20) * 20 + 19}` : null)], ["Lumière", (p) => p.lumiere], ["Vent", (p) => (typeof p.ventMs === "number" ? `force ${forceBeaufort(p.ventMs)}` : null)]]);
+  const compte = (/** @type {Entree[]} */ q, /** @type {(p: any) => string | null} */ f) => {
+    /** @type {Record<string, number>} */
+    const r = {};
+    for (const s of q) { const k = f(s.conditions.prevues ?? {}); if (k) r[k] = (r[k] ?? 0) + 1; } return r; };
+  return { sorties: l.length, avecPrise: avec.length, manquantes, lignes: classes.map(([nom, f]) => ({ nom, avec: compte(avec, f), sans: compte(sans, f) })) };
+}
+
+// ——— Reprise du journal actuel (JRN-03) : rien n'est effacé ni déplacé, l'entrée d'origine est gardée telle quelle ———
+
+const nombreOuNul = (/** @type {unknown} */ v) => { const x = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v.replace(",", ".")) : NaN; return Number.isFinite(x) ? x : null; };
+/** Décalage de Paris à une date, en millisecondes. @param {number} ms */
+const parisVers = (ms) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - ms; };
+/** Instant d'une date et d'une heure de Paris ; null si illisible. @param {string} jour @param {string} heure */
+export function instantParis(jour, heure) {
+  const m = /^(\d{1,2})[:h](\d{2})$/.exec(heure ?? ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(jour ?? "") || !m || +m[1] > 23 || +m[2] > 59) return null;
+  const t = Date.parse(`${jour}T${m[1].padStart(2, "0")}:${m[2]}:00Z`); return Number.isFinite(t) ? t - parisVers(t - parisVers(t)) : null;
+}
+/** Entrée BORD du journal actuel → V3 ; sans nombre de prises : résultat inconnu, jamais une bredouille. @param {string} guide @param {any} e @param {Etat} etat @returns {Entree | null} */
+function depuisV2Bord(guide, e, etat) {
+  if (!e || typeof e !== "object" || !e.date || e.deleted) return null;
+  const n = nombreOuNul(e.fish), h = nombreOuNul(e.duree), t = instantParis(e.date, e.heure) ?? instantParis(e.date, "12:00");
+  if (t == null) return null;
+  const entier = n != null && Number.isInteger(n) && n >= 0;
+  return { ...entree(etat, { debut: iso(t) }, t, () => 0), id: `v2-${guide}-${e.id}`, spotId: e.spotId != null ? String(e.spotId) : null, zone: String(e.spotName ?? e.spotId ?? ""), fin: iso(t + (h && h > 0 ? h * 36e5 : 0)), effortMin: h && h > 0 && h <= 24 ? h * 60 : null,
+    nombre: entier ? n : null, bilanConfirme: entier, issue: entier ? (n > 0 ? "capture" : "sans_capture") : "resultat_inconnu", leurres: e.lure ? [String(e.lure)] : [], notes: String(e.note ?? ""), conditions: { prevues: null, observees: e.cond ?? null }, aSauvegarder: false, origineV2: e };
+}
+/** Sortie en bateau du journal actuel → V3, gardée à part (mode BATEAU). @param {any} e @param {Etat} etat @returns {Entree | null} */
+function depuisV2Bateau(e, etat) {
+  if (!e || typeof e !== "object" || e.deleted || !e.id) return null;
+  const a = instantParis(e.date, e.start), b = instantParis(e.date, e.end); if (a == null || b == null) return null;
+  const prises = Array.isArray(e.catches) ? e.catches : null, n = prises ? prises.reduce((/** @type {number} */ t, /** @type {any} */ c) => t + (nombreOuNul(c?.n) ?? 0), 0) : null, fin = b > a ? b : b + 864e5;
+  return { ...entree(etat, { debut: iso(a) }, a, () => 0), id: `v2-bateau-${e.id}`, mode: "BATEAU", spotId: e.spotId ?? null, zone: "Offshore", fin: iso(fin), effortMin: (fin - a) / 6e4, nombre: n, bilanConfirme: e.bredouille === true || (n ?? 0) > 0,
+    issue: n ? "capture" : e.bredouille === true ? "sans_capture" : "resultat_inconnu", notes: String(e.notes ?? e.note ?? ""), aSauvegarder: false, origineV2: e };
+}
+/**
+ * Ajoute au journal V3 les sorties du journal actuel qui n'y sont pas encore. `lire` rend les textes du stockage actuel,
+ * jamais modifiés. Une sortie corrigée depuis en V3 garde sa correction. @param {Etat} etat @param {Record<string, string | null>} textes
+ */
+export function reprendreV2(etat, textes) {
+  const connus = new Set(etat.sorties.map((s) => s.id)), ajout = [], illisibles = [];
+  for (const [cle, texte] of Object.entries(textes)) {
+    if (!texte) continue;
+    let l; try { l = JSON.parse(texte); } catch { l = null; }
+    if (!Array.isArray(l)) { illisibles.push(cle); continue; }
+    const guide = cle.replace(/^bar:journal:/, "");
+    for (const e of l) { const s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); if (s && !connus.has(s.id)) { connus.add(s.id); ajout.push(s); } }
+  }
+  return { etat: ajout.length ? { ...etat, sorties: [...etat.sorties, ...ajout] } : etat, ajoutees: ajout.length, illisibles };
+}
+
+// ——— Export, import, effacement (P9, P12) ———
+
+/** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort. @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
+export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? { ...s, origineV2: s.origineV2 ? sansPositions(s.origineV2) : undefined } : s)),
+  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: s.nom } : s)) });
+/** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur. @param {any} x @returns {any} */
+export const sansPositions = (x) => (Array.isArray(x) ? x.map(sansPositions) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !/^(lat|lon|lng|latitude|longitude|gps|coords?|coordonnees|position)$/i.test(k)).map(([k, v]) => [k, sansPositions(v)])) : x);
+
+/** Lecture d'un fichier d'export ; erreur en clair. @param {string} texte */
+export function lireExport(texte) {
+  let d; try { d = JSON.parse(texte); } catch { throw new Error("Fichier illisible : ce n'est pas un export du journal SPUMY."); }
+  if (d?.schema !== SCHEMA || !Array.isArray(d.sorties) || !d.pecheur?.id) throw new Error("Ce fichier n'est pas un export du journal SPUMY.");
+  if (!Number.isInteger(d.version) || d.version > VERSION) throw new Error("Fichier fait par une version plus récente de SPUMY : mets d'abord l'application à jour.");
+  const valide = (/** @type {any} */ s) => s && typeof s.id === "string" && ISSUES.includes(s.issue) && Number.isFinite(Date.parse(s.debut)) && Array.isArray(s.prises) && Array.isArray(s.pauses) && s.pecheur?.id && s.conditions;
+  return { pecheur: { id: String(d.pecheur.id), nom: String(d.pecheur.nom ?? "") }, sorties: /** @type {Entree[]} */ (d.sorties.filter(valide)), ecartees: d.sorties.length - d.sorties.filter(valide).length, versionsAjustement: Array.isArray(d.versionsAjustement) ? d.versionsAjustement : [], remises: d.remises ?? {}, spots: Array.isArray(d.spotsPersonnels) ? d.spotsPersonnels.filter((/** @type {any} */ s) => Number.isFinite(s?.lat) && Number.isFinite(s?.lon)) : [] };
+}
+/** Import sans perte : son propre export complète le journal ; celui d'un autre reste à part (`importeDe`). Entre deux versions d'une sortie, la plus récente est gardée. @param {Etat} etat @param {ReturnType<typeof lireExport>} d @returns {{ etat: Etat, ajoutees: number, autre: boolean }} */
+export function importer(etat, d) {
+  const vierge = etat.sorties.length === 0 && !etat.pecheur.nom, autre = d.pecheur.id !== etat.pecheur.id && !vierge, par = new Map(etat.sorties.map((s) => [s.id, s]));
+  let ajoutees = 0;
+  for (const s of d.sorties) {
+    if (autre && s.importeDe) continue; // jamais les sorties d'un tiers
+    const k = autre ? `${d.pecheur.id}:${s.id}` : s.id, x = autre ? { ...s, id: k, importeDe: d.pecheur.nom || "un autre pêcheur", aSauvegarder: false } : s, a = par.get(k);
+    if (!a) ajoutees++;
+    if (!a || a.version < x.version || (a.version === x.version && a.misAJour < x.misAJour)) par.set(k, x);
+  }
+  const sorties = [...par.values()];
+  if (autre) return { etat: { ...etat, sorties }, ajoutees, autre };
+  const cleV = (/** @type {any} */ v) => `${v.spotId}:${v.version}:${v.at}`, vs = new Map([...etat.versionsAjustement, ...d.versionsAjustement].map((v) => [cleV(v), v]));
+  /** @type {Record<string, string>} */
+  const remises = { ...d.remises, ...etat.remises }; for (const [k, v] of Object.entries(/** @type {Record<string, string>} */ (d.remises))) if (!remises[k] || v > remises[k]) remises[k] = v;
+  const spots = new Map([...d.spots, ...etat.spots].map((s) => [s.id, s]));
+  return { etat: { ...etat, pecheur: vierge ? d.pecheur : etat.pecheur, sorties, versionsAjustement: [...vs.values()], remises, spots: [...spots.values()] }, ajoutees, autre };
+}

@@ -1,8 +1,7 @@
-// V3, phase 10 — onglets Météo (vue conditions, P5), Journal et Profil de l'application BORD. Classes du prototype validé
+// V3, phase 10 — conditions d'une heure, onglets Profil et Grammage de l'application BORD (Météo : meteo.jsx ; Journal : journal.jsx). Classes du prototype validé
 // (V3-028) ; chaque valeur passe par la présentation unique (unités, sources, âges : 04 § 7). La Météo dit les conditions
 // de l'heure en cours aux spots proches, puis comment le vent a pesé sur la note (V3-029) ; aucune valeur inventée :
-// une donnée absente est écrite « inconnue ». Le Journal du mode Shore n'existe pas encore : il le dit et mène au journal
-// actuel, sans rien perdre. Profil : ordre des onglets (UX-05) et mode plein soleil (AC-UX-11).
+// une donnée absente est écrite « inconnue ». Profil : ordre des onglets (UX-05) et mode plein soleil (AC-UX-11).
 import { useState } from "react";
 import * as A from "../presentation/index.js";
 import { SOURCE, TECHNIQUES, grammage } from "./grammage.js";
@@ -23,25 +22,12 @@ export function conditionsHeure(s, ms) {
     ciel: typeof p.nuages?.[i] === "number" ? `${Math.round(p.nuages[i])} % du ciel couvert` : "couverture nuageuse inconnue" };
 }
 
-export function Journal() {
-  return (
-    <div className="screen">
-      <h1>Journal</h1>
-      <div className="card">
-        <b>Le journal du mode Shore n'est pas encore là</b>
-        <p className="meta">Tes sorties et tes prises restent dans le journal de l'application actuelle, sur cet appareil : rien n'est perdu ni déplacé.</p>
-        <a className="btn" href="../index.html">Ouvrir le journal actuel</a>
-      </div>
-    </div>
-  );
-}
-
 /** @param {{ ordre: string[], setOrdre: (o: string[]) => void, soleil: boolean, setSoleil: (b: boolean) => void }} p */
 /**
  * Profil (PRO-01, PRO-03, T-PRO-01) : pêcheur (facultatif), Affichage (ordre des onglets, photo de fond de Home, thème,
  * mode plein soleil) ; chaque réglage est gardé sur l'appareil et rétabli au rechargement.
  */
-export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglage, photos }) {
+export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglage, photos, statistiques = null, apres = null }) {
   const bouger = (/** @type {number} */ i, /** @type {number} */ d) => { const o = [...ordre], j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; setOrdre(o); };
   return (
     <div className="screen">
@@ -51,6 +37,7 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglag
           <input className="champ-v3" value={reglages.pecheur} maxLength={40} autoComplete="nickname" onChange={(e) => setReglage("pecheur", e.target.value)} /></label>
       </section>
       <a className="card lrow" href="#journal"><b>Journal</b><span className="meta">Sorties et prises <Icon name="right" size={16} /></span></a>
+      {statistiques}
       <section className="card" aria-labelledby="aff"><b id="aff">Affichage</b>
         <span className="sec">Ordre des onglets : les 4 premiers sont visibles sans faire défiler la barre.</span>
         <ol className="list" aria-label="Ordre des onglets">{ordre.map((t, i) => (
@@ -67,6 +54,7 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglag
         <label className="lrow soleil"><span><b>Mode plein soleil</b><br /><span className="meta">Texte plus grand et contraste renforcé, pour lire dehors.</span></span>
           <input type="checkbox" role="switch" checked={soleil} onChange={(e) => setSoleil(e.target.checked)} /></label>
       </section>
+      {apres}
     </div>
   );
 }

@@ -13,7 +13,7 @@ const NOMS = { fenetre: "Fenêtre de marée", coef: "Coefficient", vent: "Vent e
 /** Courbe de marée du jour (SPOT-09, prototype validé TideCurve) : nuit grisée, « maintenant », BM et PM avec coefficient,
  * heures favorables coloriées au palier de leur Favorabilité et écrites à côté ; modèle de marée local, sans réseau. */
 export function CourbeMaree({ v, spot, registre, jour, maintenant }) {
-  const m = spot ? mareeDuJour({ spot, registre, jour, creneaux: v.creneaux }) : null;
+  const m = spot ? mareeDuJour({ spot, registre, jour, creneaux: v.creneaux, ajustement: v.ajustement }) : null;
   if (!m || m.courbe.length < 2) return <section className="card" aria-labelledby="t-courbe"><h2 id="t-courbe" className="h3">Marée du jour</h2><p className="meta">Port de marée du spot inconnu : aucune courbe.</p></section>;
   const W = 340, H = 130, hs = m.courbe.map((p) => p.height), lo = Math.min(...hs), hi = Math.max(...hs);
   const x = (/** @type {number} */ t) => 12 + (t / 24) * (W - 24), y = (/** @type {number} */ h) => 100 - ((h - lo) / Math.max(0.1, hi - lo)) * 82;
@@ -96,7 +96,8 @@ export function Pourquoi({ v, alternatives = [] }) {
         <li data-etape="presence"><b>Présence du bar</b> : {p ? <>facteur de {A.nombre(p.bas, 2)}{p.haut !== p.bas ? ` à ${A.nombre(p.haut, 2)}` : ""} ({p.par === "eau" ? "température de l'eau" : "saison"}{p.plancherAbri ? ", plancher de l'abri" : ""})</> : "inconnue"}</li>
         {connus.map((c) => <li key={c.cle} data-etape="critere"><b>{NOMS[c.cle] ?? c.cle}</b> : {A.nombre(c.pts, c.pts % 1 ? 1 : 0)} / {c.max} — {A.texteSource(c.raison)}</li>)}
         <li data-etape="manquants"><b>Critères manquants</b> : {inconnus.length ? inconnus.map((c) => `${NOMS[c.cle] ?? c.cle} (inconnu, 0 à ${c.max})`).join(" ; ") : "aucun"}</li>
-        <li data-etape="publication"><b>Note publiée</b> : {v.fav.texte}{somme != null && p ? <> · calcul : <span className="num">arrondi({A.nombre(p.bas, 2)} × {A.nombre(somme, 1)}) = {f.valeur ?? "—"}</span></> : " · critères connus et inconnus listés ci-dessus, sans somme inventée"}</li>
+        <li data-etape="publication"><b>Note publiée</b> : {v.ajustement?.applique ? `${v.ajustement.noteModele}/100 par le modèle seul` : v.fav.texte}{somme != null && p ? <> · calcul : <span className="num">arrondi({A.nombre(p.bas, 2)} × {A.nombre(somme, 1)}) = {f.valeur ?? "—"}</span></> : " · critères connus et inconnus listés ci-dessus, sans somme inventée"}</li>
+        {v.ajustement?.applique && <li data-etape="ajustement"><b>Tes sorties</b> : la note théorique {v.ajustement.noteModele} est multipliée par {A.nombre(v.ajustement.multiplicateur, 2)} = {v.fav.nombre}. Environ {Math.round(100 * v.ajustement.part)} % du chiffre vient de tes {v.ajustement.sorties} sorties ici{v.ajustement.limiteParBorne ? " ; limité par la borne de prudence (0,8 à 1,25)" : ""}.</li>}
         <li data-etape="confiance"><b>Confiance par dimension</b> : {dims.map(([k, x]) => `${k === ev.confiance.limitante.dimension ? ev.confiance.limitante.nom : k === ev.confiance.deuxieme.dimension ? ev.confiance.deuxieme.nom : k} ${x}`).join(" · ")} ; la plus basse, {ev.confiance.limitante.nom}, fait la Confiance ({ev.confiance.score}) · elle ne change pas le rang</li>
         <li data-etape="rang"><b>Rang</b> : {typeof v.rang === "number" ? `n° ${v.rang} des spots vérifiés à 1 h de route ou moins` : v.aVerifier ? "hors du classement des spots vérifiés : à vérifier" : "hors du classement"}</li>
         <li data-etape="alternatives"><b>Alternatives</b> : {alternatives.length ? alternatives.map((x) => `${x.nom} (${x.fav.texte})`).join(" ; ") : "aucune autre à 1 h de route ou moins"}</li>

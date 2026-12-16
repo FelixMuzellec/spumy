@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 5 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 4 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754ae5444987` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -11,17 +11,17 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | Mesure | Nombre |
 | --- | --- |
 | Exigences de la phase 10 (tracabilite.json) | 82 |
-| … état `accepte` | 51 |
+| … état `accepte` | 58 |
 | … état `ecart` | 9 |
 | … état `prototype` | 3 |
-| … état `sans état` | 13 |
+| … état `sans état` | 6 |
 | … état `specifie` | 6 |
 | … acceptées avec tests présents, lancés et verts | 1 |
 | Critères T- et AC- | 195 |
-| … absents de tout test lancé | 116 |
+| … absents de tout test lancé | 79 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 5 |
+| Écarts d'écran ouverts | 4 |
 
 ## Exigences
 
@@ -71,12 +71,12 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | SPOT-07 | Couverture BORD étendue de la Bretagne à Cherbourg, sans fabrication, chaque ajout sourcé | BORD | accepte | `docs/validation/REVUE-INDEPENDANTE-PHASES-5-7.md` « Relecteur séparé » ✓ · ✓ · document<br>`docs/validation/AUDIT-FICHES-PHASE-8.md` « Contrôle sur les pages publiques » ✓ · ✓ · document<br>`tests/calibration.mjs` « audit : aucune contradiction, position hors zone,  » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | SPOT-08 | Une photo de spot n'est montrée que si le lieu et la provenance sont vérifiés ; sinon, elle est marquée « Illustration » | BORD | ecart | aucun |  (écrit pour la phase 12 : non décidé par Félix) |
 | SPOT-09 | Fiche : courbe de marée du jour (basse et pleine mer, coefficient, nuit, « maintenant »), heures favorables coloriées au palier de leur Favorabilité et horaires écrits ; indicateurs du jour (vent et exposition, vagues, eau, pression, ciel, lune) avec source et heure | BORD | prototype | `tests/prototype-v3.mjs` « Fiche : courbe de marée et horaires favorables col » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer |  (écrit pour la phase 12 : non décidé par Félix) |
-| JRN-01 | États typés : `capture`, `sans_capture`, `resultat_inconnu`, `incomplete`, `annulee`, `absence_saisie` ; une absence de saisie n'est jamais une bredouille | BORD | sans état | aucun | à faire |
-| JRN-02 | Démarrage simple ; saisie facultative ; entrées corrigibles | BORD | sans état | aucun | à faire |
-| JRN-03 | Journal V2 (BORD et BATEAU) migré sans perte | BORD | sans état | aucun | à faire |
-| JRN-04 | Export du journal ; point d'entrée à décider | BORD | sans état | aucun | à faire |
-| JRN-05 | Apprentissage personnel : aucune conclusion sur trop peu de sorties ; séparé par mode et par espèce | BORD | sans état | aucun | à faire |
-| JRN-06 | Les notes de SPUMY face au journal : chaque sortie garde la note affichée au moment de la sortie (Favorabilité, Confiance, version du modèle) ; une vue compare notes et résultats (prises par heure de pêche, bredouilles déclarées, résultats inconnus à part) ; aucune conclusion sous le seuil de sorties ; le modèle s'affine par la boucle contrôlée du § 9.3.1 (calcul automatique, validation hors échantillon, approbation, version, retour arrière) | BORD | sans état | aucun | à faire |
+| JRN-01 | États typés : `capture`, `sans_capture`, `resultat_inconnu`, `incomplete`, `annulee`, `absence_saisie` ; une absence de saisie n'est jamais une bredouille | BORD | accepte | `tests/journal-v3.mjs` « JRN-01 : les six états typés » ✓ · ✓ · non exécutée<br>`tests/journal-v3.mjs` « T-JRN-01, AC-P7-01 : Stop sans bilan » ✓ · ✓ · non exécutée<br>`tests/bord-v3.mjs` « T-JRN-02, AC-P7-02 » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
+| JRN-02 | Démarrage simple ; saisie facultative ; entrées corrigibles | BORD | accepte | `tests/bord-v3.mjs` « bredouille notée en 3 gestes » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/journal-v3.mjs` « T-AJ-08, JRN-02 : une sortie corrigée remplace l'a » ✓ · ✓ · non exécutée<br>`tests/bord-v3.mjs` « la sortie en cours et sa prise survivent au rechar » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
+| JRN-03 | Journal V2 (BORD et BATEAU) migré sans perte | BORD | accepte | `tests/journal-v3.mjs` « JRN-03 : journal actuel repris sans perte » ✓ · ✓ · non exécutée<br>`tests/journal-v3.mjs` « JRN-03 : relue, la reprise n'ajoute rien » ✓ · ✓ · non exécutée<br>`tests/bord-v3.mjs` « le journal actuel est intact » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/upgrade.mjs` « ce qui a été saisi avec la version publiée est tou » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
+| JRN-04 | Export du journal ; point d'entrée à décider | BORD | accepte | `tests/journal-v3.mjs` « JRN-04 : export complet relu à l'identique » ✓ · ✓ · non exécutée<br>`tests/bord-v3.mjs` « export depuis le Journal et depuis Profil : même c » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
+| JRN-05 | Apprentissage personnel : aucune conclusion sur trop peu de sorties ; séparé par mode et par espèce | BORD | accepte | `tests/journal-v3.mjs` « T-AJ-01, AC-P8-01 : 4 sorties, ou 5 dont 1 avec pr » ✓ · ✓ · non exécutée<br>`tests/journal-v3.mjs` « JRN-05, JRN-06 : sous 40 sorties complètes » ✓ · ✓ · non exécutée<br>`tests/journal-v3.mjs` « T-AJ-04, AC-P9-01, AC-P8-05 » ✓ · ✓ · non exécutée | à faire |
+| JRN-06 | Les notes de SPUMY face au journal : chaque sortie garde la note affichée au moment de la sortie (Favorabilité, Confiance, version du modèle) ; une vue compare notes et résultats (prises par heure de pêche, bredouilles déclarées, résultats inconnus à part) ; aucune conclusion sous le seuil de sorties ; le modèle s'affine par la boucle contrôlée du § 9.3.1 (calcul automatique, validation hors échantillon, approbation, version, retour arrière) | BORD | accepte | `tests/journal-v3.mjs` « T-AJ-13, AC-P7-04, JRN-06 » ✓ · ✓ · non exécutée<br>`tests/journal-v3.mjs` « JRN-06, AE-05, PT9-12 : dès 40 sorties » ✓ · ✓ · non exécutée<br>`tests/bord-v3.mjs` « la note affichée au départ, sa version et les vale » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | PRO-01 | Profil : informations facultatives, préférences, statistiques personnelles ; aucun onglet Statistiques | BORD | sans état | aucun | à faire |
 | PRO-03 | Profil, Affichage : ordre des onglets de la barre, photo de fond de Home, thème, mode terrain ; Profil, Mes bateaux : un ou plusieurs profils, l'un par défaut | BORD | sans état | aucun | à faire |
 | BAT-02 | Données BATEAU V2 (spots, sorties) migrées sans perte | BORD | accepte | `tests/upgrade.mjs` « ce qui a été saisi avec la version publiée est tou » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
@@ -104,7 +104,7 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | OFF-05 | Conflits de synchronisation : aucun écrasement silencieux | STOCKAGE-13 | sans état | aucun | reporté par Félix : Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07) |
 | PRV-01 | Position précise non conservée au-delà du besoin (cache arrondi à 100 m) ; aucun historique ; spots personnels privés par défaut | BORD | accepte | `tests/services-v3.mjs` « T-POS-03 : clé de cache arrondie à 100 m » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | PRV-03 | Les tiers ne reçoivent que le minimum : coordonnées pour la météo et le routage, aucune adresse IP envoyée à un service de localisation | BORD | accepte | `tests/services-v3.mjs` « PRV-03 : le client de routage n'appelle que data.g » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/bord-v3.mjs` « PRV-03 : seules Open-Meteo et l'IGN sont appelées » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « PRV-03 : l'appel au relais ne porte aucune donnée » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « T-POS-02 : aucun service de localisation par l'adr » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
-| PRV-04 | Export et suppression des données de l'utilisateur disponibles | BORD | sans état | aucun | à faire |
+| PRV-04 | Export et suppression des données de l'utilisateur disponibles | BORD | accepte | `tests/bord-v3.mjs` « T-EXP-02, PRV-04 » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/journal-v3.mjs` « T-EXP-01, AC-P9-02, PF-16 » ✓ · ✓ · non exécutée | à faire |
 | DAT-01 | Chaque valeur porte sa source, son heure, son type et son unité ; heures stockées en UTC | BORD | accepte | `tsconfig.typecheck.json` « "checkJs": true » ✓ · ✓ · document<br>`tests/socle.mjs` « validation des entrées » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « DAT-01 : vent en m/s, heures en secondes UTC » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | DAT-02 | Un adaptateur par fournisseur ; attributions affichées | BORD | accepte | `tests/socle.mjs` « ../src/core/ign/reponses.js » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « AP-04 : AROME absent → ECMWF en principal » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer<br>`tests/services-v3.mjs` « DAT-02 : la sortie de l'adaptateur nourrit le mote » ✓ · ✓ · verte le 2026-12-11 18:50 UTC, à relancer | à faire |
 | QA-01 | Budgets de performance fixés après mesure (téléphone moyen, 4G et réseau dégradé) | BORD | accepte ✓ | `docs/socle/perf-avant.json` « lcpMs » ✓ · ✓ · document<br>`docs/regles/KPI.md` « K-21 » ✓ · ✓ · document | — |
@@ -134,7 +134,7 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | AC-P3-06 | AC | Point d'accès (RTE-04) : sans point d'accès dans la fiche, le temps de route va jusqu'à la position du poste et le dit, « jusqu'au poste » (document 04 § 7), sur la carte de Home, la bulle et la fiche ; avec un point d'a | RTE-04 | BORD | absent | **manque** |
 | AC-P4-01 | AC | Compteurs des filtres égaux au nombre de pastilles affichées (MAP-04) | MAP-04 | BORD | absent | **manque** |
 | AC-P4-02 | AC | « Favorables » = note complète de 75 ou plus, sécurité SAFE (avec ou sans prudence), pas « à vérifier » (MAP-08, V3-021) | MAP-08 | BORD | absent | **manque** |
-| AC-P4-03 | AC | La bulle ne contient que : distance « km · min », sorties et poissons du journal de l'appareil, meilleur moment, note |  | BORD | absent | **manque** |
+| AC-P4-03 | AC | La bulle ne contient que : distance « km · min », sorties et poissons du journal de l'appareil, meilleur moment, note |  | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
 | AC-P4-04 | AC | Aucune courbe de profondeur sans donnée réelle sourcée (CR-15) | MAP-09 | BORD | absent | **manque** |
 | AC-P4-05 | AC | Chaque effet du terrain renvoie à une règle sourcée et à son niveau de preuve ; sans source, aucun effet annoncé (MAP-09) | MAP-09 | BORD | absent | **manque** |
 | AC-P4-06 | AC | Fond de carte attribué (MAP-05, V3-012) : le nom du fournisseur affiché (Plan IGN, ou OpenStreetMap en secours) reste visible et lisible sur la carte, dans les deux thèmes et à 320 px ; le texte exact suit les conditions | MAP-05 | BORD | absent | **manque** |
@@ -145,29 +145,29 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | AC-P6-01 | AC | « +X min de route pour +Y points de Favorabilité » seulement si même fenêtre de comparaison, deux notes complètes et données comparables ; sinon « avantage non établi » et la raison | REC-09 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P6-02 | AC | Aucun verdict automatique, aucun seuil de détour, aucun score composite | REC-01 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P6-03 | AC | Les fenêtres différentes sont signalées (REC-09) | REC-09 | BORD | `tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| AC-P7-01 | AC | Une sortie sans bilan reste `resultat_inconnu` ; jamais comptée comme bredouille (JRN-01) | JRN-01 | BORD | absent | **manque** |
-| AC-P7-02 | AC | Une bredouille se note en 3 gestes (Start, Stop, « 0 ») (UX-V3 S7) | JRN-02 | BORD | absent | **manque** |
-| AC-P7-03 | AC | L'effort compté est la durée du chrono, pauses exclues (document 03 § 3) | JRN-06 | BORD | absent | **manque** |
-| AC-P7-04 | AC | L'instantané de la note est figé au départ et n'est jamais recalculé après coup (JRN-06) | JRN-06 | BORD | absent | **manque** |
-| AC-P7-05 | AC | Une sortie porte toujours un pêcheur ; sans nom saisi, la sortie est enregistrée et le nom est demandé une fois, sans bloquer |  | BORD | absent | **manque** |
-| AC-P8-01 | AC | Sous 5 sorties complètes dont 2 avec prise sur le spot, aucune note ajustée ni rubrique : seul ce qui manque est dit : max(0, 5 − sorties) sorties et max(0, 2 − sorties avec prise) sorties avec prise (« encore 1 sortie a | JRN-05 | BORD | absent | **manque** |
-| AC-P8-02 | AC | Un seul chiffre par spot à l'écran, sans libellé ; le détail de la fiche donne la part de tes sorties (calculée sur le spot) et le chiffre théorique | JRN-06 | BORD | absent | **manque** |
-| AC-P8-03 | AC | Remettre un spot à zéro rend exactement la note théorique ; les versions précédentes restent consultables | JRN-06 | BORD | absent | **manque** |
-| AC-P8-04 | AC | L'ajustement ne touche jamais la sécurité, l'état « à vérifier », la Confiance ni la publication (document 03 § 4.5) | SEC-01, JRN-06 | BORD | absent | **manque** |
-| AC-P8-05 | AC | Seules les sorties du pêcheur de l'appareil entrent dans sa note ajustée | JRN-05 | BORD | absent | **manque** |
-| AC-P9-01 | AC | Importer les sorties d'un autre ne change aucune note ajustée (test d'invariance) | JRN-05 | BORD | absent | **manque** |
-| AC-P9-02 | AC | L'export partagé ne contient aucune coordonnée de spot personnel si l'option est cochée | PRV-01 | BORD | absent | **manque** |
+| AC-P7-01 | AC | Une sortie sans bilan reste `resultat_inconnu` ; jamais comptée comme bredouille (JRN-01) | JRN-01 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P7-02 | AC | Une bredouille se note en 3 gestes (Start, Stop, « 0 ») (UX-V3 S7) | JRN-02 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
+| AC-P7-03 | AC | L'effort compté est la durée du chrono, pauses exclues (document 03 § 3) | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P7-04 | AC | L'instantané de la note est figé au départ et n'est jamais recalculé après coup (JRN-06) | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P7-05 | AC | Une sortie porte toujours un pêcheur ; sans nom saisi, la sortie est enregistrée et le nom est demandé une fois, sans bloquer |  | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P8-01 | AC | Sous 5 sorties complètes dont 2 avec prise sur le spot, aucune note ajustée ni rubrique : seul ce qui manque est dit : max(0, 5 − sorties) sorties et max(0, 2 − sorties avec prise) sorties avec prise (« encore 1 sortie a | JRN-05 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P8-02 | AC | Un seul chiffre par spot à l'écran, sans libellé ; le détail de la fiche donne la part de tes sorties (calculée sur le spot) et le chiffre théorique | JRN-06 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P8-03 | AC | Remettre un spot à zéro rend exactement la note théorique ; les versions précédentes restent consultables | JRN-06 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P8-04 | AC | L'ajustement ne touche jamais la sécurité, l'état « à vérifier », la Confiance ni la publication (document 03 § 4.5) | SEC-01, JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P8-05 | AC | Seules les sorties du pêcheur de l'appareil entrent dans sa note ajustée | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P9-01 | AC | Importer les sorties d'un autre ne change aucune note ajustée (test d'invariance) | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| AC-P9-02 | AC | L'export partagé ne contient aucune coordonnée de spot personnel si l'option est cochée | PRV-01 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
 | AC-P9-03 | AC | Deux noms de pêcheur différents dans un même dépôt de sauvegarde déclenchent l'avertissement avant écriture | OFF-05 | STOCKAGE-13 | absent | reporté par Félix |
 | AC-P11-01 | AC | Aucun verdict sans bateau enregistré ou saisi (BAT-09) | BAT-09 | BATEAU | absent | reporté par Félix |
 | AC-P11-02 | AC | Tant que Félix n'a pas validé les seuils BATEAU (questions 16 à 25, BAT-04), le verdict BATEAU n'est pas mis en ligne ; l'onglet garde le fonctionnement actuel (BAT-01) |  | BATEAU | absent | reporté par Félix |
 | AC-P11-03 | AC | Aucune Pertinence, aucune note sur 10 ; modèle présenté « d'après tes sorties » (BAT-06, REC-12) | REC-12, BAT-06 | BATEAU | absent | reporté par Félix |
 | AC-P11-04 | AC | Aucun temps de navigation sans profil et abri choisis (BAT-07) | BAT-07 | BATEAU | absent | reporté par Félix |
-| AC-P12-01 | AC | Export depuis le Journal et depuis Profil, même action (D-15) | JRN-04 | BORD | absent | **manque** |
+| AC-P12-01 | AC | Export depuis le Journal et depuis Profil, même action (D-15) | JRN-04 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P12-02 | AC | Conflit de synchronisation : jamais d'écrasement silencieux ; choix « garder l'une, l'autre ou les deux » (OFF-05) | OFF-05 | STOCKAGE-13 | absent | reporté par Félix |
-| AC-P12-03 | AC | Effacement : confirmation dans la page, focus sur l'action prudente ; aucune boîte du navigateur | PRV-04 | BORD | absent | **manque** |
+| AC-P12-03 | AC | Effacement : confirmation dans la page, focus sur l'action prudente ; aucune boîte du navigateur | PRV-04 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P13-01 | AC | Bandeau « Hors ligne : données de HH:MM » ; chaque valeur en cache affiche son âge (OFF-03) | OFF-02, OFF-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P13-02 | AC | Marée et lumière calculées sur place ; temps de route « estimation » ; carte et météo disent qu'elles ont besoin du réseau | MAP-05 | BORD | absent | **manque** |
-| AC-P13-03 | AC | Une sortie notée hors ligne est enregistrée sur l'appareil et marquée « à sauvegarder » | OFF-02 | BORD | absent | **manque** |
+| AC-P13-03 | AC | Une sortie notée hors ligne est enregistrée sur l'appareil et marquée « à sauvegarder » | OFF-02 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P13-04 | AC | **Hors ligne signalé en permanence (PT9-14)** : un signal visible sur chaque écran tant que l'appareil est hors ligne, avec l'heure des dernières données ; au-delà de 12 h, la sécurité passe « à vérifier » (PT9-01) (test | OFF-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) | POS-02 | BORD | absent | **manque** |
 | AC-P14-02 | AC | Sans position : phrase d'aide, aucune recommandation, aucune position inventée | POS-02 | BORD | absent | **manque** |
@@ -201,19 +201,19 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | T-AFF-09 | E | carte, tous les spots, à plusieurs dates (au moins trois, dont un jour de recouvrement connu) et à chaque niveau de zoom de 9 à 15 : pour chaque spot, un point où `document.elementFromPoint` renvoie sa zone de toucher ou | MAP-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-AFF-10 | E | toute photo affichée (Home, fiche) porte « Illustration », sauf si le lieu et la provenance sont vérifiés | SPOT-08, UX-09 | BORD | absent | **manque** |
 | T-AFF-11 | E | Home : sans position ou sans mode, les éléments de base sont demandés (position de l'appareil, dont la position réseau approximative du navigateur signalée, jamais par l'adresse IP ; saisie ; épingle ; BORD ou BATEAU), s | OFF-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| T-AJ-01 | U | 4 sorties, ou 5 dont 1 avec prise : aucun ajustement | JRN-05 | BORD | absent | **manque** |
-| T-AJ-02 | U | multiplicateur borné de 0,8 à 1,25 (AE-03 (B), validé le 2 déc. 2026) ; note dans [0 ; 100] | JRN-06 | BORD | absent | **manque** |
-| T-AJ-03 | I | l'ajustement ne change ni l'état de sécurité, ni le groupe « à vérifier », ni la Confiance, ni le niveau de publication | SEC-01, JRN-06 | BORD | absent | **manque** |
-| T-AJ-04 | I | importer les sorties d'un autre pêcheur ne change aucune note ajustée | JRN-05 | BORD | absent | **manque** |
-| T-AJ-05 | U | remise à zéro : note ajustée = note du modèle ; versions conservées | JRN-06 | BORD | absent | **manque** |
-| T-AJ-06 | U | résultat inconnu, prise isolée, dérangement, note figée absente : sans effet sur θ_x | JRN-05 | BORD | absent | **manque** |
-| T-AJ-07 | U | une bredouille sans bilan confirmé arrête le calcul (jamais comptée active par défaut) | JRN-05 | BORD | absent | **manque** |
-| T-AJ-08 | U | correction d'une saisie : jamais comptée deux fois | JRN-06 | BORD | absent | **manque** |
-| T-AJ-09 | U | un seul spot pêché : pas d'ajustement (θ = 1) | JRN-05 | BORD | absent | **manque** |
-| T-AJ-10 | U | le posterior de l'application égale `thetaPosterieur` de la phase 6 sur les mêmes sorties | JRN-05 | BORD | absent | **manque** |
-| T-AJ-11 | S | inverser ψ et π_zero fait échouer un test | JRN-05 | BORD | absent | **manque** |
-| T-AJ-12 | U | changement daté du poste : ajustement remis à zéro, historique gardé | JRN-06 | BORD | absent | **manque** |
-| T-AJ-13 | U | l'instantané de la note d'une sortie n'est jamais recalculé | JRN-06 | BORD | absent | **manque** |
+| T-AJ-01 | U | 4 sorties, ou 5 dont 1 avec prise : aucun ajustement | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-02 | U | multiplicateur borné de 0,8 à 1,25 (AE-03 (B), validé le 2 déc. 2026) ; note dans [0 ; 100] | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-03 | I | l'ajustement ne change ni l'état de sécurité, ni le groupe « à vérifier », ni la Confiance, ni le niveau de publication | SEC-01, JRN-06 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-04 | I | importer les sorties d'un autre pêcheur ne change aucune note ajustée | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-05 | U | remise à zéro : note ajustée = note du modèle ; versions conservées | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-06 | U | résultat inconnu, prise isolée, dérangement, note figée absente : sans effet sur θ_x | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-07 | U | une bredouille sans bilan confirmé arrête le calcul (jamais comptée active par défaut) | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-08 | U | correction d'une saisie : jamais comptée deux fois | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-09 | U | un seul spot pêché : pas d'ajustement (θ = 1) | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-10 | U | le posterior de l'application égale `thetaPosterieur` de la phase 6 sur les mêmes sorties | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-11 | S | inverser ψ et π_zero fait échouer un test | JRN-05 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-12 | U | changement daté du poste : ajustement remis à zéro, historique gardé | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-AJ-13 | U | l'instantané de la note d'une sortie n'est jamais recalculé | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
 | T-BAT-01 | U | vent BATEAU : « à vérifier » à force 4, « non recommandé » dès force 5, sur les rafales (sinon vent moyen + 1) ; jamais au-delà de la catégorie |  | BATEAU | absent | reporté par Félix |
 | T-BAT-02 | U | houle BATEAU : seuils B, C, D, facteur 1,25 sur Hm0 à la côte, cambrure (0,035 et 0,05), « T < 5 s et Hs ≥ 0,8 m », Hs doublée en raz par vent contre le courant ; Hs ou période inconnues : jamais au vert |  | BATEAU | absent | reporté par Félix |
 | T-BAT-03 | C | zone au-delà du temps de route maximal : gardée, rangée dans « Plus loin » avec son temps, jamais classée avec les autres ; aucun troisième score | BAT-06 | BATEAU | absent | reporté par Félix |
@@ -229,8 +229,8 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | T-CMP-01 | C | comparaison : « +X min de route pour +Y points » seulement avec la même fenêtre, deux notes complètes et des données comparables ; sinon « avantage non établi » et la raison ; aucun verdict, aucun seuil de détour, aucun  | REC-01, REC-09 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-DON-01 | U | âge d'une prévision = maintenant − heure de récupération (`ageMin`, 06 § 2) ; âge inconnu → Confiance 0 ; journée et mois lus en heure de Paris (bascule à minuit à Paris, pas en UTC) ; vent comparé en m/s aux bornes de B | DAT-01 | BORD | absent | **manque** |
 | T-DON-02 | U | adaptateurs : un simulateur au même contrat remplace un fournisseur sans changer une ligne des moteurs, et les mêmes valeurs donnent les mêmes notes ; chaque adaptateur donne le nom de son fournisseur pour l'attribution | DAT-02 | BORD | absent | **manque** |
-| T-EXP-01 | U | export partagé sans coordonnées des spots personnels (option cochée) | JRN-04, PRV-01, PRV-04 | BORD | `tests/specifications-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| T-EXP-02 | E | Mes données : export complet du journal (format 06 § 7) ; effacement avec confirmation dans la page, focus sur l'action prudente, aucune boîte du navigateur ; après effacement, plus rien de ce qui a été effacé sur l'appa | PRV-04 | BORD | absent | **manque** |
+| T-EXP-01 | U | export partagé sans coordonnées des spots personnels (option cochée) | JRN-04, PRV-01, PRV-04 | BORD | `tests/journal-v3.mjs` (non exécutée)<br>`tests/specifications-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
+| T-EXP-02 | E | Mes données : export complet du journal (format 06 § 7) ; effacement avec confirmation dans la page, focus sur l'action prudente, aucune boîte du navigateur ; après effacement, plus rien de ce qui a été effacé sur l'appa | PRV-04 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-FIC-01 | C | fiche : approche de chaque phase de marée et fenêtres de la fiche affichées, ou « non documentée » | SPOT-02, SPOT-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-FIC-02 | C | fenêtres de marée lues dans `tide_approaches.<phase>.valeur[]` (06 § 2) : les 66 fiches qui en ont donnent au moins une fenêtre avec son statut ; les autres donnent « Fenêtre non déterminable » et sa raison, jamais une f | SPOT-02 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-FIC-03 | C | réglementation : chaque règle porte zone, espèce, taille, période, quota, source et date de vérification ; sans règle lue, « réglementation locale non lue » et l'état de sécurité qui en découle | SPOT-04 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/presentation-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
@@ -239,12 +239,12 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | T-H-02 | H | essai au bord de l'eau, plein soleil, main mouillée (CR-05) | UX-06 | HUMAIN | absent | reporté par Félix |
 | T-H-03 | H | iPhone et Android réels (CR-06) | MAP-07 | HUMAIN | absent | reporté par Félix |
 | T-H-04 | H | une dizaine de trajets réels notés par Félix (étalonnage du routage) | RTE-02 | HUMAIN | absent | reporté par Félix |
-| T-JRN-01 | U | Stop sans bilan : `resultat_inconnu` | JRN-01 | BORD | absent | **manque** |
-| T-JRN-02 | E | bredouille notée en 3 gestes | JRN-02 | BORD | absent | **manque** |
-| T-JRN-03 | U | effort = chrono moins les pauses ; sortie saisie après coup : durée déclarée (D1 refusé, 3 déc. 2026) | JRN-06 | BORD | absent | **manque** |
-| T-JRN-04 | U | toute sortie complète compte pour l'apprentissage, suivie en direct ou non ; `suivieEnDirect` ne filtre jamais, il ne sert qu'à l'indicateur de biais | JRN-05 | BORD | absent | **manque** |
-| T-JRN-05 | U | l'apprentissage lit `conditions.prevues`, jamais réécrites ; une sortie saisie après coup lit la prévision archivée de son créneau ; sans prévision, elle compte à part | JRN-05 | BORD | absent | **manque** |
-| T-JRN-06 | U | sortie sans nom de pêcheur : enregistrée, nom demandé une fois, sans bloquer |  | BORD | absent | **manque** |
+| T-JRN-01 | U | Stop sans bilan : `resultat_inconnu` | JRN-01 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-JRN-02 | E | bredouille notée en 3 gestes | JRN-02 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
+| T-JRN-03 | U | effort = chrono moins les pauses ; sortie saisie après coup : durée déclarée (D1 refusé, 3 déc. 2026) | JRN-06 | BORD | `tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-JRN-04 | U | toute sortie complète compte pour l'apprentissage, suivie en direct ou non ; `suivieEnDirect` ne filtre jamais, il ne sert qu'à l'indicateur de biais | JRN-05 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-JRN-05 | U | l'apprentissage lit `conditions.prevues`, jamais réécrites ; une sortie saisie après coup lit la prévision archivée de son créneau ; sans prévision, elle compte à part | JRN-05 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
+| T-JRN-06 | U | sortie sans nom de pêcheur : enregistrée, nom demandé une fois, sans bloquer |  | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer)<br>`tests/journal-v3.mjs` (non exécutée) | présent, non vert |
 | T-KPI-01 | U | K-01 à K-03 : dès 40 sorties, verdict sur la borne basse de l'intervalle à 90 % ; barre de l'aire ROC à 0,7 seulement à partir de 50 prises et 50 bredouilles ; aire ROC calculée sur Favorabilité × durée | JRN-06 | BORD | `tests/calibration.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-LEU-01 | I | changer la boîte (vide, celle de Félix, une autre) ne change pas le conseil générique | REC-10, SPOT-05 | BORD | absent | **manque** |
 | T-LEU-02 | U | chaque champ du conseil a une raison, une source et un niveau ; un champ indéterminable est absent avec sa raison | SPOT-05 | BORD | absent | **manque** |
@@ -282,7 +282,7 @@ Résultats des suites : exécutées le 2026-12-11 18:50 UTC sur l'arbre `9ce2754
 | T-NAV-02 | E | bascule BORD / BATEAU : position, date et cadrage gardés ; aucune donnée ni règle d'un mode dans l'autre | BAT-08 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-NAV-03 | E | anciennes adresses `<guide>.html#…` : chacune mène à l'écran V3 attendu, sans erreur ni perte de contexte (7 adresses, OPS-04) |  | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-OFF-01 | E | hors ligne : bandeau, âges, marée et lumière calculées | MAP-05, MET-04, OFF-01, OFF-02, OFF-03 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
-| T-OFF-02 | E | sortie notée hors ligne : enregistrée sur l'appareil, marquée « à sauvegarder », sauvegardée au retour du réseau | OFF-02 | BORD | absent | **manque** |
+| T-OFF-02 | E | sortie notée hors ligne : enregistrée sur l'appareil, marquée « à sauvegarder », sauvegardée au retour du réseau | OFF-02 | BORD | `tests/bord-v3.mjs` (verte le 2026-12-11 18:50 UTC, à relancer) | présent, non vert |
 | T-PERF-01 | P | plus grand affichage (LCP) ≤ 2,5 s | QA-01 | BORD | absent | **manque** |
 | T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 | BORD | absent | **manque** |
 | T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01 | BORD | absent | **manque** |
@@ -322,7 +322,7 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Carte | 320, 390, 1 280 | prototype carte6.jsx ; maquette carte-vue-peche.jpg | à 320 et 390 px, les spots proches sont surtout groupés (« +N ») et peu de noms s'affichent ; le prototype écarte d'abord les pastilles le long de la côte, avec un trait de rappel, et ne groupe qu'en dernier recours (noms à côté des pastilles faits le 11 déc., sans chevauchement, testés) | `docs/rapports/v3/captures-phase-10/proto-carte-390.png` `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | corrige (`tests/presentation-v3.mjs`) |
 | Carte | 390 | MAP-09 ; AC-P4-03 ; AC-P4-04 ; AC-P4-05 | bulle du spot et typologie du terrain sourcée (fond, structure, exposition, courant) absentes | `docs/rapports/v3/captures-phase-10/avant-carte-390.png` | ouvert |
 | Météo | 320, 390, 1 280 | prototype meteo ; maquettes meteo-video-*.jpg ; MET-01 à MET-05 | Météo est une liste de textes : ni carte, ni couche de vent animée, ni pastilles, ni jours, ni légende, ni panneau « Comment la météo a pesé » avec la formule | `docs/rapports/v3/captures-phase-10/proto-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-390.png` `docs/rapports/v3/captures-phase-10/avant-meteo-entiere-390.png` `docs/rapports/v3/captures-phase-10/clair-meteo-390.png` `docs/rapports/v3/captures-phase-10/sombre-meteo-390.png` | corrige (`tests/bord-v3.mjs`) |
-| Journal | 320, 390, 1 280 | prototype journal ; JRN-01 à JRN-06 ; P7, P8 | Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties | `docs/rapports/v3/captures-phase-10/proto-journal-390.png` `docs/rapports/v3/captures-phase-10/avant-journal-390.png` | ouvert |
+| Journal | 320, 390, 1 280 | prototype journal ; JRN-01 à JRN-06 ; P7, P8 | Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties | `docs/rapports/v3/captures-phase-10/proto-journal-390.png` `docs/rapports/v3/captures-phase-10/avant-journal-390.png` `docs/rapports/v3/captures-phase-10/clair-journal-390.png` `docs/rapports/v3/captures-phase-10/sombre-journal-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Profil | 390 | prototype profil ; PRO-01, PRO-03 ; T-PRO-01 | Profil sans statistiques ni « Mes spots » ; « Mes données » (export, effacement) absent (faits le 11 déc. : pêcheur, thème imposé, photo de fond de Home, gardés au rechargement) | `docs/rapports/v3/captures-phase-10/proto-profil-390.png` `docs/rapports/v3/captures-phase-10/avant-profil-390.png` | ouvert |
 | Fiche | 390 | prototype spot.jsx ; SPOT-02, SPOT-03, SPOT-05 ; AC-P3-02 à AC-P3-05 | fiche sans photo « Illustration », sans pression ni lune parmi les indicateurs du jour, sans « Leurres conseillés » (faits le 11 déc. : sécurité au premier écran, courbe de marée et heures favorables, indicateurs sourcés, marée et fenêtres, approche, stratégie, « Pourquoi ? » dans l'ordre du contrat, réglementation règle par règle, sources) | `docs/rapports/v3/captures-phase-10/avant-fiche-390.png` `docs/rapports/v3/captures-phase-10/avant-fiche-entiere-390.png` | ouvert |
 | Comparaison | 390 | prototype ; T-CMP-01 ; AC-P6-01 à 03 | écran de comparaison de deux spots absent |  | corrige (`tests/bord-v3.mjs`) |

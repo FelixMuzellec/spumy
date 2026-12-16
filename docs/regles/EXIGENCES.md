@@ -6,11 +6,11 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 58
+- acceptée : 65
 - tenue sur le prototype : 3
 - spécifiée et éprouvée sur l'étude : 6
 - écart : 13
-- à faire : 17
+- à faire : 10
 - à décider : 1
 
 ## Exigences
@@ -63,12 +63,12 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | SPOT-07 | 5, 7, 8 | acceptée | `docs/validation/REVUE-INDEPENDANTE-PHASES-5-7.md`, `docs/validation/AUDIT-FICHES-PHASE-8.md`, `tests/calibration.mjs` ; phase 8 : revue indépendante sans constat MAJEUR après contre-vérification ; aucun ajout sans source ; le Trégor reste le trou le plus long (COUVERTURE.md § 7) |
 | SPOT-08 | 3 | écart, acceptation finale en phase 12 | le prototype affiche « Illustration » sur ses photos, mais aucun test ne le vérifie (PF-31) |
 | SPOT-09 | 3, 7 | tenue sur le prototype, acceptation finale en phase 12 | `tests/prototype-v3.mjs` ; courbe juste contre le calcul de marée et horaires identiques à Home : à éprouver sur l'application intégrée |
-| JRN-01 | 13 | à faire, phase 13 | — |
-| JRN-02 | 13 | à faire, phase 13 | — |
-| JRN-03 | 4, 13 | à faire, phase 13 | — |
-| JRN-04 | 13 | à faire, phase 13 | — |
-| JRN-05 | 6, 13 | à faire, phase 13 | — |
-| JRN-06 | 3, 6, 8, 13 | à faire, phase 13 | — |
+| JRN-01 | 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
+| JRN-02 | 13 | acceptée | `tests/bord-v3.mjs`, `tests/journal-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
+| JRN-03 | 4, 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs`, `tests/upgrade.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
+| JRN-04 | 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
+| JRN-05 | 6, 13 | acceptée | `tests/journal-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
+| JRN-06 | 3, 6, 8, 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
 | PRO-01 | 13 | à faire, phase 13 | — |
 | PRO-02 | 13 | à faire, phase 13 | — |
 | PRO-03 | 3, 13 | à faire, phase 13 | — |
@@ -105,7 +105,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | PRV-01 | 4, 10 | acceptée | `tests/services-v3.mjs` ; la position n'est jamais écrite sur l'appareil (seule la clé arrondie part vers l'IGN) ; spots personnels privés : SPOT-06, phase 13 |
 | PRV-02 | 2, 14 | à faire, phase 14 | — |
 | PRV-03 | 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
-| PRV-04 | 13 | à faire, phase 13 | — |
+| PRV-04 | 13 | acceptée | `tests/bord-v3.mjs`, `tests/journal-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
 | DAT-01 | 4 | acceptée | `tsconfig.typecheck.json`, `tests/socle.mjs`, `tests/services-v3.mjs` |
 | DAT-02 | 4 | acceptée | `tests/socle.mjs`, `tests/services-v3.mjs` |
 | QA-01 | 4 | acceptée | `docs/socle/perf-avant.json`, `docs/regles/KPI.md` ; mesure AVANT consignée (phase 4) ; seuils : ceux des Core Web Vitals, fixés par la norme, et planchers de qualité graphique (PF-43), par délégation de Félix (25 nov. 2026, 10 h 31) ; tenue des seuils : K-21 à K-24, phase 12 |

@@ -4,6 +4,7 @@
 import * as A from "../presentation/index.js";
 import { tideDay } from "../../core/maree.js";
 import { heuresSoleil } from "../../core/soleil.js";
+import { favorabiliteAffichee } from "./journee.js";
 import { portDe } from "../../bord/v3/creneaux.js";
 
 export const PHASES = /** @type {const} */ ([["basse", "Basse mer"], ["montante", "Montante"], ["haute", "Pleine mer"], ["descendante", "Descendante"]]);
@@ -47,7 +48,7 @@ export function debutCreneau(creneau, serie, jour) {
 /**
  * Marée du jour au port du spot (SPOT-09) : courbe, basse et pleine mer avec coefficient, nuit, heures favorables au palier
  * de leur Favorabilité (créneaux SAFE seulement, comme la bande de 24 h). null si le port de marée du spot est inconnu.
- * @param {{ spot: any, registre: any, jour: string, creneaux: { creneau: string, ev: any }[] }} o
+ * @param {{ spot: any, registre: any, jour: string, creneaux: { creneau: string, ev: any }[], ajustement?: any }} o
  */
 export function mareeDuJour(o) {
   const port = o.registre ? portDe(o.spot, o.registre) : null;
@@ -56,7 +57,7 @@ export function mareeDuJour(o) {
   const sol = heuresSoleil(o.jour, o.spot.lat, o.spot.lon);
   const favorables = [];
   for (const c of o.creneaux) {
-    const ev = c.ev, f = ev.favorabilite, x = /^(\d{2}):(\d{2})–(\d{2}):(\d{2})$/.exec(c.creneau);
+    const ev = c.ev, f = favorabiliteAffichee(ev, o.ajustement), x = /^(\d{2}):(\d{2})–(\d{2}):(\d{2})$/.exec(c.creneau);
     const niveau = A.niveauPublication({ affichage: ev.affichage, horsPlage: f.horsPlage, securite: ev.securite.etat });
     if (!x || ev.securite.etat !== "SAFE" || ["non_recommande", "aucune", "hors_plage"].includes(niveau)) continue;
     const r = A.favorabilite({ niveau, valeur: f.valeur, bas: f.bas, haut: f.haut });

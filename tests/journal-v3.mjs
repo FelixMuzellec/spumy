@@ -1,0 +1,126 @@
+// V3, phase 10 — journal BORD et note ajustée par les sorties (P7 à P9, P12 ; JRN-01 à JRN-06 ; T-AJ-01 à T-AJ-13,
+// T-JRN-01, 03 à 06, T-EXP-01) : fonctions pures de src/app/v3/journal.js et src/bord/v3/ajustement.js. Toutes les sorties
+// sont inventées pour l'essai ; aucune donnée réelle.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as J from "../src/app/v3/journal.js";
+import * as AJ from "../src/bord/v3/ajustement.js";
+import { thetaPosterieur } from "../scripts/etude-moteur-bord/zinb.mjs";
+import { journeeBord } from "../src/app/v3/journee.js";
+import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
+import { trajet as trajetDe } from "../src/core/routage/routage.js";
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+let graine = 5; const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+const T0 = Date.parse("2026-10-01T06:00:00Z"), H = 36e5, M = 6e4;
+const inst = (note = 70) => ({ favorabiliteAffichee: note, favorabiliteModele: note, publication: "nombre", confiance: 60, versionModele: "bord-v3", versionAjustement: null, creneau: "08:00–10:00", origine: "depart" });
+const vide = () => ({ ...J.etatVide(alea), pecheur: { id: "p-moi", nom: "Essai" } });
+const dep = (e, o = {}, ms = T0) => J.demarrer(e, { spotId: "a", zone: "Poste A", instantane: inst(), prevues: { modele: "AROME" }, ...o }, ms, alea);
+
+// ——— États et chrono ———
+{
+  let e = dep(vide()); const s0 = J.enCours(e);
+  t("JRN-01 : les six états typés", J.ISSUES.length === 6 && J.ISSUES.every((x) => J.LIBELLES[x]));
+  t("JRN-02 : une seule sortie en cours ; un second départ ne remplace rien", J.demarrer(e, { spotId: "b", zone: "B", instantane: null, prevues: null }, T0 + M, alea) === e && s0.issue === "incomplete");
+  e = J.basculerPause(e, s0.id, T0 + 30 * M); t("AC-P7-03 : en pause, le chrono s'arrête", J.enPause(J.enCours(e)) && J.dureeMin(J.enCours(e), T0 + 50 * M) === 30);
+  e = J.basculerPause(e, s0.id, T0 + 60 * M); e = J.arreter(e, s0.id, T0 + 120 * M);
+  const s = e.sorties[0];
+  t("T-JRN-01, AC-P7-01 : Stop sans bilan : résultat inconnu, jamais une bredouille", s.issue === "resultat_inconnu" && s.nombre === null && s.bilanConfirme === false && J.horsApprentissage(s, "p-moi") === "résultat inconnu");
+  t("T-JRN-03, AC-P7-03 : effort = chrono moins les pauses", s.effortMin === 90, String(s.effortMin));
+  const zero = J.bilan(e, s.id, 0, T0 + 121 * M).sorties[0], rien = J.bilan(e, s.id, null, T0 + 121 * M).sorties[0];
+  t("JRN-01 : « 0 » déclaré est une bredouille ; « je ne sais pas » reste inconnu", zero.issue === "sans_capture" && zero.bilanConfirme && rien.issue === "resultat_inconnu" && !rien.bilanConfirme);
+  t("JRN-01 : un bilan illisible (négatif, décimal) ne change rien", J.bilan(e, s.id, -1, T0).sorties[0] === s && J.bilan(e, s.id, 1.5, T0).sorties[0] === s);
+  const prise = J.ajouterPrise(dep(vide()), J.enCours(dep(vide()))?.id ?? "x", {}, T0); t("JRN-02 : prise ajoutée sur une sortie absente : rien n'est inventé", prise.sorties.every((x) => x.prises.length === 0));
+  let p = dep(vide()); p = J.ajouterPrise(p, J.enCours(p).id, { tailleCm: 44 }, T0 + 10 * M, alea); p = J.arreter(p, p.sorties[0].id, T0 + H); const q = J.bilan(p, p.sorties[0].id, 0, T0 + H).sorties[0];
+  t("JRN-02 : les prises notées comptent au moins dans le bilan", q.nombre === 1 && q.issue === "capture");
+  const isolee = J.ajouterPrise(vide(), null, { spotId: "a", zone: "Poste A" }, T0, alea);
+  t("T-AJ-06 : une prise isolée est gardée, sans effort, sans effet sur la note", isolee.sorties[0].issue === "capture" && J.exploitables(isolee).length === 0);
+  // Instantané figé (JRN-06, AC-P7-04, T-AJ-13) et sortie corrigée.
+  const c = J.corriger(J.bilan(e, s.id, 0, T0 + 121 * M), s.id, { notes: "eau claire" }, T0 + 5 * H), b2 = J.bilan(c, s.id, 2, T0 + 6 * H).sorties;
+  t("T-AJ-13, AC-P7-04, JRN-06 : l'instantané et les prévisions du départ ne changent jamais", JSON.stringify(b2[0].instantane) === JSON.stringify(s0.instantane) && JSON.stringify(b2[0].conditions.prevues) === JSON.stringify(s0.conditions.prevues));
+  t("T-AJ-08, JRN-02 : une sortie corrigée remplace l'ancienne, jamais comptée deux fois", b2.length === 1 && b2[0].version === 4 && J.exploitables({ ...c, sorties: b2 }).length === 1 && J.exploitables({ ...c, sorties: b2 })[0].y === 2);
+  t("T-JRN-06, AC-P7-05 : sans nom de pêcheur, la sortie est enregistrée, avec un pêcheur identifié", (() => { const x = dep(J.etatVide(alea)); return x.sorties.length === 1 && x.sorties[0].pecheur.id.startsWith("p-") && x.sorties[0].pecheur.nom === ""; })());
+  t("JRN-06 : une sortie déplacée vers un autre spot perd la note de l'ancien spot", J.corriger(c, s.id, { spotId: "b", zone: "B" }, T0).sorties[0].instantane === null);
+}
+// ——— Journal d'essai : un spot « a » où l'on prend, un spot « b » ———
+const sortie = (e, spot, n, i, o = {}) => J.saisirPassee(e, { spotId: spot, zone: spot, debut: new Date(T0 + i * 24 * H).toISOString(), fin: new Date(T0 + i * 24 * H + 2 * H).toISOString(), nombre: n, instantane: inst(o.note), prevues: { modele: "AROME" } }, T0 + 400 * 24 * H, alea);
+const journal = (la, lb) => { let e = vide(); la.forEach((n, i) => { e = sortie(e, "a", n, i); }); lb.forEach((n, i) => { e = sortie(e, "b", n, 100 + i); }); return e; };
+const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
+{
+  t("T-JRN-04 : une sortie passée, complète, compte autant qu'une sortie suivie en direct", J.exploitables(riche).length === 12 && riche.sorties.every((s) => s.suivieEnDirect === false) && J.exploitables({ ...riche, sorties: riche.sorties.map((s) => ({ ...s, suivieEnDirect: true })) }).length === 12);
+  t("T-JRN-05 : sans prévision du créneau, la sortie reste au journal et compte à part", (() => { const s = { ...riche.sorties[0], conditions: { prevues: null, observees: { vent: 5 } } }; return J.horsApprentissage(s, "p-moi") === "prévision du créneau absente"; })());
+  t("T-JRN-03 : sortie passée : durée déclarée ; une fin avant le début ou dans le futur est refusée", riche.sorties[0].effortMin === 120 && J.saisirPassee(riche, { spotId: "a", zone: "a", debut: "2026-10-02T08:00:00Z", fin: "2026-10-02T07:00:00Z", nombre: 1, instantane: null, prevues: null }, T0 + 900 * H) === riche && J.saisirPassee(riche, { spotId: "a", zone: "a", debut: "2026-10-02T08:00:00Z", fin: "2026-10-02T09:00:00Z", nombre: 1, instantane: null, prevues: null }, T0) === riche);
+  const A = J.ajustements(riche);
+  t("T-AJ-01, AC-P8-01 : 4 sorties, ou 5 dont 1 avec prise : aucun ajustement, ce qui manque est dit", (() => { const q = J.ajustements(journal([1, 1, 0, 0], [0, 1])).a, u = J.ajustements(journal([1, 0, 0, 0, 0], [0, 1])).a; return q.etat === "theorique" && q.manquantes.sorties === 1 && q.manquantes.avecPrise === 0 && u.etat === "theorique" && u.manquantes.sorties === 0 && u.manquantes.avecPrise === 1; })());
+  t("T-AJ-01 : au seuil (5 sorties dont 2 avec prise), l'ajustement commence", J.ajustements(journal([1, 1, 0, 0, 0], [0, 1])).a.etat === "mixte");
+  t("T-AJ-02 : multiplicateur borné de 0,8 à 1,25 ; note dans [0 ; 100]", A.a.multiplicateur <= 1.25 && A.a.multiplicateur > 1 && AJ.noteAjustee(95, 1.25) === 100 && AJ.noteAjustee(70, 1) === 70 && (() => { const x = J.ajustements(journal([9, 9, 9, 9, 9, 9, 9, 9], Array.from({ length: 40 }, (_, i) => (i % 4 ? 0 : 1)))).a; return x.multiplicateur === 1.25 && x.limiteParBorne && x.etat === "mixte"; })());
+  t("AC-P8-02 : la part des sorties est une part, croissante avec les sorties du spot", A.a.part > 0 && A.a.part < 1 && J.ajustements(journal([3, 2, 4, 0, 3, 2, 3, 2, 1, 3], [0, 1, 0, 0, 1, 0])).a.part > A.a.part);
+  // Autre pêcheur (AC-P8-05, AC-P9-01, T-AJ-04).
+  const autre = { ...journal([9, 9, 9, 9, 9, 9], [5, 5]), pecheur: { id: "p-autre", nom: "Autre" } }; autre.sorties = autre.sorties.map((s) => ({ ...s, pecheur: autre.pecheur }));
+  const imp = J.importer(riche, J.lireExport(JSON.stringify(J.exporter(autre, {}, T0))));
+  t("T-AJ-04, AC-P9-01, AC-P8-05 : importer les sorties d'un autre ne change aucune note ajustée ; elles restent à part, à son nom", imp.autre && imp.ajoutees === 8 && imp.etat.sorties.filter((s) => s.importeDe === "Autre").length === 8 && JSON.stringify(J.ajustements(imp.etat)) === JSON.stringify(A) && imp.etat.pecheur.id === "p-moi");
+  // Remise à zéro (T-AJ-05, AC-P8-03, T-AJ-12).
+  const v1 = J.versionner(riche, T0 + 401 * 24 * H), z = J.remettreAZero(v1, "a", T0 + 402 * 24 * H), Az = J.ajustements(z).a;
+  t("T-AJ-05, AC-P8-03 : remise à zéro : la note théorique exacte ; sorties et versions gardées", Az.etat === "theorique" && Az.sorties === 0 && z.sorties.length === 12 && z.versionsAjustement.length === v1.versionsAjustement.length + 1 && v1.versionsAjustement.some((v) => v.spotId === "a" && v.theta > 1));
+  t("T-AJ-05 : versionner sans rien de neuf n'ajoute rien", J.versionner(v1, T0 + 403 * 24 * H) === v1);
+  t("T-AJ-12 : changement daté du poste : seules les sorties d'après comptent, l'historique reste", AJ.ajuster("a", J.exploitables(riche), { depuis: new Date(T0 + 3 * 24 * H).toISOString() }).sorties === 2);
+  // Sans effet (T-AJ-06, T-AJ-07, T-AJ-09).
+  const un = riche.sorties[0], sans = [{ ...un, issue: "resultat_inconnu", nombre: null, bilanConfirme: false }, { ...un, derangement: true }, { ...un, instantane: null }, { ...un, instantane: { ...un.instantane, publication: "fourchette" } }, { ...un, issue: "annulee" }, { ...un, mode: "BATEAU" }, { ...un, effortMin: null }];
+  t("T-AJ-06 : résultat inconnu, dérangement, note figée absente ou en fourchette, annulée, sans durée : sans effet", sans.every((s) => J.horsApprentissage(s, "p-moi") !== null));
+  let leve = false; try { AJ.ajuster("a", J.exploitables(riche).map((s) => ({ ...s, bilanConfirme: false }))); } catch { leve = true; }
+  t("T-AJ-07 : une bredouille sans bilan confirmé arrête le calcul", leve);
+  t("T-AJ-09 : un seul spot pêché : aucun ajustement, la raison est dite", (() => { const x = J.ajustements(journal([3, 2, 4, 0, 3, 2], [])).a; return x.etat === "theorique" && /un seul spot/.test(x.raison); })());
+  // Même posterior que l'étude de la phase 6 (T-AJ-10), et sabotage (T-AJ-11).
+  const l0 = AJ.tauxBase(J.exploitables(riche), AJ.AJUSTEMENT), S = J.exploitables(riche).filter((s) => s.spotId === "a").map((s) => ({ y: s.y, base: l0 * s.effortH * s.note / 100 }));
+  const ref = thetaPosterieur(10, S.map((s) => ({ y: s.y, Lbase: s.base })), { psi: 0.6, k: 2, max: 10, pas: 0.005 }), moi = AJ.posterieur(S, AJ.AJUSTEMENT);
+  t("T-AJ-10 : le posterior de l'application égale thetaPosterieur de la phase 6", Math.abs(ref.moyenne - moi.theta) < 1e-6 && Math.abs(ref.q05 - moi.q05) < 0.011 && Math.abs(ref.q95 - moi.q95) < 0.011, `${ref.moyenne} ${moi.theta}`);
+  const texte = fs.readFileSync(path.join(racine, "src/bord/v3/ajustement.js"), "utf8"), casse = texte.replace("(psi) => 1 - psi", "(psi) => psi");
+  const S2 = await import(`data:text/javascript;base64,${Buffer.from(casse).toString("base64")}`);
+  t("T-AJ-11 : inverser ψ et π_zero est vu : la probabilité d'une bredouille et le posterior changent", casse !== texte && Math.abs(Math.exp(AJ.logZINB(0, 1, 0.6, 2)) - (0.4 + 0.6 * (2 / 3) ** 2)) < 1e-9 && Math.abs(Math.exp(S2.logZINB(0, 1, 0.6, 2)) - (0.4 + 0.6 * (2 / 3) ** 2)) > 0.1 && Math.abs(S2.posterieur(S, AJ.AJUSTEMENT).theta - ref.moyenne) > 1e-4);
+}
+// ——— Les notes face aux sorties (JRN-06, AE-05) ———
+{
+  const f = J.facesorties(riche);
+  t("JRN-05, JRN-06 : sous 40 sorties complètes, dont 10 avec prise et 10 bredouilles : aucune conclusion, ce qui manque est compté", f.concluant === false && f.completes === 12 && f.manque.sorties === 28 && f.manque.avecPrise === 3 && f.manque.bredouilles === 5, JSON.stringify(f.manque));
+  t("JRN-06 : prises par heure par classe de note ; résultats inconnus comptés à part", f.classes[2].sorties === 12 && Math.abs(f.classes[2].parHeure - 16 / 24) < 1e-9 && f.classes[0].parHeure === null && J.facesorties(J.arreter(dep(riche, {}, T0 + 300 * 24 * H), J.enCours(dep(riche, {}, T0 + 300 * 24 * H))?.id ?? "", T0)).completes === 12);
+  const long = (bon) => { let e = vide(); for (let i = 0; i < 48; i++) { const n = i % 3 === 0 ? 2 : 0, note = bon ? (n ? 80 + (i % 5) : 40 + (i % 30)) : 70; e = sortie(e, i % 2 ? "a" : "b", n, i, { note }); } return J.facesorties(e); };
+  const b = long(true), c0 = long(false);
+  t("JRN-06, AE-05, PT9-12 : dès 40 sorties, verdict sur la borne basse : notes utiles dites telles, notes sans lien jamais", b.concluant && b.roc.aire === 1 && b.roc.bas > 0.5 && /mieux que le hasard/.test(b.roc.verdict) && c0.concluant && c0.roc.aire === 0.5 && /pas encore de différence/.test(c0.roc.verdict) && f.roc === null, JSON.stringify([b.roc, c0.roc]));
+  t("AC-P4-03 : sorties et poissons d'un spot, du pêcheur de l'appareil seulement", J.auSpot(riche, "a").sorties === 6 && J.auSpot(riche, "a").poissons === 14 && J.auSpot(null, "a").sorties === 0);
+}
+// ——— Reprise du journal actuel (JRN-03) ———
+{
+  const V2 = [{ id: 1, spotId: "porz", date: "2026-07-14", heure: "06:30", duree: "2,5", fish: 2, lure: "souple 12 cm", note: "x", predicted: 7, inconnu: { z: 1 } }, { id: 2, spotId: "porz", date: "2026-01-15", fish: null }, { id: 3, spotId: "porz", date: "2026-01-16", fish: 0, duree: 1 }];
+  const trip = [{ id: "t-abcd1", spotId: "b-abcd", date: "2026-08-01", start: "22:00", end: "01:00", catches: [{ sp: "bar", n: 3 }], lat: 48.1 }];
+  const textes = { "bar:journal:logonna": JSON.stringify(V2), "bar:offshore:trips": JSON.stringify(trip), "bar:journal:pirou": "{abîmé" }, avant = JSON.stringify(textes), r = J.reprendreV2(vide(), textes), s = r.etat.sorties;
+  t("JRN-03 : journal actuel repris sans perte : chaque entrée, son texte d'origine intact, BORD et BATEAU", r.ajoutees === 4 && s.slice(0, 3).every((x, i) => JSON.stringify(x.origineV2) === JSON.stringify(V2[i])) && s[3].mode === "BATEAU" && JSON.stringify(textes) === avant);
+  t("JRN-01, JRN-03 : une sortie sans prise renseignée devient « résultat inconnu », un 0 déclaré une bredouille", s[0].issue === "capture" && s[0].effortMin === 150 && s[1].issue === "resultat_inconnu" && s[2].issue === "sans_capture");
+  t("JRN-03 : heures lues à Paris, été comme hiver ; sortie en bateau qui passe minuit", s[0].debut === "2026-07-14T04:30:00.000Z" && s[1].debut === "2026-01-15T11:00:00.000Z" && s[3].effortMin === 180);
+  t("JRN-03 : journal illisible : signalé, jamais pris pour un journal vide", r.illisibles.join() === "bar:journal:pirou");
+  t("JRN-03 : relue, la reprise n'ajoute rien et garde les corrections", (() => { const c = J.bilan(r.etat, s[1].id, 1, T0), q = J.reprendreV2(c, textes); return q.ajoutees === 0 && q.etat.sorties[1].nombre === 1; })());
+  t("JRN-05 : les sorties reprises, sans note du modèle de l'époque, ne changent aucune note", J.exploitables(r.etat).length === 0);
+  const ex = JSON.stringify(J.exporter({ ...r.etat, spots: [{ id: "perso-1", nom: "Mon coin", lat: 48.123456, lon: -4.654321 }] }, { sansCoordonnees: true }, T0));
+  t("T-EXP-01, AC-P9-02, PF-16 : export partagé : aucune coordonnée d'un spot personnel", !/48\.1|4\.654|"lat"|"lon"/.test(ex) && /Mon coin/.test(ex));
+  t("JRN-04 : export complet relu à l'identique sur un appareil vierge", (() => { const d = { ...riche, spots: [{ id: "perso-1", nom: "Mon coin", lat: 48.1, lon: -4.6 }] }, n = J.importer(J.etatVide(alea), J.lireExport(JSON.stringify(J.exporter(d, { sansCoordonnees: false }, T0)))).etat; return JSON.stringify(n.sorties) === JSON.stringify(d.sorties) && n.pecheur.id === "p-moi" && n.spots[0].lat === 48.1; })());
+  const err = (x) => { try { J.lireExport(x); return null; } catch (e) { return e.message; } };
+  t("JRN-04 : fichier abîmé, étranger ou trop récent : refusé, en clair", /illisible/.test(err("{")) && /n'est pas un export/.test(err("[]")) && /plus récente/.test(err(JSON.stringify({ schema: "spumy-journal", version: 9, pecheur: { id: "x" }, sorties: [] }))));
+}
+// ——— Note ajustée dans la journée (T-AJ-03, AC-P8-04) ———
+{
+  const dossier = path.join(racine, "data/spots/fiches"), reg = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  // Fiches rendues complètes pour l'essai (sécurité et plage connues), pour avoir des notes publiées en nombre.
+  const spots = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));
+  const N = Date.UTC(2026, 11, 10, 6), hs = Array.from({ length: 48 }, (_, i) => Date.UTC(2026, 11, 10) / 1000 + i * 3600), plat = (v) => hs.map(() => v);
+  const serie = (p) => { const h = { time: hs, wind_speed_10m: plat(4), wind_gusts_10m: plat(6), wind_direction_10m: plat(315), cloud_cover: plat(30) }; return serieOpenMeteo({ principal: { latitude: p.lat, longitude: p.lon, hourly: h }, second: { latitude: p.lat, longitude: p.lon, hourly: h }, marine: { latitude: p.lat, longitude: p.lon, hourly: { time: hs, wave_height: plat(0.5), sea_surface_temperature: plat(11) } }, poste: p, recupereLe: N - 30 * 6e4 }); };
+  const o = { spots, dateISO: "2026-12-10", registre: reg, maintenantMs: N, vigilance: { lue: false }, series: Object.fromEntries(spots.map((s) => [s.id, serie(s)])), trajets: Object.fromEntries(spots.map((s) => [s.id, trajetDe({ id: s.id, poste: { lat: s.lat, lon: s.lon } }, { lat: 48.3904, lon: -4.4861 })])) };
+  const tout = (j) => Object.fromEntries([...j.top, ...j.documentes, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus].map((v) => [v.id, v]));
+  const av = tout(journeeBord(o)), ajuste = { etat: "mixte", multiplicateur: 0.8, theta: 0.8, q05: 0.5, q95: 1.1, part: 0.4, limiteParBorne: true, sorties: 8, avecPrise: 2 };
+  const ap = tout(journeeBord({ ...o, ajustements: Object.fromEntries(spots.map((s) => [s.id, ajuste])) })), ids = Object.keys(av), nombres = ids.filter((id) => av[id].fav.niveau === "nombre");
+  t("T-AJ-03, AC-P8-04 : l'ajustement ne change ni la sécurité, ni « à vérifier », ni la Confiance, ni la publication", ids.length === 98 && ids.every((id) => av[id].etat === ap[id].etat && av[id].aVerifier === ap[id].aVerifier && av[id].confiance.texte === ap[id].confiance.texte && av[id].fav.niveau === ap[id].fav.niveau && av[id].groupe === ap[id].groupe && JSON.stringify(av[id].raisons) === JSON.stringify(ap[id].raisons)));
+  t("AC-P8-02 : un seul chiffre, ajusté, sur la pastille, le texte et la jauge ; une fourchette n'est jamais ajustée", nombres.length > 5 && nombres.every((id) => ap[id].fav.nombre === Math.round(av[id].fav.nombre * 0.8) && ap[id].fav.pastille.texte === String(ap[id].fav.nombre) && ap[id].ajustement.noteModele === av[id].fav.nombre) && ids.filter((id) => !nombres.includes(id)).every((id) => ap[id].fav.texte === av[id].fav.texte));
+}
+console.log(`[journal-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

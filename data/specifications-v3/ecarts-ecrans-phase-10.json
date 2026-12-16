@@ -97,9 +97,15 @@
       "ecart": "Journal BORD absent (« n'est pas encore là ») : ni sortie en cours, ni prise, ni bredouille en 3 gestes, ni bilan, ni notes face aux sorties",
       "captures": [
         "docs/rapports/v3/captures-phase-10/proto-journal-390.png",
-        "docs/rapports/v3/captures-phase-10/avant-journal-390.png"
+        "docs/rapports/v3/captures-phase-10/avant-journal-390.png",
+        "docs/rapports/v3/captures-phase-10/clair-journal-390.png",
+        "docs/rapports/v3/captures-phase-10/sombre-journal-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "T-JRN-02, AC-P7-02 ${nom} : bredouille notée en 3 gestes"
+      ]
     },
     {
       "ecran": "Profil",

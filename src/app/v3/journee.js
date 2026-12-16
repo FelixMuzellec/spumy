@@ -3,6 +3,7 @@
 // ni du stockage. Chaque texte passe par la présentation unique (src/app/presentation, 04 § 1) : la carte de Home, la
 // pastille de la Carte, la liste « à vérifier » et la fiche lisent la même vue, donc le même texte et la même couleur.
 import { classer, evaluerJournee } from "../../bord/v3/index.js";
+import { noteAjustee } from "../../bord/v3/ajustement.js";
 import { PROCHE_MIN, TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
 import * as A from "../presentation/index.js";
 
@@ -30,6 +31,7 @@ import * as A from "../presentation/index.js";
  * @property {boolean} aVerifier
  * @property {boolean} favorable filtre « Favorables » (V3-021)
  * @property {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe
+ * @property {any} ajustement part de tes sorties dans la note (03 § 4) ; null sans sortie
  * @property {{ creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[]} creneaux
  * @property {CreneauEvalue | null} retenu créneau qui sert au rang (AP-11)
  */
@@ -40,9 +42,9 @@ const retenuDe = (j) => j.creneaux.find((c) => c.creneau === j.resume.fenetre) ?
 /**
  * Vue d'un spot depuis sa journée et son trajet.
  * @param {SpotV3} spot @param {ReturnType<typeof evaluerJournee>} j @param {Trajet | null} trajet
- * @param {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe @returns {VueSpot}
+ * @param {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe @param {any} [ajustement] ajustement du spot par les sorties (bord/v3/ajustement.js) @returns {VueSpot}
  */
-export function vueSpot(spot, j, trajet, groupe) {
+export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
   const r = retenuDe(j), ev = r?.ev ?? j.creneaux[0]?.ev ?? null;
   const etat = /** @type {Etat} */ (j.resume.securite);
   const criteres = ev ? A.criteresInconnus(ev.favorabilite.criteres) : [];
@@ -50,7 +52,10 @@ export function vueSpot(spot, j, trajet, groupe) {
   const raisonsNR = nonRec ? (j.creneaux.find((c) => c.ev.securite.etat === etat)?.ev.securite.raisons ?? []).filter((x) => x.etat === etat).map((x) => A.raisonAVerifier(x.texte)) : [];
   const raisons = nonRec ? raisonsNR : j.resume.lacunes.map((l) => A.raisonAVerifier(l, { criteresInconnus: criteres }));
   const niveau = A.niveauPublication({ affichage: nonRec ? "non recommandé" : ev?.affichage ?? "aucune", horsPlage: j.resume.horsPlage, securite: etat });
-  const f = ev?.favorabilite;
+  // Note ajustée par tes sorties (AE-04 : un seul chiffre, sans libellé) : seulement pour une note publiée en nombre ; la
+  // sécurité, « à vérifier », la Confiance et la publication ne la voient jamais (03 § 4.5).
+  const f0 = ev?.favorabilite, actif = niveau === "nombre" && ajustement && ajustement.etat !== "theorique" && typeof f0?.valeur === "number" ? ajustement : null;
+  const f = actif && f0 ? { ...f0, valeur: noteAjustee(/** @type {number} */ (f0.valeur), actif.multiplicateur) } : f0;
   const fav = A.favorabilite({ niveau, valeur: f?.valeur ?? f?.bas ?? null, bas: f?.bas ?? null, haut: f?.haut ?? null, raison: raisons[0] ?? (j.creneaux.length ? null : j.raison) });
   const aVerifier = j.resume.aVerifier === true && !nonRec;
   // REC-07 : « à vérifier » visible partout, même quand une note est publiée (pastille ⚠, C-20).
@@ -61,7 +66,7 @@ export function vueSpot(spot, j, trajet, groupe) {
     confiance: A.confiance({ score: ev?.confiance.score ?? null, niveau: ev?.confiance.niveau ?? null }),
     fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? null : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null,
     aVerifier, favorable: A.estFavorable({ niveau, valeur: fav.nombre ?? f?.valeur ?? null, securite: etat, aVerifier }), groupe,
-    creneaux: j.creneaux, retenu: r,
+    creneaux: j.creneaux, retenu: r, ajustement: ajustement ? { ...ajustement, noteModele: niveau === "nombre" ? f0?.valeur ?? null : null, applique: !!actif } : null,
   };
 }
 
@@ -71,7 +76,8 @@ export function vueSpot(spot, j, trajet, groupe) {
  * @param {{ spots: SpotV3[], dateISO: string, registre: import("../../bord/v3/creneaux.js").RegistrePorts,
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
  *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
- *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string }} o
+ *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string,
+ *   ajustements?: Record<string, any> }} o
  * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot ; sinon `vigilance` vaut pour tous.
  */
 export function journeeBord(o) {
@@ -81,11 +87,14 @@ export function journeeBord(o) {
     const t = o.trajets[spot.id] ?? null;
     const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs,
       joursAvant: o.joursAvant ?? 0, vigilance: o.vigilanceDe ? o.vigilanceDe(spot) : o.vigilance, trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+    // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète.
+    const aj = o.ajustements?.[spot.id];
+    if (aj && aj.etat !== "theorique" && j.resume.favLargeur === 0 && j.resume.fav != null) j.resume.fav = noteAjustee(j.resume.fav, aj.multiplicateur);
     parId[spot.id] = { spot, j, trajet: t };
     return j.resume;
   });
   const c = classer(resumes);
-  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g);
+  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g, o.ajustements?.[id] ?? null);
   const top = c.top.map((s, i, tous) => {
     const v = vue(s.id, "top");
     const exAequo = tous.some((x, k) => k !== i && x.fav === s.fav);
@@ -155,14 +164,14 @@ export function heuresCouvertes(f) {
 /**
  * Bande de 24 h (C-17) : chaque heure prend le rendu le plus haut des spots du Top dont un créneau notable la couvre ;
  * Top vide : neutre partout (04 § 6). Une heure en fourchette est hachurée, jamais coloriée.
- * @param {{ creneaux: { creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[] }[]} top
+ * @param {{ ajustement?: any, creneaux: { creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[] }[]} top
  * @returns {{ h: number, bande: A.RenduFavorabilite["bande"], palier: A.RenduFavorabilite["palier"], texte: string }[]}
  */
 export function bande24h(top) {
   /** @type {{ h: number, bande: A.RenduFavorabilite["bande"], palier: A.RenduFavorabilite["palier"], texte: string, v: number }[]} */
   const b = Array.from({ length: 24 }, (_, h) => ({ h, bande: "neutre", palier: null, texte: "", v: -1 }));
   for (const s of top) for (const c of s.creneaux) {
-    const ev = c.ev, f = ev.favorabilite;
+    const ev = c.ev, f = favorabiliteAffichee(ev, s.ajustement);
     const niveau = A.niveauPublication({ affichage: ev.affichage, horsPlage: f.horsPlage, securite: ev.securite.etat });
     if (niveau === "non_recommande" || niveau === "aucune" || niveau === "hors_plage" || ev.securite.etat !== "SAFE") continue;
     const r = A.favorabilite({ niveau, valeur: f.valeur, bas: f.bas, haut: f.haut });
@@ -170,6 +179,12 @@ export function bande24h(top) {
     for (const h of heuresCouvertes(c.creneau)) if (v > b[h].v) b[h] = { h, bande: r.bande, palier: r.palier, texte: r.texte, v };
   }
   return b.map(({ h, bande, palier, texte }) => ({ h, bande, palier, texte }));
+}
+
+/** Favorabilité d'un créneau telle qu'elle s'affiche : note ajustée si l'ajustement du spot s'applique (une note complète seulement). @param {import("../../bord/v3/types.js").Evaluation} ev @param {any} [aj] */
+export function favorabiliteAffichee(ev, aj) {
+  const f = ev.favorabilite;
+  return aj && aj.etat !== "theorique" && f.publication === "nombre" && typeof f.valeur === "number" ? { ...f, valeur: noteAjustee(f.valeur, aj.multiplicateur) } : f;
 }
 
 /** Compteurs des filtres de la Carte (C-24, MAP-04) : chacun égal au nombre de pastilles qu'il montre. @param {VueSpot[]} vues */

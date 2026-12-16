@@ -13,7 +13,7 @@ import { SpumyError, fail, ok } from "../errors.js";
 /** @typedef {{ principal: ReponsePoint | null, second: ReponsePoint | null, marine: ReponsePoint | null, secours: boolean, recupereLe: number }} MeteoPoint */
 /** @typedef {{ get: (cle: string) => { v: MeteoPoint, at: number } | undefined, set: (cle: string, e: { v: MeteoPoint, at: number }) => void }} Cache */
 
-export const HOTES = Object.freeze({ prevision: "https://api.open-meteo.com", marine: "https://marine-api.open-meteo.com" });
+export const HOTES = Object.freeze({ prevision: "https://api.open-meteo.com", marine: "https://marine-api.open-meteo.com", archive: "https://historical-forecast-api.open-meteo.com" });
 export const MODELES = Object.freeze({ principal: "meteofrance_seamless", second: "ecmwf_ifs025" });
 export const SOURCES = Object.freeze({ principal: "Open-Meteo (AROME)", second: "Open-Meteo (ECMWF)", marine: "Open-Meteo Marine" });
 export const VARIABLES = Object.freeze({
@@ -187,4 +187,17 @@ export async function lireVent(points, o) {
     });
   }
   return { parId: Object.fromEntries(points.map((p) => { const e = cache.get(cle(p)); return [p.id, e && o.maintenantMs - e.at <= AGE_MAX_MS ? e.v : null]; })), erreurs };
+}
+
+/**
+ * Prévision archivée d'un jour passé (Félix, 3 déc. 2026, 18 h 25 : « La prévision »), pour une sortie saisie après coup :
+ * mêmes variables et modèles que la prévision ; null si le service ou le jour manque (la sortie compte alors à part).
+ * @param {{ lat: number, lon: number }} p @param {string} jour AAAA-MM-JJ @param {{ fetch: Fetch, attendre?: (ms: number) => Promise<void> }} o
+ */
+export async function lireArchive(p, jour, o) {
+  const suite = `&timeformat=unixtime&timezone=GMT&start_date=${jour}&end_date=${new Date(Date.parse(jour) + 864e5).toISOString().slice(0, 10)}`, lieu = `latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}`;
+  const [a, m] = await Promise.all([appeler(`${HOTES.archive}/v1/forecast?${lieu}&hourly=${VARIABLES.prevision.join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms${suite}`, o), appeler(`${HOTES.marine}/v1/marine?${lieu}&hourly=${VARIABLES.marine.join(",")}${suite}`, o)]);
+  if (!a.ok) return null;
+  const principal = validerPoint(a.value, VARIABLES.prevision, `_${MODELES.principal}`), second = validerPoint(a.value, VARIABLES.prevision, `_${MODELES.second}`);
+  return principal || second ? { principal: principal ?? second, second: principal ? second : null, marine: m.ok ? validerPoint(m.value, VARIABLES.marine) : null, source: `${principal ? SOURCES.principal : SOURCES.second}, prévision archivée` } : null;
 }

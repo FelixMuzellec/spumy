@@ -106,6 +106,8 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 .why6 summary { min-height: 48px; }
 [data-soleil] :is(.sec6, .panel6) :is(p, li, span, b, summary, a, figcaption, .src6, .ctx6, button, em), [data-soleil] .page-meteo :is(.attrib, .heure6-now, .rule6, .lg-note, .wind-ticks, .lg-body *) { font-size: max(16px, 1em); color: var(--v6-ink); }
 .page-meteo .attrib { left: 168px; max-width: none; }
+[data-soleil] .hbar6 :is(.hbar6-place, .hbar6-day, .mode6-l, span) { font-size: max(16px, 1em); }
+[data-soleil] .btn.primary { background: var(--v6-pill-on); color: var(--v6-pill-on-ink); }
 [data-soleil] .fig6 text { font-size: 16px; }
 @media (min-width: 1024px) { .carte-v3 .mapwrap6 .top6 { max-width: 480px; } }   /* bureau : l'en-tête ne couvre pas les spots */
 @media (max-width: 1023px) {   /* téléphone : source et âge du vent sur toute la largeur, sous la légende, jamais sur une pastille seule */
@@ -113,3 +115,27 @@ a.modecard6:not([aria-current]) { opacity: .86; }
   .page-meteo .legend6 { bottom: 48px; }
 }
 .carte-v3 .panel6-h .ring { left: 0; top: 0; }
+/* Journal (P7, prototype validé misc.jsx) : sortie en cours, bilan, saisies, liste, effacement confirmé dans la page. */
+.encours-v3 { border-left: 5px solid var(--accent); display: grid; gap: var(--sp-2); }
+a.encours-v3 { display: flex; text-decoration: none; color: inherit; }
+.chrono-v3 { font-weight: 800; font-size: 1.15em; }
+.bilan-v3, .forme-v3, .donnees-v3, .export-v3, .sortie-v3, .ajust-v3, .face-v3 { display: grid; gap: var(--sp-2); }
+.bilan-v3 .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.bilan-v3 .row .btn { padding: 0; justify-content: center; }
+.forme-v3 label:not(.lrow), .encours-v3 label { display: grid; gap: 4px; }
+.journal-v3 form.forme-v3 { display: grid; align-items: stretch; }
+.journal-v3 input[type="checkbox"], .donnees-v3 input[type="checkbox"] { width: 28px; height: 28px; flex: none; }
+.donnees-v3 input[type="file"], .forme-v3 input[type="file"] { max-width: 100%; min-height: 48px; font: inherit; }
+textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
+.champ-v3 { min-width: 0; width: 100%; box-sizing: border-box; }
+.sorties-v3 { display: grid; gap: var(--sp-2); padding: 0; list-style: none; }
+.sortie-v3 .list { margin: 0; padding-left: 18px; }
+.photo-v3 { display: block; max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: 6px; }
+.zone-danger { border: 1px solid var(--danger-ink); border-radius: 14px; padding: var(--sp-3); display: grid; gap: var(--sp-2); }
+.danger-v3 { border-color: var(--danger-ink); color: var(--danger-ink); }
+.noter-v3 { justify-self: start; text-decoration: none; }
+.journal-v3 .btn, .donnees-v3 .btn, .ajust-v3 .btn { min-height: 48px; }
+:is(.encours-v3, .bilan-v3, .forme-v3, .donnees-v3, .export-v3, .sortie-v3, .ajust-v3, .face-v3) { grid-template-columns: minmax(0, 1fr); }
+:is(.encours-v3, .forme-v3) label { min-width: 0; } .sel-spot, .forme-v3 select { width: 100%; min-width: 0; }
+.sortie-v3 .row.between { flex-wrap: wrap; }
+.forme-v3 input[type="file"], .donnees-v3 input[type="file"] { width: 100%; min-width: 0; box-sizing: border-box; }
