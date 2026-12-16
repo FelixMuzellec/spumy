@@ -263,3 +263,17 @@ Prochaine action d'avant :
 
 - Avancement phase 9 : décisions de Félix du 2 déc. 2026 consignées et reportées (02 § 0 bis, 03, 04, 06, SPEC BATEAU, FACTEURS-ET-POIDS.md) ; contrôle de cohérence indépendant fait ; rafales (2 déc.), AE-06 (2 déc.), lumière (3 déc., 15 points), houle et filtres BATEAU, D1 à D4 et prévisions archivées (3 déc.) décidés ; reste la validation d'ensemble ; `cross-spawn` 7.1.0 (3 déc., décision de 8 h 50).
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
+
+## Phase 10 : sessions de fin n° 1 et n° 2 (déplacé tel quel le 16 déc. 2026)
+
+- **Conformité — session de fin n° 1 (construction, 16 déc. 2026 ; avancée par Félix à 12 h 03)** :
+  - construit et testé : Carte en foncé ; Météo en carte avec vent animé et « Comment la météo a pesé » ; Journal BORD complet et note ajustée par les sorties ; leurres sans boîte ; terrain sourcé ; spot privé, épingle ; Profil (statistiques, Mes données, Aide et règles, À propos) ; vigilance et facteurs non évalués sous l'état de sécurité de la fiche ; 9 états de position et pannes de services rendus ; migration du journal (OFF-04) ; écrans chargés à la demande ;
+  - suites nouvelles, lancées par la CI : `journal-v3`, `recette-v3` (CR-01 à CR-16), `acces-v3` (WCAG 2.2 AA, 4 largeurs, 2 thèmes), `perf-v3` (T-PERF-01 à 06) ;
+  - Félix, 16 déc., 12 h 07 : synchronisation en phase 13, essai d'utilisation après la phase 10, réglages de l'hébergeur en fin de projet (reportés, registre à jour) ;
+  - spots : 98 → 107, puis 122 fiches (Étel, Berchis, Penvins, Arcouest, Callot ; à un seul éditeur : Pont-Lorois, Kerners, Port-Blanc, Penboc'h), positions, parkings et risques officiels ; « candidate », jamais au vert ; îles sans pont : la traversée n'est jamais comptée comme de la route ;
+  - registre : plus aucun écart d'écran ouvert, plus aucun critère ni exigence BORD sans test ; couverture des spots close en fin de session (122 fiches, `couverture-v3 --cloture` à 0).
+- **Conformité — session de fin n° 2 (construction, 16 déc. 2026, 17 h 05)** :
+  - feuille de position au complet (UX-V3 § 5, C-21) : commune retrouvée d'après la position arrondie à 100 m (géocodage inverse IGN, ajouté au contrat `contrat-ign`), lieu actuel dans le champ, trois positions récentes choisies à la main, effaçables ; aucune position du téléphone gardée ; lignes et boutons entiers à 320 et 390 px, testés ;
+  - CI : `perf-v3` échouait (photo d'en-tête comptée deux fois avec « no-store ») ; mesure refaite avec l'en-tête de cache de GitHub Pages, et un test refuse tout fichier téléchargé deux fois ;
+  - type de côte (régime du moteur) : lecture corrigée. Le texte entier était lu au lieu du type (« Locmaria » pris pour une ria, une plage voisine changeant une roche en plage) : sept postes revenus au bon type (Agon, Kerjean, Lostmarc'h, Arzic, île Percée, la Moulière, Penvins), le Grand Bé lu comme une roche ; Landévennec et la Torche gardent leur type V2, écrit dans la fiche (`environment.milieu.valeur`). Test : les 66 spots V2 ont le type de la V2, sauf six postes de rade en question ;
+  - sessions avancées par Félix (12 h 02) consignées.

@@ -187,6 +187,106 @@
         "tests/bord-v3.mjs",
         "Carte en foncé : ${h} en thème"
       ]
+    },
+    {
+      "ecran": "Météo",
+      "largeur": "390",
+      "reference": "AC-P5-01 ; sécurité jamais compensée",
+      "ecart": "contrôle du 16 déc. 2026 : CT-02 : le panneau du spot donne la sécurité du créneau retenu à côté du vent de l'heure choisie (« aucune alerte connue » avec 47 nœuds de rafales)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-vent-fort-meteo-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Fiche",
+      "largeur": "390",
+      "reference": "AC-P3-02 ; 05 C-04",
+      "ecart": "contrôle du 16 déc. 2026 : CT-04 : ouverte depuis Demain ou 7 jours, la fiche montre la marée et les indicateurs d'aujourd'hui",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-fiche-demain-maree-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Home",
+      "largeur": "320, 390",
+      "reference": "AC-P1-08 ; T-AFF-11",
+      "ecart": "contrôle du 16 déc. 2026 : CT-10 : le spot n° 1 et son libellé de sécurité ne sont pas au premier écran ; à 320 px, Home s'ouvre défilée de 84 px, marque et slogan cachés",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-premier-ecran-320.png",
+        "docs/rapports/v3/captures-phase-10/controle-clair-home-320.png",
+        "docs/rapports/v3/captures-phase-10/controle-clair-home-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte et Météo",
+      "largeur": "320, 390",
+      "reference": "04 § 4 ; AP-09 ; Félix, 11 déc. 2026, 1 h 08",
+      "ecart": "contrôle du 16 déc. 2026 : CT-11 : un groupe de spots tous « Non recommandé » ne porte pas le signe « ! »",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-tempete-carte-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Météo",
+      "largeur": "390",
+      "reference": "04 § 8",
+      "ecart": "contrôle du 16 déc. 2026 : CT-12 : le panneau du spot couvre les jours, l'heure, l'alerte de vent fort et les boutons de la carte",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-vent-fort-meteo-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte et Météo hors ligne",
+      "largeur": "390",
+      "reference": "AC-P13-04",
+      "ecart": "contrôle du 16 déc. 2026 : CT-13 : le bandeau « hors ligne » est dessiné sous le logo et la bascule, illisible ; légende et boutons sous la barre d'onglets",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-hors-ligne-carte-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Home",
+      "largeur": "320, 390, 1 280",
+      "reference": "01 P1 ; 04 § 6 et § 8 ; prototype",
+      "ecart": "contrôle du 16 déc. 2026 : CT-16 : bouton « sur la carte », raison du rang et « Comparer » absents des cartes",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-clair-home-entiere-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Fiche",
+      "largeur": "390",
+      "reference": "04 § 8 ; 05 C-41, C-43, C-10",
+      "ecart": "contrôle du 16 déc. 2026 : CT-17 : courbe de marée sans geste, approche et stratégie sans les trois niveaux, jauge fine de Confiance absente",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-clair-fiche-entiere-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Comparaison",
+      "largeur": "390",
+      "reference": "01 P6",
+      "ecart": "contrôle du 16 déc. 2026 : CT-18 : vent pendant la fenêtre, kilomètres, réglementation et raison du rang absents",
+      "captures": [],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Tous",
+      "largeur": "390",
+      "reference": "AC-UX-11 ; WCAG 1.4.4",
+      "ecart": "contrôle du 16 déc. 2026 : CT-19 : texte doublé, Home et Grammage débordent de l'écran, slogan et « 7 jours » coupés",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-preuve-texte-200-home-390.png"
+      ],
+      "etat": "ouvert"
     }
   ]
 }

@@ -1,0 +1,107 @@
+# Phase 10 : contrôle indépendant (16 déc. 2026, 22 h 05 à 23 h)
+
+**Verdict : la phase 10 n'est pas prête à être soumise.** Le registre annonçait 0 écart. Le contrôle trouve 6 défauts bloquants, 17 majeurs et 8 mineurs. Étape suivante : correction.
+
+Session n° 3, qui n'a rien construit ; code audité : `52dea60`. Aucune source de l'application n'a été modifiée. Deux relecteurs séparés (écrans ; moteur, sécurité et preuves) ont travaillé sans connaître les constats de la session, qui a ensuite relu le code ou rejoué chaque point retenu. `VÉRIFIÉ` : reproduit à l'exécution ou lu sans ambiguïté dans le code. Services simulés : aucun service réel n'a été appelé.
+
+À savoir : avec les 122 fiches actuelles, aucun spot ne peut être « Aucune alerte connue » (D6-15 et D6-21, consignés au journal). CT-01, CT-03 et CT-05 sont donc en partie masqués aujourd'hui ; ils donneraient un faux « vert » dès qu'une fiche sera complétée. Pour voir ces cas, cinq fiches ont été rendues complètes dans les données simulées.
+
+## Commandes exécutées
+
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `npm run -s verifier` | 1 | 7 suites sur 8 ; `npm test` arrêté dans `tests/e2e.mjs` (V2) par un délai de 12 s dépassé, pendant que les relecteurs chargeaient la machine |
+| `node tests/e2e.mjs`, deux fois, seule | 0, 0 | l'échec ne se reproduit pas (cause INFÉRÉE : charge ; CT-31) |
+| `CONTRACT_MOCK=1 npm run -s test:contract` | 0 | suite que l'arrêt avait empêchée |
+| `node scripts/ecarts.mjs --executer` | 0 | 18 suites vertes ; 76 exigences sur 82, 170 critères sur 195 |
+| `node scripts/ecarts.mjs --cloture` (avant ce rapport) | 1 | rapport de contrôle absent ; `PHASE-10.md` sans les chiffres du registre |
+| `python3 -I tests/brand.py` | 0 | 50/50 |
+| `node tests/couverture-v3.mjs --cloture` ; `node tests/spots-v3.mjs` | 0 ; 0 | 34 zones, 0 à rechercher ; 122 fiches |
+| `node scripts/inventaire-spots-v2.mjs --verifier` | 0 | 66 spots V2 identiques |
+| `node scripts/kpi/mesurer.mjs --verifier` ; `node tests/pare-feux.mjs` | 0 ; 0 | aucun recul ; 2504/2504 |
+| CI sur `52dea60` | verte | 8 contrôles |
+
+Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390, 1 280 px), preuves `controle-preuve-*`.
+
+## Défauts bloquants (sécurité faussée, perte de données, parcours impossible)
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-01 | **Nuit non vue sur un poste engagé** quand elle n'est pas la plus longue part du créneau. Dinan, 27 mars 2026, 18 h 27 à 21 h 27 : 1 h 15 de nuit, aucune alerte. 525 créneaux sur 6 077 (un jour sur cinq de 2026), sur les 16 postes engagés | SEC-04, « nuit sur un spot engagé « non recommandé » » | VÉRIFIÉ. `src/bord/v3/creneaux.js:68` (`lum === "nuit"`). La lecture vient de la V2 ; la correction rend la règle plus stricte |
+| CT-02 | **Météo : sécurité d'une autre heure.** À 16 h, le panneau écrit « aucune alerte connue » au-dessus de « Rafales : 47 nœuds » : c'est la sécurité du créneau de 8 h 37, et rien ne le dit | AC-P5-01 ; « la sécurité ne se compense jamais » | VÉRIFIÉ. `src/app/v3/meteo.jsx`, `Panneau` (`v.securite`) ; `controle-preuve-vent-fort-meteo-390.png` |
+| CT-03 | **Fin de créneau non lue pour le vent.** De 8 h 10 à 9 h 50, seule la valeur de 9 h est lue ; un coup de vent à 10 h est ignoré et le créneau est dit « couvert » | AP-10, « la plus forte des rafales prévues sur le créneau » ; PT9-01 | VÉRIFIÉ. `src/bord/v3/meteo.js`, `heuresDu`. Non vérifié : si la rafale d'Open-Meteo est le maximum de l'heure précédente (page non lue), ce qui aggraverait le défaut |
+| CT-04 | **Fiche ouverte depuis « Demain » : marée, indicateurs et « maintenant » d'aujourd'hui** sous la fenêtre de demain, sans le dire. Depuis « 7 jours », la fiche est celle d'aujourd'hui. Les heures de marée servent à décider du retour | AC-P3-02 ; 05 C-04 | VÉRIFIÉ. `src/app/v3/main.jsx:284`, `jour={jourParis(maintenant)}` sans `decal` |
+| CT-05 | **La V3 ne s'ouvre pas sans réseau.** Aucun service worker dans la V3 ; météo gardée en mémoire seulement. Rechargée hors ligne : `ERR_INTERNET_DISCONNECTED`. Celui de la V2 peut aider si la V2 a déjà été ouverte sur l'appareil, mais il écarte `assets/` | 06 § 7 (OFF-01) ; 06 § 3, « dernière valeur gardée sur l'appareil » | VÉRIFIÉ. OFF-01 est « accepté » sur `tests/upgrade.mjs`, qui n'ouvre jamais la V3 |
+| CT-06 | **Sauvegarde non fiable.** (a) Après effacement, ou sur un appareil où le nom est déjà saisi, son propre export revient « à part, au nom de … » : sorties non comptées et non corrigeables. (b) L'export par défaut retire les coordonnées des spots ajoutés ; à l'import, ces spots disparaissent sans un mot | AC-P8-05 ; Félix, 16 déc. 2026, 12 h 07 (l'export sert de sauvegarde) | VÉRIFIÉ. `src/app/v3/journal.js`, `importer` et `lireExport` |
+
+## Défauts majeurs (exigence non tenue, information fausse, preuve creuse)
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-07 | Météo jamais relue tant que la position ne change pas ; âge figé à « il y a 0 min » des heures après | OFF-03 ; 06 § 3 (1 h) | VÉRIFIÉ. `main.jsx`, `infoMeteo` |
+| CT-08 | Au retour du réseau, ni météo ni trajets ne sont relus | AC-P13-01, AC-P13-02 | VÉRIFIÉ |
+| CT-09 | Consignes de sécurité des fiches cachées dans « Pourquoi ? » ; 10 fiches sans fenêtre ne les montrent nulle part, dont Callot et le Grand Bé (risque d'être bloqué sur l'îlot) | SEC-04, « visible sans ouvrir de détail » | VÉRIFIÉ. `fiche.jsx:88-99` |
+| CT-10 | Premier écran de Home sans le spot n° 1 ni son libellé de sécurité : première carte à 914 px pour un écran de 844, à 988 px (page entière) pour 568. À 320 px, Home s'ouvre défilée de 84 px : marque et slogan cachés | AC-P1-08 | VÉRIFIÉ. T-AFF-11 ne contrôle ce point que s'il existe un spot vérifié, donc jamais |
+| CT-11 | Carte et Météo : un groupe de spots tous « Non recommandé » n'a pas le signe « ! » | 04 § 4 ; Félix, 11 déc. 2026, 1 h 08 | VÉRIFIÉ. `controle-preuve-tempete-carte-390.png` |
+| CT-12 | Météo, téléphone : le panneau couvre les jours, l'heure et l'alerte de vent fort | 04 § 8 | VÉRIFIÉ |
+| CT-13 | Hors ligne, bandeau illisible sous le logo en Carte et Météo | AC-P13-04 | VÉRIFIÉ. `controle-preuve-hors-ligne-carte-390.png` |
+| CT-14 | « Accès selon la marée non documenté » affiché sur 21 des 24 fiches où la contrainte est connue. T-AFF-08 exige ce mauvais libellé | 04 § 5 | VÉRIFIÉ |
+| CT-15 | « Spot introuvable » pour un spot qui existe, si on recharge sa fiche sans position | 01 § 3 | VÉRIFIÉ. `fiche-ecran.jsx:12` |
+| CT-16 | Home : bouton « sur la carte », raison du rang et « Comparer » absents des cartes | 01 P1 ; 04 § 6, § 8 ; prototype | VÉRIFIÉ |
+| CT-17 | Fiche : courbe de marée sans geste ; approche et stratégie sans les trois niveaux ; jauge fine de Confiance absente | 04 § 8 ; 05 C-41, C-43, C-10 | VÉRIFIÉ. C-43 n'a aucun test dans la traçabilité |
+| CT-18 | Comparaison : vent de la fenêtre, kilomètres, réglementation et raison du rang absents | 01 P6 | VÉRIFIÉ par la relecture, non rejoué |
+| CT-19 | Texte doublé : Home (497 px) et Grammage (472 px) débordent d'un écran de 390. Le test « 200 % » n'agrandit aucun texte, il rétrécit l'écran | AC-UX-11 ; WCAG 1.4.4 ; T-ACC-03, T-ACC-08 | VÉRIFIÉ par simulation ; à confirmer sur téléphone |
+| CT-20 | Moteur : trois règles écrites mais jamais alimentées : azimut de la côte (D4, aucune fiche, aucun champ au schéma), lune visible, accès fermé ; et pas de relais par ECMWF quand AROME s'arrête avant la fin | 02 D4, AP-08, § 4 ; 06 § 3 ; T-MOT-15, 16, 19 | VÉRIFIÉ. Horizon réel d'AROME non vérifié |
+| CT-21 | Vigilance : phénomène « vagues-submersion » absent de la réponse, compté vert ; la vigilance du jour est appliquée à Demain et aux 7 jours. Sans effet tant que le relais n'est pas en service | T-SRV-02 ; « inconnue, jamais au vert » | VÉRIFIÉ. `src/core/meteo/vigilance.js:92` |
+| CT-22 | **Le registre compte vert ce qui n'est pas testé** : un identifiant est « vert » dès que son texte apparaît dans une suite verte, même en commentaire. T-SRV-01 et T-MIG-01 n'ont aucun test. T-NAV-02, T-SEC-03 et T-OFF-02 n'en couvrent qu'une partie. Le « 170 sur 195 » n'est donc pas une preuve | CLAUDE.md, « une déclaration n'est pas une preuve » ; critères 1, 2 et 13 | VÉRIFIÉ. `scripts/ecarts.mjs`, `ou` |
+| CT-23 | Performance mesurée sur Home surtout ; poids des tuiles supposé (25 Ko chacune), jamais mesuré | 07 § 4 ter ; critère 5 | VÉRIFIÉ. `tests/perf-v3.mjs:50` |
+
+## Défauts mineurs
+
+| N° | Défaut |
+| --- | --- |
+| CT-24 | « Remettre à zéro ce spot » agit sans confirmation (04 § 8) ; le test fige l'absence de confirmation |
+| CT-25 | Créneaux autour de minuit dessinés sur la mauvaise soirée ; « Demain » faux la nuit d'un changement d'heure (calcul par 24 h) |
+| CT-26 | Journal : une prise suivie de « 0 » donne « Bredouille enregistrée » mais reste « Avec prise » |
+| CT-27 | Adresse `#carte=<spot>` d'un spot groupé : rien n'est choisi ; ancre inconnue non corrigée |
+| CT-28 | Carte ouverte plus large que « 1 h de route » : « Tous 113 » à 1 280 px pour 37 spots à 1 h |
+| CT-29 | Présentation : liens de sources au bleu par défaut du navigateur, hors Design System, dans les deux thèmes ; heures de la courbe de marée superposées au tracé et à « maintenant » ; même photo sur deux cartes voisines de Home ; légende éclatée ; note chiffrée en Météo quand la note publiée est « classe seule » |
+| CT-30 | Libellé de vent sans nœuds ni heure (04 § 5) ; Grammage : « vise le haut de la plage » sans plage donnée |
+| CT-31 | `tests/e2e.mjs` dépend de la vitesse de la machine (délai de 12 s) |
+
+## À décider par Félix (une question à la fois)
+
+1. **Déjà posée le 16 déc.** : six postes de rade, « abri » ou « roche ». Sans réponse à ce jour.
+2. **Poste soumis à la marée proposé autour de la pleine mer.** Granville (9 jours sur 30), Penmarc'h (3), Cap-Coz (6) et Térénez (13 sur 22) ; la fiche dit que le poste est recouvert ou s'atteint à basse mer. Le comportement suit la spécification (06 § 2 : « à vérifier »), mais la spécification est peut-être trop souple. Recommandation : « Non recommandé » quand l'heure de pleine mer tombe dans le créneau d'un poste recouvert à marée haute. Risque : moins de créneaux. Nuance : à Térénez, une source dit l'accès permanent sous le coefficient 85 ; la fiche doit être précisée d'abord.
+3. **Fiches qui se contredisent** : Kernic (consigne à 95, limite du moteur inconnue), Carteret (consigne à 90, moteur à 108), Leydé et Trénaouret (même avertissement que Lostmarc'h, engagement plus bas). Recommandation : la valeur la plus prudente.
+4. **Créneaux déjà passés** : à 22 h, Home propose encore 8 h 07 à 10 h 07. Recommandation : marquer « passé » et mettre en avant le prochain.
+
+## Reports attribués à Félix
+
+Les deux décisions citées (11 déc. 20 h 34 ; 16 déc. 12 h 07) existent au journal et leurs listes sont celles du périmètre. Elles ne couvrent pas les parties non testées de CT-20 et CT-22.
+
+## Les 13 critères
+
+| N° | Critère | Verdict | Raison |
+| --- | --- | --- | --- |
+| 1 | Exigences | NON | OFF-01, OFF-03, SEC-04 et UX touchées par CT-01 à CT-19 |
+| 2 | Tests d'acceptation | NON | CT-22 |
+| 3 | Écrans | NON | 10 écarts ouverts au registre |
+| 4 | Accessibilité | NON | axe sans violation ; texte à 200 % non prouvé (CT-19) |
+| 5 | Performance | NON PROUVÉ | Home tenue (blocage 194 ms pour 200) ; le reste n'est pas mesuré (CT-23) |
+| 6 | Sécurité | NON | CT-01 à CT-04, CT-09, CT-11, CT-14 |
+| 7 | Indicateurs | OUI | aucun recul |
+| 8 | Relecture indépendante | NON | faite ; défauts bloquants et majeurs ouverts |
+| 9 | Rapport | NON | `PHASE-10.md` à refaire |
+| 10 | Remarques de Félix | NON | CT-11 et CT-28 touchent la décision du 11 déc. |
+| 11 | Icône | OUI | `tests/brand.py` ; captures iPhone et Android présentes |
+| 12 | Couverture des spots | OUI | contrôle de clôture à 0 |
+| 13 | Règle de qualité | NON | CT-22 : le contrôle accepte un identifiant sans test |
+
+## Non vérifié
+
+Services réels, justesse des marées face au SHOM, fond de carte réel (les captures ont un fond uni et un vent uniforme), téléphones réels, lecteur d'écran, Safari et Firefox, exactitude des fiches face à leurs sources, mode plein soleil (seulement par les suites du dépôt).
+
+## Ordre de correction proposé
+
+1. CT-22 d'abord, pour que le registre dise vrai. 2. Sécurité : CT-01 à CT-04, CT-09, CT-11, CT-14, CT-21. 3. Hors ligne et sauvegarde : CT-05 à CT-08, CT-13. 4. Écrans : CT-10, CT-12, CT-15 à CT-19. 5. Moteur et mesures : CT-20, CT-23. 6. Mineurs. Chaque correction a un test qui échoue sans elle. Estimation (INFÉRÉE) : 3 à 4 sessions de correction, au lieu de 1 ou 2.
