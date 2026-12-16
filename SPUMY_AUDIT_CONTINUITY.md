@@ -21,7 +21,6 @@
 ## Checkpoint
 
 - Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : décisions de Félix du 2 déc. 2026 consignées et reportées (02 § 0 bis, 03, 04, 06, SPEC BATEAU, FACTEURS-ET-POIDS.md) ; contrôle de cohérence indépendant fait ; rafales (2 déc.), AE-06 (2 déc.), lumière (3 déc., 15 points), houle et filtres BATEAU, D1 à D4 et prévisions archivées (3 déc.) décidés ; reste la validation d'ensemble ; `cross-spawn` 7.1.0 (3 déc., décision de 8 h 50).
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
 - Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
@@ -50,6 +49,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 - **Conformité — session de fin n° 2 (construction, 16 déc. 2026, 17 h 05)** :
   - feuille de position au complet (UX-V3 § 5, C-21) : commune retrouvée d'après la position arrondie à 100 m (géocodage inverse IGN, ajouté au contrat `contrat-ign`), lieu actuel dans le champ, trois positions récentes choisies à la main, effaçables ; aucune position du téléphone gardée ; lignes et boutons entiers à 320 et 390 px, testés ;
   - CI : `perf-v3` échouait (photo d'en-tête comptée deux fois avec « no-store ») ; mesure refaite avec l'en-tête de cache de GitHub Pages, et un test refuse tout fichier téléchargé deux fois ;
+  - type de côte (régime du moteur) : lecture corrigée. Le texte entier était lu au lieu du type (« Locmaria » pris pour une ria, une plage voisine changeant une roche en plage) : sept postes revenus au bon type (Agon, Kerjean, Lostmarc'h, Arzic, île Percée, la Moulière, Penvins), le Grand Bé lu comme une roche ; Landévennec et la Torche gardent leur type V2, écrit dans la fiche (`environment.milieu.valeur`). Test : les 66 spots V2 ont le type de la V2, sauf six postes de rade en question ;
   - sessions avancées par Félix (12 h 02) consignées.
 
 - **Publication** (Félix, 11 déc. 2026, « déverse la V3 dans main ») : proposition n° 32 fusionnée dans `main` (`d72ebde`), CI verte sur `222e2d9`, GitHub Pages déployé ; le site reste la V2 (reconstruite), la V3 BORD est à `/spumy/bord-v3/`. Retour arrière : `main` sur `v2-final`. Décisions du 11 déc. (1 h 08, 1 h 40) : Home à 5 cartes dont une très proche, non vérifiés à part ; carte sans « à vérifier », « ! » pour un danger avéré, dézoom au-delà d'1 h.
@@ -58,7 +58,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 
 Étape : construction (`docs/phases/PHASE-10-SESSIONS.md`). Estimation : 1 session de contrôle, 1 ou 2 de correction. Reste à faire, sans rien refaire :
 1. `node scripts/ecarts.mjs --executer` dans une copie de travail, CI verte, puis `Étape : contrôle`.
-2. Questions à Félix, une à la fois : d'abord cinq postes de la rade de Brest lus « côte rocheuse » au lieu d'« abri » par le moteur (note dans `tests/moteur-bord-v3.mjs`, T-MOT-09 S02) ; ensuite l'analyse de photos de prises par la clé de l'utilisateur, « conservée » dans `docs/REQUIREMENTS.md` (frontières V2) mais absente des spécifications finales et de l'application V3. Rien changé sans sa réponse.
+2. Questions à Félix, une à la fois. **Posée le 16 déc. 2026 (session n° 2)** : six postes de rade (pointe de l'Armorique, Bendy, Lauberlac'h, Moulin Mer, Térénez, Barnénez) sont « abri » en V2 et lus « roche » par la V3 ; recommandation : « abri », comme en V2. Après sa réponse : `"valeur": "abri"` dans `environment.milieu` de chaque fiche, liste du test T-MOT-09 (« type de côte des 66 spots V2 ») vidée, `epreuve-v10.json` relancé. Ensuite : l'analyse de photos de prises par la clé de l'utilisateur, « conservée » dans `docs/REQUIREMENTS.md` (frontières V2) mais absente des spécifications finales et de l'application V3.
 3. À dire au contrôle : captures avec un vent uniforme et un fond uni (météo simulée de `scripts/captures-v3.mjs`, changement refusé à la session n° 1).
 Rien publié ; ni phase 11, ni fusion dans `main`.
 

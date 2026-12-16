@@ -45,13 +45,20 @@ const fini = (x) => typeof x === "number" && Number.isFinite(x);
 /** @param {unknown} v @returns {number[]} */
 const angles = (v) => (Array.isArray(v) ? v.filter(fini) : []);
 
-/** Régime du poste d'après son type écrit (même règle que la V2, `regimeOf`) : abri, plage ou roche. @param {string} texte @returns {Regime} */
+/**
+ * Régime du poste d'après son type écrit (règle de la V2, `regimeOf`) : abri, plage ou roche. Le type est ce qui précède le
+ * tiret : le lieu qui le suit ne compte pas (« POINTE ROCHEUSE / FALAISE — Éperon entre deux plages » reste une roche). Mots
+ * entiers (« Locmaria » n'est pas une ria) ; une plage citée après une roche la situe, elle ne change pas le poste.
+ * @param {string} texte @returns {Regime}
+ */
 export function regimeDuType(texte) {
-  const ty = String(texte || "").toUpperCase();
-  if (/HAVRE|RIA|ESTUAIRE|EMBOUCHURE/.test(ty)) return "abri";
-  if (/PLAGE|ESTRAN SABLEUX|POINTE SABLEUSE/.test(ty)) return "plage";
-  return "roche";
+  const ty = String(texte || "").split(" — ")[0].replace(/\([^)]*\)/g, " ").toUpperCase(), mot = (/** @type {string} */ m) => ty.search(new RegExp(`(?<!\\p{L})(?:${m})(?!\\p{L})`, "u"));
+  if (mot("HAVRE|RIA|ESTUAIRE|EMBOUCHURE") >= 0) return "abri";
+  const plage = mot("PLAGES?|ESTRAN SABLEUX|POINTE SABLEUSE"), roche = mot("ROCH(?:E|ES|ER|ERS|EUX|EUSES?)");
+  return plage >= 0 && (roche < 0 || plage < roche) ? "plage" : "roche";
 }
+/** Régime écrit dans la fiche (`environment.milieu.valeur`), qui l'emporte sur la lecture du type (comme `spot.regime` en V2). @param {any} milieu @returns {{ regime: Regime, regimeDeduit: boolean }} */
+const regimeDe = (milieu) => (["roche", "plage", "abri"].includes(milieu?.valeur) ? { regime: milieu.valeur, regimeDeduit: milieu.statut !== "VÉRIFIÉ" } : { regime: regimeDuType(milieu?.texte), regimeDeduit: true });
 
 /** Cotentin (règle de Confiance AP-08 seulement) : même borne que l'épreuve de la phase 8 (`zoneDe`). @param {number} lat @param {number} lon */
 export const auCotentin = (lat, lon) => lon > -2 && lat >= 48.75;
@@ -109,7 +116,7 @@ export function lireFiche(f) {
   const C = f.conditions || {}, lat = f.coordinates?.lat, lon = f.coordinates?.lon;
   return {
     id: f.id, nom: f.name, lat, lon,
-    regime: regimeDuType(f.environment?.milieu?.texte), regimeDeduit: true, rade: null,
+    ...regimeDe(f.environment?.milieu), rade: null,
     exposes: angles(connue(C.defavorables)?.exposition_deg), abrites: angles(connue(C.favorables)?.abri_deg),
     // D4 : aucune fiche n'a encore d'orientation de côte sourcée ; le champ du schéma se pose avec ses données (phase 10).
     azimutCoteDeg: null,

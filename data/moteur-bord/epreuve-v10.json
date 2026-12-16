@@ -30,10 +30,10 @@
  "resume": {
   "35/20": {
    "joursAvecPremier": 231,
-   "memePremier": 223,
-   "partMemePremier": 0.965,
-   "ecartDeRangMoyen": 0.145,
-   "rangMoyenDuPremierDeReference": 1.043,
+   "memePremier": 224,
+   "partMemePremier": 0.97,
+   "ecartDeRangMoyen": 0.144,
+   "rangMoyenDuPremierDeReference": 1.039,
    "memeTopPublie": 252,
    "jours": 252
   },
@@ -41,8 +41,8 @@
    "joursAvecPremier": 231,
    "memePremier": 222,
    "partMemePremier": 0.961,
-   "ecartDeRangMoyen": 0.168,
-   "rangMoyenDuPremierDeReference": 1.048,
+   "ecartDeRangMoyen": 0.179,
+   "rangMoyenDuPremierDeReference": 1.052,
    "memeTopPublie": 252,
    "jours": 252
   }

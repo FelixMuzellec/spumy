@@ -6,7 +6,7 @@ import { critereCoef, critereLumiere, critereVent, exposition, presence } from "
 import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
 import { classer } from "../src/bord/v3/classement.js";
 import { confiance } from "../src/bord/v3/confiance.js";
-import { entreesFiche, lireFiche } from "../src/bord/v3/fiche.js";
+import { entreesFiche, lireFiche, regimeDuType } from "../src/bord/v3/fiche.js";
 import { creneauxDuJour, mareeDuPort } from "../src/bord/v3/creneaux.js";
 import { tideDay } from "../src/core/maree.js";
 import { meteoCreneau, serieOpenMeteo } from "../src/bord/v3/meteo.js";
@@ -379,6 +379,18 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   };
   for (const x of F.scenarios) t(`T-MOT-09 ${x.id} : ${x.titre}`, tenue[x.id] === true, JSON.stringify({ etat: etat(R[x.id]), raisons: R[x.id].securite.raisons.map((q) => q.texte), prud: R[x.id].securite.prudences.length, f: [note(R[x.id]), R[x.id].favorabilite.haut, R[x.id].favorabilite.publication], p: P(R[x.id]) }));
   t("T-MOT-09 : 24 scénarios, tous joués", F.scenarios.length === 24 && Object.keys(tenue).length === 24);
+  // Type de côte (régime) : même lecture que la V2 pour ses 66 spots, rade comprise ; six postes de rade attendent la réponse de
+  // Félix (question du 16 déc. 2026) : la liste est exacte, elle ne peut ni s'allonger ni raccourcir sans que ce test le dise.
+  const v2 = /** @type {Record<string, string>} */ ({});
+  for (const g of ["audierne", "carantec", "concarneau", "crozon", "logonna", "pirou", "plouguerneau"]) {
+    const m = await import(`../data/sites/${g}.config.js`), SITE = m.SITE ?? m.default?.SITE ?? m.default;
+    for (const s of m.SPOTS ?? m.default?.SPOTS ?? SITE.spots) { const ty = String(s.type ?? "").toUpperCase(); v2[s.id] = s.regime ?? (SITE.zones?.[s.zone]?.sea === "rade" || /HAVRE|RIA|ESTUAIRE|EMBOUCHURE/.test(ty) ? "abri" : /PLAGE|ESTRAN SABLEUX|POINTE SABLEUSE/.test(ty) ? "plage" : "roche"); }
+  }
+  const lus = fs.readdirSync(dossier).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")))), ecarts = lus.filter((s) => v2[s.id] && v2[s.id] !== s.regime).map((s) => s.id).sort();
+  t("T-MOT-09 : type de côte des 66 spots V2 : celui de la V2, sauf six postes de rade en question", Object.keys(v2).length === 66 && lus.filter((s) => v2[s.id]).length === 66 && ecarts.join() === "armorique,barnenez,bendy,lauberlach,moulinmer,terenez", ecarts.join());
+  const type = (/** @type {string} */ x) => regimeDuType(x);
+  t("T-MOT-09 : le type se lit avant le lieu, par mots entiers", type("POINTE ROCHEUSE / FALAISE — Éperon entre deux plages") === "roche" && type("POINTE SABLEUSE / VEINE — confluence du havre") === "plage" && type("plage et pointe du sud de Belle-Île (Locmaria)") === "plage" && type("pointe rocheuse au bord de la plage du Saussaye") === "roche"
+    && type("plage et roches de la côte océane") === "plage" && type("goulet de la ria d'Étel") === "abri" && type("RIA / BAIE DE DAOULAS — Port") === "abri" && type("Estuaire, ria ou havre") === "abri" && type("") === "roche");
   // T-MOT-11 : la même table de saison partout ; la table « nord » étudiée en phase 7 n'est jamais appliquée (AP-03).
   const tables = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));
   t("T-MOT-11 : sur les 122 postes, la présence d'un mois ne dépend que du type de côte, jamais de la latitude", tables.length === 122 && tables.every((s) => Array.from({ length: 12 }, (_, i) => presence({ mois: i + 1, regime: s.regime, eauC: 16, lat: s.lat, lon: s.lon }).haut).every((x, i) => x === M.SAISON[s.regime][i])) && Math.max(...tables.map((s) => s.lat)) > 49 && Math.min(...tables.map((s) => s.lat)) < 48);
