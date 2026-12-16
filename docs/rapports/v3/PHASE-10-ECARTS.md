@@ -2,9 +2,9 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 170 critères verts sur 195, 25 reportés par Félix ; 10 écarts d'écran ouverts.**
+**Registre : 75 exigences acceptées sur 82, 6 reportées par Félix ; 170 critères verts sur 195, 25 reportés par Félix ; 10 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2026-12-16 21:53 UTC sur l'arbre `5c2b1f23e1f8e849` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2026-12-16 22:14 UTC sur l'arbre `44afde3f09d9cd98` (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -15,7 +15,7 @@ Résultats des suites : exécutées le 2026-12-16 21:53 UTC sur l'arbre `5c2b1f2
 | … état `ecart` | 1 |
 | … état `sans état` | 1 |
 | … état `specifie` | 4 |
-| … acceptées avec tests présents, lancés et verts | 76 |
+| … acceptées avec tests présents, lancés et verts | 75 |
 | Critères T- et AC- | 195 |
 | … absents de tout test lancé | 25 |
 | … présents et verts | 170 |
@@ -89,7 +89,7 @@ Résultats des suites : exécutées le 2026-12-16 21:53 UTC sur l'arbre `5c2b1f2
 | MET-04 | Résumé du lieu de référence (vent, mer, eau, pression, pluie, vigilance, soleil) et courbes du jour ; source, modèle et âge toujours écrits ; hors ligne : dernière prévision avec son âge | BORD | accepte ✓ | `tests/bord-v3.mjs` « résumé du lieu : vent, mer, eau, air, pression, pl » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « source, modèle et âge du vent écrits » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « hors ligne, la dernière prévision reste affichée a » ✓ · ✓ · verte<br>`tests/presentation-v3.mjs` « MET-04 : sans prévision, chaque valeur est inconnu » ✓ · ✓ · verte | — |
 | MET-05 | Météo = explication scientifique, du général (la carte du vent) au spécifique (comment chaque élément a pesé dans la note du spot, en sens et en poids, sans décomposition inventée) : pour chaque élément (vent et son orientation à la côte, rafales, houle, pression, température de l'eau, ciel et lumière, pluie, marée, coefficient, courant), l'effet favorable ou défavorable sur la pêche du bar, pourquoi, la source et le niveau de preuve ; sans connaissance sourcée, la valeur s'affiche sans effet annoncé | BORD | accepte ✓ | `tests/presentation-v3.mjs` « T-MET-03, AC-P5-02 : arrondi(P × somme) égale la n » ✓ · ✓ · verte<br>`tests/presentation-v3.mjs` « MET-05 : sans règle sourcée, aucun effet annoncé » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « chaque critère : sens en mots, raison du jour, règ » ✓ · ✓ · verte<br>`tests/knowledge.mjs` « cite au moins une source » ✓ · ✓ · verte | — |
 | UX-02 | Palette #F07824, #172B3A, #344B5A, #F3F1EB ; aucun cyan structurant ; jetons sémantiques ; `brand-logo-orange` distinct de `accent-orange` | BORD | accepte ✓ | `tests/design-v3.mjs` « Palette approuvée » ✓ · ✓ · verte | — |
-| UX-03 | Aucun slogan sauf « Read the sea. Fish the moment. » en tête de Home (V3-028) ; aucune mention de « V2 » ni de « phase » à l'écran | BORD | accepte ✓ | `tests/bord-v3.mjs` « AC-UX-06 : un seul slogan, en tête de Home » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « aucun terme interdit à l'écran » ✓ · ✓ · verte<br>`tests/pare-feux.mjs` « slogan écrit ailleurs qu'en tête de Home » ✓ · ✓ · verte | — |
+| UX-03 | Aucun slogan sauf « Read the sea. Fish the moment. » en tête de Home (V3-028) ; aucune mention de « V2 » ni de « phase » à l'écran | BORD | accepte | `tests/bord-v3.mjs` « AC-UX-06 : un seul slogan, en tête de Home » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « aucun terme interdit à l'écran » ✓ · ✓ · verte<br>`tests/pare-feux.mjs` « slogan écrit ailleurs qu'en tête de Home » ✓ · ✓ · rouge (code 1) | à faire |
 | UX-04 | Deux scores dans une disposition lisible, pas une grille à trois colonnes ; la fixture « 53/100, à vérifier » et « 69/100, moyenne » est comprise | BORD | accepte ✓ | `tests/recette-v3.mjs` « UX-04 : fiche : deux scores seulement » ✓ · ✓ · verte<br>`tests/presentation-v3.mjs` « Confiance : « 69/100 — Moyenne » » ✓ · ✓ · verte | — |
 | UX-05 | Barre défilante : 4 onglets visibles, ordre par défaut Home, Carte, Météo, Profil, puis Journal ; ordre modifiable dans Profil ; Journal aussi depuis Home et Profil ; bascule BORD / BATEAU, écrite « Shore » / « Offshore » (cartes à logos sur Home, bascule dans l'en-tête des autres onglets, V3-028) (V3-023, qui remplace en partie V3-017) | BORD | accepte ✓ | `tests/bord-v3.mjs` « UX-05 : ordre par défaut Home, Carte, Météo, Profi » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « UX-05 : ordre modifié dans Profil » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « T-NAV-02 : bascule Shore / Offshore présente » ✓ · ✓ · verte | — |
 | UX-06 | WCAG 2.2 AA mesuré ; largeurs 320, 375, 390 px et ordinateur ; thème Plein soleil ; mouvement réduit | BORD | accepte ✓ | `tests/acces-v3.mjs` « T-ACC-01, AC-UX-02 » ✓ · ✓ · verte<br>`tests/bord-v3.mjs` « T-ACC-08 : mode plein soleil » ✓ · ✓ · verte<br>`tests/recette-v3.mjs` « CR-16 : mouvement réduit » ✓ · ✓ · verte | — |
