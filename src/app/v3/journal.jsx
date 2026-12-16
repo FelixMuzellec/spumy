@@ -209,6 +209,19 @@ export function Ajustements({ etat, noms, agir }) {
     </section>
   );
 }
+/** Profil, statistiques personnelles (PRO-01) : des comptes de ton journal, sans onglet à part ni score. */
+export function Statistiques({ etat, noms }) {
+  if (!etat) return null;
+  const l = etat.sorties.filter((/** @type {J.Entree} */ s) => !s.importeDe && s.mode === "BORD" && s.issue !== "annulee" && s.issue !== "absence_saisie"), min = l.reduce((/** @type {number} */ a, /** @type {J.Entree} */ s) => a + (s.effortMin ?? 0), 0), bars = l.reduce((/** @type {number} */ a, /** @type {J.Entree} */ s) => a + Math.max(s.nombre ?? 0, s.prises.filter((p) => p.espece === "bar").length), 0);
+  const tailles = l.flatMap((/** @type {J.Entree} */ s) => s.prises).filter((/** @type {J.Prise} */ p) => p.espece === "bar" && p.tailleCm).map((/** @type {J.Prise} */ p) => /** @type {number} */ (p.tailleCm)), vus = /** @type {Record<string, number>} */ ({});
+  for (const s of l) if (s.spotId) vus[s.spotId] = (vus[s.spotId] ?? 0) + 1;
+  const top = Object.entries(vus).sort((a, b) => b[1] - a[1])[0];
+  return (
+    <section className="card stats-v3" aria-labelledby="stt"><b id="stt">Tes sorties du bord</b>
+      {l.length === 0 ? <span className="meta">Rien encore : note une sortie dans le Journal.</span> : <dl>{[["Sorties", l.length], ["Temps de pêche", min ? heures(min) : "inconnu"], ["Bars", bars], ["Plus grand bar", tailles.length ? `${A.nombre(Math.max(...tailles))} cm` : "non mesuré"], ["Spot le plus pêché", top ? noms[top[0]] ?? top[0] : "—"]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>}
+    </section>
+  );
+}
 const manque = (/** @type {any} */ a) => (a.raison ? `Note théorique : ${a.raison}.` : `Encore ${[a.manquantes.sorties && s_(a.manquantes.sorties, "sortie"), a.manquantes.avecPrise && `${s_(a.manquantes.avecPrise, "sortie")} avec prise`].filter(Boolean).join(" et ")} pour affiner la note.`);
 
 /** Fiche, rubrique « D'après tes sorties » (P8, point 4 ; AC-P8-01, AC-P8-02) et départ d'une sortie ici. */

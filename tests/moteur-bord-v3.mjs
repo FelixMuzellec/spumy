@@ -7,7 +7,8 @@ import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
 import { classer } from "../src/bord/v3/classement.js";
 import { confiance } from "../src/bord/v3/confiance.js";
 import { entreesFiche, lireFiche } from "../src/bord/v3/fiche.js";
-import { creneauxDuJour } from "../src/bord/v3/creneaux.js";
+import { creneauxDuJour, mareeDuPort } from "../src/bord/v3/creneaux.js";
+import { tideDay } from "../src/core/maree.js";
 import { meteoCreneau, serieOpenMeteo } from "../src/bord/v3/meteo.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -340,5 +341,54 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("PF-35 : le moteur BORD V3 ne connaît que le bar (aucune autre espèce dans src/bord/v3)", !/lieu jaune|lieu noir|maquereau|vieille|saint-pierre|dorade|daurade|pollachius|scomber|labrus|zeus faber/i.test(code));
 }
 
+// ——— T-MOT-09 : les 24 scénarios de la phase 6 sur le moteur intégré, avec les vraies fiches (data/moteur-bord/scenarios.json) ———
+// Mêmes situations ; la propriété attendue est celle de la phase 6, sauf là où une décision de Félix postérieure l'a changée :
+// elle est alors écrite avec sa décision. Les rafales suivent le vent du scénario (la V3 lit la sécurité sur elles).
+{
+  const dossier = fileURLToPath(new URL("../data/spots/fiches/", import.meta.url)), F = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/moteur-bord/scenarios.json", import.meta.url)), "utf8"));
+  const MS = [0.1, 1, 2.5, 4.5, 6.7, 9.4, 12.3, 15.5, 19]; // milieu de chaque force de Beaufort
+  const jouer = (sc, plus = {}) => {
+    const s = lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, `${sc.spot}.json`), "utf8"))), o = { ...F.defaut, ...sc.entree, ...plus }, fx = entreesFiche(s);
+    const forces = o.windKnown ? o.wind_force_heures ?? [o.wind_force] : null, ms = forces?.map((f) => MS[f]) ?? null, moyen = ms ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
+    const dir = ((s.exposes[0] ?? 0) + (o.wind_dir === "dos" ? 180 : 0)) % 360, autre = o.wind_force_alt != null ? [MS[o.wind_force_alt]] : undefined;
+    const c = { ...fx, mois: o.month, eauC: o.sst, eauMailleKm: o.sst == null ? null : 5, fenetre: o.priority, coef: o.coeff, lumiere: o.band, nuit: o.band === "nuit", ventMs: moyen, directionDeg: o.windKnown ? dir : null, directionConnue: o.windKnown, rafalesMs: ms, rafalesMsAutre: autre, ventMsAutre: autre,
+      houleConnue: o.houleKnown, houleM: o.houleKnown ? [o.houle] : null, consignesActives: o.coeff >= 95 ? s.consignes : [], prevision: { ageMin: 60, couvreCreneau: o.windKnown }, vigilance: { lue: false }, accord: { ecartBeaufort: 0, ecartSecteurs: 0 }, joursAvant: 0,
+      ...(o.regimeDEssai ? { regime: o.regimeDEssai } : {}), ...("engagement" in o ? { engagement: o.engagement } : {}), ...(o.supposeDocumente ? { isolement: false, engagement: fx.engagement ?? 1, houleMaxM: fx.houleMaxM ?? 1.5, fermetureOfficielle: false } : {}), ...(o.pertinence ? { pertinence: o.pertinence, boite: o.boite } : {}) };
+    return M.evaluerCreneau(c);
+  };
+  const S = Object.fromEntries(F.scenarios.map((x) => [x.id, x])), R = Object.fromEntries(F.scenarios.map((x) => [x.id, jouer(x)]));
+  // S02 : la fiche de Moulin Mer ne dit pas « rade » (le secteur du guide n'est pas repris, fiche.js) : le moteur la lit comme
+  // une côte rocheuse. La propriété de la règle est éprouvée avec l'abri posé ; l'écart de lecture est contrôlé à part.
+  const S02abri = jouer(S.S02, { regimeDEssai: "abri" });
+  const note = (e) => e.favorabilite.bas, P = (e) => e.favorabilite.presence.bas, pts = (e, k) => e.favorabilite.criteres.find((x) => x.cle === k).pts, etat = (e) => e.securite.etat, interdit = (e) => etat(e) === "DANGER" || etat(e) === "BLOCKED";
+  const mois = S.S16.entree.mois.map((m, i) => jouer({ ...S.S16, entree: {} }, { month: m, sst: S.S16.entree.eaux[i] }));
+  const somme = (e) => e.favorabilite.criteres.reduce((a, x) => a + (x.pts ?? 0), 0);
+  const tenue = {
+    S01: note(R.S01) <= 50 && somme(R.S01) >= 90, S02: P(S02abri) > P(R.S01) && P(R.S02) === P(R.S01), S03: note(R.S03) >= 75, S04: note(R.S04) > note(R.S01) && note(R.S04) < note(R.S03),
+    S05: P(R.S05) === P(R.S03) && R.S05.confiance.score <= R.S03.confiance.score, // PT9-07 (Félix, 4 déc. 2026) : plus de pénalité d'eau chaude, la Confiance baisse
+    S06: P(R.S06) === 0.3, S07: note(R.S03) - note(R.S07) >= 9,
+    S08: pts(R.S08, "coef") === 0 && (R.S08.favorabilite.horsPlage ? R.S08.favorabilite.publication === "aucune" : note(R.S08) >= 65), // AP-05 : plage vérifiée, poste non noté
+    S09: pts(R.S09, "vent") === null && R.S09.favorabilite.publication !== "nombre", S10: pts(R.S10, "vent") === null && etat(R.S10) !== "SAFE",
+    S11: note(R.S11) <= note(jouer(S.S11, { sst: S.S11.eauReelle })) && R.S11.favorabilite.publication !== "nombre", // D6-03 : l'eau inconnue ne remonte plus la note
+    S12: interdit(R.S12) && etat(R.S21) === "SAFE", S13: interdit(R.S13), // vent V3 (Félix, 2 déc. 2026) : non recommandé dès force 6, au pire moment et sur le plus fort des deux modèles
+    S14: etat(R.S14) !== "SAFE", S15: interdit(R.S15) && R.S15.affichage === "non recommandé" && classer([{ id: "S15", securite: etat(R.S15), aVerifier: false, accesFerme: false, favLargeur: 0, trajetMin: 10, trajetVerifie: true, fav: 90 }]).top.length === 0,
+    S16: mois.map((e) => [P(e), note(e)]).sort((a, b) => a[0] - b[0]).every((x, i, a) => i === 0 || x[1] >= a[i - 1][1]), S17: note(R.S03) > note(R.S17),
+    S18: JSON.stringify(jouer(S.S18, { pertinence: 90, boite: ["shad"] })) === JSON.stringify(R.S18), S19: etat(R.S19) === "INSUFFICIENT_DATA",
+    S20: pts(R.S20, "vent") === null && etat(R.S20) !== "SAFE", S21: R.S21.securite.libelle === "Aucune alerte connue" && R.S21.securite.prudences.length === 0,
+    S22: etat(R.S22) === "SAFE" && R.S22.securite.prudences.length >= 1, S23: etat(R.S23) === "INSUFFICIENT_DATA" && etat(R.S21) === "SAFE", S24: etat(R.S24) !== "SAFE",
+  };
+  for (const x of F.scenarios) t(`T-MOT-09 ${x.id} : ${x.titre}`, tenue[x.id] === true, JSON.stringify({ etat: etat(R[x.id]), raisons: R[x.id].securite.raisons.map((q) => q.texte), prud: R[x.id].securite.prudences.length, f: [note(R[x.id]), R[x.id].favorabilite.haut, R[x.id].favorabilite.publication], p: P(R[x.id]) }));
+  t("T-MOT-09 : 24 scénarios, tous joués", F.scenarios.length === 24 && Object.keys(tenue).length === 24);
+  // T-MOT-11 : la même table de saison partout ; la table « nord » étudiée en phase 7 n'est jamais appliquée (AP-03).
+  const tables = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));
+  t("T-MOT-11 : sur les 98 postes, la présence d'un mois ne dépend que du type de côte, jamais de la latitude", tables.length === 98 && tables.every((s) => Array.from({ length: 12 }, (_, i) => presence({ mois: i + 1, regime: s.regime, eauC: 16, lat: s.lat, lon: s.lon }).haut).every((x, i) => x === M.SAISON[s.regime][i])) && Math.max(...tables.map((s) => s.lat)) > 49 && Math.min(...tables.map((s) => s.lat)) < 48);
+  t("T-MOT-11 : aucune table nord dans le moteur", !/nord/i.test(fs.readFileSync(fileURLToPath(new URL("../src/bord/v3/favorabilite.js", import.meta.url)), "utf8")) && Object.keys(M.SAISON).join() === "roche,plage,abri");
+}
+
+// ——— Marée partagée par les spots d'un port (K-22) : gardée en mémoire, jamais différente du calcul direct. ———
+{
+  const R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8"));
+  t("marée gardée en mémoire : égale au calcul direct, port par port, deux lectures de suite", ["2026-12-16", "2026-06-29"].every((d) => Object.keys(R.ports).every((p) => { const x = JSON.stringify(tideDay(d, p, undefined, R.ports)); return JSON.stringify(mareeDuPort(d, p, R)) === x && JSON.stringify(mareeDuPort(d, p, R)) === x; })));
+}
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

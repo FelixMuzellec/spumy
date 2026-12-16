@@ -34,6 +34,10 @@ const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time
   temperature_2m_meteofrance_seamless: plat(10.4), pressure_msl_meteofrance_seamless: plat(1018), precipitation_meteofrance_seamless: plat(0.4) } });
 const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.5), sea_surface_temperature: plat(11) } });
 const archive = (u) => { const q = new URL(u).searchParams, d = Date.parse(`${q.get("start_date")}T00:00:00Z`) / 1000, h = Array.from({ length: 48 }, (_, i) => d + i * 3600), p = (v) => h.map(() => v), r = prevision(Number(q.get("latitude")), Number(q.get("longitude"))); return { ...r, hourly: { time: h, ...Object.fromEntries(Object.entries(r.hourly).filter(([k]) => k !== "time").map(([k, v]) => [k, p(v[0])])) } }; };
+/** Géocodage simulé : un nom ambigu (trois communes), un code postal, une adresse exacte, sinon rien. */
+const lieuG = (label, context, type, lon, lat) => ({ geometry: { coordinates: [lon, lat] }, properties: { label, context, type } });
+const geocoder = (q) => (/^saint-jean/i.test(q) ? [lieuG("Saint-Jean-du-Doigt", "29, Finistère", "municipality", -3.773, 48.694), lieuG("Saint-Jean-Trolimon", "29, Finistère", "municipality", -4.287, 47.868), lieuG("Saint-Jean-la-Poterie", "56, Morbihan", "municipality", -2.128, 47.636)]
+  : /^29200/.test(q) ? [lieuG("Brest", "29, Finistère", "municipality", -4.4861, 48.3904)] : /^2 rue/i.test(q) ? [lieuG("2 Rue de Siam 29200 Brest", "29, Finistère", "housenumber", -4.49, 48.388)] : /^brest/i.test(q) ? [lieuG("Brest", "29, Finistère", "municipality", -4.4861, 48.3904)] : []);
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number); const r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
 
@@ -46,7 +50,7 @@ const browser = await chromium.launch();
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
     ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
-  const tiers = [], erreurs = [], tuiles = [];
+  const tiers = [], erreurs = [], tuiles = [], geo = [];
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();
@@ -56,7 +60,7 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
     if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
     if (u.startsWith("https://data.geopf.fr/wmts")) { tuiles.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); }
-    if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest" } }] } });
+    if (u.startsWith("https://data.geopf.fr/geocodage/")) { const q = new URL(u).searchParams.get("q"); geo.push(q); return route.fulfill({ json: { features: geocoder(q) } }); }
     tiers.push(u); return route.abort();
   });
   if (o.horloge) await ctx.clock.install();
@@ -64,7 +68,7 @@ async function ouvrir(vue, o = {}) {
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}${o.hash ?? ""}`);
-  return { ctx, page, tiers, erreurs, tuiles };
+  return { ctx, page, tiers, erreurs, tuiles, geo };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
 const sansDefilementHorizontal = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -134,6 +138,61 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
     t(`POS-05 ${nom} ${ecran} : libellé de la position active visible, changé en 2 gestes`, /Ma position/.test(await page.textContent(".place6-f")));
     await ctx.close();
   }
+}
+
+// 2 ter. Saisie d'une position (POS-03, AC-P2-04, AC-P14-01) : propositions, lieu ambigu choisi, commune confirmée ou précisée à l'épingle.
+{
+  const { ctx, page, erreurs, tiers, geo } = await ouvrir({ width: 390, height: 844 });
+  const ouvrirFeuille = async () => { await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] .searchf input'); };
+  const taper = async (x) => { await page.fill('[role="dialog"] .searchf input', ""); await page.locator('[role="dialog"] .searchf input').pressSequentially(x, { delay: 20 }); };
+  await ouvrirFeuille(); await taper("Saint-Jean"); await page.waitForSelector(".suggest button");
+  const l = await page.$$eval(".suggest button", (b) => b.map((x) => x.innerText.replace(/\s+/g, " ")));
+  t("POS-03 : recherche ambiguë : chaque lieu avec son département, rien n'est choisi d'office", l.length === 3 && /Finistère/.test(l[0]) && /Morbihan/.test(l[2]) && /3 lieux possibles/.test(await texte(page)) && /Choisir une position/.test(await page.textContent(".place6-f")), l.join(" | "));
+  t("POS-03 : une seule demande pour une frappe continue", geo.length === 1, geo.join());
+  await page.click(".suggest button:nth-child(2)"); await page.waitForSelector(".confirme-v3");
+  t("POS-03 : une commune se confirme ou se précise à l'épingle", /centre du lieu/.test(await page.textContent(".confirme-v3")) && /Partir du centre/.test(await page.textContent(".confirme-v3")));
+  await page.click("text=Préciser à l'épingle"); await page.waitForSelector(".epingle-carte .leaflet-v3.leaflet-container"); await page.waitForTimeout(300);
+  const lu = async () => (await page.textContent(".epingle-v3 .meta")).match(/-?\d+,\d+/g).map((x) => Number(x.replace(",", ".")));
+  const p0 = await lu(); const b = await page.locator(".epingle-carte").boundingBox();
+  await page.mouse.move(b.x + 150, b.y + 130); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 90, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
+  const p1 = await lu(); await page.focus(".epingle-carte .leaflet-v3"); await page.keyboard.press("ArrowUp"); await page.waitForTimeout(500); const p2 = await lu();
+  t("POS-03 : épingle déplaçable au doigt et au clavier", Math.abs(p0[0] - 47.868) < 0.001 && p1[1] > p0[1] && p1[0] < p0[0] && p2[0] > p1[0], JSON.stringify([p0, p1, p2]));
+  await page.click("text=Partir d'ici"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  t("POS-03 : la position est celle de l'épingle, dite telle", /Saint-Jean-Trolimon, épingle/.test(await page.textContent(".place6-f")));
+  await ouvrirFeuille(); await taper("29200"); await page.waitForSelector(".suggest button"); await page.click(".suggest button"); await page.click("text=Partir du centre"); await page.waitForTimeout(200);
+  t("POS-03 : code postal", /Brest/.test(await page.textContent(".place6-f")));
+  await ouvrirFeuille(); await taper("2 rue de Siam"); await page.waitForSelector(".suggest button"); await page.click(".suggest button"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  t("POS-03 : adresse exacte : choisie en un toucher", /2 Rue de Siam/.test(await page.textContent(".place6-f")));
+  await page.waitForSelector(".maj-v3");
+  t("AC-P2-02 : après un changement de position, l'heure de mise à jour de la liste est écrite", /Liste mise à jour à \d{2}:\d{2}, depuis 2 Rue de Siam/.test(await page.textContent(".maj-v3")));
+  await ouvrirFeuille(); await taper("zzzz"); await page.waitForSelector("text=Aucun lieu trouvé");
+  t("POS-07, AC-P2-01 : recherche sans résultat : ce qui se passe et quoi faire", /reformule, colle des coordonnées ou pose l'épingle/.test(await texte(page)));
+  t("POS-03 : aucun tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+// 2 quater. Ajout d'un spot (SPOT-06, T-SPOT-01) : privé, rattaché à rien, classé depuis la position comme les autres.
+{
+  const { ctx, page, erreurs, tiers } = await ouvrir({ width: 390, height: 844 }, { geo: true });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.evaluate(() => { location.hash = "#profil"; }); await page.click("text=Ajouter un spot"); await page.waitForSelector("h1:has-text('Ajouter un spot')");
+  await page.click("text=Enregistrer sur cet appareil"); t("SPOT-06 : saisie incomplète : ce qui manque est dit", /Place d'abord l'épingle/.test(await texte(page)));
+  await page.getByLabel("Nom", { exact: true }).fill("Mon coin d'essai");
+  await page.fill('.ajout-v3 input[placeholder="Ou colle des coordonnées"]', "48.35, -4.60"); await page.click("text=Utiliser");
+  await page.getByLabel("Pointe ou côte rocheuse").check(); await page.getByLabel("Marée montante").check();
+  t("SPOT-06 : l'écran dit que le spot est privé ; aucun défilement horizontal, aucun terme interdit", /n'est publié nulle part et n'est rattaché à aucun guide/.test(await texte(page)) && await sansDefilementHorizontal(page) && termesInterdits(await texte(page)).length === 0);
+  if (CAP) await page.screenshot({ path: path.join(CAP, "ajout-390.png"), fullPage: true });
+  await page.click("text=Enregistrer sur cet appareil"); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 });
+  await page.click(".chip6:nth-child(3)"); await page.waitForTimeout(900);
+  const n = await page.evaluate(() => ({ c: document.querySelector('.chip6[aria-pressed="true"] b').textContent, r: [...document.querySelectorAll(".mk6 .ring[data-spot]")].map((e) => e.getAttribute("aria-label")) }));
+  t("T-SPOT-01 : filtre « Mes spots » : le spot ajouté, avec son temps de route", n.c === "1" && n.r.length === 1 && /Mon coin d'essai/.test(n.r[0]) && /\d+ min/.test(n.r[0]), JSON.stringify(n));
+  await page.click(".mk6 .ring[data-spot]"); await page.click(".pop6 >> text=Fiche"); await page.waitForSelector("text=Pourquoi ?");
+  const f = await texte(page);
+  t("T-SPOT-01 : fiche calculée comme les autres (créneaux de marée, route) ; sécurité « À vérifier », jamais au vert", /Mon coin d'essai/.test(f) && /À vérifier/.test(f) && /Fenêtre : \d{2}:\d{2}–\d{2}:\d{2}/.test(f) && !/Aucune alerte connue/.test(f), f.slice(0, 300));
+  await page.reload(); await page.evaluate(() => { location.hash = "#profil"; }); await page.waitForSelector("text=Mon coin d'essai");
+  await page.click(`[aria-label="Retirer Mon coin d'essai"]`); t("SPOT-06 : retrait confirmé dans la page", await page.evaluate(() => document.activeElement?.textContent) === "Garder"); await page.click(".danger-v3 >> text=Retirer"); await page.waitForTimeout(200);
+  t("SPOT-06 : spot retiré de l'appareil", !/Mon coin d'essai/.test(await texte(page)));
+  t("SPOT-06 : aucun tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
 }
 
 // 3. Position de l'appareil (Brest) : journée réelle, à 320 × 568 et 390 × 844 (T-AFF-11, T-AFF-07).
@@ -677,7 +736,8 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
 {
   const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, hash: "#carte" });
   await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(400);
-  const cible = await page.evaluate(() => { const e = [...document.querySelectorAll(".mk6 .ring[data-spot]:not(.empty)")].find((x) => /^\d+$/.test(x.querySelector(".v").textContent)); return e ? { id: e.dataset.spot, note: Number(e.querySelector(".v").textContent) } : null; });
+  const trouver = () => page.evaluate(() => { const e = [...document.querySelectorAll(".mk6 .ring[data-spot]:not(.empty)")].find((x) => /^\d+$/.test(x.querySelector(".v").textContent)); return e ? { id: e.dataset.spot, note: Number(e.querySelector(".v").textContent) } : null; });
+  let cible = await trouver(); for (let k = 0; k < 4 && !cible; k++) { await page.click('[aria-label="Zoomer"]'); await page.waitForTimeout(400); cible = await trouver(); } // une note en nombre hors d'un groupe
   const sortie = (spot, n, i) => ({ id: `s-essai${spot}${i}`, mode: "BORD", pecheur: { id: "p-essai", nom: "Essai" }, spotId: spot, zone: spot, debut: `2026-0${1 + (i % 8)}-1${i % 9}T06:00:00.000Z`, fin: `2026-0${1 + (i % 8)}-1${i % 9}T08:00:00.000Z`, effortMin: 120, pauses: [], issue: n ? "capture" : "sans_capture", bilanConfirme: true, nombre: n, prises: [], conditions: { prevues: { ventMs: 4, coef: 60, maree: "montante", lumiere: "aube" }, observees: null }, leurres: [], notes: "", derangement: false, importeDe: null, suivieEnDirect: false, instantane: { favorabiliteAffichee: 70, favorabiliteModele: 70, publication: "nombre", confiance: 60, versionModele: "bord-v3", versionAjustement: null, creneau: null, origine: "depart" }, aSauvegarder: false, version: 1, misAJour: "2026-09-01T00:00:00.000Z" });
   const fichier = { schema: "spumy-journal", version: 1, pecheur: { id: "p-essai", nom: "Essai" }, versionsAjustement: [], remises: {}, sorties: cible ? [...[0, 0, 1, 0, 0, 1, 0, 0].map((n, i) => sortie(cible.id, n, i)), ...[4, 5, 3, 4, 6, 4].map((n, i) => sortie("autre-poste", n, i))] : [] };
   await page.evaluate(() => { location.hash = "#profil"; }); await page.waitForSelector(".donnees-v3");

@@ -13,6 +13,7 @@ import { TIERS } from "../../design/v3/tokens.js";
 import { km } from "../../core/routage/routage.js";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
+import { estPerso } from "./mes-spots.js";
 import { disposer } from "./disposition.js";
 import { DEGRADE } from "./meteo-donnees.js";
 
@@ -33,7 +34,7 @@ const REGLE = {
 /** @typedef {import("./journee.js").VueSpot} VueSpot */
 
 /** Spots montrés par un filtre (C-24) ; les compteurs comptent exactement ces pastilles (MAP-04). @param {VueSpot[]} vues @param {string} f */
-export const filtrer = (vues, f) => vues.filter((v) => (f === "favorables" ? v.favorable : f === "mine" ? false : true));
+export const filtrer = (vues, f) => vues.filter((v) => (f === "favorables" ? v.favorable : f === "mine" ? estPerso(v.id) : true));
 
 /** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
 export const dangerAvere = (v) => v.fav.pastille.barre === true || v.securite.alerte === true;
@@ -106,7 +107,7 @@ function Legende({ vent = false }) {
 /** Bulle du spot (C-25) : temps de route (« jusqu'au poste » si l'accès manque), distance à vol d'oiseau dite en clair, meilleur moment, note. */
 function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
   const droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
-  const top = Math.min(Math.max(TOP, p.y - 40), h - 260);
+  const top = Math.min(Math.max(TOP, p.y - 40), h - 350);
   const c = cibleDe(v.id), d = c && depart ? km(depart, c) : null;
   const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
   return (
@@ -210,7 +211,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const visibles = dessinees(/** @type {any} */ (filtre));
   // Compteurs = spots dessinés dans la vue, membres des groupes compris (MAP-04), pour chaque filtre.
   const compter = (/** @type {"tous" | "favorables" | "mine"} */ k) => dessinees(k).reduce((x, G) => x + G.items.length, 0);
-  const n = { tous: compter("tous"), favorables: compter("favorables") };
+  const n = { tous: compter("tous"), favorables: compter("favorables"), mine: compter("mine") };
   const gDeplie = deplie ? visibles.find((G) => G.items.length > 1 && G.items.some((/** @type {any} */ i) => i.id === deplie)) ?? null : null;
 
   /** @type {Record<string, { x: number, y: number }>} */
@@ -240,7 +241,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     }
   }
   const etirees = visibles.filter((G) => G.items.length === 1 && Math.hypot(G.x - G.vx, G.y - G.vy) > 4);
-  const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", 0]]);
+  const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", n.mine]]);
 
   return (
     <div className="screen6 carte-v3">
@@ -297,12 +298,12 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
             ))}
           </div>}
           {filtre !== "tous" && <p className="rule6" role="status">{REGLE[filtre]}</p>}
-          {filtre === "mine" && <p className="rule6 empty">Aucun spot ajouté sur cet appareil pour l'instant.</p>}
+          {filtre === "mine" && <p className="rule6 empty">{vues.some((v) => estPerso(v.id)) ? "" : "Aucun spot ajouté sur cet appareil pour l'instant. "}<a href="#ajouter">Ajouter un spot</a></p>}
           {!pos && <p className="rule6" role="status">Choisis une position : la carte se centre dessus et montre les spots à 1 h de route ou moins.</p>}
           {message && <p className="rule6" role="status">{message}</p>}
         </div>
       </div>
-      {journee && !meteo && <p className="meta carte-pied">{vues.length} spots à 1 h de route ou moins · {journee.exclus.length} au-delà (ou sans temps de route connu), non montrés.</p>}
+      {journee && !meteo && <p className="meta carte-pied">{proches.length} spots à 1 h de route ou moins · {journee.exclus.length} plus loin (ou sans temps de route connu) : dézoome pour les voir.</p>}
       {typeof dessous === "function" ? dessous(vChoisi ?? (proches.find((v) => v.groupe !== "nonRecommande") ?? proches[0] ?? null)) : dessous}
     </div>
   );

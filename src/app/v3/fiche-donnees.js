@@ -2,10 +2,9 @@
 // information en clair (PF-01), fenêtres de marée lues dans tide_approaches.<phase>.valeur[] (06 § 2, T-FIC-02), champs
 // d'une règle (T-FIC-03), début du créneau retenu (indicateurs du jour, AC-P3-02). Aucune valeur devinée.
 import * as A from "../presentation/index.js";
-import { tideDay } from "../../core/maree.js";
 import { heuresSoleil } from "../../core/soleil.js";
 import { favorabiliteAffichee } from "./journee.js";
-import { portDe } from "../../bord/v3/creneaux.js";
+import { mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
 
 export const PHASES = /** @type {const} */ ([["basse", "Basse mer"], ["montante", "Montante"], ["haute", "Pleine mer"], ["descendante", "Descendante"]]);
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -53,7 +52,7 @@ export function debutCreneau(creneau, serie, jour) {
 export function mareeDuJour(o) {
   const port = o.registre ? portDe(o.spot, o.registre) : null;
   if (!port) return null;
-  const m = tideDay(o.jour, port.cle, undefined, o.registre.ports);
+  const m = mareeDuPort(o.jour, port.cle, o.registre);
   const sol = heuresSoleil(o.jour, o.spot.lat, o.spot.lon);
   const favorables = [];
   for (const c of o.creneaux) {

@@ -77,10 +77,10 @@ export async function meteoDesSpots(spots, o) {
   return { series, infos, details, erreurs: r.erreurs };
 }
 
-/** Géocodage IGN : lieux proposés { label, lat, lon } ; en échec, la liste est vide et l'erreur est rendue. @param {string} texte @param {{ fetch: IGN.Fetch, signal?: AbortSignal }} o */
+/** Géocodage IGN : lieux proposés { label, detail, lat, lon, precis } ; en échec, la liste est vide et l'erreur est rendue. @param {string} texte @param {{ fetch: IGN.Fetch, signal?: AbortSignal }} o */
 export async function chercherLieu(texte, o) {
   const r = await IGN.appeler(IGN.url.geocodage(texte), { ...o, delaiMs: IGN.DELAIS_MS.geocodage });
   if (!r.ok) return { ok: false, lieux: [], erreur: r.error };
-  const v = valider.geocodage(r.value);
-  return v.ok ? { ok: true, lieux: [v.value] } : { ok: false, lieux: [], erreur: v.error };
+  const v = valider.geocodages(r.value);
+  return v.ok ? { ok: true, lieux: v.value } : { ok: false, lieux: [], erreur: v.error };
 }

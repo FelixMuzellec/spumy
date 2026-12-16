@@ -6,11 +6,11 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 
 ## Bilan
 
-- acceptée : 69
+- acceptée : 72
 - tenue sur le prototype : 2
 - spécifiée et éprouvée sur l'étude : 6
-- écart : 10
-- à faire : 10
+- écart : 8
+- à faire : 9
 - à décider : 1
 
 ## Exigences
@@ -19,7 +19,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | --- | --- | --- | --- |
 | POS-01 | 3, 10 | acceptée | `tests/bord-v3.mjs` |
 | POS-02 | 10 | acceptée | `tests/bord-v3.mjs`, `tests/services-v3.mjs` |
-| POS-03 | 10 | écart, acceptation finale en phase 11 | recherche IGN avec suggestions et coordonnées collées tenues ; l'épingle déplaçable sur la carte et la confirmation d'un résultat ambigu ne sont pas encore construites ; `tests/bord-v3.mjs`, `tests/services-v3.mjs` |
+| POS-03 | 10 | acceptée | `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | POS-04 | 4, 10 | acceptée | `tests/services-v3.mjs` |
 | POS-05 | 3, 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
 | POS-06 | 10 | acceptée | `tests/journee-v3.mjs` |
@@ -59,7 +59,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | SPOT-03 | 5, 7 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` ; phase 7 : présentes ou marquées inconnues sur les 98 fiches ; 32 fiches n'ont encore aucune phase documentée (docs/halieutique/REGISTRE-INCONNUES-PHASE-7.md) |
 | SPOT-04 | 5, 9 | acceptée | `tests/spots-v3.mjs`, `tests/presentation-v3.mjs` |
 | SPOT-05 | 3, 10 | acceptée | `tests/bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
-| SPOT-06 | 10 | écart, acceptation finale en phase 13 | ajout manuel d'un spot privé : stockage de l'appareil, Journal et Profil V3 en phase 13 (PF-25) ; le formulaire V2 reste disponible dans le mode actuel |
+| SPOT-06 | 10 | acceptée | `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | SPOT-07 | 5, 7, 8 | acceptée | `docs/validation/REVUE-INDEPENDANTE-PHASES-5-7.md`, `docs/validation/AUDIT-FICHES-PHASE-8.md`, `tests/calibration.mjs` ; phase 8 : revue indépendante sans constat MAJEUR après contre-vérification ; aucun ajout sans source ; le Trégor reste le trou le plus long (COUVERTURE.md § 7) |
 | SPOT-08 | 3 | acceptée | `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | SPOT-09 | 3, 7 | acceptée | `tests/bord-v3.mjs`, `tests/presentation-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
@@ -71,7 +71,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | JRN-06 | 3, 6, 8, 13 | acceptée | `tests/journal-v3.mjs`, `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |
 | PRO-01 | 13 | à faire, phase 13 | — |
 | PRO-02 | 13 | à faire, phase 13 | — |
-| PRO-03 | 3, 13 | à faire, phase 13 | — |
+| PRO-03 | 3, 13 | acceptée | `tests/bord-v3.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | MAT-01 | 12 | à faire, phase 12 | — |
 | BAT-01 | toutes | acceptée | `tests/e2e.mjs` |
 | BAT-02 | 4 | acceptée | `tests/upgrade.mjs` |

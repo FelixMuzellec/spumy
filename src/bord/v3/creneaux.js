@@ -31,6 +31,16 @@ export function portDe(s, R) {
   return d && R.ports[d] ? { cle: d, origine: "guide V2" } : null;
 }
 
+/** @type {WeakMap<object, Map<string, any>>} */
+const MAREES = new WeakMap();
+/** Marée d'un port et d'un jour, calculée une fois : tous les spots du port la partagent (K-22). Même résultat que `tideDay`. @param {string} dateISO @param {string} cle @param {RegistrePorts} R */
+export function mareeDuPort(dateISO, cle, R) {
+  let m = MAREES.get(R); if (!m) { m = new Map(); MAREES.set(R, m); }
+  const k = `${dateISO}|${cle}`; let v = m.get(k);
+  if (!v) { if (m.size > 600) m.clear(); v = tideDay(dateISO, cle, undefined, R.ports); m.set(k, v); }
+  return v;
+}
+
 /** @param {string} band @returns {Bande | null} */
 const bande = (band) => (band === "aube" || band === "crepuscule" || band === "jour" || band === "nuit" ? band : null);
 
@@ -43,7 +53,7 @@ export function creneauxDuJour(s, dateISO, R) {
   if (!s.fenetres.length) return { creneaux: [], port: null, raison: "aucune fenêtre de marée documentée dans la fiche" };
   const port = portDe(s, R);
   if (!port) return { creneaux: [], port: null, raison: "port de marée du spot inconnu" };
-  const maree = tideDay(dateISO, port.cle, undefined, R.ports);
+  const maree = mareeDuPort(dateISO, port.cle, R);
   const soleil = Number.isFinite(s.lat) && Number.isFinite(s.lon) ? heuresSoleil(dateISO, s.lat, s.lon) : null;
   const mois = Number(dateISO.slice(5, 7));
   /** @type {CreneauMaree[]} */

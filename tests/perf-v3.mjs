@@ -1,0 +1,62 @@
+// Phase 10 V3 — budgets de vitesse (T-PERF-01 à T-PERF-06, QA-01, K-21 à K-23, CR-14, PT9-20) sur l'application BORD construite.
+// Laboratoire : Chromium, processeur ralenti 4 fois, 1,6 Mbit/s descendant, 750 kbit/s montant, 150 ms d'aller-retour (méthode
+// de scripts/mesure-perf.mjs, « téléphone moyen en 4G lente » de Lighthouse), cache vide, médiane de 3 passages. Mesures
+// approchées (PT9-18) : elles ne remplacent pas un vrai téléphone. Aucun budget n'est tenu en baissant une image (PF-43).
+// Usage : node scripts/build-bord-v3.mjs && node tests/perf-v3.mjs
+import { chromium } from "playwright";
+import { contexte, geolocaliser, servir, TUILE } from "./simulation-v3.mjs";
+
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const { s, origine } = servir(), browser = await chromium.launch(), med = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
+const OBS = () => { window.__p = { lcp: 0, cls: 0, longs: [], el: "" }; new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__p.lcp = e.startTime; window.__p.el = e.element?.className || e.element?.tagName || ""; } }).observe({ type: "largest-contentful-paint", buffered: true });
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__p.cls += e.value; } }).observe({ type: "layout-shift", buffered: true });
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__p.longs.push([e.startTime, e.duration]); }).observe({ type: "longtask", buffered: true }); };
+async function passage(hash) {
+  const x = await contexte(browser, origine, { dpr: 2 }); await x.page.addInitScript(OBS);
+  const cdp = await x.ctx.newCDPSession(x.page); await cdp.send("Network.enable"); let octets = 0; const gros = {};
+  const url = {}; cdp.on("Network.responseReceived", (e) => { url[e.requestId] = e.response.url; }); cdp.on("Network.loadingFinished", (e) => { const u = url[e.requestId] ?? ""; if (u.startsWith(origine)) { octets += e.encodedDataLength; gros[u.replace(origine, "")] = Math.round(e.encodedDataLength / 1024); } });
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 0.75e6 / 8 }); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await x.page.goto(`${origine}/bord-v3/index.html${hash}`, { waitUntil: "load" }); await x.page.waitForTimeout(3000);
+  const m = await x.page.evaluate(() => { const f = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? Infinity; return { fcp: f, lcp: window.__p.lcp, el: window.__p.el, cls: window.__p.cls, tbt: window.__p.longs.filter(([d]) => d >= f).reduce((a, [, l]) => a + Math.max(0, l - 50), 0) }; });
+  return { ...x, cdp, m, octets: () => octets, gros };
+}
+{
+  const r = []; let gros = {};
+  for (let i = 0; i < 3; i++) { const p = await passage(""); r.push({ ...p.m, ko: p.octets() / 1024 }); gros = p.gros; await p.ctx.close(); }
+  const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
+  console.log(`[perf-v3] Home, premier écran : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
+  t("T-PERF-01 : plus grand affichage (LCP) ≤ 2,5 s", v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
+  t("T-PERF-02 : premier affichage ≤ 1,5 s", v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
+  t("T-PERF-03 : décalage de mise en page ≤ 0,1 au premier écran", v.cls <= 0.1, v.cls.toFixed(3));
+  t("T-PERF-04 : temps de blocage ≤ 200 ms au premier écran", v.tbt <= 200, `${Math.round(v.tbt)} ms`);
+  t("T-PERF-05 : premier écran ≤ 500 Ko compressés, polices comprises", v.ko <= 500, `${Math.round(v.ko)} Ko : ${Object.entries(gros).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} ${n}`).join(", ")}`);
+}
+{
+  // La journée calculée (position choisie), puis la Carte : décalage, blocage, tuiles.
+  const x = await passage("");
+  await x.page.evaluate(() => { window.__p.cls = 0; window.__p.longs = []; });
+  await geolocaliser(x.page); await x.page.waitForSelector("article.rc", { timeout: 40000 }); await x.page.waitForTimeout(2500);
+  const a = await x.page.evaluate(() => ({ cls: window.__p.cls, tbt: window.__p.longs.reduce((s, [, l]) => s + Math.max(0, l - 50), 0), max: Math.max(0, ...window.__p.longs.map(([, l]) => l)), n: window.__p.longs.length }));
+  console.log(`[perf-v3] Home, journée calculée : CLS ${a.cls.toFixed(3)}, blocage cumulé ${Math.round(a.tbt)} ms en ${a.n} tâches, la plus longue ${Math.round(a.max)} ms`);
+  t("T-PERF-03 : décalage de mise en page ≤ 0,1 quand la journée arrive", a.cls <= 0.1, a.cls.toFixed(3));
+  t("T-PERF-04 : aucune tâche de plus de 200 ms quand la journée arrive (réactivité, K-22)", a.max <= 200, `${Math.round(a.max)} ms`);
+  const avant = x.demandes.length; await x.page.evaluate(() => { location.hash = "#carte"; window.__ring = 0; const i = setInterval(() => { if (document.querySelector(".mk6 .ring")) { window.__ring = performance.now(); clearInterval(i); } }, 5); });
+  await x.page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await x.page.waitForTimeout(3500);
+  const tu = x.demandes.slice(avant).filter((u) => /wmts/.test(u));
+  t("T-PERF-05 : Carte, premier affichage : 16 tuiles et 400 Ko au plus", tu.length > 0 && tu.length <= 16 && tu.length * 25 <= 400, `${tu.length} tuiles (${TUILE.length} octets simulés ; 25 Ko au plus par tuile Plan IGN)`);
+  await x.ctx.close();
+}
+{
+  // Photo d'en-tête (T-PERF-06) : taille choisie par srcset, deux fois la largeur affichée, priorité haute pour elle seule.
+  for (const [nom, vue, dpr] of [["téléphone", { width: 390, height: 844 }, 2], ["petit téléphone", { width: 320, height: 568 }, 2], ["ordinateur", { width: 1280, height: 800 }, 1]]) {
+    const x = await contexte(browser, origine, { vue, dpr }); await x.page.goto(`${origine}/bord-v3/index.html`); await geolocaliser(x.page); await x.page.waitForSelector("article.rc img", { timeout: 20000 }); await x.page.waitForTimeout(500);
+    const h = await x.page.evaluate(() => { const i = document.querySelector(".heroc6 img"), b = i.getBoundingClientRect(); return { srcset: !!i.srcset, src: i.currentSrc.split("/").pop(), nat: Number(/-(\d+)\.(?:avif|webp)/.exec(i.currentSrc)?.[1]), l: b.width, dim: i.hasAttribute("width") && i.hasAttribute("height"), prio: i.getAttribute("fetchpriority"), autres: [...document.querySelectorAll("img")].filter((y) => y !== i && y.getAttribute("fetchpriority") === "high").length, paresse: i.loading }; });
+    t(`T-PERF-06 ${nom} : photo d'en-tête choisie par srcset, au moins ${dpr === 1 ? "la largeur affichée, dans la limite du plus grand fichier" : "2 fois la largeur affichée"}`, h.srcset && h.nat >= Math.min(1600, h.l * dpr), JSON.stringify(h));
+    t(`T-PERF-06 ${nom} : dimensions écrites ; priorité haute pour l'image principale seule, jamais paresseuse`, h.dim && h.prio === "high" && h.autres === 0 && h.paresse !== "lazy", JSON.stringify(h));
+    await x.ctx.close();
+  }
+}
+await browser.close(); s.close();
+console.log(`[perf-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

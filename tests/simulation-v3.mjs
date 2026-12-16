@@ -1,0 +1,48 @@
+// Phase 10 V3 — simulation commune des suites d'écran tests/acces-v3.mjs et tests/perf-v3.mjs : serveur local compressé (comme
+// GitHub Pages), Open-Meteo et Géoplateforme IGN simulés (mêmes réponses que tests/bord-v3.mjs), aucun tiers appelé.
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import { fileURLToPath } from "node:url";
+
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
+const COMPRESSE = new Set([".html", ".js", ".css", ".json", ".webmanifest"]), memo = new Map();
+export function servir() {
+  const s = http.createServer((req, res) => {
+    const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname)), ext = path.extname(p);
+    if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+    if (!memo.has(p)) memo.set(p, COMPRESSE.has(ext) ? zlib.gzipSync(fs.readFileSync(p), { level: 9 }) : fs.readFileSync(p));
+    res.writeHead(200, { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": "no-store", ...(COMPRESSE.has(ext) ? { "content-encoding": "gzip" } : {}) });
+    return res.end(memo.get(p));
+  }).listen(0);
+  return { s, origine: `http://127.0.0.1:${s.address().port}` };
+}
+const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 4], ["wind_gusts_10m", 6], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10.4], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, v]) => [`${k}_${m}`, plat(v)]))) } });
+const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.5), sea_surface_temperature: plat(11) } });
+const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number), r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
+const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
+export const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
+/** Contexte simulé ; `retardMs` retarde la météo (écrans de chargement). `vu(url)` reçoit chaque demande vers un tiers connu. */
+export async function contexte(browser, origine, o = {}) {
+  const ctx = await browser.newContext({ viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+  const tiers = [], erreurs = [], demandes = [];
+  await ctx.route((u) => u.origin !== origine, async (route) => {
+    const u = route.request().url(); demandes.push(u);
+    if (/open-meteo\.com/.test(u) && o.retardMs) await new Promise((r) => setTimeout(r, o.retardMs));
+    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
+    if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
+    if (u.startsWith("https://data.geopf.fr/wmts")) return route.fulfill({ body: TUILE, contentType: "image/png" });
+    if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest", type: "municipality" } }] } });
+    tiers.push(u); return route.abort();
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => erreurs.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+  return { ctx, page, tiers, erreurs, demandes };
+}
+export async function geolocaliser(page) { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.click("text=Me géolocaliser"); }

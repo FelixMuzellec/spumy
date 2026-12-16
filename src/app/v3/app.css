@@ -146,3 +146,17 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 .photo-fiche { position: relative; margin: 0; height: 180px; border-radius: 18px; overflow: hidden; background: var(--surface-sunken); }
 .photo-fiche img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo-fiche .rc-illus { position: absolute; right: 10px; bottom: 10px; }
+/* Épingle (POS-03), ajout d'un spot (SPOT-06), statistiques (PRO-01). */
+.epingle-v3 { display: grid; gap: var(--sp-2); grid-template-columns: minmax(0, 1fr); }
+.epingle-carte { position: relative; height: 260px; border-radius: 16px; overflow: hidden; isolation: isolate; border: 1px solid var(--border-strong); }
+.epingle-carte .leaflet-v3 { position: absolute; inset: 0; }
+.epingle-carte .leaflet-v3:focus-visible { outline: 3px solid var(--focus, var(--v6-orange)); outline-offset: -3px; }
+.epingle-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -92%); z-index: 2; color: var(--danger-ink); pointer-events: none; }
+.epingle-pin path:first-child { fill: var(--surface-card); }
+.epingle-ctl { position: absolute; right: 10px; bottom: 10px; z-index: 2; }
+.confirme-v3, .ajout-v3 { display: grid; gap: var(--sp-2); grid-template-columns: minmax(0, 1fr); }
+.groupe-v3 { border: 1px solid var(--border); margin: 0; } .groupe-v3 legend { font-weight: 700; padding: 0 4px; }
+.ajout-v3 input[type="radio"], .ajout-v3 input[type="checkbox"] { width: 28px; height: 28px; flex: none; }
+.ajout-v3 .btn { min-height: 48px; }
+.stats-v3 dl { margin: 0; display: grid; gap: 6px; } .stats-v3 dl > div { display: flex; justify-content: space-between; gap: 12px; } .stats-v3 dd { margin: 0; font-weight: 700; text-align: right; }
+.modal { max-height: 92dvh; overflow-y: auto; }
