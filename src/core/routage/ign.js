@@ -20,6 +20,8 @@ export const url = {
   itineraire: (a, b) => `${BASE}/navigation/itineraire?resource=bdtopo-osrm&start=${a.lon},${a.lat}&end=${b.lon},${b.lat}&profile=car&optimization=fastest`,
   /** @param {string} texte */
   geocodage: (texte) => `${BASE}/geocodage/search?q=${encodeURIComponent(texte)}&limit=5`,
+  /** Commune d'un point : service « reverse » de la Géoplateforme. @param {Point} p */
+  commune: (p) => `${BASE}/geocodage/reverse?lon=${p.lon}&lat=${p.lat}&index=address&limit=1`,
 };
 
 /** File unique : au plus `n` départs par seconde. @param {number} n @param {() => number} maintenant @param {(ms: number) => Promise<void>} attendre */

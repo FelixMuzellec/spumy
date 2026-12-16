@@ -84,3 +84,10 @@ export async function chercherLieu(texte, o) {
   const v = valider.geocodages(r.value);
   return v.ok ? { ok: true, lieux: v.value } : { ok: false, lieux: [], erreur: v.error };
 }
+
+/** Nom de la commune d'une position (UX-V3 § 5, point 2), d'après sa position arrondie à 100 m ; null si le service ne répond pas. @param {Depart} p @param {{ fetch: IGN.Fetch, signal?: AbortSignal }} o @returns {Promise<string | null>} */
+export async function communeDe(p, o) {
+  const r = await IGN.appeler(IGN.url.commune(arrondi(p)), { ...o, delaiMs: IGN.DELAIS_MS.geocodage });
+  const v = r.ok ? valider.commune(r.value) : null;
+  return v?.ok ? v.value : null;
+}

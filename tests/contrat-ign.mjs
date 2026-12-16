@@ -21,11 +21,12 @@ const LOIN = { nom: "Paris, centre", lon: 2.352, lat: 48.857 };
 // changement des données ou du calcul de l'IGN, à examiner avant l'étalonnage (ARCHITECTURE-V3 § 4).
 const REFERENCE = { minutes: 2899 / 60, km: 30.0322, ecartMax: 0.2 };
 // Délais de l'application (ARCHITECTURE-V3 § 5) : une réponse plus lente serait abandonnée par l'application.
-const DELAI_MS = { capacites: 10000, geocodage: 5000, itineraire: 8000, isochrone: 10000 };
+const DELAI_MS = { capacites: 10000, geocodage: 5000, commune: 5000, itineraire: 8000, isochrone: 10000 };
 const BASE = "https://data.geopf.fr";
 const APPELS = {
   capacites: `${BASE}/navigation/getcapabilities`,
   geocodage: `${BASE}/geocodage/search?q=${encodeURIComponent("Coutances")}&limit=1`,
+  commune: `${BASE}/geocodage/reverse?lon=${DEPART.lon}&lat=${DEPART.lat}&index=address&limit=1`,
   itineraire: `${BASE}/navigation/itineraire?resource=bdtopo-osrm&start=${DEPART.lon},${DEPART.lat}&end=${ARRIVEE.lon},${ARRIVEE.lat}&profile=car&optimization=fastest`,
   isochrone: `${BASE}/navigation/isochrone?resource=bdtopo-valhalla&point=${DEPART.lon},${DEPART.lat}&costType=time&costValue=3600&timeUnit=second&profile=car&direction=departure`,
 };
@@ -69,6 +70,8 @@ if (s.capacites.json) {
 const geo = ign.geocodage(s.geocodage.json);
 t("géocodage : un lieu valide pour « Coutances »", s.geocodage.statut === 200 && geo.ok,
   s.geocodage.erreur || `HTTP ${s.geocodage.statut}${geo.ok ? ", " + geo.value.label : ", " + geo.error.details.raison}`);
+const com = ign.commune(s.commune.json);
+t("commune d'un point (géocodage inverse) : un nom rendu", s.commune.statut === 200 && com.ok, s.commune.erreur || `HTTP ${s.commune.statut}, ${com.ok ? com.value : com.error.details.raison}`);
 const it = ign.itineraire(s.itineraire.json);
 t("itinéraire voiture : réponse valide (durée, distance, vitesse cohérente)", s.itineraire.statut === 200 && it.ok,
   s.itineraire.erreur || `HTTP ${s.itineraire.statut}${it.ok ? `, ${it.value.minutes.toFixed(1)} min, ${it.value.km.toFixed(1)} km` : ", " + it.error.details.raison}`);

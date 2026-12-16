@@ -6,7 +6,11 @@
 .disc.barre { text-decoration: line-through; }                                          /* non recommandé : score barré */
 .band6-bar .fv.hachure { background: repeating-linear-gradient(135deg, var(--surface-sunken) 0 3px, var(--text-secondary) 3px 5px); }
 form { display: flex; gap: var(--sp-2); align-items: stretch; }
-form .searchf { flex: 1; }
+form .searchf { flex: 1; min-width: 0; }
+form .searchf input { width: 100%; }
+.modal .optrow > .grow { flex: 1; min-width: 0; }
+.modal > * { flex-shrink: 0; }                                                            /* petit écran : la feuille défile, ses lignes ne se tassent pas */
+.recentes-v3 { flex-wrap: wrap; overflow: visible; row-gap: var(--sp-3); }
 a.modecard6 { color: inherit; text-decoration: none; }                                   /* cartes de mode en liens : même rendu que les boutons du prototype */
 /* Phase 10, suite : en-tête des onglets (bascule Shore / Offshore en liens), Carte sur fond Plan IGN, mode plein soleil. */
 .mode6 a.mode6-l { position: relative; display: inline-grid; place-items: center; min-height: 36px; min-width: 44px; padding: 0 9px; border-radius: 999px; color: var(--v6-ink); font: 400 17px/1 var(--font-text); text-decoration: none; }

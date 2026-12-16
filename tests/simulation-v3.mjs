@@ -39,6 +39,7 @@ export async function contexte(browser, origine, o = {}) {
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
     if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
     if (u.startsWith("https://data.geopf.fr/wmts")) return route.fulfill({ body: TUILE, contentType: "image/png" });
+    if (u.startsWith("https://data.geopf.fr/geocodage/reverse")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "1 Rue de Siam 29200 Brest", type: "housenumber", city: "Brest" } }] } });
     if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest", type: "municipality" } }] } });
     tiers.push(u); return route.abort();
   });

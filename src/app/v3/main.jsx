@@ -13,12 +13,13 @@ import { lireVigilance, vigilanceDe } from "../../core/meteo/vigilance.js";
 import { etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { journeeBord } from "./journee.js";
-import { accesDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
+import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
 import { PHOTOS, brandSrc } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
+import { garderPosition, nommer as nommerPosition, sansNom } from "./positions.js";
 import { mareeDuJour } from "./fiche-donnees.js";
 import * as J from "./journal.js";
 import { charger, modifier } from "./journal-stock.js";
@@ -144,6 +145,16 @@ function App() {
     return () => ctrl.abort();
   }, [pos, donnees]);
 
+  // Nom de la commune d'une position du téléphone ou d'une épingle (UX-V3 § 5, point 2) : change le libellé, jamais le calcul.
+  const [commune, setCommune] = useState(/** @type {{ pos: any, nom: string } | null} */ (null));
+  useEffect(() => {
+    if (!pos || !enLigne || !sansNom(pos)) return undefined;
+    const ctrl = new AbortController();
+    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
+    return () => ctrl.abort();
+  }, [pos, enLigne]);
+  const posVue = useMemo(() => (pos && commune?.pos === pos ? { ...pos, label: nommerPosition(pos, commune.nom), cle: pos.label } : pos), [pos, commune]);
+
   // Vigilance Météo-France (PF-23) : relais lu au plus une fois par heure ; sans relais ou en échec, « non lue » partout.
   useEffect(() => {
     let fini = false;
@@ -224,7 +235,7 @@ function App() {
       setAttente(false); setPermission("granted"); if (P) setPos(P); setFeuille(false);
     }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }, []);
-  const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { setPos(P); setFeuille(false); } }, [permission]);
+  const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { garderPosition(P); setPos(P); setFeuille(false); } }, [permission]);
   const aller = useCallback((/** @type {string} */ page, /** @type {string | null} */ arg) => { location.hash = page === "spot" ? `spot=${encodeURIComponent(String(arg))}` : page; }, []);
   // Spot choisi sur la carte : gardé dans l'adresse (#carte=<id>) pour le retour depuis la fiche.
   const setChoisi = useCallback((/** @type {string | null} */ id) => { setChoisiEtat(id); history.replaceState(null, "", id ? `#carte=${encodeURIComponent(id)}` : "#carte"); }, []);
@@ -257,14 +268,14 @@ function App() {
   const ouvreur = useRef(/** @type {HTMLElement | null} */ (null));
   useEffect(() => { if (feuille) { ouvreur.current = /** @type {HTMLElement | null} */ (document.activeElement); return; } const o = ouvreur.current; ouvreur.current = null; if (o) (o.isConnected ? o : /** @type {HTMLElement | null} */ (document.querySelector(".place6-f")))?.focus({ preventScroll: true }); }, [feuille]);
   const majA = useMemo(() => A.heure(Date.now()), [journee]); // eslint-disable-line react-hooks/exhaustive-deps
-  const posEtat = etatPosition({ position: pos, permission, premierLancement: attente && !pos, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length === 0 });
+  const posEtat = etatPosition({ position: posVue, permission, premierLancement: attente && !pos, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length === 0 });
   const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
   const vue = nav.page === "spot" ? tous.find((v) => v.id === nav.arg) ?? null : null;
   const fiche = nav.page === "spot" ? donnees?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
   // Alternatives (02 § 6) : les deux premiers spots vérifiés autres que celui-ci, sinon les deux mieux notés à vérifier.
   const alternatives = vue && journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier].filter((x) => x.id !== vue.id).slice(0, 2) : [];
 
-  const champ = <Champ pos={pos} ouvrirPosition={() => setFeuille(true)} />;
+  const champ = <Champ pos={posVue} ouvrirPosition={() => setFeuille(true)} />;
   // Lieux proposés au Journal : les spots proches dans l'ordre du classement, puis les autres par nom.
   const proposes = tous.filter((v) => v.groupe !== "exclu"), dedans = new Set(proposes.map((v) => v.id));
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
@@ -286,7 +297,7 @@ function App() {
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => ({ ...e, spots: e.spots.filter((x) => x.id !== id) }), "")} /></>}
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
-  else corps = <Home etat={annonce} pos={pos} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant) : null} posEtat={posEtat} journee={journee} semaine={semaine} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} />;
+  else corps = <Home etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant) : null} posEtat={posEtat} journee={journee} semaine={semaine} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} />;
 
   return (
     <div data-pret="" className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
@@ -294,7 +305,7 @@ function App() {
       {horsLigne}
       <main id="contenu"><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
-      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} pos={pos} permission={permission} attente={attente} /></Suspense>}
+      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>
   );

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
 import * as J from "./journal.js";
+import { effacerPositions } from "./positions.js";
 import { garderPhoto, lirePhoto, toutEffacer } from "./journal-stock.js";
 
 const JOUR = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short" });
@@ -185,9 +186,9 @@ export function MesDonnees({ etat, agir, recharger }) {
       {!confirme ? <button className="btn ghost" onClick={() => setConfirme(true)}>Effacer mon journal</button> : (
         <div className="zone-danger" role="alertdialog" aria-labelledby="eff-t" aria-describedby="eff-d">
           <b id="eff-t">Effacer tout le journal de cet appareil ?</b>
-          <p id="eff-d">{s_(etat.sorties.length, "sortie")}, leurs photos, tes spots ajoutés et tes ajustements. C'est définitif : exporte d'abord si tu veux les garder. Le journal de l'application actuelle, bateau compris, n'est pas touché ; il s'efface là-bas.</p>
+          <p id="eff-d">{s_(etat.sorties.length, "sortie")}, leurs photos, tes spots ajoutés, tes ajustements et tes positions récentes. C'est définitif : exporte d'abord si tu veux les garder. Le journal de l'application actuelle, bateau compris, n'est pas touché ; il s'efface là-bas.</p>
           <div className="row"><button className="btn primary" ref={prudent} onClick={() => setConfirme(false)}>Garder mon journal</button>
-            <button className="btn danger-v3" onClick={async () => { let ok = false; try { ok = await toutEffacer(); } catch { /* dit ci-dessous */ } setConfirme(false); await recharger(); setDit(ok ? "Journal effacé de cet appareil." : "L'effacement n'a pas abouti : réessaie."); }}>Tout effacer</button></div>
+            <button className="btn danger-v3" onClick={async () => { let ok = false; try { ok = await toutEffacer(); effacerPositions(); } catch { /* dit ci-dessous */ } setConfirme(false); await recharger(); setDit(ok ? "Journal effacé de cet appareil." : "L'effacement n'a pas abouti : réessaie."); }}>Tout effacer</button></div>
         </div>)}
       {dit && <p className="meta" role="status">{dit}</p>}
     </section>

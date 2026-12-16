@@ -102,7 +102,7 @@ Félix (25 nov. 2026, 7 h 25) : les exigences sont reliées aux pare-feux (PF-46
 | OFF-03 | 10 | acceptée | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs` |
 | OFF-04 | 4 | acceptée | `tests/journal-v3.mjs`, `tests/recette-v3.mjs`, `tests/upgrade.mjs` ; reprise de conformité (16 déc. 2026) : preuves sur l'application intégrée |
 | OFF-05 | 13 | à faire, phase 13 | — |
-| PRV-01 | 4, 10 | acceptée | `tests/services-v3.mjs` ; la position n'est jamais écrite sur l'appareil (seule la clé arrondie part vers l'IGN) ; spots personnels privés : SPOT-06, phase 13 |
+| PRV-01 | 4, 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` ; la position du téléphone n'est jamais écrite sur l'appareil (seule la clé arrondie part vers l'IGN) ; trois positions choisies à la main au plus, arrondies à 100 m et effaçables (06 § 4, UX-V3 § 5) ; spots personnels privés : SPOT-06, phase 13 |
 | PRV-02 | 2, 14 | à faire, phase 14 | — |
 | PRV-03 | 10 | acceptée | `tests/services-v3.mjs`, `tests/bord-v3.mjs` |
 | PRV-04 | 13 | acceptée | `tests/bord-v3.mjs`, `tests/journal-v3.mjs` ; reprise de conformité (16 déc. 2026) : journal BORD de l'application intégrée |

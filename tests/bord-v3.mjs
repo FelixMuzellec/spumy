@@ -50,7 +50,7 @@ const browser = await chromium.launch();
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
     ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
-  const tiers = [], erreurs = [], tuiles = [], geo = [];
+  const tiers = [], erreurs = [], tuiles = [], geo = [], inverses = [];
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();
@@ -60,6 +60,7 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
     if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
     if (u.startsWith("https://data.geopf.fr/wmts")) { tuiles.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); }
+    if (u.startsWith("https://data.geopf.fr/geocodage/reverse")) { inverses.push(u); return o.sansNom ? route.abort() : route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "1 Rue de Siam 29200 Brest", type: "housenumber", city: "Brest" } }] } }); }
     if (u.startsWith("https://data.geopf.fr/geocodage/")) { const q = new URL(u).searchParams.get("q"); geo.push(q); return route.fulfill({ json: { features: geocoder(q) } }); }
     tiers.push(u); return route.abort();
   });
@@ -68,7 +69,7 @@ async function ouvrir(vue, o = {}) {
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}${o.hash ?? ""}`);
-  return { ctx, page, tiers, erreurs, tuiles, geo };
+  return { ctx, page, tiers, erreurs, tuiles, geo, inverses };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
 const sansDefilementHorizontal = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -134,9 +135,9 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
     const deux = await page.evaluate(() => { const v = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; };
       return v([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))) && v(document.querySelector('[role="dialog"] input')); });
     await page.click("text=Me géolocaliser");
-    await page.waitForFunction(() => /Ma position/.test(document.querySelector(".place6-f")?.textContent ?? ""), null, { timeout: 15000 });
+    await page.waitForFunction(() => /Brest/.test(document.querySelector(".place6-f")?.textContent ?? ""), null, { timeout: 15000 });
     t(`POS-01 ${nom} ${ecran} : « Me géolocaliser » et « Saisir une position » visibles ensemble, en un geste depuis la puce`, puce && deux);
-    t(`POS-05 ${nom} ${ecran} : libellé de la position active visible, changé en 2 gestes`, /Ma position/.test(await page.textContent(".place6-f")));
+    t(`POS-05 ${nom} ${ecran} : libellé de la position active visible, changé en 2 gestes`, /Brest/.test(await page.textContent(".place6-f")));
     await ctx.close();
   }
 }
@@ -170,6 +171,38 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   t("POS-07, AC-P2-01 : recherche sans résultat : ce qui se passe et quoi faire", /reformule, colle des coordonnées ou pose l'épingle/.test(await texte(page)));
   t("POS-03 : aucun tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
+}
+// 2 ter bis. Nom du lieu et dernières positions (UX-V3 § 5, points 2 et 4 ; C-21 ; PRV-01).
+{
+  const { ctx, page, erreurs, inverses } = await ouvrir({ width: 390, height: 844 }, { geo: true });
+  const ouvrirFeuille = async () => { await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] .searchf input'); };
+  const champ = () => page.inputValue('[role="dialog"] .searchf input'), gardees = () => page.evaluate(() => JSON.parse(localStorage.getItem("spumy:v3:positions") ?? "[]"));
+  await geolocaliser(page); await page.waitForFunction(() => /^Brest$/.test(document.querySelector(".place6-f")?.textContent.trim() ?? ""), null, { timeout: 15000 });
+  t("C-21 : après « Me géolocaliser », la commune remplace « Ma position » ; seule la position arrondie à 100 m part vers l'IGN", inverses.length === 1 && !/48\.3904(&|$)|-4\.4861(&|$)/.test(inverses[0]), inverses.join());
+  t("PRV-01 : une position du téléphone n'est jamais gardée", (await gardees()).length === 0);
+  await ouvrirFeuille(); await page.waitForTimeout(700);
+  t("C-21 : le champ montre le lieu actuel, sans proposition avant la frappe", await champ() === "Brest" && await page.$(".suggest") === null && await page.$(".recentes-v3") === null);
+  await page.click('[aria-label="Effacer le lieu"]'); t("C-21 : « Effacer » vide le champ et y remet le clavier", await champ() === "" && await page.evaluate(() => document.activeElement?.tagName) === "INPUT");
+  for (const c of ["48.10, -4.30", "48.20, -4.40", "48.30, -4.50", "48.40, -4.60"]) { if (!await page.$('[role="dialog"]')) await ouvrirFeuille(); await page.fill('[role="dialog"] .searchf input', c); await page.click('[role="dialog"] button[type="submit"]'); await page.waitForSelector('[role="dialog"]', { state: "detached" }); }
+  await ouvrirFeuille(); const l = await page.$$eval(".recentes-v3 .chip", (b) => b.map((x) => x.textContent));
+  t("C-21 : trois positions récentes au plus, la dernière d'abord", l.length === 4 && /^48,400/.test(l[0]) && /^48,200/.test(l[2]) && l[3] === "Effacer", l.join(" | "));
+  const coupes = () => page.$$eval('[role="dialog"] button, [role="dialog"] input, [role="dialog"] .meta', (b) => b.filter((x) => { const r = x.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5; }).map((x) => x.textContent || x.tagName));
+  for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); await page.waitForTimeout(200); const c = await coupes(); t(`C-21 ${width} px : feuille de position entière, « Chercher » et « Effacer » compris`, c.length === 0, c.join(" | ")); }
+  await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(200);
+  t("C-21 320 × 568 : les lignes de la feuille ne se tassent pas (texte dans sa carte), la feuille défile", await page.$$eval('[role="dialog"] .optrow', (b) => b.every((x) => x.scrollHeight <= x.clientHeight + 1)));
+  await page.setViewportSize({ width: 390, height: 844 });
+  if (CAP) await page.screenshot({ path: path.join(CAP, "position-recentes-390.png") });
+  await page.click(".recentes-v3 .chip:nth-child(2)"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  t("C-21 : une position récente se reprend en un geste", /48,300 ; -4,500/.test(await page.textContent(".place6-f")));
+  await page.reload(); await page.waitForSelector(".place6-f");
+  t("PRV-03 : au rechargement, aucune position reprise d'office", /Choisir une position/.test(await page.textContent(".place6-f")));
+  await ouvrirFeuille(); await page.click('[aria-label="Effacer les positions récentes"]');
+  t("PRV-04 : positions récentes effacées de l'appareil", (await gardees()).length === 0 && await page.$(".recentes-v3") === null);
+  t("C-21 : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  const s = await ouvrir({ width: 320, height: 568 }, { geo: true, sansNom: true }); await geolocaliser(s.page); await s.page.waitForSelector("article.rc", { timeout: 20000 });
+  await s.page.click(".place6-f"); await s.page.waitForSelector('[role="dialog"] .searchf input');
+  t("C-21 : nom introuvable : « Ma position », et les coordonnées dans le champ ; aucun nom inventé", /Ma position/.test(await s.page.textContent(".place6-f")) && await s.page.inputValue('[role="dialog"] .searchf input') === "48,390 ; -4,486");
+  await s.ctx.close();
 }
 // 2 quater. Ajout d'un spot (SPOT-06, T-SPOT-01) : privé, rattaché à rien, classé depuis la position comme les autres.
 {
@@ -295,7 +328,7 @@ async function geolocaliser(page) {
     && jours.some((x) => /Prévision non disponible/.test(x)) && jours.every((x) => /Prévision non disponible|Aucun spot vérifié|\d{2}:\d{2}/.test(x)), jours.join(" | "));
   await page.click(".days6 >> text=Aujourd'hui"); await page.waitForTimeout(300);
   await page.evaluate(() => scrollTo(0, 900)); await page.waitForTimeout(500);
-  const barre = await page.evaluate(() => { const b = document.querySelector(".hbar6"); const r = b?.getBoundingClientRect(); return !!b && b.classList.contains("on") && r.top >= -1 && r.bottom <= 120 && /Shore/.test(b.textContent) && /Ma position/.test(b.textContent) && /Aujourd'hui/.test(b.textContent); });
+  const barre = await page.evaluate(() => { const b = document.querySelector(".hbar6"); const r = b?.getBoundingClientRect(); return !!b && b.classList.contains("on") && r.top >= -1 && r.bottom <= 120 && /Shore/.test(b.textContent) && /Brest/.test(b.textContent) && /Aujourd'hui/.test(b.textContent); });
   t("UX-09 : en faisant défiler, la partie haute reste fixe, resserrée (mode, lieu, jour)", barre);
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
   t("UX-09 : en remontant, la bande resserrée disparaît", !(await page.$eval(".hbar6", (e) => e.classList.contains("on"))));

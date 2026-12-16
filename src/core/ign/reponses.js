@@ -120,6 +120,16 @@ export function geocodages(json) {
 }
 
 /**
+ * Réponse de `geocodage/reverse` → nom de la commune du point ; erreur si le service n'en donne pas (aucun nom inventé).
+ * @param {unknown} json @returns {import("../errors.js").Result<string>}
+ */
+export function commune(json) {
+  const p = /** @type {{ features?: { properties?: Record<string, unknown> }[] }} */ (json || {}).features?.[0]?.properties;
+  const nom = typeof p?.city === "string" ? p.city.trim() : "";
+  return nom ? ok(nom) : invalide("geocodage", "aucune commune pour ce point");
+}
+
+/**
  * Premier lieu d'un géocodage, ou erreur si rien d'utilisable.
  * @param {unknown} json
  * @returns {import("../errors.js").Result<{ label: string, lon: number, lat: number }>}

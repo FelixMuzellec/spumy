@@ -45,19 +45,22 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
   - construit et testé : Carte en foncé ; Météo en carte avec vent animé et « Comment la météo a pesé » ; Journal BORD complet et note ajustée par les sorties ; leurres sans boîte ; terrain sourcé ; spot privé, épingle ; Profil (statistiques, Mes données, Aide et règles, À propos) ; vigilance et facteurs non évalués sous l'état de sécurité de la fiche ; 9 états de position et pannes de services rendus ; migration du journal (OFF-04) ; écrans chargés à la demande ;
   - suites nouvelles, lancées par la CI : `journal-v3`, `recette-v3` (CR-01 à CR-16), `acces-v3` (WCAG 2.2 AA, 4 largeurs, 2 thèmes), `perf-v3` (T-PERF-01 à 06) ;
   - Félix, 16 déc., 12 h 07 : synchronisation en phase 13, essai d'utilisation après la phase 10, réglages de l'hébergeur en fin de projet (reportés, registre à jour) ;
-  - spots : 98 → 107 fiches (Étel, Berchis, Penvins, Arcouest, Callot ; à un seul éditeur : Pont-Lorois, Kerners, Port-Blanc, Penboc'h), positions, parkings et risques officiels ; « candidate », jamais au vert ; îles sans pont : la traversée n'est jamais comptée comme de la route ;
-  - registre : plus aucun écart d'écran ouvert, plus aucun critère ni exigence BORD sans test ; **il reste la couverture des spots (critère 12)**.
+  - spots : 98 → 107, puis 122 fiches (Étel, Berchis, Penvins, Arcouest, Callot ; à un seul éditeur : Pont-Lorois, Kerners, Port-Blanc, Penboc'h), positions, parkings et risques officiels ; « candidate », jamais au vert ; îles sans pont : la traversée n'est jamais comptée comme de la route ;
+  - registre : plus aucun écart d'écran ouvert, plus aucun critère ni exigence BORD sans test ; couverture des spots close en fin de session (122 fiches, `couverture-v3 --cloture` à 0).
+- **Conformité — session de fin n° 2 (construction, 16 déc. 2026, 17 h 05)** :
+  - feuille de position au complet (UX-V3 § 5, C-21) : commune retrouvée d'après la position arrondie à 100 m (géocodage inverse IGN, ajouté au contrat `contrat-ign`), lieu actuel dans le champ, trois positions récentes choisies à la main, effaçables ; aucune position du téléphone gardée ; lignes et boutons entiers à 320 et 390 px, testés ;
+  - CI : `perf-v3` échouait (photo d'en-tête comptée deux fois avec « no-store ») ; mesure refaite avec l'en-tête de cache de GitHub Pages, et un test refuse tout fichier téléchargé deux fois ;
+  - sessions avancées par Félix (12 h 02) consignées.
 
 - **Publication** (Félix, 11 déc. 2026, « déverse la V3 dans main ») : proposition n° 32 fusionnée dans `main` (`d72ebde`), CI verte sur `222e2d9`, GitHub Pages déployé ; le site reste la V2 (reconstruite), la V3 BORD est à `/spumy/bord-v3/`. Retour arrière : `main` sur `v2-final`. Décisions du 11 déc. (1 h 08, 1 h 40) : Home à 5 cartes dont une très proche, non vérifiés à part ; carte sans « à vérifier », « ! » pour un danger avéré, dézoom au-delà d'1 h.
 
 ## Prochaine action
 
-Étape : construction (`docs/phases/PHASE-10-SESSIONS.md`). Estimation : 1 session de construction, 1 de contrôle, 1 ou 2 de correction. Reste à construire, sans rien refaire :
-1. **Huit zones « a_rechercher »** (`data/spots/couverture-v3.json`) : rivière d'Auray, Crac'h, Vilaine, Trieux et Jaudy, Léguer, Île Grande, Rance, Chausey. Recherches du 16 déc. notées, incomplètes : les pages de pecheaubar.com et de lechasseursousmarin.com demandent une autorisation d'accès, restée sans réponse (personne devant l'écran). Les relire quand elle est donnée ; sinon, d'autres éditeurs ; `node tests/couverture-v3.mjs --cloture` à 0.
-2. **Zones de chasse sous-marine atteignables du bord** (Groix, Belle-Île, Rhuys ; `PHASE-10-CONFORMITE.md`, « Couverture des spots », point 5) et second éditeur de Callot : même obstacle.
-3. Question à poser à Félix : cinq postes de la rade de Brest lus « côte rocheuse » au lieu d'« abri » par le moteur (note dans `tests/moteur-bord-v3.mjs`, T-MOT-09 S02). Rien changé sans sa réponse.
-4. À dire au contrôle : captures avec un vent uniforme et un fond uni (météo simulée de `scripts/captures-v3.mjs`, non modifiée : changement refusé à la session) ; non construits : lecture d'une photo de prise, nom de commune d'après la position, dernières positions.
-Puis `--executer` dans une copie de travail, et `Étape : contrôle` quand les points 1 et 2 sont finis ou tranchés par Félix. Rien publié ; ni phase 11, ni fusion dans `main`.
+Étape : construction (`docs/phases/PHASE-10-SESSIONS.md`). Estimation : 1 session de contrôle, 1 ou 2 de correction. Reste à faire, sans rien refaire :
+1. `node scripts/ecarts.mjs --executer` dans une copie de travail, CI verte, puis `Étape : contrôle`.
+2. Questions à Félix, une à la fois : d'abord cinq postes de la rade de Brest lus « côte rocheuse » au lieu d'« abri » par le moteur (note dans `tests/moteur-bord-v3.mjs`, T-MOT-09 S02) ; ensuite l'analyse de photos de prises par la clé de l'utilisateur, « conservée » dans `docs/REQUIREMENTS.md` (frontières V2) mais absente des spécifications finales et de l'application V3. Rien changé sans sa réponse.
+3. À dire au contrôle : captures avec un vent uniforme et un fond uni (météo simulée de `scripts/captures-v3.mjs`, changement refusé à la session n° 1).
+Rien publié ; ni phase 11, ni fusion dans `main`.
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 

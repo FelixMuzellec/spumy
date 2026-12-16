@@ -38,7 +38,7 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
           <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
         </div>
         <div className="place6 home">
-          <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+          <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? `${pos.label}, ${pos.source === "MANUAL" ? "manuelle" : "automatique"}` : "aucune"} ; modifier`}>
             <Icon name="pinTarget" size={24} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
           </button>
         </div>
@@ -83,7 +83,7 @@ function Semaine({ semaine, aller }) {
 export function Champ({ pos, ouvrirPosition }) {
   return (
     <div className="place6">
-      <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? pos.label : "aucune"} ; modifier`}>
+      <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? `${pos.label}, ${pos.source === "MANUAL" ? "manuelle" : "automatique"}` : "aucune"} ; modifier`}>
         <Icon name="search" size={22} /><span className={pos ? "" : "ph"}>{pos ? pos.label : "Choisir une position"}</span>
       </button>
       <button className="place6-loc" onClick={ouvrirPosition} aria-label="Me géolocaliser ou saisir une position"><Icon name="locate" size={24} /></button>
@@ -129,7 +129,7 @@ function LigneSpot({ v, aller }) {
 const phraseCap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
 export function Home({ etat, pos, vigilance, posEtat, journee, semaine, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
-  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.label ?? "" })?.id ?? null, [pos?.label]);
+  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.cle ?? pos?.label ?? "" })?.id ?? null, [pos?.cle ?? pos?.label]);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
   const quand = jour === "demain" ? "demain" : "aujourd'hui";

@@ -16,6 +16,8 @@ import { evaluerJournee, forceBeaufort, lireFiche, meteoCreneau, serieOpenMeteo 
 import { dimDonnees } from "../src/bord/v3/confiance.js";
 import { creneauxDuJour } from "../src/bord/v3/creneaux.js";
 import { jourHeure } from "../src/app/v3/meteo-donnees.js";
+import * as PR from "../src/app/v3/positions.js";
+import { communeDe } from "../src/app/v3/services.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -290,6 +292,24 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
   const lu = await OM.lireMeteo([{ id: "x", lat: FICHE_T.lat, lon: FICHE_T.lon }], { fetch: fx, maintenantMs: N });
   t("T-DON-02 : chaque adaptateur nomme son fournisseur (Open-Meteo, IGN, Météo-France)", /Open-Meteo/.test(lu.parId.x?.source ?? "") && R.trajet({ id: "x", poste: FICHE_T }, { lat: 48.5, lon: -4.6 }, { itineraireMin: 12 }).fournisseur === "IGN"
     && VG.validerCarte({ source: "Météo-France", produiteLe: new Date(N).toISOString(), departements: { 29: { vent: 1, vagues: 1 } } })?.source === "Météo-France", JSON.stringify(lu.erreurs ?? lu));
+}
+
+// Nom du lieu et dernières positions manuelles (UX-V3 § 5, points 2 et 4 ; C-21 ; 06 § 4).
+{
+  const m = new Map(), s = { getItem: (/** @type {string} */ k) => m.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => void m.set(k, v), removeItem: (/** @type {string} */ k) => void m.delete(k) };
+  PR.garderPosition({ label: "Ma position", lat: 48.39041, lon: -4.48612, source: "DEVICE" }, s);
+  t("PRV-01, C-21 : une position du téléphone n'est jamais gardée", m.size === 0);
+  for (const [label, lat] of /** @type {[string, number][]} */ ([["A", 48.12345], ["B", 48.2], ["C", 48.3], ["D", 48.4], ["B", 48.2]])) PR.garderPosition({ label, lat, lon: -4.48612, source: "MANUAL" }, s);
+  const l = PR.lirePositions(s);
+  t("C-21 : trois positions manuelles au plus, la dernière d'abord, sans doublon, arrondies à 100 m", l.map((x) => x.label).join("") === "BDC" && l.every((x) => P.cleCache(x).split(",").every((v, i) => Math.abs(Number(v) - [x.lat, x.lon][i]) < 2e-4)) && !JSON.stringify(l).includes("4.48612"), JSON.stringify(l));
+  PR.garderPosition({ label: "Épingle", lat: 48.5, lon: -4.5, source: "MANUAL" }, s); PR.garderPosition({ label: "Landerneau, épingle", lat: 48.5, lon: -4.5, source: "MANUAL" }, s);
+  t("C-21 : une épingle nommée ensuite remplace l'épingle sans nom", PR.lirePositions(s).map((x) => x.label).join("|") === "Landerneau, épingle|B|D");
+  s.setItem(PR.CLE_POSITIONS, '[{"label":"X","lat":"48"},null,{"label":"Y","lat":48,"lon":-4}]'); t("C-21 : entrée illisible ignorée", PR.lirePositions(s).length === 1); s.setItem(PR.CLE_POSITIONS, "{"); t("C-21 : stockage illisible ou refusé : aucune position, aucune erreur", PR.lirePositions(s).length === 0 && PR.lirePositions(null).length === 0);
+  PR.effacerPositions(s); t("PRV-04, C-21 : effacement", m.size === 0);
+  const vu = /** @type {string[]} */ ([]), rep = (/** @type {number} */ status, /** @type {any} */ j) => async (/** @type {string} */ u) => { vu.push(u); return { status, headers: { get: () => null }, json: async () => j }; };
+  const nom = await communeDe({ lat: 48.39041, lon: -4.48612 }, { fetch: rep(200, { features: [{ properties: { city: "Brest" } }] }) });
+  t("C-21 : commune demandée à la Géoplateforme pour la position arrondie à 100 m seulement", nom === "Brest" && vu[0].startsWith("https://data.geopf.fr/geocodage/reverse?") && !/48\.39041|4\.48612/.test(vu[0]), vu[0]);
+  t("C-21 : sans commune ou service en échec, aucun nom inventé", await communeDe({ lat: 48, lon: -4 }, { fetch: rep(200, { features: [] }) }) === null && await communeDe({ lat: 48, lon: -4 }, { fetch: rep(404, {}) }) === null);
 }
 
 console.log(`[services-v3] ${pass}/${pass + fail}`);
