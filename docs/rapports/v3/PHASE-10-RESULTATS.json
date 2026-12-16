@@ -1,6 +1,6 @@
 {
   "arbre": "44afde3f09d9cd98",
-  "date": "2026-12-16 22:14 UTC",
+  "date": "2026-12-16 22:30 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
@@ -10,7 +10,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 151
+      "secondes": 152
     },
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
@@ -49,13 +49,13 @@
     },
     "tests/pare-feux.mjs": {
       "commande": "npm run -s test:pare-feux",
-      "code": 1,
+      "code": 0,
       "secondes": 1
     },
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 36
+      "secondes": 35
     },
     "tests/presentation-v3.mjs": {
       "commande": "npm run -s test:presentation-v3",
@@ -65,7 +65,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 39
+      "secondes": 38
     },
     "tests/services-v3.mjs": {
       "commande": "npm run -s test:services-v3",
