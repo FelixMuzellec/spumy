@@ -327,6 +327,27 @@
         "tests/acces-v3.mjs",
         "aucun texte coupé, aucun débordement sur les"
       ]
+    },
+    {
+      "ecran": "Carte et vue Météo",
+      "largeur": "toutes",
+      "reference": "Félix, 17 déc. 2026, 10 h 02 ; C-22 ; AC-UX-10 ; MAP-03",
+      "ecart": "regroupement des pastilles : pastilles écartées de leur vraie position avec des traits de rappel, toucher d'un groupe qui ouvre une liste au lieu de zoomer, presque aucun nom (1 sur 38 autour de Brest) ; à refaire selon la décision du 17 déc. 2026, 10 h 02 (vraie position, « +N », zoom au toucher, liste au zoom maximal, noms des mieux notés)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-clair-carte-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Toutes",
+      "largeur": "toutes",
+      "reference": "Félix, 17 déc. 2026, 10 h 02 (option B) ; V3-028",
+      "ecart": "couleur d'accent : marron #9E4E1C en thème clair (boutons principaux, trait de l'onglet actif, icônes, surtitres) et #E58A4C en thème foncé ; à remplacer selon l'option B (bouton marine en clair, crème en foncé ; orange #F07824 en touche ; aucun texte, icône ou focus orange en clair)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle-clair-journal-390.png",
+        "docs/rapports/v3/captures-phase-10/proposition-couleur-accent-clair.png"
+      ],
+      "etat": "ouvert"
     }
   ]
 }
