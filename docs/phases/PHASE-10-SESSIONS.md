@@ -8,23 +8,17 @@ Félix, 11 déc. 2026, 20 h 40 : « Pourquoi es tu perdu ? Sauvegarde tout ton t
 
 | N° | Quand (heure de Paris) |
 |---|---|
-| 1 | mercredi 16 déc., 12 h 05 (faite) |
-| 2 | mercredi 16 déc., 17 h 05 |
-| 3 | mercredi 16 déc., 22 h 05 |
-| 4 | jeudi 17 déc., 3 h 05 |
-| 5 | jeudi 17 déc., 8 h 05 |
-| 6 | jeudi 17 déc., 13 h 05 |
-| 7 | jeudi 17 déc., 18 h 05 |
-| 8 | jeudi 17 déc., 23 h 05 |
-| 9 | vendredi 18 déc., 4 h 05 |
-| 10 | vendredi 18 déc., 9 h 05 |
-| 11 | vendredi 18 déc., 14 h 05 |
-| 12 | vendredi 18 déc., 19 h 05 |
-| 13 | samedi 19 déc., 0 h 05 |
-| 14 | samedi 19 déc., 5 h 05 (planifie la suite, point 6) |
+| — | mercredi 16 déc. : deux sessions de construction, une de contrôle (faites) |
+| 1 | jeudi 17 déc., 8 h 01 |
+| 2 | jeudi 17 déc., 13 h 01 |
+| 3 | jeudi 17 déc., 18 h 01 |
+| 4 | jeudi 17 déc., 23 h 01 |
+| 5 | vendredi 18 déc., 4 h 01 |
+| 6 | vendredi 18 déc., 9 h 01 |
+| 7 | vendredi 18 déc., 14 h 01 (planifie la suite, point 6) |
 | suite | une session toutes les cinq heures, planifiée par la précédente, jusqu'à la soumission (point 6) |
 
-Horaires avancés par Félix (16 déc. 2026, 12 h 02) : « Est ce que tu peux décaler les sessions. La première doit commencer aujourd'hui à 12h05. Il me reste 30% de mon crédit jusqu'à demain 08h01. » Le calendrier d'origine commençait le jeudi 17 déc. à 8 h 01 ; l'ordre et le contenu ne changent pas. Jusqu'au 17 déc. à 8 h 01, le crédit est limité : petits lots enregistrés.
+Horaires et nombre ajustés par Félix (16 déc. 2026, 23 h 46) : « Décale le reste des sessions d'aujourd'hui à demain 8h01 et ajusté le nombre en fonction de ce qu'il reste à faire. » Il avait auparavant avancé le départ au 16 déc. à 12 h 05 (16 déc., 12 h 02). L'ordre et le contenu ne changent pas : correction de CT-01 à CT-31, nouveau contrôle par une session qui n'a pas corrigé, correction de ce qu'il trouve, soumission.
 
 Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigences et l'outillage de clôture en une heure de session) : 5 à 6 sessions de construction, 1 de contrôle, 2 à 3 de correction. Les sessions sans travail restant ne font rien.
 
@@ -39,7 +33,7 @@ Estimation (INFÉRÉE, d'après le rythme mesuré le 11 déc. : environ 8 exigen
    - **Soumise.** Ne rien faire.
 4. **Questions à Félix.** Une à la fois, avec contexte, enjeu, recommandation, risques et lien. Elles ne bloquent pas le reste du travail. La question du 11 déc. (synchronisation, essai d'utilisation, réglages de l'hébergeur) est tranchée : reportés par Félix le 16 déc. 2026 à 12 h 07 (journal).
 5. **Limite d'utilisation.** Appliquer le § 3.6 de `CLAUDE.md` : arrêt au premier point sûr, `STOP_REASON: CREDIT_LIMIT`, prochaine action précise. La session suivante reprend.
-6. **Jusqu'à la fin.** La session 14, puis chaque session suivante, planifie elle-même la suivante cinq heures plus tard, avec le même texte, si la phase n'est pas soumise. Trois cas l'en empêchent :
+6. **Jusqu'à la fin.** La session 7, puis chaque session suivante, planifie elle-même la suivante cinq heures plus tard, avec le même texte, si la phase n'est pas soumise. Trois cas l'en empêchent :
    - une question bloquante attend la réponse de Félix : elle la lui pose, et la session suivante attend sa réponse ;
    - le registre n'a pas progressé sur les deux dernières sessions (même nombre d'exigences acceptées, de critères verts et d'écarts d'écran) : elle écrit à Félix ce qui bloque ;
    - la planification lui est refusée : elle n'essaie pas d'y échapper et écrit à Félix ce qui est fait, ce qui reste et le nombre de sessions encore nécessaires, en lui demandant quand reprendre.
