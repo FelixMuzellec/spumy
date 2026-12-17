@@ -3,6 +3,7 @@
 // m/s (`wind_speed_unit=ms`). Sortie : la part météo des entrées du moteur. Une heure sans valeur rend la mesure
 // inconnue ; une maille de vagues à plus de 15 km du poste ne vaut pas pour lui (règle V2, `marineMaxKm`) : rien n'est
 // remplacé par une valeur neutre.
+import { formateurDate } from "../../core/formateur.js";
 
 /** @typedef {import("./types.js").Creneau} Creneau */
 /** @typedef {{ time?: (string | number)[], [k: string]: any }} Horaire */
@@ -28,7 +29,7 @@ export const MAILLE_EAU_MAX_KM = 30;
 const fini = (x) => typeof x === "number" && Number.isFinite(x);
 /** @param {unknown} v @returns {number | null} */
 const nombre = (v) => (fini(v) ? v : null);
-const HEURE = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const HEURE = formateurDate("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** Instants Open-Meteo (`timeformat=unixtime` : secondes ; sinon texte ISO en UTC). @param {string | number} x */
 const instant = (x) => (typeof x === "number" ? x : Math.round(Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(x) ? x : `${x}Z`) / 1000));
 

@@ -3,6 +3,7 @@
 // puis, sous la carte, comment chaque élément a pesé dans la note, avec la formule, la règle sourcée et son niveau de
 // preuve. Chaque valeur a sa source et son heure ; une donnée absente est dite inconnue. Mise en page du prototype validé
 // (carte6.jsx Meteo, Panel, MeteoSections), données réelles.
+import { formateurDate } from "../../core/formateur.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ILLUSTRATION as IL } from "../../design/v3/tokens.js";
 import { lireVent } from "../../core/meteo/openmeteo.js";
@@ -19,7 +20,7 @@ import { avertissement, champ, ciel, conditions, couvre, explication, grille, he
 import { CoucheVent } from "./vent.jsx";
 
 const JOURS = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
-const COURT = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric" });
+const COURT = formateurDate("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric" });
 const deux = (/** @type {number} */ h) => String(h).padStart(2, "0");
 const hhmm = (/** @type {number} */ h) => { const t = Math.round(h * 60); return `${deux(Math.floor(t / 60) % 24)}:${deux(t % 60)}`; };
 const ptsTexte = (/** @type {number} */ x) => A.nombre(x, x % 1 ? 1 : 0);

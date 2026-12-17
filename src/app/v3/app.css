@@ -266,6 +266,7 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 [data-grand-texte] .slogan6 { flex: 1 1 100%; white-space: normal; }
 [data-grand-texte] .hdr6 .word6 { display: none; }
 [data-grand-texte] .days6, [data-grand-texte] .modes6, [data-grand-texte] .chips { flex-wrap: wrap; overflow: visible; }
+[data-grand-texte] .lvl { white-space: normal; height: auto; max-width: 100%; }
 [data-grand-texte] .chip { flex: 0 1 auto; white-space: normal; height: auto; text-align: left; }
 [data-grand-texte] .nav a { flex: 0 0 auto; min-width: 25%; padding: 0 8px; }
 [data-grand-texte] :is(.f6-legend, .rc-facts, .lrow, .row, .optrow, .heure6) { flex-wrap: wrap; }
@@ -286,3 +287,4 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .legend6 .lg-note { display: block; line-height: 1.4; }   /* la phrase se lit d'un trait (CT-29) */
 .screen a:not([class]), .sec6 a:not([class]), .srcs6 a, .modal a:not([class]), .rule6 a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }   /* jamais le bleu du navigateur (CT-29) */
 .rc-name a { text-decoration: none; }
+.skel-ecran { height: 320px; } .skel-statut { height: 150px; }   /* classes, pas d'attribut style : la politique de sécurité le refuse dans la coquille */

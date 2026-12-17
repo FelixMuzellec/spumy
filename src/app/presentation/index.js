@@ -2,6 +2,7 @@
 // est rendue par UNE fonction d'ici, appelée par la carte de recommandation, la pastille, la liste, la comparaison, la fiche,
 // la bande de 24 h et la courbe de marée. Aucun composant ne formate lui-même un score, une unité ou un statut (T-AFF-01).
 // Fonctions pures : aucune lecture du réseau, du stockage ni de l'horloge (l'heure est toujours passée en argument).
+import { formateurDate } from "../../core/formateur.js";
 import { FAVORABLE_MIN, TIERS, displayValue, tierOf } from "../../design/v3/tokens.js";
 
 /** @typedef {"SAFE" | "CAUTION" | "INSUFFICIENT_DATA" | "DANGER" | "BLOCKED"} Etat */
@@ -166,7 +167,9 @@ export const criteresInconnus = (criteres) => criteres.filter((c) => !fini(c.pts
 
 // ——— Formats et unités (04 § 7) ———
 
-const NF = (/** @type {number} */ dec) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const HEURE = formateurDate("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const NOMBRES = /** @type {Record<number, Intl.NumberFormat>} */ ({});
+const NF = (/** @type {number} */ dec) => (NOMBRES[dec] ??= new Intl.NumberFormat("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
 /** Nombre en français (virgule décimale). @param {number} x @param {number} [dec] */
 export const nombre = (x, dec = 0) => NF(dec).format(x);
 
@@ -206,7 +209,7 @@ export const coefficient = (c) => (fini(c) ? `coef. ${Math.round(c)}` : "coeffic
 /** Heure de Paris « HH:MM » d'un instant ISO ou de millisecondes. @param {string | number} t */
 export function heure(t) {
   const d = new Date(typeof t === "number" ? t : Date.parse(t));
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+  return HEURE.format(d);
 }
 /** Source et heure : « Open-Meteo (AROME), 06:00 ». @param {string} source @param {string | number} t */
 export const sourceHeure = (source, t) => `${source}, ${heure(t)}`;

@@ -1050,10 +1050,10 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
   const c = await page.evaluate(() => { const e = document.querySelector(".consignes-v3"); return { t: e.textContent, replie: !!e.closest("details"), vis: e.getBoundingClientRect().height > 60, h1: document.querySelector("#contenu h1").textContent, tx: document.body.innerText }; });
   t("SEC-04, AC-P3-01 : île Callot, sans créneau : les consignes de l'îlot sont visibles sans rien ouvrir (CT-09)", !c.replie && c.vis && /marée|chaussée|îlot|île/i.test(c.t), c.t.slice(0, 200));
   t("AC-P14-02, UX-05 : fiche ouverte sans position (page rechargée, adresse partagée) : le spot est montré, la position demandée pour la route (CT-15)", /Callot/.test(c.h1) && !/Spot introuvable/.test(c.tx) && /Route : inconnue : choisis une position/.test(c.tx));
-  await aller(page, "#spot=goury", 900);
+  await aller(page, "#spot=goury", 900); await page.waitForSelector("#niv-corps", { timeout: 15000 });
   const niv = () => page.$eval("#niv-corps", (e) => ({ n: e.dataset.niveau, t: e.textContent })), r = await niv(); await page.focus("#niv-rapide"); await page.keyboard.press("ArrowRight"); const d = await niv(); await page.keyboard.press("ArrowRight"); const x = await niv();
   t("C-43, SPOT-03 : approche et stratégie en Vue rapide, Détails, Expert, au clavier ; chaque niveau en dit plus (CT-17)", r.n === "rapide" && d.n === "details" && x.n === "expert" && r.t.length < d.t.length && d.t.length < x.t.length && /Stationnement/.test(d.t) && /déduit|vérifié/.test(x.t) && !/\(déduit|\(vérifié/.test(d.t));
-  await aller(page, "#spot=callot", 700); const autre = (await niv()).n; await page.reload(); await aller(page, "#spot=goury", 1200);
+  await aller(page, "#spot=callot", 700); const autre = (await niv()).n; await page.reload(); await aller(page, "#spot=goury", 1200); await page.waitForSelector("#niv-corps", { timeout: 15000 });
   t("C-43 : le niveau est gardé par spot, même au rechargement (CT-17)", autre === "rapide" && (await niv()).n === "expert");
   const avant = await page.textContent(".courbe-lu"); await page.focus(".courbe-lire"); for (let k = 0; k < 12; k++) await page.keyboard.press("ArrowRight"); const clavier = await page.textContent(".courbe-lu");
   const b = await page.locator(".courbe-maree").boundingBox(); await page.mouse.move(b.x + b.width * 0.5, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.75, b.y + 60, { steps: 6 }); await page.mouse.up(); const doigt = await page.textContent(".courbe-lu"), hd = Number(/^(\d\d):(\d\d)/.exec(doigt)?.[1]);
@@ -1071,6 +1071,28 @@ for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "l
       const bas = [...document.querySelectorAll(".legend6, .ctl6, .attrib")].every((x) => x.getBoundingClientRect().bottom <= nav.top + 1), h = document.querySelector(".hdr6")?.getBoundingClientRect(); return { pts, bas, hdr: !h || h.top >= R.bottom - 1, haut: R.top }; });
     t(`AC-P13-04 ${nom}, ${e} : bandeau « hors ligne » entier et lisible, boutons au-dessus de la barre (CT-13)`, r.pts && r.bas && r.hdr && r.haut === 0, JSON.stringify(r));
   }
+  await ctx.close();
+}
+
+// Orange brûlé partout en thème clair (Félix, 17 déc. 2026, 10 h 10 : « B »), orange clair inchangé en foncé ; chaque endroit de la décision est lu à l'écran.
+for (const [scheme, attendu] of [["light", "rgb(179, 71, 15)"], ["dark", "rgb(229, 138, 76)"]]) {
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme }); const faux = [];
+  const lire = async (nom, sel, prop, pseudo) => { const v = await page.evaluate(([q, c, ps]) => { const e = document.querySelector(q); return e ? getComputedStyle(e, ps || undefined)[c] : "absent"; }, [sel, prop, pseudo]); if (v !== attendu) faux.push(`${nom} ${v}`); };
+  await lire("slogan", ".slogan6 .o", "color"); await lire("bouton principal", ".btn.primary", "backgroundColor"); await lire("onglet actif", '.nav a[aria-current="page"]', "backgroundColor", "::before");
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await aller(page, "meteo", 1200); await lire("bouton de position", ".place6-loc", "color"); await lire("repère de position", ".ref6", "backgroundColor"); await lire("curseur d'heure", ".heure6 input", "accentColor"); await lire("surtitre", ".eyebrow6", "color");
+  await aller(page, "journal", 700); await lire("bouton du Journal", ".btn.primary", "backgroundColor");
+  t(`Couleur d'accent (Félix, 17 déc. 2026, 10 h 10), thème ${scheme === "light" ? "clair" : "foncé"} : la même à chaque endroit, Journal compris`, faux.length === 0, faux.join(" ; ")); await ctx.close();
+}
+
+// Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 122 autres ni télécharger la photo de Home ; puis tout arrive.
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true }); const vus = []; page.on("request", (r) => vus.push(r.url())); let bloque = true, lache = () => {};
+  await ctx.route(`${ORIGINE}/bord-v3/fiches.json`, async (r) => { if (bloque) await new Promise((f) => { lache = () => { f(null); }; }); return r.fulfill({ json: FICHES }); });
+  await page.goto("about:blank"); vus.length = 0; await page.goto(`${BASE}#spot=goury`); await page.waitForSelector(".fiche-v3 .courbe-maree", { timeout: 15000 }).catch(() => null);
+  const tx = await texte(page), hero = await page.evaluate(() => document.querySelectorAll(".heroc6").length);
+  t("T-PERF-01, AC-P3-01 : fiche d'une adresse partagée ouverte avec son seul fichier ; photo de Home jamais demandée", /Goury/.test(tx) && /Consignes de sécurité du poste/.test(tx) && vus.some((u) => u.endsWith("/fiches/goury.json")) && hero === 0 && !vus.some((u) => /granit-crique/.test(u)), `${vus.filter((u) => /fiches|photos/.test(u)).join()} ${tx.slice(0, 150)}`);
+  bloque = false; lache(); await aller(page, "home", 400); await geolocaliser(page); t("T-PERF-01 : les autres spots arrivent ensuite : le classement est complet", await page.waitForSelector("article.rc", { timeout: 20000 }).then(() => true).catch(() => false));
+  await page.goto("about:blank"); await page.goto(`${BASE}#spot=inexistant`); t("01 § 3 : adresse d'un spot inconnu : dit introuvable", await page.waitForSelector("text=Spot introuvable", { timeout: 15000 }).then(() => true).catch(() => false));
   await ctx.close();
 }
 

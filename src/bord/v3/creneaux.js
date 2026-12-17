@@ -83,3 +83,15 @@ export function creneauxDuJour(s, dateISO, R) {
   out.sort((a, b) => a.debutMs - b.debutMs);
   return { creneaux: out, port, raison: out.length ? null : "aucune fenêtre de la fiche ne commence ce jour-là" };
 }
+
+/** @type {WeakMap<RegistrePorts, WeakMap<SpotV3, Map<string, ReturnType<typeof creneauxDuJour>>>>} */
+const GARDES = new WeakMap();
+/** Créneaux gardés en mémoire pour un même spot (même objet), un même jour et un même registre : la journée est rejouée à chaque temps de route
+ * reçu, les créneaux n'en dépendent pas (K-22, T-PERF-04). @param {SpotV3} s @param {string} dateISO @param {RegistrePorts} R */
+export function creneauxGardes(s, dateISO, R) {
+  let parSpot = GARDES.get(R); if (!parSpot) GARDES.set(R, parSpot = new WeakMap());
+  let parJour = parSpot.get(s); if (!parJour) parSpot.set(s, parJour = new Map());
+  let r = parJour.get(dateISO);
+  if (!r) { if (parJour.size >= 10) parJour.clear(); parJour.set(dateISO, r = creneauxDuJour(s, dateISO, R)); }
+  return r;
+}

@@ -3,6 +3,7 @@
 // les points reçus, couleur de la nappe (illustration, distincte des paliers), conditions d'une heure, et « Comment la
 // météo a pesé » lu dans la sortie du moteur : aucun calcul refait ici, sauf la formule arrondi(P × somme) qui doit
 // redonner la note (T-MET-03). Une valeur absente est « inconnue », jamais remplacée (PF-01, PF-02).
+import { formateurDate } from "../../core/formateur.js";
 import * as A from "../presentation/index.js";
 import { forceBeaufort } from "../../bord/v3/favorabilite.js";
 import { heuresSecurite } from "../../bord/v3/meteo.js";
@@ -95,7 +96,7 @@ export function avertissement(vents, rafales) {
 
 // ——— Heures et jours ———
 
-const PARIS = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
+const PARIS = formateurDate("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
 /** Jour « AAAA-MM-JJ » et heure de Paris d'un instant. @param {number} ms */
 export function jourHeure(ms) { const p = Object.fromEntries(PARIS.formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return { jour: `${p.year}-${p.month}-${p.day}`, h: Number(p.hour) }; }
 /** Les instants des heures pleines d'un jour de Paris (23, 24 ou 25 heures). @param {string} jour @returns {number[]} */

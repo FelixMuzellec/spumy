@@ -482,5 +482,12 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("SEC-02 : houle absente une heure, calme à l'autre : « à vérifier »", R({ ventMs: 3, ventHeuresMs: [3, 3], rafalesMs: [4, 4], houleM: [null, 0.5], houleConnue: false }).etat === "INSUFFICIENT_DATA");
 }
 
+// Créneaux gardés en mémoire (K-22) : égaux au calcul direct, jamais ceux d'un autre jour ni d'un autre spot.
+{
+  const { creneauxGardes } = await import("../src/bord/v3/creneaux.js"), R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8"));
+  const dossier = fileURLToPath(new URL("../data/spots/fiches", import.meta.url)), l = fs.readdirSync(dossier).slice(0, 30).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));
+  t("K-22, T-PERF-04 : créneaux gardés : égaux au calcul direct, 30 spots, trois jours, deux lectures", [1, 2].every(() => ["2026-12-17", "2026-10-25", "2026-06-29"].every((d) => l.every((s) => JSON.stringify(creneauxGardes(s, d, R)) === JSON.stringify(creneauxDuJour(s, d, R))))));
+}
+
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

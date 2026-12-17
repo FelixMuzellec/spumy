@@ -3,6 +3,7 @@ import * as A from "../presentation/index.js";
 import { Jauge, JaugeConfiance, Photo, Statut, TAILLES_CARTE, Vigilance } from "./base.jsx";
 import { CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
 import { Icon } from "./icones.jsx";
+import { NON_EVALUES } from "../../bord/v3/securite.js";
 import { favorabiliteAffichee } from "./journee.js";
 import { dateLongue, quandDe } from "./jours.js";
 import { Leurres } from "./terrain.jsx";
@@ -21,7 +22,16 @@ const phrase = (/** @type {string} */ x) => (x ? x[0].toUpperCase() + x.slice(1)
 
 /** @param {any} p `jour` : jour noté, le même que sur l'écran d'où l'on vient (CT-04) ; `introuvable` : l'identifiant n'est celui d'aucun spot. */
 export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujourdhui, sansPosition, ouvrirPosition, serie, info, jour, sources, alternatives, retour, apres, detail, photo, vigilance }) {
-  if (!v && !introuvable) return <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de la fiche…</p><div className="skel" style={{ height: 320 }} /></div>;
+  // En attente de la météo : le nom, la vigilance et les consignes de la fiche sont déjà là ; ni note, ni statut, ni horaire (UX-07).
+  if (!v && !introuvable) return (
+    <div className="screen fiche-v3" aria-busy="true"><p className="vh" role="status">Chargement de la fiche…</p>
+      {spot ? <>
+        <div className="row between"><button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button></div>
+        <h1>{spot.nom}</h1>
+        <div className="skel skel-statut" />
+        <p className="meta"><Vigilance v={vigilance} /> · Non évalués : {A.texteSource(NON_EVALUES.join(", "))}</p>
+        <Consignes spot={spot} v={{ retenu: null }} /></> : null}
+      <div key={spot ? "suite" : "ecran"} className="skel skel-ecran" /></div>);
   if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
   return (
     <div className="screen fiche-v3">

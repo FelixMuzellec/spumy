@@ -1,6 +1,7 @@
 // V3, phase 10 — données de la fiche d'un spot, en fonctions pures (testées par tests/presentation-v3.mjs) : statut d'une
 // information en clair (PF-01), fenêtres de marée lues dans tide_approaches.<phase>.valeur[] (06 § 2, T-FIC-02), champs
 // d'une règle (T-FIC-03), début du créneau retenu (indicateurs du jour, AC-P3-02). Aucune valeur devinée.
+import { formateurDate } from "../../core/formateur.js";
 import * as A from "../presentation/index.js";
 import { heuresSoleil } from "../../core/soleil.js";
 import { favorabiliteAffichee } from "./journee.js";
@@ -52,7 +53,7 @@ export const niveauDe = (id) => { const n = lireNiveaux()[id]; return n === "det
 /** @param {string} id @param {string} n */
 export const garderNiveau = (id, n) => { const { [id]: _, ...x } = lireNiveaux(); try { localStorage.setItem(CLE_NIVEAUX, JSON.stringify(Object.fromEntries([[id, n], ...Object.entries(x)].slice(0, 60)))); } catch { /* choix de la visite */ } };
 
-const JOUR_PARIS = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
+const JOUR_PARIS = formateurDate("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
 /** Heure pleine du début du créneau « HH:MM–HH:MM », le jour `jour` (heure de Paris), en millisecondes ; sinon null.
  * Avec `debutMs` (créneau du moteur), c'est cet instant qui compte : un créneau commencé la veille au soir garde sa vraie soirée (CT-25).
  * @param {string} creneau @param {any} serie @param {string} jour @param {number} [debutMs] */

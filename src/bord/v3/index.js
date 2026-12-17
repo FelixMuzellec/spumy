@@ -9,7 +9,7 @@
 /** @typedef {import("./types.js").Declencheurs} Declencheurs */
 /** @typedef {{ id: string, positionControlee?: boolean, accesConnu?: boolean }} SpotFiche */
 import { confiance, dimAccord, dimCouverture, dimDonnees, dimPreuvesPoste, dimPreuvesRegles, publier } from "./confiance.js";
-import { creneauxDuJour } from "./creneaux.js";
+import { creneauxGardes } from "./creneaux.js";
 import { favorabilite, forceBeaufort } from "./favorabilite.js";
 import { accesFermeLe, entreesFiche } from "./fiche.js";
 import { meteoCreneau } from "./meteo.js";
@@ -132,7 +132,7 @@ export function resumeSpot(spot, evalues, { trajetMin = null, trajetVerifie = fa
  *   vigilance?: Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean }} o
  */
 export function evaluerJournee(spot, dateISO, o) {
-  const { creneaux, raison } = creneauxDuJour(spot, dateISO, o.registre);
+  const { creneaux, raison } = creneauxGardes(spot, dateISO, o.registre);
   const fixes = entreesFiche(spot);
   const evalues = creneaux.map((c) => {
     const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };

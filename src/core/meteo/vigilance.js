@@ -6,6 +6,7 @@
 // découpage, jamais un filtre. Tout échec, toute réponse illisible, tout spot sans département connu donnent
 // « vigilance non lue » (le rappel reste affiché) : jamais « aucune vigilance » (T-SRV-02).
 // Envoyé au relais : rien (aucune position, aucun paramètre, PRV-03).
+import { formateurDate } from "../formateur.js";
 import { SpumyError, fail, ok } from "../errors.js";
 
 /** @typedef {"verte" | "jaune" | "orange" | "rouge"} Couleur */
@@ -61,7 +62,7 @@ export function departementsDe(p) {
 }
 
 /** Jour « AAAA-MM-JJ » à Paris. @param {number} ms */
-const jourParis = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms));
+const JOUR_PARIS = formateurDate("en-CA", { timeZone: "Europe/Paris" }), jourParis = (ms) => JOUR_PARIS.format(new Date(ms));
 
 /** @param {unknown} x @returns {number | null} */
 const niveau = (x) => { const n = typeof x === "string" ? Number(x) : x; return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 4 ? n : null; };

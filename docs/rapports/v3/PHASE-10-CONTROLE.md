@@ -153,3 +153,22 @@ Elle a refusé la clôture ; chaque constat a été corrigé, avec un essai de r
 | CT-31 : 30 s ne suppriment pas la dépendance à la machine | Exact : le risque baisse, il ne disparaît pas | — |
 
 Trouvé en plus pendant la correction : dans la feuille de position, toute donnée reçue retirait le clavier du champ en cours de saisie. Corrigé, testé (C-21).
+
+### Ce que les nouvelles mesures ont montré (CT-23)
+
+**Vitesse.** Mesurés pour la première fois, les écrans ouverts par leur adresse ne tenaient pas les budgets : premier affichage 2,4 s pour 1,5 ; fiche complète 5,1 s pour 2,5. Corrigé : coquille légère pour chaque écran, photo de Home demandée sur Home seulement, fichiers de l'écran lus en même temps que l'application, fiche partagée ouverte avec son seul fichier, lecture des 122 fiches par tranches, créneaux gardés en mémoire. Laboratoire, 17 déc. 2026, `tests/perf-v3.mjs` 31/31 :
+
+| Écran | Premier affichage (1,5 s) | Plus grand affichage (2,5 s) | Blocage (200 ms) |
+| --- | --- | --- | --- |
+| Home | 1,15 s | 2,43 s | 96 ms |
+| Carte | 1,08 s | 2,09 s | 106 ms |
+| Météo | 1,07 s | 2,04 s | 131 ms |
+| Fiche | 1,28 s | 2,22 s (avant : 5,06 s) | 181 ms |
+| Journal | 0,98 s | 1,79 s | 141 ms |
+
+Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
+
+**Poids du fond de carte : budget non tenu.** Le vrai Plan IGN pèse 420 à 773 Ko pour 16 tuiles, mesuré par la CI le 17 déc. 2026, pour 400 Ko autorisés (T-PERF-05, PT9-20). L'ancien « 25 Ko par tuile » était une supposition. Les tuiles arrivent après les pastilles et ne retardent aucune information. Le contrôle `ign` de la CI reste rouge tant que Félix n'a pas tranché : relever le budget à 800 Ko (recommandé) ou changer de fond.
+
+**Couleur** (Félix, 17 déc. 2026, 10 h 10 : « B ») : orange brûlé #B3470F partout en thème clair, vérifié endroit par endroit dans les deux thèmes (`tests/bord-v3.mjs`, `tests/design-v3.mjs`).
+

@@ -2,6 +2,7 @@
 // PRV-04). Mise en page du prototype validé (misc.jsx Journal, QuickAdd) : sortie en cours avec son chrono, saisie en trois
 // gestes, notes de SPUMY face aux sorties, liste et export. Le bilan est demandé, jamais supposé ; une sortie sans bilan
 // n'est jamais une bredouille. Chaque enregistrement réussi ou refusé est dit à l'écran.
+import { formateurDate } from "../../core/formateur.js";
 import { useEffect, useRef, useState } from "react";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
@@ -10,8 +11,8 @@ import { oublierMeteo } from "./meteo-cache.js";
 import { effacerPositions } from "./positions.js";
 import { garderPhoto, lirePhoto, toutEffacer } from "./journal-stock.js";
 
-const JOUR = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short" });
-const ANNEE = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short", year: "numeric" });
+const JOUR = formateurDate("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short" });
+const ANNEE = formateurDate("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short", year: "numeric" });
 const date = (/** @type {string} */ iso, /** @type {number} */ ms) => (ms - Date.parse(iso) > 300 * 864e5 ? ANNEE : JOUR).format(new Date(iso));
 const chrono = (/** @type {number} */ min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(Math.floor(min % 60)).padStart(2, "0")}`;
 const heures = (/** @type {number} */ min) => `${A.nombre(min / 60, 1)} h`;

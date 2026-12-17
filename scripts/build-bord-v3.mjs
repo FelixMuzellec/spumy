@@ -32,16 +32,21 @@ await build({ ...COMMUN, stdin: { contents: ['import "@fontsource-variable/robot
   format: "iife", outfile: path.join(OUT, "app.js"), loader: { ".woff2": "file", ".woff": "file", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]" });
 fs.rmSync(path.join(OUT, "app.js"));
 const meta = (await build({ ...COMMUN, entryPoints: { app: path.join(root, "src/app/v3/main.jsx") }, format: "esm", splitting: true, outdir: OUT, chunkNames: "ecrans/[name]-[hash]", loader: { ".json": "json" }, target: "es2022", metafile: true })).metafile;
-await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant.js") }, format: "iife", outdir: OUT });
-// Coquille du premier écran, rendue par le même composant que l'application (src/app/v3/coquille.jsx).
+await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant.js"), "avant-coquille": path.join(root, "src/app/v3/avant-coquille.js") }, format: "iife", outdir: OUT });
+// Coquilles du premier affichage, rendues par les mêmes composants que l'application (src/app/v3/coquille.jsx).
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "coquille-"));
 await build({ ...COMMUN, entryPoints: [path.join(root, "src/app/v3/coquille.jsx")], format: "cjs", platform: "node", outfile: path.join(tmp, "coquille.cjs"), loader: { ".json": "json" } });
-const COQUILLE = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")).coquille();
+const { coquille, coquilleAutre } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre();
 fs.rmSync(tmp, { recursive: true, force: true });
-// Photo d'en-tête demandée en premier (T-PERF-01), au même choix de taille que la balise de la page ; pas sur les autres écrans.
-const source = /<source type="image\/avif" srcSet="([^"]+)" sizes="([^"]+)"(?: media="([^"]+)")?/i.exec(COQUILLE);
-const PHOTO_TETE = source ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${source[1]}" imagesizes="${source[2]}"${source[3] ? ` media="${source[3]}"` : ""} fetchpriority="high">` : "";
 const PREMIERS = Object.entries(meta.outputs).find(([k]) => k.endsWith("/app.js"))[1].imports.filter((i) => i.kind === "import-statement").map((i) => path.relative(OUT, path.resolve(root, i.path)).split(path.sep).join("/"));
+// Photo d'en-tête de Home (T-PERF-01), au même choix de taille que sa balise : demandée par avant.js, sur Home seulement.
+const source = /<source type="image\/avif" srcSet="([^"]+)" sizes="([^"]+)"(?: media="([^"]+)")?/i.exec(COQUILLE);
+const PHOTO_TETE = source ? { rel: "preload", as: "image", type: "image/avif", imagesrcset: source[1], imagesizes: source[2], ...(source[3] ? { media: source[3] } : {}), fetchpriority: "high" } : null;
+// Morceaux de chaque écran (import différé de main.jsx et ce qu'il importe) : lus en même temps que l'application quand l'adresse l'ouvre.
+const MODULE_DE = { carte: ["carte", "terrain"], meteo: ["meteo"], spot: ["fiche-ecran"], comparer: ["fiche-ecran"], journal: ["journal"], profil: ["ecrans", "journal", "ajout-spot"], grammage: ["ecrans"], ajouter: ["ajout-spot"] };
+const sorties = Object.entries(meta.outputs), enRelatif = (k) => path.relative(OUT, path.resolve(root, k)).split(path.sep).join("/");
+const avecImports = (k, vus = new Set()) => { if (!vus.has(k)) { vus.add(k); for (const i of meta.outputs[k].imports) if (i.kind === "import-statement") avecImports(i.path, vus); } return vus; };
+const MORCEAUX = Object.fromEntries(Object.entries(MODULE_DE).map(([ecran, mods]) => [ecran, [...new Set(mods.flatMap((m) => { const o = sorties.find(([, v]) => v.entryPoint === `src/app/v3/${m}.jsx`); if (!o) throw new Error(`écran sans morceau : ${m}`); return [...avecImports(o[0])]; }))].map(enRelatif).filter((f) => f !== "app.js" && !PREMIERS.includes(f))]));
 // Polices : sous-ensembles latins seulement (application en français), comme le prototype.
 const css = path.join(OUT, "app.css"), kept = [];
 fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/@font-face\{[^}]*\}/g, (b) => {
@@ -58,7 +63,10 @@ for (const f of fs.readdirSync(path.join(OUT, "fonts"))) if (!kept.some((k) => k
 // Données : les 122 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
 const dossier = path.join(root, "data/spots/fiches");
 const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
-fs.writeFileSync(path.join(OUT, "fiches.json"), JSON.stringify(fiches));
+fs.writeFileSync(path.join(OUT, "fiches.json"), `[\n${fiches.map((f) => JSON.stringify(f)).join(",\n")}\n]\n`); // une fiche par ligne : lue par tranches (lireFiches, T-PERF-04)
+// Une fiche par fichier : celle d'une adresse partagée s'ouvre sans attendre les 122 autres (T-PERF-01) ; même contenu.
+fs.mkdirSync(path.join(OUT, "fiches"), { recursive: true });
+for (const f of fiches) fs.writeFileSync(path.join(OUT, "fiches", `${f.id}.json`), JSON.stringify(f));
 fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.json"));
 // Sources citées par les fiches (registre des sources) : texte et adresse seulement, pour la rubrique « Sources » de la fiche.
 const cites = new Set(JSON.stringify(fiches).match(/"src-[\w-]+"/g)?.map((x) => x.slice(1, -1)) ?? []);
@@ -96,13 +104,16 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/v3/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/brand/v3/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="avant.js"></script>
-${PHOTO_TETE}
+<script src="avant.js" data-ecrans='${JSON.stringify(MORCEAUX)}' data-photo='${JSON.stringify(PHOTO_TETE)}'></script>
 <link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="app.js" fetchpriority="low">
 ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low">`).join("\n")}
 </head>
 <body>
-<div id="app">${COQUILLE}</div>
+<div id="app"></div>
+<template id="coquille-home">${COQUILLE}</template>
+<template id="coquille-autre">${AUTRE}</template>
+<script src="avant-coquille.js"></script>
 <script type="module" src="app.js" fetchpriority="low"></script>
 </body>
 </html>
@@ -124,7 +135,7 @@ for (const g of GUIDES) fs.writeFileSync(path.join(OUT, `guides/${g}.html`), `<!
 // pages de redirection n'y sont pas : les unes se gardent quand elles sont vues, les autres n'ont de sens qu'en ligne.
 const lister = (d) => fs.readdirSync(path.join(OUT, d), { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? lister(path.posix.join(d, x.name)) : [path.posix.join(d, x.name)]));
 const MARQUE = ["spumy-symbole-128.webp", "spumy-symbole-256.webp", "inshore-128.webp", "inshore-256.webp", "offshore-128.webp", "offshore-256.webp", "spumy-logo-960.webp", "favicon-32.png", "icon-192.png", "apple-touch-icon-180.png"].map((f) => `../assets/brand/v3/${f}`);
-const COPIE = [...lister("").filter((f) => !f.startsWith("guides/")), ...MARQUE].sort();
+const COPIE = [...lister("").filter((f) => !f.startsWith("guides/") && !f.startsWith("fiches/")), ...MARQUE].sort();
 const empreinte = crypto.createHash("sha256"); for (const f of COPIE) empreinte.update(f).update(fs.readFileSync(path.join(OUT, f)));
 const modeleSw = fs.readFileSync(path.join(root, "src/app/v3/sw.modele.js"), "utf8").replace(/^(?:\/\/ @ts-nocheck.*|\/\* global .*)\n/gm, "");
 const sw = modeleSw.replace("const CACHE = \"spumy-v3-__VERSION__\"", `const CACHE = "spumy-v3-${empreinte.update(modeleSw).digest("hex").slice(0, 12)}"`).replace("const COQUILLE = __COQUILLE__", () => `const COQUILLE = ${JSON.stringify(COPIE)}`);
