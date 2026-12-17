@@ -5,6 +5,7 @@
 // En-tête de cache : celui de GitHub Pages (max-age=600), où l'application est publiée. Avec « no-store », le Chromium de la CI
 // rechargeait la photo du préchargement (534 Ko comptés au lieu de 337, 16 déc. 2026) ; un fichier demandé deux fois est nommé.
 // Usage : node scripts/build-bord-v3.mjs && node tests/perf-v3.mjs
+import fs from "node:fs";
 import { noter } from "./controles.mjs";
 import { chromium } from "playwright";
 import { contexte, geolocaliser, servir, TUILE } from "./simulation-v3.mjs";
@@ -41,6 +42,9 @@ for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche",
   const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros }); await p.ctx.close(); }
   const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
   console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko (${r.map((x) => Math.round(x.ko)).join(", ")}) : ${Object.entries(r.reduce((x, y) => (y.ko > x.ko ? y : x)).gros).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `${k.split("/").pop()} ${n}`).join(", ")}`);
+  // Photo de Home jamais demandée ailleurs (CT-52) : ni reçue pendant la mesure, ni lisible d'avance dans la page (seuls les blocs de texte la citent).
+  const page0 = fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"), tete = /([\w-]+)-\d+\.avif/.exec(/data-photo='([^']*)'/.exec(page0)?.[1] ?? ""), photo = tete?.[1] ?? "", lisible = page0.replace(/<script type="text\/html"[\s\S]*?<\/script>/g, "").replace(/data-photo='[^']*'/, "");
+  t(`T-PERF-05 ${nom} : la photo de Home n'est pas demandée`, photo.length > 3 && !lisible.includes(photo) && r.every((x) => !Object.keys(x.gros).some((k) => k.includes(photo))), photo);
   t(`T-PERF-01 ${nom} : plus grand affichage (LCP) ≤ 2,5 s`, v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
   t(`T-PERF-02 ${nom} : premier affichage ≤ 1,5 s`, v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
   t(`T-PERF-03 ${nom} : décalage de mise en page ≤ 0,1`, v.cls <= 0.1, v.cls.toFixed(3));

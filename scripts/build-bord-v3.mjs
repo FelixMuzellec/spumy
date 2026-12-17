@@ -111,7 +111,7 @@ ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low"
 </head>
 <body>
 <div id="app"></div>
-<template id="coquille-home">${COQUILLE}</template>
+<script type="text/html" id="coquille-home">${COQUILLE}</script>
 <template id="coquille-autre">${AUTRE}</template>
 <script src="avant-coquille.js"></script>
 <script type="module" src="app.js" fetchpriority="low"></script>
