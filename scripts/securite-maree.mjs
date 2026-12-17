@@ -131,6 +131,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       s.acces_maree = { statut: "INFÉRÉ", origine: "v2", valeur: codes, verifie_le: null,
         texte: `${(([t]) => t[0].toUpperCase() + t.slice(1))([codes.map((k) => LIBELLE[k]).join(" ; ")])}. Classement relu à la main depuis la consigne de la fiche : « ${consigne.texte} »`,
         ...(consigne.source_texte ? { source_texte: consigne.source_texte } : {}) };
+      if (f.id === "terenez") Object.assign(s.acces_maree, { quand: { coefAbove: 85 }, // contrainte au-dessus de 85 seulement (Félix, 17 déc. 2026, 10 h 30)
+        texte: `${s.acces_maree.texte} Sous le coefficient 85, une source donne l'accès permanent : la contrainte ne vaut qu'au-dessus.`,
+        source_texte: "fiche du spot (accès) ; peche-poissons.com (julien, 2022) : « accessible à marée basse et en permanence si le coefficient de marée est inférieur à 85 »" });
       f.windows.securite = { statut: "INCONNU", origine: "v2",
         raison: `Contrainte de marée documentée (${codes.map((k) => LIBELLE[k]).join(" ; ")}), mais aucune durée praticable n'est sourcée : aucun intervalle HH:MM ne peut être calculé (§ 7.6). Le spot ne peut pas être présenté comme praticable sans fenêtre documentée.` };
       for (const k of codes) bilan[k] = (bilan[k] || 0) + 1;

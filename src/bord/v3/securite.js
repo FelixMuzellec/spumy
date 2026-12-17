@@ -10,7 +10,9 @@
 /** @typedef {import("./types.js").Securite} Securite */
 /** @typedef {import("./types.js").Serie} Serie */
 import { AGE_MAX_MIN, HOULE_MARGE_M, VENT_SECURITE } from "./parametres.js";
+import { formateurDate } from "../../core/formateur.js";
 import { forceBeaufort } from "./favorabilite.js";
+const HEURE = formateurDate("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** Du moins au plus sévère (D6-09 (a) : INSUFFICIENT_DATA plus sévère que CAUTION ; les deux sont « à vérifier »). */
 /** @type {readonly Etat[]} */
@@ -157,7 +159,8 @@ export function regleCourant(s) {
 /** Isolement par la marée (D6-21) : le flot coupe le retour → non recommandé ; accès ou fenêtre inconnus → à vérifier. */
 /** @type {Regle} */
 export function regleIsolement(s) {
-  const i = tri(s.isolement);
+  const i = tri(s.isolement), pm = s.pleineMer;
+  if (pm) return [raison("DANGER", "isolement", `pleine mer à ${HEURE.format(pm.ms)}${pm.coef != null ? ` (coefficient ${pm.coef})` : ""} pendant le créneau : ${pm.texte}`, "fiche du poste (accès selon la marée) ; pleine mer calculée au port du poste ; Félix, 17 déc. 2026")];
   if (i === true) return [raison("DANGER", "isolement", "le flot coupe le retour pendant le créneau", "fiche du poste (accès selon la marée)")];
   if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", s.contrainteMaree === true ? "contrainte de marée que rien ne situe par rapport au créneau" : "accès selon la marée inconnu", V3, true)];
   return [];

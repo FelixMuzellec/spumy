@@ -16,6 +16,7 @@
  * @property {number} lon
  * @property {Regime} regime
  * @property {boolean} regimeDeduit le régime vient du type de poste écrit dans la fiche (Confiance : domaine)
+ * @property {{ texte: string, coefAuDela: number | null } | null} pleineMer poste recouvert à marée haute ou atteint à basse mer seulement ; `coefAuDela` : seulement au-dessus de ce coefficient, sourcé
  * @property {boolean} abriHoule abrité de la houle du large seulement (décision de Félix, 17 déc. 2026, 10 h 14) ; jamais lu par la sécurité
  * @property {boolean | null} rade inconnu en V3 (le secteur V2 n'est pas repris) : lu comme côte ouverte
  * @property {number[]} exposes
@@ -89,6 +90,14 @@ function plageDe(plage) {
 /** @param {unknown} v */
 const nombreOuNul = (v) => (fini(v) ? v : null);
 
+/** Codes d'accès qu'une pleine mer pendant le créneau rend impraticables (Félix, 17 déc. 2026, 10 h 30). */
+const PLEINE_MER = /** @type {Record<string, string>} */ ({ submersible_a_pleine_mer: "poste recouvert à marée haute", praticable_a_basse_mer_seulement: "accès praticable seulement autour de la basse mer" });
+/** @param {any} r rubrique acces_maree @param {any} codes @returns {{ texte: string, coefAuDela: number | null } | null} */
+function pleineMerDe(r, codes) {
+  const c = Array.isArray(codes) ? Object.keys(PLEINE_MER).find((k) => codes.includes(k)) : null;
+  return c ? { texte: PLEINE_MER[c], coefAuDela: fini(r?.quand?.coefAbove) ? r.quand.coefAbove : null } : null;
+}
+
 /** Rubriques de sécurité de la fiche. @param {any} S @param {any} W */
 function securiteDe(S, W) {
   const e = connue(S.engagement), acces = connue(S.acces_maree);
@@ -99,6 +108,7 @@ function securiteDe(S, W) {
     accesMaree: Array.isArray(acces) ? acces.map(String) : null,
     fenetreSecuriteConnue: W?.securite?.statut != null && W.securite.statut !== "INCONNU",
     consignes: consignesDe(S),
+    pleineMer: pleineMerDe(S.acces_maree, acces),
   };
 }
 
@@ -147,6 +157,18 @@ export function isolementDe(s) {
   if (s.accesMaree == null) return null;
   if (!s.accesMaree.length) return false;
   return null;
+}
+
+/**
+ * Pleine mer pendant le créneau, sur un poste qu'elle recouvre ou dont elle coupe l'accès (Félix, 17 déc. 2026, 10 h 30) : sa raison, sinon null.
+ * Un coefficient inconnu ne lève jamais la contrainte.
+ * @param {SpotV3} s @param {{ ms: number, coef?: number | null }[]} pleinesMers pleines mers calculées @param {number} debutMs @param {number} finMs
+ * @returns {{ ms: number, coef: number | null, texte: string } | null}
+ */
+export function pleineMerPendant(s, pleinesMers, debutMs, finMs) {
+  const r = s.pleineMer; if (!r) return null;
+  const pm = pleinesMers.find((e) => e.ms >= debutMs && e.ms <= finMs && (r.coefAuDela == null || !fini(e.coef) || e.coef > r.coefAuDela));
+  return pm ? { ms: pm.ms, coef: fini(pm.coef) ? pm.coef : null, texte: r.texte } : null;
 }
 
 /**

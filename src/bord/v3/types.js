@@ -44,6 +44,7 @@
  * @property {number | null} [engagement] 1 à 3
  * @property {NombreOuInconnu} [coefMaxDur]
  * @property {boolean | null} [isolement]
+ * @property {{ ms: number, coef: number | null, texte: string } | null} [pleineMer] pleine mer du créneau sur un poste qu'elle recouvre (Félix, 17 déc. 2026, 10 h 30)
  * @property {boolean} [contrainteMaree] la fiche connaît une contrainte de marée, sans que rien ne la situe (04 § 5)
  * @property {boolean | null} [nuit]
  * @property {string[] | string} [consignesActives]

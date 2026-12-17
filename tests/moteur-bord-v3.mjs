@@ -8,7 +8,7 @@ import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
 import { classer } from "../src/bord/v3/classement.js";
 import { confiance } from "../src/bord/v3/confiance.js";
 import { entreesFiche, lireFiche, regimeDuType } from "../src/bord/v3/fiche.js";
-import { creneauxDuJour, mareeDuPort } from "../src/bord/v3/creneaux.js";
+import { creneauxDuJour, mareeDuPort, portDe } from "../src/bord/v3/creneaux.js";
 import { tideDay } from "../src/core/maree.js";
 import { heuresSoleil } from "../src/core/soleil.js";
 import { meteoCreneau, serieOpenMeteo } from "../src/bord/v3/meteo.js";
@@ -491,6 +491,26 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   const { creneauxGardes } = await import("../src/bord/v3/creneaux.js"), R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8"));
   const dossier = fileURLToPath(new URL("../data/spots/fiches", import.meta.url)), l = fs.readdirSync(dossier).slice(0, 30).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));
   t("K-22, T-PERF-04 : créneaux gardés : égaux au calcul direct, 30 spots, trois jours, deux lectures", [1, 2].every(() => ["2026-12-17", "2026-10-25", "2026-06-29"].every((d) => l.every((s) => JSON.stringify(creneauxGardes(s, d, R)) === JSON.stringify(creneauxDuJour(s, d, R))))));
+}
+
+// ——— Poste recouvert à marée haute, ou atteint à basse mer seulement (Félix, 17 déc. 2026, 10 h 30) ———
+{
+  const { pleineMerPendant } = await import("../src/bord/v3/fiche.js"), R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8"));
+  const dossier = fileURLToPath(new URL("../data/spots/fiches", import.meta.url)), F = fs.readdirSync(dossier).map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))), L = F.map(lireFiche);
+  const codes = (/** @type {any} */ f) => f.safety.acces_maree?.valeur ?? [], vises = F.filter((f) => ["submersible_a_pleine_mer", "praticable_a_basse_mer_seulement"].some((k) => codes(f).includes(k))).map((f) => f.id);
+  t("SEC-04, T-SEC-01 : postes visés : ceux que leur fiche dit recouverts à marée haute ou atteints à basse mer seulement", vises.length === 12 && L.filter((s) => s.pleineMer).map((s) => s.id).join() === vises.join() && ["granville", "penmarch", "capcoz", "terenez"].every((x) => vises.includes(x)), vises.join());
+  let avec = 0, faux = 0, cr = 0; const jours = Array.from({ length: 30 }, (_, k) => new Date(Date.UTC(2026, 11, 17 + k)).toISOString().slice(0, 10)), par = /** @type {Record<string, number>} */ ({});
+  for (const s of L.filter((x) => x.pleineMer)) for (const d of jours) for (const c of evaluerJ(s, d)) { cr++;
+    const pm = [-1, 0, 1].flatMap((k) => tideDay(new Date(Date.parse(`${d}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10), /** @type {any} */ (portDe(s, R)).cle, undefined, R.ports).events).filter((e) => e.type === "PM" && e.ms >= c.debutMs && e.ms <= c.debutMs + (c.finDec - c.debutDec) * 36e5 && !(s.id === "terenez" && e.coef <= 85));
+    const dit = c.ev.securite.raisons.find((r) => r.regle === "isolement" && r.etat === "DANGER"), interdit = c.ev.securite.etat === "DANGER" || c.ev.securite.etat === "BLOCKED";
+    if (pm.length) { avec++; par[s.id] = (par[s.id] ?? 0) + 1; if (!dit || !interdit || !c.ev.securite.signe || !/^pleine mer à \d{2}:\d{2}/.test(dit.texte)) faux++; } else if (dit) faux++; }
+  function evaluerJ(/** @type {any} */ s, /** @type {string} */ d) { return M.evaluerJournee(s, d, { registre: R, serie: null, maintenantMs: Date.parse(`${d}T06:00:00Z`) }).creneaux; }
+  t("SEC-04, T-SEC-01 : 30 jours : chaque créneau qui contient la pleine mer est « Non recommandé », avec son heure et le signe ; aucun autre ne l'est pour ce motif", cr > 300 && avec > 20 && faux === 0, `${avec} sur ${cr} créneaux ; ${JSON.stringify(par)} ; ${faux} faux`);
+  const te = /** @type {any} */ (L.find((s) => s.id === "terenez")), gr = /** @type {any} */ (L.find((s) => s.id === "granville")), e = (/** @type {number | null} */ coef) => [{ ms: 1000, coef }];
+  t("T-SEC-01 : Térénez : au-dessus du coefficient 85 seulement ; coefficient inconnu : contrainte gardée", pleineMerPendant(te, e(85), 0, 2000) === null && pleineMerPendant(te, e(86), 0, 2000)?.ms === 1000 && pleineMerPendant(te, e(null), 0, 2000) !== null && pleineMerPendant(gr, e(30), 0, 2000) !== null && pleineMerPendant(gr, e(30), 1500, 2000) === null);
+  t("T-SEC-01 : la fiche de Térénez cite la source de ce seuil", /inférieur à 85/.test(F.find((f) => f.id === "terenez").safety.acces_maree.source_texte));
+  const j = jours.find((d) => tideDay(d, /** @type {any} */ (portDe(gr, R)).cle, undefined, R.ports).events.some((x) => x.type === "PM")) ?? jours[0], pmj = tideDay(j, /** @type {any} */ (portDe(gr, R)).cle, undefined, R.ports).events.find((x) => x.type === "PM"), o = (/** @type {number} */ ms) => ({ ms, dateISO: j, heure: 12, registre: R, serie: null, maintenantMs: ms });
+  t("AC-P5-01, T-SEC-01 : onglet Météo : même règle à l'heure affichée", M.securiteHeure(gr, o(Math.floor(pmj.ms / 36e5) * 36e5)).etat === "DANGER" && !M.securiteHeure(gr, o(pmj.ms + 3 * 36e5)).raisons.some((r) => /^pleine mer/.test(r.texte)));
 }
 
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);

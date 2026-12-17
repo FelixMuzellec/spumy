@@ -383,8 +383,11 @@
     "isolement_au_flot"
    ],
    "verifie_le": null,
-   "texte": "Accès praticable seulement autour de la basse mer ; le flot peut couper le retour. Classement relu à la main depuis la consigne de la fiche : « Traversée à pied à marée basse : retour obligatoire avant le flot. »",
-   "source_texte": "fiche du spot (accès)"
+   "texte": "Accès praticable seulement autour de la basse mer ; le flot peut couper le retour. Classement relu à la main depuis la consigne de la fiche : « Traversée à pied à marée basse : retour obligatoire avant le flot. » Sous le coefficient 85, une source donne l'accès permanent : la contrainte ne vaut qu'au-dessus.",
+   "source_texte": "fiche du spot (accès) ; peche-poissons.com (julien, 2022) : « accessible à marée basse et en permanence si le coefficient de marée est inférieur à 85 »",
+   "quand": {
+    "coefAbove": 85
+   }
   },
   "mouvements_terrain": {
    "statut": "INCONNU",

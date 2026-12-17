@@ -136,7 +136,7 @@ export function evaluerJournee(spot, dateISO, o) {
   const fixes = entreesFiche(spot);
   const evalues = creneaux.map((c) => {
     const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };
-    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit, luneVisible: c.luneVisible,
+    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit, pleineMer: c.pleineMer, luneVisible: c.luneVisible,
       consignesActives: spot.consignes, vigilance: o.vigilance, joursAvant: o.joursAvant ?? 0 };
     return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, debutMs: c.debutMs, debutDec: c.debutDec, finDec: c.finDec, ev: evaluerCreneau(entree) };
   });

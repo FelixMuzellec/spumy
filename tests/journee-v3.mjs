@@ -212,5 +212,11 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   t("AC-P6-02 : spot inférieur partout : jamais « ce qui le distingue » ; supérieur : le critère qui dépasse", !/distingue/.test(raisonRang(v("a", 3), [v("b", 8)]) ?? "") && /^Ce qui le distingue : /.test(raisonRang(v("b", 8), [v("a", 3)]) ?? ""));
 }
 
+// Poste recouvert à marée haute (Félix, 17 déc. 2026, 10 h 30) : le créneau retenu ne contient jamais la pleine mer quand la fiche en a un autre.
+{
+  const tous = [...J.top, ...J.documentes, ...J.aVerifier, ...J.nonRecommandes, ...J.exclus].filter((v) => ["granville", "capcoz"].includes(v.id)), pm = (/** @type {any} */ c) => c.ev.securite.raisons.some((/** @type {any} */ r) => /^pleine mer à/.test(r.texte));
+  t("SEC-04 : Granville et Cap-Coz : le créneau de pleine mer est écarté, un autre est retenu", tous.length === 2 && tous.every((v) => v.creneaux.some(pm) && v.creneaux.filter(pm).every((/** @type {any} */ c) => c.ev.securite.etat === "DANGER") && v.retenu && !pm(v.retenu)), JSON.stringify(tous.map((v) => [v.id, v.creneaux.length, v.retenu?.creneau])));
+}
+
 console.log(`[journee-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

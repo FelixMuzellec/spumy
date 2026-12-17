@@ -3,6 +3,7 @@
 // (src/core/soleil.js). Sans port ni fenêtre documentée : aucun créneau, « Fenêtre non déterminable » et sa raison
 // (REC-09). Rien n'est deviné : le port par défaut d'un guide V2 ne sert qu'à un spot de ce guide (règle V2, INFÉRÉ).
 import { localDecimal, tideDay } from "../../core/maree.js";
+import { pleineMerPendant } from "./fiche.js";
 import { lune, hauteurLune } from "../../core/lune.js";
 import { heuresSoleil, overlapH, windowLight } from "../../core/soleil.js";
 
@@ -22,6 +23,7 @@ import { heuresSoleil, overlapH, windowLight } from "../../core/soleil.js";
  * @property {boolean | null} nuit vrai dès qu'une partie du créneau est de nuit (CT-01), même si la bande principale est autre
  * @property {boolean} luneVisible lune levée et éclairée à plus de 75 % au milieu du créneau (AP-08) ; le ciel dégagé se lit dans la météo
  * @property {number} mois
+ * @property {{ ms: number, coef: number | null, texte: string } | null} pleineMer pleine mer qui recouvre le poste pendant le créneau, ou null
  */
 
 const H = 36e5;
@@ -77,11 +79,18 @@ export function creneauxDuJour(s, dateISO, R) {
       const lum = soleil ? bande(windowLight({ startDecimal: debutDec, endDecimal: finDec, label: "" }, soleil).band) : null;
       const milieu = (debutMs + finMs) / 2;
       out.push({ id: `${w.id}@${Math.round(debutMs / 6e4)}`, debutMs, finMs, debutDec, finDec, priorite: w.priorite, coef: Number.isFinite(ev.coef) ? ev.coef : null,
-        lumiere: lum, nuit: nuitPendant(debutDec, finDec, soleil), luneVisible: lune(milieu).eclairee > LUNE_MIN && hauteurLune(milieu, s.lat, s.lon) > 0, mois });
+        lumiere: lum, nuit: nuitPendant(debutDec, finDec, soleil), luneVisible: lune(milieu).eclairee > LUNE_MIN && hauteurLune(milieu, s.lat, s.lon) > 0, mois,
+        pleineMer: pleineMerPendant(s, pleinesMers(dateISO, port.cle, R), debutMs, finMs) });
     }
   }
   out.sort((a, b) => a.debutMs - b.debutMs);
   return { creneaux: out, port, raison: out.length ? null : "aucune fenêtre de la fiche ne commence ce jour-là" };
+}
+
+/** Pleines mers de la veille, du jour et du lendemain : un créneau passe souvent minuit. @param {string} dateISO @param {string} cle @param {RegistrePorts} R @returns {{ ms: number, coef?: number | null }[]} */
+export function pleinesMers(dateISO, cle, R) {
+  const j = (/** @type {number} */ k) => new Date(Date.parse(`${dateISO}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
+  return [-1, 0, 1].flatMap((k) => mareeDuPort(j(k), cle, R).events.filter((/** @type {any} */ e) => e.type === "PM"));
 }
 
 /** @type {WeakMap<RegistrePorts, WeakMap<SpotV3, Map<string, ReturnType<typeof creneauxDuJour>>>>} */

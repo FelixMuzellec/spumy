@@ -1085,7 +1085,7 @@ for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "l
   await ctx.close();
 }
 
-// Couleur d'accent (Félix, 17 déc. 2026, 10 h 02 et 10 h 33 : « Marine ») : chaque endroit de la décision, lu à l'écran dans les deux thèmes.
+// Couleur d'accent (Félix, 17 déc. 2026, 10 h 02 et 10 h 34 : « Marine ») : chaque endroit de la décision, lu à l'écran dans les deux thèmes.
 for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(23, 43, 58)", "rgb(243, 241, 235)"], ["dark", "rgb(233, 220, 198)", "rgb(240, 120, 36)", "rgb(19, 32, 45)"]]) {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme }), ORANGE = "rgb(240, 120, 36)", faux = [];
   const lire = async (nom, attendu, sel, prop, pseudo) => { const v = await page.evaluate(([q, c, ps]) => { const e = document.querySelector(q); return e ? getComputedStyle(e, ps || undefined)[c] : "absent"; }, [sel, prop, pseudo]); if (v !== attendu) faux.push(`${nom} ${v}`); };
@@ -1094,6 +1094,20 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await aller(page, "meteo", 1200); await lire("bouton de position", encre, ".place6-loc", "color"); await lire("repère de position", ORANGE, ".ref6", "backgroundColor"); await lire("curseur d'heure", ORANGE, ".heure6 input", "accentColor"); await lire("surtitre", encre, ".eyebrow6", "color");
   await aller(page, "journal", 700); await lire("bouton du Journal", btn, ".btn.primary", "backgroundColor");
   t(`V3-028, couleur d'accent (Félix, 17 déc. 2026, « Marine »), thème ${scheme === "light" ? "clair" : "foncé"} : la bonne à chaque endroit, Journal compris`, faux.length === 0, faux.join(" ; ")); await ctx.close();
+}
+
+// Poste recouvert à marée haute (Félix, 17 déc. 2026, 10 h 30) : « Non recommandé » avec l'heure de pleine mer, à Home, sur la Carte, dans la fiche et la comparaison.
+{
+  const ID = "bendy", sub = (l) => l.map((f) => (f.id !== ID ? f : { ...f, safety: { ...f.safety, acces_maree: { statut: "INFÉRÉ", origine: "v3", valeur: ["submersible_a_pleine_mer"], texte: "essai" } },
+    tide_approaches: { ...f.tide_approaches, basse: { statut: "INCONNU", origine: "v3", raison: "essai" }, montante: { statut: "INCONNU", origine: "v3", raison: "essai" }, descendante: { statut: "INCONNU", origine: "v3", raison: "essai" }, haute: { statut: "INFÉRÉ", origine: "v3", texte: "essai", valeur: [{ id: "pm", reference: "PM", debut_h: -1, fin_h: 1, priorite: "prime" }] } } }));
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, fiches: sub }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  const home = await page.$$eval("article.rc .rc-name a", (l) => l.map((e) => e.getAttribute("href"))), RAISON = /pleine mer à \d{2}:\d{2} \(coefficient \d+\) pendant le créneau : poste recouvert à marée haute/i;
+  t("SEC-04, REC-05 : Home : poste recouvert à la pleine mer du créneau : jamais parmi les cartes", home.length > 0 && !home.some((h) => h.endsWith(ID)), home.join());
+  await aller(page, `carte=${ID}`, 1500); const carte = { n: await page.$eval(`:is(.mk6, .liste-v3) .ring[data-spot="${ID}"]`, (e) => `${e.className} ${e.getAttribute("aria-label")}`).catch(() => "absent"), b: await page.textContent(".pop6:not(.liste-v3)").catch(() => "") };
+  t("SEC-04, MAP-04 : Carte : pastille barrée avec « ! », bulle avec la raison", /\bnr\b/.test(carte.n) && /danger : non recommandé/.test(carte.n) && RAISON.test(carte.b), JSON.stringify(carte));
+  await aller(page, `spot=${ID}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const fi = await texte(page); t("SEC-04, AC-P3-01 : fiche : « Non recommandé » et l'heure de pleine mer, sans rien ouvrir", /Non recommandé/.test(fi) && RAISON.test(fi), fi.slice(0, 400));
+  await aller(page, `comparer=${ID},${home[0].replace(/^.*=/, "")}`, 900); const co = await page.textContent(".comparer-v3"); t("SEC-04, T-CMP-01 : comparaison : « Non recommandé » face à l'autre spot", /SécuritéNon recommandé/.test(co), co.slice(0, 300));
+  await ctx.close();
 }
 
 // Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 122 autres ni télécharger la photo de Home ; puis tout arrive.
