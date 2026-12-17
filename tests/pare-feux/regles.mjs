@@ -180,7 +180,7 @@ export const REGLES = [
       v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "ni Pertinence, ni note sur 10"]] },
     } },
   { id: "PF-27", titre: "Une place du Top 3 réservée à un spot admissible à 15 min ou moins, jamais un spot « à vérifier »",
-    sources: ["V3-016", "11 déc. 2026, 1 h 08", "11 déc. 2026, 1 h 40"], portee: "produit",
+    sources: ["V3-016", "11 déc. 2026, 1 h 08", "11 déc. 2026, 1 h 40", "17 déc. 2026, 21 h 14"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/etude-moteur-bord.mjs", "place réservée à un spot à"], ["tests/prototype-v3.mjs", "place réservée « Le plus proche » (V3-016)"], ["tests/journee-v3.mjs", "Home : aucune carte très proche → la 5ᵉ va au mieux noté"], ["tests/bord-v3.mjs", "Carte : dézoomer montre plus de spots"]],

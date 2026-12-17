@@ -1,7 +1,7 @@
 {
  "//": "Audit stratifié de la phase 8 V3. Régénérer : node scripts/audit-fiches-phase-8.mjs. Lecture : docs/validation/AUDIT-FICHES-PHASE-8.md",
- "fiches": 98,
- "tirees": 85,
+ "fiches": 99,
+ "tirees": 86,
  "strates": {
   "1-top-tier-corroboree": {
    "fiches": 3,
@@ -12,8 +12,8 @@
    "tirees": 15
   },
   "2b-engagement-inconnu": {
-   "fiches": 32,
-   "tirees": 32
+   "fiches": 33,
+   "tirees": 33
   },
   "3-contrainte-maree": {
    "fiches": 15,
@@ -29,22 +29,22 @@
   }
  },
  "constatsParCode": {
-  "P": 16,
-  "S": 42,
+  "P": 17,
+  "S": 43,
   "D": 0,
-  "M": 32,
-  "G": 85,
+  "M": 33,
+  "G": 86,
   "C": 0,
   "I": 3,
   "T": 0
  },
  "phasesNonDocumentees": {
-  "haute": 73,
-  "basse": 79,
-  "montante": 36,
-  "descendante": 45
+  "haute": 74,
+  "basse": 80,
+  "montante": 37,
+  "descendante": 46
  },
- "sourcesDistinctesCitees": 279,
+ "sourcesDistinctesCitees": 280,
  "sourcesDistinctesNonEvaluees": 174,
  "sitesIsolesSurToutesLesFiches": [
   "dinan",
@@ -779,6 +779,55 @@
      "code": "S",
      "grave": false,
      "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:cannes-peche-blog4ever-com"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "anseduloch",
+   "nom": "Anse du Loc'h (Primelin)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
     },
     {
      "code": "G",

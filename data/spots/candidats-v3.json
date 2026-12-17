@@ -403,6 +403,27 @@
    ],
    "toponyme": "Île Tatihou",
    "commune": "Saint-Vaast-la-Hougue"
+  },
+  {
+   "id": "anseduloch",
+   "nom": "Anse du Loc'h (Primelin)",
+   "requete": "Anse du Loc'h",
+   "departement": "29",
+   "milieu": "anse et petit port abrité par une jetée (1906), au fond de la baie d'Audierne, entre Saint-Tugen et Feunteun Aod",
+   "autres_requetes": [
+    "Port du Loc'h",
+    "Le Loc'h"
+   ],
+   "requetes_adresse": [
+    "Port du Loc'h, Primelin",
+    "Le Loc'h, Primelin"
+   ],
+   "date": "2026-12-17",
+   "un_seul_editeur": "fishbrain.com (« Anse du Loc'h », plan d'eau de pêche ; une prise signalée, une vieille, aucun bar) ; ajout demandé par Félix (17 déc. 2026, 21 h 05), gardé par sa décision du 11 déc. 2026, vers 10 h 51",
+   "toponyme": "le Loc'h",
+   "commune": "Primelin",
+   "categorie": "lieu-dit habité, zone d'habitation",
+   "note_position": "l'IGN n'a pas de toponyme pour l'anse elle-même : le lieu-dit « le Loc'h » (Primelin), au bord de l'anse et de son port, sert de repère, à quelques centaines de mètres de l'eau (choix du 17 déc. 2026)"
   }
  ]
 }

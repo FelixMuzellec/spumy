@@ -17,6 +17,7 @@ const LOISIRS = /camping/i;
 
 /** Ce que les pages lues affirment de chaque candidat (sources de data/sources/manuelles.json). */
 export const PREUVES = {
+  anseduloch: [["src-fishbrain-anse-du-loch", "« Anse du Loc'h […] is most popular for fishing Ballan wrasse » (une prise signalée, aucun bar)"]],
   percho: [["src-mieuxpecher-morbihan", "« Pointe du Percho ❤ » (liste des spots de pêche du bord du Morbihan)"], ["src-carnet-de-peche-guide-bretagne", "« Pointe du Percho (rochers profonds, lieu jaune et gros bars) »"]],
   conguel: [["src-mieuxpecher-morbihan", "« Pointe du Conguel » (presqu'île de Quiberon)"], ["src-carnet-de-peche-bar-surfcasting-morbihan", "« Pointe du Conguel POINTE ROCHEUSE · BAR · LIEU JAUNE · VIEILLE »"]],
   saintcolomban: [["src-mieuxpecher-morbihan", "« La pointe de Saint Colomban »"], ["src-carnet-de-peche-bar-surfcasting-morbihan", "« Pointe Saint-Colomban POINTE ROCHEUSE · BAR · DORADE ROYALE · SAR »"]],
