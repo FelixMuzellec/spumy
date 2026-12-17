@@ -356,6 +356,57 @@
         "tests/bord-v3.mjs",
         "couleur d'accent (Félix, 17 déc. 2026, « Marine »)"
       ]
+    },
+    {
+      "ecran": "Fiche",
+      "largeur": "toutes",
+      "reference": "CT-35 ; SEC-04 ; AC-P3-01 ; 04 § 4",
+      "ecart": "danger à venir tu : coup de vent annoncé l'après-midi, la fiche dit seulement « Prudence » ; le créneau non recommandé manque sous la courbe sans le dire, et « Créneaux du jour » écrit « Non recommandé · Non recommandé » sans raison",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle2-preuve-fiche-danger-tu-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Home, 7 jours",
+      "largeur": "toutes",
+      "reference": "CT-36 ; 04 § 1 et § 4 ; AC-P1-08",
+      "ecart": "aucun état de sécurité dans la vue « 7 jours » : ni dans le bandeau, ni sur la ligne de chaque jour",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle2-preuve-7-jours-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Météo hors ligne",
+      "largeur": "320",
+      "reference": "CT-37 ; MAP-01",
+      "ecart": "une seule pastille dessinée, sans « +N » : les autres spots manquent sans que rien ne le dise",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle2-preuve-hors-ligne-meteo-320.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Fiche et Carte, texte doublé",
+      "largeur": "320 et 390",
+      "reference": "CT-38 ; AC-UX-11 ; T-ACC-03",
+      "ecart": "créneaux de la fiche hors de l'écran ; texte de la bulle hors de son cadre, bouton « Fiche » hors de la carte ; nom SPUMY caché sous la bascule",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-fiche-320.png",
+        "docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-bulle-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Journal et Profil",
+      "largeur": "toutes",
+      "reference": "CT-33 ; AC-P8-05 ; 06 § 7",
+      "ecart": "écran blanc après l'import d'un fichier abîmé, et de nouveau à chaque ouverture du Journal",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle2-preuve-import-ecran-blanc-390.png"
+      ],
+      "etat": "ouvert"
     }
   ]
 }

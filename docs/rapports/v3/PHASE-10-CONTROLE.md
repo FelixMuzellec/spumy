@@ -1,4 +1,98 @@
-# Phase 10 : contrôle indépendant (16 déc. 2026, 22 h 05 à 23 h)
+# Phase 10 : contrôles indépendants
+
+Deux contrôles : le second (17 déc. 2026, soir) est en tête ; le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+
+## Contrôle n° 2 (17 déc. 2026, 18 h 01 à 19 h 10)
+
+**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de CT-01 à CT-31 tiennent, sauf CT-19 (texte doublé), tenu en partie. Le contrôle trouve 7 défauts nouveaux : 2 bloquants et 5 majeurs, un point de sécurité à décider par Félix et 12 mineurs. Étape suivante : correction.
+
+Session de fin n° 3, qui n'a rien corrigé ; code audité : `0993ea3`. Aucune source ni aucun test n'a été modifié. Deux relecteurs séparés (moteur, sécurité et preuves ; écrans) ont travaillé sans connaître les constats de la session, qui a rejoué ou relu chaque défaut bloquant et majeur. Services simulés : aucun service réel n'a été appelé d'ici. `RELU` : constat mesuré par un relecteur, non rejoué par la session.
+
+### Commandes exécutées
+
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `npm run -s verifier` | 0 | 8 suites sur 8 ; `npm test` complet en 1 231 s |
+| `node scripts/ecarts.mjs --executer` | 0 | 19 suites vertes sur 20 ; `tests/contrat-ign.mjs` échoue ici (réseau de la session fermé à l'IGN), vert en CI ; 76 exigences sur 82, 168 critères sur 195, le reste reporté par Félix |
+| `node scripts/ecarts.mjs --cloture` (avant ce rapport) | 1 | `PHASE-10.md` sans les chiffres du registre |
+| `node tests/couverture-v3.mjs --cloture` | 0 | 34 zones, 0 à rechercher |
+| `node tests/perf-v3.mjs`, machine au repos | 0 | 31/31 ; fiche : premier affichage 0,95 s, blocage 103 ms pour 200 |
+| CI sur `0993ea3` | verte | 8 contrôles, dont `ign` (vrai Plan IGN) |
+
+Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390, 1 280 px, refaites ce soir) ; preuves `controle2-preuve-*`.
+
+### Défauts bloquants
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-32 | **Rafale dangereuse effacée par le relais.** Si AROME donne une rafale mais qu'il manque son vent moyen ou sa direction à la même heure, l'heure entière est reprise d'ECMWF et la rafale connue disparaît. Rafales AROME de 20 m/s (force 8), ECMWF calme : 6 créneaux sur 6 « aucune alerte » ; sans le trou, 6 « Non recommandé ». Cas sans doute rare (fréquence inconnue) ; masqué aujourd'hui, car aucune fiche réelle n'est complète | SEC-01, AP-10 ; « un danger établi l'emporte toujours » | VÉRIFIÉ, rejoué. `src/bord/v3/meteo.js:60-61`. Attendu : garder la plus forte rafale connue |
+| CT-33 | **Écran blanc durable après l'import d'un fichier abîmé.** Un spot personnel sans date d'ajout, ou une sortie dont une prise est vide, est accepté et enregistré ; l'écran devient blanc, et le Journal reste blanc à chaque ouverture. Aucune barrière d'erreur dans la V3 | AC-P8-05 ; 06 § 7 | VÉRIFIÉ en navigateur, les deux fichiers. `src/app/v3/journal.js`, `lireExport` ; `mes-spots.js`, `ficheDe` ; `controle2-preuve-import-ecran-blanc-390.png`. Attendu : contenu validé avant toute écriture, et un écran d'erreur qui laisse exporter et revenir |
+
+### Défauts majeurs
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-34 | **Houle connue effacée par une panne de la seule houle.** Houle de 3,5 m lue ; une heure après, le service de houle échoue et la prévision répond : la houle devient inconnue, et le reste une heure même si le service revient. Un danger connu devient « inconnu » | 06 § 3, « dernière valeur gardée » ; OFF-03 | VÉRIFIÉ, rejoué au code et dans la fiche. `src/core/meteo/openmeteo.js:152-155`. Chaque source doit garder son propre âge |
+| CT-35 | **Fiche : danger à venir tu.** À 13 h 30, coup de vent annoncé de 15 h à 19 h (force 9) : la fiche dit « Prudence », sans vent fort. Sous la courbe, 3 créneaux sur 4, sans dire que le quatrième est retiré ; « Créneaux du jour », replié, écrit « Non recommandé · Non recommandé » sans raison. La décision du 17 déc., 17 h 05 garde les créneaux passés ; elle ne couvre pas un danger à venir passé sous silence | SEC-04 ; AC-P3-01 ; 04 § 4 | VÉRIFIÉ, rejoué (Kernic). `controle2-preuve-fiche-danger-tu-390.png` |
+| CT-36 | **Home « 7 jours » sans état de sécurité** : ni dans le bandeau (la pastille « Prudence » d'« Aujourd'hui » disparaît pour le même créneau), ni sur la ligne de chaque jour | 04 § 1 et § 4 ; AC-P1-08 | VÉRIFIÉ, rejoué. `controle2-preuve-7-jours-390.png` |
+| CT-37 | **Météo hors ligne à 320 px : une pastille seule**, sans « +N » ; les autres spots manquent sans que rien ne le dise. La Carte, au même moment, montre bien son groupe. Distinct de la limite de regroupement déjà connue | MAP-01 ; AC-UX-10 | VÉRIFIÉ, rejoué. `controle2-preuve-hors-ligne-meteo-320.png` |
+| CT-38 | **Texte doublé (reste de CT-19).** Fiche : les créneaux sous la courbe sortent de l'écran, note coupée. Carte : le texte de la bulle déborde de 78 px sur les boutons ; le bouton « Fiche » est hors de la carte (857 px pour 782 à 390 ; 662 pour 506 à 320). En-tête : « SPUMY » caché sous la bascule. T-ACC-03 ne voit rien de cela : il n'ouvre pas la bulle et ne compare le texte qu'au bord de l'écran, pas au cadre qui le porte | AC-UX-11 ; WCAG 1.4.4 ; T-ACC-03 | VÉRIFIÉ : bulle et en-tête rejoués ; fiche sur la capture du relecteur (42 px à 390, 112 à 320). `controle2-preuve-texte-200-*` |
+
+### À décider par Félix
+
+1. **Postes atteints à basse mer seulement, juste avant la pleine mer** (CT-39). La règle du 17 déc., 10 h 30 est appliquée à la lettre, mais laisse un trou : Portbail, 24 déc., 04:49–06:49, pleine mer à 07:18 : « à vérifier », alors que la fiche dit le platier accessible à basse mer seulement. Même cas à Régnéville ; sur 60 jours, 122 et 123 créneaux finissent 30 minutes avant la pleine mer (RELU ; l'exemple est rejoué). Recommandation : pour ces postes, « Non recommandé » dès que le créneau est plus proche de la pleine mer que de la basse mer (mi-marée, sans chiffre inventé). Risque : moins de créneaux sur ces postes. À voir ensuite : 11 postes que le flot peut isoler (dont Agon et Gouville) restent « à vérifier » quant à la marée.
+2. **À 320 px, liste d'un groupe** qui ne tient pas à l'écran une fois séparé (question déjà écrite plus bas, session n° 2). Rien ne change sans réponse.
+
+### Défauts mineurs
+
+| N° | Défaut |
+| --- | --- |
+| CT-40 | Preuves partielles. `AC-P4-01` (`tests/journee-v3.mjs:175`) recalcule la formule qu'il contrôle ; la vraie preuve porte un autre nom (MAP-04). `AC-P3-05` accepte une fiche sans aucun critère. Vitesse : Carte et Météo mesurées sans position ; avec position, le blocage cumulé est écrit mais jamais comparé à 200 ms (48 ms ce soir). Aucun essai de la houle seule en panne, ni d'une heure AROME partielle |
+| CT-41 | Import : `versionsAjustement` ou `remises` mal formés, erreur technique en anglais ou contenu absurde accepté (RELU) |
+| CT-42 | Vigilance, dormant tant que le relais n'est pas en service : un créneau de « Demain » qui commence ce soir ignore la vigilance de ce soir (rejoué : 2 créneaux) |
+| CT-43 | Sortie en bateau corrigée ou supprimée dans l'application actuelle après la reprise : la V3 garde l'ancienne version (RELU) |
+| CT-44 | Tatihou : le texte dit l'île reliée à basse mer, l'accès à marée est « inconnu » (RELU) ; aucun créneau aujourd'hui |
+| CT-45 | Export « sans coordonnées » : une position glissée dans les conditions d'une sortie reprise ressortirait (donnée forgée ; aucune fuite en usage normal) (RELU) |
+| CT-46 | Carte : sans place à droite, la bulle couvre la pastille choisie (C-25). Légende ouverte recouverte par la bulle. Météo, 1 280 px : le panneau couvre une partie de l'attribution. En foncé, le point du palier le plus bas est presque invisible |
+| CT-47 | Focus au clavier sur la photo d'une carte de Home, thème clair : contraste d'environ 1,2 pour 3 (RELU) |
+| CT-48 | Zones de toucher sous 48 px : jours et filtres 40 à 42 px, boutons 46, lien de vigilance 16 à 19 (RELU ; à confronter à AC-UX-03 et D-11) |
+| CT-49 | Fiche à 320 px : la liste des facteurs non évalués passe avant les consignes propres au poste, rejetées sous le premier écran |
+| CT-50 | Textes : deux coefficients du jour différents sans explication ; « sous la plage utile » marqué « Favorable » ; « en haut à droite » pour un champ au centre ; « Le terrain de Île de Térénez » ; « Dimanche 20 Décembre » ; bouton d'import en anglais et coupé ; erreur d'ajout de spot sans style ni focus (RELU pour partie) |
+| CT-51 | Météo : avec un coup de vent à l'heure affichée, les pastilles gardent la note du meilleur créneau sans signe ; l'alerte au-dessus le dit. Adresse `#carte=inconnu` non corrigée tant qu'aucune position n'est choisie. Nappe de vent absente hors ligne, et dite (« Vent : aucune donnée reçue ») |
+
+### CT-01 à CT-31 rejoués
+
+Rejoués ce soir hors des suites : CT-01 (15 692 créneaux face à un calcul solaire séparé, 0 désaccord), CT-03, CT-04, CT-07, CT-10, CT-11, CT-13, CT-15, CT-21, CT-25, CT-27 ; CT-19 en partie (CT-38). Les autres, dont CT-05 (ouverture sans réseau), sont tenus par les suites du dépôt, relancées et vertes. CT-20 : aucune fiche ne donne d'azimut de côte, la règle D4 reste sans effet ; à dire dans `PHASE-10.md`. Paluden et Kermorvan : la règle de pleine mer y est plus stricte que la fiche, jamais moins ; rien à corriger. Alerte de vent fort : la carte se recadre dessous en 1 à 3 s à 320 et 390 px.
+
+### Les 13 critères
+
+| N° | Critère | Verdict | Raison |
+| --- | --- | --- | --- |
+| 1 | Exigences | NON | SEC-01, SEC-04 et l'import, touchés par CT-32 à CT-35 |
+| 2 | Tests d'acceptation | NON | T-ACC-03 ne voit pas CT-38 ; CT-40 |
+| 3 | Écrans | NON | 5 écarts ouverts au registre |
+| 4 | Accessibilité | NON | axe sans violation ; texte doublé (CT-38), focus (CT-47) |
+| 5 | Performance | OUI | budgets tenus ici et en CI ; mesure à compléter (CT-40) |
+| 6 | Sécurité | NON | CT-32, CT-34, CT-35, CT-36 |
+| 7 | Indicateurs | OUI | aucun recul |
+| 8 | Relecture indépendante | NON | faite ; défauts bloquants et majeurs ouverts |
+| 9 | Rapport | NON | `PHASE-10.md` à refaire |
+| 10 | Remarques de Félix | OUI | décisions des 16 et 17 déc. au journal et appliquées ; deux questions ouvertes ci-dessus |
+| 11 | Icône | OUI | `tests/brand.py`, 50/50 |
+| 12 | Couverture des spots | OUI | contrôle de clôture à 0 |
+| 13 | Règle de qualité | OUI | contrôle de clôture et sabotage verts |
+
+### Non vérifié
+
+Services réels, justesse des marées face au SHOM, fréquence des heures AROME incomplètes, vrai fond de carte sous les noms, téléphones réels, lecteur d'écran, Safari et Firefox, mode plein soleil (suites du dépôt seulement), mode bateau au-delà des suites.
+
+### Ordre de correction proposé
+
+1. CT-32, CT-33. 2. CT-34 à CT-36. 3. CT-37, CT-38, avec T-ACC-03 refait. 4. CT-39 selon la réponse de Félix. 5. Mineurs, CT-40 d'abord. 6. `PHASE-10.md`, captures, proposition vers `main` en brouillon. Chaque correction a un test qui échoue sans elle. Estimation (INFÉRÉE) : 1 à 2 sessions de correction, une vérification séparée, puis la soumission.
+
+---
+
+## Contrôle n° 1 (16 déc. 2026, 22 h 05 à 23 h)
 
 **Verdict : la phase 10 n'est pas prête à être soumise.** Le registre annonçait 0 écart. Le contrôle trouve 6 défauts bloquants, 17 majeurs et 8 mineurs. Étape suivante : correction.
 

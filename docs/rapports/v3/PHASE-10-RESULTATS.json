@@ -1,11 +1,11 @@
 {
-  "arbre": "0b7f7dfaaefd8b19",
-  "date": "2026-12-17 16:23 UTC",
+  "arbre": "24b560246cc4e525",
+  "date": "2026-12-17 17:59 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 73,
+      "secondes": 61,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 8,
@@ -26,7 +26,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 446,
+      "secondes": 413,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 8,
@@ -100,7 +100,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 61,
+      "secondes": 50,
       "controles": {
         "T-KPI-01": 9
       }
@@ -197,7 +197,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 26,
+      "secondes": 19,
       "controles": {
         "AC-P5-01": 3,
         "T-MOT-01": 1,
@@ -229,7 +229,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 194,
+      "secondes": 174,
       "controles": {
         "T-KPI-01": 0
       }
@@ -237,18 +237,18 @@
     "tests/pare-feux.mjs": {
       "commande": "npm run -s test:pare-feux",
       "code": 0,
-      "secondes": 2,
+      "secondes": 1,
       "controles": {}
     },
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
-      "code": 1,
-      "secondes": 97,
+      "code": 0,
+      "secondes": 95,
       "controles": {
         "T-PERF-01": 5,
         "T-PERF-02": 5,
         "T-PERF-03": 6,
-        "T-PERF-04": 0,
+        "T-PERF-04": 6,
         "T-PERF-05": 3,
         "T-PERF-06": 6
       }
@@ -288,7 +288,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 50,
+      "secondes": 43,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -331,7 +331,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 18,
+      "secondes": 17,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
