@@ -51,7 +51,7 @@
       "ecran": "Carte",
       "largeur": "320, 390, 1 280",
       "reference": "prototype carte6.jsx ; maquette carte-vue-peche.jpg",
-      "ecart": "à 320 et 390 px, les spots proches sont surtout groupés (« +N ») et peu de noms s'affichent ; le prototype écarte d'abord les pastilles le long de la côte, avec un trait de rappel, et ne groupe qu'en dernier recours (noms à côté des pastilles faits le 11 déc., sans chevauchement, testés)",
+      "ecart": "à 320 et 390 px, les spots proches sont surtout groupés (« +N ») et peu de noms s'affichent ; le prototype écarte d'abord les pastilles le long de la côte, avec un trait de rappel, et ne groupe qu'en dernier recours (noms à côté des pastilles faits le 11 déc., sans chevauchement, testés) ; l'écartement est remplacé par le regroupement à la vraie place (Félix, 17 déc. 2026, 10 h 02)",
       "captures": [
         "docs/rapports/v3/captures-phase-10/proto-carte-390.png",
         "docs/rapports/v3/captures-phase-10/avant-carte-390.png"
@@ -59,7 +59,7 @@
       "etat": "corrige",
       "test": [
         "tests/presentation-v3.mjs",
-        "MAP-02, MAP-03 : deux spots proches sont écartés, reliés à leur vraie place, sans groupe"
+        "MAP-02, MAP-03 : deux spots qui se touchent : le mieux noté reste à sa vraie place"
       ]
     },
     {
