@@ -263,6 +263,7 @@
     "spot:aberbenoit",
     "spot:aberildut",
     "spot:agon",
+    "spot:anseduloch",
     "spot:arcouest",
     "spot:armorique",
     "spot:arzic",
@@ -409,6 +410,7 @@
     "spot:aberbenoit",
     "spot:aberildut",
     "spot:agon",
+    "spot:anseduloch",
     "spot:arcouest",
     "spot:armorique",
     "spot:arzic",
@@ -4333,7 +4335,9 @@
    "famille": 4,
    "niveau_v2": null,
    "manuelle": true,
-   "utilise_par": [],
+   "utilise_par": [
+    "spot:anseduloch"
+   ],
    "groupe": "editeur:fishbrain-com"
   },
   {
@@ -5312,6 +5316,7 @@
     "spot:aberbenoit",
     "spot:aberildut",
     "spot:agon",
+    "spot:anseduloch",
     "spot:arcouest",
     "spot:armorique",
     "spot:arzic",
@@ -7702,6 +7707,7 @@
     "spot:aberbenoit",
     "spot:aberildut",
     "spot:agon",
+    "spot:anseduloch",
     "spot:arcouest",
     "spot:armorique",
     "spot:arzic",

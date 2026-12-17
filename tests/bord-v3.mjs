@@ -1168,7 +1168,7 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   }
 }
 
-// Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 122 autres ni télécharger la photo de Home ; puis tout arrive.
+// Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 123 autres ni télécharger la photo de Home ; puis tout arrive.
 {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true }); const vus = []; page.on("request", (r) => vus.push(r.url())); let bloque = true, lache = () => {};
   await ctx.route(`${ORIGINE}/bord-v3/fiches.json`, async (r) => { if (bloque) await new Promise((f) => { lache = () => { f(null); }; }); return r.fulfill({ json: FICHES }); });

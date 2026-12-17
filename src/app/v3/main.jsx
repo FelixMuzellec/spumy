@@ -1,5 +1,5 @@
 // SPUMY V3 — application BORD (phase 10) : Home, fiche avec « Pourquoi ? », feuille de position. Données réelles :
-// 122 fiches, moteur BORD V3, Open-Meteo, Géoplateforme IGN. Composants et classes du prototype 6.2 validé (V3-028),
+// 123 fiches, moteur BORD V3, Open-Meteo, Géoplateforme IGN. Composants et classes du prototype 6.2 validé (V3-028),
 // sur les jetons du Design System (src/design/v3) : aucun langage visuel parallèle. Chaque texte de score, de statut,
 // d'unité ou de temps vient de la présentation unique (src/app/presentation). Le mode BATEAU reste l'application
 // actuelle, inchangée : la carte « Offshore » y mène.
@@ -135,7 +135,7 @@ function App() {
   }, [pos]);
   // Fiches, ports et sources : lus dès qu'on en a besoin (position, feuille ouverte, autre écran), ou une fois la page au repos.
   const [repos, setRepos] = useState(false), lues = useRef(false), 
-    // Fiche d'une adresse partagée : sa fiche seule et les ports sont lus d'abord, pour l'ouvrir sans attendre les 122 autres (T-PERF-01).
+    // Fiche d'une adresse partagée : sa fiche seule et les ports sont lus d'abord, pour l'ouvrir sans attendre les 123 autres (T-PERF-01).
     [avance, setAvance] = useState(/** @type {{ id: string, fini: boolean, spots: any[], registre: any, sources: null } | null} */ (() => (nav.page === "spot" && nav.arg ? { id: nav.arg, fini: false, spots: [], registre: null, sources: null } : null))),
     besoin = !!pos || feuille || ((!avance || avance.fini) && (nav.page !== "home" || repos));
   useEffect(() => {

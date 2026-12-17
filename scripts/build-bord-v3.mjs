@@ -60,11 +60,11 @@ const enRem = (px, borne) => { const r = `${Math.round((px / 16) * 1e4) / 1e4}re
 fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/([^{}]*)\{([^{}]*)\}/g, (b, sel, corps) => { const marque = /\.word6/.test(sel); /* nom de la marque : un logo, jamais agrandi */ const rond = /\.ring|\.cnt|badge-warn|\.more6|\.disc/.test(sel);
   return `${sel}{${corps.replace(/(^|;)(font-size|font|--fs-[\w-]+):([^;]+)/g, (d, av, prop, val) => marque ? d : `${av}${prop}:${val.replace(/(?<![\w.#-])(\d*\.?\d+)px/g, (_, n) => enRem(Number(n), rond))}`)}}`; }));
 for (const f of fs.readdirSync(path.join(OUT, "fonts"))) if (!kept.some((k) => k.endsWith(f))) fs.rmSync(path.join(OUT, "fonts", f));
-// Données : les 122 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
+// Données : les 123 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
 const dossier = path.join(root, "data/spots/fiches");
 const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
 fs.writeFileSync(path.join(OUT, "fiches.json"), `[\n${fiches.map((f) => JSON.stringify(f)).join(",\n")}\n]\n`); // une fiche par ligne : lue par tranches (lireFiches, T-PERF-04)
-// Une fiche par fichier : celle d'une adresse partagée s'ouvre sans attendre les 122 autres (T-PERF-01) ; même contenu.
+// Une fiche par fichier : celle d'une adresse partagée s'ouvre sans attendre les 123 autres (T-PERF-01) ; même contenu.
 fs.mkdirSync(path.join(OUT, "fiches"), { recursive: true });
 for (const f of fiches) fs.writeFileSync(path.join(OUT, "fiches", `${f.id}.json`), JSON.stringify(f));
 fs.copyFileSync(path.join(root, "data/maree/ports.json"), path.join(OUT, "ports.json"));

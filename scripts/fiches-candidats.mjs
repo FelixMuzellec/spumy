@@ -78,6 +78,7 @@ export const PREUVES = {
   passagere: [["src-mieuxpecher-ille-et-vilaine", "« Pointe de la Passagère dans la Rance »"]],
   vicomte: [["src-mieuxpecher-ille-et-vilaine", "« Pointe de la Vicomté » (liste de Dinard)"]],
   solidor: [["src-mieuxpecher-ille-et-vilaine", "« La cale qui se trouve sous la Tour Solidor »"]],
+  anseduloch: [["src-fishbrain-anse-du-loch", "« Anse du Loc'h […] is most popular for fishing Ballan wrasse » (une prise signalée, aucun bar)"]],
   gattemare: [["src-mieuxpecher-normandie", "« Anse de Gattemare »"], ["src-pechemercotentin-gattemare", "« J'ai déjà pêché à Gattemare !!! C'est au coude à coude, là-bas !!! »"]],
 };
 

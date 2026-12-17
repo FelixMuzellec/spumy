@@ -1,4 +1,4 @@
-// Phase 10 V3 — journée BORD pour les écrans (src/app/v3/journee.js) sur les 122 fiches réelles, sans réseau : météo
+// Phase 10 V3 — journée BORD pour les écrans (src/app/v3/journee.js) sur les 123 fiches réelles, sans réseau : météo
 // simulée au format Open-Meteo, temps de route estimés depuis deux positions publiques (centres de Brest et de Cherbourg).
 // Tests : MAP-04 (liste, groupes et compteurs concordent), REC-05 et REC-07, T-AFF-01 (même rendu sur toutes les
 // surfaces), T-AFF-06 (un seul chiffre), T-AFF-07 (Top vide), POS-06 (la position change la liste), AC-UX-05.
@@ -40,13 +40,13 @@ const depuis = (/** @type {{ lat: number, lon: number }} */ d, series = Object.f
 });
 const BREST = { lat: 48.3904, lon: -4.4861 }, CHERBOURG = { lat: 49.6386, lon: -1.6163 };
 
-t("122 fiches lues", spots.length === 122, String(spots.length));
+t("123 fiches lues", spots.length === 123, String(spots.length));
 const J = depuis(BREST);
 const groupes = [...J.top, ...J.documentes, ...J.aVerifier, ...J.nonRecommandes, ...J.exclus];
 const ids = groupes.map((v) => v.id);
 
 // ——— MAP-04 et REC-05 ———
-t("MAP-04 : chaque spot dans un seul groupe, aucun perdu", ids.length === 122 && new Set(ids).size === 122, `${ids.length}/${new Set(ids).size}`);
+t("MAP-04 : chaque spot dans un seul groupe, aucun perdu", ids.length === 123 && new Set(ids).size === 123, `${ids.length}/${new Set(ids).size}`);
 t("REC-05 : Top de 5 au plus, jamais un spot « à vérifier » ni non recommandé", J.top.length <= 5 && J.top.every((v) => !v.aVerifier && v.etat === "SAFE"));
 t("RTE-01 : aucun spot à plus de 60 min dans le Top ni dans « à vérifier »", [...J.top, ...J.aVerifier].every((v) => v.trajetMin != null && v.trajetMin <= 60));
 t("RTE-01 : les exclus le sont avec leur raison", J.exclus.length > 0 && J.exclus.every((v) => typeof v.raisonExclusion === "string" && v.raisonExclusion.length > 0));
@@ -75,7 +75,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 {
   const textes = groupes.flatMap((v) => [v.nom, v.fav.texte, v.fav.pastille.texte, v.fav.aria.nom, v.securite.libelle, v.securite.aide, v.fenetre, v.trajet, ...v.raisons]);
   const ko = textes.filter((x) => A.termesInterdits(x).length);
-  t("AC-UX-05 : aucun terme interdit dans les vues des 122 spots", ko.length === 0, ko.slice(0, 3).join(" | "));
+  t("AC-UX-05 : aucun terme interdit dans les vues des 123 spots", ko.length === 0, ko.slice(0, 3).join(" | "));
   t("SEC : aucun « Non recommandé » ne remonte dans le Top ni dans « à vérifier »", ![...J.top, ...J.aVerifier].some((v) => v.securite.libelle === "Non recommandé"));
 }
 
@@ -195,7 +195,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 {
   const dossier = "data/spots/fiches/", fiches = fs.readdirSync(new URL(`../${dossier}`, import.meta.url)).map((f) => JSON.parse(fs.readFileSync(new URL(`../${dossier}${f}`, import.meta.url), "utf8")));
   const raison = (f) => securite({ ...entreesFiche(lireFiche(f)) }).raisons.filter((r) => r.regle === "isolement").map((r) => raisonAVerifier(r.texte)).join(), contrainte = fiches.filter((f) => Array.isArray(f.safety.acces_maree?.valeur) && f.safety.acces_maree.valeur.length), inconnues = fiches.filter((f) => f.safety.acces_maree?.statut === "INCONNU");
-  t("T-AFF-08, REC-07 : contrainte de marée connue : « heure de retour non documentée » ; inconnue : « accès non documenté », sur les 122 fiches (CT-14)", contrainte.length >= 20 && contrainte.every((f) => raison(f) === "Contrainte de marée : heure de retour non documentée") && inconnues.length > 50 && inconnues.every((f) => raison(f) === "Accès selon la marée non documenté"), `${contrainte.length} ${inconnues.length}`);
+  t("T-AFF-08, REC-07 : contrainte de marée connue : « heure de retour non documentée » ; inconnue : « accès non documenté », sur les 123 fiches (CT-14)", contrainte.length >= 20 && contrainte.every((f) => raison(f) === "Contrainte de marée : heure de retour non documentée") && inconnues.length > 50 && inconnues.every((f) => raison(f) === "Accès selon la marée non documenté"), `${contrainte.length} ${inconnues.length}`);
   t("C-04, T-DON-01 : « Demain » juste la nuit d'un changement d'heure, à 23 h 30 comme à 0 h 30 (CT-25)", jourPlus(jourParis(Date.parse("2026-10-24T22:30:00Z")), 1) === "2026-10-26" && jourPlus(jourParis(Date.parse("2026-03-28T22:30:00Z")), 1) === "2026-03-29" && jourPlus("2026-12-31", 1) === "2027-01-01" && quandDe("2026-10-26", "2026-10-25") === "demain");
   t("AC-P1-03 : un créneau qui passe minuit n'est dessiné que pour sa part du jour noté (CT-25)", heuresDuCreneau({ creneau: "22:40–01:40", debutDec: -1.33, finDec: 1.67 }).join() === "0,1" && heuresDuCreneau({ creneau: "22:40–01:40", debutDec: 22.67, finDec: 25.67 }).join() === "22,23");
   const t0 = Date.parse("2026-12-16T12:00:00Z") / 1000, serie = { t: Array.from({ length: 48 }, (_, i) => t0 + i * 3600) }, d = Date.parse("2026-12-16T21:40:00Z");

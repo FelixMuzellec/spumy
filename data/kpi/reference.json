@@ -6,14 +6,14 @@
     "donnees.securite_documentee": 22,
     "donnees.credibilite": 52,
     "donnees.exactitude": 89,
-    "donnees.completude": 69.14,
+    "donnees.completude": 69.33,
     "donnees.reglementation": 72,
     "donnees.confidentialite": 100,
     "donnees.actualite": 100,
     "accessibilite.contraste_texte_min": 4.71,
     "performance.lcp_v3_max": 2820,
     "compatibilite.navigateurs": 1,
-    "donnees.spots": 122,
+    "donnees.spots": 123,
     "code.v3_complexite_non_justifiee": 0
   },
   "historique": [
@@ -220,6 +220,20 @@
         "donnees.completude": [
           69.12,
           69.14
+        ]
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "raison": "progrès ou première mesure",
+      "changements": {
+        "donnees.completude": [
+          69.14,
+          69.33
+        ],
+        "donnees.spots": [
+          122,
+          123
         ]
       }
     }
