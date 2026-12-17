@@ -335,9 +335,12 @@
   "engagement": {
    "statut": "INFÉRÉ",
    "origine": "v2",
-   "valeur": 2,
-   "texte": "Niveau d'engagement V2 : 1 facile, 2 modéré, 3 engagé.",
-   "verifie_le": null
+   "valeur": 3,
+   "texte": "Poste engagé (3) : la consigne de la fiche dit des secteurs dangereux, chute depuis la falaise ou déferlantes, comme à Lostmarc'h, déjà engagé. La V2 disait 2.",
+   "verifie_le": null,
+   "source_texte": "pecheaubar.com — « La Pêche au bar en Bretagne : Douarnenez » ; décidé par Félix, 17 déc. 2026, 11 h 06 (docs/DECISIONS_LOG.md)",
+   "decide_le": "2026-12-17",
+   "avant_v2": 2
   },
   "consignes": [
    {
@@ -537,7 +540,7 @@
    },
    "QUAL-5": {
     "ok": false,
-    "detail": "engagement 2 (jugement V2), 1 consigne sourcée sur 1, contrainte de marée non documentée, mouvements de terrain 0"
+    "detail": "engagement 3 (jugement relevé par Félix), 1 consigne sourcée sur 1, contrainte de marée non documentée, mouvements de terrain 0"
    },
    "QUAL-6": {
     "ok": true,
@@ -550,7 +553,7 @@
   },
   "raisons": [
    "QUAL-1 : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com",
-   "QUAL-5 : engagement 2 (jugement V2), 1 consigne sourcée sur 1, contrainte de marée non documentée, mouvements de terrain 0"
+   "QUAL-5 : engagement 3 (jugement relevé par Félix), 1 consigne sourcée sur 1, contrainte de marée non documentée, mouvements de terrain 0"
   ]
  }
 }

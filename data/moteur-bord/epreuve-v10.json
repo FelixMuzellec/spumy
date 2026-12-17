@@ -32,17 +32,17 @@
    "joursAvecPremier": 221,
    "memePremier": 214,
    "partMemePremier": 0.968,
-   "ecartDeRangMoyen": 0.122,
+   "ecartDeRangMoyen": 0.128,
    "rangMoyenDuPremierDeReference": 1.032,
    "memeTopPublie": 252,
    "jours": 252
   },
   "25/30": {
    "joursAvecPremier": 221,
-   "memePremier": 213,
-   "partMemePremier": 0.964,
-   "ecartDeRangMoyen": 0.152,
-   "rangMoyenDuPremierDeReference": 1.041,
+   "memePremier": 214,
+   "partMemePremier": 0.968,
+   "ecartDeRangMoyen": 0.156,
+   "rangMoyenDuPremierDeReference": 1.036,
    "memeTopPublie": 252,
    "jours": 252
   }

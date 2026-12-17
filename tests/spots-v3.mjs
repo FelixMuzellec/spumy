@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { lireFiches, texteRegistre, F_REGISTRE } from "../scripts/registre-spots.mjs";
-import { CLASSEMENT, CLASSEMENT_V3 } from "../scripts/securite-maree.mjs";
+import { CLASSEMENT, CLASSEMENT_V3, PLUS_PRUDENT } from "../scripts/securite-maree.mjs";
 import { qualifier, sourcesParSpot } from "../scripts/qualifier-fiches.mjs";
 import { texteNommeLeSpot } from "../scripts/noms.mjs";
 import { PRIVE } from "../scripts/retirer-texte-prive.mjs";
@@ -83,6 +83,15 @@ for (const { fiche: f } of fiches) {
     && v3.consignes.every((x) => f.safety.consignes.some((y) => y.texte === x.texte && y.origine === "v3" && y.sources?.length && y.sources.every((id) => ids.has(id)))));
   if (am?.valeur?.length) t(`${f.id} : contrainte de marée, fenêtre de sécurité inconnue ou sourcée`, f.windows.securite.statut === "INCONNU" || (f.windows.securite.sources?.length && f.windows.securite.verifie_le));
   if (f.photos.statut !== "INCONNU") t(`${f.id} : chaque photo gardée a sa page, sa licence libre et sa distance`, Array.isArray(f.photos.valeur) && f.photos.valeur.length > 0 && f.photos.valeur.every((p) => /^https:\/\/commons\.wikimedia\.org\//.test(p.page) && /^(CC0|Public domain|CC BY(-SA)? [0-9.]+)$/.test(p.licence) && p.distance_m <= 400));
+}
+// Une consigne de la fiche n'est jamais plus stricte que la valeur lue par le moteur (Félix, 17 déc. 2026, 11 h 06).
+{
+  const de = (id) => fiches.find(({ fiche }) => fiche.id === id)?.fiche.safety, ecrites = fiches.filter(({ fiche: f }) => f.safety.engagement.decide_le || f.safety.coef_max.decide_le).map(({ fiche }) => fiche.id).sort();
+  t("SEC-04 : les quatre fiches durcies par Félix, et elles seules, portent la valeur, sa source, sa date et la valeur V2 d'avant", ecrites.join() === Object.keys(PLUS_PRUDENT).sort().join() && Object.entries(PLUS_PRUDENT).every(([id, d]) => { const r = de(id)[d.rubrique]; return r.valeur === d.valeur && r.avant_v2 === d.avant_v2 && r.decide_le === "2026-12-17" && /décidé par Félix/.test(r.source_texte); }), ecrites.join());
+  const courant = fiches.flatMap(({ fiche: f }) => f.safety.consignes.filter((c) => c.quand?.coefAbove && /courant/i.test(c.texte)).map((c) => [f.id, f.safety.coef_max.valeur, c.quand.coefAbove]));
+  t("SEC-04 : toute consigne de courant au-delà d'un coefficient est aussi la limite du moteur, ou une limite plus basse", courant.length >= 3 && courant.every(([, max, au]) => typeof max === "number" && max <= au), JSON.stringify(courant));
+  const meme = fiches.filter(({ fiche: f }) => f.safety.consignes.some((c) => /De nombreux secteurs sont dangereux/.test(c.texte)));
+  t("SEC-04 : le même avertissement donne le même engagement (3) partout où il est écrit", meme.length >= 3 && meme.every(({ fiche: f }) => f.safety.engagement.valeur === 3), meme.map(({ fiche: f }) => `${f.id} ${f.safety.engagement.valeur}`).join());
 }
 t("revue : le nom de la commune ne nomme pas le poste (« Saint-Vaast-la-Hougue » ne nomme pas « la Hougue »)", !texteNommeLeSpot("Saint-Vaast-la-Hougue : la Hougue", "Saint-Vaast-la-Hougue : « Tour Vauban près des parcs »") && texteNommeLeSpot("Saint-Vaast-la-Hougue : la Hougue", "Saint-Vaast-la-Hougue — digue de la Hougue"));
 t("revue : aucune présence du bar « VÉRIFIÉ » sans date ni source", fiches.every(({ fiche }) => fiche.species.every((e) => e.presence?.statut !== "VÉRIFIÉ" || e.presence.verifie_le || (e.presence.sources || []).length)));

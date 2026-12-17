@@ -1,15 +1,15 @@
 {
  "//": "Audit stratifié de la phase 8 V3. Régénérer : node scripts/audit-fiches-phase-8.mjs. Lecture : docs/validation/AUDIT-FICHES-PHASE-8.md",
  "fiches": 122,
- "tirees": 109,
+ "tirees": 110,
  "strates": {
   "1-top-tier-corroboree": {
    "fiches": 3,
    "tirees": 3
   },
   "2-poste-engage": {
-   "fiches": 15,
-   "tirees": 15
+   "fiches": 17,
+   "tirees": 17
   },
   "2b-engagement-inconnu": {
    "fiches": 56,
@@ -24,28 +24,28 @@
    "tirees": 13
   },
   "6-v2-autres": {
-   "fiches": 20,
-   "tirees": 7
+   "fiches": 18,
+   "tirees": 6
   }
  },
  "constatsParCode": {
   "P": 32,
-  "S": 62,
+  "S": 61,
   "D": 0,
   "M": 56,
-  "G": 109,
+  "G": 110,
   "C": 0,
-  "I": 3,
+  "I": 2,
   "T": 0
  },
  "phasesNonDocumentees": {
-  "haute": 97,
-  "basse": 103,
-  "montante": 60,
-  "descendante": 69
+  "haute": 96,
+  "basse": 105,
+  "montante": 59,
+  "descendante": 71
  },
  "sourcesDistinctesCitees": 296,
- "sourcesDistinctesNonEvaluees": 174,
+ "sourcesDistinctesNonEvaluees": 173,
  "sitesIsolesSurToutesLesFiches": [
   "dinan",
   "feunteunaod",
@@ -624,6 +624,41 @@
    ]
   },
   {
+   "id": "leyde",
+   "nom": "Pointe de Leydé",
+   "origine": "v2_preserved",
+   "statut": "a_verifier",
+   "strate": "2-poste-engage",
+   "phasesDocumentees": [
+    "montante",
+    "descendante"
+   ],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse"
+   ],
+   "sources": 12,
+   "corroboree": false,
+   "sourcesNonEvaluees": 2,
+   "engagement": 3,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "lostmarch",
    "nom": "Pointe de Lostmarc'h",
    "origine": "v2_preserved",
@@ -751,6 +786,41 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "trenaouret",
+   "nom": "Pointe de Trénaouret",
+   "origine": "v2_preserved",
+   "statut": "a_verifier",
+   "strate": "2-poste-engage",
+   "phasesDocumentees": [
+    "montante",
+    "descendante"
+   ],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse"
+   ],
+   "sources": 12,
+   "corroboree": false,
+   "sourcesNonEvaluees": 3,
+   "engagement": 3,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
     {
      "code": "G",
      "grave": false,
@@ -4198,33 +4268,28 @@
    ]
   },
   {
-   "id": "minou",
-   "nom": "Pointe du Petit Minou",
+   "id": "morgat",
+   "nom": "Pointe de Morgat",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
    "phasesDocumentees": [
-    "basse",
-    "descendante"
-   ],
-   "phasesNonDocumentees": [
     "haute",
     "montante"
    ],
-   "sources": 12,
-   "corroboree": false,
-   "sourcesNonEvaluees": 2,
+   "phasesNonDocumentees": [
+    "basse",
+    "descendante"
+   ],
+   "sources": 15,
+   "corroboree": true,
+   "sourcesNonEvaluees": 3,
    "engagement": 2,
    "consignes": 1,
    "consignesSourcees": 1,
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "S",
-     "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
-    },
     {
      "code": "G",
      "grave": false,
@@ -4233,8 +4298,8 @@
    ]
   },
   {
-   "id": "trepasses",
-   "nom": "Baie des Trépassés",
+   "id": "trezbellec",
+   "nom": "Plage de Trez Bellec",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
@@ -4249,16 +4314,16 @@
    "sources": 13,
    "corroboree": false,
    "sourcesNonEvaluees": 4,
-   "engagement": 2,
-   "consignes": 1,
-   "consignesSourcees": 1,
+   "engagement": 1,
+   "consignes": 0,
+   "consignesSourcees": 0,
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
     {
      "code": "S",
      "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:peche-rando-bar"
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
     },
     {
      "code": "G",
@@ -4303,8 +4368,8 @@
    ]
   },
   {
-   "id": "primel",
-   "nom": "Pointe de Primel",
+   "id": "rospico",
+   "nom": "Pointe de Rospico",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
@@ -4316,9 +4381,9 @@
     "basse",
     "descendante"
    ],
-   "sources": 14,
+   "sources": 10,
    "corroboree": false,
-   "sourcesNonEvaluees": 4,
+   "sourcesNonEvaluees": 1,
    "engagement": 2,
    "consignes": 1,
    "consignesSourcees": 1,
@@ -4338,21 +4403,21 @@
    ]
   },
   {
-   "id": "trenaouret",
-   "nom": "Pointe de Trénaouret",
+   "id": "trevignon",
+   "nom": "Pointe de Trévignon",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
    "phasesDocumentees": [
-    "montante",
-    "descendante"
+    "haute",
+    "montante"
    ],
    "phasesNonDocumentees": [
-    "haute",
-    "basse"
+    "basse",
+    "descendante"
    ],
-   "sources": 12,
-   "corroboree": false,
+   "sources": 14,
+   "corroboree": true,
    "sourcesNonEvaluees": 3,
    "engagement": 2,
    "consignes": 1,
@@ -4360,11 +4425,6 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "S",
-     "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
-    },
     {
      "code": "G",
      "grave": false,
@@ -4404,46 +4464,6 @@
      "code": "G",
      "grave": false,
      "texte": "accès selon la marée inconnu"
-    }
-   ]
-  },
-  {
-   "id": "feunteunaod",
-   "nom": "Feunteun Aod",
-   "origine": "v2_preserved",
-   "statut": "a_verifier",
-   "strate": "6-v2-autres",
-   "phasesDocumentees": [
-    "montante",
-    "descendante"
-   ],
-   "phasesNonDocumentees": [
-    "haute",
-    "basse"
-   ],
-   "sources": 12,
-   "corroboree": false,
-   "sourcesNonEvaluees": 2,
-   "engagement": 2,
-   "consignes": 1,
-   "consignesSourcees": 1,
-   "contrainteMaree": false,
-   "fenetreSecurite": false,
-   "constats": [
-    {
-     "code": "S",
-     "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
-    },
-    {
-     "code": "G",
-     "grave": false,
-     "texte": "accès selon la marée inconnu"
-    },
-    {
-     "code": "I",
-     "grave": false,
-     "texte": "site isolé (secours plus lents) : attention accrue"
     }
    ]
   }

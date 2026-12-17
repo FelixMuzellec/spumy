@@ -131,19 +131,23 @@ const fermeturesDe = (r) => { const p = connue(r)?.fermetures; return Array.isAr
 /** L'accès du spot est-il fermé ce jour-là (bornes comprises ; une période peut passer le Nouvel An) ? @param {Pick<SpotV3, "fermetures">} s @param {string} dateISO */
 export const accesFermeLe = (s, dateISO) => { const j = dateISO.slice(5); return (s.fermetures ?? []).some(({ du, au }) => (du <= au ? j >= du && j <= au : j >= du || j <= au)); };
 
+/** Abri de la houle du large : seulement une décision écrite (Félix, 17 déc. 2026, 10 h 14). @param {any} r */
+const abriHouleDe = (r) => r?.statut === "DÉCIDÉ" && r.valeur === true;
+/** @param {unknown} v @returns {string | null} */
+const texteOuNul = (v) => (typeof v === "string" ? v : null);
+
 /** @param {any} f fiche V3 @returns {SpotV3} */
 export function lireFiche(f) {
   const C = f.conditions || {}, lat = f.coordinates?.lat, lon = f.coordinates?.lon;
   return {
     id: f.id, nom: f.name, lat, lon,
-    ...regimeDe(f.environment?.milieu), rade: null, abriHoule: f.environment?.abri_houle?.statut === "DÉCIDÉ" && f.environment.abri_houle.valeur === true,
+    ...regimeDe(f.environment?.milieu), rade: null, abriHoule: abriHouleDe(f.environment?.abri_houle),
     exposes: angles(connue(C.defavorables)?.exposition_deg), abrites: angles(connue(C.favorables)?.abri_deg),
     azimutCoteDeg: azimutDe(f.environment?.azimut_cote_deg), fermetures: fermeturesDe(f.access?.restrictions),
     plageCoef: plageDe(f.tide_approaches?.coefficients),
     ...securiteDe(f.safety || {}, f.windows), ...qualiteDe(f),
     cotentin: auCotentin(lat, lon), fenetres: fenetresDe(f.tide_approaches), origine: f.origin,
-    portMaree: typeof connue(f.tide_approaches?.port_maree) === "string" ? connue(f.tide_approaches.port_maree) : null,
-    guideV2: typeof f.legacy?.guide === "string" ? f.legacy.guide : null,
+    portMaree: texteOuNul(connue(f.tide_approaches?.port_maree)), guideV2: texteOuNul(f.legacy?.guide),
   };
 }
 

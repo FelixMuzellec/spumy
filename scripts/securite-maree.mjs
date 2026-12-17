@@ -96,6 +96,23 @@ const ajouterConsignes = (f) => {
   if (FENETRES_PHASE7[f.id]) f.windows.securite = FENETRES_PHASE7[f.id];
 };
 const JOUR = "2026-11-23";
+/**
+ * Fiches dont la consigne était plus stricte que la valeur lue par le moteur : la plus prudente l'emporte (Félix, 17 déc. 2026, 11 h 06,
+ * docs/DECISIONS_LOG.md). `avant_v2` garde la valeur V2 ; null : la V2 n'en avait pas.
+ */
+const DECISION = "décidé par Félix, 17 déc. 2026, 11 h 06 (docs/DECISIONS_LOG.md)";
+const ENGAGE = { rubrique: "engagement", valeur: 3, avant_v2: 2, texte: "Poste engagé (3) : la consigne de la fiche dit des secteurs dangereux, chute depuis la falaise ou déferlantes, comme à Lostmarc'h, déjà engagé. La V2 disait 2.", source_texte: `pecheaubar.com — « La Pêche au bar en Bretagne : Douarnenez » ; ${DECISION}` };
+export const PLUS_PRUDENT = {
+  kernic: { rubrique: "coef_max", valeur: 95, avant_v2: null, texte: "Non recommandé au-dessus du coefficient 95 : courant violent à l'entrée étroite de la baie. La V2 n'avait aucun maximum.", source_texte: `roscoff-tourisme.com — « Plouescat grandeur nature » · seuil déduit ; ${DECISION}` },
+  carteret: { rubrique: "coef_max", valeur: 90, avant_v2: 108, texte: "Non recommandé au-dessus du coefficient 90 : courant très fort. La V2 s'arrêtait à 108.", source_texte: `despoissonssigrands.com (sortie en bateau, spots du nord), appliqué à Carteret par extrapolation ; ${DECISION}` },
+  leyde: ENGAGE,
+  trenaouret: ENGAGE,
+};
+/** @param {any} f fiche, modifiée sur place */
+export function appliquerPlusPrudent(f) {
+  const d = PLUS_PRUDENT[f.id]; if (!d) return;
+  f.safety[d.rubrique] = { statut: "INFÉRÉ", origine: "v2", valeur: d.valeur, texte: d.texte, verifie_le: null, source_texte: d.source_texte, decide_le: "2026-12-17", avant_v2: d.avant_v2 };
+}
 const LIBELLE = {
   praticable_a_basse_mer_seulement: "accès praticable seulement autour de la basse mer",
   isolement_au_flot: "le flot peut couper le retour",
@@ -142,6 +159,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       bilan.non_documente = (bilan.non_documente || 0) + 1;
     }
     ajouterConsignes(f);
+    appliquerPlusPrudent(f);
     const q = qualite(f); f.quality.inconnus = q.inconnus; f.quality.completude = q.completude;
     fs.writeFileSync(path.join(DIR_FICHES, fichier), JSON.stringify(f, null, 1) + "\n");
   }

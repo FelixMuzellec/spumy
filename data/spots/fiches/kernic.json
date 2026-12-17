@@ -384,9 +384,14 @@
    "verifie_le": null
   },
   "coef_max": {
-   "statut": "INCONNU",
+   "statut": "INFÉRÉ",
    "origine": "v2",
-   "raison": "Aucun coefficient maximal dans la fiche V2."
+   "valeur": 95,
+   "texte": "Non recommandé au-dessus du coefficient 95 : courant violent à l'entrée étroite de la baie. La V2 n'avait aucun maximum.",
+   "verifie_le": null,
+   "source_texte": "roscoff-tourisme.com — « Plouescat grandeur nature » · seuil déduit ; décidé par Félix, 17 déc. 2026, 11 h 06 (docs/DECISIONS_LOG.md)",
+   "decide_le": "2026-12-17",
+   "avant_v2": null
   },
   "acces_maree": {
    "statut": "INFÉRÉ",
@@ -555,13 +560,12 @@
  "quality": {
   "statut": "a_verifier",
   "derniere_verification": "2026-11-23",
-  "completude": 0.8,
+  "completude": 0.82,
   "inconnus": [
    "access.difficulte",
    "access.restrictions",
    "tide_approaches.basse",
    "tide_approaches.descendante",
-   "safety.coef_max",
    "safety.mouvements_terrain",
    "windows.habituelles",
    "windows.securite",

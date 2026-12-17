@@ -493,6 +493,20 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("K-22, T-PERF-04 : créneaux gardés : égaux au calcul direct, 30 spots, trois jours, deux lectures", [1, 2].every(() => ["2026-12-17", "2026-10-25", "2026-06-29"].every((d) => l.every((s) => JSON.stringify(creneauxGardes(s, d, R)) === JSON.stringify(creneauxDuJour(s, d, R))))));
 }
 
+// ——— Consigne la plus prudente de la fiche (Félix, 17 déc. 2026, 11 h 06) : Kernic, Carteret, Leydé, Trénaouret ———
+{
+  const R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8")), lire = (/** @type {string} */ id) => lireFiche(JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../data/spots/fiches/${id}.json`, import.meta.url)), "utf8")));
+  const jours = Array.from({ length: 60 }, (_, k) => new Date(Date.UTC(2026, 11, 17 + k)).toISOString().slice(0, 10)), eau = (/** @type {any} */ x) => x.regle === "courant" && x.etat === "DANGER";
+  for (const [id, max] of /** @type {[string, number][]} */ ([["kernic", 95], ["carteret", 90]])) {
+    let au = 0, sous = 0, faux = 0; const s = lire(id);
+    for (const d of jours) { const coefs = new Map(creneauxDuJour(s, d, R).creneaux.map((c) => [c.debutMs, c.coef])); for (const c of M.evaluerJournee(s, d, { registre: R, serie: null, maintenantMs: Date.parse(`${d}T06:00:00Z`) }).creneaux) { const x = c.ev.securite.raisons.some(eau), k = coefs.get(c.debutMs); if (k == null) continue; if (k > max) { au++; if (!x || c.ev.securite.etat !== "DANGER" && c.ev.securite.etat !== "BLOCKED") faux++; } else { sous++; if (x) faux++; } } }
+    t(`SEC-04, T-SEC-01 : ${id} : 60 jours : « Non recommandé » au-dessus du coefficient ${max}, jamais pour ce motif en dessous`, s.coefMaxDur === max && au > 5 && sous > 20 && faux === 0, `${au} au-dessus, ${sous} au plus, ${faux} faux`);
+  }
+  const calme = { ventMs: 3, ventHeuresMs: [3], rafalesMs: [4], directionConnue: true, houleM: [0.5], houleConnue: true, coef: 60, nuit: false };
+  for (const id of ["leyde", "trenaouret"]) { const s = lire(id), e = (/** @type {any} */ o) => M.securite({ ...entreesFiche(s), ...calme, ...o });
+    t(`SEC-04, T-SEC-01 : ${id} : poste engagé comme Lostmarc'h : nuit, houle au-dessus de son maximum et houle inconnue « Non recommandé » ; de jour par temps calme, aucun danger`, s.engagement === 3 && lire("lostmarch").engagement === 3 && e({ nuit: true }).etat === "DANGER" && e({ houleM: [(s.houleMaxM ?? 0) + 0.1] }).etat === "DANGER" && e({ houleM: [null], houleConnue: false }).etat === "DANGER" && !e({}).raisons.some((x) => x.etat === "DANGER") && e({}).prudences.some((x) => /poste engagé/.test(x.texte))); }
+}
+
 // ——— Poste recouvert à marée haute, ou atteint à basse mer seulement (Félix, 17 déc. 2026, 10 h 30) ———
 {
   const { pleineMerPendant } = await import("../src/bord/v3/fiche.js"), R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8"));
