@@ -14,7 +14,7 @@ import { km } from "../../core/routage/routage.js";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
 import { estPerso } from "./mes-spots.js";
-import { grouper, zoomDuGroupe } from "./disposition.js";
+import { caler, grouper, placerNoms, zoomDuGroupe } from "./disposition.js";
 import { DEGRADE } from "./meteo-donnees.js";
 import { cleDeVue, garderVue, vueGardee } from "./visite.js";
 
@@ -62,6 +62,16 @@ function largeurNom(nom) {
   return w;
 }
 
+/** Hauteur de la légende fermée et de l'attribution, selon la largeur de l'écran. @param {number} w @param {boolean} meteo */
+const basFerme = (w, meteo) => (meteo ? (w < 375 ? 134 : 110) : w < 375 ? 116 : w <= 480 ? 98 : 84);
+/** Zones de la carte prises par l'en-tête, les boutons et la légende. @param {{ w: number, h: number }} t @param {HTMLElement | null} haut @param {number} basLegende @param {boolean} meteo @param {number} [sous] une pastille peut passer un peu sous le bord de l'en-tête quand on déplace la carte ; au cadrage, jamais (8) @returns {number[][]} */
+const zonesPrises = ({ w, h }, haut, basLegende, meteo, sous = 18) => [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN) - sous], [w - 76, h - (meteo ? 230 : 290), w, h], [0, h - basLegende, 172, h]];
+
+const xy = (/** @type {{ x: number, y: number }} */ p) => ({ x: p.x, y: p.y });
+
+/** Nom d'un spot à la place calculée (`placerNoms`) ; rien sans place. @param {{ nom: string, place?: import("./disposition.js").Place | null }} p */
+const Nom = ({ nom, place }) => (place ? <span className={`nm ${place.cote}`} style={/** @type {any} */ ({ "--dx": `${place.dx}px` })} aria-hidden="true">{nom}</span> : null);
+
 export function Pastille({ v, choisi, surChoix, cote = null, decor = false }) {
   const f = v.fav, nr = f.pastille.barre, danger = dangerAvere(v);
   const palier = f.palier && f.pastille.anneau === "palier" && !nr ? f.palier : null;
@@ -79,7 +89,7 @@ export function Pastille({ v, choisi, surChoix, cote = null, decor = false }) {
       </svg>
       <span className={`v num${mot ? " mot" : ""}`}>{f.pastille.texte}</span>
       {danger && <span className="badge-warn bang" aria-hidden="true">!</span>}
-      {cote && <span className={`nm ${cote}`} aria-hidden="true">{v.nom}</span>}
+      <Nom nom={v.nom} place={cote} />
     </Balise>
   );
 }
@@ -181,12 +191,19 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const bornes = useCallback((/** @type {L.Map} */ m) => {
     const pts = [[pos.lat, pos.lon], ...cadres.map((v) => [v.lat, v.lon])], zone = L.latLngBounds(/** @type {any} */ (pts));
     const hg = L.point(28, (haut.current ? haut.current.offsetTop + haut.current.offsetHeight : TOP_MIN) + 40), bd = L.point(104, meteo ? 136 : 110);
-    return { zone, hg, bd, zoom: pts.length === 1 ? 11 : Math.min(13, m.getBoundsZoom(zone, false, hg.add(bd))) };
+    const zoom = pts.length === 1 ? 11 : Math.min(13, m.getBoundsZoom(zone, false, hg.add(bd))), t = m.getSize();
+    // Plus près, si chaque pastille y tient en entier dans la partie libre de la carte (petit téléphone : un cran de plus, moins de groupes).
+    for (let q = Math.min(13, zoom + 2); pts.length > 1 && q > zoom; q--) {
+      const d = caler(pts.map((p) => m.project(/** @type {any} */ (p), q)), { w: t.x, h: t.y }, zonesPrises({ w: t.x, h: t.y }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8));
+      if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) };
+    }
+    return { zone, hg, bd, zoom, centre: null };
   }, [pos, cadres]); // eslint-disable-line react-hooks/exhaustive-deps
   const cadrer = useCallback(() => {
     const m = carte.current; if (!m || !pos) return;
     const b = bornes(m); zoomCadre.current = { zoom: b.zoom, auto: true }; setLoin(false);
     if (cadres.length === 0) m.setView([pos.lat, pos.lon], 11, { animate: false });
+    else if (b.centre) m.setView(b.centre, b.zoom, { animate: false });
     else m.fitBounds(b.zone, { paddingTopLeft: b.hg, paddingBottomRight: b.bd, maxZoom: 13, animate: false });
   }, [pos, cadres, bornes]);
   // Plus loin qu'1 h : dès qu'on dézoome sous le cadrage de départ, ou qu'on déplace la carte de plus de la moitié de l'écran.
@@ -240,8 +257,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Une pastille (ou un groupe) est dessinée si son centre est dans la vue : en dézoomant, les spots plus loin entrent.
   // Sous l'en-tête, les boutons ou la légende, elle serait hors d'atteinte : elle n'est ni dessinée ni comptée, déplacer la carte la montre.
   const lg = /** @type {HTMLElement | null} */ (boite.current?.parentElement?.querySelector(".lg-btn") ?? null), lgHaut = lg ? taille.h - (lg.getBoundingClientRect().top - (boite.current?.getBoundingClientRect().top ?? 0)) : 0;
-  const basLegende = lgHaut > 150 ? lgHaut : meteo ? (taille.w < 375 ? 134 : 110) : taille.w < 375 ? 116 : taille.w <= 480 ? 98 : 84;
-  const couverts = taille.w ? [[0, 0, haut.current ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 18], [taille.w - 76, taille.h - (meteo ? 230 : 290), taille.w, taille.h], [0, taille.h - basLegende, 172, taille.h]] : [];
+  const basLegende = lgHaut > 150 ? lgHaut : basFerme(taille.w, !!meteo);
+  const couverts = taille.w ? zonesPrises(taille, haut.current, basLegende, !!meteo) : [];
   const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
   const dessinees = (/** @type {"tous" | "favorables" | "mine"} */ k) => (taille.w && m ? places[k].map(aEcran).filter(dansVue) : []);
   const visibles = dessinees(/** @type {any} */ (filtre));
@@ -278,38 +295,31 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Toucher un groupe (Félix, 17 déc. 2026, 10 h 02) : la carte zoome jusqu'à séparer ses spots ; encore groupés au zoom maximal, leur liste s'ouvre.
   const ouvrirGroupe = (/** @type {{ items: any[] }} */ G) => {
     const mm = carte.current; if (!mm) return; setChoisi(null);
-    const zone = L.latLngBounds(G.items.map((v) => [v.lat, v.lon])), hg = L.point(40, TOP + 30), bd = L.point(104, Math.max(basLegende + 40, meteo ? 136 : 110)), max = mm.getMaxZoom(); // ni sous l'en-tête, ni sous la légende, ni sous les boutons
-    const cible = zoomDuGroupe(G.items, mm.getZoom(), mm.getBoundsZoom(zone, false, hg.add(bd)), max, (v, q) => mm.project([v.lat, v.lon], q));
+    // Partie de la carte où une pastille est dessinée en entier : ni sous l'en-tête, ni sous la légende, ni sous les boutons.
+    const max = mm.getMaxZoom(), t = mm.getSize(), zones = zonesPrises({ w: t.x, h: t.y }, haut.current, basLegende, !!meteo, 8), z0 = mm.getZoom();
+    // À ce zoom, un spot du groupe peut rejoindre un voisin mieux noté : c'est la pastille où il sera dessiné qui doit tenir, sinon il disparaîtrait avec elle.
+    const dans = new Set(G.items.map((v) => v.id)), tetes = (/** @type {number} */ q) => grouper(montres.map((v) => ({ ...v, ...xy(mm.project([v.lat, v.lon], q)) }))).filter((g) => g.items.some((v) => dans.has(v.id)));
+    const place = (/** @type {number} */ q) => caler(tetes(q), { w: t.x, h: t.y }, zones);
+    let tient = z0; while (tient < max && place(tient + 1)) tient++;
+    const cible = zoomDuGroupe(G.items, z0, tient, max, (v, q) => mm.project([v.lat, v.lon], q));
     if (cible === null) { setDeplie(G.items[0].id); return; }
     setDeplie(null); setVoix(`Carte rapprochée sur ${G.items.length} spots : ${G.items.map((v) => v.nom).join(", ")}`);
     // Au clavier, le groupe disparaît : le focus passe à son spot le mieux noté.
     const tete = G.items[0].id, clavier = boite.current?.parentElement?.querySelector(".cluster:focus-visible") != null;
     if (clavier) mm.once("moveend", () => setTimeout(() => { const e = [...(boite.current?.parentElement?.querySelectorAll(".mk6 .ring") ?? [])].find((x) => /** @type {HTMLElement} */ (x).dataset.spot === tete || (/** @type {HTMLElement} */ (x).dataset.groupe ?? "").split("+").includes(tete)); /** @type {HTMLElement | undefined} */ (e)?.focus(); }, 60));
-    // Centré sur le groupe ; sur un petit écran, si son spot le mieux noté sortait de la partie libre de la carte, c'est lui qui est centré.
-    const place = hg.subtract(bd).divideBy(2), p0 = mm.project([G.items[0].lat, G.items[0].lon], cible); let centre = mm.project(zone.getCenter(), cible).subtract(place);
-    const t = mm.getSize(), y = p0.y - centre.y + t.y / 2, x = p0.x - centre.x + t.x / 2; if (x < 30 || x > t.x - 104 || y < TOP + 10 || y > t.y - bd.y) centre = p0.subtract(place);
+    // Le groupe entier dans la partie libre ; s'il n'y tient pas, son spot le mieux noté, puis tous ceux qui tiennent avec lui.
+    let d = place(cible);
+    if (!d) { /** @type {{ x: number, y: number }[]} */ let la = []; for (const g of tetes(cible)) { const avec = [...la, g], e = caler(avec, { w: t.x, h: t.y }, zones); if (e) { la = avec; d = e; } } }
+    if (!d) return;
+    const centre = L.point(t.x / 2 - d.x, t.y / 2 - d.y);
     mm.setView(mm.unproject(centre, cible), cible, { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
   };
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
-  // Noms des spots (prototype validé, geomap.jsx) : à gauche, sinon à droite, sinon cachés ; jamais sur une pastille, un autre
-  // nom, l'en-tête, les boutons ou la légende (MAP-03 : aucun chevauchement illisible). Le spot choisi d'abord, puis les meilleures notes.
-  /** @type {Record<string, "left" | "right" | "bas" | "dessus">} */
-  const cotes = {};
-  if (taille.w) {
-    const R = 24, kn = grandNom(), boites = visibles.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R]);
-    boites.push([0, 0, taille.w, TOP - 8], [taille.w - 70, taille.h - 290, taille.w, taille.h], [0, taille.h - basLegende, 168, taille.h]);
-    if (ref) boites.push([ref.x - 10, ref.y - 10, ref.x + 10, ref.y + 10]); // le point de ta position reste lisible
-    const touche = (/** @type {number[]} */ b) => boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
-    for (const G of [...visibles].sort((a, b) => rang(b) - rang(a))) {
-      const w = largeurNom(G.items[0].nom) + (G.items.length > 1 ? 12 : 0), g = [G.x - R - 9 - w, G.y - 11 * kn, G.x - R - 8, G.y + 11 * kn], d = [G.x + R + 8, G.y - 11 * kn, G.x + R + 9 + w, G.y + 11 * kn];
-      // À gauche, à droite, sinon dessous ou dessus : la place manque vite sur un téléphone, et les mieux notés passent d'abord.
-      const L2 = largeurNom(G.items[0].nom) / 2, sous = G.y + R + (G.items.length > 1 ? 9 : 3), bas = [G.x - L2, sous, G.x + L2, sous + 20 * kn], dessus = [G.x - L2, G.y - R - 3 - 20 * kn, G.x + L2, G.y - R - 3], dans = (/** @type {number[]} */ b) => b[0] >= 4 && b[2] <= taille.w - 4;
-      const cote = g[0] >= 4 && !touche(g) ? "left" : d[2] < taille.w - 74 && !touche(d) ? "right" : dans(bas) && !touche(bas) ? "bas" : dans(dessus) && !touche(dessus) ? "dessus" : null;
-      if (cote) { cotes[G.items[0].id] = cote; boites.push({ left: g, right: d, bas, dessus }[cote]); }
-    }
-  }
+  // Noms des spots (prototype validé, geomap.jsx ; disposition.js) : le spot choisi d'abord, puis les meilleures notes (MAP-03).
+  const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
+  const prises = [[0, 0, taille.w, TOP - 8], [taille.w - 70, taille.h - 290, taille.w, taille.h], [0, taille.h - basLegende, 168, taille.h], ...(ref ? [[ref.x - 10, ref.y - 10, ref.x + 10, ref.y + 10]] : [])]; // en-tête, boutons, légende, ta position
+  const cotes = taille.w ? placerNoms([...visibles].sort((a, b) => rang(b) - rang(a)), { largeur: taille.w, prises, largeurNom, k: grandNom() }) : {};
   const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", n.mine]]);
 
   return (
@@ -328,7 +338,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
                 <svg className="arc" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" className="track" /><circle cx="24" cy="24" r="21" className="val" pathLength="100" strokeDasharray={`${G.items[0].fav.nombre ?? 0} 100`} /></svg>
                 <span className={`v num${/^[\d–≥ ]+$/.test(G.items[0].fav.pastille.texte) ? "" : " mot"}`}>{G.items[0].fav.pastille.texte}</span><span className="more6 num" aria-hidden="true">+{G.items.length - 1}</span>
                 {tousMal && <span className="badge-warn bang" aria-hidden="true">!</span>}
-                {cotes[G.items[0].id] && <span className={`nm ${cotes[G.items[0].id]}`} aria-hidden="true">{G.items[0].nom}</span>}
+                <Nom nom={G.items[0].nom} place={cotes[G.items[0].id]} />
               </button>
             </div>
           ); })}

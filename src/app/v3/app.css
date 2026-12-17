@@ -290,5 +290,5 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .rc-name a { text-decoration: none; }
 .skel-ecran { height: 320px; } .skel-statut { height: 150px; }   /* classes, pas d'attribut style : la politique de sécurité le refuse dans la coquille */
 .carte-v3 .cluster .nm.right { left: calc(100% + 21px); }   /* le nom passe à côté du « +N » */
-.carte-v3 .ring .nm.bas, .carte-v3 .ring .nm.dessus { left: 50%; transform: translateX(-50%); } .carte-v3 .ring .nm.bas { top: calc(100% + 3px); } .carte-v3 .ring.cluster .nm.bas { top: calc(100% + 9px); } .carte-v3 .ring .nm.dessus { top: auto; bottom: calc(100% + 3px); }
+.carte-v3 .ring .nm.bas, .carte-v3 .ring .nm.dessus { left: 50%; transform: translateX(calc(-50% + var(--dx, 0px))); } .carte-v3 .ring .nm.bas { top: calc(100% + 3px); } .carte-v3 .ring.cluster .nm.bas { top: calc(100% + 9px); } .carte-v3 .ring .nm.dessus { top: auto; bottom: calc(100% + 3px); }
 @media (max-height: 700px) { [data-grand-texte] .mapwrap6 { height: auto; min-height: 720px; } }   /* texte doublé sur petit écran : la carte s'allonge et la page défile ; sans cela, aucun spot ne tenait entre l'en-tête et la légende */

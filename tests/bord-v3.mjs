@@ -78,6 +78,8 @@ async function ouvrir(vue, o = {}) {
   });
   if (o.horloge) await ctx.clock.install();
   const page = await ctx.newPage();
+  // Vues successives de la carte (« z,xmin,xmax,ymin,ymax »), pour distinguer une vue passée d'un préchargement.
+  await page.addInitScript(() => { const w = /** @type {any} */ (window); w.__vues = []; new MutationObserver(() => { const v = document.querySelector(".map6")?.getAttribute("data-tuiles"); if (v && w.__vues.at(-1) !== v) w.__vues.push(v); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tuiles"] }); });
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}${o.hash ?? ""}`);
@@ -87,6 +89,8 @@ const texte = (page) => page.evaluate(() => document.body.innerText);
 /** Touche les groupes l'un après l'autre (zoom, puis liste au zoom maximal) jusqu'à voir la pastille du spot ; rend le nombre de touchers. */
 const atteindre = async (page, id) => {
   for (let k = 0; k < 10; k++) {
+    // La machine de CI peut dessiner la vue suivante en retard : on attend que le spot, ou son groupe, soit là avant de conclure.
+    await page.waitForFunction((x) => !!document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${x}"]`) || [...document.querySelectorAll(".mk6 .ring.cluster")].some((e) => e.dataset.groupe.split("+").includes(x)), id, { timeout: 2500 }).catch(() => null);
     if (await page.$(`:is(.mk6, .liste-v3) .ring[data-spot="${id}"]`)) return k;
     const z = await page.getAttribute(".map6", "data-zoom");
     if (!await page.evaluate((x) => { const g = [...document.querySelectorAll(".mk6 .ring.cluster")].find((e) => e.dataset.groupe.split("+").includes(x)); g?.click(); return !!g; }, id)) return -1;
@@ -456,9 +460,10 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
     const n = [...document.querySelectorAll(".carte-v3 .ring .nm")].map(r), p = [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map(r);
     const inter = (a, b) => a[0] < b[2] - 0.5 && a[2] > b[0] + 0.5 && a[1] < b[3] - 0.5 && a[3] > b[1] + 0.5;
-    return { n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
+    const notes = [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map((e) => ({ n: parseInt(e.querySelector(".v")?.textContent ?? "", 10) || 0, nom: !!e.querySelector(".nm") })), haut = Math.max(...notes.map((x) => x.n));
+    return { mieux: notes.some((x) => x.n === haut && x.nom), n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
   });
-  t(`Carte ${nom} : noms des spots à côté des pastilles, sans chevauchement ni débordement (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : 1) && !noms.chev && !noms.dehors, JSON.stringify(noms));
+  t(`Carte ${nom} : noms des spots à côté des pastilles, le mieux noté compris, sans chevauchement ni débordement (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : nom === "390 × 844" ? 4 : 1) && noms.mieux && !noms.chev && !noms.dehors, JSON.stringify(noms));
   // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
   const attrib = await page.$eval(".attrib", (e) => { const b = e.getBoundingClientRect(); return { t: e.textContent, ok: b.width > 0 && b.bottom <= innerHeight && b.right <= innerWidth && parseFloat(getComputedStyle(e).fontSize) >= 12 }; });
   t(`T-MAP-01 ${nom} : attribution « Plan IGN » visible et lisible`, /Plan IGN/.test(attrib.t) && attrib.ok, JSON.stringify(attrib));
@@ -467,7 +472,9 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   const [zA, x0, x1, y0, y1] = (await page.getAttribute(".map6", "data-tuiles")).split(",").map(Number);
   const tq = tuiles.map((u) => { const q = new URL(u).searchParams; return { z: Number(q.get("TILEMATRIX")), x: Number(q.get("TILECOL")), y: Number(q.get("TILEROW")) }; });
   const maxTuiles = (Math.ceil(vue.width / 256) + 1) * (Math.ceil(vue.height / 256) + 1);
-  const horsVue = tq.filter((q) => q.z === zA && (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1));
+  // Une tuile d'une vue déjà montrée au même zoom (la carte se recadre quand d'autres spots arrivent) n'est pas un préchargement : chaque vue est relevée.
+  const vuesVues = (await page.evaluate(() => /** @type {any} */ (window).__vues)).map((v) => v.split(",").map(Number)).concat([[zA, x0, x1, y0, y1]]), dansUneVue = (q) => vuesVues.some((v) => q.z === v[0] && q.x >= v[1] && q.x <= v[2] && q.y >= v[3] && q.y <= v[4]);
+  const horsVue = tq.filter((q) => q.z === zA && !dansUneVue(q));
   // Autres zooms : vues passées (position, puis cadrage), deux écrans au plus chacun ; la machine de CI peut en compter deux.
   const parZ = Object.entries(tq.reduce((a, q) => ({ ...a, [q.z]: (a[q.z] ?? 0) + 1 }), {})).filter(([z]) => Number(z) !== zA).map(([, n]) => n);
   t(`T-MAP-01 ${nom} : tuiles Plan IGN de la vue seulement, aucun préchargement`, tq.some((q) => q.z === zA) && horsVue.length === 0 && parZ.every((n) => n <= 2 * maxTuiles), `${tq.length} tuiles, ${horsVue.length} hors de la vue, autres zooms ${parZ}, ${2 * maxTuiles} au plus chacun`);
@@ -1054,6 +1061,15 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
   t(`T-SRV-01 ${nom} : aucune erreur de programme`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
+// Groupes ailleurs que sur la Carte à 390 px (T-AFF-09, C-22) : Météo avec l'alerte de vent fort, et petit téléphone. À 390 px : trois touchers au plus. À 320 px,
+// la partie libre de la carte est si petite que le zoom avance d'un cran par toucher : cinq au plus, écart dit dans PHASE-10-CONTROLE.md et soumis à Félix.
+for (const [quoi, hash, vue, max, o] of [["Météo 390 × 844, alerte de vent fort", "#meteo", { width: 390, height: 844 }, 3, { tempete: () => true }], ["Carte 320 × 568", "#carte", { width: 320, height: 568 }, 5, {}]]) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, reduit: true, hash, fiches: completer(() => true), ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(700);
+  const vue0 = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300); }; await vue0();
+  const ids = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].flatMap((e) => e.dataset.groupe.split("+"))), k = []; for (const id of ids) { k.push([id, await atteindre(page, id)]); await vue0(); }
+  const ko = k.filter(([, n]) => n < 1 || n > max); t(`T-AFF-09, C-22 ${quoi} : chaque spot groupé est atteint en touchant, en ${max} touchers au plus`, ids.length > 10 && ko.length === 0, ko.join(" ; ")); await ctx.close();
+}
+
 // Consignes toujours visibles (CT-09), fiche sans position (CT-15), jauge et niveaux (CT-17).
 {
   const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { hash: "#spot=callot" });
@@ -1096,18 +1112,27 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   t(`V3-028, couleur d'accent (Félix, 17 déc. 2026, « Marine »), thème ${scheme === "light" ? "clair" : "foncé"} : la bonne à chaque endroit, Journal compris`, faux.length === 0, faux.join(" ; ")); await ctx.close();
 }
 
-// Poste recouvert à marée haute (Félix, 17 déc. 2026, 10 h 30) : « Non recommandé » avec l'heure de pleine mer, à Home, sur la Carte, dans la fiche et la comparaison.
+// Poste recouvert à marée haute (Félix, 17 déc. 2026, 10 h 30), consigne la plus prudente de la fiche (Félix, 17 déc. 2026, 11 h 06 : Kernic, coefficient ;
+// Leydé, poste engagé) : « Non recommandé » avec sa raison, à Home, sur la Carte, dans la fiche et la comparaison. Leydé garde son engagement réel (3) : houle de
+// 0,5 m pour 0,3 m admis ; à l'engagement 2 d'avant, ce ne serait qu'une alerte.
 {
-  const ID = "bendy", sub = (l) => l.map((f) => (f.id !== ID ? f : { ...f, safety: { ...f.safety, acces_maree: { statut: "INFÉRÉ", origine: "v3", valeur: ["submersible_a_pleine_mer"], texte: "essai" } },
-    tide_approaches: { ...f.tide_approaches, basse: { statut: "INCONNU", origine: "v3", raison: "essai" }, montante: { statut: "INCONNU", origine: "v3", raison: "essai" }, descendante: { statut: "INCONNU", origine: "v3", raison: "essai" }, haute: { statut: "INFÉRÉ", origine: "v3", texte: "essai", valeur: [{ id: "pm", reference: "PM", debut_h: -1, fin_h: 1, priorite: "prime" }] } } }));
-  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, fiches: sub }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
-  const home = await page.$$eval("article.rc .rc-name a", (l) => l.map((e) => e.getAttribute("href"))), RAISON = /pleine mer à \d{2}:\d{2} \(coefficient \d+\) pendant le créneau : poste recouvert à marée haute/i;
-  t("SEC-04, REC-05 : Home : poste recouvert à la pleine mer du créneau : jamais parmi les cartes", home.length > 0 && !home.some((h) => h.endsWith(ID)), home.join());
-  await aller(page, `carte=${ID}`, 1500); const carte = { n: await page.$eval(`:is(.mk6, .liste-v3) .ring[data-spot="${ID}"]`, (e) => `${e.className} ${e.getAttribute("aria-label")}`).catch(() => "absent"), b: await page.textContent(".pop6:not(.liste-v3)").catch(() => "") };
-  t("SEC-04, MAP-04 : Carte : pastille barrée avec « ! », bulle avec la raison", /\bnr\b/.test(carte.n) && /danger : non recommandé/.test(carte.n) && RAISON.test(carte.b), JSON.stringify(carte));
-  await aller(page, `spot=${ID}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const fi = await texte(page); t("SEC-04, AC-P3-01 : fiche : « Non recommandé » et l'heure de pleine mer, sans rien ouvrir", /Non recommandé/.test(fi) && RAISON.test(fi), fi.slice(0, 400));
-  await aller(page, `comparer=${ID},${home[0].replace(/^.*=/, "")}`, 900); const co = await page.textContent(".comparer-v3"); t("SEC-04, T-CMP-01 : comparaison : « Non recommandé » face à l'autre spot", /SécuritéNon recommandé/.test(co), co.slice(0, 300));
-  await ctx.close();
+  const inconnue = { statut: "INCONNU", origine: "v3", raison: "essai" }, sur = (id, f) => (l) => l.map((x) => (x.id === id ? f(x) : x));
+  const CAS = [
+    ["bendy", "poste recouvert à la pleine mer du créneau", /pleine mer à \d{2}:\d{2} \(coefficient \d+\) pendant le créneau : poste recouvert à marée haute/i, (f) => ({ ...f, safety: { ...f.safety, acces_maree: { statut: "INFÉRÉ", origine: "v3", valeur: ["submersible_a_pleine_mer"], texte: "essai" } },
+      tide_approaches: { ...f.tide_approaches, basse: inconnue, montante: inconnue, descendante: inconnue, haute: { statut: "INFÉRÉ", origine: "v3", texte: "essai", valeur: [{ id: "pm", reference: "PM", debut_h: -1, fin_h: 1, priorite: "prime" }] } } })],
+    ["kernic", "coefficient au-dessus du maximum de la fiche", /coefficient \d+ > 15/i, (f) => ({ ...f, safety: { ...f.safety, coef_max: { ...f.safety.coef_max, valeur: 15 } } })],
+    ["leyde", "houle au-dessus du maximum sur un poste devenu engagé", /houle 0[.,]5 m > maximum 0[.,]3 m \(poste engagé\)/i, (f) => ({ ...f, safety: { ...f.safety, houle_max_m: { ...f.safety.houle_max_m, valeur: 0.3 } } })],
+  ];
+  for (const [ID, quoi, RAISON, f] of CAS) {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, fiches: sur(ID, f) }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+    const home = await page.$$eval("article.rc .rc-name a", (l) => l.map((e) => e.getAttribute("href")));
+    t(`SEC-04, REC-05 : Home : ${quoi} : jamais parmi les cartes`, home.length > 0 && !home.some((h) => h.endsWith(ID)), home.join());
+    await aller(page, `carte=${ID}`, 1500); const carte = { n: await page.$eval(`:is(.mk6, .liste-v3) .ring[data-spot="${ID}"]`, (e) => `${e.className} ${e.getAttribute("aria-label")}`).catch(() => "absent"), b: await page.textContent(".pop6:not(.liste-v3)").catch(() => "") };
+    t(`SEC-04, MAP-04 : Carte : ${quoi} : pastille barrée avec « ! », bulle avec la raison`, /\bnr\b/.test(carte.n) && /danger : non recommandé/.test(carte.n) && RAISON.test(carte.b), JSON.stringify(carte));
+    await aller(page, `spot=${ID}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const fi = await texte(page); t(`SEC-04, AC-P3-01 : fiche : ${quoi} : « Non recommandé » et sa raison, sans rien ouvrir`, /Non recommandé/.test(fi) && RAISON.test(fi), fi.slice(0, 700));
+    await aller(page, `comparer=${ID},${home[0].replace(/^.*=/, "")}`, 900); const co = await page.textContent(".comparer-v3"); t(`SEC-04, T-CMP-01 : comparaison : ${quoi} : « Non recommandé » face à l'autre spot`, /SécuritéNon recommandé/.test(co), co.slice(0, 300));
+    await ctx.close();
+  }
 }
 
 // Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 122 autres ni télécharger la photo de Home ; puis tout arrive.

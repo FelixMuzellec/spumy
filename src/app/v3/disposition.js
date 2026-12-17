@@ -30,3 +30,49 @@ export function zoomDuGroupe(items, zoom, tient, max, projeter) {
   for (let z = zoom + 1; z <= max; z++) { const n = groupes(z); if (n === items.length || (n > 1 && z >= tient)) return z; }
   return null;
 }
+
+const R = ZONE / 2, GLISSE = 12; // demi-pastille ; pas du glissement d'un nom le long de sa pastille
+/** @typedef {number[]} Boite [gauche, haut, droite, bas], en points d'écran */
+/** @typedef {{ cote: "left" | "right" | "bas" | "dessus", dx: number }} Place côté du nom ; `dx` : glissement d'un nom posé dessous ou dessus */
+/**
+ * Places possibles d'un nom, dans l'ordre : à gauche, à droite, dessous, dessus ; puis dessous et dessus en glissant le long de la pastille,
+ * qui reste toujours sous ou sur son nom. @param {{ x: number, y: number, items: any[] }} G @param {number} w @param {number} k @param {number} largeur @returns {(Place & { b: Boite })[]}
+ */
+function placesDuNom(G, w, k, largeur) {
+  const plus = G.items.length > 1, l = w + (plus ? 12 : 0), demi = w / 2, sous = G.y + R + (plus ? 9 : 3), sur = G.y - R - 3;
+  /** @param {number} dx @returns {(Place & { b: Boite })[]} */
+  const autour = (dx) => [{ cote: "bas", dx, b: [G.x + dx - demi, sous, G.x + dx + demi, sous + 20 * k] }, { cote: "dessus", dx, b: [G.x + dx - demi, sur - 20 * k, G.x + dx + demi, sur] }];
+  const pas = Array.from({ length: Math.floor(Math.max(0, demi - 6) / GLISSE) }, (_, i) => (i + 1) * GLISSE).flatMap((d) => [d, -d]);
+  /** @type {(Place & { b: Boite })[]} */
+  const cotes = [{ cote: "left", dx: 0, b: [G.x - R - 9 - l, G.y - 11 * k, G.x - R - 8, G.y + 11 * k] }, { cote: "right", dx: 0, b: [G.x + R + 8, G.y - 11 * k, G.x + R + 9 + l, G.y + 11 * k] }];
+  return [...cotes, ...[0, ...pas].flatMap(autour)].filter(({ cote, b }) => b[0] >= 4 && b[2] <= largeur - (cote === "right" ? 74 : 4));
+}
+/**
+ * Noms des spots à côté de leur pastille (MAP-03 ; Félix, 17 déc. 2026, 10 h 02 : les mieux notés d'abord). Un nom ne couvre jamais une pastille,
+ * un autre nom ni une zone prise (en-tête, boutons, légende, ta position) ; sans place libre, il reste caché. Pur, testé avec des points d'écran.
+ * @param {{ x: number, y: number, items: any[] }[]} groupes du plus au moins prioritaire @param {{ largeur: number, prises: Boite[], largeurNom: (nom: string) => number, k?: number }} o `k` : taille du texte choisie par la personne
+ * @returns {Record<string, Place>} place du nom, par identifiant du spot de tête
+ */
+export function placerNoms(groupes, { largeur, prises, largeurNom, k = 1 }) {
+  /** @type {Record<string, Place>} */
+  const out = {}, boites = [...prises, ...groupes.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R])];
+  for (const G of groupes) {
+    const p = placesDuNom(G, largeurNom(G.items[0].nom), k, largeur).find(({ b }) => !boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]));
+    if (p) { out[G.items[0].id] = { cote: p.cote, dx: p.dx }; boites.push(p.b); }
+  }
+  return out;
+}
+
+const MARGE = R + 2, PAS = 8; // une pastille entière reste libre ; pas de la recherche
+/**
+ * Décalage qui montre tous les points (déjà projetés à un zoom) dans la partie libre de la carte : jamais sous l'en-tête, les boutons ou la légende.
+ * Le plus proche du milieu de la partie libre ; null quand ce zoom est trop près. Pur, testé avec des points d'écran.
+ * @param {{ x: number, y: number }[]} pts @param {{ w: number, h: number }} taille @param {Boite[]} zones @returns {{ x: number, y: number } | null} à ajouter à chaque point
+ */
+export function caler(pts, { w, h }, zones) {
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y), x0 = MARGE - Math.min(...xs), x1 = w - MARGE - Math.max(...xs), y0 = MARGE - Math.min(...ys), y1 = h - MARGE - Math.max(...ys);
+  const Z = zones.map((z) => [z[0] - MARGE, z[1] - MARGE, z[2] + MARGE, z[3] + MARGE]), libre = (/** @type {number} */ x, /** @type {number} */ y) => pts.every((p) => !Z.some((z) => p.x + x > z[0] && p.x + x < z[2] && p.y + y > z[1] && p.y + y < z[3]));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let mieux = null, d0 = Infinity;
+  for (let y = y0; y <= y1; y += PAS) for (let x = x0; x <= x1; x += PAS) { const d = Math.hypot(x - cx, y - cy); if (d < d0 && libre(x, y)) { mieux = { x, y }; d0 = d; } }
+  return mieux;
+}

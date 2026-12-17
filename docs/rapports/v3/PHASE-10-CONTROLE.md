@@ -177,3 +177,27 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 **Six postes de rade** (Félix, 17 déc. 2026, 10 h 14) : abrités de la houle seulement ; sécurité identique, prouvée par test.
 
 **Poste recouvert à marée haute** (Félix, 17 déc. 2026, 10 h 30 ; point 2 de « À décider ») : 12 postes que leur fiche dit recouverts, ou atteints à basse mer seulement, sont « Non recommandé » quand la pleine mer tombe dans le créneau ; Térénez, au-dessus du coefficient 85 seulement. Sur 30 jours, chaque créneau concerné est vérifié par un calcul de marée séparé. À juger : à Paluden et à Kermorvan, la fiche ne parle que d'un gué et d'un îlot, pas de tout le poste ; la règle la plus prudente y est appliquée.
+
+## Réponses (session de fin n° 2, 17 déc. 2026, 13 h 01)
+
+Écrites par une session qui a corrigé : elles ne valent pas contrôle.
+
+**Consigne la plus prudente de la fiche** (Félix, 17 déc. 2026, 11 h 06 ; point 3 de « À décider »). Kernic « Non recommandé » au-dessus du coefficient 95, Carteret au-dessus de 90 ; Leydé et Trénaouret passent à l'engagement 3. La valeur V2 d'avant, la source et la date sont dans chaque fiche. Preuves : 60 jours de créneaux rejoués (`tests/moteur-bord-v3.mjs`) ; Home, Carte, fiche et comparaison (`tests/bord-v3.mjs`) ; et une règle générale dans `tests/spots-v3.mjs` : aucune consigne de courant ne peut rester plus stricte que la limite lue par le moteur, et un même avertissement donne le même engagement partout.
+
+**Défauts trouvés pendant la session, hors du rapport de contrôle**
+
+| Constat | Réponse | Test |
+| --- | --- | --- |
+| La CI était rouge depuis 11 h 07 : à 320 px, aucun nom de spot sur la Carte ; le mieux noté n'avait jamais le sien, contre la décision du 17 déc., 10 h 02 | Un nom serré glisse le long de sa pastille ; le mieux noté a le sien à toutes les largeurs | `tests/presentation-v3.mjs`, `tests/bord-v3.mjs`, MAP-03 |
+| Toucher un groupe pouvait faire disparaître un de ses spots (Lostmarc'h) : au zoom suivant, il rejoignait un voisin mieux noté, caché sous les boutons | Le cadrage tient compte de la pastille où chaque spot sera vraiment dessiné | `tests/bord-v3.mjs`, C-22 |
+| Revenir de « Favorables » à « Tous » sur un petit téléphone rouvrait la carte un cran plus loin | Le cadrage prend le zoom le plus proche où chaque pastille tient en entier hors de l'en-tête, des boutons et de la légende | `tests/presentation-v3.mjs`, MAP-01 |
+| Météo avec l'alerte de vent fort : jusqu'à quatre touchers pour un spot groupé à 390 px | Trois au plus, dans les deux onglets, avec ou sans alerte | `tests/bord-v3.mjs`, T-AFF-09 |
+| K-29 en recul : lecture de fiche trop complexe | Découpée ; K-29 revenu à 0 | `node scripts/kpi/mesurer.mjs --verifier` |
+
+**Limite qui reste, à 320 px de large** (petit téléphone ancien). La partie libre de la carte y est si petite qu'un toucher n'avance souvent que d'un cran de zoom : jusqu'à cinq touchers sur la Carte, pour trois demandés par T-AFF-09. Dans l'onglet Météo, une partie des spots d'un groupe sort de l'écran pendant le zoom (8 sur 35 par temps calme, 24 sur 36 avec l'alerte de vent fort) : il faut alors déplacer la carte, ou passer par la liste de Home. Mesuré le 17 déc. 2026, fiches rendues complètes, départ de Brest.
+
+**À décider par Félix : état au 17 déc. 2026, 13 h 01.** Points 1, 2 et 3 : répondus et appliqués. Restent, une question à la fois :
+- poids du fond de carte (T-PERF-05, ci-dessus) : seul point qui laisse la CI rouge ;
+- point 4, créneaux déjà passés ;
+- à 320 px, ouvrir directement la liste « N spots ici » quand le groupe ne tient pas à l'écran une fois séparé (recommandé) : cela modifie la décision du 17 déc., 10 h 02, qui réserve la liste au zoom maximal ;
+- analyse de photos de prises avec la clé de l'utilisateur : gardée dans `docs/REQUIREMENTS.md`, absente des spécifications finales et de la V3.

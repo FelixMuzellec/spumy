@@ -11,7 +11,7 @@ import { evaluerJournee, lireFiche, serieOpenMeteo } from "../src/bord/v3/index.
 import { SOURCES_LEURRES, conseilLeurres } from "../src/bord/v3/leurres.js";
 import { situation, terrain } from "../src/app/v3/terrain-donnees.js";
 import { lune } from "../src/core/lune.js";
-import { grouper, zoomDuGroupe } from "../src/app/v3/disposition.js";
+import { caler, grouper, placerNoms, zoomDuGroupe } from "../src/app/v3/disposition.js";
 import * as M from "../src/app/v3/meteo-donnees.js";
 import { vueSpot } from "../src/app/v3/journee.js";
 import { champsRegle, comparer, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
@@ -249,6 +249,22 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   t("C-22 : toucher un groupe zoome juste assez pour séparer tous ses spots", zoomDuGroupe([p("a", 0, 0), p("b", 10, 0)], 10, 17, 17, a0) === 13);
   t("C-22 : trop étendu pour tenir à l'écran une fois séparé : zoom jusqu'où tout tient, au moins un spot détaché", zoomDuGroupe([p("a", 0, 0), p("b", 1, 0), p("c", 40, 0)], 10, 12, 17, a0) === 12);
   t("C-22 : encore groupés au zoom maximal : la liste s'ouvre", zoomDuGroupe([p("a", 0, 0), p("b", 0.1, 0)], 10, 17, 17, a0) === null && zoomDuGroupe([p("a", 0, 0), p("b", 30, 0)], 17, 17, 17, a0) === null);
+  // Noms : les mieux notés d'abord, jamais l'un sur l'autre ni sur une pastille ; un nom serré glisse le long de sa pastille.
+  const G = (id, x, y, n = 1) => ({ x, y, items: Array.from({ length: n }, (_, i) => ({ id: `${id}${i || ""}`, nom: id })) }), o = { largeur: 390, prises: [], largeurNom: () => 120 };
+  t("MAP-03 : un nom seul se pose à gauche, sinon à droite, sinon dessous", placerNoms([G("a", 200, 300)], o).a.cote === "left" && placerNoms([G("a", 60, 300)], o).a.cote === "right" && placerNoms([G("a", 130, 300)], { ...o, largeur: 260 }).a.cote === "bas");
+  const serre = placerNoms([G("a", 130, 300, 5)], { ...o, largeur: 260, prises: [[0, 324, 75, 400], [0, 200, 260, 276]] });
+  t("MAP-03 : place prise dessous d'un côté : le nom glisse, sa pastille reste au-dessus de lui (petit téléphone)", serre.a.cote === "bas" && serre.a.dx > 0 && serre.a.dx < 60, JSON.stringify(serre));
+  let prio = true, net = true, vus = 0;
+  for (let k = 0; k < 80; k++) {
+    const l = grouper(Array.from({ length: 14 }, (_, i) => p(`n${i}`, 30 + al() * 330, 60 + al() * 400))).map((x) => ({ ...x, items: x.items.map((y) => ({ ...y, nom: y.id })) })), r = placerNoms(l, o), seul = placerNoms([l[0]], { ...o, prises: l.slice(1).map((x) => [x.x - 24, x.y - 24, x.x + 24, x.y + 24]) });
+    if (JSON.stringify(r[l[0].items[0].id]) !== JSON.stringify(seul[l[0].items[0].id])) prio = false; // les noms suivants ne lui prennent jamais sa place
+    const b = l.filter((x) => r[x.items[0].id]).map((x) => { const q = r[x.items[0].id], c = q.cote; vus++; return c === "left" ? [x.x - 153, x.y - 10, x.x - 33, x.y + 10] : c === "right" ? [x.x + 33, x.y - 10, x.x + 153, x.y + 10] : c === "bas" ? [x.x + q.dx - 60, x.y + 34, x.x + q.dx + 60, x.y + 46] : [x.x + q.dx - 60, x.y - 46, x.x + q.dx + 60, x.y - 34]; });
+    if (b.some((q, i) => b.some((w, m) => m > i && q[0] < w[2] && q[2] > w[0] && q[1] < w[3] && q[3] > w[1]) || l.some((w) => q[0] < w.x + 24 && q[2] > w.x - 24 && q[1] < w.y + 24 && q[3] > w.y - 24))) net = false;
+  }
+  t("MAP-03 : sur 80 dispositions tirées, le mieux noté garde la place qu'il aurait seul ; aucun nom sur un autre ni sur une pastille", prio && net && vus > 200, `${prio} ${net} ${vus}`);
+  const z = [[0, 0, 320, 150], [244, 216, 320, 506], [0, 390, 172, 506]], c = caler([p("a", 0, 0), p("b", 140, 205)], { w: 320, h: 506 }, z), dans = (q) => q.x >= 26 && q.x <= 294 && q.y >= 26 && q.y <= 480 && !z.some((w) => q.x > w[0] - 26 && q.x < w[2] + 26 && q.y > w[1] - 26 && q.y < w[3] + 26);
+  t("MAP-01 : cadrage : chaque pastille entière hors de l'en-tête, des boutons et de la légende, sur un petit téléphone", !!c && dans(c) && dans({ x: 140 + c.x, y: 205 + c.y }), JSON.stringify(c));
+  t("MAP-01 : cadrage : zoom trop près (les points ne tiennent pas) : refusé", caler([p("a", 0, 0), p("b", 300, 10)], { w: 320, h: 506 }, z) === null && caler([p("a", 0, 0), p("b", 0, 400)], { w: 320, h: 506 }, z) === null);
 }
 
 // Relecture du 17 déc. 2026 : vent pendant la fenêtre lu aux heures du créneau (T-CMP-01, CT-18) ; danger établi malgré une heure absente.
