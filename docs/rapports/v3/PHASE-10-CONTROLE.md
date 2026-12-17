@@ -42,7 +42,7 @@ Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390
 
 | N° | Défaut | Cahier des charges | Preuve |
 | --- | --- | --- | --- |
-| CT-52 (majeur) | **Carte et Météo hors budget dans un passage de la CI** (`6506b26`, 17 déc. 2026, 18 h 32 UTC) : plus grand affichage 2,71 s et 2,66 s pour 2,5. Carte, Météo et Journal y reçoivent 172 Ko de plus qu'à `0993ea3` (Carte 656 Ko au lieu de 484). Ici, sur le même code : 484 Ko, 2,01 s et 1,94 s, 31/31. Le Journal n'est pas touché par `6506b26` : ce n'est donc sans doute pas ce changement, mais un fichier demandé certaines fois seulement (INFÉRÉ ; poids voisin d'une photo d'en-tête de Home). À faire : que `tests/perf-v3.mjs` nomme les fichiers reçus par ces écrans, puis supprimer la demande en trop | T-PERF-01, T-PERF-05 | VÉRIFIÉ dans le journal de la CI ; non reproduit ici |
+| CT-52 (majeur) | **Écrans hors budget au hasard des passages de la CI**, qui est rouge. `6506b26` : plus grand affichage de la Carte 2,71 s et de la Météo 2,66 s pour 2,5 ; `7b81fed`, où seuls des documents changent : Météo 2,67 s, fiche 3,20 s, Carte tenue (2,14 s). Chaque écran hors budget reçoit 172 Ko de plus qu'à `0993ea3` (Carte 656 Ko au lieu de 484, fiche 839 au lieu de 667). Ici, sur le même code : 484 Ko, 2,01 s et 1,94 s, 31/31. Un fichier est donc demandé certaines fois seulement (INFÉRÉ ; poids voisin d'une photo d'en-tête de Home ; cause non trouvée). À faire : que `tests/perf-v3.mjs` nomme les fichiers reçus par ces écrans, puis supprimer la demande en trop | T-PERF-01, T-PERF-05 | VÉRIFIÉ dans le journal de la CI ; non reproduit ici |
 
 ### À décider par Félix
 
