@@ -243,7 +243,7 @@
       "etat": "corrige",
       "test": [
         "tests/bord-v3.mjs",
-        "un groupe dont tous les spots sont « Non recommandé » porte « ! », et son nom le dit (CT-11)"
+        "tempête : chaque groupe porte « ! » et son nom le dit, même si un spot sans note en fait partie (CT-11)"
       ]
     },
     {

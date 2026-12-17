@@ -1017,7 +1017,7 @@ for (const px of [40, 80]) {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, hash: "#carte", tempete: () => true });
   await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring.cluster", { timeout: 20000 }); await page.waitForTimeout(600);
   const g = await page.$$eval(".mk6 .ring.cluster", (l) => l.map((e) => ({ bang: e.querySelector(".bang")?.textContent ?? "", nom: e.getAttribute("aria-label") })));
-  t("T-SEC-01, REC-07 : un groupe dont tous les spots sont « Non recommandé » porte « ! », et son nom le dit (CT-11)", g.length > 0 && g.every((x) => x.bang === "!" && /danger avéré sur tous/.test(x.nom)), JSON.stringify(g[0]));
+  t("T-SEC-01, REC-07 : tempête : chaque groupe porte « ! » et son nom le dit, même si un spot sans note en fait partie (CT-11)", g.length > 0 && g.every((x) => x.bang === "!" && /danger avéré sur (?:tous|\d+)/.test(x.nom)) && g.some((x) => /danger avéré sur tous/.test(x.nom)), JSON.stringify(g.map((x) => [x.bang, x.nom.slice(0, 130)])));
   await ctx.close();
 }
 

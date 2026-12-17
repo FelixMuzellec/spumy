@@ -339,7 +339,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}
         <div className="mk6">
-          {visibles.map((G) => { const mal = G.items.filter(dangerAvere).length, tousMal = mal > 0 && (mal === G.items.length || dangerAvere(G.items[0])); return G.items.length === 1 ? null : (
+          {visibles.map((G) => { const mal = G.items.filter(dangerAvere).length, tousMal = mal > 0 && (dangerAvere(G.items[0]) || G.items.every((v) => dangerAvere(v) || note(v) < 0)); /* un spot sans note ne cache jamais le danger des autres */ return G.items.length === 1 ? null : (
             <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}>
               <button className={`ring cluster${tousMal ? " danger" : ""}`} data-groupe={G.cle} style={/** @type {any} */ ({ "--tier": G.items[0].fav.palier && G.items[0].fav.pastille.anneau === "palier" ? `var(--tier-${G.items[0].fav.palier.id})` : "var(--v6-ring-muted)" })}
                 aria-label={`Groupe de ${G.items.length} spots, meilleur ${G.items[0].fav.aria.nom}${mal ? `, danger avéré sur ${mal === G.items.length ? "tous" : mal}` : ""} : ${G.items.map((i) => i.nom).join(", ")} ; zoomer pour les séparer`}
