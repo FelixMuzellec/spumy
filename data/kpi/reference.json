@@ -6,7 +6,7 @@
     "donnees.securite_documentee": 22,
     "donnees.credibilite": 52,
     "donnees.exactitude": 89,
-    "donnees.completude": 69.33,
+    "donnees.completude": 69.41,
     "donnees.reglementation": 72,
     "donnees.confidentialite": 100,
     "donnees.actualite": 100,
@@ -234,6 +234,16 @@
         "donnees.spots": [
           122,
           123
+        ]
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "raison": "progrès ou première mesure",
+      "changements": {
+        "donnees.completude": [
+          69.33,
+          69.41
         ]
       }
     }

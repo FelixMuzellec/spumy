@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 5 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-17 18:53 UTC sur l'arbre `cc0144b7f8e31ca1` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -20,7 +20,7 @@ Résultats des suites : exécutées le 2026-12-17 18:53 UTC sur l'arbre `cc0144b
 | … nommés par aucun contrôle réussi | 27 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 5 |
+| Écarts d'écran ouverts | 0 |
 
 ## Exigences
 
@@ -339,8 +339,8 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Tous | 390 | AC-UX-11 ; WCAG 1.4.4 | contrôle du 16 déc. 2026 : CT-19 : texte doublé, Home et Grammage débordent de l'écran, slogan et « 7 jours » coupés | `docs/rapports/v3/captures-phase-10/controle-preuve-texte-200-home-390.png` | corrige (`tests/acces-v3.mjs`) |
 | Carte et vue Météo | toutes | Félix, 17 déc. 2026, 10 h 02 ; C-22 ; AC-UX-10 ; MAP-03 | regroupement des pastilles : pastilles écartées de leur vraie position avec des traits de rappel, toucher d'un groupe qui ouvre une liste au lieu de zoomer, presque aucun nom (1 sur 38 autour de Brest) ; à refaire selon la décision du 17 déc. 2026, 10 h 02 (vraie position, « +N », zoom au toucher, liste au zoom maximal, noms des mieux notés) | `docs/rapports/v3/captures-phase-10/controle-clair-carte-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Toutes | toutes | Félix, 17 déc. 2026, 10 h 02 (option B) ; V3-028 | couleur d'accent : marron #9E4E1C en thème clair (boutons principaux, trait de l'onglet actif, icônes, surtitres) et #E58A4C en thème foncé ; à remplacer selon l'option B (bouton marine en clair, crème en foncé ; orange #F07824 en touche ; aucun texte, icône ou focus orange en clair) | `docs/rapports/v3/captures-phase-10/controle-clair-journal-390.png` `docs/rapports/v3/captures-phase-10/proposition-couleur-accent-clair.png` | corrige (`tests/bord-v3.mjs`) |
-| Fiche | toutes | CT-35 ; SEC-04 ; AC-P3-01 ; 04 § 4 | danger à venir tu : coup de vent annoncé l'après-midi, la fiche dit seulement « Prudence » ; le créneau non recommandé manque sous la courbe sans le dire, et « Créneaux du jour » écrit « Non recommandé · Non recommandé » sans raison | `docs/rapports/v3/captures-phase-10/controle2-preuve-fiche-danger-tu-390.png` | ouvert |
-| Home, 7 jours | toutes | CT-36 ; 04 § 1 et § 4 ; AC-P1-08 | aucun état de sécurité dans la vue « 7 jours » : ni dans le bandeau, ni sur la ligne de chaque jour | `docs/rapports/v3/captures-phase-10/controle2-preuve-7-jours-390.png` | ouvert |
-| Météo hors ligne | 320 | CT-37 ; MAP-01 | une seule pastille dessinée, sans « +N » : les autres spots manquent sans que rien ne le dise | `docs/rapports/v3/captures-phase-10/controle2-preuve-hors-ligne-meteo-320.png` | ouvert |
-| Fiche et Carte, texte doublé | 320 et 390 | CT-38 ; AC-UX-11 ; T-ACC-03 | créneaux de la fiche hors de l'écran ; texte de la bulle hors de son cadre, bouton « Fiche » hors de la carte ; nom SPUMY caché sous la bascule | `docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-fiche-320.png` `docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-bulle-390.png` | ouvert |
-| Journal et Profil | toutes | CT-33 ; AC-P8-05 ; 06 § 7 | écran blanc après l'import d'un fichier abîmé, et de nouveau à chaque ouverture du Journal | `docs/rapports/v3/captures-phase-10/controle2-preuve-import-ecran-blanc-390.png` | ouvert |
+| Fiche | toutes | CT-35 ; SEC-04 ; AC-P3-01 ; 04 § 4 | danger à venir tu : coup de vent annoncé l'après-midi, la fiche dit seulement « Prudence » ; le créneau non recommandé manque sous la courbe sans le dire, et « Créneaux du jour » écrit « Non recommandé · Non recommandé » sans raison | `docs/rapports/v3/captures-phase-10/controle2-preuve-fiche-danger-tu-390.png` | corrige (`tests/bord-v3.mjs`) |
+| Home, 7 jours | toutes | CT-36 ; 04 § 1 et § 4 ; AC-P1-08 | aucun état de sécurité dans la vue « 7 jours » : ni dans le bandeau, ni sur la ligne de chaque jour | `docs/rapports/v3/captures-phase-10/controle2-preuve-7-jours-390.png` | corrige (`tests/bord-v3.mjs`) |
+| Météo hors ligne | 320 | CT-37 ; MAP-01 | une seule pastille dessinée, sans « +N » : les autres spots manquent sans que rien ne le dise | `docs/rapports/v3/captures-phase-10/controle2-preuve-hors-ligne-meteo-320.png` | corrige (`tests/bord-v3.mjs`) |
+| Fiche et Carte, texte doublé | 320 et 390 | CT-38 ; AC-UX-11 ; T-ACC-03 | créneaux de la fiche hors de l'écran ; texte de la bulle hors de son cadre, bouton « Fiche » hors de la carte ; nom SPUMY caché sous la bascule | `docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-fiche-320.png` `docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-bulle-390.png` | corrige (`tests/acces-v3.mjs`) |
+| Journal et Profil | toutes | CT-33 ; AC-P8-05 ; 06 § 7 | écran blanc après l'import d'un fichier abîmé, et de nouveau à chaque ouverture du Journal | `docs/rapports/v3/captures-phase-10/controle2-preuve-import-ecran-blanc-390.png` | corrige (`tests/bord-v3.mjs`) |
