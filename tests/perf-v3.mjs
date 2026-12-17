@@ -38,9 +38,9 @@ async function passage(hash) {
 }
 // Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
 for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche", "#spot=goury"], ["Journal", "#journal"]]) {
-  const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024 }); await p.ctx.close(); }
+  const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros }); await p.ctx.close(); }
   const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
-  console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
+  console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko (${r.map((x) => Math.round(x.ko)).join(", ")}) : ${Object.entries(r.reduce((x, y) => (y.ko > x.ko ? y : x)).gros).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `${k.split("/").pop()} ${n}`).join(", ")}`);
   t(`T-PERF-01 ${nom} : plus grand affichage (LCP) ≤ 2,5 s`, v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
   t(`T-PERF-02 ${nom} : premier affichage ≤ 1,5 s`, v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
   t(`T-PERF-03 ${nom} : décalage de mise en page ≤ 0,1`, v.cls <= 0.1, v.cls.toFixed(3));
