@@ -1,6 +1,7 @@
 // Phase 10 V3 — moteur BORD V3 (src/bord/v3/) : tests du catalogue docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md
 // (§ 2 et § 2 bis), écrits avant l'intégration aux écrans. Chaque test porte l'identifiant du catalogue.
 // Usage : node tests/moteur-bord-v3.mjs
+import { noter } from "./controles.mjs";
 import * as M from "../src/bord/v3/index.js";
 import { critereCoef, critereLumiere, critereVent, exposition, presence } from "../src/bord/v3/favorabilite.js";
 import { REGLES, forceSecurite, securite } from "../src/bord/v3/securite.js";
@@ -9,13 +10,17 @@ import { confiance } from "../src/bord/v3/confiance.js";
 import { entreesFiche, lireFiche, regimeDuType } from "../src/bord/v3/fiche.js";
 import { creneauxDuJour, mareeDuPort } from "../src/bord/v3/creneaux.js";
 import { tideDay } from "../src/core/maree.js";
+import { heuresSoleil } from "../src/core/soleil.js";
 import { meteoCreneau, serieOpenMeteo } from "../src/bord/v3/meteo.js";
+import Ajv from "ajv/dist/2020.js";
+import { hauteurLune, lune } from "../src/core/lune.js";
+import { accesFermeLe } from "../src/bord/v3/fiche.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 // Créneau entièrement documenté, sans alerte : la base de chaque cas (une seule chose change à la fois).
 const BASE = Object.freeze({
@@ -309,6 +314,66 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   const vieux = meteoCreneau(S, Date.UTC(2026, 6, 15, 4), Date.UTC(2026, 6, 15, 7), recupereLe + 13 * 36e5, M.forceBeaufort);
   t("météo : prévision récupérée il y a 13 h → sécurité « à vérifier » (PT9-01)", vieux.prevision.ageMin === 780 && M.evaluerCreneau(C({ ...vieux })).securite.raisons.some((r) => /trop ancienne/.test(r.texte)));
   t("rafales connues en partie : la plus forte compte aussi (jamais moins prudent que vent moyen + 1)", forceSecurite({ rafalesMs: [12, null], ventMs: 5 }).force === 6);
+}
+
+// ——— Corrections du contrôle du 16 déc. 2026 (CT-01, CT-02, CT-03, CT-20) : chaque contrôle échoue sans la correction ———
+{
+  const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), R = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  const dossier = path.join(racine, "data/spots/fiches"), brute = (id) => JSON.parse(fs.readFileSync(path.join(dossier, `${id}.json`), "utf8"));
+  // Série horaire autour d'un jour ; `f(heure UTC en ms)` donne les valeurs d'une heure pour chaque modèle.
+  const serieDe = (poste, jour, f, n = 72) => { const d = Date.parse(`${jour}T00:00:00Z`) - 24 * 36e5, h = Array.from({ length: n }, (_, i) => d + i * 36e5);
+    const rep = (k) => ({ latitude: poste.lat, longitude: poste.lon, hourly: { time: h.map((x) => x / 1000), ...Object.fromEntries(["wind_speed_10m", "wind_gusts_10m", "wind_direction_10m", "cloud_cover"].map((c, j) => [c, h.map((x) => f(x)[k]?.[j] ?? null)])) } });
+    return serieOpenMeteo({ principal: rep("a"), second: rep("b"), marine: { latitude: poste.lat, longitude: poste.lon, hourly: { time: h.map((x) => x / 1000), wave_height: h.map(() => 0.3), sea_surface_temperature: h.map(() => 13) } }, poste, recupereLe: d }); };
+  const calme = [4, 6, 315, 20];
+
+  // CT-01 : la nuit compte dès qu'elle touche le créneau, sur tous les postes engagés, toute l'année.
+  const din = lireFiche(brute("dinan")), cd = creneauxDuJour(din, "2026-03-27", R).creneaux.find((c) => M.fmt(c.debutDec) === "18:27");
+  t("SEC-04 : Dinan, 27 mars 2026, 18:27–21:27 : 1 h 15 de nuit vue, même si elle n'est pas la plus longue part (CT-01)", cd?.nuit === true && cd.lumiere !== "nuit", JSON.stringify(cd));
+  const jn = M.evaluerJournee(din, "2026-03-27", { registre: R, serie: serieDe(din, "2026-03-27", () => ({ a: calme, b: calme })), maintenantMs: Date.parse("2026-03-27T00:00:00Z"), trajetMin: 20 });
+  t("SEC-04 : ce créneau est « non recommandé » sur ce poste engagé (CT-01)", din.engagement === 3 && jn.creneaux.find((c) => c.creneau.startsWith("18:27"))?.ev.securite.raisons.some((r) => r.regle === "nuit" && r.etat === "DANGER"));
+  const engages = fs.readdirSync(dossier).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")))).filter((s) => s.engagement === 3 && s.fenetres.length);
+  let oublis = 0, vus = 0;
+  for (const s of engages) for (let j = 0; j < 365; j += 7) { const d = new Date(Date.UTC(2026, 0, 1 + j)).toISOString().slice(0, 10), sol = heuresSoleil(d, s.lat, s.lon);
+    for (const c of creneauxDuJour(s, d, R).creneaux) { vus++; const pas = Array.from({ length: 200 }, (_, k) => c.debutDec + ((c.finDec - c.debutDec) * (k + 0.5)) / 200), deNuit = pas.some((x) => { const h = ((x % 24) + 24) % 24; return h < sol.dawn || h > sol.dusk; }); if (deNuit && c.nuit !== true) oublis++; } }
+  t("SEC-04 : aucune minute de nuit oubliée sur un poste engagé, une semaine sur l'année (CT-01)", vus > 800 && oublis === 0, `${oublis} sur ${vus}`);
+
+  // CT-03 : les heures qui encadrent le créneau sont lues.
+  const P = { lat: 48.5, lon: -4.6 }, a10 = Date.UTC(2026, 6, 15, 10), S3 = serieDe(P, "2026-07-15", (x) => ({ a: x === a10 ? [6, 15, 315, 20] : calme, b: calme }));
+  const m3 = (d, f) => meteoCreneau(S3, Date.UTC(2026, 6, 15, ...d), Date.UTC(2026, 6, 15, ...f), Date.UTC(2026, 6, 15, 5), M.forceBeaufort);
+  t("T-MOT-13 : de 8 h 10 à 9 h 50, la rafale de 10 h (maximum de l'heure qui précède) est lue → « non recommandé » (CT-03)", securite(C({ ...m3([8, 10], [9, 50]) })).raisons.some((r) => r.regle === "vent" && r.etat === "DANGER"));
+  t("T-MOT-13 : un créneau terminé à 9 h pile ne prend pas la rafale de 10 h", !securite(C({ ...m3([8, 10], [9, 0]) })).raisons.some((r) => r.regle === "vent"));
+  const S3b = serieDe(P, "2026-07-15", (x) => ({ a: x === a10 ? null : calme, b: null }));
+  t("T-MOT-17 : heure de fin sans prévision → créneau non couvert (CT-03)", meteoCreneau(S3b, Date.UTC(2026, 6, 15, 8, 10), Date.UTC(2026, 6, 15, 9, 50), Date.UTC(2026, 6, 15, 5), M.forceBeaufort).prevision.couvreCreneau === false);
+  const S3c = serieDe(P, "2026-07-15", (x) => ({ a: [x === a10 ? 9 : 4, null, 315, 20], b: [4, null, 315, 20] }));
+  t("T-MOT-14 : rafales inconnues : le vent moyen + 1 se lit à la pire heure du créneau, pas sur sa moyenne (CT-03)", securite(C({ ...meteoCreneau(S3c, Date.UTC(2026, 6, 15, 8), Date.UTC(2026, 6, 15, 10), Date.UTC(2026, 6, 15, 5), M.forceBeaufort) })).raisons.some((r) => r.regle === "vent" && /force 6 \(vent moyen \+ 1\)/.test(r.texte)));
+
+  // CT-02 : sécurité de l'heure affichée.
+  const heureDe = (h, f) => M.securiteHeure(din, { ms: Date.UTC(2026, 6, 15, h - 2), dateISO: "2026-07-15", heure: h, registre: R, maintenantMs: Date.UTC(2026, 6, 15, 5), serie: serieDe(din, "2026-07-15", f) });
+  const tempete = (x) => ({ a: x >= Date.UTC(2026, 6, 15, 14) ? [15, 24, 315, 20] : calme, b: calme });
+  t("AC-P5-01 : sécurité d'une heure : 47 nœuds de rafales à 16 h → « Non recommandé » ; 9 h reste sans alerte de vent (CT-02)", heureDe(16, tempete).libelle === "Non recommandé" && !heureDe(9, tempete).raisons.some((r) => r.regle === "vent"));
+  t("AC-P5-01 : sécurité d'une heure : nuit sur un poste engagé → « Non recommandé » ; sans météo → jamais « aucune alerte » (CT-02)", heureDe(2, () => ({ a: calme, b: calme })).raisons.some((r) => r.regle === "nuit" && r.etat === "DANGER")
+    && !["SAFE"].includes(M.securiteHeure(din, { ms: Date.UTC(2026, 6, 15, 8), dateISO: "2026-07-15", heure: 10, registre: R, maintenantMs: 0, serie: null }).etat));
+
+  // CT-20 : relais par ECMWF, lune, accès fermé, azimut.
+  const S20 = serieDe(P, "2026-07-15", (x) => ({ a: x < Date.UTC(2026, 6, 15, 9) ? calme : null, b: [9, 12, 90, 55] }));
+  const avant = meteoCreneau(S20, Date.UTC(2026, 6, 15, 6), Date.UTC(2026, 6, 15, 8), Date.UTC(2026, 6, 15, 5), M.forceBeaufort), apres = meteoCreneau(S20, Date.UTC(2026, 6, 15, 10), Date.UTC(2026, 6, 15, 12), Date.UTC(2026, 6, 15, 5), M.forceBeaufort);
+  t("AP-04 : AROME s'arrête → ECMWF prend le relais heure par heure, et la Confiance dit « un seul modèle » (CT-20)", apres.ventMs === 9 && apres.prevision.couvreCreneau === true && apres.nebulositePct === 55 && apres.accord.ecartBeaufort === null && avant.ventMs === 4 && avant.accord.ecartBeaufort === 2);
+  const aCheval = meteoCreneau(S20, Date.UTC(2026, 6, 15, 7), Date.UTC(2026, 6, 15, 10), Date.UTC(2026, 6, 15, 5), M.forceBeaufort);
+  t("AP-10 : créneau à cheval sur le relais : la plus forte rafale des deux modèles reste lue (CT-20)", forceSecurite(aCheval).force === 6 && aCheval.accord.ecartBeaufort === null);
+  t("T-MOT-19 : lune levée et éclairée à plus de 75 %, ciel clair → domaine à 70 ; ciel couvert → aucun effet (CT-20)", ev({ lumiere: "nuit", luneVisible: true, nebulositePct: 10 }).confiance.dims.domaine === 70 && ev({ lumiere: "nuit", luneVisible: true, nebulositePct: 60 }).confiance.dims.domaine !== 70);
+  const pleine = Date.UTC(2026, 11, 24, 1, 28), neuve = Date.UTC(2026, 11, 9, 0, 52);
+  t("T-MOT-19 : lune calculée : pleine lune du 24 déc. 2026 haute la nuit, sous l'horizon à midi ; nouvelle lune du 9 déc. éteinte", lune(pleine).eclairee > 0.98 && hauteurLune(pleine, 48.4, -4.5) > 55 && hauteurLune(pleine + 11 * 36e5, 48.4, -4.5) < 0 && lune(neuve).eclairee < 0.02);
+  const nuitPleine = engages.flatMap((s) => creneauxDuJour(s, "2026-12-23", R).creneaux), nuitNeuve = engages.flatMap((s) => creneauxDuJour(s, "2026-12-09", R).creneaux);
+  t("T-MOT-19 : la lune visible arrive au moteur depuis les créneaux (CT-20)", nuitPleine.some((c) => c.luneVisible) && nuitNeuve.length > 0 && nuitNeuve.every((c) => !c.luneVisible));
+  const ab = brute("aberbenoit"), avecAz = lireFiche({ ...ab, environment: { ...ab.environment, azimut_cote_deg: { statut: "INFÉRÉ", origine: "v3", valeur: 315, sources: ["src-essai"], verifie_le: "2026-12-17", texte: "essai" } } });
+  const sansSource = { statut: "INFÉRÉ", origine: "v3", valeur: 315, verifie_le: "2026-12-17", texte: "essai" };
+  t("T-MOT-16 : azimut de la côte lu dans la fiche ; sans source, jamais lu ; absent, note inchangée (CT-20)", avecAz.azimutCoteDeg === 315 && lireFiche({ ...ab, environment: { ...ab.environment, azimut_cote_deg: sansSource } }).azimutCoteDeg === null && lireFiche(ab).azimutCoteDeg === null);
+  const schema = new Ajv({ strict: false, allErrors: true }).compile(JSON.parse(fs.readFileSync(path.join(racine, "data/schema/spot-v3.schema.json"), "utf8")));
+  const valide = (az) => schema({ ...ab, environment: { ...ab.environment, azimut_cote_deg: az } });
+  t("T-MOT-16 : le schéma des fiches accepte un azimut sourcé et refuse un azimut sans source ou hors de 0 à 360 (CT-20)", valide({ ...sansSource, sources: ["src-essai"] }) === true && valide(sansSource) === false && valide({ ...sansSource, sources: ["src-essai"], valeur: 400 }) === false);
+  const ferme = lireFiche({ ...ab, access: { ...ab.access, restrictions: { statut: "VÉRIFIÉ", origine: "v3", sources: ["src-essai"], verifie_le: "2026-12-17", texte: "essai", valeur: { fermetures: [{ du: "12-15", au: "01-31" }] } } } });
+  const jf = (s, d) => classer([M.evaluerJournee(s, d, { registre: R, serie: null, maintenantMs: Date.parse(`${d}T00:00:00Z`), trajetMin: 20, trajetVerifie: true }).resume]);
+  t("02 § 4 : accès fermé ce jour-là → exclu avec sa raison ; ouvert hors de la période, Nouvel An compris (CT-20)", accesFermeLe(ferme, "2027-01-02") && !accesFermeLe(ferme, "2026-12-14") && jf(ferme, "2026-12-20").exclus[0]?.raison === "accès fermé" && jf(ferme, "2026-07-15").exclus.length === 0);
 }
 
 // ——— Journée complète d'un spot réel (fiche + marée + météo) ———

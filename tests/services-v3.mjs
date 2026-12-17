@@ -1,6 +1,7 @@
 // Phase 10 V3 — services communs : position (src/core/position) et routage IGN (src/core/routage). Tests du catalogue
 // docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md § 6 (T-POS-01 à 03, T-RTE-01 à 04), sans réseau : le client IGN est
 // éprouvé avec un faux `fetch` (délais, nouvel essai, Retry-After, quota, annulation). Usage : node tests/services-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,7 @@ import { communeDe } from "../src/app/v3/services.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const N = Date.UTC(2026, 11, 10, 8);
 
 // ——— Position ———
@@ -186,7 +187,7 @@ const N = Date.UTC(2026, 11, 10, 8);
   const MF = (vent29, vagues29, vent22 = 1) => ({ product: { update_time: "2026-12-10T06:00:00Z", periods: [{ echeance: "J", timelaps: { domain_ids: [
     { domain_id: "29", phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: vent29 }, { phenomenon_id: "4", phenomenon_max_color_id: 4 }] },
     { domain_id: "2910", phenomenon_items: [{ phenomenon_id: "9", phenomenon_max_color_id: vagues29 }] },
-    ...["22", "35", "50", "56"].map((d) => ({ domain_id: d, phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: d === "22" ? vent22 : 1 }] })),
+    ...["22", "35", "50", "56"].map((d) => ({ domain_id: d, phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: d === "22" ? vent22 : 1 }, { phenomenon_id: "9", phenomenon_max_color_id: 1 }] })),
   ] } }] } });
   const carte = VG.normaliserMeteoFrance(MF(2, 3), N);
   t("PF-23 : réponse de Météo-France réduite par département (vent violent, vagues-submersion de la bande côtière)", carte?.departements["29"]?.vent === 2 && carte.departements["29"].vagues === 3 && carte.departements["22"].vent === 1, JSON.stringify(carte));
@@ -206,6 +207,10 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("PF-23 : spot à la limite → la couleur la plus forte des deux départements", VG.vigilanceDe(c2, { lat: 48.69, lon: -3.647 }, N).couleur === "orange" && VG.vigilanceDe(c2, morgat, N).couleur === "verte");
   const partiel = { ...carte, departements: { "29": carte.departements["29"] } };
   t("T-SRV-02 : un département absent de la carte → « non lue », jamais « aucune vigilance »", VG.vigilanceDe(partiel, laita, N).lue === false && /non lue/.test(texteVigilance(VG.vigilanceDe(partiel, laita, N))));
+  const sansVagues = MF(2, 3); sansVagues.product.periods[0].timelaps.domain_ids.splice(1, 1);
+  t("T-SRV-02 : phénomène « vagues-submersion » absent de la réponse → « non lue », jamais compté vert (CT-21)", VG.vigilanceDe(VG.normaliserMeteoFrance(sansVagues, N), morgat, N).lue === false && VG.vigilanceDe(VG.normaliserMeteoFrance(sansVagues, N), { lat: 48.669, lon: -2.284 }, N).lue === true);
+  t("T-SRV-02 : la carte du jour ne vaut ni pour demain ni pour les 7 jours (CT-21)", VG.vigilanceDe(carte, morgat, N, "2026-12-10").lue === true && VG.vigilanceDe(carte, morgat, N, "2026-12-11").lue === false && VG.vigilanceDe(carte, morgat, N, "2026-12-15").lue === false);
+  t("T-SRV-02 : après minuit à Paris, la carte de la veille n'est plus lue", VG.vigilanceDe(carte, morgat, Date.parse("2026-12-10T23:30:00Z")).lue === false);
   t("T-SRV-02 : carte trop vieille → « non lue »", VG.vigilanceDe(carte, morgat, N + 25 * 36e5).lue === false);
   const sec = (v) => regleVigilance({ vigilance: v })[0]?.etat ?? "rien";
   t("T-SEC-02 : orange, rouge → DANGER ; jaune → CAUTION ; verte → rien ; non lue → rappel affiché", sec({ lue: true, couleur: "orange" }) === "DANGER" && sec({ lue: true, couleur: "rouge" }) === "DANGER"
@@ -219,7 +224,7 @@ const N = Date.UTC(2026, 11, 10, 8);
   const r1 = await VG.lireVigilance({ fetch: cpt, relais: "https://relais.example/vigilance", maintenantMs: N, cache: cacheV });
   const r2 = await VG.lireVigilance({ fetch: cpt, relais: "https://relais.example/vigilance", maintenantMs: N + 30 * 6e4, cache: cacheV });
   t("PF-23 : relais lu, réponse validée, cache d'1 h (un seul appel en 30 min)", r1.ok && r2.ok && appels === 1 && r1.value.departements["29"].vagues === 3);
-  const r3 = await VG.lireVigilance({ fetch: rep(200, { source: "Météo-France", produiteLe: "2026-12-10T06:00:00Z", departements: { "29": { vent: 7, vagues: 1 } } }), relais: "https://r.example/", maintenantMs: N });
+  const r3 = await VG.lireVigilance({ fetch: rep(200, { source: "Météo-France", produiteLe: "2026-12-10T06:00:00Z", jour: "2026-12-10", departements: { "29": { vent: 7, vagues: 1 } } }), relais: "https://r.example/", maintenantMs: N });
   t("T-SRV-02 : réponse du relais hors bornes → refusée", !r3.ok && r3.error.code === "SERVICE_REPONSE_INVALIDE");
   const r4 = await VG.lireVigilance({ fetch: rep(503, {}), relais: "https://r.example/", maintenantMs: N });
   const r5 = await VG.lireVigilance({ fetch: (_u, i) => new Promise((_r, rej) => i.signal.addEventListener("abort", () => rej(new Error("abort")))), relais: "https://r.example/", maintenantMs: N, delaiMs: 20 });
@@ -291,7 +296,7 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
     : { latitude: +q.get("latitude"), longitude: +q.get("longitude"), hourly: { time: heuresT, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 5], ["wind_gusts_10m", 8], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, x]) => [`${k}_${m}`, platT(/** @type {number} */ (x))]))) } }; } });
   const lu = await OM.lireMeteo([{ id: "x", lat: FICHE_T.lat, lon: FICHE_T.lon }], { fetch: fx, maintenantMs: N });
   t("T-DON-02 : chaque adaptateur nomme son fournisseur (Open-Meteo, IGN, Météo-France)", /Open-Meteo/.test(lu.parId.x?.source ?? "") && R.trajet({ id: "x", poste: FICHE_T }, { lat: 48.5, lon: -4.6 }, { itineraireMin: 12 }).fournisseur === "IGN"
-    && VG.validerCarte({ source: "Météo-France", produiteLe: new Date(N).toISOString(), departements: { 29: { vent: 1, vagues: 1 } } })?.source === "Météo-France", JSON.stringify(lu.erreurs ?? lu));
+    && VG.validerCarte({ source: "Météo-France", produiteLe: new Date(N).toISOString(), jour: "2026-12-10", departements: { 29: { vent: 1, vagues: 1 } } })?.source === "Météo-France", JSON.stringify(lu.erreurs ?? lu));
 }
 
 // Nom du lieu et dernières positions manuelles (UX-V3 § 5, points 2 et 4 ; C-21 ; 06 § 4).

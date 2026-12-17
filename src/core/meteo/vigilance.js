@@ -10,7 +10,7 @@ import { SpumyError, fail, ok } from "../errors.js";
 
 /** @typedef {"verte" | "jaune" | "orange" | "rouge"} Couleur */
 /** @typedef {{ lue: boolean, couleur: Couleur | null, at: string | null }} Vigilance */
-/** @typedef {{ source: "Météo-France", produiteLe: string, departements: Record<string, { vent: number, vagues: number }> }} Carte */
+/** `jour` : jour de Paris que la carte couvre. @typedef {{ source: "Météo-France", produiteLe: string, jour: string, departements: Record<string, { vent: number, vagues: number }> }} Carte */
 /** @typedef {(url: string, init?: { signal?: AbortSignal }) => Promise<{ status: number, json: () => Promise<any> }>} Fetch */
 
 /**
@@ -60,13 +60,16 @@ export function departementsDe(p) {
   return [...out].sort();
 }
 
+/** Jour « AAAA-MM-JJ » à Paris. @param {number} ms */
+const jourParis = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms));
+
 /** @param {unknown} x @returns {number | null} */
 const niveau = (x) => { const n = typeof x === "string" ? Number(x) : x; return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 4 ? n : null; };
 
 /**
  * Réponse brute de Météo-France (carte de vigilance en cours, API DPVigilance) → carte courte du relais. Lit la première
  * période (aujourd'hui), le département et sa bande côtière (« 2910 » pour le Finistère) ; garde le maximum de chaque
- * phénomène. Réponse de forme inattendue : null (le relais répond alors en erreur, jamais « vert »).
+ * phénomène. Un des deux phénomènes absent : le département n'est pas rendu, donc « non lue » (CT-21). Réponse de forme inattendue : null (le relais répond alors en erreur, jamais « vert »).
  * @param {any} brut @param {number} maintenantMs @returns {Carte | null}
  */
 export function normaliserMeteoFrance(brut, maintenantMs) {
@@ -89,11 +92,12 @@ export function normaliserMeteoFrance(brut, maintenantMs) {
         if (ph?.phenomenon_id === PHENOMENES.vagues) { if (n == null) illisible = true; else vagues = Math.max(vagues, n); }
       }
     }
-    if (!illisible && vent > 0) departements[d] = { vent, vagues: vagues || 1 };
+    if (!illisible && vent > 0 && vagues > 0) departements[d] = { vent, vagues };
   }
   const produite = Date.parse(brut?.product?.update_time ?? p?.begin_validity_time ?? "");
   if (!Number.isFinite(produite) || produite > maintenantMs + 3600e3) return null;
-  return { source: "Météo-France", produiteLe: new Date(produite).toISOString(), departements };
+  const debut = Date.parse(p?.begin_validity_time ?? "");
+  return { source: "Météo-France", produiteLe: new Date(produite).toISOString(), jour: jourParis(Number.isFinite(debut) ? debut : produite), departements };
 }
 
 /**
@@ -102,6 +106,7 @@ export function normaliserMeteoFrance(brut, maintenantMs) {
  */
 export function validerCarte(r) {
   if (!r || r.source !== "Météo-France" || typeof r.produiteLe !== "string" || !Number.isFinite(Date.parse(r.produiteLe))) return null;
+  if (typeof r.jour !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.jour)) return null;
   if (!r.departements || typeof r.departements !== "object" || Array.isArray(r.departements)) return null;
   /** @type {Carte["departements"]} */
   const departements = {};
@@ -111,7 +116,7 @@ export function validerCarte(r) {
     if (vent == null || vagues == null) return null;
     departements[d] = { vent, vagues };
   }
-  return { source: "Météo-France", produiteLe: r.produiteLe, departements };
+  return { source: "Météo-France", produiteLe: r.produiteLe, jour: r.jour, departements };
 }
 
 /** Non lue : le rappel reste affiché. @type {Vigilance} */
@@ -119,11 +124,12 @@ export const NON_LUE = Object.freeze({ lue: false, couleur: null, at: null });
 
 /**
  * Vigilance d'un spot : couleur la plus forte (vent, vagues-submersion) de ses départements. Un seul département absent de
- * la carte, ou une carte trop vieille, suffit à rendre « non lue » : jamais une couleur devinée.
- * @param {Carte | null} carte @param {{ lat: number, lon: number }} spot @param {number} maintenantMs @returns {Vigilance}
+ * la carte, ou une carte trop vieille, suffit à rendre « non lue » : jamais une couleur devinée. Une carte ne vaut que pour son jour :
+ * celle d'aujourd'hui ne dit rien de demain ni des 7 jours (CT-21).
+ * @param {Carte | null} carte @param {{ lat: number, lon: number }} spot @param {number} maintenantMs @param {string} [dateISO] jour demandé (Paris) ; par défaut, aujourd'hui @returns {Vigilance}
  */
-export function vigilanceDe(carte, spot, maintenantMs) {
-  if (!carte) return NON_LUE;
+export function vigilanceDe(carte, spot, maintenantMs, dateISO = jourParis(maintenantMs)) {
+  if (!carte || carte.jour !== dateISO) return NON_LUE;
   if (maintenantMs - Date.parse(carte.produiteLe) > AGE_MAX_MS) return NON_LUE;
   const deps = departementsDe(spot);
   if (!deps.length || deps.some((d) => !carte.departements[d])) return NON_LUE;

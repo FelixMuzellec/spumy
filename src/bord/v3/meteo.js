@@ -13,6 +13,7 @@
  * @property {number[]} t
  * @property {{ vent: (number | null)[], rafales: (number | null)[], dir: (number | null)[], nuages: (number | null)[] }} principal
  * @property {{ vent: (number | null)[], rafales: (number | null)[], dir: (number | null)[] } | null} second
+ * @property {boolean[]} [secours] heures où ECMWF remplace AROME, qui ne va pas jusque-là (06 § 3, point 1) : un seul modèle
  * @property {(number | null)[]} vague
  * @property {(number | null)[]} sst
  * @property {number | null} marineKm distance du poste à la maille de vagues
@@ -51,10 +52,13 @@ export function serieOpenMeteo({ principal, second = null, marine = null, poste,
   const t = (principal?.hourly?.time || []).map(instant);
   const m = (/** @type {ReponseOM | null} */ rep) => (rep && fini(rep.latitude) && fini(rep.longitude) ? km(poste.lat, poste.lon, rep.latitude, rep.longitude) : null);
   const H = principal?.hourly, S = second?.hourly, M = marine?.hourly;
+  const lu = (/** @type {Horaire | undefined} */ h) => ({ vent: aligner(h, "wind_speed_10m", t), rafales: aligner(h, "wind_gusts_10m", t), dir: aligner(h, "wind_direction_10m", t), nuages: aligner(h, "cloud_cover", t) });
+  const p = lu(H), q = S ? lu(S) : null;
+  // Relais heure par heure : sans vent ni direction d'AROME, ECMWF prend l'heure entière (vent, rafales, direction, nuages).
+  const secours = t.map((_, i) => !!q && (p.vent[i] == null || p.dir[i] == null) && q.vent[i] != null && q.dir[i] != null);
+  if (q) secours.forEach((x, i) => { if (x) for (const k of /** @type {const} */ (["vent", "rafales", "dir", "nuages"])) p[k][i] = q[k][i]; });
   return {
-    t,
-    principal: { vent: aligner(H, "wind_speed_10m", t), rafales: aligner(H, "wind_gusts_10m", t), dir: aligner(H, "wind_direction_10m", t), nuages: aligner(H, "cloud_cover", t) },
-    second: S ? { vent: aligner(S, "wind_speed_10m", t), rafales: aligner(S, "wind_gusts_10m", t), dir: aligner(S, "wind_direction_10m", t) } : null,
+    t, principal: p, second: q ? { vent: q.vent, rafales: q.rafales, dir: q.dir } : null, secours,
     vague: aligner(M, "wave_height", t), sst: aligner(M, "sea_surface_temperature", t),
     marineKm: m(marine), sstKm: m(marine), recupereLe,
   };
@@ -67,6 +71,17 @@ export function heuresDu(s, debutMs, finMs) {
   const out = [];
   for (let x = a; x <= b; x += 3600) { const i = s.t.indexOf(x); out.push(i); }
   if (!out.length) out.push(s.t.indexOf(Math.round((debutMs + finMs) / 2 / 36e5) * 3600));
+  return out;
+}
+
+/**
+ * Heures lues par la sécurité : toutes celles qui encadrent le créneau, début et fin arrondis vers l'extérieur (AP-10, CT-03). La rafale
+ * d'Open-Meteo est le maximum de l'heure qui précède (« maximum of the preceding hour », documentation de l'API) : la fin d'un
+ * créneau terminé à 9 h 50 se lit donc à 10 h. @param {Serie} s @param {number} debutMs @param {number} finMs
+ */
+export function heuresSecurite(s, debutMs, finMs) {
+  const a = Math.floor(debutMs / 36e5 + 1e-9) * 3600, b = Math.ceil(finMs / 36e5 - 1e-9) * 3600, out = [];
+  for (let x = a; x <= b; x += 3600) out.push(s.t.indexOf(x));
   return out;
 }
 
@@ -85,20 +100,22 @@ function directionMoyenne(v, d) {
 /** Écart de deux directions en secteurs de 22,5°. @param {number} a @param {number} b */
 const secteurs = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return Math.round((d > 180 ? 360 - d : d) / 22.5); };
 
-/** Mer et eau du créneau : seulement si la maille est assez proche du poste. @param {Serie} s @param {number[]} idx */
-function merEtEau(s, idx) {
-  const vagues = s.marineKm != null && s.marineKm <= MAILLE_VAGUES_MAX_KM ? valeurs(s.vague, idx) : null;
+/** Mer (heures de la sécurité) et eau (heures du créneau) : seulement si la maille est assez proche du poste. @param {Serie} s @param {number[]} idx @param {number[]} larges */
+function merEtEau(s, idx, larges) {
+  const vagues = s.marineKm != null && s.marineKm <= MAILLE_VAGUES_MAX_KM ? valeurs(s.vague, larges) : null;
   const eau = s.sstKm != null && s.sstKm <= MAILLE_EAU_MAX_KM ? moyenneConnue(valeurs(s.sst, idx)) : null;
   return { houleM: vagues, houleConnue: vagues != null && vagues.every(fini), eauC: eau, eauMailleKm: eau != null ? s.sstKm : null };
 }
 
-/** Second modèle (D6-14, D6-17) : vent, rafales, et accord avec le principal. @param {Serie} s @param {number[]} idx @param {number | null} f1 @param {number | null} dir1 @param {(ms: unknown) => number | null} forceDe */
-function secondModele(s, idx, f1, dir1, forceDe) {
+/** Second modèle (D6-14, D6-17) : vent et rafales aux heures de la sécurité, et accord avec le principal. @param {Serie} s @param {number[]} idx @param {number[]} larges @param {number | null} f1 @param {number | null} dir1 @param {(ms: unknown) => number | null} forceDe */
+function secondModele(s, idx, larges, f1, dir1, forceDe) {
   const Q = s.second;
   if (!Q) return { ventMsAutre: undefined, rafalesMsAutre: undefined, accord: { ecartBeaufort: null, ecartSecteurs: null, force: f1 } };
   const vent = valeurs(Q.vent, idx), f2 = forceDe(moyenneConnue(vent)), d2 = directionMoyenne(vent, valeurs(Q.dir, idx));
-  return { ventMsAutre: vent, rafalesMsAutre: valeurs(Q.rafales, idx),
-    accord: { ecartBeaufort: f1 != null && f2 != null ? Math.abs(f1 - f2) : null, ecartSecteurs: dir1 != null && d2 != null ? secteurs(dir1, d2) : null, force: f1 } };
+  // Une heure relayée par ECMWF n'a qu'un modèle : aucun accord à mesurer (Confiance « un seul modèle »).
+  const seul = idx.some((i) => i >= 0 && s.secours?.[i] === true);
+  return { ventMsAutre: valeurs(Q.vent, larges), rafalesMsAutre: valeurs(Q.rafales, larges),
+    accord: seul ? { ecartBeaufort: null, ecartSecteurs: null, force: f1 } : { ecartBeaufort: f1 != null && f2 != null ? Math.abs(f1 - f2) : null, ecartSecteurs: dir1 != null && d2 != null ? secteurs(dir1, d2) : null, force: f1 } };
 }
 
 /**
@@ -107,12 +124,12 @@ function secondModele(s, idx, f1, dir1, forceDe) {
  * @returns {Creneau}
  */
 export function meteoCreneau(s, debutMs, finMs, maintenantMs, forceDe) {
-  const idx = heuresDu(s, debutMs, finMs), P = s.principal;
+  const idx = heuresDu(s, debutMs, finMs), larges = heuresSecurite(s, debutMs, finMs), P = s.principal;
   const vent = valeurs(P.vent, idx), ventMoyen = moyenneConnue(vent), direction = directionMoyenne(vent, valeurs(P.dir, idx));
   return {
-    ventMs: ventMoyen, directionDeg: direction, directionConnue: direction != null, rafalesMs: valeurs(P.rafales, idx),
-    ...secondModele(s, idx, forceDe(ventMoyen), direction, forceDe), ...merEtEau(s, idx),
+    ventMs: ventMoyen, directionDeg: direction, directionConnue: direction != null, ventHeuresMs: valeurs(P.vent, larges), rafalesMs: valeurs(P.rafales, larges),
+    ...secondModele(s, idx, larges, forceDe(ventMoyen), direction, forceDe), ...merEtEau(s, idx, larges),
     nebulositePct: moyenneConnue(valeurs(P.nuages, idx)),
-    prevision: { ageMin: Math.max(0, Math.round((maintenantMs - s.recupereLe) / 6e4)), couvreCreneau: idx.every((i) => i >= 0) && vent.every(fini) },
+    prevision: { ageMin: Math.max(0, Math.round((maintenantMs - s.recupereLe) / 6e4)), couvreCreneau: larges.every((i) => i >= 0 && fini(P.vent[i])) && vent.every(fini) },
   };
 }

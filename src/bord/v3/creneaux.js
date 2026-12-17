@@ -3,7 +3,8 @@
 // (src/core/soleil.js). Sans port ni fenêtre documentée : aucun créneau, « Fenêtre non déterminable » et sa raison
 // (REC-09). Rien n'est deviné : le port par défaut d'un guide V2 ne sert qu'à un spot de ce guide (règle V2, INFÉRÉ).
 import { localDecimal, tideDay } from "../../core/maree.js";
-import { heuresSoleil, windowLight } from "../../core/soleil.js";
+import { lune, hauteurLune } from "../../core/lune.js";
+import { heuresSoleil, overlapH, windowLight } from "../../core/soleil.js";
 
 /** @typedef {import("./fiche.js").SpotV3} SpotV3 */
 /** @typedef {import("./types.js").Bande} Bande */
@@ -18,7 +19,8 @@ import { heuresSoleil, windowLight } from "../../core/soleil.js";
  * @property {"prime" | "bon"} priorite
  * @property {number | null} coef
  * @property {Bande | null} lumiere
- * @property {boolean | null} nuit
+ * @property {boolean | null} nuit vrai dès qu'une partie du créneau est de nuit (CT-01), même si la bande principale est autre
+ * @property {boolean} luneVisible lune levée et éclairée à plus de 75 % au milieu du créneau (AP-08) ; le ciel dégagé se lit dans la météo
  * @property {number} mois
  */
 
@@ -44,6 +46,15 @@ export function mareeDuPort(dateISO, cle, R) {
 /** @param {string} band @returns {Bande | null} */
 const bande = (band) => (band === "aube" || band === "crepuscule" || band === "jour" || band === "nuit" ? band : null);
 
+/** Une partie de [debut, fin] (heures décimales) est-elle de nuit, entre la fin du crépuscule civil et l'aube civile ? Un instant suffit : la
+ * sécurité lit le pire moment du créneau, pas sa plus longue part (SEC-04, CT-01). null sans éphéméride. @param {number} debut @param {number} fin @param {any} soleil */
+export function nuitPendant(debut, fin, soleil) {
+  if (!soleil || soleil.dusk == null || soleil.dawn == null) return null;
+  return [-24, 0, 24].some((d) => overlapH(debut, fin, soleil.dusk + d, soleil.dawn + 24 + d) > 0);
+}
+/** Part éclairée au-delà de laquelle la lune compte comme visible (AP-08). */
+const LUNE_MIN = 0.75;
+
 /**
  * Créneaux d'un jour (date ISO, heure de Paris) : { creneaux, port, raison }. Un créneau chevauche la journée (V2).
  * @param {SpotV3} s @param {string} dateISO @param {RegistrePorts} R
@@ -64,8 +75,9 @@ export function creneauxDuJour(s, dateISO, R) {
       const debutDec = localDecimal(debutMs, dateISO), finDec = localDecimal(finMs, dateISO);
       if (finDec <= 0 || debutDec >= 24) continue;   // fenêtre hors de la journée (même règle que la V2, computeWindows)
       const lum = soleil ? bande(windowLight({ startDecimal: debutDec, endDecimal: finDec, label: "" }, soleil).band) : null;
+      const milieu = (debutMs + finMs) / 2;
       out.push({ id: `${w.id}@${Math.round(debutMs / 6e4)}`, debutMs, finMs, debutDec, finDec, priorite: w.priorite, coef: Number.isFinite(ev.coef) ? ev.coef : null,
-        lumiere: lum, nuit: lum == null ? null : lum === "nuit", mois });
+        lumiere: lum, nuit: nuitPendant(debutDec, finDec, soleil), luneVisible: lune(milieu).eclairee > LUNE_MIN && hauteurLune(milieu, s.lat, s.lon) > 0, mois });
     }
   }
   out.sort((a, b) => a.debutMs - b.debutMs);

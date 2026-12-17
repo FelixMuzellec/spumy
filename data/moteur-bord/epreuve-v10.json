@@ -29,20 +29,20 @@
  ],
  "resume": {
   "35/20": {
-   "joursAvecPremier": 231,
-   "memePremier": 224,
-   "partMemePremier": 0.97,
-   "ecartDeRangMoyen": 0.144,
-   "rangMoyenDuPremierDeReference": 1.039,
+   "joursAvecPremier": 225,
+   "memePremier": 217,
+   "partMemePremier": 0.964,
+   "ecartDeRangMoyen": 0.124,
+   "rangMoyenDuPremierDeReference": 1.044,
    "memeTopPublie": 252,
    "jours": 252
   },
   "25/30": {
-   "joursAvecPremier": 231,
-   "memePremier": 222,
-   "partMemePremier": 0.961,
-   "ecartDeRangMoyen": 0.179,
-   "rangMoyenDuPremierDeReference": 1.052,
+   "joursAvecPremier": 225,
+   "memePremier": 217,
+   "partMemePremier": 0.964,
+   "ecartDeRangMoyen": 0.162,
+   "rangMoyenDuPremierDeReference": 1.044,
    "memeTopPublie": 252,
    "jours": 252
   }
@@ -94,14 +94,14 @@
    "guide": "logonna",
    "date": "2025-12-26",
    "premiers": [
-    "espagnols",
-    "espagnols",
-    "espagnols"
+    "armorique",
+    "armorique",
+    "armorique"
    ],
    "notesDuPremier": [
-    72,
-    72,
-    72
+    58,
+    58,
+    58
    ]
   },
   {

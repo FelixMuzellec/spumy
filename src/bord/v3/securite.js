@@ -61,7 +61,7 @@ export function regleFermeture(s) {
 export function forceSecurite(s) {
   const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
   if (raf != null) return { force: /** @type {number} */ (forceBeaufort(raf)), lue: "rafales" };
-  const moy = deuxModeles(s.ventMs, s.ventMsAutre);
+  const moy = deuxModeles(s.ventHeuresMs ?? s.ventMs, s.ventMsAutre);
   if (moy == null) return null;
   // Rafales connues pour une partie des heures seulement : la plus forte compte aussi (jamais moins prudent).
   const partielles = [s.rafalesMs, s.rafalesMsAutre].flat().filter(valide);

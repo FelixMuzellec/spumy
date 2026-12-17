@@ -11,12 +11,13 @@
 import { confiance, dimAccord, dimCouverture, dimDonnees, dimPreuvesPoste, dimPreuvesRegles, publier } from "./confiance.js";
 import { creneauxDuJour } from "./creneaux.js";
 import { favorabilite, forceBeaufort } from "./favorabilite.js";
-import { entreesFiche } from "./fiche.js";
+import { accesFermeLe, entreesFiche } from "./fiche.js";
 import { meteoCreneau } from "./meteo.js";
 import { EAU_CHAUDE_C } from "./parametres.js";
 import { securite } from "./securite.js";
 
 export * from "./parametres.js";
+export { securiteHeure } from "./heure.js";
 export { classer } from "./classement.js";
 export { confiance, publier } from "./confiance.js";
 export { favorabilite, forceBeaufort, presence } from "./favorabilite.js";
@@ -40,11 +41,13 @@ const declencheursEau = (c, f) => ({
   plancherAbri: f.presence?.plancherAbri === true,
   regimeDeduit: c.regimeDeduit === true,
 });
+/** Ciel « sans nuages » pour la lune visible (AP-08) : moins de 20 % de ciel couvert (INFÉRÉ, seuil « Ciel clair » de l'écran) ; nuages inconnus : la lune compte. */
+const CIEL_CLAIR_PCT = 20;
 /** Déclencheurs liés aux règles (plage inférée, nuit d'hiver, lune, nuages, Cotentin au printemps). @param {Creneau} c @param {Favorabilite} f */
 const declencheursRegles = (c, f) => ({
   plageCoefInferee: f.criteres.some((x) => x.cle === "coef" && x.plageInferee === true),
   bonusNuitHiver: f.criteres.some((x) => x.cle === "lumiere" && x.bonusNuitHiver === true),
-  luneVisible: c.lumiere === "nuit" && c.luneVisible === true,
+  luneVisible: c.lumiere === "nuit" && c.luneVisible === true && !(fini(c.nebulositePct) && c.nebulositePct >= CIEL_CLAIR_PCT),
   cielCouvert: c.lumiere === "jour" && fini(c.nebulositePct) && c.nebulositePct > 80,
   cotentinPrintemps: c.cotentin === true && (c.mois === 3 || c.mois === 4 || c.mois === 5),
 });
@@ -133,11 +136,11 @@ export function evaluerJournee(spot, dateISO, o) {
   const fixes = entreesFiche(spot);
   const evalues = creneaux.map((c) => {
     const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };
-    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit,
+    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit, luneVisible: c.luneVisible,
       consignesActives: spot.consignes, vigilance: o.vigilance, joursAvant: o.joursAvant ?? 0 };
     return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, ev: evaluerCreneau(entree) };
   });
-  const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true });
+  const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true || accesFermeLe(spot, dateISO) });
   return { creneaux: evalues, resume: evalues.length ? resume : { ...resume, lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison };
 }
 

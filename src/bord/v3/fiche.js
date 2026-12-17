@@ -33,6 +33,7 @@
  * @property {boolean} accesConnu
  * @property {boolean} cotentin zone lue sur la position, jamais affichée (PF-09)
  * @property {{ id: string, reference: "BM" | "PM", debutH: number, finH: number, priorite: "prime" | "bon" }[]} fenetres
+ * @property {{ du: string, au: string }[]} fermetures périodes « MM-JJ » où l'accès est fermé, sourcées (02 § 4, point 3) ; [] : aucune écrite
  * @property {"v2_preserved" | string} origine
  * @property {string | null} portMaree port de marée de la fiche (INFÉRÉ), sinon null
  * @property {string | null} guideV2 guide V2 d'origine (son port par défaut sert quand la fiche n'en a pas : règle V2)
@@ -111,6 +112,14 @@ function qualiteDe(f) {
   };
 }
 
+/** D4 : direction du large vue du poste, seulement avec une source ; sinon null, jamais devinée. @param {any} r */
+const azimutDe = (r) => { const a = connue(r); return fini(a) && a >= 0 && a < 360 && Array.isArray(r.sources) && r.sources.length > 0 ? a : null; };
+const MMJJ = /^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
+/** Périodes de fermeture écrites et sourcées. @param {any} r @returns {{ du: string, au: string }[]} */
+const fermeturesDe = (r) => { const p = connue(r)?.fermetures; return Array.isArray(p) ? p.filter((x) => MMJJ.test(x?.du) && MMJJ.test(x?.au)).map((x) => ({ du: x.du, au: x.au })) : []; };
+/** L'accès du spot est-il fermé ce jour-là (bornes comprises ; une période peut passer le Nouvel An) ? @param {Pick<SpotV3, "fermetures">} s @param {string} dateISO */
+export const accesFermeLe = (s, dateISO) => { const j = dateISO.slice(5); return (s.fermetures ?? []).some(({ du, au }) => (du <= au ? j >= du && j <= au : j >= du || j <= au)); };
+
 /** @param {any} f fiche V3 @returns {SpotV3} */
 export function lireFiche(f) {
   const C = f.conditions || {}, lat = f.coordinates?.lat, lon = f.coordinates?.lon;
@@ -118,8 +127,7 @@ export function lireFiche(f) {
     id: f.id, nom: f.name, lat, lon,
     ...regimeDe(f.environment?.milieu), rade: null,
     exposes: angles(connue(C.defavorables)?.exposition_deg), abrites: angles(connue(C.favorables)?.abri_deg),
-    // D4 : aucune fiche n'a encore d'orientation de côte sourcée ; le champ du schéma se pose avec ses données (phase 10).
-    azimutCoteDeg: null,
+    azimutCoteDeg: azimutDe(f.environment?.azimut_cote_deg), fermetures: fermeturesDe(f.access?.restrictions),
     plageCoef: plageDe(f.tide_approaches?.coefficients),
     ...securiteDe(f.safety || {}, f.windows), ...qualiteDe(f),
     cotentin: auCotentin(lat, lon), fenetres: fenetresDe(f.tide_approaches), origine: f.origin,

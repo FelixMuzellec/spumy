@@ -40,7 +40,8 @@
       "type": "object", "additionalProperties": false, "required": ["milieu", "fond", "exposition", "profondeur", "structures", "courant"],
       "properties": {
         "milieu": { "$ref": "#/$defs/info" }, "fond": { "$ref": "#/$defs/info" }, "exposition": { "$ref": "#/$defs/info" },
-        "profondeur": { "$ref": "#/$defs/info" }, "structures": { "$ref": "#/$defs/info" }, "courant": { "$ref": "#/$defs/info" }
+        "profondeur": { "$ref": "#/$defs/info" }, "structures": { "$ref": "#/$defs/info" }, "courant": { "$ref": "#/$defs/info" },
+        "azimut_cote_deg": { "description": "D4 (Félix, 3 déc. 2026) : direction du large vue du poste, en degrés ; facultatif, jamais sans source.", "allOf": [{ "$ref": "#/$defs/info" }, { "required": ["valeur", "sources"], "properties": { "valeur": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, "sources": { "minItems": 1 } } }] }
       }
     },
     "tide_approaches": {
