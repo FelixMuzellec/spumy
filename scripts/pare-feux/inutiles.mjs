@@ -25,6 +25,7 @@ export const HORS_CHAMP = [
 // Lectures dynamiques : dossiers lus en entier, ou noms construits par le code. Chaque motif cite le code qui lit.
 export const LECTURES_DYNAMIQUES = [
   [/^data\/spots\/fiches\/[^/]+\.json$/, "fiches lues par dossier (scripts/registre-spots.mjs, tests/spots-v3.mjs)"],
+  [/^bord-v3\/fiches\/[^/]+\.json$/, "une fiche par adresse partagée, lue par nom construit (src/app/v3/avant.js et main.jsx : fiches/${id}.json ; écrite par scripts/build-bord-v3.mjs)"],
   [/^data\/spots\/collecte\//, "collecte lue par dossier (scripts d'intégration et de qualification des fiches)"],
   [/^assets\/photos\//, "photos nommées par l'identifiant du catalogue (src/core, scripts/photos.py)"],
   [/^tests\/ref\/[^/]+\.txt$/, "tables de marée lues par nom construit (tests/unit.mjs)"],
