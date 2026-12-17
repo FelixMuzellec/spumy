@@ -19,6 +19,7 @@
  * @property {Regime} [regime]
  * @property {boolean} [regimeDeduit]
  * @property {NombreOuInconnu} [eauC]
+ * @property {NombreOuInconnu} [ageMerMin] âge de la houle et de l'eau, si elles n'ont pas celui de la prévision (CT-34)
  * @property {NombreOuInconnu} [eauMailleKm]
  * @property {"prime" | "bon" | null} [fenetre]
  * @property {NombreOuInconnu} [coef]
@@ -49,7 +50,7 @@
  * @property {boolean | null} [nuit]
  * @property {string[] | string} [consignesActives]
  * @property {{ ageMin?: NombreOuInconnu, couvreCreneau?: boolean }} [prevision]
- * @property {{ lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }} [vigilance]
+ * @property {{ lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null, partielle?: boolean }} [vigilance]
  * @property {NombreOuInconnu} [joursAvant]
  * @property {Accord} [accord]
  * @property {{ statut?: string, positionControlee?: boolean }} [fiche]

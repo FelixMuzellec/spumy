@@ -67,6 +67,37 @@ Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390
 | CT-50 | Textes : deux coefficients du jour différents sans explication ; « sous la plage utile » marqué « Favorable » ; « en haut à droite » pour un champ au centre ; « Le terrain de Île de Térénez » ; « Dimanche 20 Décembre » ; bouton d'import en anglais et coupé ; erreur d'ajout de spot sans style ni focus (RELU pour partie) |
 | CT-51 | Météo : avec un coup de vent à l'heure affichée, les pastilles gardent la note du meilleur créneau sans signe ; l'alerte au-dessus le dit. Adresse `#carte=inconnu` non corrigée tant qu'aucune position n'est choisie. Nappe de vent absente hors ligne, et dite (« Vent : aucune donnée reçue ») |
 
+### Réponses (session de fin n° 4, 17 déc. 2026, 23 h 01 à 1 h)
+
+Chaque correction a un test qui échoue sans elle (essais de retrait faits : CT-32, CT-33, CT-34, CT-38, et la relecture ci-dessous). Les 5 écarts d'écran du registre sont fermés avec leur test. Captures claires et foncées : `captures-phase-10/correction2-*`.
+
+| N° | Correction | Preuve |
+| --- | --- | --- |
+| CT-32 | Une rafale ou un vent d'AROME plus forts restent quand ECMWF reprend l'heure ; un vent moyen plus fort que la rafale donnée à la même heure se lit en « vent moyen + 1 » ; carte du vent : une rafale reçue reste lue | `moteur-bord-v3` (dont 4 000 créneaux au hasard : 0 danger tu), `services-v3` |
+| CT-33 | Import contrôlé champ par champ avant toute écriture ; journal déjà abîmé : entrées mises à part (`illisibles`), jamais effacées, sauvegardées avec le reste ; écran d'erreur qui laisse sauvegarder et revenir à Home | `journal-v3`, `bord-v3` (clair et foncé) |
+| CT-34 | Houle et eau avec leur propre âge ; houle en panne ou réponse partielle : la valeur connue reste et le service est redemandé à la lecture suivante ; réponse sans vent : le vent connu reste ; la Confiance lit l'âge le plus ancien | `services-v3`, `moteur-bord-v3` |
+| CT-35 | Fiche : créneau « non recommandé » à venir, son heure et sa raison au premier écran ; dit sous la courbe ; « Créneaux du jour » donne la raison ; la raison en tête est celle des créneaux à venir | `bord-v3`, `journee-v3` |
+| CT-36 | « 7 jours » : état de sécurité dans le bandeau et sur chaque jour | `bord-v3` |
+| CT-37 | Météo à 320 px : un zoom plus large où chaque groupe tient ; recadrage quand la carte change de hauteur tant que la personne n'y a pas touché | `bord-v3` (calme, vent fort, hors ligne, 320 et 360 px) |
+| CT-38 | Bulle pleine largeur et défilante en texte doublé ; « SPUMY » entier ou absent ; créneaux de la fiche lisibles ; bande resserrée de Home ; T-ACC-03 ouvre la bulle et le panneau et compare chaque texte à son cadre ; la taille de texte changée pendant l'usage est suivie | `acces-v3`, `bord-v3` |
+| CT-40 | AC-P4-01 prouvé par le compte à l'écran ; AC-P3-05 exige un critère ; blocage comparé à 200 ms avec position, Carte et Météo ; houle seule en panne et heure AROME partielle éprouvées | `perf-v3`, `journee-v3`, `bord-v3` |
+| CT-41 | Versions et remises contrôlées, comptées si écartées | `journal-v3` |
+| CT-42 | Vigilance lue pour chaque jour que touche un créneau ; un jour non lu garde le rappel | `services-v3`, `journee-v3` |
+| CT-43 | Sortie en bateau corrigée ou supprimée dans l'application actuelle : la V3 suit | `journal-v3` |
+| CT-44 | Tatihou : accès à basse mer seulement, par coefficient supérieur à 70 (Figaro Nautisme ; Routard ; Ulysse), consigne et restriction sourcées | `spots-v3`, `moteur-bord-v3` |
+| CT-45 | Export partagé : aucune clé de position, même composée, ni couple de coordonnées dans un texte | `journal-v3` |
+| CT-46 | Bulle jamais sur le spot (glissement à l'ouverture, dessous ou dessus après un geste) ; la carte ne saute jamais sous le doigt ; légende et bulle s'excluent ; attribution à 1 280 px ; palier sombre visible | `bord-v3` |
+| CT-47 | Focus sur une photo : anneau clair bordé de marine, sous les heures | `bord-v3` |
+| CT-48 | Zones de toucher mesurées au doigt, 48 px partout (lien de vigilance compris) | `acces-v3` |
+| CT-49 | Fiche : consignes du poste avant les facteurs non évalués | `bord-v3` |
+| CT-50 | Textes corrigés ; bouton d'import en français ; erreur d'ajout encadrée, avec le focus | `bord-v3`, `moteur-bord-v3` |
+| CT-51 | Météo : « ! » sur la pastille à l'heure d'un danger ; adresse d'un spot inconnu corrigée sans position | `bord-v3` |
+
+Relecture séparée de ces corrections (deux agents qui n'ont rien corrigé, moteur et écrans) : un reste bloquant (vent moyen AROME caché par une rafale ECMWF calme), six majeurs (houle effacée par une réponse partielle, raison d'un créneau passé en tête, mention illisible en texte doublé, Météo vide à 320 px hors ligne avec vent fort, bande de Home en texte doublé, carte qui sautait sous le doigt) et des mineurs : tous corrigés et testés ci-dessus, sauf :
+- **spot sans fenêtre documentée par tempête** (anse du Loc'h, candidate) : Home peut le montrer « Non vérifié · Fenêtre non déterminable » alors que le vent est fort toute la journée ; aucun créneau, donc aucune règle de sécurité ne s'y applique (règle du moteur validée). À présenter à Félix ;
+- **ouvrir la bulle d'un spot groupé** demande parfois un quatrième toucher (la liste ou la pastille vient en trois, AC-UX-10) ; la lecture du critère est à confirmer par Félix ;
+- prévision en panne au premier appel avec une houle reçue, ou prévision de plus de 12 h : la houle n'est pas gardée seule (le spot reste « à vérifier », jamais au vert).
+
 ### CT-01 à CT-31 rejoués
 
 Rejoués ce soir hors des suites : CT-01 (15 692 créneaux face à un calcul solaire séparé, 0 désaccord), CT-03, CT-04, CT-07, CT-10, CT-11, CT-13, CT-15, CT-21, CT-25, CT-27 ; CT-19 en partie (CT-38). Les autres, dont CT-05 (ouverture sans réseau), sont tenus par les suites du dépôt, relancées et vertes. CT-20 : aucune fiche ne donne d'azimut de côte, la règle D4 reste sans effet ; à dire dans `PHASE-10.md`. Paluden et Kermorvan : la règle de pleine mer y est plus stricte que la fiche, jamais moins ; rien à corriger. Alerte de vent fort : la carte se recadre dessous en 1 à 3 s à 320 et 390 px.

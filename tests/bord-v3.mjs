@@ -1043,6 +1043,7 @@ for (const px of [40, 80]) {
 {
   const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, horloge: true });
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  for (let k = 0, n = -1; k < 6 && n !== compte.meteo; k++) { n = compte.meteo; await page.clock.runFor(3000); await page.waitForTimeout(400); } // spots que l'itinéraire IGN fait entrer à 1 h : leur météo est demandée une fois (SEC-01)
   const n0 = compte.meteo; await page.clock.runFor(20 * 6e4); await page.waitForTimeout(300); const tx20 = await texte(page), n20 = compte.meteo;
   t("OFF-03 : l'âge de la météo avance à l'écran (CT-07)", /Météo : Open-Meteo \(AROME\), il y a (1[5-9]|2\d) min/.test(tx20) && n20 === n0, tx20.match(/Météo :[^\n]*/)?.[0]);
   for (let k = 0; k < 10; k++) { await page.clock.runFor(5 * 6e4); await page.waitForTimeout(250); } /* pas à pas : la réponse arrive avant le délai de 8 s */ const tx70 = await texte(page);
@@ -1327,6 +1328,48 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`SPOT-06, WCAG 3.3.1, thème ${nomT} : spot refusé : le message est encadré, à l'écran, et reçoit le clavier (CT-50)`, e.actif && e.vu && e.bord > 0, JSON.stringify(e));
   await aller(b.page, "profil", 700); const f = await b.page.evaluate(() => [...document.querySelectorAll('input[type="file"]')].map((x) => ({ natif: x.getBoundingClientRect().width > 2, bouton: x.closest("label")?.querySelector(".btn")?.textContent ?? "" })));
   t(`AC-P12-01, thème ${nomT} : import : bouton en français, entier, jamais celui du navigateur (CT-50)`, f.length === 1 && f.every((x) => !x.natif && x.bouton === "Choisir un fichier"), JSON.stringify(f)); await b.ctx.close();
+}
+
+// Relecture séparée du 17 déc. 2026 au soir : petit téléphone hors ligne et vent fort, bulle qui ne saute pas, légende et clavier, texte doublé.
+for (const [nom, vue, ordre] of /** @type {any} */ ([["320 × 568, alerte puis coupure", PETIT, "alerte"], ["320 × 568, coupure puis alerte", PETIT, "coupure"], ["360 × 640, alerte puis coupure", { width: 360, height: 640 }, "alerte"]])) for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#meteo", heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 14 * 36e5 && ms <= d + 17 * 36e5 }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  const n = () => page.$$eval(".mk6 .ring", (l) => new Set(l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))).size), avant = await n(), fort = async () => { await reglerHeure(page, 16); await page.waitForSelector(".alerte6"); await page.waitForTimeout(500); }, coupe = async () => { await ctx.setOffline(true); await page.waitForSelector(".horsligne6"); await page.waitForTimeout(700); };
+  if (ordre === "alerte") { await fort(); await coupe(); } else { await coupe(); await fort(); } const apres = await n();
+  t(`MAP-01 Météo ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : alerte de vent fort et hors ligne ensemble : tous les spots restent (CT-37)`, avant > 10 && apres >= avant, `${apres} sur ${avant}`); await ctx.close();
+}
+for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 844", { width: 390, height: 844 }]])) {
+  const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await aller(page, "home", 200); await aller(page, "carte=kernic", 1200);
+  // Suivi de la carte pendant le geste : chaque pas déplace un repère fixe de la carte d'autant que le doigt, jamais d'un saut.
+  const ou = () => page.$eval(".leaflet-v3 .leaflet-map-pane", (e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return [m.e, m.f]; }), x0 = 30, y0 = vue.height / 2 + 60; await page.mouse.move(x0, y0); await page.mouse.down(); let p = await ou(), saut = 0, a = [x0, y0];
+  for (const [x, y] of [[20, 0], [40, 0], [60, 0], [60, -40], [60, -90], [60, -140], [60, -190], [60, -140], [60, -90], [60, -40], [60, 0]]) { const b = [x0 + x, y0 + y]; await page.mouse.move(b[0], b[1]); await page.waitForTimeout(60); const q = await ou(); saut = Math.max(saut, Math.abs(q[0] - p[0] - (b[0] - a[0])), Math.abs(q[1] - p[1] - (b[1] - a[1]))); p = q; a = b; }
+  await page.waitForTimeout(200); await page.mouse.up(); await page.waitForTimeout(500);
+  const boites = () => page.evaluate(() => { const c = document.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect(), r = document.querySelector('.mk6 .ring[data-spot="kernic"]')?.getBoundingClientRect(), q = document.querySelector(".mapwrap6").getBoundingClientRect(); return c && r ? { couvre: c.left < r.right - 8 && c.right > r.left + 8 && c.top < r.bottom - 8 && c.bottom > r.top + 8, dehors: c.bottom > q.bottom + 1 || c.left < 0 || c.right > innerWidth } : null; }), g = await boites();
+  t(`C-25 Carte ${nom} : bulle ouverte, la carte suit le doigt sans jamais sauter (CT-46)`, saut <= 12, `${saut} px`);
+  t(`C-25 Carte ${nom} : après le geste, la bulle est à côté, dessous ou dessus du spot, jamais sur lui (CT-46)`, !g || (!g.couvre && !g.dehors), JSON.stringify(g));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bulle-glissee-${vue.width}.png`) });
+  // Clavier : bulle atteinte, refermée, retour à la pastille ; légende entière, défilante, fermée par Échap.
+  await page.keyboard.press("Escape"); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector(".mk6 .ring[data-spot]")?.focus()); const id = await page.evaluate(() => document.activeElement.dataset.spot); await page.keyboard.press("Enter"); await page.waitForTimeout(400);
+  const dans = await page.evaluate(() => !!document.activeElement.closest(".pop6")); await page.keyboard.press("Escape"); await page.waitForTimeout(300); const retour = await page.evaluate((x) => { const e = document.activeElement.dataset; return e.spot === x || (e.groupe ?? "").split("+").includes(x); }, id);
+  t(`WCAG 2.4.3 Carte ${nom} : au clavier, la bulle reçoit le focus ; Échap le rend à la pastille`, dans && retour, JSON.stringify({ id, dans, retour }));
+  await page.focus(".lg-btn"); await page.keyboard.press("Enter"); await page.waitForTimeout(250); const l = await page.evaluate(() => { const b = document.querySelector(".lg-body"), r = b.getBoundingClientRect(), h = document.querySelector(".top6").getBoundingClientRect(); return { haut: r.top >= h.bottom - 1, defile: b.scrollHeight <= b.clientHeight + 1 || getComputedStyle(b).overflowY === "auto", h: r.height }; });
+  if (CAP) await page.screenshot({ path: path.join(CAP, `legende-${vue.width}.png`) }); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+  t(`C-23 Carte ${nom} : légende sous l'en-tête, entière ou défilante, fermée par Échap`, l.haut && l.defile && l.h > 100 && !(await page.$(".lg-body")), JSON.stringify(l));
+  await aller(page, "home", 500); await page.evaluate(() => scrollTo(0, 900)); await page.waitForSelector(".hbar6.on"); await page.waitForTimeout(350); const h = await page.evaluate(() => ["place", "day"].map((k) => { const e = document.querySelector(`.hbar6-${k}`), s = e.querySelector("span") ?? e; return { l: s.getBoundingClientRect().width, d: e.getBoundingClientRect().right <= innerWidth, coupe: k === "day" && e.scrollWidth > e.clientWidth + 1 }; }));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bande-${vue.width}.png`) });
+  t(`UX-09 Home ${nom} : bande resserrée : le lieu et le jour se lisent`, h.every((x) => x.l >= 35 && x.d && !x.coupe), JSON.stringify(h)); t(`bulle, légende, bande ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+// Spot que l'itinéraire fait entrer à 1 h de route, au-delà de l'estimation : sa météo est demandée, son danger est dit (SEC-01).
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, tempete: () => true, fiches: completer(() => true) }); await geolocaliser(page); await page.waitForSelector(".home6 .sect", { timeout: 20000 }); await page.waitForTimeout(14000); const tx = await texte(page);
+  t("SEC-01 : tempête partout : aucun spot à 1 h de route ne reste sans sa météo, donc sans son danger", !/vent inconnu/i.test(tx) && (await page.$$eval("article.rc", (l) => l.map((e) => e.textContent))).every((x) => /Fenêtre non déterminable/.test(x)), tx.slice(0, 900)); await ctx.close();
+}
+
+// Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
+for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
+  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });
+  await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); await page.goto(`${BASE}#spot=kernic`); await page.waitForSelector(".tide .badge", { timeout: 20000 }); await page.waitForTimeout(500);
+  const b = await page.$$eval(".tide .badge", (l) => l.map((e) => { const r = e.getBoundingClientRect(), s = e.querySelector("svg")?.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e.lastChild); const x = g.getBoundingClientRect(); return { h: r.height, svg: s?.width ?? 0, dans: x.left >= r.left - 1 && x.right <= r.right + 1, t: e.textContent }; }));
+  t(`AC-UX-11 fiche ${vue.width} px, thème ${scheme === "light" ? "clair" : "foncé"}, texte doublé : les créneaux sous la courbe se lisent, dans leur cadre (CT-38)`, b.length > 0 && b.every((x) => x.svg <= 20 && x.h < 160 && x.dans), JSON.stringify(b)); await ctx.close();
 }
 
 await browser.close();

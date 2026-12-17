@@ -29,9 +29,11 @@ export { securite, ETATS, NON_EVALUES, REGLES } from "./securite.js";
 /** @type {(x: unknown) => x is number} */
 const fini = (x) => typeof x === "number" && Number.isFinite(x);
 
+/** Âge de la donnée lue la plus ancienne : prévision ou mer, chacune a le sien (CT-34). @param {Creneau} c */
+const agePire = (c) => { const a = c.prevision?.ageMin; return fini(a) && fini(c.ageMerMin) ? Math.max(a, c.ageMerMin) : a; };
 /** Déclencheurs liés aux données (âge de la prévision, nombre de modèles). @param {Creneau} c */
 const declencheursDonnees = (c) => {
-  const age = c.prevision?.ageMin;
+  const age = agePire(c);
   return { prevision6a12h: fini(age) && age >= 360 && age <= 720, unSeulModele: !fini(c.accord?.ecartBeaufort) };
 };
 /** Déclencheurs liés à l'eau (eau chaude, maille lointaine, plancher de l'abri). @param {Creneau} c @param {Favorabilite} f */
@@ -65,7 +67,7 @@ export function evaluerCreneau(c) {
   const s = securite(c), f = favorabilite(c);
   const couverture = f.criteres.reduce((a, x) => a + (fini(x.pts) ? x.max : 0), 0) / 100;
   const dims = {
-    donnees: dimDonnees({ ageMin: c.prevision?.ageMin, joursAvant: c.joursAvant }),
+    donnees: dimDonnees({ ageMin: agePire(c), joursAvant: c.joursAvant }),
     couverture: dimCouverture(couverture),
     accord: dimAccord(c.accord || {}),
     preuvesRegles: dimPreuvesRegles(f.criteres),

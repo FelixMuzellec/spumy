@@ -86,6 +86,21 @@ export function validerPoint(rep, variables, suffixe = "", complement = []) {
   return connues ? { latitude: rep.latitude, longitude: rep.longitude, hourly } : null;
 }
 
+/** Un vent ou une rafale connus, à une heure au moins ? @param {ReponsePoint | null | undefined} p */
+const aDuVent = (p) => !!p && ["wind_speed_10m", "wind_gusts_10m"].some((k) => p.hourly[k]?.some((x) => x !== null));
+/**
+ * Houle reçue complétée, heure par heure, par celle déjà connue : une réponse partielle (température de l'eau seule, par exemple) n'efface pas un
+ * danger connu (CT-34). `gardee` : une valeur d'avant sert encore, l'âge reste donc le sien ; `vide` : aucune houle dans la réponse, alors qu'il y en avait.
+ * @param {ReponsePoint | null} lue @param {ReponsePoint | null | undefined} avant
+ */
+function completerHoule(lue, avant) {
+  const H = avant?.hourly, connue = !!H?.wave_height?.some((x) => x !== null), sans = !lue || lue.hourly.wave_height.every((x) => x === null);
+  if (!lue || !H || !connue) return { point: lue, gardee: false, vide: connue && sans };
+  const t = new Map(H.time.map((x, i) => [x, H.wave_height[i]])); let gardee = false;
+  const wave_height = lue.hourly.wave_height.map((x, i) => { const a = x === null ? t.get(lue.hourly.time[i]) ?? null : null; if (a !== null) gardee = true; return x ?? a; });
+  return { point: { ...lue, hourly: { ...lue.hourly, wave_height } }, gardee, vide: sans };
+}
+
 /** Réponse multi-points d'Open-Meteo : un objet pour un point, un tableau pour plusieurs. @param {unknown} json @param {number} n */
 const liste = (json, n) => (Array.isArray(json) ? json : n === 1 ? [json] : []);
 
@@ -137,7 +152,7 @@ export async function lireMeteo(points, o) {
   const mailles = new Map();
   for (const p of points) if (fini(p.lat) && fini(p.lon)) mailles.set(cle(p), { lat: Number(p.lat.toFixed(2)), lon: Number(p.lon.toFixed(2)) });
   const perimee = (/** @type {number | undefined} */ at) => at == null || o.maintenantMs - at >= VALIDITE_MS;
-  const merVue = (/** @type {string} */ k) => { const v = cache.get(k)?.v; return v?.marineVueLe ?? (v?.marine ? v.recupereLe : undefined); };
+  const vueLe = (/** @type {MeteoPoint | undefined} */ v) => v?.marineVueLe ?? (v?.marine ? v.marineLe ?? v.recupereLe : undefined), merVue = (/** @type {string} */ k) => vueLe(cache.get(k)?.v);
   const aLire = [...mailles.entries()].filter(([k]) => perimee(cache.get(k)?.at)), mers = [...mailles.entries()].filter(([k]) => perimee(merVue(k)));
   /** @type {SpumyError[]} */
   const erreurs = [];
@@ -158,11 +173,15 @@ export async function lireMeteo(points, o) {
       const principal = validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.principal}`, COMPLEMENT), second = validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.second}`, COMPLEMENT);
       // Secours (AP-04, 06 § 3 point 1) : sans AROME, ECMWF devient le principal, sans second (Confiance « un seul modèle »).
       const v = principal ? { principal, second, secours: false } : { principal: second, second: null, secours: true }, a = cache.get(k)?.v;
-      if (v.principal) cache.set(k, { v: { ...v, marine: a?.marine ?? null, marineLe: a?.marine ? a.marineLe ?? a.recupereLe : null, marineVueLe: a?.marineVueLe, recupereLe: o.maintenantMs }, at: o.maintenantMs });
+      // Réponse sans aucun vent (nuages ou air seulement) : un vent connu n'est pas remplacé par rien ; il garde son âge, et le point est redemandé.
+      if (a && ![v.principal, v.second].some(aDuVent) && [a.principal, a.second].some(aDuVent)) return;
+      if (v.principal) cache.set(k, { v: { ...v, marine: a?.marine ?? null, marineLe: a?.marine ? a.marineLe ?? a.recupereLe : null, marineVueLe: vueLe(a), recupereLe: o.maintenantMs }, at: o.maintenantMs });
     });
     if (lm) lotMer.forEach(([k], j) => {
-      const marine = validerPoint(lm[j], VARIABLES.marine), e = cache.get(k);
-      if (e) cache.set(k, { v: { ...e.v, marineVueLe: o.maintenantMs, ...(marine ? { marine, marineLe: o.maintenantMs } : {}) }, at: e.at });
+      const e = cache.get(k), lue = validerPoint(lm[j], VARIABLES.marine); if (!e) return;
+      const { point, gardee, vide } = completerHoule(lue, e.v.marine), avant = e.v.marine ? e.v.marineLe ?? e.v.recupereLe : null;
+      // Houle absente de la réponse alors qu'elle était connue : elle reste, avec son âge, et le service est redemandé à la lecture suivante.
+      cache.set(k, { v: { ...e.v, ...(vide ? {} : { marineVueLe: o.maintenantMs }), ...(point ? { marine: point, marineLe: gardee ? avant : o.maintenantMs } : {}) }, at: e.at });
     });
   }
   /** @type {Record<string, MeteoPoint & { ageMs: number, source: string } | null>} */
@@ -200,7 +219,9 @@ export async function lireVent(points, o) {
       const de = t.map((_, x) => (complet(a, x) ? a : complet(b, x) ? b : null));
       // Heure reprise d'ECMWF : un vent ou une rafale d'AROME, plus fort, reste lu (avertissement de vent fort, CT-32).
       const fort = (/** @type {string} */ v, /** @type {number} */ x) => { const r = a?.hourly[v][x], m = de[x]; return !!m && m !== a && fini(r) && !(/** @type {number} */ (m.hourly[v][x]) >= r); };
-      const col = (/** @type {string} */ v) => de.map((m, x) => (m ? (v !== "wind_direction_10m" && fort(v, x) ? a?.hourly[v][x] ?? null : m.hourly[v][x]) : null));
+      // Heure sans modèle complet : aucune flèche, mais un vent ou une rafale reçus restent lus pour l'avertissement.
+      const seul = (/** @type {string} */ v, /** @type {number} */ x) => { const l = /** @type {number[]} */ ([a?.hourly[v][x], b?.hourly[v][x]].filter(fini)); return v !== "wind_direction_10m" && l.length ? Math.max(...l) : null; };
+      const col = (/** @type {string} */ v) => de.map((m, x) => (m ? (v !== "wind_direction_10m" && fort(v, x) ? a?.hourly[v][x] ?? null : m.hourly[v][x]) : seul(v, x)));
       cache.set(cle(p), { at: o.maintenantMs, v: { t, vent: col("wind_speed_10m"), rafales: col("wind_gusts_10m"), dir: col("wind_direction_10m"), modele: de.map((m, x) => (m ? (m === a ? SOURCES.principal : fort("wind_speed_10m", x) || fort("wind_gusts_10m", x) ? SOURCES.mixte : SOURCES.second) : null)), recupereLe: o.maintenantMs } });
     });
   }

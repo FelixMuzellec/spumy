@@ -311,3 +311,16 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 @media (min-width: 1024px) { .page-meteo .attrib { left: auto; max-width: calc(100% - 420px); } }
 .fichier-v3 { display: grid; gap: var(--sp-2); position: relative; cursor: pointer; } .fichier-v3 .btn { justify-self: start; min-height: 48px; white-space: normal; } .fichier-v3:has(:focus-visible) .btn { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .erreur-v3 { color: var(--danger-ink); border-color: var(--danger-ink); font-weight: 600; } .erreur-v3 svg { vertical-align: -3px; }
+/* Relecture séparée du 17 déc. 2026 au soir. */
+.tide .badge svg { width: 16px; height: 16px; flex: none; }
+.carte-v3 .pop6.pile { overflow-y: auto; } .pop6.pile::before { display: none; }
+.pop6:focus, .panel6:focus, .echec-v3 h1:focus { outline: none; } .pop6:focus-visible, .panel6:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.lg-body { overflow-y: auto; box-sizing: border-box; }
+.rc-time { position: relative; z-index: 1; }   /* l'anneau du nom passe sous les heures, il ne les coupe plus (CT-47) */
+/* Bande resserrée de Home : sans place pour « Shore » et « Offshore » en toutes lettres, leurs logos restent (nom gardé pour les lecteurs d'écran), le lieu et le jour se lisent. */
+@media (max-width: 480px) { .hbar6 .mot-mode { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+[data-grand-texte] .hbar6 { flex-wrap: nowrap; } [data-grand-texte] .hbar6 .mode6 { display: none; } [data-grand-texte] .hbar6-place, [data-grand-texte] .hbar6-day { font-size: 1.25rem; white-space: nowrap; } [data-grand-texte] .hbar6-place span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Grand texte : sur la photo d'une carte, étiquettes puis heure et nom, l'un sous l'autre ; la photo s'allonge. */
+[data-grand-texte] .rc-media { height: auto; min-height: 196px; display: grid; gap: 12px; padding: 12px 16px 16px; } [data-grand-texte] :is(.rc-tags, .rc-over) { position: relative; inset: auto; } [data-grand-texte] .rc-rank { height: auto; min-height: 30px; padding: 4px 10px; } [data-grand-texte] .rc-over { flex-wrap: wrap; align-self: end; }
+@media (max-width: 374px) { .hbar6-place svg { display: none; } .hbar6-place, .hbar6-day { padding: 0 10px; } }
+.carte-v3 .pop6.pile .btn { position: sticky; bottom: 0; width: 100%; background: var(--v6-glass-2); }

@@ -117,7 +117,7 @@ function merEtEau(s, idx, larges, maintenantMs) {
   if (s.marineLe != null && maintenantMs - s.marineLe > AGE_MAX_MIN * 6e4) return { houleM: null, houleConnue: false, eauC: null, eauMailleKm: null };
   const vagues = s.marineKm != null && s.marineKm <= MAILLE_VAGUES_MAX_KM ? valeurs(s.vague, larges) : null;
   const eau = s.sstKm != null && s.sstKm <= MAILLE_EAU_MAX_KM ? moyenneConnue(valeurs(s.sst, idx)) : null;
-  return { houleM: vagues, houleConnue: vagues != null && vagues.every(fini), eauC: eau, eauMailleKm: eau != null ? s.sstKm : null };
+  return { houleM: vagues, houleConnue: vagues != null && vagues.every(fini), ageMerMin: s.marineLe != null ? Math.max(0, Math.round((maintenantMs - s.marineLe) / 6e4)) : null, eauC: eau, eauMailleKm: eau != null ? s.sstKm : null };
 }
 
 /** Second modèle (D6-14, D6-17) : vent et rafales aux heures de la sécurité, et accord avec le principal. @param {Serie} s @param {number[]} idx @param {number[]} larges @param {number | null} f1 @param {number | null} dir1 @param {(ms: unknown) => number | null} forceDe */

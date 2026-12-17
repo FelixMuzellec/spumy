@@ -42,6 +42,16 @@ export function deuxModeles(principal, autre) {
   const b = pire(autre);
   return b == null ? null : Math.max(a, b);
 }
+/**
+ * Plus fort vent moyen qui dépasse la rafale donnée à la même heure : il contredit cette rafale, qui vient d'un autre modèle ou est fausse. Il se lit
+ * alors comme sans rafale, en « vent moyen + 1 » : une rafale calme ne cache jamais un vent dangereux (SEC-01, CT-32). null : aucun.
+ * @param {Creneau} s @returns {number | null}
+ */
+function ventContredit(s) {
+  const liste = (/** @type {Serie | undefined} */ x) => (Array.isArray(x) ? x : [x]), m = /** @type {number[]} */ ([]);
+  for (const [raf, moy] of [[s.rafalesMs, s.ventHeuresMs], [s.rafalesMsAutre, s.ventMsAutre]]) { const R = liste(raf); liste(moy).forEach((x, i) => { if (valide(x) && valide(R[i]) && x > /** @type {number} */ (R[i])) m.push(x); }); }
+  return m.length ? Math.max(...m) : null;
+}
 /** @param {Etat} etat @param {string} regle @param {string} texte @param {string} source @param {boolean} [inconnue] @returns {Raison} */
 const raison = (etat, regle, texte, source, inconnue = false) => ({ etat, regle, texte, source, inconnue });
 const V3 = "contrat V3 (§ 9.5)";
@@ -62,7 +72,10 @@ export function regleFermeture(s) {
  */
 export function forceSecurite(s) {
   const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
-  if (raf != null) return { force: /** @type {number} */ (forceBeaufort(raf)), lue: "rafales" };
+  if (raf != null) {
+    const f = /** @type {number} */ (forceBeaufort(raf)), contre = ventContredit(s), g = contre == null ? 0 : /** @type {number} */ (forceBeaufort(contre)) + 1;
+    return g > f ? { force: g, lue: "vent moyen + 1" } : { force: f, lue: "rafales" };
+  }
   const moy = deuxModeles(s.ventHeuresMs ?? s.ventMs, s.ventMsAutre);
   if (moy == null) return null;
   // Rafales connues pour une partie des heures seulement : la plus forte compte aussi (jamais moins prudent).
@@ -84,7 +97,7 @@ function pireMoment(s, lue) {
 export function forceConnue(s) {
   const liste = (/** @type {Serie | undefined} */ x) => (Array.isArray(x) ? x : [x]);
   const de = (/** @type {Serie | undefined} */ raf, /** @type {Serie | undefined} */ moy) => { const R = liste(raf), M = liste(moy);
-    return [...R.map((x) => (valide(x) ? /** @type {number} */ (forceBeaufort(x)) : 0)), ...M.map((x, i) => (valide(x) && !valide(R[i]) ? /** @type {number} */ (forceBeaufort(x)) + 1 : 0))]; };
+    return [...R.map((x) => (valide(x) ? /** @type {number} */ (forceBeaufort(x)) : 0)), ...M.map((x, i) => (valide(x) && !(valide(R[i]) && /** @type {number} */ (R[i]) >= x) ? /** @type {number} */ (forceBeaufort(x)) + 1 : 0))]; };
   return Math.max(0, ...de(s.rafalesMs, s.ventHeuresMs ?? s.ventMs), ...de(s.rafalesMsAutre, s.ventMsAutre));
 }
 
@@ -221,7 +234,7 @@ export function securite(entree, regles = REGLES) {
   const raisons = regles.flatMap((r) => r(s));
   const pr = prudences(s), etat = pireEtat(raisons);
   const signe = raisons.some((r) => (r.etat === "DANGER" || r.etat === "CAUTION") && !r.inconnue && CONDITIONS_SIGNE.has(r.regle));
-  const lue = s.vigilance?.lue === true;
+  const lue = s.vigilance?.lue === true && s.vigilance.partielle !== true;
   return { etat, libelle: libelle(etat, pr.length), signe, raisons, prudences: pr, nonEvalues: NON_EVALUES,
     rappelVigilance: lue ? null : "Vigilance Météo-France non lue par SPUMY : consulte-la avant de partir." };
 }

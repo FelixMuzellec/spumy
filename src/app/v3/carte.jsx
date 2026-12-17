@@ -98,13 +98,13 @@ export function Pastille({ v, choisi, surChoix, cote = null, decor = false, heur
 
 /** Légende (C-23) : les 6 paliers avec leurs bornes, puis les signes sans couleur. */
 /** `cachee` : une bulle ou un panneau est ouvert : la légende se ferme, et l'ouvrir ferme la bulle (`surOuvrir`) ; l'une ne couvre jamais l'autre (CT-46). */
-function Legende({ vent = false, cachee = false, surOuvrir = () => {} }) {
+function Legende({ vent = false, cachee = false, surOuvrir = () => {}, hautMax = 400 }) {
   const [ouverte, setOuverte] = useState(false);
   useEffect(() => { if (cachee) setOuverte(false); }, [cachee]);
   return (
-    <div className={`legend6${ouverte ? " open" : ""}`}>
+    <div className={`legend6${ouverte ? " open" : ""}`} onKeyDown={(e) => { if (e.key === "Escape" && ouverte) { setOuverte(false); /** @type {HTMLElement | null} */ (e.currentTarget.querySelector(".lg-btn"))?.focus(); } }}>
       {ouverte && (
-        <div className="lg-body" id="lg-body">
+        <div className="lg-body" id="lg-body" role="region" aria-label="Légende de la carte" tabIndex={0} style={{ maxHeight: hautMax }}>
           {!vent && <b>Favorabilité</b>}
           {vent && <><b>Vent, en nœuds</b><div className="wind-scale" style={{ background: DEGRADE }} aria-hidden="true" /><div className="wind-ticks num"><span>0</span><span>14</span><span>28</span><span>42</span></div>
             <p className="lg-note">Couleur : force ; traits : sens où il souffle. Sans couleur : aucune donnée reçue.</p><b>Favorabilité</b></>}
@@ -125,11 +125,13 @@ function Legende({ vent = false, cachee = false, surOuvrir = () => {} }) {
 function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
   // Texte agrandi : la bulle prend la largeur de la carte, défile dans son cadre, et « Fiche » reste en vue (AC-UX-11, CT-38).
   const grand = grandTexte(), droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
-  const top = Math.min(Math.max(TOP, p.y - 40), h - 350);
+  // Ni à droite ni à gauche (carte glissée par la personne) : dessous ou dessus, du côté le plus libre, jamais sur le spot choisi (C-25) ; elle défile si elle est plus haute.
+  const pile = !grand && !droite && p.x - 30 - BW < 12, sous = h - p.y - 46, sur = p.y - 34 - TOP, enBas = sous >= sur;
+  const top = pile ? (enBas ? p.y + 34 : TOP) : Math.min(Math.max(TOP, p.y - 40), h - 350);
   const c = cibleDe(v.id), d = c && depart ? km(depart, c) : null;
   const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
   return (
-    <div className={`pop6 ${grand ? "grande" : droite ? "r" : "l"}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : { left, top, width: BW, "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom}
+    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1}
       onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <b className="pop6-t">{v.nom}</b>
       <ul>
@@ -213,12 +215,14 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     }
     return { zone, hg, bd, zoom, centre: null };
   }, [pos, cadres]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cadrant = useRef(false); // vue posée par l'application, pas par la personne
   const cadrer = useCallback(() => {
     const m = carte.current; if (!m || !pos) return;
-    const b = bornes(m); zoomCadre.current = { zoom: b.zoom, auto: true }; setLoin(false);
+    const b = bornes(m); zoomCadre.current = { zoom: b.zoom, auto: true }; setLoin(false); cadrant.current = true;
     if (cadres.length === 0) m.setView([pos.lat, pos.lon], 11, { animate: false });
     else if (b.centre) m.setView(b.centre, b.zoom, { animate: false });
     else m.fitBounds(b.zone, { paddingTopLeft: b.hg, paddingBottomRight: b.bd, maxZoom: 13, animate: false });
+    cadrant.current = false;
   }, [pos, cadres, bornes]);
   // Plus loin qu'1 h : dès qu'on dézoome sous le cadrage de départ, ou qu'on déplace la carte de plus de la moitié de l'écran.
   const zoomCadre = useRef(/** @type {{ zoom: number, centre?: L.LatLng, auto?: boolean } | null} */ (null)); // `auto` : cadrage de départ, pas une vue retrouvée
@@ -232,13 +236,14 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const g = cadre.current ? null : vueGardee(nom, garde); cadre.current = cle; cleGardee.current = { cle: garde, appareil: !!pos && pos.source !== "MANUAL" };
     if (g && carte.current) { zoomCadre.current = { zoom: bornes(carte.current).zoom }; carte.current.setView([g.lat, g.lon], g.zoom, { animate: false }); } else cadrer();
   }, [taille.w, pos, filtre, cadres.length, cadrer, bornes, journee, nom]);
-  // L'en-tête change de hauteur (alerte de vent fort, message) : tant que la carte n'a pas été déplacée, elle se recadre dessous ; sans cela, sur
-  // un petit écran, l'alerte couvrait tous les spots.
-  const tops = useRef(TOP);
+  // L'en-tête ou la carte changent de hauteur (alerte de vent fort, bandeau « hors ligne », téléphone tourné) : tant que la personne n'a pas touché à la
+  // vue, la carte se recadre ; sans cela, sur un petit écran, l'en-tête couvrait tous les spots (CT-37).
+  const tops = useRef(""), place = `${TOP}:${taille.w}:${taille.h}`;
   useEffect(() => {
-    const mm = carte.current, z = zoomCadre.current; if (tops.current === TOP) return; tops.current = TOP;
-    if (mm && z?.auto && z.centre && mm.getZoom() === z.zoom && mm.getCenter().equals(z.centre, 1e-6) && !choisi && !deplie) cadrer();
-  }, [TOP, cadrer, choisi, deplie]);
+    if (tops.current === place) return; const premier = !tops.current; tops.current = place;
+    if (!premier && carte.current && cadre.current && zoomCadre.current?.auto && !choisi && !deplie) cadrer();
+  }, [place, cadrer, choisi, deplie]);
+  useEffect(() => { const mm = carte.current; if (!mm) return undefined; const f = () => { if (zoomCadre.current && !cadrant.current) zoomCadre.current.auto = false; }; mm.on("dragstart zoomstart keydown", f); return () => { mm.off("dragstart zoomstart keydown", f); }; }, []);
   // Cadrage gardé d'un onglet à l'autre, au rechargement et au retour du mode Offshore (01 § 3).
   useEffect(() => {
     const mm = carte.current; if (!mm) return undefined;
@@ -291,15 +296,20 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const ref = pos && m ? ecran(pos) : null;
   // Panneau Météo : le spot choisi reste visible à gauche du panneau (C-28).
   // Il ne passe pas non plus sous la légende (bas gauche de l'écran étroit), où il ne serait plus dessiné.
+  const posees = useRef(""); // la carte glisse une fois par choix ou par zoom, jamais quand le spot rentre dans la vue sous le doigt (CT-46)
   useEffect(() => {
+    if (!choisi) posees.current = "";
+    if (!pChoisi || !m) return;
+    const cle = `${choisi}:${z}:${posee}`; if (posees.current === cle) return; posees.current = cle;
     // Bulle de la Carte : sans place d'un côté ni de l'autre, la carte glisse ; la bulle ne couvre jamais le spot choisi (C-25, CT-46).
     if (!meteo && pChoisi && m && !grandTexte()) {
       const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x; if (x <= aDroite || x - 30 - BW >= 12) return;
+      if (zoomCadre.current) zoomCadre.current.auto = false;
       const dx = Math.ceil(x - aDroite) + 1, dy = aDroite < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0; m.panBy([dx, dy], { animate: false }); return;
     }
     if (!meteo || !pChoisi || !m) return;
     const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0;
-    if (dx || dy) m.panBy([dx, dy], { animate: false });
+    if (dx || dy) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([dx, dy], { animate: false }); }
   }, [choisi, !!pChoisi, z, posee]); // eslint-disable-line react-hooks/exhaustive-deps
   // Adresse « #carte=<spot> » (« Sur la carte ») : la carte se cadre sur le spot, et son groupe se déplie s'il n'est pas seul ; un
   // identifiant inconnu corrige l'adresse (01 § 3, CT-27).
@@ -339,6 +349,15 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   };
   const enMal = (/** @type {VueSpot} */ v) => dangerAvere(v) || meteo?.danger?.ids.has(v.id) === true; // sur la Météo, aussi un danger à l'heure affichée
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
+  // Au clavier : choisir un spot mène à sa bulle ou à son panneau ; la fermer ramène à sa pastille, ou à son groupe (WCAG 2.4.3).
+  const avantChoix = useRef(/** @type {string | null} */ (null));
+  useEffect(() => {
+    const cadreC = boite.current?.parentElement, avant = avantChoix.current, actif = /** @type {HTMLElement | null} */ (document.activeElement); avantChoix.current = vChoisi?.id ?? null; if (!cadreC || avant === avantChoix.current) return;
+    if (vChoisi) { if (actif?.closest(".mk6, .liste-v3") && actif.matches(":focus-visible") || (actif === document.body && clavier.current)) /** @type {HTMLElement | null} */ (cadreC.querySelector(".pop6:not(.liste-v3), .panel6"))?.focus({ preventScroll: true }); }
+    else if (avant && (!actif || actif === document.body) && clavier.current) /** @type {HTMLElement | undefined} */ ([...cadreC.querySelectorAll(".mk6 .ring")].find((e) => { const d = /** @type {HTMLElement} */ (e).dataset; return d.spot === avant || (d.groupe ?? "").split("+").includes(avant); }))?.focus({ preventScroll: true });
+  }, [vChoisi?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clavier = useRef(false); // dernier geste : clavier ou doigt
+  useEffect(() => { const k = () => { clavier.current = true; }, d = () => { clavier.current = false; }; addEventListener("keydown", k, true); addEventListener("pointerdown", d, true); return () => { removeEventListener("keydown", k, true); removeEventListener("pointerdown", d, true); }; }, []);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
   // Noms des spots (prototype validé, geomap.jsx ; disposition.js) : le spot choisi d'abord, puis les meilleures notes (MAP-03).
   const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
@@ -389,7 +408,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
             <button aria-label="Vue d'ensemble" onClick={cadrer}><Icon name="fit" size={22} /></button>
           </div>
         </div>
-        <Legende vent={!!meteo} cachee={!!vChoisi || !!gDeplie} surOuvrir={() => { setChoisi(null); setDeplie(null); }} />
+        <Legende vent={!!meteo} cachee={!!vChoisi || !!gDeplie} surOuvrir={() => { setChoisi(null); setDeplie(null); }} hautMax={Math.max(120, Math.min(taille.h, innerHeight - 92) - TOP - basFerme(taille.w, !!meteo) - 8)} />
         <span className="attrib">{meteo?.attribution ? `${meteo.attribution} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
         <div className="top6" ref={haut}>
           {Champ}

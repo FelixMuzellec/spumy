@@ -3,7 +3,7 @@
 // Le stockage est dans journal-stock.js ; aucune horloge lue ici (l'heure est passée en argument).
 import { forceBeaufort } from "../../bord/v3/favorabilite.js";
 import { ajuster } from "../../bord/v3/ajustement.js";
-import { isoler, remisesLues, sortieLue, spotLu, versionLue } from "./journal-valide.js";
+import { identifiant, isoler, remisesLues, sortieLue, spotLu, versionLue } from "./journal-valide.js";
 import { depuisV2 } from "./mes-spots.js";
 
 export const SCHEMA = "spumy-journal", VERSION = 1, VERSION_MODELE = "bord-v3";
@@ -58,8 +58,9 @@ export function migrer(x) {
   if (!x || typeof x !== "object" || x.schema !== SCHEMA || !Array.isArray(x.sorties)) return { refus: "Journal de l'appareil illisible : il n'est ni modifié ni effacé." };
   const version = Number.isInteger(x.version) ? x.version : 0;
   if (version > VERSION) return { refus: "Journal fait par une version plus récente de SPUMY : recharge l'application. Il n'est ni modifié ni effacé." };
-  const v = /** @type {any} */ (etatVide()), complet = version === VERSION && Object.keys(v).every((k) => x[k] !== undefined) && typeof x.pecheur?.id === "string";
-  const lu = complet ? x : { ...v, ...Object.fromEntries(Object.entries(x).filter(([, y]) => y !== undefined)), pecheur: { ...v.pecheur, ...x.pecheur }, version: VERSION }, etat = isoler(lu);
+  const v = /** @type {any} */ (etatVide()), complet = version === VERSION && Object.keys(v).every((k) => x[k] !== undefined) && identifiant(x.pecheur?.id) && typeof x.pecheur.nom === "string";
+  const lu = complet ? x : { ...v, ...Object.fromEntries(Object.entries(x).filter(([, y]) => y !== undefined)), version: VERSION,
+    pecheur: { ...v.pecheur, ...x.pecheur, id: identifiant(x.pecheur?.id) ? x.pecheur.id : v.pecheur.id, nom: typeof x.pecheur?.nom === "string" ? x.pecheur.nom : "" } }, etat = isoler(lu);
   return { etat, change: etat !== x };
 }
 
@@ -253,7 +254,7 @@ function depuisV2Bord(guide, e, etat) {
 function depuisV2Bateau(e, etat) {
   if (!e || typeof e !== "object" || e.deleted || !e.id) return null;
   const a = instantParis(e.date, e.start), b = instantParis(e.date, e.end); if (a == null || b == null) return null;
-  const prises = Array.isArray(e.catches) ? e.catches : null, n = prises ? prises.reduce((/** @type {number} */ t, /** @type {any} */ c) => t + (nombreOuNul(c?.n) ?? 0), 0) : null, fin = b > a ? b : b + 864e5;
+  const prises = Array.isArray(e.catches) ? e.catches : null, n = prises ? prises.reduce((/** @type {number} */ t, /** @type {any} */ c) => t + Math.max(0, nombreOuNul(c?.n) ?? 0), 0) : null, fin = b > a ? b : b + 864e5;
   return { ...entree(etat, { debut: iso(a) }, a, () => 0), id: `v2-bateau-${e.id}`, mode: "BATEAU", spotId: e.spotId ?? null, zone: "Offshore", fin: iso(fin), effortMin: (fin - a) / 6e4, nombre: n, bilanConfirme: e.bredouille === true || (n ?? 0) > 0,
     issue: n ? "capture" : e.bredouille === true ? "sans_capture" : "resultat_inconnu", notes: String(e.notes ?? e.note ?? ""), aSauvegarder: false, origineV2: e };
 }
@@ -277,7 +278,7 @@ export function reprendreV2(etat, textes) {
       if (e.deleted === true) refaites.set(a.id, null);
       else if (JSON.stringify(e) !== JSON.stringify(a.origineV2)) { const s = depuisV2Bateau(e, etat); if (s) refaites.set(a.id, { ...s, pecheur: a.pecheur, version: a.version + 1 }); }
     }
-    for (const e of l) { const s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); if (s && !connus.has(s.id)) { connus.add(s.id); ajout.push(s); } }
+    for (const e of l) { const s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); if (s && !connus.has(s.id) && sortieLue(s)) { connus.add(s.id); ajout.push(s); } }
   }
   const gardees = refaites.size ? etat.sorties.flatMap((s) => { const r = refaites.get(s.id); return r === undefined ? [s] : r ? [r] : []; }) : etat.sorties;
   return { etat: ajout.length || spots.length || refaites.size ? { ...etat, sorties: [...gardees, ...ajout], spots: [...etat.spots, ...spots] } : etat, ajoutees: ajout.length, spots: spots.length, illisibles };
@@ -289,7 +290,12 @@ export function reprendreV2(etat, textes) {
 export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sansPositions(s) : s)),
   versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: s.nom } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansPositions(etat.illisibles) : etat.illisibles } : {}) });
 /** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur. @param {any} x @returns {any} */
-export const sansPositions = (x) => (Array.isArray(x) ? x.map(sansPositions) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !/^(lat|lon|lng|latitude|longitude|latlng|latlon|gps|geo|geometry|coords?|coordinates|coordonnees|coordonnées|position)$/i.test(k)).map(([k, v]) => [k, sansPositions(v)])) : x);
+export const sansPositions = (x) => (Array.isArray(x) ? x.map(sansPositions) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k)).map(([k, v]) => [k, sansPositions(v)])) : typeof x === "string" ? x.replace(COUPLE, "(position retirée)") : x);
+const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "bbox", "centre", "center", "point", "x", "y"]);
+/** Nom de champ qui porte une position, seul ou composé (`start_lat`, `latDeg`). @param {string} k */
+const dePosition = (k) => k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-zàâéèêîôûç]+/).some((m) => MOTS_POSITION.has(m));
+/** Deux nombres à trois décimales ou plus à la suite : une latitude et une longitude écrites dans un texte. */
+const COUPLE = /-?\d{1,2}[.,]\d{3,}\s*°?\s*[NS]?\s*[;,/ ]\s*-?\d{1,3}[.,]\d{3,}/g;
 
 /** Lecture d'un fichier d'export ; erreur en clair. @param {string} texte */
 export function lireExport(texte) {

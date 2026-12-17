@@ -39,6 +39,17 @@ import * as A from "../presentation/index.js";
 
 /** Un créneau « Non recommandé » ? @param {CreneauEvalue | null | undefined} c */
 export const enDanger = (c) => c?.ev.securite.etat === "DANGER" || c?.ev.securite.etat === "BLOCKED";
+/**
+ * Raisons d'un spot « Non recommandé » : celles de ses créneaux à venir d'abord (celles des créneaux passés s'il n'en reste pas), une par règle,
+ * la plus forte pour le vent : un coup de vent annoncé n'est pas caché par la raison d'un créneau déjà passé (CT-35).
+ * @param {CreneauEvalue[]} creneaux @param {Etat} etat @param {number} ms @returns {string[]}
+ */
+function raisonsDuSpot(creneaux, etat, ms) {
+  const tous = creneaux.filter((c) => c.ev.securite.etat === etat), venir = tous.filter((c) => (c.finMs ?? Infinity) > ms), par = /** @type {Map<string, string>} */ (new Map()), force = (/** @type {string} */ t) => Number(/^force (\d+)/.exec(t)?.[1] ?? 0);
+  for (const c of venir.length ? venir : tous) for (const r of c.ev.securite.raisons) if (r.etat === etat && (!par.has(r.regle) || force(r.texte) > force(par.get(r.regle) ?? ""))) par.set(r.regle, r.texte);
+  return [...par].sort(([a], [b]) => ORDRE_RAISONS.indexOf(a) - ORDRE_RAISONS.indexOf(b)).map(([, t]) => A.raisonAVerifier(t));
+}
+const ORDRE_RAISONS = ["fermeture", "vigilance", "vent", "houle", "courant", "isolement", "nuit"]; // les conditions du jour avant la nuit
 /** Raisons d'un créneau « Non recommandé », au mot de l'écran ; [] sinon. @param {CreneauEvalue | null | undefined} c */
 export const raisonsDanger = (c) => (c && enDanger(c) ? [...new Set(c.ev.securite.raisons.filter((x) => x.etat === c.ev.securite.etat).map((x) => A.raisonAVerifier(x.texte)))] : []);
 /** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier : jamais tus (SEC-04, CT-35). @param {VueSpot} v @param {number} ms */
@@ -50,14 +61,14 @@ const retenuDe = (j) => j.creneaux.find((c) => c.creneau === j.resume.fenetre) ?
 /**
  * Vue d'un spot depuis sa journée et son trajet.
  * @param {SpotV3} spot @param {ReturnType<typeof evaluerJournee>} j @param {Trajet | null} trajet
- * @param {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe @param {any} [ajustement] ajustement du spot par les sorties (bord/v3/ajustement.js) @returns {VueSpot}
+ * @param {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe @param {any} [ajustement] ajustement du spot par les sorties (bord/v3/ajustement.js) @param {number} [maintenantMs] @returns {VueSpot}
  */
-export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
+export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs = 0) {
   const r = retenuDe(j), ev = r?.ev ?? j.creneaux[0]?.ev ?? null;
   const etat = /** @type {Etat} */ (j.resume.securite);
   const criteres = ev ? A.criteresInconnus(ev.favorabilite.criteres) : [];
   const nonRec = etat === "DANGER" || etat === "BLOCKED" || groupe === "nonRecommande";
-  const raisonsNR = nonRec ? raisonsDanger(j.creneaux.find((c) => c.ev.securite.etat === etat)) : [];
+  const raisonsNR = nonRec ? raisonsDuSpot(j.creneaux, etat, maintenantMs) : [];
   const raisons = nonRec ? raisonsNR : j.resume.lacunes.map((l) => A.raisonAVerifier(l, { criteresInconnus: criteres }));
   const niveau = A.niveauPublication({ affichage: nonRec ? "non recommandé" : ev?.affichage ?? "aucune", horsPlage: j.resume.horsPlage, securite: etat });
   // Note ajustée par tes sorties (AE-04 : un seul chiffre, sans libellé) : seulement pour une note publiée en nombre ; la
@@ -106,7 +117,7 @@ export function journeeBord(o) {
     return [j.resume];
   });
   const c = classer(resumes);
-  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g, o.ajustements?.[id] ?? null);
+  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g, o.ajustements?.[id] ?? null, o.maintenantMs);
   const top = c.top.map((s, i, tous) => {
     const v = vue(s.id, "top");
     const exAequo = tous.some((x, k) => k !== i && x.fav === s.fav);

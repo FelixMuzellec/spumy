@@ -17,7 +17,7 @@ const HALIEUTIQUE = /halieutique|spots|technique|conditions locales|présence d'
 /** Une source ne corrobore un spot que si sa citation le nomme : un article général (« les plateaux rocheux ») ne prouve
  *  rien d'un lieu précis. */
 /** Citation qui parle de pêche en bateau, de navigation, ou dit ne pas parler du bar : n'atteste pas un poste du bord. */
-const PAS_BORD = /en bateau|pêche en bateau|navigation|voilier|ne parle ni/i;
+const PAS_BORD = /en bateau|pêche en bateau|navigation|voilier|ne parle ni/i, SANS_PECHE = /ne parle pas de pêche/i;
 const ANOMALIE_POSITION = /^Position V2 |^Position de la fiche à |^Coordonnées V2 seulement en texte|^Aucun toponyme|^Position d'un lieu habité|^Position d'un équipement de loisirs/;
 const ANOMALIE_ZONE = /48ᵉ parallèle/;
 
@@ -34,7 +34,7 @@ const sourcee = (i) => connu(i) && ((i.sources || []).length > 0 || (i.source_te
 
 /** Critères QUAL-1 à QUAL-7 et statut d'une fiche. Fonction pure : même résultat dans le script et dans le test. */
 export function qualifier(f, sources) {
-  const hal = sources.filter((s) => !s.prive && !s.hors_peche && s.famille != null && s.famille <= 4 && HALIEUTIQUE.test((s.editeur_classe?.domaines || []).join(" ")) && !PAS_BORD.test(s.texte) && texteNommeLeSpot(f.name, `${s.texte} ${s.evaluation?.affirmation || ""}`));
+  const hal = sources.filter((s) => !s.prive && !s.hors_peche && s.famille != null && s.famille <= 4 && HALIEUTIQUE.test((s.editeur_classe?.domaines || []).join(" ")) && !PAS_BORD.test(s.texte) && !SANS_PECHE.test(s.evaluation?.limites ?? "") && texteNommeLeSpot(f.name, `${s.texte} ${s.evaluation?.affirmation || ""}`));
   const groupes = [...new Set(hal.map((s) => s.groupe))].sort();
   const nonClasses = sources.filter((s) => !s.prive && s.famille == null).length;
   const lues = hal.filter((s) => s.evaluation?.statut === "évaluée");

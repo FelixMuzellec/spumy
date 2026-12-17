@@ -191,6 +191,18 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   t("QA-02, PF-08 : rang invariant : Confiance plus basse, même ordre", faible.top.every((v, i) => (v.retenu?.ev.confiance.score ?? 0) <= (P.top[i].retenu?.ev.confiance.score ?? 0)) && rang(faible) === rang(P), `${rang(faible)} / ${rang(P)}`);
 }
 
+// ——— Contrôle n° 2 et sa relecture (17 déc. 2026) : raison en tête, vigilance du créneau jusqu'à l'écran ———
+{
+  const dossier = "data/spots/fiches/", un = lireFiche(JSON.parse(fs.readFileSync(new URL(`../${dossier}carteret.json`, import.meta.url), "utf8"))), registre = JSON.parse(fs.readFileSync(new URL("../data/maree/ports.json", import.meta.url), "utf8"));
+  const J0 = "2026-12-18", m12 = Date.parse(`${J0}T11:00:00Z`), hs = Array.from({ length: 96 }, (_, i) => Date.parse("2026-12-17T00:00:00Z") / 1000 + i * 3600), col = (a, b) => hs.map((x) => (x * 1000 >= Date.parse(`${J0}T13:00:00Z`) && x * 1000 <= Date.parse(`${J0}T23:00:00Z`) ? b : a));
+  const r = { latitude: un.lat, longitude: un.lon, hourly: { time: hs, wind_speed_10m: col(4, 16), wind_gusts_10m: col(6, 24), wind_direction_10m: col(315, 315), cloud_cover: col(30, 30) } }, serie = serieOpenMeteo({ principal: r, second: r, marine: { latitude: un.lat, longitude: un.lon, hourly: { time: hs, wave_height: col(0.3, 0.3), sea_surface_temperature: col(11, 11) } }, poste: un, recupereLe: m12 });
+  const route = (/** @type {number} */ m) => ({ spotId: "x", minutes: m, statut: /** @type {const} */ ("verifie"), fournisseur: /** @type {const} */ ("IGN"), at: new Date(m12).toISOString(), jusquAuPoste: true, approximatif: false });
+  const jour = (/** @type {any} */ o) => { const j = journeeBord({ spots: [un], dateISO: J0, registre, maintenantMs: m12, series: { [un.id]: serie }, trajets: { [un.id]: route(20) }, ...o }); return [...j.top, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus][0]; }, v = jour({ vigilance: { lue: false } });
+  t("SEC-04, AC-P3-01 : Carteret, midi, coup de vent à venir : la raison en tête est le vent, pas la nuit d'un créneau déjà passé (CT-35)", v.groupe === "nonRecommande" && /^Rafales de force 9/.test(v.raisons[0]), JSON.stringify(v.raisons));
+  const calme = serieOpenMeteo({ principal: { ...r, hourly: { ...r.hourly, wind_speed_10m: col(4, 4), wind_gusts_10m: col(6, 6) } }, poste: un, recupereLe: m12 }), vus = /** @type {any[]} */ ([]);
+  const w = jour({ series: { [un.id]: calme }, vigilanceDe: (/** @type {any} */ s, /** @type {any} */ c) => { vus.push([s.id, c.debutMs, c.finMs]); return c.debutMs < Date.parse(`${J0}T00:00:00Z`) ? { lue: true, couleur: "orange" } : { lue: false, couleur: null }; } });
+  t("SEC-03 : la vigilance est demandée pour chaque créneau, avec ses heures, et compte dans celui-là seulement (CT-42)", vus.length === w.creneaux.length && vus.every(([, a, b]) => b > a) && w.creneaux.every((c) => c.ev.securite.raisons.some((x) => x.regle === "vigilance" && x.etat === "DANGER") === /** @type {number} */ (c.debutMs) < Date.parse(`${J0}T00:00:00Z`)), JSON.stringify(vus));
+}
 // ——— Corrections du contrôle du 16 déc. 2026 : contrainte de marée (CT-14), jours et minuit (CT-25) ———
 {
   const dossier = "data/spots/fiches/", fiches = fs.readdirSync(new URL(`../${dossier}`, import.meta.url)).map((f) => JSON.parse(fs.readFileSync(new URL(`../${dossier}${f}`, import.meta.url), "utf8")));

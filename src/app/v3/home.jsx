@@ -50,8 +50,8 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
       </div>
       <div className={`hbar6${serre ? " on" : ""}`} aria-hidden={!serre} inert={serre ? undefined : ""}>
         <div className="mode6 sm" role="group" aria-label="Mode">
-          <a className="mode6-l" aria-current="page" href="#home"><img src={brandSrc("inshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Shore</span></a>
-          <a className="mode6-l" href="../index.html"><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en">Offshore</span></a>
+          <a className="mode6-l" aria-current="page" href="#home"><img src={brandSrc("inshore-128.webp")} alt="" width="22" height="22" /><span lang="en" className="mot-mode">Shore</span></a>
+          <a className="mode6-l" href="../index.html"><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en" className="mot-mode">Offshore</span></a>
         </div>
         <button className="hbar6-place" onClick={ouvrirPosition}><Icon name="pin" size={18} /><span>{pos ? pos.label : "Position"}</span></button>
         <button className="hbar6-day" onClick={() => setJour(suivant)} aria-label={`Jour : ${JOURS_C04.find(([k]) => k === jour)?.[1]} ; passer à ${JOURS_C04.find(([k]) => k === suivant)?.[1]}`}>{JOURS_C04.find(([k]) => k === jour)?.[1]}</button>

@@ -365,7 +365,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle2-preuve-fiche-danger-tu-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "le créneau « non recommandé », son heure et sa raison au premier écran de la fiche (CT-35)"
+      ]
     },
     {
       "ecran": "Home, 7 jours",
@@ -375,7 +379,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle2-preuve-7-jours-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "« 7 jours » : l'état de sécurité dans le bandeau et sur la ligne de chaque jour (CT-36)"
+      ]
     },
     {
       "ecran": "Météo hors ligne",
@@ -385,7 +393,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle2-preuve-hors-ligne-meteo-320.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "alerte de vent fort et hors ligne ensemble : tous les spots restent (CT-37)"
+      ]
     },
     {
       "ecran": "Fiche et Carte, texte doublé",
@@ -396,7 +408,11 @@
         "docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-fiche-320.png",
         "docs/rapports/v3/captures-phase-10/controle2-preuve-texte-200-bulle-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/acces-v3.mjs",
+        "hors de l'écran ou hors de son cadre sur les"
+      ]
     },
     {
       "ecran": "Journal et Profil",
@@ -406,7 +422,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle2-preuve-import-ecran-blanc-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "jamais une page blanche (CT-33)"
+      ]
     }
   ]
 }

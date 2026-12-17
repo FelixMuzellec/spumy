@@ -257,6 +257,17 @@ function App() {
       setMeteo((x) => fusionner(x, r));
     }).finally(() => { for (const sp of manquants) enCours.current.delete(sp.id); });
   }, [donnees, meteo]);
+  // Spot que l'itinéraire IGN fait entrer à 1 h de route ou moins, au-delà de l'estimation : sa météo est demandée aussi, sinon Home le montrerait sans
+  // son danger (SEC-01). Les réponses arrivent une à une : on attend qu'elles se posent ; un essai toutes les 5 minutes par spot.
+  const entres = useRef(/** @type {Map<string, number>} */ (new Map()));
+  useEffect(() => {
+    if (!donnees || !meteo || !enLigne) return undefined;
+    const l = donnees.spots.map((x) => x.spot).filter((sp) => (trajets[sp.id]?.minutes ?? Infinity) <= 60 && !(sp.id in meteo.series) && !enCours.current.has(sp.id) && Date.now() - (entres.current.get(sp.id) ?? 0) > 5 * 6e4).slice(0, 50);
+    if (!l.length) return undefined;
+    const i = setTimeout(() => { for (const sp of l) { enCours.current.add(sp.id); entres.current.set(sp.id, Date.now()); }
+      meteoDesSpots(l, { fetch: (u, o) => fetch(u, o), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r))).finally(() => { for (const sp of l) enCours.current.delete(sp.id); }); }, 1500);
+    return () => clearTimeout(i);
+  }, [donnees, meteo, trajets, enLigne]);
 
   // Adresse « #carte=<inconnu> » : corrigée dès que les fiches sont lues, même sans position (01 § 3, CT-51).
   useEffect(() => { if (nav.page === "carte" && nav.arg && donnees && !donnees.spots.some((x) => x.spot.id === nav.arg)) setChoisi(null); }, [nav, donnees]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -317,7 +328,7 @@ function App() {
   // Hors ligne signalé en permanence (AC-P13-01, AC-P13-04, PT9-14) : sur chaque écran, avec l'heure des dernières données
   // reçues ; au-delà de 12 h, le moteur met la sécurité « à vérifier » (âge de la prévision, PT9-01, T-MOT-17).
   const derniereDonnee = useMemo(() => {
-    const t = meteo ? Object.values(meteo.infos).filter(Boolean).map((i) => i.recupereLe).filter((x) => typeof x === "number") : [];
+    const t = meteo ? Object.values(meteo.infos).filter(Boolean).flatMap((i) => [i.recupereLe, i.marineLe]).filter((x) => typeof x === "number") : [];
     return t.length ? Math.min(...t) : null;
   }, [meteo]);
   // Hauteur du bandeau : l'en-tête, la bande de Home et la carte se placent dessous (CT-13).

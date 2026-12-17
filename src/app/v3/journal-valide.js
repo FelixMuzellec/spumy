@@ -7,6 +7,8 @@ const ISSUES = ["capture", "sans_capture", "resultat_inconnu", "incomplete", "an
 const nul = (/** @type {any} */ x) => x === null, texte = (/** @type {any} */ x) => typeof x === "string", plein = (/** @type {any} */ x) => texte(x) && x !== "", bool = (/** @type {any} */ x) => typeof x === "boolean";
 const nb = (/** @type {any} */ x) => typeof x === "number" && Number.isFinite(x), pos = (/** @type {any} */ x) => nb(x) && x >= 0, entier = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0;
 const objet = (/** @type {any} */ x) => !!x && typeof x === "object" && !Array.isArray(x), date = (/** @type {any} */ x) => texte(x) && Number.isFinite(Date.parse(x));
+/** Identifiant utilisable comme clé : jamais vide, jamais un nom réservé du langage. @param {any} x */
+export const identifiant = (x) => plein(x) && !(x in {});
 /** @typedef {(x: any) => boolean} Test */
 const ou = (/** @type {Test[]} */ ...f) => (/** @type {any} */ x) => f.some((g) => g(x)), liste = (/** @type {Test} */ f) => (/** @type {any} */ x) => Array.isArray(x) && x.every(f);
 const forme = (/** @type {Record<string, Test>} */ f) => (/** @type {any} */ x) => objet(x) && Object.entries(f).every(([k, g]) => g(x[k]));
@@ -16,11 +18,11 @@ const completer = (x, defauts) => { const m = Object.entries(defauts).filter(([k
 const PRISE = forme({ id: plein, at: date, espece: texte, tailleCm: ou(nul, pos), leurre: texte, photo: ou(nul, texte) });
 const INSTANTANE = forme({ favorabiliteAffichee: ou(nul, nb), favorabiliteModele: ou(nul, nb), publication: texte, confiance: ou(nul, nb), creneau: ou(nul, texte) });
 const PREVUES = (/** @type {any} */ x) => objet(x) && ["maree", "lumiere"].every((k) => x[k] == null || texte(x[k])) && ["coef", "ventMs"].every((k) => x[k] == null || nb(x[k]));
-const SORTIE = forme({ id: plein, mode: (x) => x === "BORD" || x === "BATEAU", pecheur: forme({ id: plein, nom: texte }), spotId: ou(nul, texte, nb), zone: texte, debut: date, fin: ou(nul, date), effortMin: ou(nul, pos), pauses: liste(forme({ debut: date, fin: ou(nul, date) })),
+const SORTIE = forme({ id: plein, mode: (x) => x === "BORD" || x === "BATEAU", pecheur: forme({ id: plein, nom: texte }), spotId: ou(nul, nb, (x) => texte(x) && !(x in {})), zone: texte, debut: date, fin: ou(nul, date), effortMin: ou(nul, pos), pauses: liste(forme({ debut: date, fin: ou(nul, date) })),
   issue: (x) => ISSUES.includes(x), bilanConfirme: bool, nombre: ou(nul, pos), prises: liste(PRISE), conditions: forme({ prevues: ou(nul, PREVUES) }), leurres: liste(texte), notes: texte, derangement: bool, importeDe: ou(nul, texte), suivieEnDirect: bool, instantane: ou(nul, INSTANTANE),
   aSauvegarder: bool, version: entier, misAJour: date });
-const SPOT = forme({ id: plein, nom: plein, lat: (x) => nb(x) && Math.abs(x) <= 90, lon: (x) => nb(x) && Math.abs(x) <= 180, type: (x) => texte(x) && Object.hasOwn(TYPES, x), moments: liste((x) => texte(x) && Object.hasOwn(MOMENTS, x)), ajouteLe: date });
-const VERSION = forme({ spotId: plein, pecheur: plein, version: entier, at: date, sorties: entier, theta: (x) => nb(x) && x > 0, q05: ou(nul, nb), q95: ou(nul, nb), remiseAZero: bool });
+const SPOT = forme({ id: identifiant, nom: plein, lat: (x) => nb(x) && Math.abs(x) <= 90, lon: (x) => nb(x) && Math.abs(x) <= 180, type: (x) => texte(x) && Object.hasOwn(TYPES, x), moments: liste((x) => texte(x) && Object.hasOwn(MOMENTS, x)), ajouteLe: date });
+const VERSION = forme({ spotId: identifiant, pecheur: plein, version: entier, at: date, sorties: entier, theta: (x) => nb(x) && x > 0, q05: ou(nul, nb), q95: ou(nul, nb), remiseAZero: bool });
 
 /** Sortie lisible, rubriques absentes complétées ; sinon null. @param {any} s @returns {any} */
 export function sortieLue(s) {
@@ -40,7 +42,7 @@ export function spotLu(s, jour) {
 /** Version d'ajustement lisible, ou null. @param {any} v @returns {any} */
 export const versionLue = (v) => { const x = objet(v) ? completer(v, { q05: null, q95: null, remiseAZero: false }) : v; return VERSION(x) ? x : null; };
 /** Remises à zéro lisibles : une date par spot. @param {any} r @returns {Record<string, string>} */
-export const remisesLues = (r) => (objet(r) ? Object.fromEntries(Object.entries(r).filter(([, d]) => date(d))) : {});
+export const remisesLues = (r) => (objet(r) ? Object.fromEntries(Object.entries(r).filter(([k, d]) => identifiant(k) && date(d))) : {});
 
 /**
  * Journal de l'appareil : les entrées illisibles (écrites par une version d'avant ce contrôle) sont mises à part dans `illisibles`, telles
@@ -49,7 +51,7 @@ export const remisesLues = (r) => (objet(r) ? Object.fromEntries(Object.entries(
 export function isoler(etat) {
   /** @type {any[]} */
   const aPart = [];
-  const trier = (/** @type {any} */ l, /** @type {(x: any) => any} */ f, /** @type {string} */ rubrique) => { const ok = [], b = Array.isArray(l) ? l : []; let change = b !== l; for (const x of b) { const y = f(x); if (y) { ok.push(y); if (y !== x) change = true; } else { aPart.push({ rubrique, contenu: x }); change = true; } } return change ? ok : l; };
+  const trier = (/** @type {any} */ l, /** @type {(x: any) => any} */ f, /** @type {string} */ rubrique) => { const ok = [], b = Array.isArray(l) ? l : []; if (b !== l && l != null) aPart.push({ rubrique, contenu: l }); let change = b !== l; for (const x of b) { const y = f(x); if (y) { ok.push(y); if (y !== x) change = true; } else { aPart.push({ rubrique, contenu: x }); change = true; } } return change ? ok : l; };
   const sorties = trier(etat.sorties, sortieLue, "sorties"), spots = trier(etat.spots, (s) => spotLu(s), "spots"), versionsAjustement = trier(etat.versionsAjustement, versionLue, "versionsAjustement");
   const r = remisesLues(etat.remises), remises = objet(etat.remises) && Object.keys(r).length === Object.keys(etat.remises).length ? etat.remises : r;
   if (remises !== etat.remises && etat.remises !== undefined) aPart.push({ rubrique: "remises", contenu: etat.remises });

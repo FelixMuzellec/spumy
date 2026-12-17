@@ -10,7 +10,7 @@ import { formateurDate } from "../formateur.js";
 import { SpumyError, fail, ok } from "../errors.js";
 
 /** @typedef {"verte" | "jaune" | "orange" | "rouge"} Couleur */
-/** @typedef {{ lue: boolean, couleur: Couleur | null, at: string | null }} Vigilance */
+/** @typedef {{ lue: boolean, couleur: Couleur | null, at: string | null, partielle?: boolean }} Vigilance */
 /** `jour` : jour de Paris que la carte couvre. @typedef {{ source: "Météo-France", produiteLe: string, jour: string, departements: Record<string, { vent: number, vagues: number }> }} Carte */
 /** @typedef {(url: string, init?: { signal?: AbortSignal }) => Promise<{ status: number, json: () => Promise<any> }>} Fetch */
 
@@ -146,7 +146,8 @@ export function vigilanceDe(carte, spot, maintenantMs, dateISO = jourParis(maint
 export function vigilanceCreneau(carte, spot, maintenantMs, c) {
   const l = [...new Set([jourParis(c.debutMs), jourParis(Math.max(c.debutMs, c.finMs - 1))])].map((j) => vigilanceDe(carte, spot, maintenantMs, j));
   const lues = l.filter((v) => v.lue).sort((a, b) => COULEURS.indexOf(/** @type {any} */ (b.couleur)) - COULEURS.indexOf(/** @type {any} */ (a.couleur)));
-  return lues.length && (lues.length === l.length || lues[0].couleur !== COULEURS[0]) ? lues[0] : NON_LUE;
+  if (lues.length && lues.length === l.length) return lues[0];
+  return lues.length && lues[0].couleur !== COULEURS[0] ? { ...lues[0], partielle: true } : NON_LUE; // `partielle` : un jour reste à consulter, le rappel demeure
 }
 
 /** @typedef {{ get: (cle: string) => { v: Carte, at: number } | undefined, set: (cle: string, e: { v: Carte, at: number }) => void }} Cache */

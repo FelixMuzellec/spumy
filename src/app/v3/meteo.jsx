@@ -95,7 +95,7 @@ function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut }) {
     ["tide", "Marée", maree ? `${maree.sens}${maree.suivante ? `, ${maree.suivante}` : ""}` : "inconnue", null],
   ]);
   return (
-    <aside className="panel6" style={{ width: PW, top: haut }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
+    <aside className="panel6" tabIndex={-1} style={{ width: PW, top: haut }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <div className="panel6-h"><b>{v.nom}</b><Pastille v={v} choisi={false} surChoix={() => {}} decor /></div>
       <p className="p6-sec"><Icon name="shield" size={17} /><span><b>Sécurité à {c.heure}</b> : {rs ? <>{rs.libelle.toLowerCase()}{rs.alerte && <b aria-hidden="true"> !</b>}<br /><span className="meta">{raison ?? rs.aide}</span></> : "inconnue"}</span></p>
       <PictoCiel c={c} nuit={nuit} />
