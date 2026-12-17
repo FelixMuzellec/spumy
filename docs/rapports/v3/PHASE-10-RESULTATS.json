@@ -1,11 +1,11 @@
 {
-  "arbre": "8377f102a0cdcbc5",
-  "date": "2026-12-17 16:04 UTC",
+  "arbre": "0b7f7dfaaefd8b19",
+  "date": "2026-12-17 16:23 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 71,
+      "secondes": 73,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 8,
@@ -26,14 +26,14 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 439,
+      "secondes": 446,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 8,
         "AC-P2-01": 1,
         "AC-P2-02": 1,
         "AC-P3-01": 6,
-        "AC-P3-02": 5,
+        "AC-P3-02": 6,
         "AC-P3-03": 1,
         "AC-P3-05": 1,
         "AC-P4-03": 1,
@@ -197,7 +197,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 24,
+      "secondes": 26,
       "controles": {
         "AC-P5-01": 3,
         "T-MOT-01": 1,
@@ -229,7 +229,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 207,
+      "secondes": 194,
       "controles": {
         "T-KPI-01": 0
       }
@@ -242,13 +242,13 @@
     },
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
-      "code": 0,
-      "secondes": 98,
+      "code": 1,
+      "secondes": 97,
       "controles": {
         "T-PERF-01": 5,
         "T-PERF-02": 5,
         "T-PERF-03": 6,
-        "T-PERF-04": 6,
+        "T-PERF-04": 0,
         "T-PERF-05": 3,
         "T-PERF-06": 6
       }
@@ -331,7 +331,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 22,
+      "secondes": 18,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
@@ -350,7 +350,7 @@
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 10,
+      "secondes": 9,
       "controles": {}
     }
   }
