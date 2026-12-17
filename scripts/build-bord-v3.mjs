@@ -38,6 +38,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "coquille-"));
 await build({ ...COMMUN, entryPoints: [path.join(root, "src/app/v3/coquille.jsx")], format: "cjs", platform: "node", outfile: path.join(tmp, "coquille.cjs"), loader: { ".json": "json" } });
 const { coquille, coquilleAutre } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre();
 fs.rmSync(tmp, { recursive: true, force: true });
+/** Coquille en texte JSON sans aucun « < » : la lecture anticipée du navigateur, qui peut commencer au milieu d'un bloc, n'y trouve aucune image à demander (CT-52). @param {string} x */
+const enTexte = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
 const PREMIERS = Object.entries(meta.outputs).find(([k]) => k.endsWith("/app.js"))[1].imports.filter((i) => i.kind === "import-statement").map((i) => path.relative(OUT, path.resolve(root, i.path)).split(path.sep).join("/"));
 // Photo d'en-tête de Home (T-PERF-01), au même choix de taille que sa balise : demandée par avant.js, sur Home seulement.
 const source = /<source type="image\/avif" srcSet="([^"]+)" sizes="([^"]+)"(?: media="([^"]+)")?/i.exec(COQUILLE);
@@ -111,8 +113,8 @@ ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low"
 </head>
 <body>
 <div id="app"></div>
-<script type="text/html" id="coquille-home">${COQUILLE}</script>
-<template id="coquille-autre">${AUTRE}</template>
+<script type="application/json" id="coquille-home">${enTexte(COQUILLE)}</script>
+<script type="application/json" id="coquille-autre">${enTexte(AUTRE)}</script>
 <script src="avant-coquille.js"></script>
 <script type="module" src="app.js" fetchpriority="low"></script>
 </body>
