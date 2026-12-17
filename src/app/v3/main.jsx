@@ -55,7 +55,7 @@ const quotaJusqua = (r) => Date.now() + (r.erreurs?.some((e) => e.code === "SERV
 function App() {
   const [nav, setNav] = useState(lireAncre);
   const [catalogue, setCatalogue] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any, sources: Record<string, { texte: string, url: string | null }> | null } | null} */ (null));
-  const [visite] = useState(lireVisite); // état de cet onglet avant un rechargement ou un passage en Offshore (01 § 3)
+  const [visite] = useState(lireVisite); // état de cet onglet : jour et cadrage ; position au retour du mode Offshore seulement (01 § 3)
   const [pos, setPos] = useState(() => (visite.position && visite.position !== "appareil" ? positionManuelle(visite.position, Date.now(), "prompt") : /** @type {any} */ (null)));
   const [permission, setPermission] = useState(/** @type {"granted" | "denied" | "prompt" | "unavailable"} */ ("prompt"));
   const [attente, setAttente] = useState(false); // demande d'autorisation du système en cours (état « premier », POS-07)
@@ -118,7 +118,12 @@ function App() {
   useEffect(() => { const on = () => { setEnLigne(true); setReseau((n) => n + 1); }, off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   // L'heure avance toutes les 5 minutes, et tout de suite quand on revient sur l'application (un téléphone suspend les minuteries).
   useEffect(() => { const f = () => { if (!document.hidden) setMaintenant(Date.now()); }, id = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); addEventListener("online", f); return () => { clearInterval(id); document.removeEventListener("visibilitychange", f); removeEventListener("online", f); }; }, []);
-  useEffect(() => { garderVisite({ position: positionGardee(pos), jour, rang, heure }); }, [pos, jour, rang, heure]);
+  useEffect(() => { garderVisite({ position: null, jour, rang, heure }); }, [jour, rang, heure]);
+  // Bascule vers Offshore : la position est gardée le temps de l'aller-retour, puis oubliée (01 § 3, T-NAV-02) ; jamais à un simple rechargement (PRV-01).
+  useEffect(() => {
+    const f = (/** @type {MouseEvent} */ e) => { if (/** @type {Element | null} */ (e.target)?.closest?.('a[href="../index.html"]')) garderVisite({ position: positionGardee(pos) }); };
+    document.addEventListener("click", f, true); return () => document.removeEventListener("click", f, true);
+  }, [pos]);
   // Fiches, ports et sources : lus dès qu'on en a besoin (position, feuille ouverte, autre écran), ou une fois la page au repos.
   const [repos, setRepos] = useState(false), lues = useRef(false), besoin = !!pos || feuille || nav.page !== "home" || repos;
   useEffect(() => {
@@ -174,6 +179,12 @@ function App() {
       essai.current = { at: quotaJusqua(r), reseau }; setMeteo((x) => fusionner(x, r)); setMaintenant(Date.now()); });
   }, [meteo, donnees, enLigne, maintenant, reseau]);
   // Fiche ouverte sans position (adresse partagée, page rechargée) : le spot est montré quand même, sans temps de route (01 § 3, CT-15).
+  // Fiche d'un spot lointain, sans météo encore : elle est demandée à l'ouverture.
+  const idLoin = pos && meteo && nav.page === "spot" && nav.arg && !(nav.arg in meteo.series) ? nav.arg : null;
+  useEffect(() => {
+    const sp = idLoin && enLigne && donnees?.spots.find((x) => x.spot.id === idLoin)?.spot; if (!sp) return;
+    meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r)));
+  }, [idLoin, enLigne, donnees]);
   const [seul, setSeul] = useState(/** @type {{ id: string, meteo: any } | null} */ (null)), idSeul = !pos && nav.page === "spot" ? nav.arg : null;
   useEffect(() => {
     const sp = idSeul && donnees?.spots.find((x) => x.spot.id === idSeul)?.spot; if (!sp) return undefined;
@@ -278,7 +289,7 @@ function App() {
       setAttente(false); setPermission("granted"); if (P) setPos(P); setFeuille(false);
     }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }, []);
-  // Position du téléphone demandée avant un rechargement de cet onglet : relue sans rien redemander, jamais stockée (POS-04).
+  // Position du téléphone active avant le passage en Offshore : relue sans rien redemander, jamais stockée (POS-04).
   useEffect(() => {
     if (visite.position !== "appareil" || !navigator.permissions?.query) return;
     navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") demanderAppareil(); }).catch(() => {});
@@ -342,7 +353,7 @@ function App() {
     corps = <Comparaison quand={quand} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={(/** @type {string} */ id) => donnees?.spots.find((x) => x.spot.id === id)?.fiche ?? null} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
       choisirAutre={(id) => history.replaceState(null, "", `#comparer=${encodeURIComponent(`${ia},${id}`)}`) || setNav(lireAncre())} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   }
-  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && <Terrain6 v={v} fiche={donnees?.spots.find((x) => x.spot.id === v.id)?.fiche} K={connaissances} sources={donnees?.sources ?? null} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
+  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} vise={nav.arg} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && <Terrain6 v={v} fiche={donnees?.spots.find((x) => x.spot.id === v.id)?.fiche} K={connaissances} sources={donnees?.sources ?? null} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
   else if (page === "meteo") corps = <Meteo journee={journee} meteo={meteo} pos={pos} enLigne={enLigne} maintenant={maintenant} jour={jour} setJour={setJour} rang={rang} setRang={setRang} heure={heure} setHeure={setHeure}
     aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant, jourNote)} />;
   else if (page === "journal") corps = <Journal etat={journal} erreur={journalErreur} dit={journalDit} agir={agir} spots={lieux} demarrer={demarrerSortie} passee={sortiePassee} enLigne={enLigne} nommer={nommer} reprises={reprise.reprises} illisibles={reprise.illisibles} recharger={rechargerJournal} />;

@@ -1,5 +1,5 @@
-// V3, phase 10 — état de la visite (01 § 3 ; CT-15) : après un rechargement, ou au retour du mode Offshore, la position, le jour et
-// le cadrage reviennent. Gardé par l'onglet du navigateur seulement (sessionStorage : effacé à sa fermeture). Une position du téléphone
+// V3, phase 10 — état de la visite (01 § 3 ; T-NAV-02) : le jour et le cadrage reviennent au rechargement ; la position, seulement au
+// retour du mode Offshore, puis elle est oubliée. Gardé par l'onglet du navigateur seulement (sessionStorage : effacé à sa fermeture). Une position du téléphone
 // n'est jamais écrite (POS-04, PRV-01) : seul le fait qu'elle a été demandée l'est, et elle est relue ; une position choisie à la main est
 // arrondie à 100 m.
 import { cleCache, coordonneesValides } from "../../core/position/position.js";

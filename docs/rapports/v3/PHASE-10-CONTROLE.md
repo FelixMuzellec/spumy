@@ -105,3 +105,35 @@ Services réels, justesse des marées face au SHOM, fond de carte réel (les cap
 ## Ordre de correction proposé
 
 1. CT-22 d'abord, pour que le registre dise vrai. 2. Sécurité : CT-01 à CT-04, CT-09, CT-11, CT-14, CT-21. 3. Hors ligne et sauvegarde : CT-05 à CT-08, CT-13. 4. Écrans : CT-10, CT-12, CT-15 à CT-19. 5. Moteur et mesures : CT-20, CT-23. 6. Mineurs. Chaque correction a un test qui échoue sans elle. Estimation (INFÉRÉE) : 3 à 4 sessions de correction, au lieu de 1 ou 2.
+
+## Réponses (session de fin n° 1, 17 déc. 2026)
+
+Écrites par la session qui a corrigé : elles ne valent pas contrôle. Le nouveau contrôle revient à une session qui n'a rien corrigé. Chaque test nommé échoue sans la correction ; les retraits essayés un par un sont dits « retrait essayé ».
+
+| N° | Réponse | Test |
+| --- | --- | --- |
+| CT-01 | Corrigé : une part de nuit dans le créneau suffit, quelle que soit sa durée | `tests/moteur-bord-v3.mjs` ; retrait essayé |
+| CT-02 | Corrigé : le panneau lit la sécurité de l'heure affichée (`securiteHeure`), et le dit | `tests/bord-v3.mjs`, bloc 9 |
+| CT-03 | Corrigé : toutes les heures qui touchent le créneau sont lues, fin comprise. Documentation Open-Meteo lue : la rafale est le maximum de l'heure précédente, le vent moyen est une valeur à l'heure dite | `tests/moteur-bord-v3.mjs` ; retrait essayé |
+| CT-04 | Corrigé : la fiche suit le jour choisi (marée, lumière, indicateurs) et le nomme ; « maintenant » seulement aujourd'hui | bloc 9 |
+| CT-05 | Corrigé : copie hors ligne propre à la V3, météo gardée sur l'appareil avec son âge, V2 intacte. Première version livrée en défaut (`sw.js` ne s'installait pas) : vue par le test, la construction s'arrête maintenant si la liste n'est pas écrite | bloc 9, OFF-01 |
+| CT-06 | Corrigé : à l'import, la personne dit si le fichier est le sien ; deux exports (sauvegarde entière, partage sans coordonnées) ; un spot sans position est annoncé | `tests/journal-v3.mjs`, `tests/bord-v3.mjs` |
+| CT-07, CT-08 | Corrigé : météo relue après une heure et au retour du réseau, trajets compris ; l'âge avance | bloc 9 |
+| CT-09 | Corrigé : consignes visibles sans ouvrir de détail, même sans fenêtre | bloc 9 |
+| CT-10 | Corrigé : spot n° 1 et libellé de sécurité au premier écran (390 et 320 px) ; Home ne s'ouvre plus défilée | bloc 9, AC-P1-08 |
+| CT-11 | Corrigé : « ! » quand tous les spots du groupe sont « Non recommandé » ; la légende n'a pas changé (Félix, 16 déc. 2026, 23 h 46) | bloc 9 |
+| CT-12, CT-13 | Corrigé : le panneau laisse voir les jours, l'heure et l'alerte ; bandeau hors ligne entier | bloc 9 |
+| CT-14 | Corrigé : le libellé dit la contrainte connue ; T-AFF-08 rectifié | `tests/journee-v3.mjs` |
+| CT-15, CT-16, CT-17, CT-18 | Corrigé : fiche ouverte sans position ; bouton carte, raison du rang et Comparer ; courbe au doigt, niveaux de preuve, jauge de Confiance ; comparaison complète | `tests/bord-v3.mjs` |
+| CT-19 | Corrigé : les tailles suivent le réglage de la personne ; le test double réellement le texte (8 écrans, 390 et 320 px). Non vérifié sur un vrai téléphone | `tests/acces-v3.mjs`, T-ACC-03 |
+| CT-20 | Corrigé : relais ECMWF heure par heure, lune visible, accès fermé ; azimut de côte au schéma et lu par le moteur. **Reste vrai : aucune fiche ne donne encore d'azimut sourcé**, la règle D4 reste donc sans effet | `tests/moteur-bord-v3.mjs` |
+| CT-21 | Corrigé : phénomène absent = non lu ; la vigilance ne vaut que pour son jour | `tests/services-v3.mjs` ; retrait essayé |
+| CT-22 | Corrigé : un identifiant n'est vert que s'il ouvre le nom d'un contrôle réellement exécuté et réussi. Le registre baisse là où la preuve manquait | `tests/pare-feux.mjs` et son essai de sabotage |
+| CT-23 | Corrigé : Carte, Météo, Fiche et Journal mesurés ; poids réel des tuiles mesuré en CI (réseau IGN inaccessible ici) | `tests/perf-v3.mjs`, `tests/contrat-ign.mjs` |
+| CT-24, CT-26 | Corrigé : confirmation avant remise à zéro ; « 0 » retire la prise | `tests/bord-v3.mjs`, `tests/journal-v3.mjs` |
+| CT-25 | Corrigé : jours du calendrier de Paris, changement d'heure compris | `tests/journee-v3.mjs` |
+| CT-27, CT-28 | Corrigé : le spot visé est choisi même groupé, adresse inconnue rectifiée ; au départ, seulement les spots à une heure | bloc 9 |
+| CT-29, CT-30 | Corrigé | bloc 9, `tests/presentation-v3.mjs`, `tests/grammage-v3.mjs` |
+| CT-31 | Délai porté à 30 s : le test ne dépend plus d'une machine chargée | `tests/e2e.mjs` |
+
+Les quatre points « À décider par Félix » restent ouverts : rien n'a été changé sur eux.

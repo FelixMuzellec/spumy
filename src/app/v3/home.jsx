@@ -99,6 +99,13 @@ function Premier({ j, aller }) {
   return <a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span>{nv && !v.securite.alerte ? <span className="badge verify"><Icon name="help" size={16} dashed />Non vérifié</span> : <Statut s={v.securite} />}</a>;
 }
 
+/** Une photo par carte, jamais la même sur deux cartes du même écran tant qu'il en reste (CT-29). @param {string[]} ids @param {string | null} hero @returns {Record<string, string | null>} */
+export function photosDe(ids, hero) {
+  const prises = hero ? [hero] : [], r = /** @type {Record<string, string | null>} */ ({});
+  for (const id of ids) { const o = /** @type {const} */ ({ usage: "hero", mode: "bord" }), p = pickPhoto(PHOTOS, { ...o, cle: id, exclure: prises }) ?? pickPhoto(PHOTOS, { ...o, cle: id }); r[id] = p?.id ?? null; if (p) prises.push(p.id); }
+  return r;
+}
+
 function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
   const raison = raisonRang(v, autres), autre = autres.find((/** @type {any} */ x) => x.id !== v.id);
   const rang = nonVerifie ? (v.placeReservee ? "Non vérifié · Le plus proche" : "Non vérifié") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
@@ -156,6 +163,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirR
     );
   }
   const j = journee, cartes = j ? [...j.verifies, ...j.candidats] : [];
+  const images = photosDe(cartes.map((/** @type {any} */ v) => v.id), hero);
   return (
     <div className="screen flush home6">
       {top}
@@ -178,13 +186,13 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirR
             <section className="sect" aria-labelledby="h-reco">
               <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
                 <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
-              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} autres={cartes} />)}</div>}
+              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={images[v.id]} aller={aller} autres={cartes} />)}</div>}
               {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
               {j.candidats.length > 0 && (
                 <>
                   <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
                     <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
-                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} autres={cartes} />)}</div>
+                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={images[v.id]} aller={aller} autres={cartes} />)}</div>
                 </>
               )}
             </section>

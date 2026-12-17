@@ -69,13 +69,21 @@ export function forceSecurite(s) {
   return { force: f, lue: "vent moyen + 1" };
 }
 
+/** Valeur qui a compté et son heure, que la présentation met en clair (04 § 5) ; vide si elles manquent. @param {Creneau} s @param {string} lue */
+function pireMoment(s, lue) {
+  const series = lue === "rafales" ? [s.rafalesMs, s.rafalesMsAutre] : [s.ventHeuresMs ?? s.ventMs, s.ventMsAutre, s.rafalesMs, s.rafalesMsAutre];
+  let max = -1, i = -1;
+  for (const l of series) (Array.isArray(l) ? l : [l]).forEach((x, k) => { if (valide(x) && x > max) { max = x; i = k; } });
+  return max < 0 ? "" : ` [${max.toFixed(1)} m/s${s.heures?.[i] ? `, ${s.heures[i]}` : ""}]`;
+}
+
 /** Vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; direction inconnue par vent établi : à vérifier. */
 /** @type {Regle} */
 export function regleVent(s) {
   const F = forceSecurite(s), src = "Félix, 2 déc. 2026 (rafales en Beaufort)";
   if (F == null) return [raison("INSUFFICIENT_DATA", "vent", "vent inconnu", src, true)];
   const r = [];
-  const txt = `force ${F.force} (${F.lue})`;
+  const txt = `force ${F.force} (${F.lue})${pireMoment(s, F.lue)}`;
   if (F.force >= VENT_SECURITE.nonRecommande) r.push(raison("DANGER", "vent", txt, src));
   else if (F.force >= VENT_SECURITE.aVerifier) r.push(raison("CAUTION", "vent", txt, src));
   if (tri(s.directionConnue) !== true && F.force >= 2) r.push(raison("INSUFFICIENT_DATA", "direction", "direction du vent inconnue", "règle V2", true));

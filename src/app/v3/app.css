@@ -175,7 +175,7 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 .btn.small { min-height: 36px; }
 .card > summary, details > summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 .screen select, .screen .sel-photo { width: 100%; min-width: 0; } .lrow > select { flex: 0 1 60%; }
-.grammage-v3 .chips { flex-wrap: wrap; row-gap: 14px; }
+.grammage-v3 .chips { flex-wrap: wrap; row-gap: 14px; } .grammage-v3 .chip { flex: 0 1 auto; max-width: 100%; height: auto; min-height: 44px; white-space: normal; text-align: left; }   /* le texte passe à la ligne, jamais hors de l'écran (T-ACC-03) */
 html { scroll-padding: 76px 0 84px; }   /* un élément au clavier n'arrive jamais sous la bande ou la barre fixes (T-ACC-02) */
 /* Ordinateur : la barre d'onglets est en haut ; la bande resserrée s'efface dès qu'un onglet prend le clavier (elle le couvrait quelques images, le temps de se replier). */
 @media (min-width: 1024px) { .app:has(.navwrap :focus-visible) .hbar6 { visibility: hidden; } }
@@ -239,7 +239,11 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .lien-v3 { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .horsligne6 svg { flex: none; }
 @media (max-height: 640px) and (max-width: 1023px) { .ctl6 > .ctlb:first-child { display: none; } .ctl6 { bottom: 12px; } }   /* petit écran : la position se change par le champ du haut, les boutons ne montent pas sous les messages */
-@media (max-width: 1023px) { .page-meteo .mapwrap6:has(.panel6) .attrib { right: 232px; } }
+@media (max-width: 1023px) {   /* panneau ouvert : la source du vent et du fond reste lisible sous lui, sur toute la largeur */
+  .page-meteo .panel6 { bottom: 48px; }
+  .page-meteo .mapwrap6:has(.panel6) .attrib { right: 12px; }
+}
+@media (max-width: 374px) { .page-meteo .mapwrap6:has(.panel6) .legend6 { visibility: hidden; } }
 /* Courbe de marée lue au doigt ou au clavier (C-41) : le curseur suit l'axe des heures du dessin (12 à 328 sur 340). */
 .courbe6 { position: relative; }
 .courbe6 svg { display: block; width: 100%; height: auto; }
@@ -250,3 +254,35 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .courbe-lu { margin: 0; min-height: 44px; }
 .niveaux-v3 { display: grid; gap: var(--sp-2); }
 .niveaux-v3 .seg2 button { min-height: 48px; }
+@media (max-width: 1023px) and (max-height: 640px) {   /* petit écran : en-tête de la carte resserré, il reste de la place aux spots sous une alerte */
+  .page-carte .hdr6 { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .mapwrap6 .top6 { top: calc(62px + env(safe-area-inset-top, 0px)); gap: 6px; }
+  .mapwrap6 .rule6 { padding: 8px 12px; font-size: 13px; line-height: 1.3; }
+}
+/* Grand texte (200 %) : tout passe à la ligne, rien n'est coupé ni ne déborde (AC-UX-11, WCAG 1.4.4, 1.4.10 ; CT-19). Posé par avant.js. */
+[data-grand-texte] :is(h1, h2, h3, p, li, span, b, summary, button, a, label, td, th) { overflow-wrap: anywhere; }
+[data-grand-texte] .hbrand6 { flex-wrap: wrap; }
+[data-grand-texte] .hbrand6 .sep6 { display: none; }
+[data-grand-texte] .slogan6 { flex: 1 1 100%; white-space: normal; }
+[data-grand-texte] .hdr6 .word6 { display: none; }
+[data-grand-texte] .days6, [data-grand-texte] .modes6, [data-grand-texte] .chips { flex-wrap: wrap; overflow: visible; }
+[data-grand-texte] .chip { flex: 0 1 auto; white-space: normal; height: auto; text-align: left; }
+[data-grand-texte] .nav a { flex: 0 0 auto; min-width: 25%; padding: 0 8px; }
+[data-grand-texte] :is(.f6-legend, .rc-facts, .lrow, .row, .optrow, .heure6) { flex-wrap: wrap; }
+[data-grand-texte] .f6-legend li { flex: 1 1 40%; }
+[data-grand-texte] :is(.sec6, .facts6, .fact6, .w6, .w6-row, .sect, .cards2, .card, .formula6, .grammage-v3, .ctx6) { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+[data-grand-texte] :is(.sec6, .facts6, .fact6, .w6, .w6-row, .sec6-head, .rc-id, .rc-body, .lrow > span) { min-width: 0; max-width: 100%; }
+[data-grand-texte] .modecard6 { min-width: 0; }
+[data-grand-texte] .place6-f span { white-space: normal; }
+[data-grand-texte] .page-carte:not(.page-meteo) .legend6 { bottom: 88px; }
+[data-grand-texte] .page-meteo .legend6 { bottom: 170px; }
+[data-grand-texte] .panel6 { max-width: calc(100% - 24px); }
+[data-grand-texte] .seg2 { flex-wrap: wrap; }
+[data-grand-texte] .seg2 button { flex: 1 1 100%; }
+.champ-v3 :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+:root[data-grand-texte] { --navh6: 80px; }
+[data-grand-texte] .heroc6-in { padding-top: 72px; }
+@media (max-width: 374px) { [data-grand-texte] .hdr6 .mode6 a.mode6-l { font-size: .9375rem; padding: 0 7px; } [data-grand-texte] .page-carte:not(.page-meteo) .legend6 { bottom: 118px; } [data-grand-texte] .page-meteo .legend6 { bottom: 190px; } }
+.legend6 .lg-note { display: block; line-height: 1.4; }   /* la phrase se lit d'un trait (CT-29) */
+.screen a:not([class]), .sec6 a:not([class]), .srcs6 a, .modal a:not([class]), .rule6 a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }   /* jamais le bleu du navigateur (CT-29) */
+.rc-name a { text-decoration: none; }

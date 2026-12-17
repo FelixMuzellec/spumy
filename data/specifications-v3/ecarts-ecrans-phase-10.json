@@ -196,7 +196,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-preuve-vent-fort-meteo-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "« Sécurité à 16:00 : non recommandé » et sa raison (CT-02)"
+      ]
     },
     {
       "ecran": "Fiche",
@@ -206,7 +210,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-preuve-fiche-demain-maree-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "fiche ouverte depuis Demain : date, marée et indicateurs de demain, jamais « maintenant » (CT-04)"
+      ]
     },
     {
       "ecran": "Home",
@@ -218,7 +226,11 @@
         "docs/rapports/v3/captures-phase-10/controle-clair-home-320.png",
         "docs/rapports/v3/captures-phase-10/controle-clair-home-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "phrase, premier spot et son libellé de sécurité visibles sans défiler"
+      ]
     },
     {
       "ecran": "Carte et Météo",
@@ -228,7 +240,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-preuve-tempete-carte-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "un groupe dont tous les spots sont « Non recommandé » porte « ! », et son nom le dit (CT-11)"
+      ]
     },
     {
       "ecran": "Météo",
@@ -238,7 +254,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-preuve-vent-fort-meteo-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "le panneau ne couvre ni les jours, ni l'heure, ni l'alerte de vent fort (CT-12)"
+      ]
     },
     {
       "ecran": "Carte et Météo hors ligne",
@@ -248,7 +268,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-preuve-hors-ligne-carte-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "bandeau « hors ligne » entier et lisible, boutons au-dessus de la barre (CT-13)"
+      ]
     },
     {
       "ecran": "Home",
@@ -258,7 +282,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-clair-home-entiere-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "chaque carte : « Sur la carte », « Comparer » et ce qui la distingue (CT-16)"
+      ]
     },
     {
       "ecran": "Fiche",
@@ -268,7 +296,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-clair-fiche-entiere-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "approche et stratégie en Vue rapide, Détails, Expert, au clavier ; chaque niveau en dit plus (CT-17)"
+      ]
     },
     {
       "ecran": "Comparaison",
@@ -276,7 +308,11 @@
       "reference": "01 P6",
       "ecart": "contrôle du 16 déc. 2026 : CT-18 : vent pendant la fenêtre, kilomètres, réglementation et raison du rang absents",
       "captures": [],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "comparaison depuis la fiche : sécurité, Favorabilité, Confiance, horaires, vent pendant la fenêtre, route, kilomètres, réglementation, raison du rang"
+      ]
     },
     {
       "ecran": "Tous",
@@ -286,7 +322,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-preuve-texte-200-home-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/acces-v3.mjs",
+        "aucun texte coupé, aucun débordement sur les"
+      ]
     }
   ]
 }

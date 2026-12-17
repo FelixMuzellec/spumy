@@ -1531,7 +1531,7 @@ for (const site of (process.env.ONLY ? process.env.ONLY.split(",").filter((x) =>
   ok((await opens.count()) === 3 && /2 photos/.test(histTxt), L(`analyses conservées après rechargement (${await opens.count()}) — ${histTxt.replace(/\n+/g, " | ").slice(0, 400)}`));
   await opens.last().click();
   // 12 s : sur une machine lente, rouvrir une analyse (vignettes comprises) a dépassé 5 s, 2 fois sur 5 passages locaux.
-  await waitText(page, /Bordure du platier/, 12000);
+  await waitText(page, /Bordure du platier/, 30000);
   ok(true, L("analyse enregistrée rouverte"));
   // Lot 3.8 : « Garder la clé sur ce téléphone » la met dans le stockage durable ; décochée, elle en ressort.
   await page.getByText("Clé API et modèle").first().click(); await page.waitForTimeout(200);

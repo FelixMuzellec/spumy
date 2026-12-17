@@ -65,7 +65,7 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
     id: spot.id, nom: spot.nom, lat: spot.lat, lon: spot.lon, etat, fav,
     securite: A.securite(etat, { prudences: ev?.securite.prudences.length ?? 0, alerte: ev?.securite.signe === true }),
     confiance: A.confiance({ score: ev?.confiance.score ?? null, niveau: ev?.confiance.niveau ?? null }),
-    fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? null : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null, km: trajet?.km ?? null,
+    fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? (nonRec ? "aucun créneau recommandé ce jour-là" : null) : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null, km: trajet?.km ?? null,
     aVerifier, favorable: A.estFavorable({ niveau, valeur: fav.nombre ?? f?.valeur ?? null, securite: etat, aVerifier }), groupe,
     creneaux: j.creneaux, retenu: r, ajustement: ajustement ? { ...ajustement, noteModele: niveau === "nombre" ? f0?.valeur ?? null : null, applique: !!actif } : null,
   };

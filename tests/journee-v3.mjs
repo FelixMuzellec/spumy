@@ -10,7 +10,12 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, cartesHome, compteurs, heuresCouvertes, journeeBord, phrase } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase } from "../src/app/v3/journee.js";
+import { raisonAVerifier } from "../src/app/presentation/index.js";
+import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
+import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
+import { entreesFiche } from "../src/bord/v3/fiche.js";
+import { securite } from "../src/bord/v3/securite.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -109,7 +114,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 {
   const fort = depuis(BREST, Object.fromEntries(spots.map((s) => [s.id, serieCalme(s, 12, 16)])));
   t("SEC-01 : rafales de force 7 partout : Top vide, aucun spot recommandé, raisons écrites", fort.top.length === 0 && fort.nonRecommandes.length > 0 && fort.nonRecommandes.every((v) => v.fav.texte === "Non recommandé" && v.raisons.length > 0 && v.fav.nombre === null));
-  t("SEC-01 : raison au mot précis : « Vent de force … »", fort.nonRecommandes.some((v) => v.raisons.some((r) => /^Vent de force [67]/.test(r))), fort.nonRecommandes[0]?.raisons.join());
+  t("SEC-01 : raison au mot précis : « Rafales de force 6 (21 nœuds) à 10:00 » (04 § 5, CT-30)", fort.nonRecommandes.some((v) => v.raisons.some((r) => /^Rafales de force [67] \(\d+ nœuds\) à \d{2}:\d{2}$/.test(r))), fort.nonRecommandes[0]?.raisons.join());
 }
 
 // ——— POS-06 : la position change la liste ———
@@ -184,6 +189,17 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const rang = (/** @type {typeof P} */ x) => [...x.top, ...x.documentes].map((v) => v.id).join();
   t("QA-02 : rang invariant : fiches lues à l'envers, même ordre", rang(inverse) === rang(P) && P.top.length > 0, `${rang(inverse)} / ${rang(P)}`);
   t("QA-02, PF-08 : rang invariant : Confiance plus basse, même ordre", faible.top.every((v, i) => (v.retenu?.ev.confiance.score ?? 0) <= (P.top[i].retenu?.ev.confiance.score ?? 0)) && rang(faible) === rang(P), `${rang(faible)} / ${rang(P)}`);
+}
+
+// ——— Corrections du contrôle du 16 déc. 2026 : contrainte de marée (CT-14), jours et minuit (CT-25) ———
+{
+  const dossier = "data/spots/fiches/", fiches = fs.readdirSync(new URL(`../${dossier}`, import.meta.url)).map((f) => JSON.parse(fs.readFileSync(new URL(`../${dossier}${f}`, import.meta.url), "utf8")));
+  const raison = (f) => securite({ ...entreesFiche(lireFiche(f)) }).raisons.filter((r) => r.regle === "isolement").map((r) => raisonAVerifier(r.texte)).join(), contrainte = fiches.filter((f) => Array.isArray(f.safety.acces_maree?.valeur) && f.safety.acces_maree.valeur.length), inconnues = fiches.filter((f) => f.safety.acces_maree?.statut === "INCONNU");
+  t("T-AFF-08, REC-07 : contrainte de marée connue : « heure de retour non documentée » ; inconnue : « accès non documenté », sur les 122 fiches (CT-14)", contrainte.length >= 20 && contrainte.every((f) => raison(f) === "Contrainte de marée : heure de retour non documentée") && inconnues.length > 50 && inconnues.every((f) => raison(f) === "Accès selon la marée non documenté"), `${contrainte.length} ${inconnues.length}`);
+  t("C-04, T-DON-01 : « Demain » juste la nuit d'un changement d'heure, à 23 h 30 comme à 0 h 30 (CT-25)", jourPlus(jourParis(Date.parse("2026-10-24T22:30:00Z")), 1) === "2026-10-26" && jourPlus(jourParis(Date.parse("2026-03-28T22:30:00Z")), 1) === "2026-03-29" && jourPlus("2026-12-31", 1) === "2027-01-01" && quandDe("2026-10-26", "2026-10-25") === "demain");
+  t("AC-P1-03 : un créneau qui passe minuit n'est dessiné que pour sa part du jour noté (CT-25)", heuresDuCreneau({ creneau: "22:40–01:40", debutDec: -1.33, finDec: 1.67 }).join() === "0,1" && heuresDuCreneau({ creneau: "22:40–01:40", debutDec: 22.67, finDec: 25.67 }).join() === "22,23");
+  const t0 = Date.parse("2026-12-16T12:00:00Z") / 1000, serie = { t: Array.from({ length: 48 }, (_, i) => t0 + i * 3600) }, d = Date.parse("2026-12-16T21:40:00Z");
+  t("AC-P3-02 : indicateurs d'un créneau commencé la veille au soir : lus ce soir-là, pas le lendemain (CT-25)", debutCreneau("22:40–01:40", serie, "2026-12-17", d) === Date.parse("2026-12-16T21:00:00Z"));
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);

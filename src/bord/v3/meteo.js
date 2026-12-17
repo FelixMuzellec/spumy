@@ -28,6 +28,7 @@ export const MAILLE_EAU_MAX_KM = 30;
 const fini = (x) => typeof x === "number" && Number.isFinite(x);
 /** @param {unknown} v @returns {number | null} */
 const nombre = (v) => (fini(v) ? v : null);
+const HEURE = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** Instants Open-Meteo (`timeformat=unixtime` : secondes ; sinon texte ISO en UTC). @param {string | number} x */
 const instant = (x) => (typeof x === "number" ? x : Math.round(Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(x) ? x : `${x}Z`) / 1000));
 
@@ -127,7 +128,7 @@ export function meteoCreneau(s, debutMs, finMs, maintenantMs, forceDe) {
   const idx = heuresDu(s, debutMs, finMs), larges = heuresSecurite(s, debutMs, finMs), P = s.principal;
   const vent = valeurs(P.vent, idx), ventMoyen = moyenneConnue(vent), direction = directionMoyenne(vent, valeurs(P.dir, idx));
   return {
-    ventMs: ventMoyen, directionDeg: direction, directionConnue: direction != null, ventHeuresMs: valeurs(P.vent, larges), rafalesMs: valeurs(P.rafales, larges),
+    ventMs: ventMoyen, directionDeg: direction, directionConnue: direction != null, heures: larges.map((i) => (i >= 0 ? HEURE.format(s.t[i] * 1000) : null)), ventHeuresMs: valeurs(P.vent, larges), rafalesMs: valeurs(P.rafales, larges),
     ...secondModele(s, idx, larges, forceDe(ventMoyen), direction, forceDe), ...merEtEau(s, idx, larges),
     nebulositePct: moyenneConnue(valeurs(P.nuages, idx)),
     prevision: { ageMin: Math.max(0, Math.round((maintenantMs - s.recupereLe) / 6e4)), couvreCreneau: larges.every((i) => i >= 0 && fini(P.vent[i])) && vent.every(fini) },

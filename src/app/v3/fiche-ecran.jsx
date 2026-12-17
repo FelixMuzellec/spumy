@@ -36,7 +36,7 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
       <div className="card">
         <Jauge fav={v.fav} />
         <JaugeConfiance c={v.confiance} />
-        <p><b>Fenêtre</b> : <span className="num">{v.fenetre}</span></p>
+        <p><b>Fenêtre</b> : <span className="num">{v.fenetre.replace(/^Fenêtre (?=non)/, "")}</span></p>
         <p><b>Route</b> : {sansPosition ? <>inconnue : <button className="lien-v3" onClick={ouvrirPosition}>choisis une position</button></> : v.trajet}</p>
       </div>
       {photo && <figure className="photo-fiche"><Photo id={photo} sizes={TAILLES_CARTE} lazy /><figcaption className="rc-illus">Illustration</figcaption></figure>}

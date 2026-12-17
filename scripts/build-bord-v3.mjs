@@ -49,6 +49,11 @@ fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/@font-face\{[^}]*\}/
   if (m && /-latin-/.test(m[1]) && !/-latin-ext-/.test(m[1])) { kept.push(m[1]); return b; }
   return "";
 }));
+// Texte agrandi (AC-UX-11, WCAG 1.4.4, CT-19) : chaque taille de texte suit celle réglée par la personne (rem) ; même rendu au réglage normal.
+// Dans un rond de 48 px (pastille, compteur), elle s'arrête à une fois et demie : le même chiffre est écrit en entier dans la bulle et la liste.
+const enRem = (px, borne) => { const r = `${Math.round((px / 16) * 1e4) / 1e4}rem`; return borne ? `min(${r}, ${Math.round(px * 1.5 * 10) / 10}px)` : r; };
+fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/([^{}]*)\{([^{}]*)\}/g, (b, sel, corps) => { const marque = /\.word6/.test(sel); /* nom de la marque : un logo, jamais agrandi */ const rond = /\.ring|\.cnt|badge-warn|\.more6|\.disc/.test(sel);
+  return `${sel}{${corps.replace(/(^|;)(font-size|font|--fs-[\w-]+):([^;]+)/g, (d, av, prop, val) => marque ? d : `${av}${prop}:${val.replace(/(?<![\w.#-])(\d*\.?\d+)px/g, (_, n) => enRem(Number(n), rond))}`)}}`; }));
 for (const f of fs.readdirSync(path.join(OUT, "fonts"))) if (!kept.some((k) => k.endsWith(f))) fs.rmSync(path.join(OUT, "fonts", f));
 // Données : les 122 fiches V3 et le registre des ports de marée, lus par l'application (même origine).
 const dossier = path.join(root, "data/spots/fiches");
@@ -122,6 +127,8 @@ const MARQUE = ["spumy-symbole-128.webp", "spumy-symbole-256.webp", "inshore-128
 const COPIE = [...lister("").filter((f) => !f.startsWith("guides/")), ...MARQUE].sort();
 const empreinte = crypto.createHash("sha256"); for (const f of COPIE) empreinte.update(f).update(fs.readFileSync(path.join(OUT, f)));
 const modeleSw = fs.readFileSync(path.join(root, "src/app/v3/sw.modele.js"), "utf8").replace(/^(?:\/\/ @ts-nocheck.*|\/\* global .*)\n/gm, "");
-fs.writeFileSync(path.join(OUT, "sw.js"), modeleSw.replace("__VERSION__", empreinte.update(modeleSw).digest("hex").slice(0, 12)).replace("__COQUILLE__", JSON.stringify(COPIE)));
+const sw = modeleSw.replace("const CACHE = \"spumy-v3-__VERSION__\"", `const CACHE = "spumy-v3-${empreinte.update(modeleSw).digest("hex").slice(0, 12)}"`).replace("const COQUILLE = __COQUILLE__", () => `const COQUILLE = ${JSON.stringify(COPIE)}`);
+if (/const \w+ = [^;]*__(VERSION|COQUILLE)__/.test(sw)) throw new Error("sw.js : version ou liste non écrite"); // une copie hors ligne qui ne s'installe pas ne se voit pas à l'écran
+fs.writeFileSync(path.join(OUT, "sw.js"), sw);
 const ko = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0);
 console.log(`bord-v3/ : app.js ${ko("app.js")} Ko, app.css ${ko("app.css")} Ko, fiches.json ${ko("fiches.json")} Ko, ${fiches.length} fiches, ${photos.length} photos`);

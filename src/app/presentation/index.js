@@ -152,8 +152,9 @@ export function raisonAVerifier(texte, o = {}) {
     const c = o.criteresInconnus ?? [];
     return c.length ? `Données incomplètes : ${c.join(", ")} inconnu${c.length > 1 ? "s" : ""}` : "Données incomplètes";
   }
-  const vent = /^force (\d+) \((.+)\)$/.exec(texte);
-  if (vent) return `Vent de force ${vent[1]} (${vent[2]})`;
+  const vent = /^force (\d+) \((.+?)\)(?: \[(\d+\.\d) m\/s(?:, (\d{2}:\d{2}))?\])?$/.exec(texte);
+  const kn = vent?.[3] ? `${noeuds(Number(vent[3]))} nœuds` : null;
+  if (vent) return `${vent[2] === "rafales" ? `Rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}` : `Vent de force ${vent[1]} (${vent[2]}${kn ? `, ${kn}` : ""}, rafales inconnues)`}${vent[4] ? ` à ${vent[4]}` : ""}`;
   for (const [re, libelle] of RAISONS) if (re.test(texte)) return libelle ?? texte;
   return majuscule(texte);
 }

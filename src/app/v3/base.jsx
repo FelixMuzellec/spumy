@@ -13,6 +13,7 @@ export const brandSrc = (/** @type {string} */ f) => `${typeof BRAND_BASE === "s
  * Photo (T-PERF-07) : AVIF puis WebP en repli, tailles 720, 1 200 et 1 600 avec leurs largeurs réelles (derives.json) ;
  * le navigateur prend la plus petite qui couvre la largeur affichée × la densité de l'écran.
  * Sur grand écran, l'AVIF ne sert que s'il existe en 1 600 px : jamais une image plus petite pour un fichier plus léger (PF-43).
+ * Sans lui, la largeur d'écran admise est la moitié de la plus grande image AVIF : une photo en hauteur (670 px) ne suffit pas à 390 px.
  * `tete` : image principale de l'écran, la seule en priorité haute (T-PERF-06).
  * @param {{ id: string, sizes: string, lazy?: boolean, tete?: boolean }} p
  */
@@ -22,7 +23,7 @@ export function Photo({ id, sizes, lazy = false, tete = false }) {
   const avif = liste("avif"), webp = liste("webp");
   return (
     <picture>
-      {avif && <source type="image/avif" srcSet={avif} sizes={sizes} media={d["1600.avif"] ? undefined : "(max-width: 600px)"} />}
+      {avif && <source type="image/avif" srcSet={avif} sizes={sizes} media={d["1600.avif"] ? undefined : `(max-width: ${Math.floor((d["1200.avif"]?.w ?? 0) / 2)}px)`} />}
       <img src={photoSrc(id, 1600)} srcSet={webp || undefined} sizes={sizes} alt="" width={d["1600.webp"]?.w} height={d["1600.webp"]?.h} {...(lazy ? { loading: "lazy" } : {})} {...(tete ? { fetchpriority: "high" } : {})} decoding="async" />
     </picture>
   );

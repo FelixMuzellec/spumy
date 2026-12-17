@@ -133,6 +133,7 @@ function Pese({ v, X, c }) {
             <ul className="f6-legend num">{X.criteres.map((x) => <li key={x.cle} style={{ flexGrow: x.max }}><em><b>{x.pts == null ? "–" : ptsTexte(x.pts)}</b>/{x.max}</em><span>{x.cle === "coef" ? "Coef." : x.nom}</span></li>)}</ul>
             {v.ajustement?.applique && <p className="f6-eq" data-ajustement="">Puis tes sorties : note théorique <b className="num">{v.ajustement.noteModele}</b> × <b className="num">{A.nombre(v.ajustement.multiplicateur, 2)}</b> = <b className="num">{v.fav.nombre}</b>/100.</p>}
             {X.formule ? <p className="f6-eq">Somme des points : <b className="num">{ptsTexte(X.formule.somme)}</b> sur 100.<br />Favorabilité : arrondi de <b className="num">{A.nombre(X.formule.presence, 2)}</b> (présence) × <b className="num">{ptsTexte(X.formule.somme)}</b> = <b className="num">{X.formule.note}</b>/100.</p>
+              : X.classe ? <p className="f6-eq">Confiance trop faible pour publier un chiffre : seul le mot est donné. Les points de chaque critère restent lisibles ci-dessous.</p>
               : <p className="f6-eq">Connus : {X.criteres.filter((x) => x.pts != null).map((x) => `${x.nom} ${ptsTexte(x.pts)}/${x.max}`).join(", ") || "aucun"}. Inconnus : {X.inconnus.map((x) => `${x.nom} (0 à ${x.max})`).join(", ") || (X.presence ? "présence du bar" : "aucun")}. Aucune somme n'est écrite tant qu'il en manque un.</p>}
           </div>)}
       </div>

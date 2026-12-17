@@ -35,7 +35,7 @@ for (const [w, h] of LARGEURS) for (const scheme of ["light", "dark"]) {
     });
     if (m.d) debord.push(e); if (m.txt.length) petits.push(`${e} ${[...new Set(m.txt)].slice(0, 4).join(", ")}`); if (m.bas.length) cibles.push(`${e} ${[...new Set(m.bas)].slice(0, 5).join(", ")}`); if (m.sans) illus.push(e);
     if (e === "#carte") {
-      const c = await page.evaluate(() => { const r = (x) => { const b = x?.getBoundingClientRect(); return !!b && b.width > 0 && b.left >= -1 && b.right <= innerWidth + 1 && b.top < innerHeight; }; return { carte: r(document.querySelector(".map6")), rings: [...document.querySelectorAll(".mk6 .ring")].filter(r).length, boutons: [...document.querySelectorAll(".ctl6 button")].every(r), legende: r(document.querySelector(".lg-btn")) }; });
+      const c = await page.evaluate(() => { const r = (x) => { const b = x?.getBoundingClientRect(); return !!b && b.width > 0 && b.left >= -1 && b.right <= innerWidth + 1 && b.top < innerHeight; }; return { carte: r(document.querySelector(".map6")), rings: [...document.querySelectorAll(".mk6 .ring")].filter(r).length, boutons: r(document.querySelector(".place6-loc")) && [...document.querySelectorAll(".ctl6 button")].filter((x) => getComputedStyle(x).display !== "none").every(r) && document.querySelectorAll(".ctl6 button").length >= 4, legende: r(document.querySelector(".lg-btn")) }; });
       t(`T-VIS-01, MAP-07 ${w} px ${scheme} : carte, pastilles, boutons et légende visibles`, c.carte && c.rings > 0 && c.boutons && c.legende, JSON.stringify(c));
     }
   }
@@ -73,21 +73,26 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   await ctx.close();
 }
 
-// T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue.
-{
-  const { ctx, page, fiche } = await ouvrir({ vue: { width: 390, height: 844 }, csp: false });
-  for (const [nom, css] of [["espacement 1.4.12", "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }"], ["texte à 200 %", "html { -webkit-text-size-adjust: 200%; text-size-adjust: 200%; } .page-v3-home :is(p, span, b, h1, h2, a, button):not(svg *) { }"]]) {
-    const st = await page.addStyleTag({ content: css });
-    if (/200/.test(nom)) await page.setViewportSize({ width: 195, height: 844 }); // à 200 %, un téléphone de 390 px n'a plus que 195 px utiles (1.4.10 : redisposition à 320 px ; ici plus sévère)
-    const ko = [];
-    for (const e of ecrans(fiche)) {
-      await aller(page, e);
-      const r = await page.evaluate(() => [...document.querySelectorAll("main :is(p, li, h1, h2, h3, b, button, label, summary, th, td)")].filter((x) => { const c = getComputedStyle(x), b = x.getBoundingClientRect(); if (b.width < 2 || x.closest(".vh, .leaflet-v3, [aria-hidden='true'], [inert], .place6, .chips6, .mk6, .vh-focus")) return false; return (c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4; }).map((x) => x.textContent.trim().slice(0, 30)));
-      if (r.length) ko.push(`${e} ${r.slice(0, 3).join(", ")}`);
-    }
-    t(`T-ACC-03 ${nom} : aucun texte coupé sur les 8 écrans`, ko.length === 0, ko.join(" || ").slice(0, 600));
-    await st.evaluate((x) => x.remove()); await page.setViewportSize({ width: 390, height: 844 });
+// T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement
+// doublé par le réglage de taille du navigateur (Page.setFontSizes), comme le fait la personne (CT-19) : rétrécir l'écran n'agrandit rien.
+for (const [nom, vue, grand] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue, csp: false, grand });
+  if (!grand) await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }" });
+  const ko = [], tailles = [];
+  for (const e of ecrans(fiche)) {
+    await aller(page, e);
+    const r = await page.evaluate(() => { const W = innerWidth, l = [];
+      for (const x of document.querySelectorAll("main :is(p, li, h1, h2, h3, b, span, a, button, label, summary, th, td), .hdr6 a")) {
+        const c = getComputedStyle(x), b = x.getBoundingClientRect(), dit = x.textContent.trim().slice(0, 30);
+        if (b.width < 2 || c.visibility === "hidden" || !dit || x.closest(".vh, .leaflet-v3, [aria-hidden='true'], [inert], .mk6, .vh-focus, svg")) continue;
+        if ((c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4) l.push(`coupé : ${dit}`);
+        if (!x.closest(".chips6, [style*='overflow'], .cmp") && (b.right > W + 2 || b.left < -2)) l.push(`hors de l'écran : ${dit}`);
+      }
+      return { l, w: document.documentElement.scrollWidth - W, corps: parseFloat(getComputedStyle(document.body).fontSize) }; });
+    tailles.push(r.corps); if (r.l.length || r.w > 1) ko.push(`${e} (+${r.w}) ${r.l.slice(0, 3).join(", ")}`);
   }
+  t(`T-ACC-03, AC-UX-11 ${nom} : aucun texte coupé, aucun débordement sur les ${tailles.length} écrans`, ko.length === 0 && (!grand || tailles.every((x) => x >= 32)), `${tailles.join()} ${ko.join(" || ")}`.slice(0, 700));
+  if (grand) { await aller(page, "#home"); t(`T-ACC-08, AC-UX-11 ${nom} : slogan entier, « 7 jours » et chaque onglet atteints`, await page.evaluate(() => { const v = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.left >= 0 && b.right <= innerWidth; }; return v(document.querySelector(".slogan6 .o")) && [...document.querySelectorAll(".days6 .chip6")].every(v) && [...document.querySelectorAll(".modecard6")].every(v); })); }
   await ctx.close();
 }
 

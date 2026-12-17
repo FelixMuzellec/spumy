@@ -36,6 +36,16 @@ async function passage(hash) {
   t("T-PERF-05 : aucun fichier téléchargé deux fois au premier écran", deux.length === 0, [...new Set(deux)].join(", "));
   t("T-PERF-05 : premier écran ≤ 500 Ko compressés, polices comprises", v.ko <= 500, `${Math.round(v.ko)} Ko : ${Object.entries(gros).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 }
+// Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
+for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche", "#spot=goury"], ["Journal", "#journal"]]) {
+  const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024 }); await p.ctx.close(); }
+  const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
+  console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
+  t(`T-PERF-01 ${nom} : plus grand affichage (LCP) ≤ 2,5 s`, v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
+  t(`T-PERF-02 ${nom} : premier affichage ≤ 1,5 s`, v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
+  t(`T-PERF-03 ${nom} : décalage de mise en page ≤ 0,1`, v.cls <= 0.1, v.cls.toFixed(3));
+  t(`T-PERF-04 ${nom} : temps de blocage ≤ 200 ms`, v.tbt <= 200, `${Math.round(v.tbt)} ms`);
+}
 {
   // La journée calculée (position choisie), puis la Carte : décalage, blocage, tuiles.
   const x = await passage("");
@@ -48,7 +58,8 @@ async function passage(hash) {
   const avant = x.demandes.length; await x.page.evaluate(() => { location.hash = "#carte"; window.__ring = 0; const i = setInterval(() => { if (document.querySelector(".mk6 .ring")) { window.__ring = performance.now(); clearInterval(i); } }, 5); });
   await x.page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await x.page.waitForTimeout(3500);
   const tu = x.demandes.slice(avant).filter((u) => /wmts/.test(u));
-  t("T-PERF-05 : Carte, premier affichage : 16 tuiles et 400 Ko au plus", tu.length > 0 && tu.length <= 16 && tu.length * 25 <= 400, `${tu.length} tuiles (${TUILE.length} octets simulés ; 25 Ko au plus par tuile Plan IGN)`);
+  // Ici le nombre de tuiles ; leur poids réel est mesuré contre le vrai Plan IGN par tests/contrat-ign.mjs (CI), jamais supposé (CT-23).
+  t("T-PERF-05 : Carte, premier affichage : 16 tuiles au plus", tu.length > 0 && tu.length <= 16, `${tu.length} tuiles (simulées, ${TUILE.length} octets)`);
   await x.ctx.close();
 }
 {

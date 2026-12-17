@@ -95,13 +95,13 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
 // ——— T-AFF-08 : raisons « à vérifier » ———
 {
   const cas = [
-    ["accès selon la marée inconnu, ou contrainte de marée que rien ne situe par rapport au créneau", "Accès selon la marée non documenté"],
+    ["accès selon la marée inconnu", "Accès selon la marée non documenté"], ["contrainte de marée que rien ne situe par rapport au créneau", "Contrainte de marée : heure de retour non documentée"],
     ["niveau d'engagement du poste inconnu", "Engagement du poste non documenté"],
     ["houle maximale du poste inconnue", "Houle supportée par le poste non documentée"],
     ["réglementation locale non lue, ou application au poste à vérifier", "Réglementation locale non lue"],
     ["position non contrôlée", "Position du poste à confirmer"],
     ["Fenêtre non déterminable : marée du port inconnue", "Fenêtre non déterminable : marée du port inconnue"],
-    ["force 5 (rafales 9,0 m/s)", "Vent de force 5 (rafales 9,0 m/s)"],
+    ["force 5 (rafales) [10.3 m/s, 10:00]", "Rafales de force 5 (20 nœuds) à 10:00"], ["force 5 (vent moyen + 1) [7.7 m/s, 07:00]", "Vent de force 5 (vent moyen + 1, 15 nœuds, rafales inconnues) à 07:00"], ["force 6 (rafales)", "Rafales de force 6"],
   ];
   const ko = cas.filter(([e, a]) => A.raisonAVerifier(e) !== a);
   t("T-AFF-08 : libellés uniques du document 04 § 5", ko.length === 0, JSON.stringify(ko.map(([e]) => [e, A.raisonAVerifier(e)])));
@@ -208,6 +208,7 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   });
   const V = vues(13), X = V.map((v) => [v, M.explication(v, sav)]).filter(([, x]) => x), nombres = X.filter(([, x]) => x.formule), reste = X.filter(([, x]) => !x.formule);
   t("T-MET-03, AC-P5-02 : arrondi(P × somme) égale la note théorique sur chaque spot noté", nombres.length > 10 && nombres.every(([v, x]) => x.formule.note === v.retenu.ev.favorabilite.valeur && Math.round(x.formule.presence * x.criteres.reduce((a, c) => a + c.pts, 0)) === x.formule.note), `${nombres.length} notes`);
+  t("T-MET-03, AC-P5-02 : note publiée en « classe seule » : aucun chiffre réécrit sous la carte (CT-29)", nombres.slice(0, 5).every(([v]) => { const x = M.explication({ ...v, fav: { ...v.fav, niveau: "classe" } }, sav); return x.classe === true && x.formule === null && x.criteres.length === 4; }));
   t("T-MET-03 : chaque critère a ses points sur son maximum, total 100, et sa raison du jour", X.every(([, x]) => x.criteres.length === 4 && x.criteres.reduce((a, c) => a + c.max, 0) === 100 && x.criteres.every((c) => c.jour && (c.pts === null || (c.pts >= 0 && c.pts <= c.max)))));
   const Y = vues(null).map((v) => M.explication(v, sav)).filter(Boolean);
   t("T-MET-03 : un critère ou l'eau inconnus : connus et inconnus listés, aucune somme inventée", Y.length > 0 && Y.every((x) => x.formule === null) && reste.every(([, x]) => x.inconnus.length > 0 && x.inconnus.every((c) => c.pts === null && c.sens === "inconnu")));

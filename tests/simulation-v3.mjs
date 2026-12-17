@@ -28,7 +28,7 @@ const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat 
 export const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
 /** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement). `vu(url)` reçoit chaque demande vers un tiers connu. */
 export async function contexte(browser, origine, o = {}) {
-  const ctx = await browser.newContext({ viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.sansPermission ? {} : { permissions: ["geolocation"] }), geolocation: o.position ?? { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.sansPermission ? {} : { permissions: ["geolocation"] }), geolocation: o.position ?? { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
   const tiers = [], erreurs = [], demandes = [];
   await ctx.route((u) => u.origin !== origine, async (route) => {
     const u = route.request().url(); demandes.push(u);
@@ -43,7 +43,7 @@ export async function contexte(browser, origine, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest", type: "municipality" } }] } });
     tiers.push(u); return route.abort();
   });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); if (o.grand) await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // texte doublé par le réglage du navigateur
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   return { ctx, page, tiers, erreurs, demandes };

@@ -129,11 +129,11 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
 
 /**
  * @param {{ journee: any, pos: any, enLigne: boolean, choisi: string | null, setChoisi: (id: string | null) => void,
- *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any, surVue?: any, meteo?: any, dessous?: any, jourDit?: string | null }} p
+ *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any, surVue?: any, meteo?: any, dessous?: any, jourDit?: string | null, vise?: string | null }} p
  * `meteo` : la même carte en vue conditions (onglet Météo) : `couche` (vent) sous les pastilles, `entete` (jours et heure) à
  * la place des filtres, `panneau` à la place de la bulle, `surCadre` prévenu de la zone affichée. `dessous` : sections sous la carte, ou fonction du spot choisi (à défaut, du mieux noté). `journal` : sorties et poissons d'un spot (AC-P4-03).
  */
-export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null, journal = null, jourDit = null }) {
+export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null, journal = null, jourDit = null, vise = null }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   const [, setTic] = useState(0);
   const [taille, setTaille] = useState({ w: 0, h: 0 });
@@ -146,7 +146,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   /** @type {VueSpot[]} */
   const proches = useMemo(() => (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []), [journee]);
   // Tous les spots : les proches, puis ceux au-delà d'1 h (montrés seulement quand la vue les atteint, en dézoomant).
-  const vues = useMemo(() => (journee ? [...proches, ...journee.exclus] : []), [journee, proches]);
+  // Au départ, seulement ceux à 1 h de route ou moins, même sur un grand écran (Félix, 11 déc. 2026, 1 h 08 ; CT-28).
+  const [loin, setLoin] = useState(false), vues = useMemo(() => (journee ? [...proches, ...(loin ? journee.exclus : journee.exclus.filter((/** @type {VueSpot} */ v) => v.id === vise))] : []), [journee, proches, loin, vise]);
   const note = (/** @type {VueSpot} */ v) => v.fav.nombre ?? v.fav.jauge.bas ?? -1;
   const montres = useMemo(() => filtrer(vues, filtre).sort((a, b) => note(b) - note(a)), [vues, filtre]);
   const cadres = useMemo(() => filtrer(proches, filtre), [proches, filtre]);
@@ -175,12 +176,20 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   }, [enLigne]);
 
   // Cadrage (MAP-01) : position active et spots montrés, sous l'en-tête et au-dessus des boutons.
+  const bornes = useCallback((/** @type {L.Map} */ m) => {
+    const pts = [[pos.lat, pos.lon], ...cadres.map((v) => [v.lat, v.lon])], zone = L.latLngBounds(/** @type {any} */ (pts));
+    const hg = L.point(28, (haut.current ? haut.current.offsetTop + haut.current.offsetHeight : TOP_MIN) + 40), bd = L.point(104, meteo ? 136 : 110);
+    return { zone, hg, bd, zoom: pts.length === 1 ? 11 : Math.min(13, m.getBoundsZoom(zone, false, hg.add(bd))) };
+  }, [pos, cadres]); // eslint-disable-line react-hooks/exhaustive-deps
   const cadrer = useCallback(() => {
     const m = carte.current; if (!m || !pos) return;
-    const pts = [[pos.lat, pos.lon], ...cadres.map((v) => [v.lat, v.lon])];
-    if (pts.length === 1) m.setView([pos.lat, pos.lon], 11, { animate: false });
-    else m.fitBounds(L.latLngBounds(/** @type {any} */ (pts)), { paddingTopLeft: [28, (haut.current ? haut.current.offsetTop + haut.current.offsetHeight : TOP_MIN) + 40], paddingBottomRight: [104, meteo ? 136 : 110], maxZoom: 13, animate: false });
-  }, [pos, cadres]);
+    const b = bornes(m); zoomCadre.current = { zoom: b.zoom, auto: true }; setLoin(false);
+    if (cadres.length === 0) m.setView([pos.lat, pos.lon], 11, { animate: false });
+    else m.fitBounds(b.zone, { paddingTopLeft: b.hg, paddingBottomRight: b.bd, maxZoom: 13, animate: false });
+  }, [pos, cadres, bornes]);
+  // Plus loin qu'1 h : dès qu'on dézoome sous le cadrage de départ, ou qu'on déplace la carte de plus de la moitié de l'écran.
+  const zoomCadre = useRef(/** @type {{ zoom: number, centre?: L.LatLng, auto?: boolean } | null} */ (null)); // `auto` : cadrage de départ, pas une vue retrouvée
+  useEffect(() => { const mm = carte.current; if (!mm) return undefined; const f = () => { const z = zoomCadre.current; if (!z) return; if (!z.centre) { z.centre = mm.getCenter(); return; } const t = mm.getSize(); if (mm.getZoom() < z.zoom || mm.project(mm.getCenter(), z.zoom).distanceTo(mm.project(z.centre, z.zoom)) > Math.min(t.x, t.y) * 0.6) setLoin(true); }; mm.on("moveend", f); return () => { mm.off("moveend", f); }; }, []);
   const cadre = useRef(""), nom = meteo ? "meteo" : "carte";
   useEffect(() => {
     // Recadrage à un changement de position ou de filtre, et à l'arrivée des spots ; jamais pendant qu'on regarde la carte.
@@ -188,8 +197,15 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const cle = `${pos?.lat},${pos?.lon},${filtre},${cadres.length > 0}`;
     if (!taille.w || !journee || cle === cadre.current) return;
     const g = cadre.current ? null : vueGardee(nom, cle); cadre.current = cle;
-    if (g) carte.current?.setView([g.lat, g.lon], g.zoom, { animate: false }); else cadrer();
-  }, [taille.w, pos, filtre, cadres.length, cadrer, journee, nom]);
+    if (g && carte.current) { zoomCadre.current = { zoom: bornes(carte.current).zoom }; carte.current.setView([g.lat, g.lon], g.zoom, { animate: false }); } else cadrer();
+  }, [taille.w, pos, filtre, cadres.length, cadrer, bornes, journee, nom]);
+  // L'en-tête change de hauteur (alerte de vent fort, message) : tant que la carte n'a pas été déplacée, elle se recadre dessous ; sans cela, sur
+  // un petit écran, l'alerte couvrait tous les spots.
+  const tops = useRef(TOP);
+  useEffect(() => {
+    const mm = carte.current, z = zoomCadre.current; if (tops.current === TOP) return; tops.current = TOP;
+    if (mm && z?.auto && z.centre && mm.getZoom() === z.zoom && mm.getCenter().equals(z.centre, 1e-6) && !choisi && !deplie) cadrer();
+  }, [TOP, cadrer, choisi, deplie]);
   // Cadrage gardé d'un onglet à l'autre, au rechargement et au retour du mode Offshore (01 § 3).
   useEffect(() => {
     const mm = carte.current; if (!mm) return undefined;
@@ -221,7 +237,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const aEcran = (/** @type {any} */ G) => ({ ...G, x: G.x - origine.x, y: G.y - origine.y, vx: G.vx - origine.x, vy: G.vy - origine.y });
   // Une pastille (ou un groupe) est dessinée si son centre est dans la vue : en dézoomant, les spots plus loin entrent.
   // Sous l'en-tête, les boutons ou la légende, elle serait hors d'atteinte : elle n'est ni dessinée ni comptée, déplacer la carte la montre.
-  const basLegende = meteo ? (taille.w < 375 ? 134 : 110) : taille.w < 375 ? 116 : taille.w <= 480 ? 98 : 84;
+  const lg = /** @type {HTMLElement | null} */ (boite.current?.parentElement?.querySelector(".lg-btn") ?? null), lgHaut = lg ? taille.h - (lg.getBoundingClientRect().top - (boite.current?.getBoundingClientRect().top ?? 0)) : 0;
+  const basLegende = lgHaut > 150 ? lgHaut : meteo ? (taille.w < 375 ? 134 : 110) : taille.w < 375 ? 116 : taille.w <= 480 ? 98 : 84;
   const couverts = taille.w ? [[0, 0, haut.current ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 18], [taille.w - 76, taille.h - (meteo ? 230 : 290), taille.w, taille.h], [0, taille.h - basLegende, 172, taille.h]] : [];
   const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
   const dessinees = (/** @type {"tous" | "favorables" | "mine"} */ k) => (taille.w && m ? places[k].map(aEcran).filter(dansVue) : []);
@@ -245,6 +262,15 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0;
     if (dx || dy) m.panBy([dx, dy], { animate: false });
   }, [choisi, !!pChoisi]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Adresse « #carte=<spot> » (« Sur la carte ») : la carte se cadre sur le spot, et son groupe se déplie s'il n'est pas seul ; un
+  // identifiant inconnu corrige l'adresse (01 § 3, CT-27).
+  const visee = useRef(/** @type {string | null} */ (null));
+  useEffect(() => {
+    if (!vise || !journee || !taille.w || visee.current === vise || !cadre.current) return;
+    visee.current = vise; const v = [...proches, ...journee.exclus].find((x) => x.id === vise);
+    if (!v) { setChoisi(null); return; }
+    carte.current?.setView([v.lat, v.lon], 13, { animate: false }); setFiltre("tous"); setChoisi(vise); setDeplie(vise);
+  }, [vise, journee, taille.w, proches, setChoisi]);
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
   // Noms des spots (prototype validé, geomap.jsx) : à gauche, sinon à droite, sinon cachés ; jamais sur une pastille, un autre
@@ -290,7 +316,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           ))}
         </div>
         {gDeplie && !vChoisi && (
-          <div className="pop6 liste-v3" role="dialog" aria-label={`Groupe de ${gDeplie.items.length} spots`} style={/** @type {any} */ ({ left: 12, right: 12, top: TOP })}>
+          <div className="pop6 liste-v3" role="dialog" aria-label={`Groupe de ${gDeplie.items.length} spots`} style={/** @type {any} */ ({ left: 12, right: 12, top: TOP, maxHeight: Math.max(120, taille.h - TOP - 12) })}>
             <div className="row between"><b className="pop6-t">{gDeplie.items.length} spots ici</b><button className="btn small" onClick={() => setDeplie(null)}>Fermer</button></div>
             <ul className="list">{gDeplie.items.map((it) => (
               <li key={it.id} className="lrow"><span className="mk6-at statique"><Pastille v={it} choisi={false} surChoix={(id) => setChoisi(id)} /></span>

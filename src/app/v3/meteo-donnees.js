@@ -187,8 +187,9 @@ export function explication(v, K) {
   });
   const P = f.presence, inconnus = criteres.filter((/** @type {any} */ c) => c.pts == null);
   const somme = inconnus.length ? null : Math.round(criteres.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.pts, 0) * 10) / 10;
-  const formule = somme != null && P && P.bas === P.haut && fini(f.valeur) ? { somme, presence: P.bas, note: Math.round(P.bas * somme) } : null;
-  return { creneau: r.creneau, criteres, inconnus, formule, presence: P ? { bas: P.bas, haut: P.haut, par: P.par === "eau" ? "la température de l'eau" : "la saison", abri: P.plancherAbri === true, regle: regle("presence"), saison: regle("saison") } : null,
+  const classe = v.fav?.niveau === "classe"; // Confiance trop faible : seul le mot est publié, aucun chiffre n'est réécrit ici (CT-29)
+  const formule = !classe && somme != null && P && P.bas === P.haut && fini(f.valeur) ? { somme, presence: P.bas, note: Math.round(P.bas * somme) } : null;
+  return { creneau: r.creneau, criteres, inconnus, formule, classe, presence: P ? { bas: P.bas, haut: P.haut, par: P.par === "eau" ? "la température de l'eau" : "la saison", abri: P.plancherAbri === true, regle: regle("presence"), saison: regle("saison") } : null,
     bareme: `eau : ${EAU.map(([b, x], i) => (Number.isFinite(b) ? `${i ? `de ${A.nombre(EAU[i - 1][0], 1)} à ${A.nombre(b, 1)} °C` : `sous ${A.nombre(b, 1)} °C`} × ${A.nombre(x, 2)}` : `au-delà × ${A.nombre(x, 2)}`)).join(" · ")}` };
 }
 /** Barème du vent, par type de côte, pour l'orientation du jour. @param {any} c */

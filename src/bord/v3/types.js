@@ -26,6 +26,7 @@
  * @property {Bande | null} [lumiere]
  * @property {NombreOuInconnu} [ventMs] vent moyen, modèle principal
  * @property {Serie} [ventHeuresMs] vent moyen heure par heure, heures qui encadrent le créneau : lu par la sécurité (CT-03)
+ * @property {(string | null)[]} [heures] heure de Paris de chaque valeur lue par la sécurité
  * @property {NombreOuInconnu} [directionDeg] d'où vient le vent
  * @property {boolean | null} [houleConnue]
  * @property {boolean | null} [rade]

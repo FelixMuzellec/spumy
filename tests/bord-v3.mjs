@@ -29,6 +29,14 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
 
 /** Réponses simulées : temps calme et complet ; IGN : isochrone large, itinéraire de 20 min, géocodage de Brest. */
 const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+/** Prévision d'essai : vent fort aux heures que `tempete` désigne ; AROME absent au-delà de `arome` heures (ECMWF prend le relais). */
+const previsionDe = (o) => (lat, lon) => { const r = prevision(lat, lon), h = r.hourly, v = (k, fort) => { h[k] = h[k].map((x, i) => (o.tempete?.(heures[i] * 1000) ? fort : x)); };
+  for (const m of ["meteofrance_seamless", "ecmwf_ifs025"]) { v(`wind_speed_10m_${m}`, 16); v(`wind_gusts_10m_${m}`, 24); }
+  if (o.arome) for (const k of Object.keys(h)) if (/meteofrance/.test(k)) h[k] = h[k].map((x, i) => (i < o.arome ? x : null));
+  return r; };
+/** Fiches d'essai rendues complètes (sécurité connue, position contrôlée) pour voir des spots vérifiés, que les fiches réelles ne donnent pas encore. */
+const V = (valeur) => ({ statut: "VÉRIFIÉ", origine: "v3", valeur, texte: "essai" });
+const completer = (garder) => (l) => l.map((f, i) => (garder(f, i) ? { ...f, safety: { ...f.safety, engagement: V(1), acces_maree: V([]), houle_max_m: V(2) }, access: { ...f.access, stationnement: V({ lat: f.coordinates.lat, lon: f.coordinates.lon }) }, quality: { ...f.quality, criteres: { ...f.quality.criteres, "QUAL-3": { ok: true }, "QUAL-6": { ok: true } } } } : f));
 const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures,
   wind_speed_10m_meteofrance_seamless: plat(4), wind_gusts_10m_meteofrance_seamless: plat(6), wind_direction_10m_meteofrance_seamless: plat(315), cloud_cover_meteofrance_seamless: plat(30),
   wind_speed_10m_ecmwf_ifs025: plat(4), wind_gusts_10m_ecmwf_ifs025: plat(6), wind_direction_10m_ecmwf_ifs025: plat(320), cloud_cover_ecmwf_ifs025: plat(40),
@@ -49,13 +57,16 @@ const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id
 const browser = await chromium.launch();
 /** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
 async function ouvrir(vue, o = {}) {
-  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
+  const ctx = await browser.newContext({ serviceWorkers: o.sw ? "allow" : "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
     ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
-  const tiers = [], erreurs = [], tuiles = [], geo = [], inverses = [];
+  const tiers = [], erreurs = [], tuiles = [], geo = [], inverses = [], compte = /** @type {Record<string, number>} */ ({});
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
+    if (o.fiches && u === `${ORIGINE}/bord-v3/fiches.json`) return route.fulfill({ json: o.fiches(FICHES) });
     if (u.startsWith(ORIGINE)) return route.continue();
-    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+    if (/open-meteo\.com|geopf\.fr/.test(u)) { const k = /open-meteo/.test(u) ? "meteo" : /wmts/.test(u) ? "fond" : /geocodage/.test(u) ? "geocodage" : "route"; compte[k] = (compte[k] ?? 0) + 1;
+      const p = typeof o.panne === "function" ? o.panne(k) : null; if (p) return p === "coupe" ? route.abort() : p === "forme" ? route.fulfill({ json: { surprise: true } }) : route.fulfill({ status: p, json: { error: true } }); }
+    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, o.tempete || o.arome ? previsionDe(o) : prevision) });
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
     if (u.startsWith("https://historical-forecast-api.open-meteo.com/")) return route.fulfill({ json: archive(u) });
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
@@ -70,7 +81,7 @@ async function ouvrir(vue, o = {}) {
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}${o.hash ?? ""}`);
-  return { ctx, page, tiers, erreurs, tuiles, geo, inverses };
+  return { ctx, page, tiers, erreurs, tuiles, geo, inverses, compte };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
 const sansDefilementHorizontal = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -183,7 +194,7 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   t("PRV-01 : une position du téléphone n'est jamais gardée", (await gardees()).length === 0);
   await ouvrirFeuille(); await page.waitForTimeout(700);
   t("C-21 : le champ montre le lieu actuel, sans proposition avant la frappe", await champ() === "Brest" && await page.$(".suggest") === null && await page.$(".recentes-v3") === null);
-  await page.click('[aria-label="Effacer le lieu"]'); t("C-21 : « Effacer » vide le champ et y remet le clavier", await champ() === "" && await page.evaluate(() => document.activeElement?.tagName) === "INPUT");
+  await page.click('[aria-label="Effacer le lieu"]'); await page.waitForFunction(() => document.activeElement?.tagName === "INPUT", null, { timeout: 3000 }).catch(() => null); t("C-21 : « Effacer » vide le champ et y remet le clavier", await champ() === "" && await page.evaluate(() => document.activeElement?.tagName) === "INPUT");
   for (const c of ["48.10, -4.30", "48.20, -4.40", "48.30, -4.50", "48.40, -4.60"]) { if (!await page.$('[role="dialog"]')) await ouvrirFeuille(); await page.fill('[role="dialog"] .searchf input', c); await page.click('[role="dialog"] button[type="submit"]'); await page.waitForSelector('[role="dialog"]', { state: "detached" }); }
   await ouvrirFeuille(); const l = await page.$$eval(".recentes-v3 .chip", (b) => b.map((x) => x.textContent));
   t("C-21 : trois positions récentes au plus, la dernière d'abord", l.length === 4 && /^48,400/.test(l[0]) && /^48,200/.test(l[2]) && l[3] === "Effacer", l.join(" | "));
@@ -279,7 +290,7 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     t("T-FIC-01, T-FIC-02 : fenêtres de la fiche avec leur statut, ou « Fenêtre non déterminable » et sa raison", fiche.fenetres.length > 0 && fiche.fenetres.every((x) => /\((vérifié|déduit)/.test(x) || /^Fenêtre non déterminable : \S/.test(x)), fiche.fenetres.join(" | "));
     const courbe = await page.$eval("svg.courbe-maree", (e) => e.getAttribute("aria-label")).catch(() => "");
     t("SPOT-09 : courbe de marée du jour : pleine et basse mer avec l'heure et le coefficient, nuit, « maintenant », heures favorables écrites", /pleine mer \d{2}:\d{2}, coefficient \d+/.test(courbe) && /basse mer \d{2}:\d{2}/.test(courbe) && /Heures favorables : /.test(courbe)
-      && await page.$$eval("svg.courbe-maree text", (l) => l.some((x) => x.textContent === "maintenant")) && /Port de référence : \S/.test(await texte(page)), courbe);
+      && /maintenant \(trait pointillé\)/.test(await page.textContent(".courbe-lu")) && /Port de référence : \S/.test(await texte(page)), courbe);
     t("SPOT-09 : indicateurs du jour : vent, vagues, ciel, eau", ["Vent", "Vagues", "Ciel", "Eau"].every((k) => fiche.ind.some((x) => x.startsWith(`${k} : `))), fiche.ind.map((x) => x.split(" :")[0]).join());
     t("AC-P3-02 : chaque indicateur du jour porte sa source et son heure", fiche.ind.length >= 3 && fiche.ind.filter((x) => !/calculée sur l'appareil/.test(x)).every((x) => /Open-Meteo[^,]*,? ?(\([^)]*\))?,? reçue à \d{2}:\d{2}/.test(x)), fiche.ind.join(" | "));
     const ordre = fiche.etapes.map((x) => x[0]).filter((x, i, a) => a[i - 1] !== x);
@@ -288,9 +299,9 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     t("T-FIC-03, AC-P3-03 : chaque règle affichée porte sa source et sa date", fiche.regles.length > 0 && fiche.regles.every((x) => /source : \S/.test(x) && / le \d{1,2} \S+ \d{4}/.test(x)), fiche.regles[0]);
     // Comparaison (P6, T-CMP-01) depuis la fiche : tableau des deux spots, écart ou « Avantage non établi » et sa raison.
     const urlFiche = page.url();
-    await page.click("a.btn >> text=Comparer"); await page.waitForSelector(".comparer-v3 table.cmp");
-    const cmp = await page.evaluate(() => ({ cols: document.querySelectorAll(".comparer-v3 thead th").length, lignes: [...document.querySelectorAll(".comparer-v3 tbody th")].map((e) => e.textContent).join(), res: document.querySelector(".cmp-res")?.textContent ?? "" }));
-    t("T-CMP-01, AC-P6-01, AC-P6-02 : comparaison depuis la fiche : sécurité, Favorabilité, Confiance, horaires, route ; écart ou « Avantage non établi » avec sa raison, sans verdict", cmp.cols === 3 && /Sécurité,Favorabilité,Confiance,Horaires,Route/.test(cmp.lignes)
+    await page.click("a.btn >> text=Comparer"); await page.waitForSelector(".comparer-v3 table.cmp"); await page.waitForFunction(() => /15,0 km/.test(document.querySelector(".comparer-v3 tbody")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => null); // itinéraires reçus l'un après l'autre
+    const cmp = await page.evaluate(() => ({ cols: document.querySelectorAll(".comparer-v3 thead th").length, lignes: [...document.querySelectorAll(".comparer-v3 tbody th")].map((e) => e.textContent).join(), corps: document.querySelector(".comparer-v3 tbody")?.textContent ?? "", res: document.querySelector(".cmp-res")?.textContent ?? "" }));
+    t("T-CMP-01, AC-P6-01, AC-P6-02 : comparaison depuis la fiche : sécurité, Favorabilité, Confiance, horaires, vent pendant la fenêtre, route, kilomètres, réglementation, raison du rang ; écart ou « Avantage non établi » avec sa raison, sans verdict", cmp.cols === 3 && /^Sécurité,Favorabilité,Confiance,Horaires,Vent pendant la fenêtre,Route,Kilomètres,Réglementation,Raison du rang,À vérifier$/.test(cmp.lignes) && /\d nœuds de NO, rafales 12/.test(cmp.corps) && /15,0 km/.test(cmp.corps) && /bar 42 cm · \d par jour au plus · règle locale/.test(cmp.corps) && /Ce qui le distingue|Le plus proche/.test(cmp.corps)
       && (/min de route pour [+−]\d+ points de Favorabilité/.test(cmp.res) || /Avantage non établi\S/.test(cmp.res)) && !/vaut le détour|recommandé :/i.test(cmp.res), JSON.stringify(cmp));
     t("AC-UX-05, T-AFF-04 comparaison : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
     await page.goto(urlFiche); await page.waitForSelector("text=Pourquoi ?");
@@ -755,9 +766,9 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   t(`Journal ${nom} : aucun défilement horizontal`, await sansDefilementHorizontal(page));
   if (CAP) await page.screenshot({ path: path.join(CAP, `journal-${vue.width}.png`), fullPage: true });
   // Export : la même action dans le Journal et dans Profil (D-15, AC-P12-01).
-  const [d1] = await Promise.all([page.waitForEvent("download"), page.click("text=Exporter le journal")]); const f1 = JSON.parse(fs.readFileSync(await d1.path(), "utf8"));
+  const [d1] = await Promise.all([page.waitForEvent("download"), page.click("text=Exporter pour partager")]); const f1 = JSON.parse(fs.readFileSync(await d1.path(), "utf8"));
   await page.evaluate(() => { location.hash = "#profil"; }); await page.waitForSelector(".donnees-v3");
-  const [d2] = await Promise.all([page.waitForEvent("download"), page.click(".donnees-v3 >> text=Exporter le journal")]); const f2 = JSON.parse(fs.readFileSync(await d2.path(), "utf8"));
+  const [d2] = await Promise.all([page.waitForEvent("download"), page.click(".donnees-v3 >> text=Exporter pour partager")]); const f2 = JSON.parse(fs.readFileSync(await d2.path(), "utf8"));
   t(`AC-P12-01, JRN-04, T-EXP-02 ${nom} : export depuis le Journal et depuis Profil : même contenu, complet`, f1.schema === "spumy-journal" && f1.sorties.length === 5 && JSON.stringify(f1.sorties) === JSON.stringify(f2.sorties) && Array.isArray(f1.versionsAjustement));
   // Effacement (AC-P12-03) : dans la page, focus sur l'action prudente ; le journal actuel n'est pas touché.
   let boite = false; page.on("dialog", (x) => { boite = true; x.dismiss(); });
@@ -768,7 +779,10 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   await page.reload(); await page.waitForSelector(".donnees-v3"); e = await etat();
   t(`T-EXP-02, PRV-04 ${nom} : après effacement, plus aucune sortie, même au rechargement ; le journal actuel est intact`, e.sorties.length === 0 && await page.evaluate(() => localStorage.getItem("bar:journal:logonna")) === V2);
   // Relire son export le rétablit.
-  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(f1)) }); await page.waitForSelector("text=/5 sorties ajoutées/");
+  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(f1)) }); await page.waitForSelector(".qui-v3");
+  t(`AC-P8-05 ${nom} : après effacement, l'application demande à qui est le fichier, rien n'est encore ajouté (CT-06)`, await page.evaluate(() => document.activeElement?.id) === "qui-t" && (await etat()).sorties.length === 0);
+  await page.click("text=Oui, c'est la mienne"); await page.waitForSelector("text=/5 sorties ajoutées/");
+  t(`AC-P8-05, JRN-04 ${nom} : sa propre sauvegarde revient à soi, jamais « au nom de … » (CT-06)`, (await etat()).sorties.every((s) => !s.importeDe) && !/à part, au nom de/.test(await texte(page)));
   t(`JRN-04 ${nom} : l'export relu rétablit le journal`, (await etat()).sorties.length === 5);
   t(`Journal ${nom} : aucun tiers, aucune erreur`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
@@ -782,7 +796,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   const sortie = (spot, n, i) => ({ id: `s-essai${spot}${i}`, mode: "BORD", pecheur: { id: "p-essai", nom: "Essai" }, spotId: spot, zone: spot, debut: `2026-0${1 + (i % 8)}-1${i % 9}T06:00:00.000Z`, fin: `2026-0${1 + (i % 8)}-1${i % 9}T08:00:00.000Z`, effortMin: 120, pauses: [], issue: n ? "capture" : "sans_capture", bilanConfirme: true, nombre: n, prises: [], conditions: { prevues: { ventMs: 4, coef: 60, maree: "montante", lumiere: "aube" }, observees: null }, leurres: [], notes: "", derangement: false, importeDe: null, suivieEnDirect: false, instantane: { favorabiliteAffichee: 70, favorabiliteModele: 70, publication: "nombre", confiance: 60, versionModele: "bord-v3", versionAjustement: null, creneau: null, origine: "depart" }, aSauvegarder: false, version: 1, misAJour: "2026-09-01T00:00:00.000Z" });
   const fichier = { schema: "spumy-journal", version: 1, pecheur: { id: "p-essai", nom: "Essai" }, versionsAjustement: [], remises: {}, sorties: cible ? [...[0, 0, 1, 0, 0, 1, 0, 0].map((n, i) => sortie(cible.id, n, i)), ...[4, 5, 3, 4, 6, 4].map((n, i) => sortie("autre-poste", n, i))] : [] };
   await page.evaluate(() => { location.hash = "#profil"; }); await page.waitForSelector(".donnees-v3");
-  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fichier)) }); await page.waitForSelector("text=/14 sorties ajoutées/");
+  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fichier)) }); await page.click("text=Oui, c'est la mienne"); await page.waitForSelector("text=/14 sorties ajoutées/");
   const mult = Number((/× ([\d,]+)/.exec(await page.textContent(".ajust-v3")) ?? [])[1]?.replace(",", "."));
   await page.evaluate(() => { location.hash = "#carte"; }); await page.waitForSelector(".carte-v3 .ring"); await page.waitForTimeout(500);
   const lire = async () => { // seule, ou dans son groupe déplié
@@ -795,7 +809,9 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   await page.evaluate((id) => { location.hash = `#spot=${encodeURIComponent(id)}`; }, cible.id); await page.waitForSelector(".apres-v3");
   const fi = await page.textContent(".apres-v3");
   t("AC-P8-02, P8 : la fiche donne la note théorique, la part des sorties et leurs conditions", fi.includes(`Note théorique : ${cible.note}/100`) && /environ \d+ % du chiffre affiché vient de tes 8 sorties/.test(fi) && /aube \(2\)/.test(fi) && /aube \(6\)/.test(fi), fi.slice(0, 300));
-  await page.evaluate(() => { location.hash = "#profil"; }); await page.click("text=Remettre à zéro ce spot"); await page.waitForTimeout(200);
+  await page.evaluate(() => { location.hash = "#profil"; }); await page.click("text=Remettre à zéro ce spot"); await page.waitForSelector('[role="alertdialog"]');
+  t("AC-P8-03, C-58 : remise à zéro confirmée dans la page, focus sur « Annuler » ; annuler ne change rien (CT-24)", await page.evaluate(() => document.activeElement?.textContent) === "Annuler" && await (async () => { await page.keyboard.press("Enter"); await page.waitForTimeout(150); return /Versions \(1\)/.test(await page.textContent(".ajust-v3")); })());
+  await page.click("text=Remettre à zéro ce spot"); await page.click(".danger-v3 >> text=Remettre à zéro"); await page.waitForTimeout(200);
   t("AC-P8-01, AC-P8-03 : remise à zéro dans Profil : versions consultables, ce qui manque est dit", /Encore 5 sorties et 2 sorties avec prise/.test(await page.textContent(".ajust-v3")) && /Versions \(2\)/.test(await page.textContent(".ajust-v3")));
   await page.evaluate(() => { location.hash = "#carte"; }); await page.waitForSelector(".carte-v3 .ring"); await page.waitForTimeout(500);
   t("AC-P8-03 : la note théorique revient exactement", (await lire())?.v === cible.note);
@@ -926,6 +942,172 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
     t(`axe ${scheme} : aucune violation grave (WCAG 2.2 AA)`, grave.length === 0, JSON.stringify(grave));
     await ctx.close();
   }
+}
+
+// 9. Corrections du contrôle indépendant du 16 déc. 2026 (docs/rapports/v3/PHASE-10-CONTROLE.md) : chaque essai échoue sans sa correction.
+const aller = async (page, h, ms = 600) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(ms); };
+const reglerHeure = (page, h) => page.$eval("#h-vent", (e, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, v); e.dispatchEvent(new Event("input", { bubbles: true })); }, h);
+const PARIS = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(ms)), DATE = (j) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" }).format(Date.parse(`${j}T12:00:00Z`)), PLUS = (j, n) => new Date(Date.parse(`${j}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+
+// Premier écran de Home (AC-P1-08, T-AFF-11, CT-10) et cartes (01 P1, CT-16), avec et sans spot vérifié.
+for (const [nom, vue, verifie] of [["320 × 568", { width: 320, height: 568 }, true], ["390 × 844", { width: 390, height: 844 }, true], ["320 × 568, aucun vérifié", { width: 320, height: 568 }, false], ["390 × 844, aucun vérifié", { width: 390, height: 844 }, false]]) {
+  const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, ...(verifie ? { fiches: completer(() => true) } : {}) });
+  await page.waitForSelector("h1"); t(`AC-P1-08 ${nom} : Home s'ouvre en haut : marque et slogan visibles`, await page.evaluate(() => scrollY === 0 && document.querySelector(".slogan6").getBoundingClientRect().top >= 0));
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(400);
+  const r = await page.evaluate(() => { const bas = Math.min(innerHeight, document.querySelector(".navwrap").getBoundingClientRect().top), v = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= 0 && b.bottom <= bas; };
+    return { y: scrollY, h1: v(document.querySelector("h1")), un: v(document.querySelector(".un6")), statut: v(document.querySelector(".un6 .badge")), texte: document.querySelector(".un6")?.textContent ?? "", premier: document.querySelector("article.rc .rc-name")?.textContent, deb: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+  t(`T-AFF-11, AC-P1-08 ${nom} : phrase, premier spot et son libellé de sécurité visibles sans défiler`, r.y === 0 && r.h1 && r.un && r.statut && r.deb && r.texte.includes(r.premier) && (verifie ? /^N° 1/.test(r.texte) && /Aucune alerte connue|Prudence/.test(r.texte) : /^Le mieux noté/.test(r.texte) && /Non vérifié/.test(r.texte) && !/\d{2}:\d{2}/.test(r.texte)), JSON.stringify(r));
+  const cartes = await page.$$eval("article.rc", (l) => l.map((e) => ({ carte: e.querySelector('.rc-act a[href^="#carte="]')?.getAttribute("href"), cmp: e.querySelector('.rc-act a[href^="#comparer="]')?.getAttribute("href"), raison: e.querySelector(".rc-raison")?.textContent ?? "", h: Math.min(...[...e.querySelectorAll(".rc-act a")].map((x) => x.getBoundingClientRect().height)) })));
+  t(`AC-P1-01, C-13 ${nom} : chaque carte : « Sur la carte », « Comparer » et ce qui la distingue (CT-16)`, cartes.length > 0 && cartes.every((c) => c.carte && /,/.test(decodeURIComponent(c.cmp ?? "")) && /^(Ce qui le distingue|Le plus proche) : \S/.test(c.raison)), JSON.stringify(cartes[0]));
+  if (nom === "390 × 844") {
+    await page.click("article.rc .rc-act a"); await page.waitForSelector(".pop6[role=dialog] .pop6-t", { timeout: 8000 }).catch(() => null);
+    t("AC-P1-01, C-13 : « Sur la carte » ouvre la Carte cadrée sur ce spot, sa bulle ouverte, même dans un groupe (CT-16, CT-27)", (await page.textContent(".pop6:not(.liste-v3) .pop6-t").catch(() => "")) === r.premier);
+    await aller(page, "#carte=inconnu-xyz", 800); t("UX-05 : « #carte=<spot inconnu> » : adresse corrigée, aucun spot choisi (CT-27)", await page.evaluate(() => location.hash) === "#carte" && !(await page.$(".pop6")));
+  }
+  t(`premier écran ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
+
+// Tempête de 13 h à 22 h UTC : sécurité de l'heure affichée (CT-02), panneau (CT-12), groupes en danger (CT-11).
+{
+  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`);
+  for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 568", { width: 320, height: 568 }]]) {
+    const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, hash: "#meteo", fiches: completer(() => true), tempete: (ms) => ms >= d + 13 * 36e5 && ms <= d + 22 * 36e5 });
+    await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+    await reglerHeure(page, 16); await page.waitForTimeout(200);
+    const un = await page.$eval(".mk6 .ring", (e) => e.dataset.spot ?? e.dataset.groupe.split("+")[0]);
+    await page.evaluate((id) => { const g = [...document.querySelectorAll(".mk6 .ring")].find((e) => e.dataset.spot === id || (e.dataset.groupe ?? "").split("+").includes(id)); g.click(); }, un); await page.waitForSelector(".panel6, .liste-v3 .ring[data-spot]", { timeout: 8000 });
+    if (!(await page.$(".panel6"))) await page.evaluate(() => document.querySelector(".liste-v3 .ring[data-spot]").click()); await page.waitForSelector(".panel6"); await page.waitForTimeout(500);
+    const p16 = await page.evaluate(() => { const p = document.querySelector(".panel6").getBoundingClientRect(), h = document.querySelector(".top6").getBoundingClientRect(), vis = [...document.querySelectorAll(".days6, .chip6.day, .heure6, .alerte6")].map((e) => e.getBoundingClientRect());
+      return { sec: document.querySelector(".p6-sec").textContent, raf: document.querySelector(".p6-rows").textContent, sous: p.top >= h.bottom - 1 && vis.length > 3 && vis.every((v) => v.bottom <= p.top + 1), haut: p.height, ctl: getComputedStyle(document.querySelector(".ctl6")).visibility, alerte: document.querySelector(".alerte6")?.textContent ?? "" }; });
+    t(`AC-P5-01 Météo ${nom} : 47 nœuds de rafales à 16 h : « Sécurité à 16:00 : non recommandé » et sa raison (CT-02)`, /47 nœuds/.test(p16.raf) && /^Sécurité à 16:00 : non recommandé/.test(p16.sec) && /force 9/i.test(p16.sec), JSON.stringify(p16));
+    t(`C-28 Météo ${nom} : le panneau ne couvre ni les jours, ni l'heure, ni l'alerte de vent fort (CT-12)`, p16.sous && p16.haut >= 80 && p16.ctl === "hidden" && /Vent fort/.test(p16.alerte), JSON.stringify(p16));
+    await reglerHeure(page, 10); await page.waitForTimeout(200);
+    t(`AC-P5-01 Météo ${nom} : à 10 h, avant le coup de vent, la même ligne change avec l'heure (CT-02)`, /^Sécurité à 10:00 : (aucune alerte connue|prudence)/.test(await page.textContent(".p6-sec")), await page.textContent(".p6-sec"));
+    t(`tempête ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  }
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, hash: "#carte", tempete: () => true });
+  await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring.cluster", { timeout: 20000 }); await page.waitForTimeout(600);
+  const g = await page.$$eval(".mk6 .ring.cluster", (l) => l.map((e) => ({ bang: e.querySelector(".bang")?.textContent ?? "", nom: e.getAttribute("aria-label") })));
+  t("T-SEC-01, REC-07 : un groupe dont tous les spots sont « Non recommandé » porte « ! », et son nom le dit (CT-11)", g.length > 0 && g.every((x) => x.bang === "!" && /danger avéré sur tous/.test(x.nom)), JSON.stringify(g[0]));
+  await ctx.close();
+}
+
+// Le jour choisi suit jusqu'à la fiche (CT-04) ; « 7 jours » mène au bon jour ; ECMWF prend le relais (CT-20).
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, arome: 60 }), auj = PARIS(Date.now()), dem = PLUS(auj, 1);
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  const lire = async () => page.evaluate(() => ({ jour: document.querySelector(".jour-fiche")?.textContent ?? "", courbe: document.querySelector(".courbe-maree")?.getAttribute("aria-label") ?? "", ind: document.querySelector("#t-ind")?.textContent ?? "", lu: document.querySelector(".courbe-lu")?.textContent ?? "", src: document.querySelector(".ind-v3")?.textContent ?? "" }));
+  const h = (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href"))).slice(1);
+  await aller(page, h); const f0 = await lire(); await aller(page, "home"); await page.click(".days6 >> text=Demain"); await page.waitForTimeout(500);
+  await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href"))).slice(1)); const f1 = await lire();
+  t("AC-P3-02, C-04 : fiche d'aujourd'hui : la date, « maintenant » sur la courbe", f0.jour === `Pour aujourd'hui, ${DATE(auj)}` && /maintenant/.test(f0.lu), JSON.stringify(f0));
+  t("AC-P3-02, C-04 : fiche ouverte depuis Demain : date, marée et indicateurs de demain, jamais « maintenant » (CT-04)", f1.jour === `Pour demain, ${DATE(dem)}` && f1.courbe.startsWith(`Marée du ${DATE(dem)}`) && (f1.ind === "" || f1.ind.includes(DATE(dem))) && !/maintenant/.test(f1.lu), JSON.stringify(f1));
+  await aller(page, "carte", 900); t("C-04 : la Carte dit le jour des notes quand ce n'est pas aujourd'hui", (await page.textContent(".jour6")).includes(`demain, ${DATE(dem)}`));
+  await aller(page, "home"); await page.click(".days6 >> text=7 jours"); await page.waitForSelector(".semaine-v3 .jour-v3 a"); await page.waitForTimeout(400);
+  const j2 = PLUS(auj, 2); await page.click(".semaine-v3 .jour-v3:nth-child(3) a"); await page.waitForSelector(".jour-fiche"); await page.waitForTimeout(400); const f2 = await lire();
+  t("AC-P3-02, C-04 : fiche ouverte depuis « 7 jours » : le jour touché, pas aujourd'hui (CT-04)", f2.jour === `Pour ${DATE(j2)}` && f2.courbe.startsWith(`Marée du ${DATE(j2)}`), JSON.stringify(f2));
+  t("DAT-02, AP-04 : au-delà d'AROME, les valeurs d'ECMWF, et leur source écrite (CT-20)", /Open-Meteo \(ECMWF\)/.test(f2.src) && !/AROME/.test(f2.src), f2.src.slice(0, 200));
+  t("jours : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
+// Météo relue (OFF-03, CT-07), retour du réseau (AC-P13-01, AC-P13-02, CT-08), services en panne (T-SRV-01).
+{
+  const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, horloge: true });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  const n0 = compte.meteo; await page.clock.runFor(20 * 6e4); await page.waitForTimeout(300); const tx20 = await texte(page), n20 = compte.meteo;
+  t("OFF-03 : l'âge de la météo avance à l'écran (CT-07)", /Météo : Open-Meteo \(AROME\), il y a (1[5-9]|2\d) min/.test(tx20) && n20 === n0, tx20.match(/Météo :[^\n]*/)?.[0]);
+  for (let k = 0; k < 10; k++) { await page.clock.runFor(5 * 6e4); await page.waitForTimeout(250); } /* pas à pas : la réponse arrive avant le délai de 8 s */ const tx70 = await texte(page);
+  t("OFF-03 : au-delà d'une heure, la météo est relue toute seule (CT-07)", compte.meteo > n20 && /il y a 1?\d min/.test(tx70.match(/Météo :[^\n]*/)?.[0] ?? ""), `${n0} ${n20} ${compte.meteo} ${tx70.match(/Météo :[^\n]*/)?.[0]}`);
+  await ctx.close();
+}
+{
+  let coupe = true; const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, panne: (k) => (coupe && k !== "fond" ? "coupe" : null) });
+  await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body.innerText), null, { timeout: 25000 });
+  const avant = await texte(page); coupe = false; await ctx.setOffline(true); await page.waitForTimeout(200); await ctx.setOffline(false);
+  const ok = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\)/.test(document.body.innerText) && /(^|[^~\d])20 min jusqu'au poste|(^|[^~\d])20 min(?! jusqu)/m.test(document.querySelector("article.rc")?.innerText ?? ""), null, { timeout: 15000 }).then(() => true).catch(() => false);
+  t("AC-P13-01, AC-P13-02 : au retour du réseau, la météo et les temps de route sont relus (CT-08)", /estimation/.test(avant) && ok, `${JSON.stringify(compte)} ${(await texte(page)).match(/Météo :[^\n]*/)?.[0]}`);
+  await ctx.close();
+}
+for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de forme inattendue", "forme"]]) {
+  const { ctx, page, erreurs, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, panne: () => p });
+  await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body.innerText), null, { timeout: 25000 }); await page.waitForSelector("article.rc"); const tx = await texte(page);
+  t(`T-SRV-01 ${nom} : météo « indisponible : sécurité à vérifier », route « estimation », vigilance « non lue », liste montrée`, /Météo : indisponible : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc.nv")).length === 5 && (await page.$$("article.rc:not(.nv)")).length === 0 && /~\d+ min[^\n]*estimation/.test(tx) && /Vigilance non lue/.test(tx));
+  const n1 = compte.meteo; await page.waitForTimeout(2500); if (p === 429) t("T-SRV-01 quota 429 : aucun nouvel essai (06 § 3)", compte.meteo === n1, `${n1} ${compte.meteo}`);
+  await aller(page, "carte", 1200); t(`T-SRV-01 ${nom} : Carte : fond indisponible dit en clair, pastilles là`, /Fond de carte indisponible/.test(await texte(page)) && (await page.$$(".mk6 .ring")).length > 0);
+  await aller(page, "meteo"); await page.waitForFunction(() => /Vent : aucune donnée reçue/.test(document.body.innerText), null, { timeout: 12000 }).catch(() => null); t(`T-SRV-01 ${nom} : Météo : aucune donnée reçue, jamais un écran bloqué`, /Vent : aucune donnée reçue/.test(await texte(page)));
+  await page.click(".place6-f"); await page.fill('[role="dialog"] input', "Brest"); await page.waitForFunction(() => /Aucun lieu trouvé/.test(document.querySelector('[role="dialog"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => null);
+  t(`T-SRV-01 ${nom} : recherche de lieu : le service manque, coordonnées et épingle restent`, /Aucun lieu trouvé \(lieu inconnu, ou service injoignable\)/.test(await page.textContent('[role="dialog"]')) && await page.isVisible("text=Poser l'épingle sur la carte"));
+  t(`T-SRV-01 ${nom} : aucune erreur de programme`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
+// Consignes toujours visibles (CT-09), fiche sans position (CT-15), jauge et niveaux (CT-17).
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { hash: "#spot=callot" });
+  await page.waitForSelector(".consignes-v3", { timeout: 15000 });
+  const c = await page.evaluate(() => { const e = document.querySelector(".consignes-v3"); return { t: e.textContent, replie: !!e.closest("details"), vis: e.getBoundingClientRect().height > 60, h1: document.querySelector("#contenu h1").textContent, tx: document.body.innerText }; });
+  t("SEC-04, AC-P3-01 : île Callot, sans créneau : les consignes de l'îlot sont visibles sans rien ouvrir (CT-09)", !c.replie && c.vis && /marée|chaussée|îlot|île/i.test(c.t), c.t.slice(0, 200));
+  t("AC-P14-02, UX-05 : fiche ouverte sans position (page rechargée, adresse partagée) : le spot est montré, la position demandée pour la route (CT-15)", /Callot/.test(c.h1) && !/Spot introuvable/.test(c.tx) && /Route : inconnue : choisis une position/.test(c.tx));
+  await aller(page, "#spot=goury", 900);
+  const niv = () => page.$eval("#niv-corps", (e) => ({ n: e.dataset.niveau, t: e.textContent })), r = await niv(); await page.focus("#niv-rapide"); await page.keyboard.press("ArrowRight"); const d = await niv(); await page.keyboard.press("ArrowRight"); const x = await niv();
+  t("C-43, SPOT-03 : approche et stratégie en Vue rapide, Détails, Expert, au clavier ; chaque niveau en dit plus (CT-17)", r.n === "rapide" && d.n === "details" && x.n === "expert" && r.t.length < d.t.length && d.t.length < x.t.length && /Stationnement/.test(d.t) && /déduit|vérifié/.test(x.t) && !/\(déduit|\(vérifié/.test(d.t));
+  await aller(page, "#spot=callot", 700); const autre = (await niv()).n; await page.reload(); await aller(page, "#spot=goury", 1200);
+  t("C-43 : le niveau est gardé par spot, même au rechargement (CT-17)", autre === "rapide" && (await niv()).n === "expert");
+  const avant = await page.textContent(".courbe-lu"); await page.focus(".courbe-lire"); for (let k = 0; k < 12; k++) await page.keyboard.press("ArrowRight"); const clavier = await page.textContent(".courbe-lu");
+  const b = await page.locator(".courbe-maree").boundingBox(); await page.mouse.move(b.x + b.width * 0.5, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.75, b.y + 60, { steps: 6 }); await page.mouse.up(); const doigt = await page.textContent(".courbe-lu"), hd = Number(/^(\d\d):(\d\d)/.exec(doigt)?.[1]);
+  t("C-41 : glisser sur la courbe de marée, au doigt ou au clavier : heure, hauteur, sens, vent et houle du moment (CT-17)", [avant, clavier, doigt].every((y) => /^\d{2}:\d{2} · \d+,\d m, marée (montante|descendante)/.test(y) && /nœuds/.test(y) && /houle 0,5 m/.test(y)) && new Set([avant, clavier, doigt]).size === 3 && hd >= 17 && hd <= 19, `${avant} | ${clavier} | ${doigt}`);
+  t("C-10 : jauge fine de la Confiance, remplie à sa valeur, « ne change pas le rang » (CT-17)", await page.$eval(".gauge.thin", (e) => { const m = e.querySelector('[role="meter"]'); return !!m && Number(m.getAttribute("aria-valuenow")) === Number(e.dataset.confiance) && m.querySelector(".fill").style.width === `${e.dataset.confiance}%` && /ne change pas le rang/.test(e.textContent); }));
+  t("fiche sans position : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
+// Hors ligne : bandeau lisible, rien sous la barre d'onglets (AC-P13-04, CT-13).
+for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "light"], ["320 × 568, foncé", { width: 320, height: 568 }, "dark"]]) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, scheme }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await aller(page, "carte", 500); await aller(page, "meteo", 500); await ctx.setOffline(true); await page.waitForTimeout(400);
+  for (const e of ["home", "carte", "meteo", "journal"]) {
+    await aller(page, e, 700);
+    const r = await page.evaluate(() => { const b = document.querySelector(".horsligne6"), R = b.getBoundingClientRect(), nav = document.querySelector(".navwrap").getBoundingClientRect(), pts = [0.1, 0.5, 0.9].every((f) => { const x = document.elementFromPoint(R.left + R.width * f, R.top + R.height / 2); return !!x && b.contains(x); });
+      const bas = [...document.querySelectorAll(".legend6, .ctl6, .attrib")].every((x) => x.getBoundingClientRect().bottom <= nav.top + 1), h = document.querySelector(".hdr6")?.getBoundingClientRect(); return { pts, bas, hdr: !h || h.top >= R.bottom - 1, haut: R.top }; });
+    t(`AC-P13-04 ${nom}, ${e} : bandeau « hors ligne » entier et lisible, boutons au-dessus de la barre (CT-13)`, r.pts && r.bas && r.hdr && r.haut === 0, JSON.stringify(r));
+  }
+  await ctx.close();
+}
+
+// L'application s'ouvre sans réseau (OFF-01, CT-05) : copie hors ligne de la V3, météo de l'appareil avec son âge, marée calculée ; V2 intacte.
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, sw: true });
+  await page.evaluate(async () => { const c = await caches.open("guide-bar-essai"); await c.put("/autre", new Response("V2")); });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  const copie = await page.evaluate(async () => { const r = await Promise.race([navigator.serviceWorker.ready, new Promise((f) => setTimeout(() => f(null), 15000))]); if (!r) return { portee: "jamais installé", controle: false, n: 0, fiches: false }; for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((f) => setTimeout(f, 100)); const k = (await caches.keys()).find((x) => x.startsWith("spumy-v3-") && x !== "spumy-v3-photos"), l = k ? (await (await caches.open(k)).keys()).map((q) => new URL(q.url).pathname) : []; return { portee: new URL(r.scope).pathname, controle: !!navigator.serviceWorker.controller, k, n: l.length, fiches: l.some((x) => x.endsWith("/fiches.json")) }; });
+  t("OFF-01 : service worker propre à la V3, versionné, à sa seule portée ; fiches et marées copiées (CT-05)", copie.portee === "/bord-v3/" && copie.controle && copie.n > 25 && copie.fiches, JSON.stringify(copie));
+  await page.waitForTimeout(500); await ctx.setOffline(true); server.closeAllConnections?.();
+  await page.goto(BASE, { timeout: 15000 }).catch(() => null); const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
+  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position/.test(titre), titre);
+  await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
+  t("OFF-01, OFF-03, AC-P13-01 : rouverte sans réseau : météo gardée sur l'appareil avec son âge et l'heure des données (CT-05)", /Hors ligne : données de \d{2}:\d{2}/.test(tx) && /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx) && (await page.$$("article.rc")).length === 5, tx.slice(0, 300));
+  await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href")).catch(() => "#home")).slice(1), 900);
+  t("T-OFF-01, AC-P13-02 : rouverte sans réseau : la fiche, sa marée et sa lumière calculées sur l'appareil (CT-05)", /pleine mer \d{2}:\d{2}/.test(await page.getAttribute(".courbe-maree", "aria-label").catch(() => "")) && /lever \d{2}:\d{2}, coucher/.test(await texte(page)));
+  t("OFF-01 : les copies des autres applications de l'adresse (V2) ne sont pas touchées", await page.evaluate(async () => (await caches.keys()).includes("guide-bar-essai")));
+  t("OFF-01 : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
+// Bascule Shore / Offshore (T-NAV-02) : position, jour et cadrage retrouvés ; aucune donnée d'un mode dans l'autre ; carte de départ (CT-28).
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true });
+  await page.evaluate(() => { localStorage.setItem("bar:offshore:spots", JSON.stringify([{ id: "b-1", name: "Épave" }])); localStorage.setItem("bar:reglages", "{\"x\":1}"); });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.click(".days6 >> text=Demain"); await aller(page, "carte", 1200);
+  await page.click('[aria-label="Zoomer"]'); await page.waitForTimeout(700); const z = await page.getAttribute(".map6", "data-zoom"), tuilesV = await page.getAttribute(".map6", "data-tuiles");
+  const cles = () => page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("bar:")).sort().map((k) => [k, localStorage.getItem(k)])))), c0 = await cles();
+  const vu = await page.evaluate(() => /Épave/.test(document.body.innerText));
+  await page.click('a[href="../index.html"]'); await page.waitForLoadState("domcontentloaded"); const la = new URL(page.url()).pathname;
+  await page.goto(`${BASE}#carte`); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  t("T-NAV-02 : aller en Offshore puis revenir : position, jour et cadrage gardés", la === "/index.html" && /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV, `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
+  t("T-NAV-02 : le mode Shore n'affiche ni ne change aucune donnée du mode Offshore", !vu && (await cles()).includes("Épave") && JSON.parse(await cles())["bar:reglages"] === JSON.parse(c0)["bar:reglages"]);
+  await page.reload(); await page.waitForSelector(".place6-f"); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite", /Choisir une position/.test(await page.textContent(".place6-f")));
+  await ctx.close();
+  const b = await ouvrir({ width: 1280, height: 800 }, { geo: true, hash: "#carte" }); await geolocaliser(b.page); await b.page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await b.page.waitForTimeout(900);
+  const lu = () => b.page.evaluate(() => ({ n: Number(document.querySelector(".chip6 b").textContent), p: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied").textContent)?.[1]) })), depart = await lu(); await b.page.click('[aria-label="Dézoomer"]'); await b.page.waitForTimeout(700); const apres = await lu();
+  t("MAP-01, MAP-04 bureau : au départ, seulement les spots à 1 h de route ou moins ; dézoomer montre les autres (Félix, 11 déc. 2026 ; CT-28)", depart.n > 0 && depart.n <= depart.p && apres.n > depart.n, JSON.stringify({ depart, apres }));
+  await b.ctx.close();
 }
 
 await browser.close();
