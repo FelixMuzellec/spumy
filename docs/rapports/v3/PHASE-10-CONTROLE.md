@@ -170,5 +170,4 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 
 **Poids du fond de carte : budget non tenu.** Le vrai Plan IGN pèse 420 à 773 Ko pour 16 tuiles, mesuré par la CI le 17 déc. 2026, pour 400 Ko autorisés (T-PERF-05, PT9-20). L'ancien « 25 Ko par tuile » était une supposition. Les tuiles arrivent après les pastilles et ne retardent aucune information. Le contrôle `ign` de la CI reste rouge tant que Félix n'a pas tranché : relever le budget à 800 Ko (recommandé) ou changer de fond.
 
-**Couleur** (Félix, 17 déc. 2026, 10 h 10 : « B ») : orange brûlé #B3470F partout en thème clair, vérifié endroit par endroit dans les deux thèmes (`tests/bord-v3.mjs`, `tests/design-v3.mjs`).
-
+**Couleur** : deux réponses de Félix le 17 déc. 2026 (10 h 02 et 10 h 10) désignent deux couleurs différentes par la même lettre ; question reposée, rien n'est changé.

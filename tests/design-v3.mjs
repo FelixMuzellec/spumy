@@ -41,11 +41,6 @@ t("palette : ardoise #344B5A", T.PALETTE.slate === "#344B5A");
 t("palette : blanc cassé #F3F1EB", T.PALETTE.offWhite === "#F3F1EB");
 t("marque : brand-logo-orange = #C76A31 (mesuré sur la source)", T.BRAND.brandLogoOrange === "#C76A31");
 t("marque : brand-logo-orange distinct de l'accent d'interface", T.BRAND.brandLogoOrange !== T.PALETTE.accentOrange);
-{ // Félix, 17 déc. 2026, 10 h 10 (« B ») : un seul orange d'interface en clair, lisible en texte sur papier et sous du texte blanc.
-  const V6 = fs.readFileSync(path.join(root, "src/prototype-v3/v6.css"), "utf8"), lum = (/** @type {string} */ h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, ct = (/** @type {string} */ a, /** @type {string} */ b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const clair = /--v6-orange: (#[0-9A-F]{6}); --v6-on-orange: (#[0-9A-F]{6})/.exec(V6) ?? [], papier = /--v6-bg: (#[0-9A-F]{6})/.exec(V6)?.[1] ?? "#000000";
-  t("couleur : orange brûlé #B3470F du thème clair (Félix, 17 déc. 2026), contraste 4,5:1 au moins sur papier et sous son texte ; l'ancien marron a disparu", clair[1] === "#B3470F" && ct(clair[1], papier) >= 4.5 && ct(clair[1], clair[2]) >= 4.5 && !/9E4E1C/i.test(V6 + fs.readFileSync(path.join(root, "src/app/v3/app.css"), "utf8")));
-}
 t("marque : fond crème d'origine du logo #E9E2D2 (mesuré)", T.BRAND.brandCream === "#E9E2D2");
 t("marque : texte marine lisible sur le fond crème (4,5:1)", ratio(T.PALETTE.navy, T.BRAND.brandCream) >= 4.5);
 for (const [name, th] of Object.entries(T.THEMES)) {

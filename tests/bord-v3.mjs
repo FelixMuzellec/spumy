@@ -1074,16 +1074,6 @@ for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "l
   await ctx.close();
 }
 
-// Orange brûlé partout en thème clair (Félix, 17 déc. 2026, 10 h 10 : « B »), orange clair inchangé en foncé ; chaque endroit de la décision est lu à l'écran.
-for (const [scheme, attendu] of [["light", "rgb(179, 71, 15)"], ["dark", "rgb(229, 138, 76)"]]) {
-  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme }); const faux = [];
-  const lire = async (nom, sel, prop, pseudo) => { const v = await page.evaluate(([q, c, ps]) => { const e = document.querySelector(q); return e ? getComputedStyle(e, ps || undefined)[c] : "absent"; }, [sel, prop, pseudo]); if (v !== attendu) faux.push(`${nom} ${v}`); };
-  await lire("slogan", ".slogan6 .o", "color"); await lire("bouton principal", ".btn.primary", "backgroundColor"); await lire("onglet actif", '.nav a[aria-current="page"]', "backgroundColor", "::before");
-  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await aller(page, "meteo", 1200); await lire("bouton de position", ".place6-loc", "color"); await lire("repère de position", ".ref6", "backgroundColor"); await lire("curseur d'heure", ".heure6 input", "accentColor"); await lire("surtitre", ".eyebrow6", "color");
-  await aller(page, "journal", 700); await lire("bouton du Journal", ".btn.primary", "backgroundColor");
-  t(`Couleur d'accent (Félix, 17 déc. 2026, 10 h 10), thème ${scheme === "light" ? "clair" : "foncé"} : la même à chaque endroit, Journal compris`, faux.length === 0, faux.join(" ; ")); await ctx.close();
-}
-
 // Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 122 autres ni télécharger la photo de Home ; puis tout arrive.
 {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true }); const vus = []; page.on("request", (r) => vus.push(r.url())); let bloque = true, lache = () => {};

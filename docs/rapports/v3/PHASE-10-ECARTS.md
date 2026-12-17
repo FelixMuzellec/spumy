@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 2 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-16 22:30 UTC sur l'arbre `44afde3f09d9cd98` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -20,7 +20,7 @@ Résultats des suites : exécutées le 2026-12-16 22:30 UTC sur l'arbre `44afde3
 | … nommés par aucun contrôle réussi | 195 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 0 |
+| Écarts d'écran ouverts | 2 |
 
 ## Exigences
 
@@ -337,3 +337,5 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Fiche | 390 | 04 § 8 ; 05 C-41, C-43, C-10 | contrôle du 16 déc. 2026 : CT-17 : courbe de marée sans geste, approche et stratégie sans les trois niveaux, jauge fine de Confiance absente | `docs/rapports/v3/captures-phase-10/controle-clair-fiche-entiere-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Comparaison | 390 | 01 P6 | contrôle du 16 déc. 2026 : CT-18 : vent pendant la fenêtre, kilomètres, réglementation et raison du rang absents |  | corrige (`tests/bord-v3.mjs`) |
 | Tous | 390 | AC-UX-11 ; WCAG 1.4.4 | contrôle du 16 déc. 2026 : CT-19 : texte doublé, Home et Grammage débordent de l'écran, slogan et « 7 jours » coupés | `docs/rapports/v3/captures-phase-10/controle-preuve-texte-200-home-390.png` | corrige (`tests/acces-v3.mjs`) |
+| Carte et vue Météo | toutes | Félix, 17 déc. 2026, 10 h 02 ; C-22 ; AC-UX-10 ; MAP-03 | regroupement des pastilles : pastilles écartées de leur vraie position avec des traits de rappel, toucher d'un groupe qui ouvre une liste au lieu de zoomer, presque aucun nom (1 sur 38 autour de Brest) ; à refaire selon la décision du 17 déc. 2026, 10 h 02 (vraie position, « +N », zoom au toucher, liste au zoom maximal, noms des mieux notés) | `docs/rapports/v3/captures-phase-10/controle-clair-carte-390.png` | ouvert |
+| Toutes | toutes | Félix, 17 déc. 2026, 10 h 02 (option B) ; V3-028 | couleur d'accent : marron #9E4E1C en thème clair (boutons principaux, trait de l'onglet actif, icônes, surtitres) et #E58A4C en thème foncé ; à remplacer selon l'option B (bouton marine en clair, crème en foncé ; orange #F07824 en touche ; aucun texte, icône ou focus orange en clair) | `docs/rapports/v3/captures-phase-10/controle-clair-journal-390.png` `docs/rapports/v3/captures-phase-10/proposition-couleur-accent-clair.png` | ouvert |
