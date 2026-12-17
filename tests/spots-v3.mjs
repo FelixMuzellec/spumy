@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { lireFiches, texteRegistre, F_REGISTRE } from "../scripts/registre-spots.mjs";
-import { CLASSEMENT, CLASSEMENT_V3, PLUS_PRUDENT } from "../scripts/securite-maree.mjs";
+import { CLASSEMENT, CLASSEMENT_V3, COTE_BASSE_MER, PLUS_PRUDENT } from "../scripts/securite-maree.mjs";
 import { qualifier, sourcesParSpot } from "../scripts/qualifier-fiches.mjs";
 import { texteNommeLeSpot } from "../scripts/noms.mjs";
 import { PRIVE } from "../scripts/retirer-texte-prive.mjs";
@@ -103,6 +103,10 @@ t("revue : aucune présence du bar « VÉRIFIÉ » sans date ni source", fiches.
   const cf = fiches.find(({ fiche }) => fiche.id === "capfrehel")?.fiche;
   t("cap Fréhel : la fermeture du bar du 1er mars au 31 mai (arrêté n° 116/2005) est sur la fiche, à vérifier au poste", !!cf && cf.regulations.some((r) => r.valeur?.reference === "arrêté n° 116/2005 du 3 mai 2005" && r.valeur.application_au_poste === "à vérifier") && cf.quality.criteres["QUAL-6"].ok === false);
 }
+// Contrôle n° 2 du 17 déc. 2026 (CT-44) : une fiche qui dit son île reliée à basse mer en tire la contrainte de marée. Décision du 17 déc., 21 h 13 (CT-39) :
+// écrite aussi dans le générateur, qu'un nouveau passage ne l'efface pas.
+t("SEC-02 : île reliée à la côte à basse mer : l'accès selon la marée est renseigné et une consigne le dit (CT-44)", fiches.filter(({ fiche: f }) => /reliée? à (?:la côte|terre).*basse mer/.test(JSON.stringify(f.environment))).map(({ fiche: f }) => f).every((f, _i, l) => l.some((x) => x.id === "tatihou") && f.safety.acces_maree.valeur?.includes("praticable_a_basse_mer_seulement") && f.safety.consignes.length > 0));
+t("SEC-04 : créneaux raccourcis à la mi-marée : la même liste dans les fiches et dans leur générateur (CT-39)", fiches.filter(({ fiche: f }) => f.safety.acces_maree.quand?.cote === "basse_mer").map(({ fiche: f }) => f.id).sort().join() === COTE_BASSE_MER.join());
 t("schéma : refuse un code de contrainte de marée inconnu", !variante((c) => { c.safety.acces_maree = { statut: "INFÉRÉ", origine: "v2", valeur: ["sans_danger"] }; }));
 // Qualification (5.9) : chaque statut se recalcule à l'identique ; les critères bloquent ce qu'ils doivent bloquer.
 const parSpot = sourcesParSpot(src);

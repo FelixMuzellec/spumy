@@ -138,6 +138,17 @@ export function vigilanceDe(carte, spot, maintenantMs, dateISO = jourParis(maint
   return { lue: true, couleur: COULEURS[n - 1], at: carte.produiteLe };
 }
 
+/**
+ * Vigilance d'un créneau : lue pour chaque jour de Paris qu'il touche (un créneau de demain peut commencer ce soir, CT-42). Une alerte connue
+ * l'un de ces jours compte ; sans alerte, un seul jour non lu suffit à rendre « non lue » : jamais une vigilance verte devinée.
+ * @param {Carte | null} carte @param {{ lat: number, lon: number }} spot @param {number} maintenantMs @param {{ debutMs: number, finMs: number }} c @returns {Vigilance}
+ */
+export function vigilanceCreneau(carte, spot, maintenantMs, c) {
+  const l = [...new Set([jourParis(c.debutMs), jourParis(Math.max(c.debutMs, c.finMs - 1))])].map((j) => vigilanceDe(carte, spot, maintenantMs, j));
+  const lues = l.filter((v) => v.lue).sort((a, b) => COULEURS.indexOf(/** @type {any} */ (b.couleur)) - COULEURS.indexOf(/** @type {any} */ (a.couleur)));
+  return lues.length && (lues.length === l.length || lues[0].couleur !== COULEURS[0]) ? lues[0] : NON_LUE;
+}
+
 /** @typedef {{ get: (cle: string) => { v: Carte, at: number } | undefined, set: (cle: string, e: { v: Carte, at: number }) => void }} Cache */
 
 /**

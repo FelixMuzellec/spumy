@@ -20,7 +20,7 @@ export function Terrain6({ v, fiche, K, sources, serie, info, jour }) {
   const T = terrain(v, fiche, K, sources, auCreneau(v, serie, info, jour));
   return (
     <section className="sec6 terrain6" aria-labelledby="h-terrain">
-      <div className="sec6-head"><span className="eyebrow6">Le terrain · {v.nom}</span><h2 id="h-terrain">{v.favorable ? `Pourquoi ${v.nom} est bon ce jour-là` : `Le terrain de ${v.nom}`}</h2>
+      <div className="sec6-head"><span className="eyebrow6">Le terrain · {v.nom}</span><h2 id="h-terrain">{v.favorable ? `Pourquoi ${v.nom} est bon ce jour-là` : `Le terrain : ${v.nom}`}</h2>
         <p className="intro6">Règle générale : un même poste change avec la marée, le vent et le coefficient. Voici ce que son terrain donne au meilleur créneau du jour.</p>
         <div className="verdict6"><Pastille v={v} choisi={false} surChoix={() => {}} decor /><p><b>{v.fav.texte}</b><br />{T.verdict}</p></div></div>
       <ol className="facts6">{T.lignes.map((r) => (

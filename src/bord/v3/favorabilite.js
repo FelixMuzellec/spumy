@@ -100,7 +100,8 @@ export function critereCoef(coef, plage) {
   const [lo, o1, o2, hi] = v;
   const horsPlage = statut === "VÉRIFIÉ" && (coef < lo || coef > hi);
   const ou = coef < o1 ? "sous" : coef <= o2 ? "dans" : "au-dessus de";
-  return { ...base, pts: Math.round(pointsTrapeze(coef, v) * 10) / 10, horsPlage, plageInferee: statut === "INFÉRÉ", raison: `coefficient ${coef}, ${ou} la plage utile (${o1} à ${o2})` };
+  const pts = Math.round(pointsTrapeze(coef, v) * 10) / 10, pres = ou !== "dans" && pts >= (2 * MAX.coef) / 3 ? "un peu " : ""; // encore bien noté : le mot le dit, sans contredire « favorable » (CT-50)
+  return { ...base, pts, horsPlage, plageInferee: statut === "INFÉRÉ", raison: `coefficient ${coef}, ${pres}${ou} la plage utile (${o1} à ${o2})` };
 }
 
 /** Lumière (classes V2 sur 15, PT9-10) ; nuit de décembre à février +3 (D3) ; bande inconnue : critère inconnu. @param {unknown} bande @param {unknown} mois @returns {Critere} */

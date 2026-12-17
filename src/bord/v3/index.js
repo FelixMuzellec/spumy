@@ -129,8 +129,8 @@ export function resumeSpot(spot, evalues, { trajetMin = null, trajetVerifie = fa
  * Sans créneau : le spot va dans « à vérifier » avec la raison (« Fenêtre non déterminable », REC-09).
  * @param {import("./fiche.js").SpotV3} spot @param {string} dateISO
  * @param {{ registre: import("./creneaux.js").RegistrePorts, serie: import("./meteo.js").Serie | null, maintenantMs: number, joursAvant?: number,
- *   vigilance?: Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean, depuisMs?: number | null }} o
- * `depuisMs` : seulement les créneaux en cours ou à venir à cet instant (Home : Félix, 17 déc. 2026, 13 h 47) ; `termine` : il y en avait, tous passés.
+ *   vigilance?: Creneau["vigilance"], vigilanceDe?: (c: { debutMs: number, finMs: number }) => Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean, depuisMs?: number | null }} o
+ * `vigilanceDe` : vigilance de chaque créneau, jour par jour (CT-42) ; sinon `vigilance` vaut pour tous. `depuisMs` : seulement les créneaux en cours ou à venir à cet instant (Home : Félix, 17 déc. 2026, 13 h 47) ; `termine` : il y en avait, tous passés.
  */
 export function evaluerJournee(spot, dateISO, o) {
   const jour = creneauxGardes(spot, dateISO, o.registre), depuis = o.depuisMs ?? -Infinity;
@@ -139,7 +139,7 @@ export function evaluerJournee(spot, dateISO, o) {
   const evalues = creneaux.map((c) => {
     const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };
     const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit, pleineMer: c.pleineMer, luneVisible: c.luneVisible,
-      consignesActives: spot.consignes, vigilance: o.vigilance, joursAvant: o.joursAvant ?? 0 };
+      consignesActives: spot.consignes, vigilance: o.vigilanceDe ? o.vigilanceDe(c) : o.vigilance, joursAvant: o.joursAvant ?? 0 };
     return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, raccourci: c.raccourci, debutMs: c.debutMs, finMs: c.finMs, debutDec: c.debutDec, finDec: c.finDec, ev: evaluerCreneau(entree) };
   });
   const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true || accesFermeLe(spot, dateISO) });

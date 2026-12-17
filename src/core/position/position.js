@@ -74,7 +74,7 @@ function etatSansPosition(e) {
   if (e.premierLancement) return etat("premier", "Position…", "demande d'autorisation du système", "mode automatique par défaut", "accepter, ou toucher la puce pour saisir un lieu");
   if (e.permission === "denied") return etat("refusee", "Position refusée · manuel", "aucune position", "refus du système", "saisir un lieu ou poser l'épingle ; la marche à suivre pour autoriser est rappelée");
   if (e.permission === "unavailable") return etat("indisponible", "Position indisponible", "aucune position", "pas de signal", "réessayer, ou passer en manuel");
-  return etat("aucune", "Choisir une position", "Choisis ta position en haut à droite pour voir où pêcher", "rien n'est connu", "toucher la puce");
+  return etat("aucune", "Choisir une position", "Choisis ta position, en haut de l'écran, pour voir où pêcher", "rien n'est connu", "toucher la puce");
 }
 /** @param {Position} p @param {{ enLigne?: boolean, rechercheEchec?: boolean, aucunSpot?: boolean, maintenantMs: number }} e */
 function etatAvecPosition(p, e) {

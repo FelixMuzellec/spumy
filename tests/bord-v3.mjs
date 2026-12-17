@@ -311,7 +311,7 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     t("SPOT-09 : indicateurs du jour : vent, vagues, ciel, eau", ["Vent", "Vagues", "Ciel", "Eau"].every((k) => fiche.ind.some((x) => x.startsWith(`${k} : `))), fiche.ind.map((x) => x.split(" :")[0]).join());
     t("AC-P3-02 : chaque indicateur du jour porte sa source et son heure", fiche.ind.length >= 3 && fiche.ind.filter((x) => !/calculée sur l'appareil/.test(x)).every((x) => /Open-Meteo[^,]*,? ?(\([^)]*\))?,? reçue à \d{2}:\d{2}/.test(x)), fiche.ind.join(" | "));
     const ordre = fiche.etapes.map((x) => x[0]).filter((x, i, a) => a[i - 1] !== x);
-    t("T-FIC-04, AC-P3-05 : « Pourquoi ? » dans l'ordre du contrat (règle, sécurité, fenêtre, présence, critères, manquants, note, Confiance, rang, alternatives)", ordre.join() === "regle,securite,fenetre,presence,critere,manquants,publication,confiance,rang,alternatives" || ordre.join() === "regle,securite,fenetre,presence,manquants,publication,confiance,rang,alternatives", ordre.join());
+    t("T-FIC-04, AC-P3-05 : « Pourquoi ? » dans l'ordre du contrat (règle, sécurité, fenêtre, présence, critères, manquants, note, Confiance, rang, alternatives)", ordre.join() === "regle,securite,fenetre,presence,critere,manquants,publication,confiance,rang,alternatives", ordre.join());
     t("T-FIC-04 : aucune part de la note attribuée à un critère non calculé", fiche.etapes.filter(([e]) => e === "critere").every(([, x]) => /: \d+(,\d)? \/ \d+ —/.test(x)) && !/inconnu[^)]*\d+ \/ /.test(fiche.etapes.find(([e]) => e === "manquants")?.[1] ?? ""));
     t("T-FIC-03, AC-P3-03 : chaque règle affichée porte sa source et sa date", fiche.regles.length > 0 && fiche.regles.every((x) => /source : \S/.test(x) && / le \d{1,2} \S+ \d{4}/.test(x)), fiche.regles[0]);
     // Comparaison (P6, T-CMP-01) depuis la fiche : tableau des deux spots, écart ou « Avantage non établi » et sa raison.
@@ -449,7 +449,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
       return { c, n: seuls + grp };
     });
     // Pastilles hors de l'écran : non dessinées ; le cadrage montre tous les spots du filtre, donc l'égalité est exacte.
-    t(`MAP-04 ${nom} : filtre « ${f} » : compteur ${r.c} = spots montrés ${r.n}`, r.c === r.n, JSON.stringify(r));
+    t(`MAP-04, AC-P4-01 ${nom} : filtre « ${f} » : compteur ${r.c} = spots montrés ${r.n}`, r.c === r.n, JSON.stringify(r));
   }
   await page.click(".chip6:nth-child(1)", { force: true });
   // D-11 : zones de toucher de 48 px, sans chevauchement.
@@ -1310,6 +1310,23 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`AC-UX-02, WCAG 1.4.11, thème ${scheme === "light" ? "clair" : "foncé"} : focus sur une photo : anneau clair bordé de marine, contraste de 3 au moins sur toute image (CT-47)`, f.ratio >= 3 && f.l >= 3, JSON.stringify(f));
   await aller(page, "spot=callot", 900); await page.waitForSelector(".fiche-v3:not([aria-busy]) .consignes-v3"); const o = await page.evaluate(() => { const c = document.querySelector(".consignes-v3").getBoundingClientRect(), n = [...document.querySelectorAll(".fiche-v3 > .meta")].find((e) => /^Non évalués/.test(e.textContent))?.getBoundingClientRect(); return { c: c.top + scrollY, n: n ? n.top + scrollY : null, h: innerHeight }; });
   t(`SEC-04, 320 px, thème ${scheme === "light" ? "clair" : "foncé"} : les consignes propres au poste commencent au premier écran, avant les facteurs non évalués (CT-49)`, o.c < o.h - 62 && (o.n === null || o.n > o.c), JSON.stringify(o)); await ctx.close();
+}
+
+// Météo : danger à l'heure affichée dit sur la pastille (SEC-01, CT-51) ; adresse d'un spot inconnu corrigée sans position (01 § 3, CT-51) ; textes (CT-50).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), nomT = scheme === "light" ? "clair" : "foncé";
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#meteo", fiches: completer(() => true), heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 14 * 36e5 && ms <= d + 17 * 36e5 });
+  await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  const lire = () => page.$$eval(".mk6 .ring", (l) => l.map((e) => ({ bang: !!e.querySelector(".bang"), n: e.getAttribute("aria-label") }))); await reglerHeure(page, 16); await page.waitForTimeout(300); const fort = await lire(); await reglerHeure(page, 9); await page.waitForTimeout(300); const calme = await lire();
+  t(`SEC-01, AC-P5-01, thème ${nomT} : heure du coup de vent : chaque pastille porte « ! » ; à 9 h, plus aucune (CT-51)`, fort.length > 3 && fort.every((x) => x.bang) && fort.some((x) => /danger à 16:00 : non recommandé|danger avéré sur tous/.test(x.n)) && calme.filter((x) => x.bang).length < fort.length / 2, JSON.stringify({ fort: fort.filter((x) => !x.bang), calme: calme.filter((x) => x.bang) }));
+  t(`Météo, danger à l'heure, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  const b = await ouvrir({ width: 320, height: 568 }, { scheme, hash: "#carte=inconnu-au-registre" }); await b.page.waitForFunction(() => location.hash === "#carte", null, { timeout: 10000 }).catch(() => null);
+  t(`AC-P14-02, thème ${nomT} : adresse d'un spot inconnu, sans position : corrigée en « #carte » (CT-51)`, await b.page.evaluate(() => location.hash) === "#carte");
+  await aller(b.page, "ajouter", 700); await b.page.click("text=Enregistrer sur cet appareil"); await b.page.waitForTimeout(250);
+  const e = await b.page.evaluate(() => { const x = document.querySelector('[role="alert"]'), r = x?.getBoundingClientRect(); return { actif: document.activeElement === x, vu: !!r && r.top >= 0 && r.bottom <= innerHeight, bord: x ? parseFloat(getComputedStyle(x).borderTopWidth) : 0 }; });
+  t(`SPOT-06, WCAG 3.3.1, thème ${nomT} : spot refusé : le message est encadré, à l'écran, et reçoit le clavier (CT-50)`, e.actif && e.vu && e.bord > 0, JSON.stringify(e));
+  await aller(b.page, "profil", 700); const f = await b.page.evaluate(() => [...document.querySelectorAll('input[type="file"]')].map((x) => ({ natif: x.getBoundingClientRect().width > 2, bouton: x.closest("label")?.querySelector(".btn")?.textContent ?? "" })));
+  t(`AC-P12-01, thème ${nomT} : import : bouton en français, entier, jamais celui du navigateur (CT-50)`, f.length === 1 && f.every((x) => !x.natif && x.bouton === "Choisir un fichier"), JSON.stringify(f)); await b.ctx.close();
 }
 
 await browser.close();

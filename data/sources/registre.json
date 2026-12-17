@@ -1,22 +1,22 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 397,
+  "sources": 400,
   "aEvaluer": 258,
-  "avecUrl": 154,
-  "editeurs": 127,
-  "editeurClasse": 382,
-  "groupes": 109,
+  "avecUrl": 157,
+  "editeurs": 128,
+  "editeurClasse": 385,
+  "groupes": 110,
   "parFamille": {
    "1": 26,
    "2": 53,
    "3": 10,
-   "4": 277,
+   "4": 280,
    "6": 19,
    "non fixée": 12
   },
   "parType": {
-   "site, guide ou presse spécialisée": 293,
+   "site, guide ou presse spécialisée": 296,
    "institutionnel ou scientifique": 42,
    "texte réglementaire": 3,
    "administration": 5,
@@ -4092,6 +4092,46 @@
    "manuelle": true,
    "utilise_par": [
     "spot:grandbe"
+   ],
+   "groupe": "meteo-consult-figaro-nautisme",
+   "editeur_classe": {
+    "nature": "presse nautique en ligne (Météo Consult, Le Figaro Nautisme)",
+    "domaines": [
+     "halieutique (secteurs)",
+     "météo"
+    ],
+    "limites": "articles de synthèse souvent généraux, sans poste précis",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "constat": "articles signés « Le Figaro Nautisme » ou d'un auteur ; site édité avec Météo Consult (recherche du 23 nov. 2026)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-figaro-nautisme-tatihou",
+   "texte": "Figaro Nautisme — « Tatihou, l'île oubliée »",
+   "editeur": "figaronautisme.meteoconsult.fr",
+   "url": "https://figaronautisme.meteoconsult.fr/actus-nautisme-escales/2020-09-15/32451-tatihou-l-ile-oubliee",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Albert Brel",
+    "date": "2020-09-15 (adresse de 2017)",
+    "url_lue": "https://figaronautisme.meteoconsult.fr/actus-nautisme-escales/2020-09-15/32451-tatihou-l-ile-oubliee",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "article d'escale",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "article ancien, republié ; ne parle pas de pêche",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-17",
+    "affirmation": "« à pieds à travers les parcs à huitres (comptez 30 minutes) mais le coefficient doit être supérieur à 70. Il est prudent de se renseigner. »",
+    "bar_au_poste": false
+   },
+   "manuelle": true,
+   "utilise_par": [
+    "spot:tatihou"
    ],
    "groupe": "meteo-consult-figaro-nautisme",
    "editeur_classe": {
@@ -12861,6 +12901,35 @@
    "groupe": "editeur:routard-com"
   },
   {
+   "id": "src-routard-ile-tatihou",
+   "texte": "Routard.com — « Île Tatihou » (Manche)",
+   "editeur": "routard.com",
+   "url": "https://www.routard.com/fr/guide/france/normandie/manche/ile-tatihou",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "non nommé (rédaction du Routard)",
+    "date": "non donnée",
+    "url_lue": "https://www.routard.com/fr/guide/france/normandie/manche/ile-tatihou",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "guide de voyage",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "guide de voyage : aucun chiffre de coefficient ni de durée ; ne parle pas de pêche",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-17",
+    "affirmation": "« il est aussi possible de traverser à pied à marée basse lorsque le coefficient est suffisant, en se renseignant au préalable sur les horaires »",
+    "bar_au_poste": false
+   },
+   "manuelle": true,
+   "utilise_par": [
+    "spot:tatihou"
+   ],
+   "groupe": "editeur:routard-com"
+  },
+  {
    "id": "src-saint-malo-tourisme-bes",
    "texte": "Office de tourisme Saint-Malo – Baie du Mont-Saint-Michel — « Access the forts and islets » (page anglaise)",
    "editeur": "saint-malo-tourisme.co.uk",
@@ -14057,6 +14126,35 @@
     "famille_inferee": 4,
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-ulysse-tatihou",
+   "texte": "Ulysse.com — « L'île Tatihou en Normandie »",
+   "editeur": "ulysse.com",
+   "url": "https://ulysse.com/news/la-mer-decide-qui-peut-acceder-a-cette-ile-normande-hors-du-temps",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 4,
+   "niveau_v2": null,
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "Anna Duplantis",
+    "date": "2025-05-27",
+    "url_lue": "https://ulysse.com/news/la-mer-decide-qui-peut-acceder-a-cette-ile-normande-hors-du-temps",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "article de voyage",
+    "precision": "lieu nommé",
+    "independance": "groupe de l'éditeur",
+    "limites": "article de voyage : ni coefficient ni durée ; ne parle pas de pêche",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-17",
+    "affirmation": "« entièrement dépendant des marées » ; les spectateurs du festival « repartent avant que la mer ne referme le passage »",
+    "bar_au_poste": false
+   },
+   "manuelle": true,
+   "utilise_par": [
+    "spot:tatihou"
+   ],
+   "groupe": "editeur:ulysse-com"
   },
   {
    "id": "src-ville-saint-malo-vigilance-grand-be",

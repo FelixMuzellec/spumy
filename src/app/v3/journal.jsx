@@ -35,6 +35,12 @@ function Bilan({ s, agir, fermer }) {
   );
 }
 
+/** Choix d'un fichier : notre bouton en français, à la ligne si le texte est agrandi ; celui du navigateur suit sa langue et se coupait (CT-50). */
+function Fichier({ dit, aide = "", bouton, accept, lire }) {
+  return (
+    <label className="fichier-v3"><span>{dit}{aide && <><br /><span className="meta">{aide}</span></>}</span><span className="btn">{bouton}</span>
+      <input type="file" className="vh" accept={accept} aria-label={`${dit} : ${bouton.toLowerCase()}`} onChange={(e) => { lire(e.target.files?.[0]); e.target.value = ""; }} /></label>);
+}
 /** Prise : tout est facultatif ; l'espèce est le bar sauf mention contraire. */
 function FormePrise({ s, agir, fermer }) {
   const [taille, setTaille] = useState(""), [leurre, setLeurre] = useState(""), [espece, setEspece] = useState("bar"), [photo, setPhoto] = useState(/** @type {File | null} */ (null)), [occupe, setOccupe] = useState(false);
@@ -49,7 +55,7 @@ function FormePrise({ s, agir, fermer }) {
       <label>Espèce<select value={espece} onChange={(e) => setEspece(e.target.value)}><option value="bar">Bar</option><option value="autre">Autre espèce</option></select></label>
       <label>Taille (cm), facultatif<input className="champ-v3 num" inputMode="decimal" value={taille} onChange={(e) => setTaille(e.target.value)} /></label>
       <label>Leurre, facultatif<input className="champ-v3" value={leurre} maxLength={80} onChange={(e) => setLeurre(e.target.value)} /></label>
-      <label>Photo, facultative (elle reste sur l'appareil)<input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></label>
+      <Fichier dit={photo ? `Photo choisie : ${photo.name}` : "Photo, facultative (elle reste sur l'appareil)"} bouton={photo ? "Changer la photo" : "Choisir une photo"} accept="image/*" lire={(f) => setPhoto(f ?? null)} />
       <div className="row"><button className="btn primary grow" type="submit" disabled={occupe}>Enregistrer la prise</button><button className="btn" type="button" onClick={fermer}>Annuler</button></div>
     </form>
   );
@@ -81,7 +87,7 @@ function FormePassee({ spots, spotDefaut, aujourdhui, passee, agir, fermer, enLi
       <div className="row"><label className="grow">Début<input className="champ-v3" type="time" value={de} onChange={(e) => setDe(e.target.value)} /></label><label className="grow">Fin<input className="champ-v3" type="time" value={a} onChange={(e) => setA(e.target.value)} /></label></div>
       {sais && <label>Nombre de bars (0 : bredouille)<input className="champ-v3 num" inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, "").slice(0, 3))} /></label>}
       <label className="lrow"><span>Je ne sais pas</span><input type="checkbox" checked={!sais} onChange={(e) => setSais(!e.target.checked)} /></label>
-      {err && <p role="alert">{err}</p>}
+      {err && <p role="alert" className="card zone-verify">{err}</p>}
       {!enLigne && <p className="meta">Hors ligne : la prévision archivée ne peut pas être lue ; la sortie sera gardée et comptera à part.</p>}
       <div className="row"><button className="btn primary grow" type="submit" disabled={occupe}>{occupe ? "Enregistrement…" : "Enregistrer sur cet appareil"}</button><button className="btn" type="button" onClick={fermer}>Annuler</button></div>
     </form>
@@ -199,7 +205,7 @@ export function MesDonnees({ etat, agir, recharger }) {
     <section className="card donnees-v3" aria-labelledby="don"><b id="don">Mes données</b>
       <span className="meta">{s_(etat.sorties.length, "sortie")}, sur cet appareil seulement. Sauvegarde-le régulièrement.</span>
       <Exporter etat={etat} />
-      <label className="lrow"><span>Importer un export SPUMY<br /><span className="meta">Le tien complète ton journal ; celui d'un autre pêcheur reste à part.</span></span><input type="file" accept="application/json,.json" aria-label="Importer un export SPUMY" onChange={(e) => { lire(e.target.files?.[0]); e.target.value = ""; }} /></label>
+      <Fichier dit="Importer un export SPUMY" aide="Le tien complète ton journal ; celui d'un autre pêcheur reste à part." bouton="Choisir un fichier" accept="application/json,.json" lire={lire} />
       {fichier && (
         <div className="card forme-v3 qui-v3" role="group" aria-labelledby="qui-t"><b id="qui-t" tabIndex={-1} ref={question}>Ce fichier est-il ta propre sauvegarde ?</b>
           <p className="meta">{s_(fichier.sorties.length, "sortie")}, au nom de {fichier.pecheur.nom || "« sans nom »"}. Ta sauvegarde complète ton journal et compte dans tes notes ; le journal d'un autre reste à part.</p>

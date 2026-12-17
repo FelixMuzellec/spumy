@@ -131,7 +131,6 @@ a.encours-v3 { display: flex; text-decoration: none; color: inherit; }
 .forme-v3 label:not(.lrow), .encours-v3 label { display: grid; gap: 4px; }
 .journal-v3 form.forme-v3 { display: grid; align-items: stretch; }
 .journal-v3 input[type="checkbox"], .donnees-v3 input[type="checkbox"] { width: 28px; height: 28px; flex: none; }
-.donnees-v3 input[type="file"], .forme-v3 input[type="file"] { max-width: 100%; min-height: 48px; font: inherit; }
 textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 .champ-v3 { min-width: 0; width: 100%; box-sizing: border-box; }
 .sorties-v3 { display: grid; gap: var(--sp-2); padding: 0; list-style: none; }
@@ -144,7 +143,6 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 :is(.encours-v3, .bilan-v3, .forme-v3, .donnees-v3, .export-v3, .sortie-v3, .ajust-v3, .face-v3) { grid-template-columns: minmax(0, 1fr); }
 :is(.encours-v3, .forme-v3) label { min-width: 0; } .sel-spot, .forme-v3 select { width: 100%; min-width: 0; }
 .sortie-v3 .row.between { flex-wrap: wrap; }
-.forme-v3 input[type="file"], .donnees-v3 input[type="file"] { width: 100%; min-width: 0; box-sizing: border-box; }
 /* Terrain sous la Carte (MAP-09) et leurres conseillés (SPOT-05). */
 .carte-v3 .verdict6 .ring { left: 0; top: 0; }
 .leurres-v3 .familles-v3 { padding-left: 20px; } .leurres-v3 .raison-v3 { display: inline; }
@@ -310,3 +308,6 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .hdr6 .brand6 { flex: 1 1 0; flex-wrap: wrap; row-gap: 24px; max-height: 60px; overflow: clip; overflow-clip-margin: 6px; }   /* sans place pour lui, le nom passe à la ligne, hors de vue : jamais à moitié sous la bascule (CT-38) ; le lien garde son nom complet */
 .hdr6 .mode6 { flex: none; } .pop6 li > span:not(.cnt) { min-width: 0; overflow-wrap: anywhere; }
 .pop6 .cnt + span { white-space: normal; }
+@media (min-width: 1024px) { .page-meteo .attrib { left: auto; max-width: calc(100% - 420px); } }
+.fichier-v3 { display: grid; gap: var(--sp-2); position: relative; cursor: pointer; } .fichier-v3 .btn { justify-self: start; min-height: 48px; white-space: normal; } .fichier-v3:has(:focus-visible) .btn { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.erreur-v3 { color: var(--danger-ink); border-color: var(--danger-ink); font-weight: 600; } .erreur-v3 svg { vertical-align: -3px; }

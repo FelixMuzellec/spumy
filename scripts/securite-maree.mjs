@@ -62,6 +62,15 @@ export const CLASSEMENT_V3 = {
     ],
     fenetre: "Un seul guide de voyage donne une durée (« environ deux heures avant et jusqu'à deux heures après » la basse mer), sans dire pour quels coefficients. Tant qu'une source officielle ne la confirme pas, aucun intervalle HH:MM n'est calculé (§ 7.6) et le spot n'est jamais présenté comme praticable.",
   },
+  // Contrôle n° 2 du 17 déc. 2026 (CT-44) : la fiche disait l'île « reliée à la côte à basse mer » sans en tirer la contrainte de marée.
+  tatihou: {
+    restrictions: { statut: "INFÉRÉ", origine: "v3", sources: ["src-figaro-nautisme-tatihou", "src-routard-ile-tatihou"], verifie_le: "2026-12-17", texte: "À pied, la traversée passe par les parcs à huîtres, à basse mer et par coefficient supérieur à 70 seulement (Figaro Nautisme ; le Routard dit « lorsque le coefficient est suffisant »). Le temps de marche de l'itinéraire IGN ne tient pas compte de la marée." },
+    codes: ["praticable_a_basse_mer_seulement", "isolement_au_flot"],
+    consignes: [
+      { texte: "L'île se rejoint à pied seulement à basse mer, par coefficient supérieur à 70 (environ 30 minutes à travers les parcs à huîtres, Figaro Nautisme). Repartir avant que la mer ne referme le passage, et vérifier les horaires du jour avant de partir.", sources: ["src-figaro-nautisme-tatihou", "src-routard-ile-tatihou", "src-ulysse-tatihou"], verifie_le: "2026-12-17" },
+    ],
+    fenetre: "Aucune source ne donne la durée pendant laquelle le passage reste ouvert : aucun intervalle HH:MM n'est calculé (§ 7.6) et le spot n'est jamais présenté comme praticable.",
+  },
 };
 /**
  * Phase 7 (26 nov. 2026, après la réponse de Félix à Q7-03 : il ne connaît pas ces spots) : consignes sourcées trouvées
@@ -113,6 +122,8 @@ export function appliquerPlusPrudent(f) {
   const d = PLUS_PRUDENT[f.id]; if (!d) return;
   f.safety[d.rubrique] = { statut: "INFÉRÉ", origine: "v2", valeur: d.valeur, texte: d.texte, verifie_le: null, source_texte: d.source_texte, decide_le: "2026-12-17", avant_v2: d.avant_v2 };
 }
+/** Créneaux raccourcis à la mi-marée (Félix, 17 déc. 2026, 21 h 13, CT-39) : gardé ici pour qu'un nouveau passage de ce script ne l'efface jamais. */
+export const COTE_BASSE_MER = ["portbail", "regneville"];
 const LIBELLE = {
   praticable_a_basse_mer_seulement: "accès praticable seulement autour de la basse mer",
   isolement_au_flot: "le flot peut couper le retour",
@@ -151,6 +162,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (f.id === "terenez") Object.assign(s.acces_maree, { quand: { coefAbove: 85 }, // contrainte au-dessus de 85 seulement (Félix, 17 déc. 2026, 10 h 30)
         texte: `${s.acces_maree.texte} Sous le coefficient 85, une source donne l'accès permanent : la contrainte ne vaut qu'au-dessus.`,
         source_texte: "fiche du spot (accès) ; peche-poissons.com (julien, 2022) : « accessible à marée basse et en permanence si le coefficient de marée est inférieur à 85 »" });
+      if (COTE_BASSE_MER.includes(f.id)) Object.assign(s.acces_maree, { quand: { cote: "basse_mer" }, decide_le: "2026-12-17" });
       f.windows.securite = { statut: "INCONNU", origine: "v2",
         raison: `Contrainte de marée documentée (${codes.map((k) => LIBELLE[k]).join(" ; ")}), mais aucune durée praticable n'est sourcée : aucun intervalle HH:MM ne peut être calculé (§ 7.6). Le spot ne peut pas être présenté comme praticable sans fenêtre documentée.` };
       for (const k of codes) bilan[k] = (bilan[k] || 0) + 1;

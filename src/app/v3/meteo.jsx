@@ -234,6 +234,10 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
     return { c, S, maree: m ? mareeA(m, h + 0.001) : null, nuit: m?.lever != null && m?.coucher != null ? h < m.lever || h > m.coucher : false };
   };
   const X = foyer ? explication(foyer, K) : null;
+  // Danger à l'heure affichée (vent, houle, marée) : la pastille le dit par « ! », sa note reste celle du meilleur créneau (CT-51).
+  const danger = useMemo(() => { const ids = new Set(), lus = new Map(spots.map((/** @type {any} */ s) => [s.spot.id, s.spot]));
+    for (const v of registre ? vues : []) { const serie = meteo?.series?.[v.id], spot = lus.get(v.id); if (!serie || !spot) continue; const S = securiteHeure(spot, { ms, dateISO: jourISO, heure: h, registre, serie, maintenantMs: maintenant, vigilance: vigilancePour(v) }); if (S.signe && (S.etat === "DANGER" || S.etat === "BLOCKED")) ids.add(v.id); }
+    return { ids, heure: `${deux(h)}:00` }; }, [vues, spots, registre, meteo, ms, jourISO, h, maintenant]); // eslint-disable-line react-hooks/exhaustive-deps
   const pres = useMemo(() => { if (!pos || !vues.length) return null; let b = null; for (const v of vues) { if (!meteo?.series?.[v.id]) continue; const d = km(pos, v); if (!b || d < b.d) b = { v, d }; } return b; }, [pos, vues, meteo]);
   const versPourquoi = () => { const e = document.getElementById("h-meteo"); e?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); e?.focus({ preventScroll: true }); };
   const couche = (/** @type {any} */ p) => <CoucheVent m={p.m} w={p.w} h={p.h} cle={p.vue} champ={f} />;
@@ -250,7 +254,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const D = foyer ? donnees(foyer) : null;
   return (
     <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={ouvrirPosition} cibleDe={cibleDe} Champ={Champ} surVue={surVue}
-      meteo={{ couche, entete, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer, /** @type {number} */ haut) => <Panneau v={v} fermer={fermer} haut={haut} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
+      meteo={{ couche, entete, danger, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer, /** @type {number} */ haut) => <Panneau v={v} fermer={fermer} haut={haut} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
       dessous={journee && (
         <>
           {foyer && D && <Pese v={foyer} X={X} c={D.c} />}

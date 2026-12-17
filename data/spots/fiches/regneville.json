@@ -415,8 +415,6 @@
   },
   "acces_maree": {
    "statut": "INFÉRÉ",
-   "quand": { "cote": "basse_mer" },
-   "decide_le": "2026-12-17",
    "origine": "v2",
    "valeur": [
     "praticable_a_basse_mer_seulement",
@@ -424,7 +422,11 @@
    ],
    "verifie_le": null,
    "texte": "Accès praticable seulement autour de la basse mer ; le flot peut couper le retour. Classement relu à la main depuis la consigne de la fiche : « Ne jamais traverser le chenal, même à basse mer apparente : les bancs sont mobiles et le flot reprend par l'arrière. Repérer un point de repli visible. »",
-   "source_texte": "fiche du spot (conseil)"
+   "source_texte": "fiche du spot (conseil)",
+   "quand": {
+    "cote": "basse_mer"
+   },
+   "decide_le": "2026-12-17"
   },
   "mouvements_terrain": {
    "statut": "INCONNU",

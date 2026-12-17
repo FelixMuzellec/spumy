@@ -169,10 +169,10 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   t("AC-P1-06 : aucun spot documenté : la phrase ne promet rien, les spots à vérifier sont montrés avec leur raison", J.topVide && J.phrase === "Aucun spot vérifié aujourd'hui" && J.verifies.length === 0 && J.candidats.length > 0 && J.candidats.every((v) => v.raisons.length > 0));
   t("AC-P1-07 : la phrase ne promet jamais et ne dit jamais « sûr »", [P, Q, deux, J].every((x) => A.termesInterdits(x.phrase).length === 0 && !/garanti|assuré|certain/i.test(x.phrase)), P.phrase);
 
-  // AC-P4-01, AC-P4-02 : les trois filtres de la Carte, recomptés depuis l'évaluation du moteur.
+  // C-24, AC-P4-02 : les trois filtres de la Carte, recomptés depuis l'évaluation du moteur.
   const tousV = [...Q.top, ...Q.documentes, ...Q.aVerifier], k = compteurs(tousV);
   const favorables = tousV.filter((v) => v.retenu?.ev.securite.etat === "SAFE" && v.retenu.ev.favorabilite.publication === "nombre" && /** @type {number} */ (v.retenu.ev.favorabilite.valeur) >= 75 && !v.aVerifier);
-  t("AC-P4-01 : le nombre de chaque filtre est celui des pastilles qu'il garde", k.tous === tousV.length && k.favorables === tousV.filter((v) => v.favorable).length && k.aVerifier === tousV.filter((v) => v.aVerifier).length && k.aVerifier === Q.aVerifier.length);
+  t("C-24 : compteurs de la journée : même compte que les vues qu'ils gardent (la preuve à l'écran est dans bord-v3, CT-40)", k.tous === tousV.length && k.favorables === tousV.filter((v) => v.favorable).length && k.aVerifier === tousV.filter((v) => v.aVerifier).length && k.aVerifier === Q.aVerifier.length);
   const bords = [74, 75].map((n) => A.estFavorable({ niveau: "nombre", valeur: n, securite: "SAFE", aVerifier: false }));
   t("AC-P4-02 : « Favorables » : 75 ou plus, sans alerte, jamais « à vérifier » (74 : non ; 75 : oui ; 90 à vérifier : non)", bords.join() === "false,true" && !A.estFavorable({ niveau: "nombre", valeur: 90, securite: "SAFE", aVerifier: true }) && !A.estFavorable({ niveau: "nombre", valeur: 90, securite: "CAUTION", aVerifier: false })
     && favorables.map((v) => v.id).sort().join() === tousV.filter((v) => v.favorable).map((v) => v.id).sort().join());

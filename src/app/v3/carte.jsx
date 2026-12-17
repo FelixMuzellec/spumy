@@ -74,13 +74,13 @@ const xy = (/** @type {{ x: number, y: number }} */ p) => ({ x: p.x, y: p.y });
 /** Nom d'un spot à la place calculée (`placerNoms`) ; rien sans place. @param {{ nom: string, place?: import("./disposition.js").Place | null }} p */
 const Nom = ({ nom, place }) => (place ? <span className={`nm ${place.cote}`} style={/** @type {any} */ ({ "--dx": `${place.dx}px` })} aria-hidden="true">{nom}</span> : null);
 
-export function Pastille({ v, choisi, surChoix, cote = null, decor = false }) {
-  const f = v.fav, nr = f.pastille.barre, danger = dangerAvere(v);
+export function Pastille({ v, choisi, surChoix, cote = null, decor = false, heureKo = null }) {
+  const f = v.fav, nr = f.pastille.barre, duJour = dangerAvere(v), danger = duJour || !!heureKo; // `heureKo` : Météo, heure affichée « non recommandé » à ce spot (CT-51)
   const palier = f.palier && f.pastille.anneau === "palier" && !nr ? f.palier : null;
   const mot = !/^[\d–≥ ]+$/.test(f.pastille.texte);
   // `decor` : pastille d'illustration (panneau, titre), sans rôle de bouton ; le texte voisin dit la note.
   const Balise = decor ? "span" : "button";
-  const role = decor ? { "aria-hidden": true } : { "data-spot": v.id, "aria-label": `${v.nom}, ${f.aria.nom}${danger ? `, danger : ${v.securite.libelle.toLowerCase()}` : ""}, ${v.trajet}`, "aria-pressed": choisi, onClick: () => surChoix(v.id) };
+  const role = decor ? { "aria-hidden": true } : { "data-spot": v.id, "aria-label": `${v.nom}, ${f.aria.nom}${duJour ? `, danger : ${v.securite.libelle.toLowerCase()}` : ""}${heureKo ? `, danger à ${heureKo} : non recommandé` : ""}, ${v.trajet}`, "aria-pressed": choisi, onClick: () => surChoix(v.id) };
   return (
     <Balise className={`ring${choisi ? " sel" : ""}${nr ? " nr" : ""}${danger ? " danger" : ""}${!palier ? " empty" : ""}`}
       style={/** @type {any} */ ({ "--tier": palier ? `var(--tier-${palier.id})` : "var(--v6-ring-muted)" })}
@@ -147,7 +147,7 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
 /**
  * @param {{ journee: any, pos: any, enLigne: boolean, choisi: string | null, setChoisi: (id: string | null) => void,
  *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any, surVue?: any, meteo?: any, dessous?: any, jourDit?: string | null, vise?: string | null }} p
- * `meteo` : la même carte en vue conditions (onglet Météo) : `couche` (vent) sous les pastilles, `entete` (jours et heure) à
+ * `meteo` : la même carte en vue conditions (onglet Météo) : `danger` (spots « non recommandé » à l'heure affichée), `couche` (vent) sous les pastilles, `entete` (jours et heure) à
  * la place des filtres, `panneau` à la place de la bulle, `surCadre` prévenu de la zone affichée. `dessous` : sections sous la carte, ou fonction du spot choisi (à défaut, du mieux noté). `journal` : sorties et poissons d'un spot (AC-P4-03).
  */
 export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null, journal = null, jourDit = null, vise = null }) {
@@ -337,6 +337,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const vers = mm.unproject(centre, cible); enchaine.current = { zoom: cible, centre: vers, n: deSuite + 1 };
     mm.setView(vers, cible, { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
   };
+  const enMal = (/** @type {VueSpot} */ v) => dangerAvere(v) || meteo?.danger?.ids.has(v.id) === true; // sur la Météo, aussi un danger à l'heure affichée
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
   // Noms des spots (prototype validé, geomap.jsx ; disposition.js) : le spot choisi d'abord, puis les meilleures notes (MAP-03).
@@ -353,7 +354,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}
         <div className="mk6">
-          {visibles.map((G) => { const mal = G.items.filter(dangerAvere).length, tousMal = mal > 0 && (dangerAvere(G.items[0]) || G.items.every((v) => dangerAvere(v) || note(v) < 0)); /* un spot sans note ne cache jamais le danger des autres */ return G.items.length === 1 ? null : (
+          {visibles.map((G) => { const mal = G.items.filter(enMal).length, tousMal = mal > 0 && (enMal(G.items[0]) || G.items.every((v) => enMal(v) || note(v) < 0)); /* un spot sans note ne cache jamais le danger des autres */ return G.items.length === 1 ? null : (
             <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}>
               <button className={`ring cluster${tousMal ? " danger" : ""}`} data-groupe={G.cle} style={/** @type {any} */ ({ "--tier": G.items[0].fav.palier && G.items[0].fav.pastille.anneau === "palier" ? `var(--tier-${G.items[0].fav.palier.id})` : "var(--v6-ring-muted)" })}
                 aria-label={`Groupe de ${G.items.length} spots, meilleur ${G.items[0].fav.aria.nom}${mal ? `, danger avéré sur ${mal === G.items.length ? "tous" : mal}` : ""} : ${G.items.map((i) => i.nom).join(", ")} ; zoomer pour les séparer`}
@@ -366,14 +367,14 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
             </div>
           ); })}
           {visibles.filter((G) => G.items.length === 1).map((G) => (
-            <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}><Pastille v={G.items[0]} choisi={choisi === G.items[0].id} surChoix={choisir} cote={cotes[G.items[0].id] ?? null} /></div>
+            <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}><Pastille v={G.items[0]} choisi={choisi === G.items[0].id} surChoix={choisir} cote={cotes[G.items[0].id] ?? null} heureKo={meteo?.danger?.ids.has(G.items[0].id) ? meteo.danger.heure : null} /></div>
           ))}
         </div>
         {gDeplie && !vChoisi && (
           <div className="pop6 liste-v3" role="dialog" aria-label={`Groupe de ${gDeplie.items.length} spots`} style={/** @type {any} */ ({ left: 12, right: 12, top: TOP, maxHeight: Math.max(120, taille.h - TOP - 12) })}>
             <div className="row between"><b className="pop6-t">{gDeplie.items.length} spots ici</b><button className="btn small" onClick={() => setDeplie(null)}>Fermer</button></div>
             <ul className="list">{gDeplie.items.map((it) => (
-              <li key={it.id} className="lrow"><span className="mk6-at statique"><Pastille v={it} choisi={false} surChoix={(id) => setChoisi(id)} /></span>
+              <li key={it.id} className="lrow"><span className="mk6-at statique"><Pastille v={it} choisi={false} surChoix={(id) => setChoisi(id)} heureKo={meteo?.danger?.ids.has(it.id) ? meteo.danger.heure : null} /></span>
                 <span className="grow"><b>{it.nom}</b><br /><span className="meta">{it.fav.texte} · {it.trajet}</span></span></li>))}</ul>
           </div>
         )}

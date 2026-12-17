@@ -84,10 +84,10 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
  * @param {{ spots: SpotV3[], dateISO: string, registre: import("../../bord/v3/creneaux.js").RegistrePorts,
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
  *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
- *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string,
+ *   vigilanceDe?: (spot: SpotV3, c: { debutMs: number, finMs: number }) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string,
  *   ajustements?: Record<string, any>, depuisMs?: number | null }} o
  * `depuisMs` (Home, aujourd'hui) : seulement les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; un spot dont tout est passé va dans `termines`.
- * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot ; sinon `vigilance` vaut pour tous.
+ * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot, pour les jours que touche le créneau ; sinon `vigilance` vaut pour tous.
  */
 export function journeeBord(o) {
   /** @type {Record<string, { spot: SpotV3, j: ReturnType<typeof evaluerJournee>, trajet: Trajet | null }>} */
@@ -97,7 +97,7 @@ export function journeeBord(o) {
   const resumes = o.spots.flatMap((spot) => {
     const t = o.trajets[spot.id] ?? null;
     const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs, depuisMs: o.depuisMs ?? null,
-      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilanceDe ? o.vigilanceDe(spot) : o.vigilance, trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilance, ...(o.vigilanceDe ? { vigilanceDe: (/** @type {{ debutMs: number, finMs: number }} */ c) => o.vigilanceDe?.(spot, c) } : {}), trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
     if (j.termine) { if (typeof t?.minutes === "number" && t.minutes <= TRAJET_MAX_MIN) termines.push(spot.id); return []; }
     // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète.
     const aj = o.ajustements?.[spot.id];

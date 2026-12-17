@@ -9,7 +9,7 @@ import { pickPhoto } from "../../design/ds/ambiance.js";
 import { creneauxGardes, mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
 import { lireFiche, serieOpenMeteo } from "../../bord/v3/index.js";
 import { VALIDITE_MS, lireArchive } from "../../core/meteo/openmeteo.js";
-import { lireVigilance, vigilanceDe } from "../../core/meteo/vigilance.js";
+import { lireVigilance, vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
 import { etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { journeeBord } from "./journee.js";
@@ -258,6 +258,8 @@ function App() {
     }).finally(() => { for (const sp of manquants) enCours.current.delete(sp.id); });
   }, [donnees, meteo]);
 
+  // Adresse « #carte=<inconnu> » : corrigée dès que les fiches sont lues, même sans position (01 § 3, CT-51).
+  useEffect(() => { if (nav.page === "carte" && nav.arg && donnees && !donnees.spots.some((x) => x.spot.id === nav.arg)) setChoisi(null); }, [nav, donnees]); // eslint-disable-line react-hooks/exhaustive-deps
   const page = nav.page;
   // Nom saisi dans Profil : porté par les sorties de l'appareil, une fois la saisie finie.
   useEffect(() => {
@@ -284,7 +286,7 @@ function App() {
   const journee = useMemo(() => {
     if (!pos || !donnees || !meteo || !marees[jourNote]) return null;
     return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourNote, joursAvant: decal, registre: donnees.registre, series: meteo.series,
-      trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant, jourNote), quand, ajustements, depuisMs });
+      trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand, ajustements, depuisMs });
   }, [pos, donnees, meteo, trajets, maintenant, vigilance, decal, jourNote, quand, ajustements, marees, depuisMs]);
   useEffect(() => { setFinie(journee?.finie === true); }, [journee]);
   // À la fin d'un créneau, Home est refaite tout de suite, sans attendre le rafraîchissement des 5 minutes.
@@ -292,7 +294,7 @@ function App() {
   const jourSuivant = jourPlus(aujourdhui, 1), suite = useMemo(() => {
     if (!journee?.finie || !pos || !donnees || !meteo || !marees[jourSuivant]) return null;
     return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourSuivant, joursAvant: 1, registre: donnees.registre, series: meteo.series,
-      trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant, jourSuivant), quand: "demain", ajustements });
+      trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand: "demain", ajustements });
   }, [journee, pos, donnees, meteo, trajets, maintenant, vigilance, jourSuivant, ajustements, marees]);
   // « 7 jours » (C-04) : une journée par jour couvert par la prévision reçue ; au-delà, « prévision non disponible ».
   const semaine = useMemo(() => {
@@ -302,7 +304,7 @@ function App() {
       const date = jourPlus(jourParis(maintenant), k);
       const couvert = fin >= Date.parse(`${date}T20:00:00Z`);
       return { date, libelle: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : dateLongue(date), journee: couvert ? journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: date, joursAvant: k, registre: donnees.registre,
-        series: meteo.series, trajets, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant, date), ajustements, depuisMs: k === 0 ? maintenant : null }) : null };
+        series: meteo.series, trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), ajustements, depuisMs: k === 0 ? maintenant : null }) : null };
     });
   }, [jour, pos, donnees, meteo, trajets, maintenant, vigilance, ajustements, datesVoulues]);
 
@@ -378,7 +380,7 @@ function App() {
   const posEtat = etatPosition({ position: posVue, permission, premierLancement: attente && !pos, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length + journee.termines.length === 0 });
   const journeeSeule = useMemo(() => {
     const sp = seul && seul.id === idSeul ? deFiche?.spots.find((x) => x.spot.id === seul.id)?.spot : null; if (!sp || !deFiche || !seul) return null;
-    return journeeBord({ spots: [sp], dateISO: jourNote, joursAvant: decal, registre: deFiche.registre, series: seul.meteo.series, trajets: {}, maintenantMs: maintenant, vigilanceDe: (spot) => vigilanceDe(vigilance, spot, maintenant, jourNote), quand, ajustements });
+    return journeeBord({ spots: [sp], dateISO: jourNote, joursAvant: decal, registre: deFiche.registre, series: seul.meteo.series, trajets: {}, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand, ajustements });
   }, [seul, idSeul, deFiche, jourNote, decal, maintenant, vigilance, quand, ajustements]);
   const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
   const vue = nav.page === "spot" ? (journee ? tous : journeeSeule ? [...journeeSeule.aVerifier, ...journeeSeule.nonRecommandes, ...journeeSeule.exclus, ...journeeSeule.top] : []).find((v) => v.id === nav.arg) ?? null : null;

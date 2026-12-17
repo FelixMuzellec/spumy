@@ -59,12 +59,20 @@ for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche",
   const a = await x.page.evaluate(() => ({ cls: window.__p.cls, tbt: window.__p.longs.reduce((s, [, l]) => s + Math.max(0, l - 50), 0), max: Math.max(0, ...window.__p.longs.map(([, l]) => l)), n: window.__p.longs.length }));
   console.log(`[perf-v3] Home, journée calculée : CLS ${a.cls.toFixed(3)}, blocage cumulé ${Math.round(a.tbt)} ms en ${a.n} tâches, la plus longue ${Math.round(a.max)} ms`);
   t("T-PERF-03 : décalage de mise en page ≤ 0,1 quand la journée arrive", a.cls <= 0.1, a.cls.toFixed(3));
+  t("T-PERF-04 : blocage cumulé ≤ 200 ms du choix de la position à la journée affichée (CT-40)", a.tbt <= 200, `${Math.round(a.tbt)} ms`);
   t("T-PERF-04 : aucune tâche de plus de 200 ms quand la journée arrive (réactivité, K-22)", a.max <= 200, `${Math.round(a.max)} ms`);
   const avant = x.demandes.length; await x.page.evaluate(() => { location.hash = "#carte"; window.__ring = 0; const i = setInterval(() => { if (document.querySelector(".mk6 .ring")) { window.__ring = performance.now(); clearInterval(i); } }, 5); });
   await x.page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await x.page.waitForTimeout(3500);
   const tu = x.demandes.slice(avant).filter((u) => /wmts/.test(u));
   // Ici le nombre de tuiles ; leur poids réel est mesuré contre le vrai Plan IGN par tests/contrat-ign.mjs (CI), jamais supposé (CT-23).
   t("T-PERF-05 : Carte, premier affichage : 16 tuiles au plus", tu.length > 0 && tu.length <= 16, `${tu.length} tuiles (simulées, ${TUILE.length} octets)`);
+  // Carte et Météo avec une position, donc avec leurs pastilles : même budget que sans position (CT-40).
+  for (const [nom, h] of [["Carte", "#carte"], ["Météo", "#meteo"]]) {
+    await x.page.evaluate(() => { location.hash = "#home"; }); await x.page.waitForTimeout(800); await x.page.evaluate((y) => { window.__p.cls = 0; window.__p.longs = []; location.hash = y; }, h);
+    await x.page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await x.page.waitForTimeout(2500); const m = await x.page.evaluate(() => ({ cls: window.__p.cls, tbt: window.__p.longs.reduce((s, [, l]) => s + Math.max(0, l - 50), 0) }));
+    console.log(`[perf-v3] ${nom}, position choisie : CLS ${m.cls.toFixed(3)}, blocage cumulé ${Math.round(m.tbt)} ms`);
+    t(`T-PERF-04 ${nom}, position choisie : blocage cumulé ≤ 200 ms (CT-40)`, m.tbt <= 200, `${Math.round(m.tbt)} ms`); t(`T-PERF-03 ${nom}, position choisie : décalage ≤ 0,1 (CT-40)`, m.cls <= 0.1, m.cls.toFixed(3));
+  }
   await x.ctx.close();
 }
 {

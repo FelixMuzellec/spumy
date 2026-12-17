@@ -194,6 +194,14 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("DAT-02 : la sortie de l'adaptateur nourrit le moteur sans conversion (vent 5 m/s, houle 0,8 m, accord des modèles)", mc.ventMs === 5 && Array.isArray(mc.houleM) && mc.houleM[0] === 0.8 && mc.accord?.ecartBeaufort != null, JSON.stringify(mc).slice(0, 200));
 }
 
+// Contrôle n° 2 du 17 déc. 2026 : vigilance des jours que touche un créneau (CT-42).
+{
+  const carte = (jour, n) => ({ source: "Météo-France", produiteLe: new Date(N - 36e5).toISOString(), jour, departements: { 29: { vent: n, vagues: 1 } } }), sp = { lat: 48.4, lon: -4.5 }, H = (j, h) => Date.UTC(2026, 11, j, h);
+  const lu = (n, c) => VG.vigilanceCreneau(carte("2026-12-10", n), sp, N, c), soir = { debutMs: H(10, 21), finMs: H(11, 2) }, demain = { debutMs: H(11, 5), finMs: H(11, 8) }, jour = { debutMs: H(10, 10), finMs: H(10, 13) };
+  t("SEC-03, SEC-01 : créneau de demain qui commence ce soir : la vigilance orange de ce soir compte (CT-42)", lu(3, soir).couleur === "orange" && lu(3, soir).lue === true && lu(3, jour).couleur === "orange" && lu(3, demain).lue === false);
+  t("SEC-02, SEC-03 : vigilance verte ce soir, celle de demain pas encore lue : « non lue », jamais verte (CT-42)", lu(1, soir).lue === false && lu(1, jour).couleur === "verte" && VG.vigilanceCreneau(null, sp, N, jour).lue === false);
+}
+
 // PF-23, SEC-03, T-SEC-02, T-SRV-02 : vigilance Météo-France par le relais qui garde la clé.
 {
   const MF = (vent29, vagues29, vent22 = 1) => ({ product: { update_time: "2026-12-10T06:00:00Z", periods: [{ echeance: "J", timelaps: { domain_ids: [
