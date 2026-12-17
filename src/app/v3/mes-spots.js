@@ -5,13 +5,26 @@ import { portDe } from "../../bord/v3/creneaux.js";
 import { km } from "../../core/routage/routage.js";
 
 export const PREFIXE = "perso-";
-export const estPerso = (/** @type {string} */ id) => id.startsWith(PREFIXE);
+/** Spot ajouté : en V3 (« perso- »), ou repris de l'application actuelle avec son identifiant (« moi- »), que ses sorties citent. */
+export const estPerso = (/** @type {string} */ id) => id.startsWith(PREFIXE) || id.startsWith("moi-");
 /** Types de poste : mêmes mots que les fiches (le régime du moteur en vient). */
 export const TYPES = Object.freeze({ roche: "Pointe ou côte rocheuse", plage: "Plage", abri: "Estuaire, ria ou havre" });
 /** Moments de marée que la personne sait bons ici ; décalages en heures autour de la basse ou de la pleine mer. */
 export const MOMENTS = Object.freeze({ basse: ["Autour de la basse mer", "BM", -1, 1], montante: ["Marée montante", "BM", 1, 5], haute: ["Autour de la pleine mer", "PM", -1, 1], descendante: ["Marée descendante", "PM", 1, 5] });
 const PORT_MAX_KM = 40; // au-delà, la marée du port le plus proche ne vaut pas pour le spot
-/** @typedef {{ id: string, nom: string, lat: number, lon: number, type: keyof typeof TYPES, moments: string[], ajouteLe: string }} Perso */
+/** @typedef {{ id: string, nom: string, lat: number, lon: number, type: keyof typeof TYPES, moments: string[], ajouteLe: string, engagement?: 3, origineV2?: any }} Perso */
+const TYPE_V2 = /** @type {Record<string, Perso["type"]>} */ ({ pointe: "roche", digue: "roche", plage: "plage", estuaire: "abri", anse: "abri" });
+const MOMENT_V2 = /** @type {Record<string, string>} */ ({ montant: "montante", descendant: "descendante", pm: "haute", bm: "basse" });
+/**
+ * Spot ajouté dans l'application actuelle → V3 (MIGRATION-V3 § 1, T-MIG-01) : identifiant, nom et position gardés, rattachement au guide
+ * retiré, entrée d'origine gardée telle quelle. Un niveau « engagé » donné par la personne est repris (il rend la sécurité plus stricte) ; les
+ * autres restent à vérifier. null si l'entrée est illisible. @param {any} r @returns {Perso | null}
+ */
+export function depuisV2(r) {
+  if (!r || typeof r !== "object" || r.deleted || typeof r.id !== "string" || !r.id || !Number.isFinite(r.lat) || !Number.isFinite(r.lon)) return null;
+  const at = new Date(Number.isFinite(r.createdAt) && r.createdAt > 0 ? r.createdAt : Date.UTC(2026, 0, 1)), m = MOMENT_V2[r.phase];
+  return { id: r.id, nom: String(r.name || "Mon spot").slice(0, 60), lat: r.lat, lon: r.lon, type: TYPE_V2[r.type] ?? "roche", moments: m ? [m] : [], ajouteLe: at.toISOString(), ...(r.danger === 3 ? { engagement: /** @type {3} */ (3) } : {}), origineV2: r };
+}
 
 /** Saisie contrôlée ; erreur en clair, ou la fiche à garder. @param {{ nom: string, lat: number | null, lon: number | null, type: string, moments: string[] }} x @param {number} ms @param {() => number} [alea] @returns {{ erreur: string } | { spot: Perso }} */
 export function nouveau(x, ms, alea = Math.random) {
@@ -35,5 +48,5 @@ export function ficheDe(s, catalogue, registre) {
   return { id: s.id, name: s.nom, origin: "perso", coordinates: { lat: s.lat, lon: s.lon }, access: { stationnement: sans, approche: sans, marche_min: sans, difficulte: sans, restrictions: sans },
     environment: { milieu: toi({ texte: TYPES[s.type] }), fond: sans, exposition: sans, profondeur: sans, structures: sans, courant: sans },
     tide_approaches: { ...maree, coefficients: inconnu("Plage utile de coefficient non renseignée."), port_maree: port ? toi({ valeur: port, texte: "Port de marée du spot connu le plus proche." }) : inconnu("Aucun port de marée à 40 km au plus.") },
-    conditions: {}, species: [], strategies: [], lure_guidance: [], safety: { engagement: sans, consignes: [], houle_max_m: sans, coef_max: sans, acces_maree: sans }, regulations: [], windows: {}, photos: [], provenance: {}, quality: { statut: "candidate", criteres: { "QUAL-3": { ok: true, detail: "position placée par toi" } } } };
+    conditions: {}, species: [], strategies: [], lure_guidance: [], safety: { engagement: s.engagement === 3 ? toi({ valeur: 3, texte: "Poste engagé, d'après toi." }) : sans, consignes: [], houle_max_m: sans, coef_max: sans, acces_maree: sans }, regulations: [], windows: {}, photos: [], provenance: {}, quality: { statut: "candidate", criteres: { "QUAL-3": { ok: true, detail: "position placée par toi" } } } };
 }

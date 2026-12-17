@@ -20,7 +20,8 @@ const s_ = (/** @type {number} */ n, /** @type {string} */ mot) => `${n} ${mot}$
 /** Bilan (au Stop, ou plus tard) : 0 à 5 en un geste, un autre nombre, ou « je ne sais pas ». Aucune valeur présélectionnée. */
 function Bilan({ s, agir, fermer }) {
   const [autre, setAutre] = useState("");
-  const dire = (/** @type {number | null} */ n) => { agir((e, ms) => J.bilan(e, s.id, n, ms), n === null ? "Résultat inconnu : tu pourras le compléter plus tard." : n === 0 ? "Bredouille enregistrée." : `${s_(n, "bar")} enregistré${n > 1 ? "s" : ""}.`); fermer?.(); };
+  const notes = s.prises.filter((/** @type {J.Prise} */ p) => p.espece === "bar").length;
+  const dire = (/** @type {number | null} */ n) => { agir((e, ms) => J.bilan(e, s.id, n, ms), n !== null && n < notes ? `${s_(notes, "bar")} déjà noté${notes > 1 ? "s" : ""} dans cette sortie : elle compte ${notes}. Retire une prise notée par erreur dans « Corriger ».` : n === null ? "Résultat inconnu : tu pourras le compléter plus tard." : n === 0 ? "Bredouille enregistrée." : `${s_(n, "bar")} enregistré${n > 1 ? "s" : ""}.`); fermer?.(); };
   return (
     <div className="bilan-v3" role="group" aria-labelledby={`bil-${s.id}`}>
       <b id={`bil-${s.id}`}>Combien de bars ?</b>
@@ -133,7 +134,7 @@ function Ligne({ s, moi, agir, ouverte, ouvrir, ms, spots }) {
       <span className="meta num">{[s.mode === "BATEAU" ? "En bateau" : null, s.nombre != null ? s_(s.nombre, s.mode === "BATEAU" ? "prise" : "bar") : s.prises.length ? s_(s.prises.length, "prise") : null, s.effortMin != null ? heures(s.effortMin) : "durée inconnue", s.nombre != null && s.effortMin ? `${A.nombre(s.nombre / (s.effortMin / 60), 1)} par heure` : null].filter(Boolean).join(" · ")}</span>
       {s.importeDe && <span className="meta">D'après les sorties de {s.importeDe}, sans effet sur tes notes</span>}
       {s.instantane?.favorabiliteAffichee != null && <span className="meta">Note de SPUMY {s.instantane.origine === "archive" ? "d'après la prévision archivée" : "au départ"} : <b className="num">{s.instantane.favorabiliteAffichee}/100</b></span>}
-      {s.prises.length > 0 && <ul className="list meta">{s.prises.map((/** @type {J.Prise} */ p) => <li key={p.id}>{p.espece === "bar" ? "Bar" : "Autre espèce"}{p.tailleCm ? `, ${A.nombre(p.tailleCm, p.tailleCm % 1 ? 1 : 0)} cm` : ""}{p.leurre ? `, ${p.leurre}` : ""}{ouverte && p.photo && <Photo id={p.photo} />}</li>)}</ul>}
+      {s.prises.length > 0 && <ul className="list meta">{s.prises.map((/** @type {J.Prise} */ p) => <li key={p.id}>{p.espece === "bar" ? "Bar" : "Autre espèce"}{p.tailleCm ? `, ${A.nombre(p.tailleCm, p.tailleCm % 1 ? 1 : 0)} cm` : ""}{p.leurre ? `, ${p.leurre}` : ""}{ouverte && p.photo && <Photo id={p.photo} />}{ouverte && !s.importeDe && s.mode === "BORD" && <> <button className="btn small" onClick={() => agir((e, t) => J.retirerPrise(e, s.id, p.id, t), "Prise retirée.")}>Retirer cette prise</button></>}</li>)}</ul>}
       {court && s.bilanConfirme && <span className="meta">Sortie de moins de 15 minutes : vérifie que la durée est juste.</span>}
       {s.aSauvegarder && !s.importeDe && <span className="meta">À sauvegarder : gardée sur cet appareil seulement</span>}
       {!s.importeDe && s.mode === "BORD" && (incertain && s.fin && !ouverte ? <Bilan s={s} agir={agir} /> : null)}
@@ -152,18 +153,23 @@ function Ligne({ s, moi, agir, ouverte, ouvrir, ms, spots }) {
   );
 }
 
-/** Export du journal : la même action dans le Journal et dans Profil (D-15, AC-P12-01). */
+/**
+ * Export du journal : la même action dans le Journal et dans Profil (D-15, AC-P12-01). Deux fichiers, deux usages (CT-06) : la sauvegarde
+ * est complète, positions de tes spots comprises ; le fichier à partager les retire, sauf choix contraire (06 § 7, PF-16).
+ */
 export function Exporter({ etat }) {
   const [sans, setSans] = useState(true), [dit, setDit] = useState("");
-  const go = () => {
-    const ms = Date.now(), u = URL.createObjectURL(new Blob([JSON.stringify(J.exporter(etat, { sansCoordonnees: sans }, ms), null, 1)], { type: "application/json" })), a = document.createElement("a");
-    a.href = u; a.download = `spumy-journal-${new Date(ms).toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
-    setDit(`Export prêt : ${s_(etat.sorties.length, "sortie")}. Les photos restent sur l'appareil.`);
+  const go = (/** @type {boolean} */ sansCoordonnees, /** @type {string} */ nom) => {
+    const ms = Date.now(), u = URL.createObjectURL(new Blob([JSON.stringify(J.exporter(etat, { sansCoordonnees }, ms), null, 1)], { type: "application/json" })), a = document.createElement("a");
+    a.href = u; a.download = `spumy-${nom}-${new Date(ms).toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
+    setDit(`${nom === "sauvegarde" ? "Sauvegarde prête" : "Fichier à partager prêt"} : ${s_(etat.sorties.length, "sortie")}${etat.spots.length ? `, ${s_(etat.spots.length, "spot")} ajouté${etat.spots.length > 1 ? "s" : ""}${sansCoordonnees ? " sans leur position" : ""}` : ""}. Les photos restent sur l'appareil.`);
   };
   return (
     <div className="export-v3">
-      <label className="lrow"><span>Retirer les coordonnées de mes spots personnels<br /><span className="meta">Décoche seulement pour ta propre sauvegarde.</span></span><input type="checkbox" checked={sans} onChange={(e) => setSans(e.target.checked)} /></label>
-      <button className="btn" onClick={go}>Exporter le journal</button>
+      <button className="btn" onClick={() => go(false, "sauvegarde")}>Sauvegarder mon journal</button>
+      <span className="meta">Fichier complet, pour toi : il contient la position de tes spots. Garde-le en lieu privé ; importe-le pour tout retrouver.</span>
+      <label className="lrow"><span>Retirer les coordonnées de mes spots personnels</span><input type="checkbox" checked={sans} onChange={(e) => setSans(e.target.checked)} /></label>
+      <button className="btn" onClick={() => go(sans, "journal")}>Exporter pour partager</button>
       {dit && <p className="meta" role="status">{dit}</p>}
     </div>
   );
@@ -173,21 +179,35 @@ export function Exporter({ etat }) {
 export function MesDonnees({ etat, agir, recharger }) {
   const [confirme, setConfirme] = useState(false), [dit, setDit] = useState(""), prudent = useRef(/** @type {HTMLButtonElement | null} */ (null));
   useEffect(() => { if (confirme) prudent.current?.focus(); }, [confirme]);
-  const importer = async (/** @type {File | undefined} */ f) => {
+  const [fichier, setFichier] = useState(/** @type {ReturnType<typeof J.lireExport> | null} */ (null)), question = useRef(/** @type {HTMLElement | null} */ (null));
+  useEffect(() => { if (fichier) question.current?.focus(); }, [fichier]);
+  const lire = async (/** @type {File | undefined} */ f) => {
     if (!f) return;
-    try { const d = J.lireExport(await f.text()); let r = /** @type {any} */ (null); const ok = await agir((e) => { r = J.importer(e, d); return r.etat; }, ""); if (ok) setDit(`${s_(r.ajoutees, "sortie")} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.autre ? `, à part, au nom de ${d.pecheur.nom || "l'autre pêcheur"} : tes notes ne changent pas` : ""}.${d.ecartees ? ` ${s_(d.ecartees, "entrée")} illisible${d.ecartees > 1 ? "s" : ""}, non importée${d.ecartees > 1 ? "s" : ""}.` : ""}`); }
-    catch (e) { setDit(/** @type {Error} */ (e).message); }
+    try { const d = J.lireExport(await f.text()); if (J.aDemander(etat, d)) { setDit(""); setFichier(d); } else await importer(d, "moi"); } catch (e) { setDit(/** @type {Error} */ (e).message); }
+  };
+  const importer = async (/** @type {ReturnType<typeof J.lireExport>} */ d, /** @type {"moi" | "autre"} */ qui) => {
+    let r = /** @type {any} */ (null); setFichier(null);
+    if (!(await agir((e) => { r = J.importer(e, d, qui); return r.etat; }, ""))) return;
+    const p = r.ajoutees > 1 ? "s" : "", perdus = r.sansPosition;
+    setDit([`${s_(r.ajoutees, "sortie")} ajoutée${p}${r.autre ? `, à part, au nom de ${d.pecheur.nom || "l'autre pêcheur"} : tes notes ne changent pas` : ""}.`,
+      d.ecartees ? `${s_(d.ecartees, "entrée")} illisible${d.ecartees > 1 ? "s" : ""}, non importée${d.ecartees > 1 ? "s" : ""}.` : "",
+      perdus.length ? `Sans position dans ce fichier, donc non repris : ${perdus.join(", ")}. Ajoute-les de nouveau, ou importe ta sauvegarde complète.` : ""].filter(Boolean).join(" "));
   };
   if (!etat) return null;
   return (
     <section className="card donnees-v3" aria-labelledby="don"><b id="don">Mes données</b>
-      <span className="meta">{s_(etat.sorties.length, "sortie")}, sur cet appareil seulement. Exporte régulièrement : c'est ta sauvegarde.</span>
+      <span className="meta">{s_(etat.sorties.length, "sortie")}, sur cet appareil seulement. Sauvegarde-le régulièrement.</span>
       <Exporter etat={etat} />
-      <label className="lrow"><span>Importer un export SPUMY<br /><span className="meta">Le tien complète ton journal ; celui d'un autre pêcheur reste à part.</span></span><input type="file" accept="application/json,.json" aria-label="Importer un export SPUMY" onChange={(e) => { importer(e.target.files?.[0]); e.target.value = ""; }} /></label>
+      <label className="lrow"><span>Importer un export SPUMY<br /><span className="meta">Le tien complète ton journal ; celui d'un autre pêcheur reste à part.</span></span><input type="file" accept="application/json,.json" aria-label="Importer un export SPUMY" onChange={(e) => { lire(e.target.files?.[0]); e.target.value = ""; }} /></label>
+      {fichier && (
+        <div className="card forme-v3 qui-v3" role="group" aria-labelledby="qui-t"><b id="qui-t" tabIndex={-1} ref={question}>Ce fichier est-il ta propre sauvegarde ?</b>
+          <p className="meta">{s_(fichier.sorties.length, "sortie")}, au nom de {fichier.pecheur.nom || "« sans nom »"}. Ta sauvegarde complète ton journal et compte dans tes notes ; le journal d'un autre reste à part.</p>
+          <div className="row"><button className="btn grow" onClick={() => importer(fichier, "moi")}>Oui, c'est la mienne</button><button className="btn grow" onClick={() => importer(fichier, "autre")}>Non, celle d'un autre</button></div>
+          <button className="btn ghost" onClick={() => setFichier(null)}>Ne rien importer</button></div>)}
       {!confirme ? <button className="btn ghost" onClick={() => setConfirme(true)}>Effacer mon journal</button> : (
         <div className="zone-danger" role="alertdialog" aria-labelledby="eff-t" aria-describedby="eff-d">
           <b id="eff-t">Effacer tout le journal de cet appareil ?</b>
-          <p id="eff-d">{s_(etat.sorties.length, "sortie")}, leurs photos, tes spots ajoutés, tes ajustements et tes positions récentes. C'est définitif : exporte d'abord si tu veux les garder. Le journal de l'application actuelle, bateau compris, n'est pas touché ; il s'efface là-bas.</p>
+          <p id="eff-d">{s_(etat.sorties.length, "sortie")}, leurs photos, tes spots ajoutés, tes ajustements et tes positions récentes. C'est définitif : fais d'abord une sauvegarde si tu veux les garder. Le journal de l'application actuelle, bateau compris, n'est pas touché ; il s'efface là-bas.</p>
           <div className="row"><button className="btn primary" ref={prudent} onClick={() => setConfirme(false)}>Garder mon journal</button>
             <button className="btn danger-v3" onClick={async () => { let ok = false; try { ok = await toutEffacer(); effacerPositions(); await oublierMeteo(); } catch { /* dit ci-dessous */ } setConfirme(false); await recharger(); setDit(ok ? "Journal effacé de cet appareil." : "L'effacement n'a pas abouti : réessaie."); }}>Tout effacer</button></div>
         </div>)}
@@ -198,6 +218,7 @@ export function MesDonnees({ etat, agir, recharger }) {
 
 /** Profil, Ajustement des notes (P8, point 3) : chaque spot pêché, ce qui manque ou la part des sorties, les versions, la remise à zéro. */
 export function Ajustements({ etat, noms, agir }) {
+  const [sur, setSur] = useState(/** @type {string | null} */ (null)); // remise à zéro confirmée dans la page, prudence d'abord (C-58, CT-24)
   if (!etat) return null;
   const l = Object.entries(J.ajustements(etat));
   return (
@@ -207,7 +228,9 @@ export function Ajustements({ etat, noms, agir }) {
         const vs = etat.versionsAjustement.filter((/** @type {any} */ v) => v.spotId === id);
         return <li key={id} className="ajust-v3"><b>{noms[id] ?? id}</b><span className="meta">{a.etat === "theorique" ? manque(a) : `${s_(a.sorties, "sortie")} · note × ${A.nombre(a.multiplicateur, 2)} · environ ${Math.round(100 * a.part)} % du chiffre vient de tes sorties${a.limiteParBorne ? " · limité par la borne de prudence" : ""}`}</span>
           {vs.length > 0 && <details><summary>Versions ({vs.length})</summary><ul className="list meta">{vs.map((/** @type {any} */ v) => <li key={v.version} className="num">n° {v.version}, {ANNEE.format(new Date(v.at))} : {v.remiseAZero ? "remise à zéro" : `${s_(v.sorties, "sortie")}, × ${A.nombre(Math.min(1.25, Math.max(0.8, v.theta)), 2)}`}</li>)}</ul></details>}
-          {a.etat !== "theorique" && <button className="btn small" onClick={() => agir((e, t) => J.remettreAZero(e, id, t), `${noms[id] ?? "Ce spot"} : note théorique rétablie ; tes sorties sont gardées.`)}>Remettre à zéro ce spot</button>}</li>; })}</ul>}
+          {a.etat !== "theorique" && (sur !== id ? <button className="btn small" aria-label={`Remettre à zéro ${noms[id] ?? "ce spot"}`} onClick={() => setSur(id)}>Remettre à zéro ce spot</button>
+            : <div className="zone-danger" role="alertdialog" aria-labelledby="raz-t" aria-describedby="raz-d"><b id="raz-t">Remettre {noms[id] ?? "ce spot"} à zéro ?</b><p id="raz-d">Sa note redevient la note théorique. Tes sorties sont gardées, mais celles d'avant ne comptent plus pour ce spot.</p>
+              <div className="row"><button className="btn primary" autoFocus onClick={() => setSur(null)}>Annuler</button><button className="btn danger-v3" onClick={() => { setSur(null); agir((e, t) => J.remettreAZero(e, id, t), `${noms[id] ?? "Ce spot"} : note théorique rétablie ; tes sorties sont gardées.`); }}>Remettre à zéro</button></div></div>)}</li>; })}</ul>}
     </section>
   );
 }

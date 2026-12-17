@@ -11,6 +11,7 @@ import { thetaPosterieur } from "../scripts/etude-moteur-bord/zinb.mjs";
 import { journeeBord } from "../src/app/v3/journee.js";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
+import { ficheDe } from "../src/app/v3/mes-spots.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -105,9 +106,32 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
   t("JRN-05 : les sorties reprises, sans note du modèle de l'époque, ne changent aucune note", J.exploitables(r.etat).length === 0);
   const ex = JSON.stringify(J.exporter({ ...r.etat, spots: [{ id: "perso-1", nom: "Mon coin", lat: 48.123456, lon: -4.654321 }] }, { sansCoordonnees: true }, T0));
   t("T-EXP-01, AC-P9-02, PF-16 : export partagé : aucune coordonnée d'un spot personnel", !/48\.1|4\.654|"lat"|"lon"/.test(ex) && /Mon coin/.test(ex));
-  t("JRN-04 : export complet relu à l'identique sur un appareil vierge", (() => { const d = { ...riche, spots: [{ id: "perso-1", nom: "Mon coin", lat: 48.1, lon: -4.6 }] }, n = J.importer(J.etatVide(alea), J.lireExport(JSON.stringify(J.exporter(d, { sansCoordonnees: false }, T0)))).etat; return JSON.stringify(n.sorties) === JSON.stringify(d.sorties) && n.pecheur.id === "p-moi" && n.spots[0].lat === 48.1; })());
+  t("JRN-04 : export complet relu à l'identique sur un appareil vierge", (() => { const d = { ...riche, spots: [{ id: "perso-1", nom: "Mon coin", lat: 48.1, lon: -4.6 }] }, n = J.importer(J.etatVide(alea), J.lireExport(JSON.stringify(J.exporter(d, { sansCoordonnees: false }, T0))), "moi").etat; return JSON.stringify(n.sorties) === JSON.stringify(d.sorties) && n.pecheur.id === "p-moi" && n.spots[0].lat === 48.1; })());
   const err = (x) => { try { J.lireExport(x); return null; } catch (e) { return e.message; } };
   t("JRN-04 : fichier abîmé, étranger ou trop récent : refusé, en clair", /illisible/.test(err("{")) && /n'est pas un export/.test(err("[]")) && /plus récente/.test(err(JSON.stringify({ schema: "spumy-journal", version: 9, pecheur: { id: "x" }, sorties: [] }))));
+}
+// ——— Sauvegarde et restauration (CT-06), prise retirée (CT-26), spots ajoutés en V2 (T-MIG-01) ———
+{
+  const avecSpot = { ...riche, pecheur: { ...riche.pecheur, nom: "Moi" }, spots: [{ id: "perso-1", nom: "Mon coin", lat: 48.1, lon: -4.6, type: "roche", moments: [], ajouteLe: "2026-12-01T00:00:00.000Z" }] };
+  const complet = J.lireExport(JSON.stringify(J.exporter(avecSpot, { sansCoordonnees: false }, T0))), partage = J.lireExport(JSON.stringify(J.exporter(avecSpot, {}, T0)));
+  const n = avecSpot.sorties.filter((s) => !s.importeDe).length, notes = (e) => JSON.stringify(J.exploitables(e).map((s) => [s.spotId, s.y, s.note]));
+  const efface = { ...J.etatVide(alea), pecheur: { id: "p-neuf", nom: "Moi" } }; // après effacement : nouvel identifiant, nom déjà saisi
+  t("AC-P8-05, JRN-04 : identifiant différent : l'application demande à qui est le fichier, jamais devinée (CT-06)", J.aDemander(efface, complet) === true && J.aDemander(avecSpot, complet) === false);
+  const r = J.importer(efface, complet, "moi");
+  t("AC-P8-05, JRN-04 : ma sauvegarde après un effacement : mes sorties comptent et se corrigent, notes et spot retrouvés (CT-06)", r.autre === false && r.etat.sorties.filter((s) => !s.importeDe && s.pecheur.id === r.etat.pecheur.id).length === n && notes(r.etat) === notes(avecSpot) && r.etat.spots[0]?.lat === 48.1);
+  let garni = J.demarrer({ ...J.etatVide(alea), pecheur: { id: "p-tel2", nom: "Moi" } }, { spotId: "a", zone: "A", instantane: null, prevues: null }, T0, alea); garni = J.arreter(garni, garni.sorties[0].id, T0 + 36e5);
+  const r2 = J.importer(garni, complet, "moi"), r3 = J.importer(r2.etat, complet, "moi");
+  t("AC-P8-05, JRN-04 : ma sauvegarde sur un second téléphone qui a déjà une sortie : un seul pêcheur, rien en double (CT-06)", r2.etat.pecheur.id === "p-tel2" && r2.etat.sorties.filter((s) => !s.importeDe).every((s) => s.pecheur.id === "p-tel2") && r2.etat.sorties.length === avecSpot.sorties.length + 1 && r3.ajoutees === 0 && r3.etat.sorties.length === r2.etat.sorties.length);
+  t("AC-P8-05, AC-P9-01 : le journal d'un autre reste à part et ne change aucune note", (() => { const q = J.importer(garni, complet, "autre"); return q.autre && q.etat.sorties.filter((s) => s.importeDe).length === n && notes(q.etat) === notes(garni) && q.etat.spots.length === 0; })());
+  t("JRN-04, PF-16 : fichier partagé : les spots sans position sont nommés, jamais perdus sans un mot (CT-06)", J.importer(efface, partage, "moi").sansPosition.join() === "Mon coin" && J.importer(avecSpot, partage, "moi").sansPosition.length === 0 && J.importer(avecSpot, partage, "moi").etat.spots[0].lat === 48.1);
+  let p = J.demarrer(vide(), { spotId: "a", zone: "A", instantane: null, prevues: null }, T0, alea); const ids = p.sorties[0].id; p = J.ajouterPrise(p, ids, {}, T0 + 6e5, alea); p = J.arreter(p, ids, T0 + 36e5);
+  const zero = J.bilan(p, ids, 0, T0 + 37e5), sans = J.retirerPrise(zero, ids, zero.sorties[0].prises[0].id, T0 + 38e5), bred = J.bilan(sans, ids, 0, T0 + 39e5);
+  t("JRN-01 : une prise notée l'emporte sur un « 0 » ; retirée, le bilan est à redire, puis la bredouille s'enregistre (CT-26)", zero.sorties[0].issue === "capture" && zero.sorties[0].nombre === 1 && sans.sorties[0].issue === "resultat_inconnu" && sans.sorties[0].nombre === null && !sans.sorties[0].bilanConfirme && bred.sorties[0].issue === "sans_capture");
+  const V2s = [{ id: "moi-abcd1234", name: "Mon poste", lat: 48.33, lon: -4.3, water: 90, type: "anse", phase: "montant", danger: 3, createdAt: 1, updatedAt: 1, futur: { a: 1 } }, { id: "moi-x", name: "Effacé", lat: 48, lon: -4, deleted: true }];
+  const textes = { "bar:myspots:logonna-daoulas": JSON.stringify(V2s), "bar:journal:logonna-daoulas": JSON.stringify([{ id: 9, spotId: "moi-abcd1234", spotName: "Mon poste", date: "2026-07-14", heure: "06:30", duree: 2, fish: 1 }]) }, avant = JSON.stringify(textes), m = J.reprendreV2(vide(), textes), sp = m.etat.spots[0];
+  t("T-MIG-01, OFF-04 : migration V2 → V3 sans perte : spots ajoutés avec leur identifiant et leur position, sorties qui les citent, entrées d'origine gardées, clés V2 intactes", m.spots === 1 && sp.id === "moi-abcd1234" && sp.lat === 48.33 && sp.type === "abri" && sp.moments.join() === "montante" && JSON.stringify(sp.origineV2) === JSON.stringify(V2s[0]) && m.etat.sorties[0].spotId === sp.id && JSON.stringify(textes) === avant);
+  t("T-MIG-01 : relue, la migration n'ajoute rien ; un spot retiré en V3 ne revient pas", J.reprendreV2(m.etat, textes).spots === 0 && J.reprendreV2(J.retirerSpot(m.etat, sp.id), textes).etat.spots.length === 0);
+  const f = ficheDe(sp, [], null); t("T-MIG-01, SEC-02 : le poste dit « engagé » le reste ; tout le reste de la sécurité reste inconnu, jamais au vert", lireFiche(f).engagement === 3 && lireFiche(f).accesMaree === null && lireFiche(f).fermetureOfficielle === null);
 }
 // ——— Migrations de schéma (OFF-04) ———
 {

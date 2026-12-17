@@ -37,7 +37,7 @@ async function transaction(mode, f) {
 export function textesActuels() {
   /** @type {Record<string, string | null>} */
   const t = {};
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith("bar:journal:") || k === "bar:offshore:trips")) t[k] = localStorage.getItem(k); } } catch { /* stockage refusé */ }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith("bar:journal:") || k.startsWith("bar:myspots:") || k === "bar:offshore:trips")) t[k] = localStorage.getItem(k); } } catch { /* stockage refusé */ }
   return t;
 }
 /**

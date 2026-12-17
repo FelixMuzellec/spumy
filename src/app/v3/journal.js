@@ -3,6 +3,7 @@
 // Le stockage est dans journal-stock.js ; aucune horloge lue ici (l'heure est passée en argument).
 import { forceBeaufort } from "../../bord/v3/favorabilite.js";
 import { ajuster } from "../../bord/v3/ajustement.js";
+import { depuisV2 } from "./mes-spots.js";
 
 export const SCHEMA = "spumy-journal", VERSION = 1, VERSION_MODELE = "bord-v3";
 export const ISSUES = /** @type {const} */ (["capture", "sans_capture", "resultat_inconnu", "incomplete", "annulee", "absence_saisie"]);
@@ -38,12 +39,12 @@ export const EFFORT_COURT_MIN = 15;
  * @property {string} misAJour
  * @property {any} [origineV2] entrée d'origine du journal actuel, gardée telle quelle
  */
-/** @typedef {{ schema: string, version: number, pecheur: { id: string, nom: string }, sorties: Entree[], remises: Record<string, string>, versionsAjustement: any[], spots: any[], nomDemande: boolean }} Etat */
+/** @typedef {{ schema: string, version: number, pecheur: { id: string, nom: string }, sorties: Entree[], remises: Record<string, string>, versionsAjustement: any[], spots: any[], spotsRetires: string[], nomDemande: boolean }} Etat */
 
 const iso = (/** @type {number} */ ms) => new Date(ms).toISOString();
 const id = (/** @type {number} */ ms, /** @type {() => number} */ alea) => `s-${ms.toString(36)}${Math.floor(alea() * 1679616).toString(36).padStart(4, "0")}`;
 /** Journal vide. @param {() => number} [alea] @returns {Etat} */
-export const etatVide = (alea = Math.random) => ({ schema: SCHEMA, version: VERSION, pecheur: { id: `p-${Math.floor(alea() * 2176782336).toString(36)}`, nom: "" }, sorties: [], remises: {}, versionsAjustement: [], spots: [], nomDemande: false });
+export const etatVide = (alea = Math.random) => ({ schema: SCHEMA, version: VERSION, pecheur: { id: `p-${Math.floor(alea() * 2176782336).toString(36)}`, nom: "" }, sorties: [], remises: {}, versionsAjustement: [], spots: [], spotsRetires: [], nomDemande: false });
 
 /**
  * Journal enregistré par une version antérieure → forme d'aujourd'hui (OFF-04) : chaque rubrique absente prend sa valeur vide,
@@ -109,6 +110,16 @@ export function ajouterPrise(etat, idS, p, ms, alea = Math.random) {
   return changer(etat, idS, (s) => { const prises = [...s.prises, prise], bars = prises.filter((x) => x.espece === "bar").length;
     return corrigee(s, { prises, ...(s.nombre != null ? { nombre: Math.max(s.nombre, bars), issue: Math.max(s.nombre, bars) ? "capture" : s.issue } : s.fin ? { issue: "capture" } : {}) }, ms); });
 }
+/** Prise notée par erreur, retirée (CT-26) : le nombre de bars baisse avec elle ; s'il n'en reste aucun, le bilan est à redire, jamais supposé. @param {Etat} etat @param {string} idS @param {string} idP @param {number} ms @returns {Etat} */
+export const retirerPrise = (etat, idS, idP, ms) => changer(etat, idS, (s) => {
+  const p = s.prises.find((x) => x.id === idP); if (!p) return s;
+  const prises = s.prises.filter((x) => x.id !== idP); if (p.espece !== "bar") return corrigee(s, { prises }, ms);
+  const bars = prises.filter((x) => x.espece === "bar").length, n = s.nombre == null ? null : Math.max(bars, s.nombre - 1);
+  if (n ? n > 0 : bars > 0) return corrigee(s, { prises, nombre: n, issue: "capture" }, ms);
+  return corrigee(s, { prises, nombre: null, bilanConfirme: false, issue: s.fin ? "resultat_inconnu" : "incomplete" }, ms);
+});
+/** Retire un spot ajouté ; un spot repris de l'application actuelle ne revient pas à l'ouverture suivante. @param {Etat} etat @param {string} id @returns {Etat} */
+export const retirerSpot = (etat, id) => ({ ...etat, spots: etat.spots.filter((s) => s.id !== id), spotsRetires: [...new Set([...(etat.spotsRetires ?? []), id])] });
 /** Sortie passée, durée déclarée (D1 refusé : elle compte comme les autres, T-JRN-04). @param {Etat} etat @param {{ spotId: string | null, zone: string, debut: string, fin: string, nombre: number | null, instantane: Instantane | null, prevues: any, notes?: string }} o @param {number} ms @param {() => number} [alea] @returns {Etat} */
 export function saisirPassee(etat, o, ms, alea = Math.random) {
   const effort = (Date.parse(o.fin) - Date.parse(o.debut)) / 6e4;
@@ -245,18 +256,20 @@ function depuisV2Bateau(e, etat) {
 }
 /**
  * Ajoute au journal V3 les sorties du journal actuel qui n'y sont pas encore. `lire` rend les textes du stockage actuel,
- * jamais modifiés. Une sortie corrigée depuis en V3 garde sa correction. @param {Etat} etat @param {Record<string, string | null>} textes
+ * jamais modifiés ; ses spots ajoutés (`bar:myspots:…`) viennent avec elles. Une sortie corrigée depuis en V3 garde sa correction. @param {Etat} etat @param {Record<string, string | null>} textes
  */
 export function reprendreV2(etat, textes) {
   const connus = new Set(etat.sorties.map((s) => s.id)), ajout = [], illisibles = [];
+  const spotsConnus = new Set([...etat.spots.map((s) => s.id), ...(etat.spotsRetires ?? [])]), spots = [];
   for (const [cle, texte] of Object.entries(textes)) {
     if (!texte) continue;
     let l; try { l = JSON.parse(texte); } catch { l = null; }
     if (!Array.isArray(l)) { illisibles.push(cle); continue; }
+    if (cle.startsWith("bar:myspots:")) { for (const r of l) { const s = depuisV2(r); if (s && !spotsConnus.has(s.id)) { spotsConnus.add(s.id); spots.push(s); } } continue; }
     const guide = cle.replace(/^bar:journal:/, "");
     for (const e of l) { const s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); if (s && !connus.has(s.id)) { connus.add(s.id); ajout.push(s); } }
   }
-  return { etat: ajout.length ? { ...etat, sorties: [...etat.sorties, ...ajout] } : etat, ajoutees: ajout.length, illisibles };
+  return { etat: ajout.length || spots.length ? { ...etat, sorties: [...etat.sorties, ...ajout], spots: [...etat.spots, ...spots] } : etat, ajoutees: ajout.length, spots: spots.length, illisibles };
 }
 
 // ——— Export, import, effacement (P9, P12) ———
@@ -273,11 +286,23 @@ export function lireExport(texte) {
   if (d?.schema !== SCHEMA || !Array.isArray(d.sorties) || !d.pecheur?.id) throw new Error("Ce fichier n'est pas un export du journal SPUMY.");
   if (!Number.isInteger(d.version) || d.version > VERSION) throw new Error("Fichier fait par une version plus récente de SPUMY : mets d'abord l'application à jour.");
   const valide = (/** @type {any} */ s) => s && typeof s.id === "string" && ISSUES.includes(s.issue) && Number.isFinite(Date.parse(s.debut)) && Array.isArray(s.prises) && Array.isArray(s.pauses) && s.pecheur?.id && s.conditions;
-  return { pecheur: { id: String(d.pecheur.id), nom: String(d.pecheur.nom ?? "") }, sorties: /** @type {Entree[]} */ (d.sorties.filter(valide)), ecartees: d.sorties.length - d.sorties.filter(valide).length, versionsAjustement: Array.isArray(d.versionsAjustement) ? d.versionsAjustement : [], remises: d.remises ?? {}, spots: Array.isArray(d.spotsPersonnels) ? d.spotsPersonnels.filter((/** @type {any} */ s) => Number.isFinite(s?.lat) && Number.isFinite(s?.lon)) : [] };
+  const persos = Array.isArray(d.spotsPersonnels) ? d.spotsPersonnels : [], place = (/** @type {any} */ s) => Number.isFinite(s?.lat) && Number.isFinite(s?.lon);
+  return { pecheur: { id: String(d.pecheur.id), nom: String(d.pecheur.nom ?? "") }, sorties: /** @type {Entree[]} */ (d.sorties.filter(valide)), ecartees: d.sorties.length - d.sorties.filter(valide).length, versionsAjustement: Array.isArray(d.versionsAjustement) ? d.versionsAjustement : [], remises: d.remises ?? {}, spots: persos.filter(place), sansPosition: persos.filter((/** @type {any} */ s) => !place(s)).map((/** @type {any} */ s) => ({ id: String(s?.id ?? ""), nom: String(s?.nom ?? "") })) };
 }
-/** Import sans perte : son propre export complète le journal ; celui d'un autre reste à part (`importeDe`). Entre deux versions d'une sortie, la plus récente est gardée. @param {Etat} etat @param {ReturnType<typeof lireExport>} d @returns {{ etat: Etat, ajoutees: number, autre: boolean }} */
-export function importer(etat, d) {
-  const vierge = etat.sorties.length === 0 && !etat.pecheur.nom, autre = d.pecheur.id !== etat.pecheur.id && !vierge, par = new Map(etat.sorties.map((s) => [s.id, s]));
+/** À qui est ce fichier ? Après un effacement ou sur un autre téléphone, l'identifiant de l'appareil n'est plus celui du fichier : seule la personne le sait (CT-06). @param {Etat} etat @param {{ pecheur: { id: string } }} d */
+export const aDemander = (etat, d) => d.pecheur.id !== etat.pecheur.id;
+/**
+ * Import sans perte. `qui` : « moi » (ma propre sauvegarde : elle complète le journal, et je peux la corriger) ou « autre » (gardée à part,
+ * `importeDe`, sans effet sur mes notes). Le même appareil n'a rien à dire. Entre deux versions d'une sortie, la plus récente est gardée. `sansPosition` :
+ * spots ajoutés que le fichier nomme sans leur position, et que l'appareil n'a pas. @param {Etat} etat @param {ReturnType<typeof lireExport>} fichier @param {"moi" | "autre"} [qui] @returns {{ etat: Etat, ajoutees: number, autre: boolean, sansPosition: string[] }}
+ */
+export function importer(etat, fichier, qui) {
+  const autre = aDemander(etat, fichier) && qui !== "moi";
+  // Ma sauvegarde sur un appareil qui n'a encore aucune sortie à moi : il reprend mon identifiant ; sinon mes sorties prennent celui de l'appareil.
+  const neuf = !autre && !etat.sorties.some((s) => !s.importeDe), moi = autre ? etat.pecheur : { id: neuf ? fichier.pecheur.id : etat.pecheur.id, nom: etat.pecheur.nom || fichier.pecheur.nom };
+  const mien = (/** @type {Entree} */ s) => (!s.importeDe && s.pecheur.id === fichier.pecheur.id ? { ...s, pecheur: { id: moi.id, nom: moi.nom || s.pecheur.nom } } : s);
+  const d = autre ? fichier : { ...fichier, sorties: fichier.sorties.map(mien), versionsAjustement: fichier.versionsAjustement.map((/** @type {any} */ v) => (v.pecheur === fichier.pecheur.id ? { ...v, pecheur: moi.id } : v)) };
+  const par = new Map(etat.sorties.map((s) => [s.id, s]));
   let ajoutees = 0;
   for (const s of d.sorties) {
     if (autre && s.importeDe) continue; // jamais les sorties d'un tiers
@@ -286,10 +311,11 @@ export function importer(etat, d) {
     if (!a || a.version < x.version || (a.version === x.version && a.misAJour < x.misAJour)) par.set(k, x);
   }
   const sorties = [...par.values()];
-  if (autre) return { etat: { ...etat, sorties }, ajoutees, autre };
+  if (autre) return { etat: { ...etat, sorties }, ajoutees, autre, sansPosition: [] };
   const cleV = (/** @type {any} */ v) => `${v.spotId}:${v.version}:${v.at}`, vs = new Map([...etat.versionsAjustement, ...d.versionsAjustement].map((v) => [cleV(v), v]));
   /** @type {Record<string, string>} */
   const remises = { ...d.remises, ...etat.remises }; for (const [k, v] of Object.entries(/** @type {Record<string, string>} */ (d.remises))) if (!remises[k] || v > remises[k]) remises[k] = v;
   const spots = new Map([...d.spots, ...etat.spots].map((s) => [s.id, s]));
-  return { etat: { ...etat, pecheur: vierge ? d.pecheur : etat.pecheur, sorties, versionsAjustement: [...vs.values()], remises, spots: [...spots.values()] }, ajoutees, autre };
+  const places = new Set(spots.keys());
+  return { sansPosition: d.sansPosition.filter((/** @type {{ id: string }} */ s) => !places.has(s.id)).map((/** @type {{ nom: string }} */ s) => s.nom || "sans nom"), etat: { ...etat, pecheur: moi, spotsRetires: (etat.spotsRetires ?? []).filter((x) => !places.has(x)), sorties, versionsAjustement: [...vs.values()], remises, spots: [...spots.values()] }, ajoutees, autre };
 }
