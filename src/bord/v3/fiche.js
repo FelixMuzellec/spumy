@@ -16,7 +16,7 @@
  * @property {number} lon
  * @property {Regime} regime
  * @property {boolean} regimeDeduit le régime vient du type de poste écrit dans la fiche (Confiance : domaine)
- * @property {{ texte: string, coefAuDela: number | null } | null} pleineMer poste recouvert à marée haute ou atteint à basse mer seulement ; `coefAuDela` : seulement au-dessus de ce coefficient, sourcé
+ * @property {{ texte: string, coefAuDela: number | null, coteBasseMer: boolean } | null} pleineMer `coteBasseMer` : créneaux raccourcis à la mi-marée (Félix, 17 déc. 2026, 21 h 13) ; poste recouvert à marée haute ou atteint à basse mer seulement ; `coefAuDela` : seulement au-dessus de ce coefficient, sourcé
  * @property {boolean} abriHoule abrité de la houle du large seulement (décision de Félix, 17 déc. 2026, 10 h 14) ; jamais lu par la sécurité
  * @property {boolean | null} rade inconnu en V3 (le secteur V2 n'est pas repris) : lu comme côte ouverte
  * @property {number[]} exposes
@@ -92,10 +92,10 @@ const nombreOuNul = (v) => (fini(v) ? v : null);
 
 /** Codes d'accès qu'une pleine mer pendant le créneau rend impraticables (Félix, 17 déc. 2026, 10 h 30). */
 const PLEINE_MER = /** @type {Record<string, string>} */ ({ submersible_a_pleine_mer: "poste recouvert à marée haute", praticable_a_basse_mer_seulement: "accès praticable seulement autour de la basse mer" });
-/** @param {any} r rubrique acces_maree @param {any} codes @returns {{ texte: string, coefAuDela: number | null } | null} */
+/** @param {any} r rubrique acces_maree @param {any} codes @returns {{ texte: string, coefAuDela: number | null, coteBasseMer: boolean } | null} */
 function pleineMerDe(r, codes) {
   const c = Array.isArray(codes) ? Object.keys(PLEINE_MER).find((k) => codes.includes(k)) : null;
-  return c ? { texte: PLEINE_MER[c], coefAuDela: fini(r?.quand?.coefAbove) ? r.quand.coefAbove : null } : null;
+  return c ? { texte: PLEINE_MER[c], coefAuDela: fini(r?.quand?.coefAbove) ? r.quand.coefAbove : null, coteBasseMer: r?.quand?.cote === "basse_mer" } : null;
 }
 
 /** Rubriques de sécurité de la fiche. @param {any} S @param {any} W */
@@ -173,6 +173,21 @@ export function pleineMerPendant(s, pleinesMers, debutMs, finMs) {
   const r = s.pleineMer; if (!r) return null;
   const pm = pleinesMers.find((e) => e.ms >= debutMs && e.ms <= finMs && (r.coefAuDela == null || !fini(e.coef) || e.coef > r.coefAuDela));
   return pm ? { ms: pm.ms, coef: fini(pm.coef) ? pm.coef : null, texte: r.texte } : null;
+}
+
+/**
+ * Partie de [debut, fin] plus proche de la basse mer que de la pleine mer : la plus longue, coupée à la mi-marée ; null s'il n'en reste rien
+ * (Félix, 17 déc. 2026, 21 h 13). @param {{ ms: number, type: string }[]} etales pleines et basses mers, dans l'ordre @param {number} debutMs @param {number} finMs
+ * @returns {{ debutMs: number, finMs: number } | null}
+ */
+export function partBasseMer(etales, debutMs, finMs) {
+  let r = /** @type {{ debutMs: number, finMs: number } | null} */ (null);
+  etales.forEach((e, i) => {
+    const a = etales[i - 1], z = etales[i + 1]; if (e.type !== "BM" || !a || !z) return;
+    const d = Math.max(debutMs, (a.ms + e.ms) / 2), f = Math.min(finMs, (e.ms + z.ms) / 2);
+    if (f > d && (!r || f - d > r.finMs - r.debutMs)) r = { debutMs: d, finMs: f };
+  });
+  return r;
 }
 
 /**

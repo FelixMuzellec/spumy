@@ -160,7 +160,7 @@ export function regleCourant(s) {
 /** @type {Regle} */
 export function regleIsolement(s) {
   const i = tri(s.isolement), pm = s.pleineMer;
-  if (pm) return [raison("DANGER", "isolement", `pleine mer à ${HEURE.format(pm.ms)}${pm.coef != null ? ` (coefficient ${pm.coef})` : ""} pendant le créneau : ${pm.texte}`, "fiche du poste (accès selon la marée) ; pleine mer calculée au port du poste ; Félix, 17 déc. 2026")];
+  if (pm) return [raison("DANGER", "isolement", `pleine mer à ${HEURE.format(pm.ms)}${pm.coef != null ? ` (coefficient ${pm.coef})` : ""}${pm.proche ? ", plus proche que la basse mer" : " pendant le créneau"} : ${pm.texte}`, "fiche du poste (accès selon la marée) ; pleine mer calculée au port du poste ; Félix, 17 déc. 2026")];
   if (i === true) return [raison("DANGER", "isolement", "le flot coupe le retour pendant le créneau", "fiche du poste (accès selon la marée)")];
   if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", s.contrainteMaree === true ? "contrainte de marée que rien ne situe par rapport au créneau" : "accès selon la marée inconnu", V3, true)];
   return [];

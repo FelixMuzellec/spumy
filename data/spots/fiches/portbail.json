@@ -421,6 +421,8 @@
   },
   "acces_maree": {
    "statut": "INFÉRÉ",
+   "quand": { "cote": "basse_mer" },
+   "decide_le": "2026-12-17",
    "origine": "v2",
    "valeur": [
     "praticable_a_basse_mer_seulement",

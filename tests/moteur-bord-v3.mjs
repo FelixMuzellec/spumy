@@ -273,7 +273,8 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
         if (!v3) continue;
         const tf = E.tideDay(date, sp.tidePort || E.SITE.tide.defaultPort);
         const a = E.computeWindows(sp, tf.events).map((w) => [w.startDecimal, w.coeff]).sort((x, y) => x[0] - y[0]);
-        const b = creneauxDuJour(v3, date, R).creneaux.map((c) => [c.debutDec, c.coef]).sort((x, y) => x[0] - y[0]);
+        // Les fenêtres de la fiche, avant la coupe à la mi-marée décidée pour Portbail et Régnéville (Félix, 17 déc. 2026, 21 h 13).
+        const b = creneauxDuJour({ ...v3, pleineMer: v3.pleineMer && { ...v3.pleineMer, coteBasseMer: false } }, date, R).creneaux.map((c) => [c.debutDec, c.coef]).sort((x, y) => x[0] - y[0]);
         compares++;
         // Même fenêtre : même coefficient, début à moins d'une minute (heure murale V2 contre instant V3).
         const egal = a.length === b.length && a.every((x, i) => Math.abs(x[0] - b[i][0]) < 1 / 60 && x[1] === b[i][1]);
@@ -517,7 +518,7 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   for (const s of L.filter((x) => x.pleineMer)) for (const d of jours) for (const c of evaluerJ(s, d)) { cr++;
     const pm = [-1, 0, 1].flatMap((k) => tideDay(new Date(Date.parse(`${d}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10), /** @type {any} */ (portDe(s, R)).cle, undefined, R.ports).events).filter((e) => e.type === "PM" && e.ms >= c.debutMs && e.ms <= c.debutMs + (c.finDec - c.debutDec) * 36e5 && !(s.id === "terenez" && e.coef <= 85));
     const dit = c.ev.securite.raisons.find((r) => r.regle === "isolement" && r.etat === "DANGER"), interdit = c.ev.securite.etat === "DANGER" || c.ev.securite.etat === "BLOCKED";
-    if (pm.length) { avec++; par[s.id] = (par[s.id] ?? 0) + 1; if (!dit || !interdit || !c.ev.securite.signe || !/^pleine mer à \d{2}:\d{2}/.test(dit.texte)) faux++; } else if (dit) faux++; }
+    if (pm.length) { avec++; par[s.id] = (par[s.id] ?? 0) + 1; if (!dit || !interdit || !c.ev.securite.signe || !/^pleine mer à \d{2}:\d{2}/.test(dit.texte)) faux++; } else if (dit && !s.pleineMer?.coteBasseMer) faux++; }
   function evaluerJ(/** @type {any} */ s, /** @type {string} */ d) { return M.evaluerJournee(s, d, { registre: R, serie: null, maintenantMs: Date.parse(`${d}T06:00:00Z`) }).creneaux; }
   t("SEC-04, T-SEC-01 : 30 jours : chaque créneau qui contient la pleine mer est « Non recommandé », avec son heure et le signe ; aucun autre ne l'est pour ce motif", cr > 300 && avec > 20 && faux === 0, `${avec} sur ${cr} créneaux ; ${JSON.stringify(par)} ; ${faux} faux`);
   const te = /** @type {any} */ (L.find((s) => s.id === "terenez")), gr = /** @type {any} */ (L.find((s) => s.id === "granville")), e = (/** @type {number | null} */ coef) => [{ ms: 1000, coef }];
@@ -525,6 +526,21 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("T-SEC-01 : la fiche de Térénez cite la source de ce seuil", /inférieur à 85/.test(F.find((f) => f.id === "terenez").safety.acces_maree.source_texte));
   const j = jours.find((d) => tideDay(d, /** @type {any} */ (portDe(gr, R)).cle, undefined, R.ports).events.some((x) => x.type === "PM")) ?? jours[0], pmj = tideDay(j, /** @type {any} */ (portDe(gr, R)).cle, undefined, R.ports).events.find((x) => x.type === "PM"), o = (/** @type {number} */ ms) => ({ ms, dateISO: j, heure: 12, registre: R, serie: null, maintenantMs: ms });
   t("AC-P5-01, T-SEC-01 : onglet Météo : même règle à l'heure affichée", M.securiteHeure(gr, o(Math.floor(pmj.ms / 36e5) * 36e5)).etat === "DANGER" && !M.securiteHeure(gr, o(pmj.ms + 3 * 36e5)).raisons.some((r) => /^pleine mer/.test(r.texte)));
+  // Portbail et Régnéville (Félix, 17 déc. 2026, 21 h 13 : « Raccourci la durée des créneaux dans ce cas là ») : chaque minute proposée est recomptée, à part, depuis la marée.
+  const ici = { registre: R, serie: null }, plus = (/** @type {string} */ d, /** @type {number} */ k) => new Date(Date.parse(`${d}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
+  t("CT-39 : seuls Portbail et Régnéville sont raccourcis à la mi-marée", L.filter((s) => s.pleineMer?.coteBasseMer).map((s) => s.id).join() === "portbail,regneville");
+  for (const id of ["portbail", "regneville"]) {
+    const s = /** @type {any} */ (L.find((x) => x.id === id)), port = /** @type {any} */ (portDe(s, R)).cle; let garde = 0, coupe = 0, refuse = 0, mal = 0, heures = 0;
+    for (const d of Array.from({ length: 60 }, (_, k) => plus("2026-12-17", k))) {
+      const ev = [-1, 0, 1].flatMap((k) => tideDay(plus(d, k), port, undefined, R.ports).events), ecart = (/** @type {string} */ type, /** @type {number} */ ms) => Math.min(...ev.filter((e) => e.type === type).map((e) => Math.abs(e.ms - ms))), haut = (/** @type {number} */ ms) => ecart("PM", ms) < ecart("BM", ms) - 6e4;
+      for (const c of M.evaluerJournee(s, d, { ...ici, maintenantMs: Date.parse(`${d}T06:00:00Z`) }).creneaux) {
+        const danger = c.ev.securite.raisons.some((r) => r.regle === "isolement" && r.etat === "DANGER" && /^pleine mer à \d{2}:\d{2}.*plus proche que la basse mer/.test(r.texte)) && c.ev.securite.signe, minutes = []; for (let x = c.debutMs + 6e4; x < c.finMs - 6e4; x += 3e5) minutes.push(haut(x));
+        if (c.raccourci) coupe++; if (danger) { refuse++; if (!minutes.every(Boolean)) mal++; } else { garde++; if (minutes.some(Boolean) || c.finMs - c.debutMs < 45 * 6e4) mal++; }
+      }
+      for (let h = 0; h < 24; h += 3) { const ms = Date.parse(`${d}T00:00:00Z`) + h * 36e5, x = M.securiteHeure(s, { ms, dateISO: d, heure: h + 1, ...ici, maintenantMs: ms }).raisons.some((r) => /^pleine mer/.test(r.texte)), attendu = haut(ms) || haut(ms + 36e5); if (Math.abs(ecart("PM", ms) - ecart("BM", ms)) > 3e5 && Math.abs(ecart("PM", ms + 36e5) - ecart("BM", ms + 36e5)) > 3e5) { heures++; if (x !== attendu) mal++; } }
+    }
+    t(`CT-39, SEC-04 : ${id} : 60 jours : aucun créneau gardé ne compte une minute plus proche de la pleine mer ; sans reste, « Non recommandé » avec l'heure ; même règle à l'heure de la Météo`, garde > 100 && coupe > 100 && refuse > 100 && heures > 300 && mal === 0, `${garde} gardés dont ${coupe} raccourcis, ${refuse} refusés, ${heures} heures, ${mal} faux`);
+  }
 }
 
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);

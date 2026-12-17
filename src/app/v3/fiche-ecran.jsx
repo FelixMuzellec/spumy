@@ -47,6 +47,7 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
         <Jauge fav={v.fav} />
         <JaugeConfiance c={v.confiance} />
         <p><b>Fenêtre</b> : <span className="num">{v.fenetre.replace(/^Fenêtre (?=non)/, "")}</span></p>
+        {v.creneaux.some((c) => c.raccourci) && <p className="meta raccourci-v3">Créneaux raccourcis à la mi-marée : l'accès au poste ne se fait qu'autour de la basse mer.</p>}
         <p><b>Route</b> : {sansPosition ? <>inconnue : <button className="lien-v3" onClick={ouvrirPosition}>choisis une position</button></> : v.trajet}</p>
       </div>
       {photo && <figure className="photo-fiche"><Photo id={photo} sizes={TAILLES_CARTE} lazy /><figcaption className="rc-illus">Illustration</figcaption></figure>}
@@ -57,7 +58,7 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
         <ul className="list">{v.creneaux.map((c) => {
           const n = A.niveauPublication({ affichage: c.ev.affichage, horsPlage: c.ev.favorabilite.horsPlage, securite: c.ev.securite.etat });
           const f = A.favorabilite({ niveau: n, valeur: favorabiliteAffichee(c.ev, v.ajustement).valeur ?? c.ev.favorabilite.bas, bas: c.ev.favorabilite.bas, haut: c.ev.favorabilite.haut });
-          return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}</span></li>;
+          return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}{c.raccourci ? " · raccourci" : ""}</span></li>;
         })}</ul></details>
       <Terrain key={v.id} fiche={fiche} sources={sources} />
       <Leurres v={v} fiche={fiche} spot={spot} serie={serie} info={info} jour={jour} />

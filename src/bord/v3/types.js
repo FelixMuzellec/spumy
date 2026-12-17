@@ -44,7 +44,7 @@
  * @property {number | null} [engagement] 1 à 3
  * @property {NombreOuInconnu} [coefMaxDur]
  * @property {boolean | null} [isolement]
- * @property {{ ms: number, coef: number | null, texte: string } | null} [pleineMer] pleine mer du créneau sur un poste qu'elle recouvre (Félix, 17 déc. 2026, 10 h 30)
+ * @property {{ ms: number, coef: number | null, texte: string, proche?: boolean } | null} [pleineMer] pleine mer du créneau sur un poste qu'elle recouvre (Félix, 17 déc. 2026, 10 h 30)
  * @property {boolean} [contrainteMaree] la fiche connaît une contrainte de marée, sans que rien ne la situe (04 § 5)
  * @property {boolean | null} [nuit]
  * @property {string[] | string} [consignesActives]
@@ -108,7 +108,7 @@
 /** @typedef {Partial<Record<string, boolean>>} Declencheurs */
 
 /** @typedef {{ securite: Securite, favorabilite: Favorabilite, confiance: Confiance, affichage: string }} Evaluation */
-/** `debutDec`, `finDec` : heures de Paris du jour noté, négatives ou au-delà de 24 quand le créneau passe minuit. @typedef {{ creneau: string, ev: Evaluation, debutMs?: number, finMs?: number, debutDec?: number, finDec?: number }} CreneauEvalue */
+/** `debutDec`, `finDec` : heures de Paris du jour noté, négatives ou au-delà de 24 quand le créneau passe minuit. @typedef {{ creneau: string, ev: Evaluation, raccourci?: boolean, debutMs?: number, finMs?: number, debutDec?: number, finDec?: number }} CreneauEvalue */
 
 /**
  * Spot prêt pour le classement (résumé d'un spot).

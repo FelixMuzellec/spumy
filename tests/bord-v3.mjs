@@ -1122,6 +1122,16 @@ for (const [quoi, hash, vue, max, o] of [["Météo 390 × 844, alerte de vent fo
   t("fiche sans position : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
+// Portbail et Régnéville : créneaux raccourcis à la mi-marée, dits à l'écran (Félix, 17 déc. 2026, 21 h 13 ; CT-39).
+for (const scheme of /** @type {const} */ (["light", "dark"])) for (const id of ["portbail", "regneville"]) {
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { hash: `#spot=${id}`, heure: "2026-12-24T06:00:00Z", scheme });
+  await page.waitForSelector(".raccourci-v3", { timeout: 15000 }).catch(() => null); await page.click("text=/^Créneaux du jour/").catch(() => null);
+  const l = await page.$$eval("details[open] .lrow", (e) => e.map((x) => x.textContent)), dit = await page.textContent(".raccourci-v3").catch(() => "");
+  t(`CT-39 : ${id}, ${scheme} : créneau raccourci dit, créneau d'avant pleine mer « Non recommandé »`, /raccourcis à la mi-marée/.test(dit) && l.filter((x) => / · raccourci$/.test(x)).length === 2 && l.filter((x) => /^(04:|17:).*Non recommandé/.test(x)).length === 2, l.join(" | "));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `fiche-${id}-raccourci-${scheme}.png`), fullPage: true });
+  await ctx.close();
+}
+
 // Hors ligne : bandeau lisible, rien sous la barre d'onglets (AC-P13-04, CT-13).
 for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "light"], ["320 × 568, foncé", { width: 320, height: 568 }, "dark"]]) {
   const { ctx, page } = await ouvrir(vue, { geo: true, scheme }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await aller(page, "carte", 500); await aller(page, "meteo", 500); await ctx.setOffline(true); await page.waitForTimeout(400);

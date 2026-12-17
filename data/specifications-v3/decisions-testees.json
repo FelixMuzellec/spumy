@@ -35,6 +35,11 @@
       "gardes": [
         ["tests/grammage-v3.mjs", "nœud"]
       ]
+    },
+    {
+      "decision": "Portbail et Régnéville : créneaux raccourcis à la mi-marée, « Non recommandé » s'il n'en reste rien",
+      "journal": "Félix, 17 déc. 2026, 21 h 13 (heure de lecture par Claude) : « Raccourci la durée des créneaux dans ce cas là. »",
+      "gardes": [["tests/moteur-bord-v3.mjs", "aucun créneau gardé ne compte une minute plus proche de la pleine mer"], ["tests/bord-v3.mjs", "créneau raccourci dit, créneau d'avant pleine mer « Non recommandé »"]]
     }
   ]
 }
