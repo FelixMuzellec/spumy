@@ -1,9 +1,10 @@
 // Phase 10 V3 — aide au grammage (src/app/v3/grammage.js ; spécification docs/specifications-v3/09-AIDE-GRAMMAGE.md, AG-01 à AG-09).
 // Usage : node tests/grammage-v3.mjs
+import { noter } from "./controles.mjs";
 import { COURANT, SOURCE, grammage } from "../src/app/v3/grammage.js";
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const g = (x) => grammage({ profondeurM: 3, courantKn: 0.5, technique: "lineaire", vent: "calme", volume: "moyen", ...x });
 
 t("AG-01 : sans profondeur ni courant, aucun repère : ce qui manque est dit", grammage({}).etat === "incomplet" && grammage({}).manque.length === 2 && grammage({}).reperes.length === 0);

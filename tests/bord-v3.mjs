@@ -5,6 +5,7 @@
 // (refus de la géolocalisation : saisie ouverte, rien d'inventé), POS-03 (coordonnées collées, recherche IGN), fiche
 // et « Pourquoi ? », ancre inconnue, aucun défilement horizontal (320 à 1 280 px), axe-core (deux thèmes).
 // Usage : node scripts/build-bord-v3.mjs && node tests/bord-v3.mjs [--captures <dossier>]
+import { noter } from "./controles.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +25,7 @@ const ORIGINE = `http://127.0.0.1:${server.address().port}`;
 const BASE = `${ORIGINE}/bord-v3/index.html`;
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 /** Réponses simulées : temps calme et complet ; IGN : isochrone large, itinéraire de 20 min, géocodage de Brest. */
 const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
@@ -248,7 +249,7 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     const h1 = await page.$eval("h1", (e) => { const b = e.getBoundingClientRect(); return b.bottom <= innerHeight && !/\d{2}:\d{2}/.test(e.textContent); });
     t(`T-AFF-11 ${nom} : phrase de synthèse visible sans défiler, sans heure promise`, h1);
   }
-  t(`AC-UX-05 ${nom} : aucun terme interdit à l'écran`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`AC-UX-05, T-AFF-04 ${nom} : aucun terme interdit à l'écran`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
   t(`AC-UX-08 ${nom} : chaque photo marquée « Illustration »`, (await page.$$eval("img[src*='/photos/']", (l) => l.length)) <= (tx.match(/Illustration/g) || []).length);
   t(`${nom} : aucun défilement horizontal`, await sansDefilementHorizontal(page));
   t(`${nom} : vigilance « non lue » écrite, jamais « aucune vigilance »`, /Vigilance non lue/.test(tx) && !/aucune vigilance/i.test(tx));
@@ -291,10 +292,10 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
     const cmp = await page.evaluate(() => ({ cols: document.querySelectorAll(".comparer-v3 thead th").length, lignes: [...document.querySelectorAll(".comparer-v3 tbody th")].map((e) => e.textContent).join(), res: document.querySelector(".cmp-res")?.textContent ?? "" }));
     t("T-CMP-01, AC-P6-01, AC-P6-02 : comparaison depuis la fiche : sécurité, Favorabilité, Confiance, horaires, route ; écart ou « Avantage non établi » avec sa raison, sans verdict", cmp.cols === 3 && /Sécurité,Favorabilité,Confiance,Horaires,Route/.test(cmp.lignes)
       && (/min de route pour [+−]\d+ points de Favorabilité/.test(cmp.res) || /Avantage non établi\S/.test(cmp.res)) && !/vaut le détour|recommandé :/i.test(cmp.res), JSON.stringify(cmp));
-    t("AC-UX-05 comparaison : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+    t("AC-UX-05, T-AFF-04 comparaison : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
     await page.goto(urlFiche); await page.waitForSelector("text=Pourquoi ?");
     await page.$$eval("details", (l) => l.forEach((d) => { d.open = true; }));
-    t("AC-UX-05 fiche : aucun terme interdit, toutes rubriques ouvertes", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+    t("AC-UX-05, T-AFF-04 fiche : aucun terme interdit, toutes rubriques ouvertes", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
     await page.goto(`${BASE}#spot=inconnu-xyz`);
     await page.waitForSelector("text=Spot introuvable");
     t("ancre d'un spot inconnu : « Spot introuvable », jamais un autre spot", true);
@@ -447,7 +448,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   // Autres zooms : vues passées (position, puis cadrage), deux écrans au plus chacun ; la machine de CI peut en compter deux.
   const parZ = Object.entries(tq.reduce((a, q) => ({ ...a, [q.z]: (a[q.z] ?? 0) + 1 }), {})).filter(([z]) => Number(z) !== zA).map(([, n]) => n);
   t(`T-MAP-01 ${nom} : tuiles Plan IGN de la vue seulement, aucun préchargement`, tq.some((q) => q.z === zA) && horsVue.length === 0 && parZ.every((n) => n <= 2 * maxTuiles), `${tq.length} tuiles, ${horsVue.length} hors de la vue, autres zooms ${parZ}, ${2 * maxTuiles} au plus chacun`);
-  t(`AC-UX-05 ${nom} : aucun terme interdit sur la Carte`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`AC-UX-05, T-AFF-04 ${nom} : aucun terme interdit sur la Carte`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
   t(`${nom} Carte : aucun défilement horizontal`, await sansDefilementHorizontal(page));
   if (CAP) await page.screenshot({ path: path.join(CAP, `carte-${vue.width}.png`) });
   if (nom === "390 × 844") {
@@ -493,7 +494,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         await page.waitForTimeout(30);
       }
     }
-    t("T-AFF-09 : chaque spot visible atteint en un toucher, ou deux par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk === zTot, `${zOk}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
+    t("T-AFF-09, AC-UX-10 : chaque spot visible atteint en un toucher, ou deux par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk === zTot, `${zOk}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
     await page.click('[aria-label="Vue d\'ensemble"]', { force: true });
     await page.waitForTimeout(300);
     // C-25, T-RTE-04 : bulle d'un spot sans point d'accès : « jusqu'au poste » ; avec accès : sans cette mention.
@@ -624,7 +625,7 @@ for (const [nom, vue, o] of /** @type {any} */ ([["390 × 844", { width: 390, he
   t(`T-MET-03, AC-P5-02 Météo ${nom} : la formule écrite redonne la note affichée, ou aucune somme n'est écrite`, fo.d === "sans-somme" ? !/Somme des points/.test(fo.t) && /Inconnus/.test(fo.t) : !!m && Math.round(nb(m[1]) * nb(m[2])) === Number(m[3]) && fo.t.includes(`${m[3]}/100`), fo.t.slice(0, 200));
   t(`MET-05 Météo ${nom} : chaque critère : sens en mots, raison du jour, règle, niveau de preuve et source`, await page.$$eval(".w6-row[data-critere]", (l) => l.length === 5 && l.filter((e) => e.dataset.critere !== "presence").every((e) => /Favorable|Défavorable|Neutre|Inconnu/.test(e.querySelector(".eff")?.textContent ?? "")) && l.every((e) => /Ce jour-là/.test(e.textContent) && /Règle générale/.test(e.textContent) && /niveau \d/.test(e.textContent) && /Source|http/.test(e.innerHTML))));
   t(`MET-05 Météo ${nom} : pression, pluie, ciel, courant : affichés « sans effet sur la note »`, ["Rafales", "Houle", "Pression", "Pluie", "Ciel", "Courant"].every((x) => new RegExp(`${x} · `).test(tx)) && /Affichés, sans effet sur la note/.test(tx));
-  t(`AC-UX-05 Météo ${nom} : aucun terme interdit`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`AC-UX-05, T-AFF-04 Météo ${nom} : aucun terme interdit`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
   t(`Météo ${nom} : aucun défilement horizontal, aucun tiers, aucune erreur`, await sansDefilementHorizontal(page) && tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   // Hors ligne : la dernière prévision reste, avec son âge ; rien n'est dit « en direct » (MET-04, OFF-03).
   await ctx.setOffline(true); await page.waitForTimeout(300);
@@ -750,7 +751,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   t(`T-JRN-05, T-JRN-04 ${nom} : sortie passée gardée avec sa durée et la prévision archivée de son jour`, p?.effortMin === 150 && p.nombre === 1 && /archivée/.test(p.conditions.prevues?.modele ?? "") && p.instantane?.origine === "archive", JSON.stringify(p?.conditions));
   tx = await texte(page);
   t(`JRN-06 ${nom} : les notes face aux sorties : aucune conclusion, ce qui manque est dit`, /Pas encore de conclusion : il manque \d+ sorties complètes/.test(tx));
-  t(`AC-UX-05 Journal ${nom} : aucun terme interdit`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
+  t(`AC-UX-05, T-AFF-04 Journal ${nom} : aucun terme interdit`, termesInterdits(tx).length === 0, termesInterdits(tx).join());
   t(`Journal ${nom} : aucun défilement horizontal`, await sansDefilementHorizontal(page));
   if (CAP) await page.screenshot({ path: path.join(CAP, `journal-${vue.width}.png`), fullPage: true });
   // Export : la même action dans le Journal et dans Profil (D-15, AC-P12-01).
@@ -833,10 +834,10 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
     await page.waitForTimeout(r === "#home" || r === "#carte" ? 2500 : 400);
     ko.push(...(await mesure()).map((x) => `${r} ${x}`));
   }
-  t("T-ACC-08 : mode plein soleil : 16 px et 7:1 au moins sur les six onglets", ko.length === 0, [...new Set(ko)].slice(0, 12).join(" | "));
+  t("T-ACC-08, AC-UX-11 : mode plein soleil : 16 px et 7:1 au moins sur les six onglets", ko.length === 0, [...new Set(ko)].slice(0, 12).join(" | "));
   await page.reload();
   await page.waitForSelector(".nav a");
-  t("T-ACC-08 : le mode plein soleil est gardé au rechargement", await page.evaluate(() => document.documentElement.hasAttribute("data-soleil")));
+  t("T-ACC-08, AC-UX-11 : le mode plein soleil est gardé au rechargement", await page.evaluate(() => document.documentElement.hasAttribute("data-soleil")));
   t("plein soleil : aucune erreur", erreurs.length === 0, erreurs.join(" | "));
   await ctx.close();
 }
@@ -857,7 +858,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   t("AG-04 : 1,5 nœud : deux repères, « entre » le faible et le soutenu", (tx.match(/g pour commencer/g) || []).length === 2 && /entre le courant faible/.test(tx));
   await page.getByLabel("Courant (nœuds)").fill("5");
   t("AG-05 : 5 nœuds : aucun repère, l'écran le dit", /Au-delà de 4 nœuds/.test(await texte(page)) && !/g pour commencer/.test(await texte(page)));
-  t("AC-UX-05 Grammage : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
+  t("AC-UX-05, T-AFF-04 Grammage : aucun terme interdit", termesInterdits(await texte(page)).length === 0, termesInterdits(await texte(page)).join());
   t("Grammage : aucun défilement horizontal, aucun tiers, aucune erreur", await sansDefilementHorizontal(page) && tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
 }

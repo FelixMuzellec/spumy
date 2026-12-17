@@ -1,13 +1,14 @@
 // Phase 10 V3 — accessibilité et rendu de l'application BORD sur chaque écran (UX-06, MAP-07, UX-07 ; AC-UX-02, AC-UX-03,
 // AC-UX-04, AC-UX-07 ; T-ACC-01, 02, 03, 06 ; T-VIS-01, T-VIS-02 ; T-AFF-10 ; T-NAV-01). Chromium, services simulés.
 // Usage : node scripts/build-bord-v3.mjs && node tests/acces-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { contexte, geolocaliser, root, servir } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const { s, origine } = servir(), browser = await chromium.launch(), AXE = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
 const BASE = `${origine}/bord-v3/index.html`, LARGEURS = [[320, 568], [375, 812], [390, 844], [1280, 800]];
 const aller = async (page, h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForFunction(() => !document.querySelector('main > [aria-busy="true"]'), null, { timeout: 20000 }); await page.waitForTimeout(250); if (/carte|meteo/.test(h)) await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); };

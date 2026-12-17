@@ -98,6 +98,8 @@ const ESSAIS = [
   ["seuil fixé sans justification", "seuil et origine du seuil", () => remplacer("tests/pare-feux/kpis.mjs", /seuilSource: "fixé", justification: "[^"]*"/, "seuilSource: \"fixé\"")],
   // Contrôle de clôture renforcé (PF-46, PF-52 ; Félix, 11 déc. 2026) : chaque point a son essai.
   ["phase 10 déclarée terminée malgré ses écarts", "clôture de la phase 10 refusée", () => ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**, en attente de la validation de Félix.\n")],
+  ["critère nommé par aucun contrôle réussi (cité en commentaire seulement, CT-22)", "T-MOT-01 : cité dans", () => { ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**.\n");
+    const r = JSON.parse(lire("docs/rapports/v3/PHASE-10-RESULTATS.json")); for (const x of Object.values(r.suites)) delete x.controles?.["T-MOT-01"]; ecrire("docs/rapports/v3/PHASE-10-RESULTATS.json", JSON.stringify(r)); }],
   ["phase 10 dite validée dans la continuité malgré ses écarts", "clôture de la phase 10 refusée", () => remplacer("SPUMY_AUDIT_CONTINUITY.md", /^\| 10\. Implémentation BORD \| [^|]*\|/m, "| 10. Implémentation BORD | VALIDATED (essai) |")],
   ["écart reporté sans décision de Félix au journal", "POS-01 : report invoqué sans ligne datée de Félix", () => { remplacer("data/specifications-v3/perimetre-phase-10.json", '"reports": {', '"reports": { "POS-01": "report écrit par la session",'); ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**\n"); }],
   ["registre des écarts non régénéré", "registre des écarts de la phase 10 à jour", () => ajouter("docs/rapports/v3/PHASE-10-ECARTS.md", "\n| POS-99 | ajout à la main |\n")],

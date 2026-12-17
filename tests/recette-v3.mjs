@@ -4,13 +4,14 @@
 // CR-05 et CR-06 (essai dehors, téléphones réels) et CR-08 (jeton de sauvegarde) sont humains ou reportés par Félix le
 // 16 déc. 2026 : cette suite vérifie que le report est écrit, jamais qu'ils sont faits.
 // Usage : node scripts/build-bord-v3.mjs && node tests/recette-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { contexte, geolocaliser, root, servir } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const { s, origine } = servir(), browser = await chromium.launch(), BASE = `${origine}/bord-v3/index.html`;
 const texte = (p) => p.evaluate(() => document.body.innerText);
 const lire = (f) => fs.readFileSync(path.join(root, f), "utf8");

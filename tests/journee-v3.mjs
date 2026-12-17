@@ -3,6 +3,7 @@
 // Tests : MAP-04 (liste, groupes et compteurs concordent), REC-05 et REC-07, T-AFF-01 (même rendu sur toutes les
 // surfaces), T-AFF-06 (un seul chiffre), T-AFF-07 (Top vide), POS-06 (la position change la liste), AC-UX-05.
 // Usage : node tests/journee-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +14,7 @@ import { bande24h, cartesHome, compteurs, heuresCouvertes, journeeBord, phrase }
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 const dossier = path.join(racine, "data/spots/fiches");
 const spots = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8"))));

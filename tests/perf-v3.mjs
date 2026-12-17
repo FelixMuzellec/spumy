@@ -5,11 +5,12 @@
 // En-tête de cache : celui de GitHub Pages (max-age=600), où l'application est publiée. Avec « no-store », le Chromium de la CI
 // rechargeait la photo du préchargement (534 Ko comptés au lieu de 337, 16 déc. 2026) ; un fichier demandé deux fois est nommé.
 // Usage : node scripts/build-bord-v3.mjs && node tests/perf-v3.mjs
+import { noter } from "./controles.mjs";
 import { chromium } from "playwright";
 import { contexte, geolocaliser, servir, TUILE } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const { s, origine } = servir("max-age=600"), browser = await chromium.launch(), med = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 const OBS = () => { window.__p = { lcp: 0, cls: 0, longs: [], el: "" }; new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__p.lcp = e.startTime; window.__p.el = e.element?.className || e.element?.tagName || ""; } }).observe({ type: "largest-contentful-paint", buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__p.cls += e.value; } }).observe({ type: "layout-shift", buffered: true });

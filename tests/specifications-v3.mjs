@@ -6,6 +6,7 @@
 //   3. Points d'approbation : AP-01 à AP-13 (02) et AE-01 à AE-06 (03) présents ; aucun n'est marqué approuvé sans Félix.
 //   4. Étude de la note ajustée : à jour, même posterior que la phase 6, seuil d'activation et bornes tenus.
 // Usage : node tests/specifications-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +17,7 @@ import { calculer as calculerRafales, force, nouvelle, ancienne } from "../scrip
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
-const t = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
+const t = (name, ok, detail = "") => { noter(name, ok); if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
 
 const M = JSON.parse(lire("data/specifications-v3/tracabilite.json"));
 const docs = Object.fromEntries(Object.entries(M.documents).map(([k, f]) => [k, fs.existsSync(path.join(root, f)) ? lire(f) : null]));

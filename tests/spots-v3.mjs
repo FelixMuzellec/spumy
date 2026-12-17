@@ -1,5 +1,6 @@
 // Fiches de spots V3 (phase 5, 5.3) : schéma du § 7.4, aucune perte de spot V2, comparaison avant/après,
 // registre central à jour, qualité recalculée. Usage : node tests/spots-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -14,7 +15,7 @@ import { construire, F_SOURCES } from "../scripts/sources-registre.mjs";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 let pass = 0, fail = 0;
-const t = (n, ok, info = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${n}${info ? " — " + info : ""}`); } };
+const t = (n, ok, info = "") => { noter(n, ok); if (ok) pass++; else { fail++; console.log(`✗ ${n}${info ? " — " + info : ""}`); } };
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictTypes: false, strictRequired: false });
 const valider = ajv.compile(read("data/schema/spot-v3.schema.json"));

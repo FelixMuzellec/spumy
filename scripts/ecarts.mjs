@@ -11,9 +11,12 @@
 //   (sans option : écrit docs/rapports/v3/PHASE-NN-ECARTS.md ; --executer lance d'abord chaque suite citée et garde
 //    son code de sortie dans PHASE-NN-RESULTATS.json ; --verifier : le registre écrit est à jour ; --cloture : code 1
 //    tant qu'une condition de clôture manque)
+// Un critère est « vert » seulement si un contrôle exécuté et réussi le nomme (tests/controles.mjs, CT-22) : un identifiant
+// cité en commentaire ou dans un titre ne compte pas, une exigence dont la marque n'est qu'en commentaire non plus.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import os from "node:os";
 import { spawnSync, execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -41,7 +44,10 @@ export async function calculer(o = {}) {
   const commandesCI = developper(ci);
   const suitesLancees = [...new Set([...commandesCI.matchAll(/(tests\/[\w./-]+\.(?:mjs|py))/g)].map((m) => m[1]))].filter(existe).sort();
   const textes = Object.fromEntries(suitesLancees.map((f) => [f, lire(f)]));
-  const ou = (id) => suitesLancees.filter((f) => new RegExp(`(?<![\\w-])${id.replace(/[-]/g, "\\-")}(?![\\w-]|-\\d)`).test(textes[f]));
+  const ou = (id) => suitesLancees.filter((f) => idsDe(textes[f]).includes(id));
+  // Contrôles réussis qui nomment l'identifiant, lors de la dernière exécution de la suite.
+  const reussis = (f, id) => resultats.suites[f]?.controles?.[id] ?? 0;
+  const sansCommentaires = Object.fromEntries(suitesLancees.map((f) => [f, textes[f].split("\n").filter((l) => !/^\s*(?:\/\/|#|\*|\/\*)/.test(l)).join("\n")]));
 
   // Cahier des charges : exigences (REQUIREMENTS.md), tests (07), critères (01).
   const req = Object.fromEntries(lire("docs/REQUIREMENTS.md").split("\n").filter((l) => /^\| [A-Z]+-\d+ \|/.test(l)).map((l) => {
@@ -64,7 +70,7 @@ export async function calculer(o = {}) {
   const dansPhase = (r) => new RegExp(`\\b${phase}\\b`).test(r || "");
   const exigences = Object.entries(trac.exigences).filter(([, v]) => dansPhase(v.realisation)).map(([id, v]) => {
     const e = EXIGENCES[id] ?? null;
-    const gardes = (e?.gardes ?? []).map(([f, marque]) => ({ fichier: f, marque, existe: existe(f) && lire(f).includes(marque), lance: f.startsWith("docs/") || f.startsWith(".github/") || suitesLancees.includes(f) || commandesCI.includes(f), suite: suitesLancees.includes(f) ? etatSuite(f) : f.startsWith("tests/") ? "non lancée par la CI" : "document" }));
+    const gardes = (e?.gardes ?? []).map(([f, marque]) => ({ fichier: f, marque, existe: existe(f) && (sansCommentaires[f] ?? lire(f)).includes(marque), lance: f.startsWith("docs/") || f.startsWith(".github/") || suitesLancees.includes(f) || commandesCI.includes(f), suite: suitesLancees.includes(f) ? etatSuite(f) : f.startsWith("tests/") ? "non lancée par la CI" : "document" }));
     return { id, texte: req[id]?.texte ?? "(absente de REQUIREMENTS.md)", critere: req[id]?.critere ?? "", etat: e?.etat ?? "sans état", phaseEcart: e?.phase ?? null, raison: e?.raison ?? e?.note ?? "",
       tests: v.tests, acceptation: v.acceptation, gardes, ...perimetre(id), report: report(id) };
   });
@@ -74,12 +80,28 @@ export async function calculer(o = {}) {
   for (const id of Object.keys(trac.criteresHorsRegistre ?? {})) if (id.startsWith("AC-")) ids.add(id);
   for (const id of Object.keys(ac01)) ids.add(id);
   const criteres = [...ids].sort(triId).map((id) => {
-    const f = ou(id);
+    const f = ou(id).filter((x) => reussis(x, id) > 0), cites = ou(id).filter((x) => !f.includes(x));
     return { id, texte: t07[id]?.texte ?? ac01[id]?.texte ?? "(texte absent du cahier des charges)", niveau: t07[id]?.niveau ?? (id.startsWith("AC-") ? "AC" : "?"),
-      fichiers: f, suites: f.map(etatSuite), ...perimetre(id), report: report(id),
+      fichiers: f, suites: f.map(etatSuite), cites, ...perimetre(id), report: report(id),
       exigences: exigences.filter((x) => x.tests.includes(id) || x.acceptation.includes(id)).map((x) => x.id) };
   });
   return { phase, NN, arbre, resultats: { ...resultats, aJour }, exigences, criteres, ecrans, perimetreRegles: perim.regles, suitesLancees };
+}
+
+const ID = /(?<![\w-])(?:T-[A-Z]+-\d+|AC-(?:P\d+|UX)-\d+)(?![\w-]|-\d)/g;
+/** Identifiants nommés par un texte. @param {string} x @returns {string[]} */
+export const idsDe = (x) => [...new Set(x.match(ID) ?? [])];
+/** Identifiants qui ouvrent un nom de contrôle. */
+const TETE = /^(?:[A-Z][A-Z\d]*(?:-[A-Z\d]+)+(?:\s*[,;]\s*|\s+et\s+)?)+/;
+/** Trace d'une suite (tests/controles.mjs) → nombre de contrôles réussis par identifiant ; un identifiant dont un contrôle échoue vaut 0.
+ * L'identifiant compte seulement dans la liste d'identifiants qui ouvre le nom (« T-OFF-01, OFF-02 : … ») : « C-59 : test T-OFF-01 défini (07) »
+ * ou « BAT-01 ne cite plus T-MIG-01 » contrôlent un document, pas l'application. @param {string} trace */
+export function lireTrace(trace) {
+  /** @type {Record<string, number>} */
+  const n = {}, rouges = new Set();
+  for (const l of trace.split("\n")) { const [ok, nom] = l.split("\t"); if (nom) for (const id of idsDe(TETE.exec(nom)?.[0] ?? "")) { if (ok === "1") n[id] = (n[id] ?? 0) + 1; else rouges.add(id); } }
+  for (const id of rouges) n[id] = 0;
+  return Object.fromEntries(Object.entries(n).sort(([a], [b]) => triId(a, b)));
 }
 
 function triId(a, b) { const k = (x) => x.replace(/\d+/g, (n) => n.padStart(3, "0")); return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0; }
@@ -108,7 +130,7 @@ export function cloture(reg, o = {}) {
   }
   for (const c of reg.criteres) {
     if (c.report?.valide) continue;
-    if (!testVert(c)) m.push(`${c.id} : ${c.fichiers.length ? `suite ${c.suites.join(", ")}` : "absent des tests"}${c.perimetre !== "BORD" ? ` (${c.perimetre} : report à décider par Félix)` : ""}`);
+    if (!testVert(c)) m.push(`${c.id} : ${c.fichiers.length ? `suite ${c.suites.join(", ")}` : c.cites.length ? `cité dans ${c.cites.join(", ")}, sans contrôle réussi qui le nomme` : "absent des tests"}${c.perimetre !== "BORD" ? ` (${c.perimetre} : report à décider par Félix)` : ""}`);
   }
   for (const e of reg.ecrans.ecarts ?? []) {
     if (e.etat === "ouvert") m.push(`écran ${e.ecran} : écart ouvert « ${e.ecart} »`);
@@ -145,14 +167,14 @@ export function rendre(reg) {
   L.push(`# Phase ${reg.phase} : registre des écarts (généré)`, "",
     `Généré par \`node scripts/ecarts.mjs --phase ${reg.phase}\` ; ne pas modifier à la main (contrôlé par \`tests/pare-feux.mjs\`). Méthode : \`docs/phases/PHASE-10-CONFORMITE.md\`. Sources : \`data/specifications-v3/tracabilite.json\`, \`docs/REQUIREMENTS.md\`, \`tests/pare-feux/exigences.mjs\`, \`07-ACCEPTATION-ET-TESTS.md\`, \`01-PRODUIT-PARCOURS-ECRANS.md\`, \`data/specifications-v3/perimetre-phase-${reg.phase}.json\`, \`data/specifications-v3/ecarts-ecrans-phase-${reg.phase}.json\`.`, "",
     `**${chiffres(reg)}**`, "",
-    `Résultats des suites : ${reg.resultats.date ? `exécutées le ${reg.resultats.date} sur l'arbre \`${reg.resultats.arbre}\`` : "jamais exécutées"} (« verte » = la suite entière sort avec le code 0, donc chacun de ses contrôles passe). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).`, "");
+    `Résultats des suites : ${reg.resultats.date ? `exécutées le ${reg.resultats.date} sur l'arbre \`${reg.resultats.arbre}\`` : "jamais exécutées"} (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).`, "");
   const parEtat = {}; for (const x of reg.exigences) parEtat[x.etat] = (parEtat[x.etat] ?? 0) + 1;
   L.push("## Synthèse", "", "| Mesure | Nombre |", "| --- | --- |",
     `| Exigences de la phase ${reg.phase} (tracabilite.json) | ${reg.exigences.length} |`,
     ...Object.entries(parEtat).sort().map(([k, v]) => `| … état \`${k}\` | ${v} |`),
     `| … acceptées avec tests présents, lancés et verts | ${reg.exigences.filter(acceptee).length} |`,
     `| Critères T- et AC- | ${reg.criteres.length} |`,
-    `| … absents de tout test lancé | ${reg.criteres.filter((c) => !c.fichiers.length).length} |`,
+    `| … nommés par aucun contrôle réussi | ${reg.criteres.filter((c) => !c.fichiers.length).length} |`,
     `| … présents et verts | ${reg.criteres.filter(testVert).length} |`,
     `| … hors BORD (à présenter à Félix) | ${reg.criteres.filter((c) => c.perimetre !== "BORD").length} |`,
     `| Écarts d'écran ouverts | ${(reg.ecrans.ecarts ?? []).filter((e) => e.etat === "ouvert").length} |`, "");
@@ -163,7 +185,7 @@ export function rendre(reg) {
     L.push(`| ${x.id} | ${cel(x.texte)} | ${x.perimetre} | ${x.etat}${acceptee(x) ? " ✓" : ""} | ${g} | ${ecart} |`);
   }
   L.push("", "## Critères d'acceptation et tests (07, 01)", "", "| Id | Niveau | Cahier des charges | Exigences | Périmètre | Tests | État |", "| --- | --- | --- | --- | --- | --- | --- |");
-  for (const c of reg.criteres) L.push(`| ${c.id} | ${c.niveau} | ${cel(c.texte.slice(0, 220))} | ${c.exigences.join(", ")} | ${c.perimetre} | ${c.fichiers.map((f, i) => `\`${f}\` (${c.suites[i]})`).join("<br>") || "absent"} | ${c.report?.valide ? "reporté par Félix" : testVert(c) ? "vert" : c.fichiers.length ? "présent, non vert" : "**manque**"} |`);
+  for (const c of reg.criteres) L.push(`| ${c.id} | ${c.niveau} | ${cel(c.texte.slice(0, 220))} | ${c.exigences.join(", ")} | ${c.perimetre} | ${c.fichiers.map((f, i) => `\`${f}\` (${c.suites[i]})`).join("<br>") || (c.cites.length ? `cité sans contrôle réussi : ${c.cites.map((f) => `\`${f}\``).join(", ")}` : "absent")} | ${c.report?.valide ? "reporté par Félix" : testVert(c) ? "vert" : c.fichiers.length ? "présent, non vert" : "**manque**"} |`);
   L.push("", "## Écrans", "", `Captures : \`${reg.ecrans.captures}\`.`, "", "| Écran | Largeur | Référence | Écart observé | Captures | État |", "| --- | --- | --- | --- | --- | --- |");
   for (const e of reg.ecrans.ecarts ?? []) L.push(`| ${cel(e.ecran)} | ${cel(e.largeur)} | ${cel(e.reference)} | ${cel(e.ecart)} | ${(e.captures ?? []).map((x) => `\`${x}\``).join(" ")} | ${e.etat}${e.test ? ` (\`${e.test[0]}\`)` : ""} |`);
   if (!(reg.ecrans.ecarts ?? []).length) L.push("| — | — | — | comparaison à faire | — | — |");
@@ -174,13 +196,15 @@ export function rendre(reg) {
 /** Lance chaque suite citée et garde son code de sortie. */
 function executer(reg, racine) {
   const pkg = JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8"));
-  const citees = new Set([...reg.exigences.flatMap((x) => x.gardes.map((g) => g.fichier)), ...reg.criteres.flatMap((c) => c.fichiers)].filter((f) => reg.suitesLancees.includes(f)));
+  const citees = new Set([...reg.exigences.flatMap((x) => x.gardes.map((g) => g.fichier)), ...reg.criteres.flatMap((c) => [...c.fichiers, ...c.cites])].filter((f) => reg.suitesLancees.includes(f)));
   const suites = {};
   for (const f of [...citees].sort()) {
     const s = Object.entries(pkg.scripts).filter(([, c]) => c.includes(f) && !/^npm run/.test(c)).sort((a, b) => a[1].length - b[1].length)[0];
     const cmd = s ? `npm run -s ${s[0]}` : f.endsWith(".py") ? `python3 -I ${f}` : `node ${f}`;
-    const t0 = Date.now(), r = spawnSync("bash", ["-c", cmd], { cwd: racine, encoding: "utf8", maxBuffer: 512e6 });
-    suites[f] = { commande: cmd, code: r.status, secondes: Math.round((Date.now() - t0) / 1000) };
+    const trace = path.join(os.tmpdir(), `spumy-controles-${process.pid}.txt`); fs.writeFileSync(trace, "");
+    const t0 = Date.now(), r = spawnSync("bash", ["-c", cmd], { cwd: racine, encoding: "utf8", maxBuffer: 512e6, env: { ...process.env, SPUMY_CONTROLES: trace } });
+    suites[f] = { commande: cmd, code: r.status, secondes: Math.round((Date.now() - t0) / 1000), controles: lireTrace(fs.readFileSync(trace, "utf8")) };
+    fs.rmSync(trace, { force: true });
     console.log(`${r.status === 0 ? "✓" : "✗"} ${f} (${cmd}, ${suites[f].secondes} s, code ${r.status})`);
     if (r.status !== 0) console.log(`${r.stdout}\n${r.stderr}`.split("\n").filter((l) => l.startsWith("✗")).slice(0, 15).join("\n"));
   }

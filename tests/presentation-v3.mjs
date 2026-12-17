@@ -2,6 +2,7 @@
 // publication), T-AFF-03 (bornes des paliers), T-AFF-05 (formats et unités), T-AFF-08 (raisons « à vérifier »),
 // T-ACC-07 (jauge en fourchette), MAP-08 (bornes 74 et 75 de « Favorables »), AC-UX-05 (termes interdits).
 // Usage : node tests/presentation-v3.mjs
+import { noter } from "./controles.mjs";
 import * as A from "../src/app/presentation/index.js";
 import { securite } from "../src/bord/v3/securite.js";
 import fs from "node:fs";
@@ -16,7 +17,7 @@ import { vueSpot } from "../src/app/v3/journee.js";
 import { champsRegle, comparer, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
 
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 // ——— T-AFF-02 : les 7 niveaux de publication (04 § 2.1) ———
 {

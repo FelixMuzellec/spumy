@@ -19,7 +19,7 @@ import { rendreDoc as rendreKpi, atteint as kpiAtteint } from "../scripts/kpi/me
 import { fichiersSansUsage, gardesAuRegistre } from "../scripts/pare-feux/inutiles.mjs";
 import { verifierBranche, phaseAutorisee } from "../scripts/pare-feux/branche.mjs";
 import { verifierMessage, verifierPlage } from "../scripts/pare-feux/commits.mjs";
-import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester } from "../scripts/ecarts.mjs";
+import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester, lireTrace } from "../scripts/ecarts.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), "utf8");
@@ -296,6 +296,9 @@ for (const n of [10, 11, 12, 13, 14, 15].filter((k) => existe(`data/specificatio
   const declaree = new RegExp(`Statut proposé : (?:\\*\\*)?phase ${n} (?:terminée|soumise)`, "i").test(rap) || valideeParFelix(n);
   if (declaree) { const m = clotureEcarts(reg, { racine: RACINE }); t(`clôture de la phase ${n} possible`, m.length === 0, `clôture de la phase ${n} refusée : ${m.length} conditions manquent`); for (const x of m) t(`clôture de la phase ${n} refusée : ${x}`, false); }
 }
+// Un critère ne se compte que par un contrôle exécuté et réussi qui porte son identifiant en tête (CT-22).
+{ const x = lireTrace("1\tT-AA-01, AC-P1-01 : bon\n1\tC-59 : test T-BB-01 défini (07)\n1\tBAT-01 ne cite plus T-CC-01\n1\tT-DD-01 : bon\n0\tT-DD-01 : cassé\n");
+  t("registre des écarts : seul un contrôle réussi qui porte l'identifiant en tête compte", x["T-AA-01"] === 1 && x["AC-P1-01"] === 1 && !("T-BB-01" in x) && !("T-CC-01" in x) && x["T-DD-01"] === 0, JSON.stringify(x)); }
 for (const d of decisionsATester(RACINE)) {
   t(`décision de Félix « ${d.decision.slice(0, 50)} » : datée au journal`, lire("docs/DECISIONS_LOG.md").split("\n").some((l) => l.includes(d.journal) && /Félix/.test(l)));
   for (const [f, marque] of d.gardes) t(`décision de Félix « ${d.decision.slice(0, 50)} » testée : ${f}`, existe(f) && lire(f).includes(marque) && (lancesCI(f) || lanceParUnTest(f)));

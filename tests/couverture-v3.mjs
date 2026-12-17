@@ -3,6 +3,7 @@
 // Une zone ne peut pas disparaître du registre pour cacher un manque. « a_rechercher » est admis pendant le travail,
 // jamais à la clôture de la phase.
 // Usage : node tests/couverture-v3.mjs [--cloture]
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -10,7 +11,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const cloture = process.argv.includes("--cloture");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 let pass = 0, fail = 0;
-const t = (n, ok, info = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${n}${info ? " — " + info : ""}`); } };
+const t = (n, ok, info = "") => { noter(n, ok); if (ok) pass++; else { fail++; console.log(`✗ ${n}${info ? " — " + info : ""}`); } };
 
 // Zones obligatoires : la liste ne se réduit pas sans décision de Félix (DECISIONS_LOG).
 export const ZONES_OBLIGATOIRES = [

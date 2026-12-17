@@ -1,6 +1,7 @@
 // V3, phase 10 — journal BORD et note ajustée par les sorties (P7 à P9, P12 ; JRN-01 à JRN-06 ; T-AJ-01 à T-AJ-13,
 // T-JRN-01, 03 à 06, T-EXP-01) : fonctions pures de src/app/v3/journal.js et src/bord/v3/ajustement.js. Toutes les sorties
 // sont inventées pour l'essai ; aucune donnée réelle.
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +14,7 @@ import { trajet as trajetDe } from "../src/core/routage/routage.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 let graine = 5; const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
 const T0 = Date.parse("2026-10-01T06:00:00Z"), H = 36e5, M = 6e4;
 const inst = (note = 70) => ({ favorabiliteAffichee: note, favorabiliteModele: note, publication: "nombre", confiance: 60, versionModele: "bord-v3", versionAjustement: null, creneau: "08:00–10:00", origine: "depart" });

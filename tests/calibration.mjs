@@ -5,6 +5,7 @@
 //   3. Les jeux synthétiques et l'épreuve sur les journées archivées sont à jour, et leurs critères fixés d'avance tiennent.
 //   4. L'audit stratifié des fiches est à jour et ne trouve aucune contradiction grave hors sécurité.
 // Usage : node tests/calibration.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -13,7 +14,7 @@ import { brier, brierSkill, auc, penteFiabilite, verifier, trier, dansLeDepot, S
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 let pass = 0, fail = 0;
-const t = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
+const t = (name, ok, detail = "") => { noter(name, ok); if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
 const proche = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
 
 // ——— 1. Calculs sur des cas connus ———
