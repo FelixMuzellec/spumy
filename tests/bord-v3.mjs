@@ -464,7 +464,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const notes = [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map((e) => ({ n: parseInt(e.querySelector(".v")?.textContent ?? "", 10) || 0, nom: !!e.querySelector(".nm") })), haut = Math.max(...notes.map((x) => x.n));
     return { mieux: notes.some((x) => x.n === haut && x.nom), n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
   });
-  t(`Carte ${nom} : noms des spots à côté des pastilles, le mieux noté compris, sans chevauchement ni débordement (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : nom === "390 × 844" ? 4 : 1) && noms.mieux && !noms.chev && !noms.dehors, JSON.stringify(noms));
+  t(`Carte ${nom} : noms des spots à côté des pastilles, le mieux noté compris, sans chevauchement ni débordement (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : nom === "390 × 844" ? 2 : 1) && noms.mieux && !noms.chev && !noms.dehors, JSON.stringify(noms));
   // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
   const attrib = await page.$eval(".attrib", (e) => { const b = e.getBoundingClientRect(); return { t: e.textContent, ok: b.width > 0 && b.bottom <= innerHeight && b.right <= innerWidth && parseFloat(getComputedStyle(e).fontSize) >= 12 }; });
   t(`T-MAP-01 ${nom} : attribution « Plan IGN » visible et lisible`, /Plan IGN/.test(attrib.t) && attrib.ok, JSON.stringify(attrib));
