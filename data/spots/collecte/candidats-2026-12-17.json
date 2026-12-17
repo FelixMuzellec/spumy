@@ -1,0 +1,60 @@
+{
+ "//": "Géocodage IGN (index poi de la Géoplateforme, et index address pour les « requetes_adresse », Licence Ouverte) du candidat « anseduloch », filtré par département. Passage CI 50146519076 (proposition n° 31, commit 34ec5d8), lu dans le journal du passage.",
+ "date": "2026-12-17",
+ "passage_ci": "50146519076",
+ "candidats": [
+  {
+   "id": "anseduloch",
+   "requete": "Anse du Loc'h",
+   "departement": "29",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "le Loc'h",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "29160",
+     "commune": "Crozon",
+     "citycode": "29042",
+     "lat": 48.224669,
+     "lon": -4.510326
+    },
+    {
+     "nom": "le Loc'h",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "29000",
+     "commune": "Quimper",
+     "citycode": "29232",
+     "lat": 48.013066,
+     "lon": -4.085661
+    },
+    {
+     "nom": "le Loc'h",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "29170",
+     "commune": "Fouesnant",
+     "citycode": "29058",
+     "lat": 47.889323,
+     "lon": -3.993499
+    },
+    {
+     "nom": "le Loc'h",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "29770",
+     "commune": "Primelin",
+     "citycode": "29228",
+     "lat": 48.028082,
+     "lon": -4.629361
+    },
+    {
+     "nom": "Le Loc'h",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "29770",
+     "commune": "Primelin",
+     "citycode": "29228",
+     "lat": 48.02746,
+     "lon": -4.630057
+    }
+   ]
+  }
+ ]
+}

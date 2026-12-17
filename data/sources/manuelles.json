@@ -1846,6 +1846,30 @@
     "droits": "citation courte",
     "consulte_le": "2026-11-26"
    }
+  },
+  {
+   "id": "src-fishbrain-anse-du-loch",
+   "texte": "Fishbrain, plan d'eau de pêche « Anse du Loc'h » (Bretagne)",
+   "editeur": "fishbrain.com",
+   "url": "https://fishbrain.com/fishing-waters/5hm9LaB-/anse-du-loch",
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "utilisateurs de l'application (un seul pêcheur signalé, pseudonyme)",
+    "date": "non donnée",
+    "url_lue": "https://fishbrain.com/fishing-waters/5hm9LaB-/anse-du-loch",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "signalements de prises par les utilisateurs de l'application",
+    "precision": "lieu nommé",
+    "independance": "plateforme communautaire",
+    "limites": "une seule prise signalée (une vieille) ; aucun bar ; coordonnées de l'éditeur jamais reprises (position par le géocodage de l'IGN) ; jamais une source seule pour l'espèce",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-17",
+    "affirmation": "« Anse du Loc'h is a water located in Brittany, France. It is most popular for fishing Ballan wrasse. »",
+    "bar_au_poste": false
+   },
+   "type": "forum ou communauté",
+   "famille": 4,
+   "niveau_v2": null
   }
  ]
 }
