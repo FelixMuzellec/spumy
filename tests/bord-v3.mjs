@@ -67,7 +67,7 @@ async function ouvrir(vue, o = {}) {
     if (/open-meteo\.com|geopf\.fr/.test(u)) { const k = /open-meteo/.test(u) ? "meteo" : /wmts/.test(u) ? "fond" : /geocodage/.test(u) ? "geocodage" : "route"; compte[k] = (compte[k] ?? 0) + 1;
       const p = typeof o.panne === "function" ? o.panne(k) : null; if (p) return p === "coupe" ? route.abort() : p === "forme" ? route.fulfill({ json: { surprise: true } }) : route.fulfill({ status: p, json: { error: true } }); }
     if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, o.tempete || o.arome ? previsionDe(o) : prevision) });
-    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, o.mer ?? marine) });
     if (u.startsWith("https://historical-forecast-api.open-meteo.com/")) return route.fulfill({ json: archive(u) });
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
     if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
@@ -1227,6 +1227,32 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   const lu = () => b.page.evaluate(() => ({ n: Number(document.querySelector(".chip6 b").textContent), p: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied").textContent)?.[1]) })), depart = await lu(); await b.page.click('[aria-label="Dézoomer"]'); await b.page.waitForTimeout(700); const apres = await lu();
   t("MAP-01, MAP-04 bureau : au départ, seulement les spots à 1 h de route ou moins ; dézoomer montre les autres (Félix, 11 déc. 2026 ; CT-28)", depart.n > 0 && depart.n <= depart.p && apres.n > depart.n, JSON.stringify({ depart, apres }));
   await b.ctx.close();
+}
+
+// 11. Corrections du contrôle n° 2 du 17 déc. 2026 (docs/rapports/v3/PHASE-10-CONTROLE.md) : chaque essai échoue sans sa correction.
+// Fichier ou journal abîmé (AC-P8-05, 06 § 7, CT-33) : rien d'illisible n'est écrit, aucun écran blanc, le journal se sauvegarde toujours.
+{
+  const d0 = "2026-12-01T06:00:00.000Z", s0 = { id: "s-1", mode: "BORD", pecheur: { id: "p-1", nom: "Essai" }, spotId: null, zone: "Essai", debut: d0, fin: "2026-12-01T08:00:00.000Z", effortMin: 120, pauses: [], issue: "capture", bilanConfirme: true, nombre: 1, prises: [], conditions: { prevues: null, observees: null }, leurres: [], notes: "", derangement: false, importeDe: null, suivieEnDirect: false, instantane: null, aSauvegarder: true, version: 1, misAJour: d0 };
+  const fichier = { schema: "spumy-journal", version: 1, pecheur: { id: "p-1", nom: "Essai" }, versionsAjustement: [], remises: {}, sorties: [s0, { ...s0, id: "s-2", prises: [null] }], spotsPersonnels: [{ id: "perso-x", nom: "Sans date", lat: 48.3, lon: -4.5 }] };
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, hash: "#profil" }); await page.waitForSelector(".donnees-v3");
+  await page.setInputFiles('.donnees-v3 input[type="file"]', { name: "j.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fichier)) }); await page.click("text=Oui, c'est la mienne"); await page.waitForSelector("text=/1 sortie ajoutée/", { timeout: 5000 }).catch(() => null);
+  t("AC-P8-05, JRN-04 : fichier abîmé importé : la sortie saine est ajoutée, ce qui est illisible est compté, l'écran reste là (CT-33)", /1 sortie ajoutée/.test(await texte(page)) && /2 entrées illisibles, non importées/.test(await texte(page)));
+  await aller(page, "home"); await geolocaliser(page); await aller(page, "journal", 900);
+  t("AC-P8-05 : le Journal et la liste des spots s'ouvrent après cet import (CT-33)", (await page.$$(".sortie-v3")).length === 1 && erreurs.length === 0, erreurs.join(" | "));
+  // Journal déjà abîmé par une version d'avant : il s'ouvre, l'entrée est mise à part et dite.
+  await page.evaluate((x) => new Promise((ok) => { const r = indexedDB.open("guide-bar", 1); r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"), m = tx.objectStore("kv"), g = m.get("v3:journal"); g.onsuccess = () => m.put({ ...g.result, sorties: [...g.result.sorties, x] }, "v3:journal"); tx.oncomplete = () => { r.result.close(); ok(null); }; }; }), { ...s0, id: "s-3", prises: [null] });
+  await page.reload(); await page.waitForSelector(".journal-v3", { timeout: 8000 }).catch(() => null);
+  t("AC-P8-05, OFF-04 : journal déjà abîmé : il s'ouvre, l'entrée illisible est mise à part, jamais effacée, et c'est dit (CT-33)", (await page.$$(".sortie-v3")).length === 1 && /1 entrée illisible, mise à part : rien n'est effacé/.test(await texte(page)), (await texte(page)).slice(0, 200)); await ctx.close();
+  // Écran qui échoue : jamais une page blanche, sauvegarde et retour, dans les deux thèmes.
+  for (const scheme of /** @type {const} */ (["light", "dark"])) {
+    const b = await ouvrir({ width: 320, height: 568 }, { scheme }); await b.page.waitForSelector("h1"); await b.page.evaluate((x) => new Promise((ok) => { const r = indexedDB.open("guide-bar", 1); r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"), m = tx.objectStore("kv"), g = m.get("v3:journal"); g.onsuccess = () => m.put({ ...g.result, sorties: [x] }, "v3:journal"); tx.oncomplete = () => { r.result.close(); ok(null); }; }; }), s0);
+    await b.page.route("**/ecrans/journal-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: "const x = () => { throw new Error('essai'); }; export { x as Journal, x as ApresSorties, x as Ajustements, x as MesDonnees, x as Statistiques, x as Exporter };" }));
+    await b.page.goto(`${BASE}#journal`); await b.page.reload(); await b.page.waitForSelector(".echec-v3", { timeout: 8000 }).catch(() => null);
+    const ecran = !!(await b.page.$('.echec-v3 [role="alert"]')) && !!(await b.page.$("nav.nav, .nav")), l = ecran ? await Promise.all([b.page.waitForEvent("download", { timeout: 5000 }), b.page.click("text=Sauvegarder mon journal")]).then(async ([x]) => JSON.parse(fs.readFileSync(await x.path(), "utf8"))).catch(() => null) : null;
+    if (CAP) await b.page.screenshot({ path: path.join(CAP, `echec-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
+    if (ecran) await b.page.click("text=Revenir à Home");
+    t(`06 § 7, thème ${scheme === "light" ? "clair" : "foncé"} : un écran qui échoue le dit, laisse sauvegarder le journal et revenir à Home, jamais une page blanche (CT-33)`, ecran && l?.sorties?.length === 1 && Array.isArray(l.spotsPersonnels) && await b.page.waitForSelector(".slogan6", { timeout: 5000 }).then(() => true, () => false), JSON.stringify(l)?.slice(0, 100)); await b.ctx.close();
+  }
 }
 
 await browser.close();

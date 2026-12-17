@@ -56,6 +56,8 @@ export function modifier(f) {
     };
   });
 }
+/** Contenu enregistré, sans contrôle ni changement (écran d'erreur, CT-33) ; null s'il n'y en a pas. @returns {Promise<any>} */
+export const lireBrut = () => transaction("readonly", (m, rendre) => { const r = m.get(CLE); r.onsuccess = () => rendre(r.result ?? null); });
 /** Ouvre le journal et y ajoute les sorties du journal actuel qui n'y sont pas. @returns {Promise<{ etat: Etat, reprises: number, illisibles: string[] }>} */
 export async function charger() {
   const textes = textesActuels(); let reprises = 0, illisibles = /** @type {string[]} */ ([]);

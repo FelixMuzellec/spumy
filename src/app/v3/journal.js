@@ -3,6 +3,7 @@
 // Le stockage est dans journal-stock.js ; aucune horloge lue ici (l'heure est passée en argument).
 import { forceBeaufort } from "../../bord/v3/favorabilite.js";
 import { ajuster } from "../../bord/v3/ajustement.js";
+import { isoler, remisesLues, sortieLue, spotLu, versionLue } from "./journal-valide.js";
 import { depuisV2 } from "./mes-spots.js";
 
 export const SCHEMA = "spumy-journal", VERSION = 1, VERSION_MODELE = "bord-v3";
@@ -39,7 +40,7 @@ export const EFFORT_COURT_MIN = 15;
  * @property {string} misAJour
  * @property {any} [origineV2] entrée d'origine du journal actuel, gardée telle quelle
  */
-/** @typedef {{ schema: string, version: number, pecheur: { id: string, nom: string }, sorties: Entree[], remises: Record<string, string>, versionsAjustement: any[], spots: any[], spotsRetires: string[], nomDemande: boolean }} Etat */
+/** @typedef {{ schema: string, version: number, pecheur: { id: string, nom: string }, sorties: Entree[], remises: Record<string, string>, versionsAjustement: any[], spots: any[], spotsRetires: string[], nomDemande: boolean, illisibles?: { rubrique: string, contenu: any }[] }} Etat */
 
 const iso = (/** @type {number} */ ms) => new Date(ms).toISOString();
 const id = (/** @type {number} */ ms, /** @type {() => number} */ alea) => `s-${ms.toString(36)}${Math.floor(alea() * 1679616).toString(36).padStart(4, "0")}`;
@@ -49,7 +50,8 @@ export const etatVide = (alea = Math.random) => ({ schema: SCHEMA, version: VERS
 /**
  * Journal enregistré par une version antérieure → forme d'aujourd'hui (OFF-04) : chaque rubrique absente prend sa valeur vide,
  * tout le reste est gardé tel quel (champs inconnus compris) ; relue, la migration ne change plus rien. Une version plus
- * récente que l'application, ou un contenu étranger, est refusé : jamais réécrit, jamais pris pour un journal vide.
+ * récente que l'application, ou un contenu étranger, est refusé : jamais réécrit, jamais pris pour un journal vide. Une entrée illisible
+ * est mise à part, jamais effacée : le reste du journal s'ouvre (CT-33).
  * @param {any} x @returns {{ etat: Etat, change: boolean } | { refus: string }}
  */
 export function migrer(x) {
@@ -57,7 +59,8 @@ export function migrer(x) {
   const version = Number.isInteger(x.version) ? x.version : 0;
   if (version > VERSION) return { refus: "Journal fait par une version plus récente de SPUMY : recharge l'application. Il n'est ni modifié ni effacé." };
   const v = /** @type {any} */ (etatVide()), complet = version === VERSION && Object.keys(v).every((k) => x[k] !== undefined) && typeof x.pecheur?.id === "string";
-  return complet ? { etat: x, change: false } : { etat: { ...v, ...Object.fromEntries(Object.entries(x).filter(([, y]) => y !== undefined)), pecheur: { ...v.pecheur, ...x.pecheur }, version: VERSION }, change: true };
+  const lu = complet ? x : { ...v, ...Object.fromEntries(Object.entries(x).filter(([, y]) => y !== undefined)), pecheur: { ...v.pecheur, ...x.pecheur }, version: VERSION }, etat = isoler(lu);
+  return { etat, change: etat !== x };
 }
 
 /** Nouvelle entrée. @param {Etat} etat @param {Partial<Entree> & { debut: string }} x @param {number} ms @param {() => number} alea @returns {Entree} */
@@ -256,10 +259,12 @@ function depuisV2Bateau(e, etat) {
 }
 /**
  * Ajoute au journal V3 les sorties du journal actuel qui n'y sont pas encore. `lire` rend les textes du stockage actuel,
- * jamais modifiés ; ses spots ajoutés (`bar:myspots:…`) viennent avec elles. Une sortie corrigée depuis en V3 garde sa correction. @param {Etat} etat @param {Record<string, string | null>} textes
+ * jamais modifiés ; ses spots ajoutés (`bar:myspots:…`) viennent avec elles. Une sortie corrigée depuis en V3 garde sa correction. Une sortie
+ * en bateau ne se corrige que là-bas : corrigée ou supprimée depuis, elle l'est aussi ici (CT-43). @param {Etat} etat @param {Record<string, string | null>} textes
  */
 export function reprendreV2(etat, textes) {
   const connus = new Set(etat.sorties.map((s) => s.id)), ajout = [], illisibles = [];
+  const bateau = new Map(etat.sorties.filter((s) => s.mode === "BATEAU" && !s.importeDe).map((s) => [s.id, s])), refaites = /** @type {Map<string, Entree | null>} */ (new Map());
   const spotsConnus = new Set([...etat.spots.map((s) => s.id), ...(etat.spotsRetires ?? [])]), spots = [];
   for (const [cle, texte] of Object.entries(textes)) {
     if (!texte) continue;
@@ -267,27 +272,36 @@ export function reprendreV2(etat, textes) {
     if (!Array.isArray(l)) { illisibles.push(cle); continue; }
     if (cle.startsWith("bar:myspots:")) { for (const r of l) { const s = depuisV2(r); if (s && !spotsConnus.has(s.id)) { spotsConnus.add(s.id); spots.push(s); } } continue; }
     const guide = cle.replace(/^bar:journal:/, "");
+    if (cle === "bar:offshore:trips") for (const e of l) {
+      const a = bateau.get(`v2-bateau-${e?.id}`); if (!a) continue;
+      if (e.deleted === true) refaites.set(a.id, null);
+      else if (JSON.stringify(e) !== JSON.stringify(a.origineV2)) { const s = depuisV2Bateau(e, etat); if (s) refaites.set(a.id, { ...s, pecheur: a.pecheur, version: a.version + 1 }); }
+    }
     for (const e of l) { const s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); if (s && !connus.has(s.id)) { connus.add(s.id); ajout.push(s); } }
   }
-  return { etat: ajout.length || spots.length ? { ...etat, sorties: [...etat.sorties, ...ajout], spots: [...etat.spots, ...spots] } : etat, ajoutees: ajout.length, spots: spots.length, illisibles };
+  const gardees = refaites.size ? etat.sorties.flatMap((s) => { const r = refaites.get(s.id); return r === undefined ? [s] : r ? [r] : []; }) : etat.sorties;
+  return { etat: ajout.length || spots.length || refaites.size ? { ...etat, sorties: [...gardees, ...ajout], spots: [...etat.spots, ...spots] } : etat, ajoutees: ajout.length, spots: spots.length, illisibles };
 }
 
 // ——— Export, import, effacement (P9, P12) ———
 
-/** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort. @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
-export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? { ...s, origineV2: s.origineV2 ? sansPositions(s.origineV2) : undefined } : s)),
-  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: s.nom } : s)) });
+/** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort, où qu'elle soit dans une sortie (CT-45). @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
+export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sansPositions(s) : s)),
+  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: s.nom } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansPositions(etat.illisibles) : etat.illisibles } : {}) });
 /** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur. @param {any} x @returns {any} */
-export const sansPositions = (x) => (Array.isArray(x) ? x.map(sansPositions) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !/^(lat|lon|lng|latitude|longitude|gps|coords?|coordonnees|position)$/i.test(k)).map(([k, v]) => [k, sansPositions(v)])) : x);
+export const sansPositions = (x) => (Array.isArray(x) ? x.map(sansPositions) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !/^(lat|lon|lng|latitude|longitude|latlng|latlon|gps|geo|geometry|coords?|coordinates|coordonnees|coordonnées|position)$/i.test(k)).map(([k, v]) => [k, sansPositions(v)])) : x);
 
 /** Lecture d'un fichier d'export ; erreur en clair. @param {string} texte */
 export function lireExport(texte) {
   let d; try { d = JSON.parse(texte); } catch { throw new Error("Fichier illisible : ce n'est pas un export du journal SPUMY."); }
   if (d?.schema !== SCHEMA || !Array.isArray(d.sorties) || !d.pecheur?.id) throw new Error("Ce fichier n'est pas un export du journal SPUMY.");
   if (!Number.isInteger(d.version) || d.version > VERSION) throw new Error("Fichier fait par une version plus récente de SPUMY : mets d'abord l'application à jour.");
-  const valide = (/** @type {any} */ s) => s && typeof s.id === "string" && ISSUES.includes(s.issue) && Number.isFinite(Date.parse(s.debut)) && Array.isArray(s.prises) && Array.isArray(s.pauses) && s.pecheur?.id && s.conditions;
+  // Tout est contrôlé avant la moindre écriture (journal-valide.js) : une entrée illisible est écartée et comptée, jamais enregistrée (CT-33, CT-41).
+  const lire = (/** @type {any} */ l, /** @type {(x: any) => any} */ f) => (Array.isArray(l) ? l.map(f) : []), lus = (/** @type {any[]} */ l) => l.filter(Boolean);
   const persos = Array.isArray(d.spotsPersonnels) ? d.spotsPersonnels : [], place = (/** @type {any} */ s) => Number.isFinite(s?.lat) && Number.isFinite(s?.lon);
-  return { pecheur: { id: String(d.pecheur.id), nom: String(d.pecheur.nom ?? "") }, sorties: /** @type {Entree[]} */ (d.sorties.filter(valide)), ecartees: d.sorties.length - d.sorties.filter(valide).length, versionsAjustement: Array.isArray(d.versionsAjustement) ? d.versionsAjustement : [], remises: d.remises ?? {}, spots: persos.filter(place), sansPosition: persos.filter((/** @type {any} */ s) => !place(s)).map((/** @type {any} */ s) => ({ id: String(s?.id ?? ""), nom: String(s?.nom ?? "") })) };
+  const sorties = lire(d.sorties, sortieLue), versions = lire(d.versionsAjustement, versionLue), spots = lire(persos.filter(place), (s) => spotLu(s, d.exporteLe)), remises = remisesLues(d.remises);
+  const perdues = [sorties, versions, spots].reduce((n, l) => n + l.filter((x) => !x).length, 0) + Object.keys(d.remises && typeof d.remises === "object" ? d.remises : {}).length - Object.keys(remises).length + (Array.isArray(d.illisibles) ? d.illisibles.length : 0);
+  return { pecheur: { id: String(d.pecheur.id), nom: String(d.pecheur.nom ?? "") }, sorties: /** @type {Entree[]} */ (lus(sorties)), ecartees: perdues, versionsAjustement: lus(versions), remises, spots: lus(spots), sansPosition: persos.filter((/** @type {any} */ s) => !place(s)).map((/** @type {any} */ s) => ({ id: String(s?.id ?? ""), nom: String(s?.nom ?? "") })) };
 }
 /** À qui est ce fichier ? Après un effacement ou sur un autre téléphone, l'identifiant de l'appareil n'est plus celui du fichier : seule la personne le sait (CT-06). @param {Etat} etat @param {{ pecheur: { id: string } }} d */
 export const aDemander = (etat, d) => d.pecheur.id !== etat.pecheur.id;

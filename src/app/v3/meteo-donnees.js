@@ -106,8 +106,9 @@ export function heuresDuJour(jour) {
   return l;
 }
 
-/** Source des heures où AROME s'arrête (06 § 3, point 1) : la valeur affichée est celle d'ECMWF, et son nom est écrit. */
-export const SECOURS = "Open-Meteo (ECMWF)";
+/** Source des heures où AROME s'arrête (06 § 3, point 1) : la valeur affichée est celle d'ECMWF, et son nom est écrit ; les deux noms si un vent ou
+ * une rafale d'AROME, plus fort, est gardé (CT-32). */
+export const SECOURS = "Open-Meteo (ECMWF)", MIXTE = "Open-Meteo (AROME et ECMWF)";
 
 /**
  * Conditions d'une heure à un spot, chaque valeur avec sa source et son heure (AC-P5-01) ; null : inconnue.
@@ -117,12 +118,12 @@ export function conditions({ serie, detail, info, ms }) {
   const sec = Math.floor(ms / 36e5) * 3600, i = serie ? serie.t.indexOf(sec) : -1, j = detail ? detail.t.indexOf(sec) : -1;
   const p = serie?.principal, lu = (/** @type {any} */ c) => (i >= 0 && fini(c?.[i]) ? c[i] : null), ld = (/** @type {any} */ c, n = j) => (n >= 0 && fini(c?.[n]) ? c[n] : null);
   const avant = ld(detail?.pression, j - 3), press = ld(detail?.pression), ecart = avant != null && press != null ? press - avant : null;
-  const source = info ? `${i >= 0 && serie.secours?.[i] ? SECOURS : info.source}, reçue à ${A.heure(info.recupereLe)}` : null;
+  const source = info ? `${i >= 0 && serie.mixte?.[i] ? MIXTE : i >= 0 && serie.secours?.[i] ? SECOURS : info.source}, reçue à ${A.heure(info.recupereLe)}` : null;
   return {
     ms, heure: A.heure(sec * 1000), vent: lu(p?.vent), dir: lu(p?.dir), rafales: lu(p?.rafales), nuages: lu(p?.nuages),
     houle: serie?.marineKm != null && serie.marineKm <= 15 ? lu(serie.vague) : null, eau: serie?.sstKm != null && serie.sstKm <= 30 ? lu(serie.sst) : null,
     air: ld(detail?.air), pluie: ld(detail?.pluie), pression: press, tendance: /** @type {"hausse" | "baisse" | "stable" | null} */ (ecart == null ? null : ecart >= 1 ? "hausse" : ecart <= -1 ? "baisse" : "stable"),
-    source, sourceMer: info ? `Open-Meteo Marine, reçue à ${A.heure(info.recupereLe)}` : null,
+    source, sourceMer: info ? `Open-Meteo Marine, reçue à ${A.heure(info.marineLe ?? info.recupereLe)}` : null,
   };
 }
 /**

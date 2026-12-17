@@ -291,6 +291,7 @@ export function Journal({ etat, erreur, dit, agir, spots, demarrer, passee, enLi
       {(sauver > 0 || !enLigne) && <p className="meta sauv-v3">{sauver ? `${s_(sauver, "sortie")} à sauvegarder : ${sauver > 1 ? "elles sont" : "elle est"} sur cet appareil ; exporte ton journal pour en garder une copie.` : "Hors ligne : le journal fonctionne sans réseau."}</p>}
       {reprises > 0 && <p className="card meta" role="status">{s_(reprises, "sortie")} de l'application actuelle reprise{reprises > 1 ? "s" : ""} ici, sans rien lui enlever.</p>}
       {illisibles.length > 0 && <p className="card zone-verify" role="alert">Un journal de l'application actuelle est illisible : il n'a pas été repris, et rien n'y a été changé.</p>}
+      {(etat.illisibles?.length ?? 0) > 0 && <p className="card zone-verify illisibles-v3" role="alert">{s_(etat.illisibles?.length ?? 0, "entrée")} illisible{(etat.illisibles?.length ?? 0) > 1 ? "s" : ""}, mise{(etat.illisibles?.length ?? 0) > 1 ? "s" : ""} à part : rien n'est effacé, tout reste dans ta sauvegarde.</p>}
       <Face etat={etat} />
       {liste.length === 0 ? <p className="meta">Aucune sortie pour l'instant.</p> : <ul className="list sorties-v3">{liste.slice(0, combien).map((s) => <Ligne key={`${s.id}:${s.version}`} s={s} moi={etat.pecheur.id} agir={agir} ouverte={ouverte === s.id} ouvrir={setOuverte} ms={ms} spots={spots} />)}</ul>}
       {liste.length > combien && <button className="btn" onClick={() => setCombien((n) => n + 20)}>Voir plus ({liste.length - combien})</button>}

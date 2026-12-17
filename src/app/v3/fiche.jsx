@@ -87,9 +87,9 @@ export function Indicateurs({ v, serie, info, jour, detail = null, aujourdhui = 
     <section className="card" aria-labelledby="t-ind"><h2 id="t-ind" className="h3">Indicateurs du jour{jour === aujourdhui ? "" : ` (${dateLongue(jour)})`}, à {c.heure}</h2>
       <ul className="list ind-v3">
         <li><b>Vent</b> : {c.vent} <span className="meta">— {src}</span></li>
-        <li><b>Vagues</b> : {c.houle} <span className="meta">— Open-Meteo Marine, reçue à {A.heure(info.recupereLe)}</span></li>
+        <li><b>Vagues</b> : {c.houle} <span className="meta">— Open-Meteo Marine, reçue à {A.heure(info.marineLe ?? info.recupereLe)}</span></li>
         <li><b>Ciel</b> : {c.ciel} <span className="meta">— {src}</span></li>
-        <li><b>Eau</b> : {c.eau} <span className="meta">— Open-Meteo Marine, reçue à {A.heure(info.recupereLe)}</span></li>
+        <li><b>Eau</b> : {c.eau} <span className="meta">— Open-Meteo Marine, reçue à {A.heure(info.marineLe ?? info.recupereLe)}</span></li>
         <li><b>Pression</b> : {A.pression(d.pression, d.tendance)} <span className="meta">— {src}</span></li>
         <li className="calcule"><b>Lune</b> : {L.nom}, éclairée à {Math.round(100 * L.eclairee)} % <span className="meta">— calculée sur l'appareil ; sans effet sur la note</span></li>
       </ul>

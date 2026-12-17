@@ -10,12 +10,12 @@ import { SpumyError, fail, ok } from "../errors.js";
 /** @typedef {(url: string, init?: { signal?: AbortSignal }) => Promise<{ status: number, json: () => Promise<any> }>} Fetch */
 /** @typedef {{ time: number[], [cle: string]: (number | null)[] }} Horaire */
 /** @typedef {{ latitude: number, longitude: number, hourly: Horaire }} ReponsePoint */
-/** @typedef {{ principal: ReponsePoint | null, second: ReponsePoint | null, marine: ReponsePoint | null, secours: boolean, recupereLe: number }} MeteoPoint */
+/** @typedef {{ principal: ReponsePoint | null, second: ReponsePoint | null, marine: ReponsePoint | null, secours: boolean, recupereLe: number, marineLe?: number | null, marineVueLe?: number }} MeteoPoint */
 /** @typedef {{ get: (cle: string) => { v: MeteoPoint, at: number } | undefined, set: (cle: string, e: { v: MeteoPoint, at: number }) => void }} Cache */
 
 export const HOTES = Object.freeze({ prevision: "https://api.open-meteo.com", marine: "https://marine-api.open-meteo.com", archive: "https://historical-forecast-api.open-meteo.com" });
 export const MODELES = Object.freeze({ principal: "meteofrance_seamless", second: "ecmwf_ifs025" });
-export const SOURCES = Object.freeze({ principal: "Open-Meteo (AROME)", second: "Open-Meteo (ECMWF)", marine: "Open-Meteo Marine" });
+export const SOURCES = Object.freeze({ principal: "Open-Meteo (AROME)", second: "Open-Meteo (ECMWF)", marine: "Open-Meteo Marine", mixte: "Open-Meteo (AROME et ECMWF)" });
 export const VARIABLES = Object.freeze({
   prevision: ["wind_speed_10m", "wind_gusts_10m", "wind_direction_10m", "cloud_cover"],
   marine: ["wave_height", "sea_surface_temperature"],
@@ -126,6 +126,8 @@ export function cacheMemoire() {
 /**
  * Météo des points demandés : { parId, erreurs, appels }. Un point en cache depuis moins d'1 h n'est pas redemandé ;
  * en échec, la dernière valeur connue sert avec son âge (`recupereLe`), jusqu'à 12 h ; au-delà, le point reste sans météo.
+ * La mer a son propre âge (`marineLe`) : un service en panne n'efface pas la houle connue, et il est redemandé seul à la lecture suivante,
+ * sans attendre l'heure (`marineVueLe` : dernière réponse du service, même sans valeur au point ; 06 § 3, CT-34).
  * @param {{ id: string, lat: number, lon: number }[]} points
  * @param {{ fetch: Fetch, maintenantMs: number, cache?: Cache, signal?: AbortSignal, attendre?: (ms: number) => Promise<void> }} o
  */
@@ -134,25 +136,33 @@ export async function lireMeteo(points, o) {
   /** @type {Map<string, { lat: number, lon: number }>} */
   const mailles = new Map();
   for (const p of points) if (fini(p.lat) && fini(p.lon)) mailles.set(cle(p), { lat: Number(p.lat.toFixed(2)), lon: Number(p.lon.toFixed(2)) });
-  const aLire = [...mailles.entries()].filter(([k]) => { const e = cache.get(k); return !e || o.maintenantMs - e.at >= VALIDITE_MS; });
+  const perimee = (/** @type {number | undefined} */ at) => at == null || o.maintenantMs - at >= VALIDITE_MS;
+  const merVue = (/** @type {string} */ k) => { const v = cache.get(k)?.v; return v?.marineVueLe ?? (v?.marine ? v.recupereLe : undefined); };
+  const aLire = [...mailles.entries()].filter(([k]) => perimee(cache.get(k)?.at)), mers = [...mailles.entries()].filter(([k]) => perimee(merVue(k)));
   /** @type {SpumyError[]} */
   const erreurs = [];
   let appels = 0;
-  for (let i = 0; i < aLire.length; i += POINTS_PAR_APPEL) {
-    const lot = aLire.slice(i, i + POINTS_PAR_APPEL), pts = lot.map(([, p]) => p);
-    const [prev, mar] = await Promise.all([appeler(url.prevision(pts), o), appeler(url.marine(pts), o)]);
-    appels += 2 * pts.length; // Open-Meteo compte un appel par point demandé (budget, 06 § 3)
-    if (!prev.ok) erreurs.push(prev.error);
-    if (!mar.ok) erreurs.push(mar.error);
-    const lp = prev.ok ? liste(prev.value, pts.length) : [], lm = mar.ok ? liste(mar.value, pts.length) : [];
-    if (prev.ok && lp.length !== pts.length) erreurs.push(new SpumyError("SERVICE_REPONSE_INVALIDE", { details: { attendu: pts.length, recu: lp.length } }));
-    lot.forEach(([k], j) => {
-      const principal = lp.length === pts.length ? validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.principal}`, COMPLEMENT) : null;
-      const second = lp.length === pts.length ? validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.second}`, COMPLEMENT) : null;
-      const marine = lm.length === pts.length ? validerPoint(lm[j], VARIABLES.marine) : null;
+  /** Un lot d'un service : une réponse par point, ou null pour tous si le service n'a pas répondu comme prévu. @param {[string, { lat: number, lon: number }][]} lot @param {(pts: { lat: number, lon: number }[]) => string} adresse */
+  const lireLot = async (lot, adresse) => {
+    if (!lot.length) return null;
+    const r = await appeler(adresse(lot.map(([, p]) => p)), o), l = r.ok ? liste(r.value, lot.length) : [];
+    appels += lot.length; // Open-Meteo compte un appel par point demandé (budget, 06 § 3)
+    if (!r.ok) erreurs.push(r.error);
+    else if (l.length !== lot.length) erreurs.push(new SpumyError("SERVICE_REPONSE_INVALIDE", { details: { attendu: lot.length, recu: l.length } }));
+    return l.length === lot.length ? l : null;
+  };
+  for (let i = 0; i < Math.max(aLire.length, mers.length); i += POINTS_PAR_APPEL) {
+    const lot = aLire.slice(i, i + POINTS_PAR_APPEL), lotMer = mers.slice(i, i + POINTS_PAR_APPEL);
+    const [lp, lm] = await Promise.all([lireLot(lot, url.prevision), lireLot(lotMer, url.marine)]);
+    if (lp) lot.forEach(([k], j) => {
+      const principal = validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.principal}`, COMPLEMENT), second = validerPoint(lp[j], VARIABLES.prevision, `_${MODELES.second}`, COMPLEMENT);
       // Secours (AP-04, 06 § 3 point 1) : sans AROME, ECMWF devient le principal, sans second (Confiance « un seul modèle »).
-      const v = principal ? { principal, second, marine, secours: false } : { principal: second, second: null, marine, secours: true };
-      if (v.principal) cache.set(k, { v: { ...v, recupereLe: o.maintenantMs }, at: o.maintenantMs });
+      const v = principal ? { principal, second, secours: false } : { principal: second, second: null, secours: true }, a = cache.get(k)?.v;
+      if (v.principal) cache.set(k, { v: { ...v, marine: a?.marine ?? null, marineLe: a?.marine ? a.marineLe ?? a.recupereLe : null, marineVueLe: a?.marineVueLe, recupereLe: o.maintenantMs }, at: o.maintenantMs });
+    });
+    if (lm) lotMer.forEach(([k], j) => {
+      const marine = validerPoint(lm[j], VARIABLES.marine), e = cache.get(k);
+      if (e) cache.set(k, { v: { ...e.v, marineVueLe: o.maintenantMs, ...(marine ? { marine, marineLe: o.maintenantMs } : {}) }, at: e.at });
     });
   }
   /** @type {Record<string, MeteoPoint & { ageMs: number, source: string } | null>} */
@@ -160,7 +170,9 @@ export async function lireMeteo(points, o) {
   for (const p of points) {
     const e = fini(p.lat) && fini(p.lon) ? cache.get(cle(p)) : undefined;
     const age = e ? o.maintenantMs - e.at : Infinity;
-    parId[p.id] = e && age <= AGE_MAX_MS ? { ...e.v, ageMs: age, source: e.v.secours ? SOURCES.second : SOURCES.principal } : null;
+    if (!e || age > AGE_MAX_MS) { parId[p.id] = null; continue; }
+    const marineLe = e.v.marine ? e.v.marineLe ?? e.v.recupereLe : null, mer = marineLe != null && o.maintenantMs - marineLe <= AGE_MAX_MS;
+    parId[p.id] = { ...e.v, marine: mer ? e.v.marine : null, marineLe: mer ? marineLe : null, ageMs: age, source: e.v.secours ? SOURCES.second : SOURCES.principal };
   }
   return { parId, erreurs, appels };
 }
@@ -186,8 +198,10 @@ export async function lireVent(points, o) {
       if (!t) return;
       const complet = (/** @type {ReponsePoint | null} */ m, /** @type {number} */ x) => !!m && fini(m.hourly.wind_speed_10m[x]) && fini(m.hourly.wind_direction_10m[x]);
       const de = t.map((_, x) => (complet(a, x) ? a : complet(b, x) ? b : null));
-      const col = (/** @type {string} */ v) => de.map((m, x) => (m ? m.hourly[v][x] : null));
-      cache.set(cle(p), { at: o.maintenantMs, v: { t, vent: col("wind_speed_10m"), rafales: col("wind_gusts_10m"), dir: col("wind_direction_10m"), modele: de.map((m) => (m ? (m === a ? SOURCES.principal : SOURCES.second) : null)), recupereLe: o.maintenantMs } });
+      // Heure reprise d'ECMWF : un vent ou une rafale d'AROME, plus fort, reste lu (avertissement de vent fort, CT-32).
+      const fort = (/** @type {string} */ v, /** @type {number} */ x) => { const r = a?.hourly[v][x], m = de[x]; return !!m && m !== a && fini(r) && !(/** @type {number} */ (m.hourly[v][x]) >= r); };
+      const col = (/** @type {string} */ v) => de.map((m, x) => (m ? (v !== "wind_direction_10m" && fort(v, x) ? a?.hourly[v][x] ?? null : m.hourly[v][x]) : null));
+      cache.set(cle(p), { at: o.maintenantMs, v: { t, vent: col("wind_speed_10m"), rafales: col("wind_gusts_10m"), dir: col("wind_direction_10m"), modele: de.map((m, x) => (m ? (m === a ? SOURCES.principal : fort("wind_speed_10m", x) || fort("wind_gusts_10m", x) ? SOURCES.mixte : SOURCES.second) : null)), recupereLe: o.maintenantMs } });
     });
   }
   return { parId: Object.fromEntries(points.map((p) => { const e = cache.get(cle(p)); return [p.id, e && o.maintenantMs - e.at <= AGE_MAX_MS ? e.v : null]; })), erreurs };

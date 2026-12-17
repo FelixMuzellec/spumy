@@ -173,6 +173,18 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("PT9-01 : au-delà de 12 h, plus de météo (le moteur met la sécurité « à vérifier »)", r7.parId.s0 === null);
   const r8 = await OM.lireMeteo(pts.slice(0, 1), { fetch: faux([], { sansArome: true }).f, maintenantMs: N });
   t("AP-04 : AROME absent → ECMWF en principal, sans second, source écrite", r8.parId.s0?.secours === true && r8.parId.s0.second === null && r8.parId.s0.source === "Open-Meteo (ECMWF)" && r8.parId.s0.principal?.hourly.wind_speed_10m[0] === 6);
+  // CT-34 : chaque source garde son âge ; une panne de la seule houle n'efface pas la houle connue.
+  const mer = (h) => async (u) => ({ status: h === null && u.includes("/marine") ? 503 : 200, json: async () => { const la = coords(u, "latitude")[0], lo = coords(u, "longitude")[0]; if (!u.includes("/marine")) return point(la, lo); const r = mar(la, lo); r.hourly.wave_height = plat(h); return r; } });
+  const c9 = OM.cacheMemoire(), un = pts.slice(0, 1), lire9 = async (h, min) => { const vus = []; const f = mer(h), r = await OM.lireMeteo(un, { fetch: (u) => { vus.push(u); return f(u); }, maintenantMs: N + min * 6e4, cache: c9, attendre: async () => {} }); return { p: r.parId.s0, vus, erreurs: r.erreurs }; };
+  await lire9(3.5, 0); const p1 = await lire9(null, 61), p2 = await lire9(2, 66), p3 = await lire9(2, 70);
+  t("06 § 3, OFF-03 : houle en panne, prévision reçue : les 3,5 m lus une heure avant restent, avec leur propre heure (CT-34)", p1.p.marine?.hourly.wave_height[0] === 3.5 && p1.p.marineLe === N && p1.p.recupereLe === N + 61 * 6e4 && p1.erreurs.length === 1);
+  t("06 § 3 : houle revenue : redemandée seule à la lecture suivante, sans attendre l'heure, puis plus avant une heure (CT-34)", p2.vus.length === 1 && p2.vus[0].includes("/marine") && p2.p.marine.hourly.wave_height[0] === 2 && p2.p.marineLe === N + 66 * 6e4 && p3.vus.length === 0);
+  const p4 = await lire9(null, 66 + 700), p5 = await lire9(null, 66 + 721);
+  t("PT9-01 : une houle de plus de 12 h redevient inconnue, même avec une prévision fraîche (CT-34)", p4.p.marine !== null && p5.p !== null && p5.p.marine === null && p5.p.marineLe === null);
+  const serieMer = (marineLe) => meteoCreneau(serieOpenMeteo({ principal: p1.p.principal, second: p1.p.second, marine: p1.p.marine, poste: { lat: 47, lon: -4 }, recupereLe: N + 20 * 36e5, marineLe }), N + 21 * 36e5, N + 22 * 36e5, N + 20 * 36e5, forceBeaufort);
+  t("PT9-01 : l'écran resté ouvert : le moteur relit l'âge de la houle, pas seulement celui de la prévision (CT-34)", serieMer(N).houleConnue === false && serieMer(N + 10 * 36e5).houleConnue === true);
+  const r10 = await OM.lireVent(un, { fetch: async (u) => { const r = point(47, -4); r.hourly.wind_gusts_10m_meteofrance_seamless = plat(20); r.hourly.wind_direction_10m_meteofrance_seamless = plat(null); return { status: 200, json: async () => r }; }, maintenantMs: N });
+  t("MET-03, SEC-01 : nappe de vent : la rafale d'AROME reste lue quand sa direction manque, les deux modèles nommés (CT-32)", r10.parId.s0.rafales[0] === 20 && r10.parId.s0.vent[0] === 6 && r10.parId.s0.modele[0] === "Open-Meteo (AROME et ECMWF)");
   const v = OM.validerPoint({ latitude: 48, longitude: -4, hourly: { time: [H0, H0 + 3600], wind_speed_10m: [5, 400], wave_height: [-1, 2] } }, ["wind_speed_10m", "wave_height"]);
   t("validation : valeur hors bornes → inconnue (null), jamais une valeur par défaut", v.hourly.wind_speed_10m.join() === "5," && v.hourly.wave_height.join() === ",2");
   t("validation : heures en désordre → réponse refusée", OM.validerPoint({ latitude: 48, longitude: -4, hourly: { time: [H0 + 3600, H0], wind_speed_10m: [1, 2] } }, ["wind_speed_10m"]) === null);

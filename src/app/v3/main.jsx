@@ -17,6 +17,7 @@ import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from ".
 import { PHOTOS, brandSrc } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
+import { Barriere } from "./barriere.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
 import { garderPosition, nommer as nommerPosition, sansNom } from "./positions.js";
@@ -55,6 +56,8 @@ const lireTranches = async (x) => {
 };
 /** Météo relue ajoutée à celle de l'écran. @param {any} x @param {any} r */
 const fusionner = (x, r) => (x ? { series: { ...x.series, ...r.series }, infos: { ...x.infos, ...r.infos }, details: { ...x.details, ...r.details } } : x);
+/** Météo d'un spot à relire : prévision ou mer absente, ou lue il y a plus d'une heure (chacune a son âge, CT-34). @param {any} i @param {number} ms */
+const aRelire = (i, ms) => !i || ms - Math.min(i.recupereLe, i.merVueLe ?? 0) >= VALIDITE_MS;
 /** Instant du dernier essai ; quota atteint (429) : aucun nouvel essai avant une heure (06 § 3). @param {{ erreurs?: { code?: string }[] }} r */
 const quotaJusqua = (r) => Date.now() + (r.erreurs?.some((e) => e.code === "SERVICE_QUOTA") ? 55 * 6e4 : 0);
 
@@ -198,7 +201,7 @@ function App() {
   // garde les valeurs d'avant, avec leur âge, jusqu'à la réponse. Un essai toutes les 5 minutes au plus ; quota atteint : une heure (06 § 3).
   useEffect(() => {
     if (!meteo || !donnees || !enLigne) return;
-    const ids = new Set(Object.keys(meteo.series)), perime = [...ids].some((id) => !meteo.infos[id] || maintenant - meteo.infos[id].recupereLe >= VALIDITE_MS);
+    const ids = new Set(Object.keys(meteo.series)), perime = [...ids].some((id) => aRelire(meteo.infos[id], maintenant));
     if (!perime || (essai.current.reseau === reseau && Date.now() - essai.current.at < 5 * 6e4 - 5000)) return;
     essai.current = { at: Date.now(), reseau };
     meteoDesSpots(donnees.spots.map((x) => x.spot).filter((sp) => ids.has(sp.id)), { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => {
@@ -212,7 +215,7 @@ function App() {
     meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r)));
   }, [idLoin, enLigne, donnees]);
   const [seul, setSeul] = useState(/** @type {{ id: string, meteo: any } | null} */ (null)), idSeul = !pos && nav.page === "spot" ? nav.arg : null;
-  const perimeSeul = seul && seul.id === idSeul && maintenant - (seul.meteo.infos[seul.id]?.recupereLe ?? 0) >= VALIDITE_MS ? Math.floor(maintenant / 3e5) : 0; // relue après une heure, puis toutes les 5 minutes (CT-07)
+  const perimeSeul = seul && seul.id === idSeul && aRelire(seul.meteo.infos[seul.id], maintenant) ? Math.floor(maintenant / 3e5) : 0; // relue après une heure, puis toutes les 5 minutes (CT-07)
   useEffect(() => {
     const sp = idSeul && deFiche?.spots.find((x) => x.spot.id === idSeul)?.spot; if (!sp) return undefined;
     let fini = false; cache.current.pret.then(() => meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current })).then((m) => { if (!fini) { setSeul({ id: sp.id, meteo: m }); setAvance((x) => x && { ...x, fini: true }); } });
@@ -409,7 +412,7 @@ function App() {
       {horsLigne}
       {page !== "home" && <EnTete brandSrc={brandSrc} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
-      <main id="contenu"><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></main>
+      <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
       {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
@@ -418,4 +421,4 @@ function App() {
 }
 
 const el = document.getElementById("app");
-if (el) createRoot(el).render(<App />);
+if (el) createRoot(el).render(<Barriere cle="app" revenir={() => { history.replaceState(null, "", "#home"); location.reload(); }}><App /></Barriere>);

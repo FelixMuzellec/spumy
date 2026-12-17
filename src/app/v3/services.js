@@ -63,17 +63,17 @@ export async function meteoDesSpots(spots, o) {
   const r = await lireMeteo(spots.map((s) => ({ id: s.id, lat: s.lat, lon: s.lon })), o);
   /** @type {Record<string, import("../../bord/v3/meteo.js").Serie | null>} */
   const series = {};
-  /** @type {Record<string, { ageMs: number, source: string, recupereLe: number } | null>} */
+  /** @type {Record<string, { ageMs: number, source: string, recupereLe: number, marineLe: number | null, merVueLe: number | null } | null>} */
   const infos = {};
   /** Affichage seulement (air, pression, pluie), hors du moteur. @type {Record<string, { t: number[], air: (number | null)[], pression: (number | null)[], pluie: (number | null)[] } | null>} */
   const details = {};
   for (const s of spots) {
     const m = r.parId[s.id];
-    series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe }) : null;
+    series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe, marineLe: m.marineLe }) : null;
     const h = m?.principal?.hourly, q = m?.second?.hourly; // ECMWF prend le relais, heure par heure, là où AROME s'arrête
     const suite = (/** @type {string} */ k) => /** @type {any} */ (h)[k]?.map((/** @type {number | null} */ x, /** @type {number} */ i) => x ?? q?.[k]?.[i] ?? null);
     details[s.id] = h ? { t: h.time, air: suite("temperature_2m"), pression: suite("pressure_msl"), pluie: suite("precipitation") } : null;
-    infos[s.id] = m ? { ageMs: m.ageMs, source: m.source, recupereLe: m.recupereLe } : null;
+    infos[s.id] = m ? { ageMs: m.ageMs, source: m.source, recupereLe: m.recupereLe, marineLe: m.marineLe ?? null, merVueLe: m.marineVueLe ?? null } : null;
   }
   return { series, infos, details, erreurs: r.erreurs };
 }
