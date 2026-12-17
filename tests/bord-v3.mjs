@@ -1051,19 +1051,19 @@ for (const px of [40, 80]) {
 }
 {
   let coupe = true; const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, panne: (k) => (coupe && k !== "fond" ? "coupe" : null) });
-  await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body.innerText), null, { timeout: 25000 });
+  await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body?.innerText ?? ""), null, { timeout: 25000 });
   const avant = await texte(page); coupe = false; await ctx.setOffline(true); await page.waitForTimeout(200); await ctx.setOffline(false);
-  const ok = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\)/.test(document.body.innerText) && /(^|[^~\d])20 min jusqu'au poste|(^|[^~\d])20 min(?! jusqu)/m.test(document.querySelector("article.rc")?.innerText ?? ""), null, { timeout: 15000 }).then(() => true).catch(() => false);
+  const ok = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\)/.test(document.body?.innerText ?? "") && /(^|[^~\d])20 min jusqu'au poste|(^|[^~\d])20 min(?! jusqu)/m.test(document.querySelector("article.rc")?.innerText ?? ""), null, { timeout: 15000 }).then(() => true).catch(() => false);
   t("AC-P13-01, AC-P13-02 : au retour du réseau, la météo et les temps de route sont relus (CT-08)", /estimation/.test(avant) && ok, `${JSON.stringify(compte)} ${(await texte(page)).match(/Météo :[^\n]*/)?.[0]}`);
   await ctx.close();
 }
 for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de forme inattendue", "forme"]]) {
   const { ctx, page, erreurs, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, panne: () => p });
-  await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body.innerText), null, { timeout: 25000 }); await page.waitForSelector("article.rc"); const tx = await texte(page);
+  await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body?.innerText ?? ""), null, { timeout: 25000 }); await page.waitForSelector("article.rc"); const tx = await texte(page);
   t(`T-SRV-01 ${nom} : météo « indisponible : sécurité à vérifier », route « estimation », vigilance « non lue », liste montrée`, /Météo : indisponible : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc.nv")).length === 5 && (await page.$$("article.rc:not(.nv)")).length === 0 && /~\d+ min[^\n]*estimation/.test(tx) && /Vigilance non lue/.test(tx));
   const n1 = compte.meteo; await page.waitForTimeout(2500); if (p === 429) t("T-SRV-01 quota 429 : aucun nouvel essai (06 § 3)", compte.meteo === n1, `${n1} ${compte.meteo}`);
   await aller(page, "carte", 1200); t(`T-SRV-01 ${nom} : Carte : fond indisponible dit en clair, pastilles là`, /Fond de carte indisponible/.test(await texte(page)) && (await page.$$(".mk6 .ring")).length > 0);
-  await aller(page, "meteo"); await page.waitForFunction(() => /Vent : aucune donnée reçue/.test(document.body.innerText), null, { timeout: 12000 }).catch(() => null); t(`T-SRV-01 ${nom} : Météo : aucune donnée reçue, jamais un écran bloqué`, /Vent : aucune donnée reçue/.test(await texte(page)));
+  await aller(page, "meteo"); await page.waitForFunction(() => /Vent : aucune donnée reçue/.test(document.body?.innerText ?? ""), null, { timeout: 12000 }).catch(() => null); t(`T-SRV-01 ${nom} : Météo : aucune donnée reçue, jamais un écran bloqué`, /Vent : aucune donnée reçue/.test(await texte(page)));
   await page.click(".place6-f"); await page.fill('[role="dialog"] input', "Brest"); await page.waitForFunction(() => /Aucun lieu trouvé/.test(document.querySelector('[role="dialog"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => null);
   t(`T-SRV-01 ${nom} : recherche de lieu : le service manque, coordonnées et épingle restent`, /Aucun lieu trouvé \(lieu inconnu, ou service injoignable\)/.test(await page.textContent('[role="dialog"]')) && await page.isVisible("text=Poser l'épingle sur la carte"));
   t(`T-SRV-01 ${nom} : aucune erreur de programme`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
