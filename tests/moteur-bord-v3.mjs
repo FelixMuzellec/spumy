@@ -444,15 +444,19 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   };
   for (const x of F.scenarios) t(`T-MOT-09 ${x.id} : ${x.titre}`, tenue[x.id] === true, JSON.stringify({ etat: etat(R[x.id]), raisons: R[x.id].securite.raisons.map((q) => q.texte), prud: R[x.id].securite.prudences.length, f: [note(R[x.id]), R[x.id].favorabilite.haut, R[x.id].favorabilite.publication], p: P(R[x.id]) }));
   t("T-MOT-09 : 24 scénarios, tous joués", F.scenarios.length === 24 && Object.keys(tenue).length === 24);
-  // Type de côte (régime) : même lecture que la V2 pour ses 66 spots, rade comprise ; six postes de rade attendent la réponse de
-  // Félix (question du 16 déc. 2026) : la liste est exacte, elle ne peut ni s'allonger ni raccourcir sans que ce test le dise.
+  // Type de côte (régime) : même lecture que la V2 pour ses 66 spots, rade comprise ; six postes de rade restent « côte
+  // ouverte » et ne sont abrités que de la houle (Félix, 17 déc. 2026, 10 h 14) : la liste est exacte, elle ne peut ni s'allonger ni raccourcir sans que ce test le dise.
   const v2 = /** @type {Record<string, string>} */ ({});
   for (const g of ["audierne", "carantec", "concarneau", "crozon", "logonna", "pirou", "plouguerneau"]) {
     const m = await import(`../data/sites/${g}.config.js`), SITE = m.SITE ?? m.default?.SITE ?? m.default;
     for (const s of m.SPOTS ?? m.default?.SPOTS ?? SITE.spots) { const ty = String(s.type ?? "").toUpperCase(); v2[s.id] = s.regime ?? (SITE.zones?.[s.zone]?.sea === "rade" || /HAVRE|RIA|ESTUAIRE|EMBOUCHURE/.test(ty) ? "abri" : /PLAGE|ESTRAN SABLEUX|POINTE SABLEUSE/.test(ty) ? "plage" : "roche"); }
   }
   const lus = fs.readdirSync(dossier).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")))), ecarts = lus.filter((s) => v2[s.id] && v2[s.id] !== s.regime).map((s) => s.id).sort();
-  t("T-MOT-09 : type de côte des 66 spots V2 : celui de la V2, sauf six postes de rade en question", Object.keys(v2).length === 66 && lus.filter((s) => v2[s.id]).length === 66 && ecarts.join() === "armorique,barnenez,bendy,lauberlach,moulinmer,terenez", ecarts.join());
+  t("T-MOT-09 : type de côte des 66 spots V2 : celui de la V2, sauf les six postes de rade tranchés par Félix (17 déc. 2026, 10 h 14)", Object.keys(v2).length === 66 && lus.filter((s) => v2[s.id]).length === 66 && ecarts.join() === "armorique,barnenez,bendy,lauberlach,moulinmer,terenez", ecarts.join());
+  t("T-MOT-09 : abrités de la houle : ces six postes, et eux seuls (Félix, 17 déc. 2026, 10 h 14)", lus.filter((s) => s.abriHoule).map((s) => s.id).sort().join() === "armorique,barnenez,bendy,lauberlach,moulinmer,terenez");
+  { const s = /** @type {any} */ (lus.find((x) => x.id === "terenez")), o = { ...entreesFiche(s), ventMs: 4, directionDeg: 315, directionConnue: true, houleM: null, houleConnue: false }, sans = { ...o, abriHoule: false };
+    t("T-MOT-09 : houle inconnue : le critère vent et mer est noté sur ces postes, la sécurité reste exactement celle de la côte ouverte", critereVent(o).pts !== null && critereVent(sans).pts === null && JSON.stringify(securite(o)) === JSON.stringify(securite(sans)) && securite(o).etat !== "SAFE" && securite(o).raisons.some((r) => r.regle === "houle"));
+    t("T-MOT-09 : saison, eau et tableau du vent : ceux de la côte ouverte", s.regime === "roche" && JSON.stringify(presence({ mois: 1, regime: s.regime, eauC: 8 })) === JSON.stringify(presence({ mois: 1, regime: "roche", eauC: 8 })) && JSON.stringify(critereVent({ ...o, houleConnue: true })) === JSON.stringify(critereVent({ ...sans, houleConnue: true }))); }
   const type = (/** @type {string} */ x) => regimeDuType(x);
   t("T-MOT-09 : le type se lit avant le lieu, par mots entiers", type("POINTE ROCHEUSE / FALAISE — Éperon entre deux plages") === "roche" && type("POINTE SABLEUSE / VEINE — confluence du havre") === "plage" && type("plage et pointe du sud de Belle-Île (Locmaria)") === "plage" && type("pointe rocheuse au bord de la plage du Saussaye") === "roche"
     && type("plage et roches de la côte océane") === "plage" && type("goulet de la ria d'Étel") === "abri" && type("RIA / BAIE DE DAOULAS — Port") === "abri" && type("Estuaire, ria ou havre") === "abri" && type("") === "roche");

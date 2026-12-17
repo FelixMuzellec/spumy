@@ -46,11 +46,11 @@ export function terrain(v, fiche, K, sources, c) {
   return { lignes, contexte, verdict: verdict ? `${verdict[0].toUpperCase()}${verdict.slice(1)}.` : "Aucun effet établi ce jour-là." };
 }
 
-/** Situation du créneau pour le conseil de leurres ; chaque inconnue reste null. @param {any} v @param {any} fiche @param {any} c conditions au début du créneau @param {number} mois @param {{ regime: any } | null} spot @returns {import("../../bord/v3/leurres.js").Situation} */
+/** Situation du créneau pour le conseil de leurres ; chaque inconnue reste null. @param {any} v @param {any} fiche @param {any} c conditions au début du créneau @param {number} mois @param {{ regime: any, abriHoule?: boolean } | null} spot @returns {import("../../bord/v3/leurres.js").Situation} */
 export function situation(v, fiche, c, mois, spot) {
   const crit = v.retenu?.ev.favorabilite.criteres ?? [], g = (/** @type {string} */ k) => crit.find((/** @type {any} */ x) => x.cle === k), env = fiche?.environment ?? {}, val = (/** @type {any} */ r) => (r && r.statut !== "INCONNU" ? r.valeur ?? null : null);
   const L = /** @type {Record<string, any>} */ ({ aube: "aube", "crépuscule": "crepuscule", "plein jour": "jour", nuit: "nuit", "nuit d'hiver": "nuit" }), coef = Number((/^coefficient (\d+)/.exec(g("coef")?.raison ?? "") ?? [])[1]), cf = val(env.courant)?.courantFort, contact = val(env.fond)?.gratter, prof = val(env.profondeur)?.classe;
-  return { mois, lumiere: L[g("lumiere")?.raison ?? ""] ?? null, nuagesPct: c?.nuages ?? null, houleM: c?.houle ?? null, regime: spot?.regime ?? "roche", eauC: c?.eau ?? null, coef: Number.isFinite(coef) ? coef : null, forceVent: forceBeaufort(c?.vent), expo: g("vent")?.expo ?? null,
+  return { mois, lumiere: L[g("lumiere")?.raison ?? ""] ?? null, nuagesPct: c?.nuages ?? null, houleM: c?.houle ?? null, regime: spot?.regime ?? "roche", abriHoule: spot?.abriHoule === true, eauC: c?.eau ?? null, coef: Number.isFinite(coef) ? coef : null, forceVent: forceBeaufort(c?.vent), expo: g("vent")?.expo ?? null,
     profondeur: ["estran", "peu", "tombant"].includes(prof) ? prof : null, contactFond: ["oui", "texan", "non"].includes(contact) ? contact : null, courantFort: cf && Number.isFinite(coef) ? coef >= cf.above : null };
 }
 export { conseilLeurres };

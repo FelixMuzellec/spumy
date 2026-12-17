@@ -40,6 +40,7 @@ const fini = (x) => typeof x === "number" && Number.isFinite(x);
  * @property {number | null} nuagesPct
  * @property {number | null} houleM au poste
  * @property {"roche" | "plage" | "abri"} regime
+ * @property {boolean} [abriHoule] abrité de la houle du large, sans être un abri pour le reste
  * @property {number | null} eauC
  * @property {number | null} coef
  * @property {number | null} forceVent
@@ -49,10 +50,12 @@ const fini = (x) => typeof x === "number" && Number.isFinite(x);
  * @property {boolean | null} courantFort la fiche décrit un courant fort à ce coefficient
  */
 
+/** Le poste est-il à l'abri de la houle du large : type « abri », ou décision de Félix du 17 déc. 2026, 10 h 14. @param {Situation} s */
+const abriteDe = (s) => s.regime === "abri" || s.abriHoule === true;
 /** Mer du créneau : houle sur une côte ouverte ; en abri, la houle du large n'entre pas telle quelle. @param {Situation} s */
-const merDe = (s) => (!fini(s.houleM) ? null : s.regime === "abri" ? (s.houleM < 0.5 ? "calme" : null) : s.houleM < 0.5 ? "calme" : s.houleM < 1.2 ? "peu agitée" : "agitée");
+const merDe = (s) => (!fini(s.houleM) ? null : abriteDe(s) ? (s.houleM < 0.5 ? "calme" : null) : s.houleM < 0.5 ? "calme" : s.houleM < 1.2 ? "peu agitée" : "agitée");
 /** Clarté : jamais mesurée ; « chargée » ou « teintée » seulement sur un signe, sinon inconnue. @param {Situation} s */
-const clarteDe = (s) => (fini(s.houleM) && s.houleM >= 1.5 && s.regime !== "abri" ? { v: "chargée", t: "houle d'au moins 1,5 m sur la côte ouverte" } : fini(s.coef) && s.coef >= 95 && s.regime !== "roche" ? { v: "teintée", t: "gros coefficient sur un fond meuble" } : null);
+const clarteDe = (s) => (fini(s.houleM) && s.houleM >= 1.5 && !abriteDe(s) ? { v: "chargée", t: "houle d'au moins 1,5 m sur la côte ouverte" } : fini(s.coef) && s.coef >= 95 && s.regime !== "roche" ? { v: "teintée", t: "gros coefficient sur un fond meuble" } : null);
 
 /** Une règle de famille : condition, poids (déduction, niveau 4), raison sourcée. @type {{ f: Famille, v: number, si: (s: Situation, m: string | null) => boolean, t: string, s: Source }[]} */
 const REGLES = [
@@ -136,6 +139,6 @@ export function conseilLeurres(s) {
   if (!T) absents.push({ champ: "Taille", raison: "aucune source ne donne de taille pour cette saison et cette famille ; vise la taille des proies vues sur place" });
   if (!C) absents.push({ champ: "Couleurs", raison: "lumière ou ciel inconnus" });
   if (f === "plombe" && !G) absents.push({ champ: "Grammage", raison: "profondeur au poste inconnue" });
-  if (m === null) absents.push({ champ: "Mer", raison: s.regime === "abri" ? "la houle du large n'entre pas telle quelle dans un abri : état de la mer au poste inconnu" : "houle inconnue" });
+  if (m === null) absents.push({ champ: "Mer", raison: abriteDe(s) ? "la houle du large n'entre pas telle quelle dans un abri : état de la mer au poste inconnu" : "houle inconnue" });
   return { familles: F.map((x) => ({ ...x, ...FAMILLES[x.f] })), premiere: f, couche: FAMILLES[f].couche, taille: T, couleurs: C, grammage: G, densite: FAMILLES[f].densite, animation: animation(s, m, f), absents };
 }

@@ -131,6 +131,12 @@
    "origine": "v2",
    "texte": "Zone de sortie Aulne = courant sensible selon lordjimcroisieres. Plus marqué en VE forte.",
    "verifie_le": null
+  },
+  "abri_houle": {
+   "statut": "DÉCIDÉ",
+   "valeur": true,
+   "decide_le": "2026-12-17",
+   "texte": "Poste de rade : abrité de la houle du large seulement (Félix, 17 déc. 2026, 10 h 14). Saison, eau, vent et sécurité restent ceux d'une côte ouverte."
   }
  },
  "tide_approaches": {

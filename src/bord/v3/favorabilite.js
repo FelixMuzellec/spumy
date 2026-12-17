@@ -137,12 +137,12 @@ function expoAngles(dir, exposes, abrites) {
 }
 
 /** Vent et mer sur 30 : force du vent moyen (m/s → Beaufort) et exposition ; houle inconnue en côte ouverte : inconnu. @param {Creneau} c @returns {Critere} */
-export function critereVent({ ventMs, directionDeg, houleConnue, rade, regime, azimutCoteDeg, exposes, abrites }) {
+export function critereVent({ ventMs, directionDeg, houleConnue, rade, abriHoule, regime, azimutCoteDeg, exposes, abrites }) {
   /** @type {{ cle: "vent", max: number }} */
   const base = { cle: "vent", max: MAX.vent };
   const f = forceBeaufort(ventMs);
   if (f == null) return { ...base, pts: null, raison: "vent inconnu" };
-  if (houleConnue !== true && rade !== true) return { ...base, pts: null, raison: "houle inconnue" };
+  if (houleConnue !== true && rade !== true && abriHoule !== true) return { ...base, pts: null, raison: "houle inconnue" };
   const expo = exposition(directionDeg, { azimutCoteDeg, exposes, abrites }) || (f <= 1 ? "travers" : null);
   if (!expo) return { ...base, pts: null, raison: "direction du vent inconnue" };
   const tab = VENT_MER[regimeDe(regime)][expo];

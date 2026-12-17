@@ -16,6 +16,7 @@
  * @property {number} lon
  * @property {Regime} regime
  * @property {boolean} regimeDeduit le régime vient du type de poste écrit dans la fiche (Confiance : domaine)
+ * @property {boolean} abriHoule abrité de la houle du large seulement (décision de Félix, 17 déc. 2026, 10 h 14) ; jamais lu par la sécurité
  * @property {boolean | null} rade inconnu en V3 (le secteur V2 n'est pas repris) : lu comme côte ouverte
  * @property {number[]} exposes
  * @property {number[]} abrites
@@ -125,7 +126,7 @@ export function lireFiche(f) {
   const C = f.conditions || {}, lat = f.coordinates?.lat, lon = f.coordinates?.lon;
   return {
     id: f.id, nom: f.name, lat, lon,
-    ...regimeDe(f.environment?.milieu), rade: null,
+    ...regimeDe(f.environment?.milieu), rade: null, abriHoule: f.environment?.abri_houle?.statut === "DÉCIDÉ" && f.environment.abri_houle.valeur === true,
     exposes: angles(connue(C.defavorables)?.exposition_deg), abrites: angles(connue(C.favorables)?.abri_deg),
     azimutCoteDeg: azimutDe(f.environment?.azimut_cote_deg), fermetures: fermeturesDe(f.access?.restrictions),
     plageCoef: plageDe(f.tide_approaches?.coefficients),
@@ -154,7 +155,7 @@ export function isolementDe(s) {
  */
 export function entreesFiche(s) {
   return {
-    regime: s.regime, regimeDeduit: s.regimeDeduit, rade: s.rade, exposes: s.exposes, abrites: s.abrites, azimutCoteDeg: s.azimutCoteDeg, plageCoef: s.plageCoef,
+    regime: s.regime, regimeDeduit: s.regimeDeduit, rade: s.rade, abriHoule: s.abriHoule, exposes: s.exposes, abrites: s.abrites, azimutCoteDeg: s.azimutCoteDeg, plageCoef: s.plageCoef,
     engagement: s.engagement, houleMaxM: s.houleMaxM, coefMaxDur: s.coefMaxDur, isolement: isolementDe(s), contrainteMaree: (s.accesMaree?.length ?? 0) > 0,
     fermetureOfficielle: s.fermetureOfficielle, fiche: s.fiche, cotentin: s.cotentin,
   };

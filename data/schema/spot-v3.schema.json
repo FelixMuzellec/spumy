@@ -41,7 +41,8 @@
       "properties": {
         "milieu": { "$ref": "#/$defs/info" }, "fond": { "$ref": "#/$defs/info" }, "exposition": { "$ref": "#/$defs/info" },
         "profondeur": { "$ref": "#/$defs/info" }, "structures": { "$ref": "#/$defs/info" }, "courant": { "$ref": "#/$defs/info" },
-        "azimut_cote_deg": { "description": "D4 (Félix, 3 déc. 2026) : direction du large vue du poste, en degrés ; facultatif, jamais sans source.", "allOf": [{ "$ref": "#/$defs/info" }, { "required": ["valeur", "sources"], "properties": { "valeur": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, "sources": { "minItems": 1 } } }] }
+        "azimut_cote_deg": { "description": "D4 (Félix, 3 déc. 2026) : direction du large vue du poste, en degrés ; facultatif, jamais sans source.", "allOf": [{ "$ref": "#/$defs/info" }, { "required": ["valeur", "sources"], "properties": { "valeur": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, "sources": { "minItems": 1 } } }] },
+        "abri_houle": { "description": "Poste abrité de la houle du large, et de rien d'autre (Félix, 17 déc. 2026, 10 h 14) : lu par le critère vent et mer et par le conseil de leurres, jamais par la sécurité, la saison ni l'eau.", "type": "object", "additionalProperties": false, "required": ["statut", "valeur", "decide_le", "texte"], "properties": { "statut": { "const": "DÉCIDÉ" }, "valeur": { "const": true }, "decide_le": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "texte": { "type": "string", "minLength": 10 } } }
       }
     },
     "tide_approaches": {

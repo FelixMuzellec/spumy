@@ -30,6 +30,7 @@
  * @property {NombreOuInconnu} [directionDeg] d'où vient le vent
  * @property {boolean | null} [houleConnue]
  * @property {boolean | null} [rade]
+ * @property {boolean} [abriHoule] abrité de la houle du large : critère vent et mer seulement, jamais la sécurité
  * @property {NombreOuInconnu} [azimutCoteDeg] direction du large vue du poste (D4), sourcée
  * @property {number[]} [exposes]
  * @property {number[]} [abrites]
