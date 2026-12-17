@@ -9,7 +9,7 @@ import * as A from "../presentation/index.js";
 import { lune } from "../../core/lune.js";
 import { conditions, heuresDuJour, jourHeure, mareeA, ventPendant } from "./meteo-donnees.js";
 import { Icon } from "./icones.jsx";
-import { raisonRang } from "./journee.js";
+import { enDanger, raisonRang } from "./journee.js";
 import { dateLongue } from "./jours.js";
 import { conditionsHeure } from "./ecrans.jsx";
 import { NIVEAUX, PHASES, champsRegle, comparer, debutCreneau, decalage, fenetresFiche, garderNiveau, mareeDuJour, niveauDe, reglementationCourte, statutInfo } from "./fiche-donnees.js";
@@ -50,6 +50,7 @@ export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = 
         <input type="range" className="courbe-lire" min="0" max="1439" step="10" value={minute} aria-label="Heure à lire sur la courbe de marée" aria-valuetext={`${lecture}, ${meteoLue}`} onChange={(e) => setLu(Number(e.target.value))} /></div>
       <p className="courbe-lu"><b className="num">{lecture}</b><br /><span className="meta">{meteoLue}{lu == null ? (jour === aujourdhui ? " · maintenant (trait pointillé) ; glisse sur la courbe pour une autre heure" : " · glisse sur la courbe pour une autre heure") : ""}</span></p>
       <div className="row">{m.favorables.map((f) => <span key={f.creneau} className="badge info"><i className="sw" style={{ background: f.palier ? `var(--tier-${f.palier.id})` : "var(--text-muted)" }} /><span className="num">{f.creneau} · {f.texte}</span></span>)}
+        {v.creneaux.filter(enDanger).map((/** @type {any} */ c) => <span key={c.creneau} className="badge danger retire"><Icon name="stop" size={16} /><span className="num">{c.creneau} · non recommandé</span></span>)}
         {!m.favorables.length && <span className="meta">Aucune heure favorable vérifiée ce jour-là{v.raisons[0] ? ` : ${v.raisons[0]}` : ""}.</span>}</div>
       <p className="meta">Port de référence : {m.port} ({m.methode === "harmonic" ? "modèle harmonique" : "interpolé entre ses pleines et basses mers"}), calculé sur l'appareil. {pm[0]?.coef ? `Coefficient ${pm.map((e) => e.coef).filter(Boolean).join(" et ")}. ` : ""}Grisé : nuit{m.lever != null && m.coucher != null ? ` (lever ${fmt(m.lever)}, coucher ${fmt(m.coucher)})` : ""}. Coloriées : heures favorables, à la couleur de leur palier.</p>
     </section>

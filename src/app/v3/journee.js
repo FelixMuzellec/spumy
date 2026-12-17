@@ -37,6 +37,13 @@ import * as A from "../presentation/index.js";
  * @property {CreneauEvalue | null} retenu créneau qui sert au rang (AP-11)
  */
 
+/** Un créneau « Non recommandé » ? @param {CreneauEvalue | null | undefined} c */
+export const enDanger = (c) => c?.ev.securite.etat === "DANGER" || c?.ev.securite.etat === "BLOCKED";
+/** Raisons d'un créneau « Non recommandé », au mot de l'écran ; [] sinon. @param {CreneauEvalue | null | undefined} c */
+export const raisonsDanger = (c) => (c && enDanger(c) ? [...new Set(c.ev.securite.raisons.filter((x) => x.etat === c.ev.securite.etat).map((x) => A.raisonAVerifier(x.texte)))] : []);
+/** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier : jamais tus (SEC-04, CT-35). @param {VueSpot} v @param {number} ms */
+export const dangersAVenir = (v, ms) => (v.etat === "DANGER" || v.etat === "BLOCKED" ? [] : v.creneaux.filter((c) => enDanger(c) && (c.finMs ?? Infinity) > ms));
+
 /** Créneau retenu par le moteur (celui du résumé), sinon le premier. @param {{ creneaux: CreneauEvalue[], resume: { fenetre: string | null } }} j */
 const retenuDe = (j) => j.creneaux.find((c) => c.creneau === j.resume.fenetre) ?? null;
 
@@ -50,7 +57,7 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
   const etat = /** @type {Etat} */ (j.resume.securite);
   const criteres = ev ? A.criteresInconnus(ev.favorabilite.criteres) : [];
   const nonRec = etat === "DANGER" || etat === "BLOCKED" || groupe === "nonRecommande";
-  const raisonsNR = nonRec ? (j.creneaux.find((c) => c.ev.securite.etat === etat)?.ev.securite.raisons ?? []).filter((x) => x.etat === etat).map((x) => A.raisonAVerifier(x.texte)) : [];
+  const raisonsNR = nonRec ? raisonsDanger(j.creneaux.find((c) => c.ev.securite.etat === etat)) : [];
   const raisons = nonRec ? raisonsNR : j.resume.lacunes.map((l) => A.raisonAVerifier(l, { criteresInconnus: criteres }));
   const niveau = A.niveauPublication({ affichage: nonRec ? "non recommandé" : ev?.affichage ?? "aucune", horsPlage: j.resume.horsPlage, securite: etat });
   // Note ajustée par tes sorties (AE-04 : un seul chiffre, sans libellé) : seulement pour une note publiée en nombre ; la

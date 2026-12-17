@@ -4,7 +4,7 @@ import { Jauge, JaugeConfiance, Photo, Statut, TAILLES_CARTE, Vigilance } from "
 import { CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
 import { Icon } from "./icones.jsx";
 import { NON_EVALUES } from "../../bord/v3/securite.js";
-import { favorabiliteAffichee } from "./journee.js";
+import { dangersAVenir, enDanger, favorabiliteAffichee, raisonsDanger } from "./journee.js";
 import { dateLongue, quandDe } from "./jours.js";
 import { Leurres } from "./terrain.jsx";
 export { Comparaison } from "./fiche.jsx";
@@ -40,6 +40,7 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
       <h1>{v.nom}</h1>
       <p className="meta jour-fiche">Pour {quandDe(jour, aujourdhui)}{jour === aujourdhui || quandDe(jour, aujourdhui) === "demain" ? `, ${dateLongue(jour)}` : ""}</p>
       <div className="row"><Statut s={v.securite} /><span className="meta">{v.securite.aide}</span></div>
+      {dangersAVenir(v, maintenant).map((c) => <p key={c.creneau} className="danger-venir"><Icon name="stop" size={18} /><span><b className="num">{c.creneau}</b> <b>: non recommandé.</b> {raisonsDanger(c).join(" ; ")}.</span></p>)}
       {v.raisons.length > 0 && <ul className="list">{v.raisons.map((r) => <li key={r} className="meta"><Icon name="warn" size={14} /> {r}</li>)}</ul>}
       <p className="meta"><Vigilance v={vigilance} />{v.retenu && <> · Non évalués : {A.texteSource(v.retenu.ev.securite.nonEvalues.join(", "))}</>}</p>
       <Consignes spot={spot} v={v} />
@@ -58,7 +59,7 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
         <ul className="list">{v.creneaux.map((c) => {
           const n = A.niveauPublication({ affichage: c.ev.affichage, horsPlage: c.ev.favorabilite.horsPlage, securite: c.ev.securite.etat });
           const f = A.favorabilite({ niveau: n, valeur: favorabiliteAffichee(c.ev, v.ajustement).valeur ?? c.ev.favorabilite.bas, bas: c.ev.favorabilite.bas, haut: c.ev.favorabilite.haut });
-          return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{f.texte} · {c.ev.securite.libelle}{c.raccourci ? " · raccourci" : ""}</span></li>;
+          return <li key={c.creneau} className="lrow"><span className="num">{c.creneau}</span><span>{enDanger(c) ? `Non recommandé : ${raisonsDanger(c).join(" ; ")}` : `${f.texte} · ${c.ev.securite.libelle}`}{c.raccourci ? " · raccourci" : ""}</span></li>;
         })}</ul></details>
       <Terrain key={v.id} fiche={fiche} sources={sources} />
       <Leurres v={v} fiche={fiche} spot={spot} serie={serie} info={info} jour={jour} />

@@ -1255,6 +1255,33 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   }
 }
 
+// Danger à venir jamais tu (SEC-04, AC-P3-01, CT-35) ; « 7 jours » avec l'état de sécurité (AC-P1-08, CT-36).
+{
+  const { creneauxDuJour } = await import("../src/bord/v3/creneaux.js"), { lireFiche } = await import("../src/bord/v3/index.js"), reg = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/ports.json"), "utf8")), auj = PARIS(Date.now()), minuit = Date.parse(`${auj}T00:00:00Z`);
+  // Un poste calme à trois créneaux ou plus, dont le dernier commence bien après les autres : le coup de vent ne touche que lui.
+  const toutes = completer(() => true), choix = toutes(FICHES).map((f) => ({ id: f.id, s: lireFiche(f) })).filter(({ s }) => s.engagement === 1 && !s.coefMaxDur && s.fenetres.length).map(({ id, s }) => ({ id, l: creneauxDuJour(s, auj, reg).creneaux })).filter(({ l }) => l.length > 2 && l.every((c) => !c.pleineMer) && l.at(-1).debutMs > minuit + 13 * 36e5 && l.at(-1).debutMs - l.at(-2).finMs > 2 * 36e5 - 1)[0];
+  for (const scheme of /** @type {const} */ (["light", "dark"])) {
+    const der = choix?.l.at(-1), { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { scheme, hash: `#spot=${choix?.id}`, fiches: toutes, heure: der.debutMs - 2 * 36e5, tempete: (ms) => ms >= der.debutMs - 1 && ms <= der.finMs + 1 });
+    await ctx.route("**/bord-v3/fiches/*.json", (r) => r.fulfill({ json: toutes(FICHES).find((f) => r.request().url().endsWith(`/${f.id}.json`)) })); await page.reload();
+    await page.waitForSelector(".fiche-v3:not([aria-busy]) .courbe-maree", { timeout: 15000 }); await page.waitForTimeout(400);
+    const HM = (ms) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(new Date(ms)), x = await page.evaluate(() => { const d = document.querySelector(".danger-venir"), r = d?.getBoundingClientRect(); document.querySelectorAll("details").forEach((e) => { e.open = true; }); return { statut: document.querySelector(".fiche-v3 .badge").textContent, d: d?.textContent ?? "", bas: r?.bottom ?? 9999, retires: [...document.querySelectorAll(".tide .retire")].map((e) => e.textContent), liste: [...document.querySelectorAll(".fiche-v3 details .lrow")].map((e) => e.textContent).join(" | ") }; });
+    const h = HM(Math.floor(der.debutMs / 6e4 + 0.5) * 6e4), nomT = scheme === "light" ? "clair" : "foncé";
+    t(`SEC-04, AC-P3-01, thème ${nomT} : coup de vent plus tard dans la journée : le créneau « non recommandé », son heure et sa raison au premier écran de la fiche (CT-35)`, !/Non recommandé/.test(x.statut) && x.d.startsWith(h) && /non recommandé/.test(x.d) && /force 9/i.test(x.d) && x.bas <= 844, JSON.stringify({ h, ...x }));
+    t(`SEC-04, thème ${nomT} : le créneau retiré est dit sous la courbe ; « Créneaux du jour » donne la raison, sans répéter le mot (CT-35)`, x.retires.length === 1 && x.retires[0].startsWith(h) && !/Non recommandé · Non recommandé/.test(x.liste) && /Non recommandé : .*force 9/i.test(x.liste), JSON.stringify(x));
+    if (CAP) await page.screenshot({ path: path.join(CAP, `fiche-danger-a-venir-${nomT}-390.png`) });
+    t(`fiche, danger à venir, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  }
+  for (const [nom, vue, verifie, scheme] of /** @type {any} */ ([["390 × 844, spots vérifiés", { width: 390, height: 844 }, true, "light"], ["320 × 568, aucun vérifié, foncé", PETIT, false, "dark"]])) {
+    const { ctx, page } = await ouvrir(vue, { geo: true, scheme, ...(verifie ? { fiches: toutes } : {}) }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+    await page.click(".days6 >> text=7 jours"); await page.waitForSelector(".semaine-v3 .jour-v3 a", { timeout: 20000 }); await page.waitForTimeout(300);
+    const s = await page.evaluate(() => ({ un: document.querySelector(".un6 .badge")?.textContent ?? "", jours: [...document.querySelectorAll(".jour-v3")].filter((e) => e.querySelector("a")).map((e) => e.querySelector(".badge")?.textContent ?? ""), noms: [...document.querySelectorAll(".jour-t > b")].map((e) => [e.textContent, getComputedStyle(e).textTransform]), large: document.documentElement.scrollWidth <= innerWidth }));
+    const bon = verifie ? /^(Prudence|Aucune alerte connue)/ : /^(Non vérifié|À vérifier)/;
+    t(`AC-P1-08, C-04 ${nom} : « 7 jours » : l'état de sécurité dans le bandeau et sur la ligne de chaque jour (CT-36)`, bon.test(s.un) && s.jours.length > 1 && s.jours.every((x) => bon.test(x)) && s.large, JSON.stringify(s));
+    t(`C-04 ${nom} : les jours écrits en français : « Dimanche 20 décembre » (CT-50)`, s.noms.length === 7 && s.noms.every(([x, y]) => y === "none" && /^(Aujourd'hui|Demain|[A-Z][a-z]+ \d+ [a-zéû]+)$/.test(x)), JSON.stringify(s.noms));
+    if (CAP) await page.screenshot({ path: path.join(CAP, `7-jours-${scheme === "light" ? "clair" : "sombre"}-${vue.width}.png`), fullPage: true }); await ctx.close();
+  }
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);

@@ -80,7 +80,8 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 .hbar6 .mode6 img { border-radius: 6px; }
 .semaine-v3 { display: grid; gap: var(--sp-2); padding: 0; list-style: none; }
 .semaine-v3 .jour-v3 { display: grid; gap: 4px; }
-.semaine-v3 .jour-v3 b:first-child { text-transform: capitalize; }
+.semaine-v3 .jour-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.danger-venir { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; color: var(--danger-ink); background: var(--danger-soft); } .danger-venir svg { flex: none; }   /* danger annoncé plus tard, au premier écran de la fiche (SEC-04, CT-35) */
 /* Profil (PRO-03) : champ du nom et listes de choix, cibles de 48 px. */
 .champ-v3, .screen select { min-height: 48px; max-width: 100%; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); font: inherit; }
 /* Météo, vue conditions (P5) : heure choisie, jours, panneau, résumé du lieu. */

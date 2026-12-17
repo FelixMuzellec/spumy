@@ -69,7 +69,7 @@ function Semaine({ semaine, aller, choisirRang }) {
       <ul className="list semaine-v3">{semaine.map((d, k) => {
         const v = d.journee?.verifies[0] ?? null, c = d.journee?.candidats[0] ?? null;
         return (
-          <li key={d.date} className="card jour-v3"><b>{d.libelle}</b>
+          <li key={d.date} className="card jour-v3"><span className="jour-t"><b>{phraseCap(d.libelle)}</b>{d.journee && !d.journee.finie && (v || c) ? <EtatSpot v={v ?? c} nonVerifie={!v} /> : null}</span>
             {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
               : d.journee.finie ? <span>{d.journee.phrase}.</span>
               : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => { choisirRang(k); aller("spot", v.id); }}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
@@ -97,7 +97,11 @@ export function Champ({ pos, ouvrirPosition }) {
 function Premier({ j, aller }) {
   const v = j.verifies[0] ?? j.candidats[0]; if (!v) return null;
   const nv = !j.verifies.length;
-  return <a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span>{nv && !v.securite.alerte ? <span className="badge verify"><Icon name="help" size={16} dashed />Non vérifié</span> : <Statut s={v.securite} />}</a>;
+  return <a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span><EtatSpot v={v} nonVerifie={nv} /></a>;
+}
+/** État de sécurité d'un spot proposé, le même partout à Home : son statut, ou « Non vérifié » quand rien n'est connu contre lui (04 § 4). */
+function EtatSpot({ v, nonVerifie }) {
+  return nonVerifie && !v.securite.alerte ? <span className="badge verify"><Icon name="help" size={16} dashed />Non vérifié</span> : <Statut s={v.securite} />;
 }
 
 /** Une photo par carte, jamais la même sur deux cartes du même écran tant qu'il en reste (CT-29). @param {string[]} ids @param {string | null} hero @returns {Record<string, string | null>} */
@@ -208,7 +212,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, sem
         <div className="heroc6-in">
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
           {j?.finie && suite && jour !== "semaine" && <Prochain suite={suite} />}
-          {j && !j.finie && !chargement && jour !== "semaine" && <Premier j={j} aller={aller} />}
+          {j && !j.finie && !chargement && <Premier j={j} aller={aller} />}
           <p className="heroc6-sub"><Vigilance v={vigilance} /></p>
           {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
           {j && <Bande bande={j.bande} />}
