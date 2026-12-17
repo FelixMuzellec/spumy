@@ -19,11 +19,12 @@ const OBS = () => { window.__p = { lcp: 0, cls: 0, longs: [], el: "" }; new Perf
 async function passage(hash) {
   const x = await contexte(browser, origine, { dpr: 2 }); await x.page.addInitScript(OBS);
   const cdp = await x.ctx.newCDPSession(x.page); await cdp.send("Network.enable"); let octets = 0; const gros = {}, deux = [];
+  const qui = {}; cdp.on("Network.requestWillBeSent", (e) => { qui[e.request.url.replace(origine, "")] = `${e.initiator.type} ${e.initiator.url ?? e.initiator.stack?.callFrames?.slice(0, 3).map((c) => `${c.functionName || "?"}@${c.url.split("/").pop()}:${c.columnNumber}`).join(" < ") ?? ""} (document ${e.documentURL.split("/").pop()}, ${e.request.initialPriority})`; });
   const url = {}; cdp.on("Network.responseReceived", (e) => { url[e.requestId] = e.response.url; }); cdp.on("Network.loadingFinished", (e) => { const u = url[e.requestId] ?? ""; if (u.startsWith(origine)) { octets += e.encodedDataLength; if (u.replace(origine, "") in gros) deux.push(u.replace(origine, "")); gros[u.replace(origine, "")] = Math.round(e.encodedDataLength / 1024); } });
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 0.75e6 / 8 }); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await x.page.goto(`${origine}/bord-v3/index.html${hash}`, { waitUntil: "load" }); await x.page.waitForTimeout(3000);
   const m = await x.page.evaluate(() => { const f = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? Infinity; return { fcp: f, lcp: window.__p.lcp, el: window.__p.el, cls: window.__p.cls, tbt: window.__p.longs.filter(([d]) => d >= f).reduce((a, [, l]) => a + Math.max(0, l - 50), 0) }; });
-  return { ...x, cdp, m, octets: () => octets, gros, deux };
+  return { ...x, cdp, m, octets: () => octets, gros, deux, qui, etat: await x.page.evaluate(() => `écran ${document.documentElement.dataset.ecran}, adresse ${location.hash}, entrée ${performance.getEntriesByType("resource").filter((e) => /avif|webp/.test(e.name)).map((e) => `${e.name.split("/").pop()} ${e.initiatorType} ${Math.round(e.startTime)}`).join(" ; ")}`) };
 }
 {
   const r = [], deux = []; let gros = {};
@@ -39,12 +40,12 @@ async function passage(hash) {
 }
 // Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
 for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche", "#spot=goury"], ["Journal", "#journal"]]) {
-  const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros }); await p.ctx.close(); }
+  const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros, qui: p.qui, etat: p.etat }); await p.ctx.close(); }
   const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
   console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko (${r.map((x) => Math.round(x.ko)).join(", ")}) : ${Object.entries(r.reduce((x, y) => (y.ko > x.ko ? y : x)).gros).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `${k.split("/").pop()} ${n}`).join(", ")}`);
   // Photo de Home jamais demandée ailleurs (CT-52) : ni reçue pendant la mesure, ni lisible d'avance dans la page (seuls les blocs de texte la citent).
   const page0 = fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"), tete = /([\w-]+)-\d+\.avif/.exec(/data-photo='([^']*)'/.exec(page0)?.[1] ?? ""), photo = tete?.[1] ?? "", lisible = page0.replace(/<script type="text\/html"[\s\S]*?<\/script>/g, "").replace(/data-photo='[^']*'/, "");
-  t(`T-PERF-05 ${nom} : la photo de Home n'est pas demandée`, photo.length > 3 && !lisible.includes(photo) && r.every((x) => !Object.keys(x.gros).some((k) => k.includes(photo))), photo);
+  t(`T-PERF-05 ${nom} : la photo de Home n'est pas demandée`, photo.length > 3 && !lisible.includes(photo) && r.every((x) => !Object.keys(x.gros).some((k) => k.includes(photo))), r.flatMap((x) => Object.entries(x.qui).filter(([k]) => k.includes(photo)).map(([k, q]) => `${k.split("/").pop()} demandée par ${q} ; ${x.etat}`)).join(" | "));
   t(`T-PERF-01 ${nom} : plus grand affichage (LCP) ≤ 2,5 s`, v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
   t(`T-PERF-02 ${nom} : premier affichage ≤ 1,5 s`, v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
   t(`T-PERF-03 ${nom} : décalage de mise en page ≤ 0,1`, v.cls <= 0.1, v.cls.toFixed(3));
