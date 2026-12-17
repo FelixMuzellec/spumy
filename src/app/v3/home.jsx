@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
+import { raisonRang } from "./journee.js";
 import { Icon } from "./icones.jsx";
 
 // ——— Home ———
@@ -27,7 +28,7 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
   const suivant = JOURS_C04[(JOURS_C04.findIndex(([k]) => k === jour) + 1) % 3][0];
   return (
     <>
-      <div className="htop6">
+      <div className={`htop6${pos ? " connu" : ""}`}>
         <div className="hbrand6">
           <img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" />
           <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
@@ -61,17 +62,17 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
 
 /** Vue « 7 jours » (C-04) : pour chaque jour couvert par la prévision, le meilleur spot vérifié et son créneau ; sinon ce
  * qui manque, et le mieux noté des spots non vérifiés, nommé comme tel. Aucune journée n'est inventée au-delà de la prévision. */
-function Semaine({ semaine, aller }) {
+function Semaine({ semaine, aller, choisirRang }) {
   return (
     <section className="sect" aria-labelledby="h-sem"><div><h2 className="sect-h" id="h-sem">7 jours</h2>
       <p className="sect-sub">Le meilleur spot vérifié de chaque jour, à moins d'1 h de route ; la prévision s'affine en approchant du jour.</p></div>
-      <ul className="list semaine-v3">{semaine.map((d) => {
+      <ul className="list semaine-v3">{semaine.map((d, k) => {
         const v = d.journee?.verifies[0] ?? null, c = d.journee?.candidats[0] ?? null;
         return (
           <li key={d.date} className="card jour-v3"><b>{d.libelle}</b>
             {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
-              : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
-                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => aller("spot", c.id)}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
+              : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => { choisirRang(k); aller("spot", v.id); }}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
+                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => { choisirRang(k); aller("spot", c.id); }}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
           </li>
         );
       })}</ul>
@@ -91,7 +92,15 @@ export function Champ({ pos, ouvrirPosition }) {
   );
 }
 
-function CarteReco({ v, photo, aller, nonVerifie = false }) {
+/** Premier spot au premier écran (AC-P1-08, CT-10) : son nom et son libellé de sécurité sous la phrase, sans défiler. Jamais d'heure pour un spot non vérifié (AP-09). */
+function Premier({ j, aller }) {
+  const v = j.verifies[0] ?? j.candidats[0]; if (!v) return null;
+  const nv = !j.verifies.length;
+  return <a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span>{nv && !v.securite.alerte ? <span className="badge verify"><Icon name="help" size={16} dashed />Non vérifié</span> : <Statut s={v.securite} />}</a>;
+}
+
+function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
+  const raison = raisonRang(v, autres), autre = autres.find((/** @type {any} */ x) => x.id !== v.id);
   const rang = nonVerifie ? (v.placeReservee ? "Non vérifié · Le plus proche" : "Non vérifié") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
   return (
     <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité non vérifiée` : `${v.rang}. ${v.nom}`}>
@@ -110,6 +119,9 @@ function CarteReco({ v, photo, aller, nonVerifie = false }) {
         <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">Non vérifié</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
         {nonVerifie ? <span className="rc-meta">Non vérifié : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
           : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
+        {raison && <span className="rc-meta rc-raison">{raison}.</span>}
+        <div className="rc-act"><a className="btn small" href={`#carte=${encodeURIComponent(v.id)}`} aria-label={`${v.nom} sur la carte`}><Icon name="map" size={18} />Sur la carte</a>
+          {autre && <a className="btn small" href={`#comparer=${encodeURIComponent(`${v.id},${autre.id}`)}`} aria-label={`Comparer ${v.nom} à ${autre.nom}`}>Comparer</a>}</div>
       </div>
     </article>
   );
@@ -128,7 +140,7 @@ function LigneSpot({ v, aller }) {
 /** Majuscule en tête de phrase (états de position, POS-07 : ce qui se passe, pourquoi, que faire). @param {string} x */
 const phraseCap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
-export function Home({ etat, pos, vigilance, posEtat, journee, semaine, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
+export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
   const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.cle ?? pos?.label ?? "" })?.id ?? null, [pos?.cle ?? pos?.label]);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
@@ -143,7 +155,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, jour, se
       </div>
     );
   }
-  const j = journee;
+  const j = journee, cartes = j ? [...j.verifies, ...j.candidats] : [];
   return (
     <div className="screen flush home6">
       {top}
@@ -151,6 +163,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, jour, se
         {hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
         <div className="heroc6-in">
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
+          {j && !chargement && jour !== "semaine" && <Premier j={j} aller={aller} />}
           <p className="heroc6-sub"><Vigilance v={vigilance} /></p>
           {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
           {j && <Bande bande={j.bande} />}
@@ -160,18 +173,18 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, jour, se
         {sortie ? <a className="card lrow encours-v3" href="#journal"><b>Sortie en cours · {sortie.zone || "Autre endroit"}</b><span className="meta">Depuis {A.heure(sortie.debut)} <Icon name="right" size={16} /></span></a>
           : <a className="btn noter-v3" href="#journal"><Icon name="plus" size={18} />Noter une sortie</a>}
         {posEtat.cle !== "ok" && <p className="why" role="status"><Icon name="info" size={16} /> {phraseCap(posEtat.quoi)} ({posEtat.pourquoi}) : {posEtat.queFaire}.</p>}
-        {jour === "semaine" && semaine ? <Semaine semaine={semaine} aller={aller} /> : !j || jour === "semaine" ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
+        {jour === "semaine" && semaine ? <Semaine semaine={semaine} aller={aller} choisirRang={choisirRang} /> : !j || jour === "semaine" ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
           <>
             <section className="sect" aria-labelledby="h-reco">
               <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
                 <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
-              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>}
+              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} autres={cartes} />)}</div>}
               {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
               {j.candidats.length > 0 && (
                 <>
                   <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
                     <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
-                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} />)}</div>
+                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: v.id, exclure: hero ? [hero] : [] })?.id ?? null} aller={aller} autres={cartes} />)}</div>
                 </>
               )}
             </section>

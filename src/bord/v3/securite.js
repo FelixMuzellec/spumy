@@ -130,7 +130,7 @@ export function regleCourant(s) {
 export function regleIsolement(s) {
   const i = tri(s.isolement);
   if (i === true) return [raison("DANGER", "isolement", "le flot coupe le retour pendant le créneau", "fiche du poste (accès selon la marée)")];
-  if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", "accès selon la marée inconnu, ou contrainte de marée que rien ne situe par rapport au créneau", V3, true)];
+  if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", s.contrainteMaree === true ? "contrainte de marée que rien ne situe par rapport au créneau" : "accès selon la marée inconnu", V3, true)];
   return [];
 }
 

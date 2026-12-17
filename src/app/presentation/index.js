@@ -132,7 +132,7 @@ export function securite(etat, o = {}) {
 /** @type {ReadonlyArray<[RegExp, string | null]>} */
 const RAISONS = Object.freeze([
   [/^accès selon la marée inconnu/, "Accès selon la marée non documenté"],
-  [/contrainte de marée que rien ne situe/, "Contrainte de marée : heure de retour non documentée"],
+  [/^contrainte de marée que rien ne situe/, "Contrainte de marée : heure de retour non documentée"],
   [/^niveau d'engagement du poste inconnu/, "Engagement du poste non documenté"],
   [/^houle maximale du poste inconnue/, "Houle supportée par le poste non documentée"],
   [/^réglementation locale non lue/, "Réglementation locale non lue"],

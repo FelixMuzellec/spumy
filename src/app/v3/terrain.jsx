@@ -10,7 +10,7 @@ import { conseilLeurres, situation, terrain } from "./terrain-donnees.js";
 
 /** Conditions de l'heure où commence le créneau retenu ; null sans créneau ni série. @param {any} v @param {any} serie @param {any} info @param {string} jour */
 function auCreneau(v, serie, info, jour) {
-  const ms = v?.retenu && serie ? debutCreneau(v.retenu.creneau, serie, jour) : null;
+  const ms = v?.retenu && serie ? debutCreneau(v.retenu.creneau, serie, jour, v.retenu.debutMs) : null;
   return ms == null ? null : conditions({ serie, detail: null, info, ms });
 }
 const maj = (/** @type {string} */ s) => (s ? s[0].toUpperCase() + s.slice(1) : s);

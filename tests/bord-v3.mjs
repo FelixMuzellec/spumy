@@ -49,7 +49,7 @@ const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id
 const browser = await chromium.launch();
 /** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
 async function ouvrir(vue, o = {}) {
-  const ctx = await browser.newContext({ viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
     ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
   const tiers = [], erreurs = [], tuiles = [], geo = [], inverses = [];
   await ctx.route("**/*", async (route) => {
@@ -886,7 +886,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   }
   t("T-PERF-07 : dérivés présents, aux dimensions écrites, SSIM au-dessus du seuil, AVIF seulement s'il est plus léger", ko.length === 0 && D.seuilSsim >= 0.97, ko.slice(0, 5).join(" ; "));
   const { ctx, page } = await (async () => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
     await ctx.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
       if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
       if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });

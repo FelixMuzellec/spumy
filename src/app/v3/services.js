@@ -48,9 +48,9 @@ export async function trajetsIgn(spots, d, o) {
     if (o.signal?.aborted) return;
     const r = await IGN.itineraire(depart, cible({ acces, poste: { lat: spot.lat, lon: spot.lon } }).point, o);
     if (!r.ok || o.signal?.aborted) return;
-    const v = /** @type {{ minutes: number }} */ (r.value);
+    const v = /** @type {{ minutes: number, km: number }} */ (r.value);
     o.surTrajet?.(spot.id, trajet({ id: spot.id, acces, poste: { lat: spot.lat, lon: spot.lon } }, d,
-      { itineraireMin: v.minutes, at: new Date(o.maintenantMs).toISOString(), precisionM: d.precisionM ?? null }));
+      { itineraireMin: v.minutes, itineraireKm: v.km, at: new Date(o.maintenantMs).toISOString(), precisionM: d.precisionM ?? null }));
   })));
   return { ok: true, nombre: proches.length };
 }
@@ -70,8 +70,9 @@ export async function meteoDesSpots(spots, o) {
   for (const s of spots) {
     const m = r.parId[s.id];
     series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe }) : null;
-    const h = m?.principal?.hourly;
-    details[s.id] = h ? { t: h.time, air: h.temperature_2m, pression: h.pressure_msl, pluie: h.precipitation } : null;
+    const h = m?.principal?.hourly, q = m?.second?.hourly; // ECMWF prend le relais, heure par heure, là où AROME s'arrête
+    const suite = (/** @type {string} */ k) => /** @type {any} */ (h)[k]?.map((/** @type {number | null} */ x, /** @type {number} */ i) => x ?? q?.[k]?.[i] ?? null);
+    details[s.id] = h ? { t: h.time, air: suite("temperature_2m"), pression: suite("pressure_msl"), pluie: suite("precipitation") } : null;
     infos[s.id] = m ? { ageMs: m.ageMs, source: m.source, recupereLe: m.recupereLe } : null;
   }
   return { series, infos, details, erreurs: r.erreurs };

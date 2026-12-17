@@ -5,6 +5,7 @@
 // redonner la note (T-MET-03). Une valeur absente est « inconnue », jamais remplacée (PF-01, PF-02).
 import * as A from "../presentation/index.js";
 import { forceBeaufort } from "../../bord/v3/favorabilite.js";
+import { heuresSecurite } from "../../bord/v3/meteo.js";
 import { EAU, FENETRE, LUMIERE, MAX, VENT_MER, VENT_SECURITE } from "../../bord/v3/parametres.js";
 
 /** @type {(x: unknown) => x is number} */
@@ -104,6 +105,9 @@ export function heuresDuJour(jour) {
   return l;
 }
 
+/** Source des heures où AROME s'arrête (06 § 3, point 1) : la valeur affichée est celle d'ECMWF, et son nom est écrit. */
+export const SECOURS = "Open-Meteo (ECMWF)";
+
 /**
  * Conditions d'une heure à un spot, chaque valeur avec sa source et son heure (AC-P5-01) ; null : inconnue.
  * @param {{ serie: any, detail: any, info: any, ms: number }} o
@@ -112,13 +116,25 @@ export function conditions({ serie, detail, info, ms }) {
   const sec = Math.floor(ms / 36e5) * 3600, i = serie ? serie.t.indexOf(sec) : -1, j = detail ? detail.t.indexOf(sec) : -1;
   const p = serie?.principal, lu = (/** @type {any} */ c) => (i >= 0 && fini(c?.[i]) ? c[i] : null), ld = (/** @type {any} */ c, n = j) => (n >= 0 && fini(c?.[n]) ? c[n] : null);
   const avant = ld(detail?.pression, j - 3), press = ld(detail?.pression), ecart = avant != null && press != null ? press - avant : null;
-  const source = info ? `${info.source}, reçue à ${A.heure(info.recupereLe)}` : null;
+  const source = info ? `${i >= 0 && serie.secours?.[i] ? SECOURS : info.source}, reçue à ${A.heure(info.recupereLe)}` : null;
   return {
     ms, heure: A.heure(sec * 1000), vent: lu(p?.vent), dir: lu(p?.dir), rafales: lu(p?.rafales), nuages: lu(p?.nuages),
     houle: serie?.marineKm != null && serie.marineKm <= 15 ? lu(serie.vague) : null, eau: serie?.sstKm != null && serie.sstKm <= 30 ? lu(serie.sst) : null,
     air: ld(detail?.air), pluie: ld(detail?.pluie), pression: press, tendance: /** @type {"hausse" | "baisse" | "stable" | null} */ (ecart == null ? null : ecart >= 1 ? "hausse" : ecart <= -1 ? "baisse" : "stable"),
     source, sourceMer: info ? `Open-Meteo Marine, reçue à ${A.heure(info.recupereLe)}` : null,
   };
+}
+/**
+ * Vent pendant un créneau (01 P6, CT-18) : du plus faible au plus fort vent moyen, et la plus forte rafale, sur les heures qui encadrent le
+ * créneau (les mêmes que la sécurité). Une heure inconnue : « vent inconnu ». @param {any} serie @param {any} c créneau évalué
+ */
+export function ventPendant(serie, c) {
+  if (!serie || typeof c?.debutMs !== "number") return "vent inconnu";
+  const idx = heuresSecurite(serie, c.debutMs, c.debutMs + (c.finDec - c.debutDec) * 36e5), lire = (/** @type {any} */ col) => idx.map((i) => (i >= 0 ? col[i] : null));
+  const v = lire(serie.principal.vent), r = lire(serie.principal.rafales), d = lire(serie.principal.dir), m = Math.floor(idx.length / 2);
+  if (!v.every(fini)) return "vent inconnu";
+  const a = A.noeuds(Math.min(...v)), b = A.noeuds(Math.max(...v));
+  return `${a === b ? a : `${a} à ${b}`} nœuds${fini(d[m]) ? ` de ${A.cardinal(d[m])}` : ""}, ${r.every(fini) ? `rafales ${A.noeuds(Math.max(...r))}` : "rafales inconnues"}`;
 }
 /** Ciel en mots, d'après la part de ciel couvert et la pluie de l'heure. @param {{ nuages: number | null, pluie: number | null }} c */
 export function ciel(c) {

@@ -19,6 +19,7 @@ export const DETOUR = 1.4, VITESSE_DEGRADEE_KMH = 60;   // HYPOTHÈSES du mode d
  * @property {string | null} at
  * @property {boolean} jusquAuPoste point d'accès absent : temps jusqu'à la position du poste (RTE-04)
  * @property {boolean} approximatif position de départ imprécise (> 1 km)
+ * @property {number | null} [km] kilomètres de route, seulement quand l'IGN les donne
  * @property {string} [traversee] île sans pont entre le départ et le spot : la traversée n'est jamais comptée comme de la route
  */
 
@@ -76,15 +77,15 @@ export const estimationMin = (depart, arrivee) => Math.round((km(depart, arrivee
 /**
  * Trajet d'un spot. `itineraireMin` : réponse validée de l'itinéraire (null si absente ou refusée).
  * @param {{ id: string, acces?: Point | null, poste: Point }} spot @param {Point} depart
- * @param {{ itineraireMin?: number | null, at?: string | null, precisionM?: number | null }} [o] @returns {Trajet}
+ * @param {{ itineraireMin?: number | null, itineraireKm?: number | null, at?: string | null, precisionM?: number | null }} [o] @returns {Trajet}
  */
-export function trajet(spot, depart, { itineraireMin = null, at = null, precisionM = null } = {}) {
+export function trajet(spot, depart, { itineraireMin = null, itineraireKm = null, at = null, precisionM = null } = {}) {
   const c = cible(spot), approximatif = typeof precisionM === "number" && precisionM > 1000, ile = traversee(depart, spot.poste);
-  if (ile) return { spotId: spot.id, minutes: null, statut: "inconnu", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif, traversee: ile };
+  if (ile) return { spotId: spot.id, minutes: null, statut: "inconnu", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif, traversee: ile, km: null };
   if (typeof itineraireMin === "number" && Number.isFinite(itineraireMin) && itineraireMin >= 0) {
-    return { spotId: spot.id, minutes: Math.round(itineraireMin), statut: "verifie", fournisseur: "IGN", at, jusquAuPoste: c.jusquAuPoste, approximatif };
+    return { spotId: spot.id, minutes: Math.round(itineraireMin), statut: "verifie", fournisseur: "IGN", at, jusquAuPoste: c.jusquAuPoste, approximatif, km: typeof itineraireKm === "number" && Number.isFinite(itineraireKm) ? itineraireKm : null };
   }
-  return { spotId: spot.id, minutes: estimationMin(depart, c.point), statut: "estimation", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif };
+  return { spotId: spot.id, minutes: estimationMin(depart, c.point), statut: "estimation", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif, km: null };
 }
 
 /** Texte du temps (04 § 7) : « 24 min », « ~25 min, estimation », mention « jusqu'au poste ». @param {Trajet} t */

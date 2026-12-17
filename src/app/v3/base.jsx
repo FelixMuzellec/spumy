@@ -76,6 +76,15 @@ export function Jauge({ fav, label = "Favorabilité" }) {
   );
 }
 
+/** Jauge fine de la Confiance (C-10, 04 § 3) : remplie à la couleur du palier numérique de sa valeur ; son mot n'est jamais celui du palier. @param {{ c: ReturnType<typeof A.confiance> }} p */
+export function JaugeConfiance({ c }) {
+  return (
+    <div className="gauge thin" data-confiance={c.nombre ?? ""}><div className="lbl"><span>Confiance</span><span className="val">{c.texte}</span></div>
+      {c.nombre != null && c.palier && <div className="track" role="meter" aria-label="Confiance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.nombre} aria-valuetext={c.texte}><div className="fill" style={{ width: `${c.nombre}%`, background: `var(--tier-${c.palier.id})` }} /></div>}
+      <p className="meta">{c.aide}</p></div>
+  );
+}
+
 /** Bande de 24 h (C-17) : heures au palier, hachurées (fourchette) ou neutres ; horaires écrits à côté. */
 export function Bande({ bande }) {
   const notees = bande.filter((h) => h.bande !== "neutre");

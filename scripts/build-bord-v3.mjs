@@ -4,6 +4,7 @@
 // compléments d'états du document 04 (src/app/v3/app.css). Politique de sécurité en balise : script-src 'self' seulement.
 // Usage : node scripts/build-bord-v3.mjs
 import { build } from "esbuild";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import { createRequire } from "node:module";
@@ -114,5 +115,13 @@ for (const g of GUIDES) fs.writeFileSync(path.join(OUT, `guides/${g}.html`), `<!
 <meta name="robots" content="noindex"><title>SPUMY</title></head>
 <body><script src="redirection.js" data-guide="${g}"></script><noscript><a href="../index.html">Ouvrir SPUMY</a></noscript></body></html>
 `);
+// Service worker (OFF-01) : liste exacte des fichiers de l'application, copiés d'un bloc, et leur empreinte pour version. Les photos et les
+// pages de redirection n'y sont pas : les unes se gardent quand elles sont vues, les autres n'ont de sens qu'en ligne.
+const lister = (d) => fs.readdirSync(path.join(OUT, d), { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? lister(path.posix.join(d, x.name)) : [path.posix.join(d, x.name)]));
+const MARQUE = ["spumy-symbole-128.webp", "spumy-symbole-256.webp", "inshore-128.webp", "inshore-256.webp", "offshore-128.webp", "offshore-256.webp", "spumy-logo-960.webp", "favicon-32.png", "icon-192.png", "apple-touch-icon-180.png"].map((f) => `../assets/brand/v3/${f}`);
+const COPIE = [...lister("").filter((f) => !f.startsWith("guides/")), ...MARQUE].sort();
+const empreinte = crypto.createHash("sha256"); for (const f of COPIE) empreinte.update(f).update(fs.readFileSync(path.join(OUT, f)));
+const modeleSw = fs.readFileSync(path.join(root, "src/app/v3/sw.modele.js"), "utf8").replace(/^(?:\/\/ @ts-nocheck.*|\/\* global .*)\n/gm, "");
+fs.writeFileSync(path.join(OUT, "sw.js"), modeleSw.replace("__VERSION__", empreinte.update(modeleSw).digest("hex").slice(0, 12)).replace("__COQUILLE__", JSON.stringify(COPIE)));
 const ko = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0);
 console.log(`bord-v3/ : app.js ${ko("app.js")} Ko, app.css ${ko("app.css")} Ko, fiches.json ${ko("fiches.json")} Ko, ${fiches.length} fiches, ${photos.length} photos`);

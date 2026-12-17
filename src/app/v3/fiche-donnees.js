@@ -34,10 +34,30 @@ export function champsRegle(x) {
     v.application_au_poste && `application au poste : ${v.application_au_poste}`].filter((/** @type {any} */ y) => typeof y === "string");
 }
 
+/** Réglementation en une ligne, pour la comparaison (01 P6, CT-18) : règles lues, et ce qui reste à vérifier au poste. @param {any} fiche */
+export function reglementationCourte(fiche) {
+  const r = Array.isArray(fiche?.regulations) ? fiche.regulations : [], n = r.filter((/** @type {any} */ x) => x.statut !== "INCONNU").length;
+  if (!n) return "réglementation locale non lue";
+  const v = r.map((/** @type {any} */ x) => x.valeur ?? {}), taille = v.find((/** @type {any} */ x) => typeof x.taille_min_cm === "number")?.taille_min_cm, quota = v.find((/** @type {any} */ x) => typeof x.limite_jour === "number")?.limite_jour;
+  const locale = fiche?.quality?.criteres?.["QUAL-6"]?.ok === true ? "règle locale lue" : "règle locale à vérifier";
+  return [taille && `bar ${taille} cm`, quota && `${quota} par jour au plus`, locale].filter(Boolean).join(" · ");
+}
+/** Niveaux de lecture de l'approche et de la stratégie (C-43), choix gardé par spot sur l'appareil. */
+export const NIVEAUX = /** @type {const} */ ([["rapide", "Vue rapide"], ["details", "Détails"], ["expert", "Expert"]]);
+const CLE_NIVEAUX = "spumy:v3:niveaux";
+/** @returns {Record<string, string>} */
+const lireNiveaux = () => { try { const x = JSON.parse(localStorage.getItem(CLE_NIVEAUX) ?? "{}"); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch { return {}; } };
+/** @param {string} id @returns {"rapide" | "details" | "expert"} */
+export const niveauDe = (id) => { const n = lireNiveaux()[id]; return n === "details" || n === "expert" ? n : "rapide"; };
+/** @param {string} id @param {string} n */
+export const garderNiveau = (id, n) => { const { [id]: _, ...x } = lireNiveaux(); try { localStorage.setItem(CLE_NIVEAUX, JSON.stringify(Object.fromEntries([[id, n], ...Object.entries(x)].slice(0, 60)))); } catch { /* choix de la visite */ } };
+
 const JOUR_PARIS = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
 /** Heure pleine du début du créneau « HH:MM–HH:MM », le jour `jour` (heure de Paris), en millisecondes ; sinon null.
- * @param {string} creneau @param {any} serie @param {string} jour */
-export function debutCreneau(creneau, serie, jour) {
+ * Avec `debutMs` (créneau du moteur), c'est cet instant qui compte : un créneau commencé la veille au soir garde sa vraie soirée (CT-25).
+ * @param {string} creneau @param {any} serie @param {string} jour @param {number} [debutMs] */
+export function debutCreneau(creneau, serie, jour, debutMs) {
+  if (typeof debutMs === "number") { const s = Math.floor(debutMs / 36e5) * 3600; return serie?.t?.includes(s) ? s * 1000 : null; }
   const m = /^(\d{2}):\d{2}/.exec(creneau ?? ""); if (!m || !serie?.t?.length) return null;
   const t = serie.t.find((/** @type {number} */ x) => JOUR_PARIS.format(x * 1000) === jour && A.heure(x * 1000).slice(0, 2) === m[1]);
   return typeof t === "number" ? t * 1000 : null;
@@ -47,7 +67,7 @@ export function debutCreneau(creneau, serie, jour) {
 /**
  * Marée du jour au port du spot (SPOT-09) : courbe, basse et pleine mer avec coefficient, nuit, heures favorables au palier
  * de leur Favorabilité (créneaux SAFE seulement, comme la bande de 24 h). null si le port de marée du spot est inconnu.
- * @param {{ spot: any, registre: any, jour: string, creneaux: { creneau: string, ev: any }[], ajustement?: any }} o
+ * @param {{ spot: any, registre: any, jour: string, creneaux: { creneau: string, ev: any, debutDec?: number, finDec?: number }[], ajustement?: any }} o
  */
 export function mareeDuJour(o) {
   const port = o.registre ? portDe(o.spot, o.registre) : null;
@@ -60,7 +80,8 @@ export function mareeDuJour(o) {
     const niveau = A.niveauPublication({ affichage: ev.affichage, horsPlage: f.horsPlage, securite: ev.securite.etat });
     if (!x || ev.securite.etat !== "SAFE" || ["non_recommande", "aucune", "hors_plage"].includes(niveau)) continue;
     const r = A.favorabilite({ niveau, valeur: f.valeur, bas: f.bas, haut: f.haut });
-    const d = Number(x[1]) + Number(x[2]) / 60; let e = Number(x[3]) + Number(x[4]) / 60; if (e < d) e = 24;
+    let d = Number(x[1]) + Number(x[2]) / 60, e = Number(x[3]) + Number(x[4]) / 60; if (e < d) e = 24;
+    if (typeof c.debutDec === "number" && typeof c.finDec === "number") { d = Math.max(0, c.debutDec); e = Math.min(24, c.finDec); }
     favorables.push({ debut: d, fin: e, creneau: c.creneau, texte: r.texte, palier: r.palier });
   }
   return { port: m.label, methode: m.method, courbe: m.curve, extremes: m.dayEvents.map((/** @type {any} */ e) => ({ type: e.type, dec: e.dec, h: e.h, coef: e.coef ?? null, heure: A.heure(e.ms) })),

@@ -28,11 +28,12 @@ import * as A from "../presentation/index.js";
  * @property {string[]} raisons raisons « à vérifier » ou de non-recommandation, libellés uniques (04 § 5)
  * @property {string} trajet texte du temps de route (04 § 7)
  * @property {number | null} trajetMin
+ * @property {number | null} km kilomètres de route donnés par l'IGN ; null : inconnus
  * @property {boolean} aVerifier
  * @property {boolean} favorable filtre « Favorables » (V3-021)
  * @property {"top" | "aVerifier" | "nonRecommande" | "exclu"} groupe
  * @property {any} ajustement part de tes sorties dans la note (03 § 4) ; null sans sortie
- * @property {{ creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[]} creneaux
+ * @property {CreneauEvalue[]} creneaux
  * @property {CreneauEvalue | null} retenu créneau qui sert au rang (AP-11)
  */
 
@@ -64,7 +65,7 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
     id: spot.id, nom: spot.nom, lat: spot.lat, lon: spot.lon, etat, fav,
     securite: A.securite(etat, { prudences: ev?.securite.prudences.length ?? 0, alerte: ev?.securite.signe === true }),
     confiance: A.confiance({ score: ev?.confiance.score ?? null, niveau: ev?.confiance.niveau ?? null }),
-    fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? null : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null,
+    fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? null : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null, km: trajet?.km ?? null,
     aVerifier, favorable: A.estFavorable({ niveau, valeur: fav.nombre ?? f?.valeur ?? null, securite: etat, aVerifier }), groupe,
     creneaux: j.creneaux, retenu: r, ajustement: ajustement ? { ...ajustement, noteModele: niveau === "nombre" ? f0?.valeur ?? null : null, applique: !!actif } : null,
   };
@@ -143,6 +144,20 @@ export function cartesHome(verifiesOrdonnes, nonVerifies) {
   return { verifies: l.filter((v) => !v.nv).map((v, i) => ({ ...sans(v), rang: i + 1 })), candidats: l.filter((v) => v.nv).map(sans) };
 }
 
+/**
+ * Raison du rang (04 § 6, une ligne par carte) : le critère qui distingue le plus ce spot des autres cartes, au mot du moteur ; la place
+ * réservée est écrite. null sans créneau noté. @param {any} v @param {any[]} autres
+ */
+export function raisonRang(v, autres) {
+  if (v.placeReservee) return `Le plus proche : ${v.trajet}`;
+  const part = (/** @type {any} */ x, /** @type {string} */ k) => { const c = x.retenu?.ev.favorabilite.criteres.find((/** @type {any} */ q) => q.cle === k); return typeof c?.pts === "number" ? c.pts / c.max : null; };
+  const l = (v.retenu?.ev.favorabilite.criteres ?? []).filter((/** @type {any} */ c) => typeof c.pts === "number" && c.pts > 0).map((/** @type {any} */ c) => {
+    const a = autres.filter((x) => x.id !== v.id).map((x) => part(x, c.cle)).filter((x) => x != null), moy = a.length ? a.reduce((s, x) => s + /** @type {number} */ (x), 0) / a.length : 0, p = c.pts / c.max;
+    return { texte: A.texteSource(c.raison), ecart: p - moy, p };
+  }).sort((/** @type {any} */ a, /** @type {any} */ b) => b.ecart - a.ecart || b.p - a.p);
+  return l.length ? `Ce qui le distingue : ${l[0].texte}` : null;
+}
+
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
 export function phrase(top, nAVerifier, quand = "aujourd'hui") {
   // Phrase courte : elle doit tenir sans défiler à 320 px (T-AFF-11) ; les cartes « Sécurité non vérifiée » disent la suite.
@@ -161,10 +176,17 @@ export function heuresCouvertes(f) {
   return h;
 }
 
+/** Heures pleines d'un créneau dans le jour noté : ce qui déborde sur la veille ou le lendemain n'est pas dessiné (CT-25). @param {CreneauEvalue} c @returns {number[]} */
+export function heuresDuCreneau(c) {
+  if (typeof c.debutDec !== "number" || typeof c.finDec !== "number") return heuresCouvertes(c.creneau);
+  const h = []; for (let x = Math.floor(Math.max(0, c.debutDec)); x < Math.min(24, c.finDec); x++) h.push(x);
+  return h;
+}
+
 /**
  * Bande de 24 h (C-17) : chaque heure prend le rendu le plus haut des spots du Top dont un créneau notable la couvre ;
  * Top vide : neutre partout (04 § 6). Une heure en fourchette est hachurée, jamais coloriée.
- * @param {{ ajustement?: any, creneaux: { creneau: string, ev: import("../../bord/v3/types.js").Evaluation }[] }[]} top
+ * @param {{ ajustement?: any, creneaux: CreneauEvalue[] }[]} top
  * @returns {{ h: number, bande: A.RenduFavorabilite["bande"], palier: A.RenduFavorabilite["palier"], texte: string }[]}
  */
 export function bande24h(top) {
@@ -176,7 +198,7 @@ export function bande24h(top) {
     if (niveau === "non_recommande" || niveau === "aucune" || niveau === "hors_plage" || ev.securite.etat !== "SAFE") continue;
     const r = A.favorabilite({ niveau, valeur: f.valeur, bas: f.bas, haut: f.haut });
     const v = r.palier ? (f.valeur ?? -1) : -0.5;
-    for (const h of heuresCouvertes(c.creneau)) if (v > b[h].v) b[h] = { h, bande: r.bande, palier: r.palier, texte: r.texte, v };
+    for (const h of heuresDuCreneau(c)) if (v > b[h].v) b[h] = { h, bande: r.bande, palier: r.palier, texte: r.texte, v };
   }
   return b.map(({ h, bande, palier, texte }) => ({ h, bande, palier, texte }));
 }

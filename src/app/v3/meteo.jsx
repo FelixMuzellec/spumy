@@ -12,7 +12,9 @@ import * as A from "../presentation/index.js";
 import { Vigilance } from "./base.jsx";
 import { Carte, PW, Pastille } from "./carte.jsx";
 import { mareeDuJour } from "./fiche-donnees.js";
+import { securiteHeure } from "../../bord/v3/index.js";
 import { Icon } from "./icones.jsx";
+import { jourPlus, midi } from "./jours.js";
 import { avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, motNiveau, sansEffet } from "./meteo-donnees.js";
 import { CoucheVent } from "./vent.jsx";
 
@@ -79,7 +81,9 @@ function PictoCiel({ c, nuit }) {
 }
 
 /** Panneau du spot touché (C-28, AC-P5-01) : sécurité, ciel, air, eau, vent, rafales, houle, pression, marée ; puis la note. */
-function Panneau({ v, fermer, c, X, maree, nuit, versPourquoi }) {
+function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut }) {
+  const raison = S?.raisons.filter((/** @type {any} */ r) => r.etat === S.etat).map((/** @type {any} */ r) => A.raisonAVerifier(r.texte))[0];
+  const rs = S ? A.securite(S.etat, { prudences: S.prudences.length, alerte: S.signe }) : null;
   const lignes = /** @type {[any, string, string, number | null][]} */ ([
     ["thermo", "Air", c.air == null ? "inconnu" : `${A.nombre(c.air, 1)} °C`, null],
     ["waves", "Eau", c.eau == null ? "inconnue" : A.eau(c.eau), null],
@@ -90,9 +94,9 @@ function Panneau({ v, fermer, c, X, maree, nuit, versPourquoi }) {
     ["tide", "Marée", maree ? `${maree.sens}${maree.suivante ? `, ${maree.suivante}` : ""}` : "inconnue", null],
   ]);
   return (
-    <aside className="panel6" style={{ width: PW }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
+    <aside className="panel6" style={{ width: PW, top: haut }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <div className="panel6-h"><b>{v.nom}</b><Pastille v={v} choisi={false} surChoix={() => {}} decor /></div>
-      <p className="p6-sec"><Icon name="shield" size={17} /><span><b>Sécurité</b> : {v.securite.libelle.toLowerCase()}{v.securite.aide ? <><br /><span className="meta">{v.securite.aide}</span></> : null}</span></p>
+      <p className="p6-sec"><Icon name="shield" size={17} /><span><b>Sécurité à {c.heure}</b> : {rs ? <>{rs.libelle.toLowerCase()}{rs.alerte && <b aria-hidden="true"> !</b>}<br /><span className="meta">{raison ?? rs.aide}</span></> : "inconnue"}</span></p>
       <PictoCiel c={c} nuit={nuit} />
       <p className="sky6-t">{ciel(c)}</p>
       <p className="sky6-s num">{c.heure} · pluie {c.pluie == null ? "inconnue" : `${A.nombre(c.pluie, 1)} mm/h`}</p>
@@ -101,6 +105,7 @@ function Panneau({ v, fermer, c, X, maree, nuit, versPourquoi }) {
       {X && (
         <div className="why6p">
           <b className="why6p-t">{X.formule ? `Pourquoi ${X.formule.note}` : "Ce qui pèse"}, de <span className="num">{X.creneau}</span></b>
+          <p className="why6p-s">Ce créneau : {v.securite.libelle.toLowerCase()}.</p>
           <ul>{X.criteres.map((x) => (
             <li key={x.cle} className={x.pts == null ? "ex" : ""}><span>{x.nom}</span><span className="num">{x.pts == null ? "inconnu" : `${ptsTexte(x.pts)}/${x.max}`}</span>{x.pts != null && <i className="bar6" aria-hidden="true"><i style={{ width: `${(x.pts / x.max) * 100}%` }} /></i>}</li>))}</ul>
           {X.formule && <p className="why6p-f">Somme <b className="num">{ptsTexte(X.formule.somme)}</b> × présence <b className="num">{A.nombre(X.formule.presence, 2)}</b> = <b className="num">{X.formule.note}</b></p>}
@@ -205,7 +210,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const { vent, surCadre } = useVent({ enLigne, maintenant });
   const [choisi, setChoisi] = useState(/** @type {string | null} */ (null));
   const decal = jour === "demain" ? 1 : jour === "semaine" ? rang : 0;
-  const jourISO = jourHeure(maintenant + decal * 864e5).jour;
+  const jourISO = jourPlus(jourHeure(maintenant).jour, decal);
   const heures = useMemo(() => heuresDuJour(jourISO), [jourISO]);
   const h = heure ?? jourHeure(maintenant).h;
   const ms = heures.find((t) => jourHeure(t).h === h) ?? heures[0];
@@ -223,7 +228,8 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
     const c = conditions({ serie: meteo?.series?.[v.id] ?? null, detail: meteo?.details?.[v.id] ?? null, info: meteo?.infos?.[v.id] ?? null, ms });
     const spot = spots.find((/** @type {any} */ s) => s.spot.id === v.id)?.spot;
     const m = spot && registre ? mareeDuJour({ spot, registre, jour: jourISO, creneaux: [] }) : null;
-    return { c, maree: m ? mareeA(m, h + 0.001) : null, nuit: m?.lever != null && m?.coucher != null ? h < m.lever || h > m.coucher : false };
+    const S = spot && registre ? securiteHeure(spot, { ms, dateISO: jourISO, heure: h, registre, serie: meteo?.series?.[v.id] ?? null, maintenantMs: maintenant, vigilance: vigilancePour(v) }) : null;
+    return { c, S, maree: m ? mareeA(m, h + 0.001) : null, nuit: m?.lever != null && m?.coucher != null ? h < m.lever || h > m.coucher : false };
   };
   const X = foyer ? explication(foyer, K) : null;
   const pres = useMemo(() => { if (!pos || !vues.length) return null; let b = null; for (const v of vues) { if (!meteo?.series?.[v.id]) continue; const d = km(pos, v); if (!b || d < b.d) b = { v, d }; } return b; }, [pos, vues, meteo]);
@@ -232,7 +238,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const entete = (
     <>
       <div className="chips6" role="group" aria-label="Jour">{JOURS.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}</div>
-      {jour === "semaine" && <div className="chips6 jours7" role="group" aria-label="Jour de la semaine">{Array.from({ length: 7 }, (_, k) => <button key={k} className="chip6" aria-pressed={rang === k} onClick={() => setRang(k)}>{COURT.format(maintenant + k * 864e5)}</button>)}</div>}
+      {jour === "semaine" && <div className="chips6 jours7" role="group" aria-label="Jour de la semaine">{Array.from({ length: 7 }, (_, k) => <button key={k} className="chip6" aria-pressed={rang === k} onClick={() => setRang(k)}>{COURT.format(midi(jourPlus(jourHeure(maintenant).jour, k)))}</button>)}</div>}
       <div className="heure6"><label htmlFor="h-vent"><span className="vh">Heure affichée : </span><b className="num">{deux(h)}:00</b></label>
         <input id="h-vent" type="range" min="0" max="23" step="1" value={h} aria-valuetext={`${deux(h)} heures`} onChange={(e) => setHeure(Number(e.target.value))} />
         {heure != null && <button className="heure6-now" onClick={() => setHeure(null)}>Maintenant</button>}</div>
@@ -242,7 +248,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const D = foyer ? donnees(foyer) : null;
   return (
     <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={ouvrirPosition} cibleDe={cibleDe} Champ={Champ} surVue={surVue}
-      meteo={{ couche, entete, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer) => <Panneau v={v} fermer={fermer} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
+      meteo={{ couche, entete, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer, /** @type {number} */ haut) => <Panneau v={v} fermer={fermer} haut={haut} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
       dessous={journee && (
         <>
           {foyer && D && <Pese v={foyer} X={X} c={D.c} />}

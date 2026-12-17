@@ -49,6 +49,9 @@ export function lireAdresse(hash) {
   return { page: /** @type {Onglet} */ (ONGLETS.includes(/** @type {Onglet} */ (h)) ? h : "home"), arg: null, guide: null };
 }
 
+/** Amène un onglet dans la barre en ne faisant défiler qu'elle : `scrollIntoView` faisait aussi défiler la page, et Home s'ouvrait sans sa marque ni son slogan (CT-10). @param {HTMLElement} n @param {HTMLElement} a */
+const amener = (n, a) => { const g = a.offsetLeft, d = g + a.offsetWidth; if (g < n.scrollLeft) n.scrollLeft = g; else if (d > n.scrollLeft + n.clientWidth) n.scrollLeft = d - n.clientWidth; };
+
 /** Barre d'onglets (UX-05, UX-08) : 4 visibles, défilement par onglet entier, repère de suite, onglet actif toujours visible. */
 export function Barre({ ordre, page }) {
   const ref = useRef(/** @type {HTMLElement | null} */ (null)), wrap = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -57,7 +60,7 @@ export function Barre({ ordre, page }) {
   const mesurer = useCallback(() => { const n = ref.current; if (n) setBord({ l: n.scrollLeft > 2, r: n.scrollLeft + n.clientWidth < n.scrollWidth - 2 }); }, []);
   useLayoutEffect(() => {
     const a = ref.current?.querySelector('[aria-current="page"]');
-    if (a && ref.current && ref.current.scrollWidth > ref.current.clientWidth) a.scrollIntoView({ inline: "nearest", block: "nearest" });
+    if (a && ref.current && ref.current.scrollWidth > ref.current.clientWidth) amener(ref.current, /** @type {HTMLElement} */ (a));
     mesurer();
   }, [page, ordre, mesurer]);
   const pas = (/** @type {number} */ d) => { const n = ref.current; if (n) n.scrollBy({ left: (d * n.clientWidth) / 4, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
@@ -73,7 +76,7 @@ export function Barre({ ordre, page }) {
     <div className="navwrap" ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onWheel={molette}>
       <nav className="nav" ref={ref} onScroll={mesurer} aria-label="Onglets (faire glisser la barre pour voir les autres)">
         {ordre.map((t) => (
-          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => { e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" }); mesurer(); }}>
+          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => { if (ref.current) amener(ref.current, e.currentTarget); mesurer(); }}>
             <Icon name={ICONE[/** @type {Onglet} */ (t)]} size={22} />{LIBELLE[/** @type {Onglet} */ (t)]}</a>
         ))}
       </nav>

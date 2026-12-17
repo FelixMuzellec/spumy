@@ -205,3 +205,48 @@ html { scroll-padding: 76px 0 84px; }   /* un élément au clavier n'arrive jama
 @media (max-width: 374px) { .page-carte:not(.page-meteo) .legend6 { bottom: 52px; } .page-meteo .legend6 { bottom: 72px; } }
 /* Carte entière cliquable (Profil : Journal ; Home : sortie en cours) : couleurs du texte, pas celles d'un lien du navigateur. */
 a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-content: space-between; color: var(--text-primary); text-decoration: none; }
+
+/* Correction du contrôle du 16 déc. 2026. */
+/* Hors ligne (CT-13) : le bandeau est en haut de chaque écran ; l'en-tête, la bande de Home et la carte se placent dessous. */
+.horsligne6 { z-index: 31; }
+.hdr6 { top: var(--hl, 0px); }
+.page-carte .hdr6, .page-meteo .hdr6 { top: var(--hl, 0px); }
+.hbar6 { top: var(--hl, 0px); }
+[data-hors-ligne] .mapwrap6 { height: max(440px, calc(100dvh - var(--navh6) - var(--hl, 0px) - env(safe-area-inset-bottom, 0px))); }
+.maj6 { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; margin: 0; padding: var(--sp-2) var(--gutter); background: var(--surface-sunken); color: var(--text-primary); font-size: 15px; position: relative; z-index: 27; }
+/* Météo (CT-12) : le panneau commence sous les jours et l'heure ; les boutons de la carte qu'il couvrirait s'effacent tant qu'il est ouvert. */
+.page-meteo .mapwrap6:has(.panel6) .ctl6 { visibility: hidden; }
+.why6p-s { margin: 2px 0 6px; font-size: 13px; color: var(--v6-ink-2); }
+/* Premier spot sous la phrase de Home (AC-P1-08, CT-10) ; sur un petit écran, le haut se resserre une fois la position connue. */
+.un6 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; min-height: 48px; color: inherit; text-decoration: none; font: 500 16px/1.25 var(--font-text); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.un6 > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.un6 .badge { text-shadow: none; }
+@media (max-width: 1023px) and (max-height: 700px) {
+  .htop6.connu { gap: 10px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+  .htop6.connu .hbrand6 { margin-bottom: 0; }
+  .htop6.connu .modes6 { gap: 10px; }
+  .htop6.connu .modecard6 { flex-direction: row; justify-content: center; gap: 8px; min-height: 48px; padding: 4px 8px; }
+  .htop6.connu .modecard6 img { width: 36px; height: 36px; margin: 0; border-radius: 9px; }
+  .htop6.connu .modecard6 span { display: none; }
+  .htop6.connu ~ .heroc6 .heroc6-in { padding-top: 40px; }
+  .htop6.connu ~ .heroc6 h1 { font-size: 22px; margin-bottom: 0; }
+}
+.rc-raison { display: block; }
+.rc-act { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-2); margin-top: var(--sp-2); padding: 6px 0; }
+.rc-act .btn { text-decoration: none; }
+.consignes-v3 h2 { display: flex; align-items: center; gap: 8px; }
+.jour-fiche { margin: 0; }
+.lien-v3 { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.horsligne6 svg { flex: none; }
+@media (max-height: 640px) and (max-width: 1023px) { .ctl6 > .ctlb:first-child { display: none; } .ctl6 { bottom: 12px; } }   /* petit écran : la position se change par le champ du haut, les boutons ne montent pas sous les messages */
+@media (max-width: 1023px) { .page-meteo .mapwrap6:has(.panel6) .attrib { right: 232px; } }
+/* Courbe de marée lue au doigt ou au clavier (C-41) : le curseur suit l'axe des heures du dessin (12 à 328 sur 340). */
+.courbe6 { position: relative; }
+.courbe6 svg { display: block; width: 100%; height: auto; }
+.courbe-lire { position: absolute; top: 0; left: calc(12 / 340 * 100% - 14px); width: calc(316 / 340 * 100% + 28px); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; appearance: none; -webkit-appearance: none; }
+.courbe-lire::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 120px; }
+.courbe-lire::-moz-range-thumb { width: 28px; height: 120px; border: 0; }
+.courbe6:has(.courbe-lire:focus-visible) { outline: 3px solid var(--focus, var(--v6-orange)); outline-offset: 3px; border-radius: 8px; }
+.courbe-lu { margin: 0; min-height: 44px; }
+.niveaux-v3 { display: grid; gap: var(--sp-2); }
+.niveaux-v3 .seg2 button { min-height: 48px; }

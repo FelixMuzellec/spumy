@@ -16,6 +16,7 @@ import { Icon } from "./icones.jsx";
 import { estPerso } from "./mes-spots.js";
 import { disposer } from "./disposition.js";
 import { DEGRADE } from "./meteo-donnees.js";
+import { garderVue, vueGardee } from "./visite.js";
 
 /** Plan IGN (WMTS de la Géoplateforme, licence ouverte) : seules les tuiles de la vue sont demandées (MAP-05, V3-012). */
 export const TUILES_PLAN_IGN = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"
@@ -128,11 +129,11 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
 
 /**
  * @param {{ journee: any, pos: any, enLigne: boolean, choisi: string | null, setChoisi: (id: string | null) => void,
- *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any, surVue?: any, meteo?: any, dessous?: any }} p
+ *   aller: (p: string, a: string | null) => void, ouvrirPosition: () => void, cibleDe: (id: string) => { lat: number, lon: number } | null, Champ: any, surVue?: any, meteo?: any, dessous?: any, jourDit?: string | null }} p
  * `meteo` : la même carte en vue conditions (onglet Météo) : `couche` (vent) sous les pastilles, `entete` (jours et heure) à
  * la place des filtres, `panneau` à la place de la bulle, `surCadre` prévenu de la zone affichée. `dessous` : sections sous la carte, ou fonction du spot choisi (à défaut, du mieux noté). `journal` : sorties et poissons d'un spot (AC-P4-03).
  */
-export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null, journal = null }) {
+export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirPosition, cibleDe, Champ, surVue, meteo = null, dessous = null, journal = null, jourDit = null }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   const [, setTic] = useState(0);
   const [taille, setTaille] = useState({ w: 0, h: 0 });
@@ -180,13 +181,21 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (pts.length === 1) m.setView([pos.lat, pos.lon], 11, { animate: false });
     else m.fitBounds(L.latLngBounds(/** @type {any} */ (pts)), { paddingTopLeft: [28, (haut.current ? haut.current.offsetTop + haut.current.offsetHeight : TOP_MIN) + 40], paddingBottomRight: [104, meteo ? 136 : 110], maxZoom: 13, animate: false });
   }, [pos, cadres]);
-  const cadre = useRef("");
+  const cadre = useRef(""), nom = meteo ? "meteo" : "carte";
   useEffect(() => {
     // Recadrage à un changement de position ou de filtre, et à l'arrivée des spots ; jamais pendant qu'on regarde la carte.
     // Aucune vue (donc aucune tuile) avant que la journée soit calculée : un seul cadrage, sur les spots retenus.
     const cle = `${pos?.lat},${pos?.lon},${filtre},${cadres.length > 0}`;
-    if (taille.w && journee && cle !== cadre.current) { cadre.current = cle; cadrer(); }
-  }, [taille.w, pos, filtre, cadres.length, cadrer, journee]);
+    if (!taille.w || !journee || cle === cadre.current) return;
+    const g = cadre.current ? null : vueGardee(nom, cle); cadre.current = cle;
+    if (g) carte.current?.setView([g.lat, g.lon], g.zoom, { animate: false }); else cadrer();
+  }, [taille.w, pos, filtre, cadres.length, cadrer, journee, nom]);
+  // Cadrage gardé d'un onglet à l'autre, au rechargement et au retour du mode Offshore (01 § 3).
+  useEffect(() => {
+    const mm = carte.current; if (!mm) return undefined;
+    const f = () => { if (cadre.current) { const c = mm.getCenter(); garderVue(nom, { cle: cadre.current, lat: c.lat, lon: c.lng, zoom: mm.getZoom() }); } };
+    mm.on("moveend", f); return () => { mm.off("moveend", f); };
+  }, [nom]);
 
   // Vue déplacée ou dézoomée : la page demande la météo des spots de la vue qui n'en ont pas encore (coordonnées des spots seules).
   const surCadre = meteo?.surCadre ?? null;
@@ -261,22 +270,21 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
       <div className="mapwrap6">
         <h1 className="vh">{meteo ? "Météo : le vent et les conditions de chaque spot" : "Carte des spots autour de ta position"}</h1>
         <div className="map6 leaflet-v3" ref={boite} data-zoom={m ? m.getZoom() : ""} data-tuiles={m ? tuilesVue(m) : ""} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
-        {!enLigne && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
-        {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les spots et leurs notes restent justes. Déplace la carte pour réessayer.</p>}
         {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
         {etirees.length > 0 && <svg className="lead6" width={taille.w} height={taille.h} aria-hidden="true">{etirees.map((G) => <g key={G.cle}><line x1={G.vx} y1={G.vy} x2={G.x} y2={G.y} /><circle cx={G.vx} cy={G.vy} r="4" /></g>)}</svg>}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}
         <div className="mk6">
-          {visibles.map((G) => G.items.length === 1 ? null : (
+          {visibles.map((G) => { const mal = G.items.filter(dangerAvere).length, tousMal = mal > 0 && (mal === G.items.length || dangerAvere(G.items[0])); return G.items.length === 1 ? null : (
             <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}>
-              <button className="ring cluster" data-groupe={G.cle} style={/** @type {any} */ ({ "--tier": G.items[0].fav.palier && G.items[0].fav.pastille.anneau === "palier" ? `var(--tier-${G.items[0].fav.palier.id})` : "var(--v6-ring-muted)" })}
-                aria-label={`Groupe de ${G.items.length} spots, meilleur ${G.items[0].fav.aria.nom} : ${G.items.map((i) => i.nom).join(", ")} ; déplier`} aria-expanded={G === gDeplie}
+              <button className={`ring cluster${tousMal ? " danger" : ""}`} data-groupe={G.cle} style={/** @type {any} */ ({ "--tier": G.items[0].fav.palier && G.items[0].fav.pastille.anneau === "palier" ? `var(--tier-${G.items[0].fav.palier.id})` : "var(--v6-ring-muted)" })}
+                aria-label={`Groupe de ${G.items.length} spots, meilleur ${G.items[0].fav.aria.nom}${mal ? `, danger avéré sur ${mal === G.items.length ? "tous" : mal}` : ""} : ${G.items.map((i) => i.nom).join(", ")} ; déplier`} aria-expanded={G === gDeplie}
                 onClick={() => { setDeplie(G.items[0].id); setChoisi(null); }}>
                 <svg className="arc" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" className="track" /><circle cx="24" cy="24" r="21" className="val" pathLength="100" strokeDasharray={`${G.items[0].fav.nombre ?? 0} 100`} /></svg>
                 <span className={`v num${/^[\d–≥ ]+$/.test(G.items[0].fav.pastille.texte) ? "" : " mot"}`}>{G.items[0].fav.pastille.texte}</span><span className="more6 num" aria-hidden="true">+{G.items.length - 1}</span>
+                {tousMal && <span className="badge-warn bang" aria-hidden="true">!</span>}
               </button>
             </div>
-          ))}
+          ); })}
           {visibles.filter((G) => G.items.length === 1).map((G) => (
             <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}><Pastille v={G.items[0]} choisi={choisi === G.items[0].id} surChoix={choisir} cote={cotes[G.items[0].id] ?? null} /></div>
           ))}
@@ -289,7 +297,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
                 <span className="grow"><b>{it.nom}</b><br /><span className="meta">{it.fav.texte} · {it.trajet}</span></span></li>))}</ul>
           </div>
         )}
-        {meteo && vChoisi && meteo.panneau(vChoisi, () => setChoisi(null))}
+        {meteo && vChoisi && meteo.panneau(vChoisi, () => setChoisi(null), TOP)}
         {!meteo && vChoisi && pChoisi && <Bulle v={vChoisi} p={pChoisi} w={taille.w} h={taille.h} TOP={TOP} depart={pos} cibleDe={cibleDe} aller={aller} journal={journal} fermer={() => setChoisi(null)} />}
         <div className="ctl6">
           <button className="ctlb" aria-label="Position : me géolocaliser ou saisir" onClick={ouvrirPosition}><Icon name="locate" size={24} /></button>
@@ -311,6 +319,9 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
                 {l}<b className="num">{c}</b></button>
             ))}
           </div>}
+          {!enLigne && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
+          {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les spots et leurs notes restent justes. Déplace la carte pour réessayer.</p>}
+          {jourDit && <p className="rule6 jour6" role="status">{jourDit}</p>}
           {filtre !== "tous" && <p className="rule6" role="status">{REGLE[filtre]}</p>}
           {filtre === "mine" && <p className="rule6 empty">{vues.some((v) => estPerso(v.id)) ? "" : "Aucun spot ajouté sur cet appareil pour l'instant. "}<a href="#ajouter">Ajouter un spot</a></p>}
           {!pos && <p className="rule6" role="status">Choisis une position : la carte se centre dessus et montre les spots à 1 h de route ou moins.</p>}

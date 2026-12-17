@@ -155,7 +155,7 @@ export function isolementDe(s) {
 export function entreesFiche(s) {
   return {
     regime: s.regime, regimeDeduit: s.regimeDeduit, rade: s.rade, exposes: s.exposes, abrites: s.abrites, azimutCoteDeg: s.azimutCoteDeg, plageCoef: s.plageCoef,
-    engagement: s.engagement, houleMaxM: s.houleMaxM, coefMaxDur: s.coefMaxDur, isolement: isolementDe(s),
+    engagement: s.engagement, houleMaxM: s.houleMaxM, coefMaxDur: s.coefMaxDur, isolement: isolementDe(s), contrainteMaree: (s.accesMaree?.length ?? 0) > 0,
     fermetureOfficielle: s.fermetureOfficielle, fiche: s.fiche, cotentin: s.cotentin,
   };
 }
