@@ -1093,9 +1093,10 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
   t("Home, fin de journée : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
-// Groupes ailleurs que sur la Carte à 390 px (T-AFF-09, C-22) : Météo avec l'alerte de vent fort, et petit téléphone. À 390 px : trois touchers au plus. À 320 px,
-// la partie libre de la carte est si petite que le zoom avance d'un cran par toucher : cinq au plus, écart dit dans PHASE-10-CONTROLE.md et soumis à Félix.
-for (const [quoi, hash, vue, max, o] of [["Météo 390 × 844, alerte de vent fort", "#meteo", { width: 390, height: 844 }, 3, { tempete: () => true }], ["Carte 320 × 568", "#carte", { width: 320, height: 568 }, 5, {}]]) {
+// Groupes sur tous les écrans (T-AFF-09, C-22 ; délégué par Félix, 17 déc. 2026, 18 h 58) : zoom si tout le groupe tient ensuite à l'écran, sinon sa liste ;
+// aucun spot ne sort de l'écran, trois touchers au plus, petit téléphone et alerte de vent fort compris.
+const FORT = { tempete: () => true }, PETIT = { width: 320, height: 568 };
+for (const [quoi, hash, vue, max, o] of [["Météo 390 × 844, alerte de vent fort", "#meteo", { width: 390, height: 844 }, 3, FORT], ["Carte 320 × 568", "#carte", PETIT, 3, {}], ["Météo 320 × 568", "#meteo", PETIT, 3, {}], ["Météo 320 × 568, alerte de vent fort", "#meteo", PETIT, 3, FORT]]) {
   const { ctx, page } = await ouvrir(vue, { geo: true, reduit: true, hash, fiches: completer(() => true), ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(700);
   const vue0 = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300); }; await vue0();
   const ids = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].flatMap((e) => e.dataset.groupe.split("+"))), k = []; for (const id of ids) { k.push([id, await atteindre(page, id)]); await vue0(); }

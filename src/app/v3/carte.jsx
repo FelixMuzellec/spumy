@@ -299,6 +299,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     setFiltre("tous"); setChoisi(vise); setDeplie(vise);
   }, [vise, journee, taille.w, proches, setChoisi]);
   // Toucher un groupe (Félix, 17 déc. 2026, 10 h 02) : la carte zoome jusqu'à séparer ses spots ; encore groupés au zoom maximal, leur liste s'ouvre.
+  const enchaine = useRef(/** @type {{ zoom: number, centre: L.LatLng, n: number } | null} */ (null)); // zooms de suite par un groupe, sans autre geste
   const ouvrirGroupe = (/** @type {{ items: any[] }} */ G) => {
     const mm = carte.current; if (!mm) return; setChoisi(null);
     // Partie de la carte où une pastille est dessinée en entier : ni sous l'en-tête, ni sous la légende, ni sous les boutons.
@@ -308,16 +309,19 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const place = (/** @type {number} */ q) => caler(tetes(q), { w: t.x, h: t.y }, zones);
     let tient = z0; while (tient < max && place(tient + 1)) tient++;
     const cible = zoomDuGroupe(G.items, z0, tient, max, (v, q) => mm.project([v.lat, v.lon], q));
-    if (cible === null) { setDeplie(G.items[0].id); return; }
+    // Une seule règle sur tous les écrans (délégué par Félix, 17 déc. 2026, 18 h 58) : le groupe zoome si toutes ses pastilles tiennent ensuite dans la
+    // partie libre ; sinon, ou encore groupé au zoom maximal, sa liste s'ouvre : aucun spot ne sort de l'écran.
+    // Trois touchers au plus (T-AFF-09) : au troisième de suite, un zoom qui ne séparerait pas tout le groupe laisse la place à la liste.
+    const c0 = mm.getCenter(), e0 = enchaine.current, deSuite = e0 && e0.zoom === z0 && e0.centre.equals(c0, 1e-4) ? e0.n : 0;
+    const d = cible === null ? null : place(cible), entier = cible !== null && tetes(cible).every((g) => g.items.length === 1);
+    if (cible === null || !d || (deSuite >= 2 && !entier)) { setDeplie(G.items[0].id); setVoix(`${G.items.length} spots ici, en liste`); return; }
     setDeplie(null); setVoix(`Carte rapprochée sur ${G.items.length} spots : ${G.items.map((v) => v.nom).join(", ")}`);
     // Au clavier, le groupe disparaît : le focus passe à son spot le mieux noté.
     const tete = G.items[0].id, clavier = boite.current?.parentElement?.querySelector(".cluster:focus-visible") != null;
     if (clavier) mm.once("moveend", () => setTimeout(() => { const e = [...(boite.current?.parentElement?.querySelectorAll(".mk6 .ring") ?? [])].find((x) => /** @type {HTMLElement} */ (x).dataset.spot === tete || (/** @type {HTMLElement} */ (x).dataset.groupe ?? "").split("+").includes(tete)); /** @type {HTMLElement | undefined} */ (e)?.focus(); }, 60));
-    // Le groupe entier dans la partie libre ; s'il n'y tient pas, son spot le mieux noté, puis tous ceux qui tiennent avec lui.
-    const d = place(cible) ?? calerAuMieux(tetes(cible), { w: t.x, h: t.y }, zones);
-    if (!d) return;
     const centre = L.point(t.x / 2 - d.x, t.y / 2 - d.y);
-    mm.setView(mm.unproject(centre, cible), cible, { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
+    const vers = mm.unproject(centre, cible); enchaine.current = { zoom: cible, centre: vers, n: deSuite + 1 };
+    mm.setView(vers, cible, { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
   };
   const choisir = (/** @type {string} */ id) => setChoisi(choisi === id ? null : id);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);

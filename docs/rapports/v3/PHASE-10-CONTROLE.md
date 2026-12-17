@@ -41,7 +41,7 @@ Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390
 ### À décider par Félix
 
 1. **Postes atteints à basse mer seulement, juste avant la pleine mer** (CT-39). La règle du 17 déc., 10 h 30 est appliquée à la lettre, mais laisse un trou : Portbail, 24 déc., 04:49–06:49, pleine mer à 07:18 : « à vérifier », alors que la fiche dit le platier accessible à basse mer seulement. Même cas à Régnéville ; sur 60 jours, 122 et 123 créneaux finissent 30 minutes avant la pleine mer (RELU ; l'exemple est rejoué). Recommandation : pour ces postes, « Non recommandé » dès que le créneau est plus proche de la pleine mer que de la basse mer (mi-marée, sans chiffre inventé). Risque : moins de créneaux sur ces postes. À voir ensuite : 11 postes que le flot peut isoler (dont Agon et Gouville) restent « à vérifier » quant à la marée.
-2. **À 320 px, liste d'un groupe** qui ne tient pas à l'écran une fois séparé (question déjà écrite plus bas, session n° 2). Rien ne change sans réponse.
+2. **À 320 px, liste d'un groupe** : répondu (délégué par Félix, 17 déc. 2026, 18 h 58) et appliqué après ce contrôle, par la session n° 2 : zoom si tout le groupe tient ensuite à l'écran, sinon sa liste ; trois touchers au plus, mesurés à 320 et 390 px, Carte et Météo, avec et sans alerte (`tests/bord-v3.mjs`, T-AFF-09). Code non vu par ce contrôle : à relire avec les corrections.
 
 ### Défauts mineurs
 
@@ -293,10 +293,10 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 | Registre : huit citations d'exigences visaient un commentaire ou un nom de contrôle disparu (RTE-04, MAP-03, JRN-03, BAT-02, MET-05, OFF-01, OFF-04, DAT-01) | Chaque citation vise maintenant un contrôle qui existe et qui passe ; aucune exigence n'a changé d'état | `node scripts/ecarts.mjs --executer` |
 | K-29 en recul : lecture de fiche trop complexe | Découpée ; K-29 revenu à 0 | `node scripts/kpi/mesurer.mjs --verifier` |
 
-**Limite qui reste, à 320 px de large** (petit téléphone ancien). La partie libre de la carte y est si petite qu'un toucher n'avance souvent que d'un cran de zoom : jusqu'à cinq touchers sur la Carte, pour trois demandés par T-AFF-09. Dans l'onglet Météo, une partie des spots d'un groupe sort de l'écran pendant le zoom (8 sur 35 par temps calme, 24 sur 36 avec l'alerte de vent fort) : il faut alors déplacer la carte. Mesuré le 17 déc. 2026, fiches rendues complètes, départ de Brest.
+**Limite à 320 px de large, levée depuis** (17 déc. 2026, 18 h 58) (petit téléphone ancien). La partie libre de la carte y est si petite qu'un toucher n'avance souvent que d'un cran de zoom : jusqu'à cinq touchers sur la Carte, pour trois demandés par T-AFF-09. Dans l'onglet Météo, une partie des spots d'un groupe sort de l'écran pendant le zoom (8 sur 35 par temps calme, 24 sur 36 avec l'alerte de vent fort) : il faut alors déplacer la carte. Mesuré le 17 déc. 2026, fiches rendues complètes, départ de Brest.
 
 **À décider par Félix : état au 17 déc. 2026, après-midi.** Les quatre points du contrôle sont répondus et appliqués ; l'analyse de photos est gardée pour la V4 (13 h 50). Restent, une question à la fois :
-- à 320 px, ouvrir directement la liste « N spots ici » quand le groupe ne tient pas à l'écran une fois séparé (recommandé) : cela modifie la décision du 17 déc., 10 h 02, qui réserve la liste au zoom maximal.
+- aucune : les questions de cette session sont répondues.
 
 **Relecture séparée de cette session** (agent qui n'a rien produit, 17 déc. 2026) : aucun bloquant, 3 majeurs, 8 mineurs.
 
