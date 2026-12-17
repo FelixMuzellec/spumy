@@ -93,7 +93,7 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
 
 // ——— Carte (CR-01, CR-02, CR-03, AC-P4-06) ———
 {
-  const { ctx, page, tuiles, demandes } = await ouvrir({}); await geolocaliser(page); await pret(page); await page.waitForTimeout(1500); await carte(page); // temps de route reçus avant d'ouvrir la carte
+  const { ctx, page, tuiles, demandes } = await ouvrir({}); await geolocaliser(page); await pret(page); for (let n = -1, calme = 0; calme < 4; ) { const x = demandes.length; calme = x === n ? calme + 1 : 0; n = x; await page.waitForTimeout(500); } await carte(page); // tous les temps de route reçus (plus aucune demande depuis 2 s) avant d'ouvrir la carte, quel que soit le nombre de spots
   const ref = () => page.$eval(".ref6", (e) => { const b = e.getBoundingClientRect(); return { x: Math.round((b.left + b.right) / 2), y: Math.round((b.top + b.bottom) / 2) }; });
   const c0 = await ref(), zones = await page.evaluate(() => ({ dans: [...document.querySelectorAll(".mk6 .ring")].length, w: innerWidth, h: innerHeight }));
   t("CR-01 : fond Plan IGN réel demandé, marques et attribution présentes", demandes.some((u) => /wmts/.test(u)) && /Plan IGN/.test(await page.textContent(".attrib")) && !tuiles);
