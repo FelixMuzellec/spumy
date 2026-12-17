@@ -120,15 +120,21 @@ export function journeeBord(o) {
   // d'abord). Le Top du moteur n'est pas changé (PF-27, REC-05) : un non vérifié n'y entre jamais.
   const { verifies, candidats } = cartesHome([...top, ...documentes], aVerifier);
   // Journée finie : des spots proches avaient des créneaux, il n'en reste aucun (les postes sans fenêtre documentée n'en ont jamais).
-  const finie = termines.length > 0 && ![...top, ...documentes, ...aVerifier, ...nonRecommandes].some((v) => v.creneaux.length > 0);
-  return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0, termines, finie, finSuivanteMs: o.depuisMs == null ? null : Object.values(parId).flatMap((x) => x.j.creneaux.map((k) => k.finMs ?? Infinity)).reduce((a, b) => Math.min(a, b), Infinity),
-    phrase: finie ? "Plus aucun créneau aujourd'hui" : phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
+  // S'il ne reste que des créneaux non recommandés, Home donne aussi le prochain : ils restent listés, avec leur raison.
+  const finie = termines.length > 0 && ![...top, ...documentes, ...aVerifier].some((v) => v.creneaux.length > 0), reste = nonRecommandes.some((v) => v.creneaux.length > 0);
+  return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0, termines, finie, finSuivanteMs: o.depuisMs == null ? null : Object.values(parId).filter((x) => proche(x.spot.id)).flatMap((x) => x.j.creneaux.map((k) => k.finMs ?? Infinity)).reduce((a, b) => Math.min(a, b), Infinity),
+    phrase: finie ? `Plus aucun créneau ${reste ? "recommandé " : ""}aujourd'hui` : phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
 }
 
-/** Prochain créneau d'une journée à venir : le premier à commencer, spots vérifiés d'abord, jamais un créneau non recommandé. @param {{ verifies: VueSpot[], candidats: VueSpot[] }} j @returns {{ v: VueSpot, creneau: string, debutMs: number, verifie: boolean } | null} */
+/**
+ * Prochain créneau d'une journée à venir, à 1 h de route ou moins : le premier à commencer. « Vérifié » se juge sur ce créneau, jamais sur le spot : un
+ * spot vérifié le soir peut être « à vérifier » le matin. Un créneau vérifié passe d'abord ; un créneau non recommandé n'est jamais donné.
+ * @param {{ top: VueSpot[], documentes: VueSpot[], aVerifier: VueSpot[] }} j @returns {{ v: VueSpot, creneau: string, debutMs: number, verifie: boolean } | null}
+ */
 export function prochainCreneau(j) {
-  const de = (/** @type {VueSpot[]} */ l, /** @type {boolean} */ verifie) => l.flatMap((v) => v.creneaux.filter((c) => c.ev.securite.etat !== "DANGER" && c.ev.securite.etat !== "BLOCKED").map((c) => ({ v, creneau: c.creneau, debutMs: c.debutMs ?? Infinity, verifie }))).sort((a, b) => a.debutMs - b.debutMs)[0] ?? null;
-  return de(j.verifies, true) ?? de(j.candidats, false);
+  const l = [.../** @type {[VueSpot[], boolean][]} */ ([[j.top, true], [j.documentes, true], [j.aVerifier, false]])].flatMap(([vs, sur]) => vs.flatMap((v) => v.creneaux.map((c) => ({ v, creneau: c.creneau, debutMs: c.debutMs ?? Infinity, etat: c.ev.securite.etat, verifie: sur && c.ev.securite.etat === "SAFE" && c.ev.favorabilite.publication === "nombre" }))))
+    .filter((x) => x.etat !== "DANGER" && x.etat !== "BLOCKED").sort((a, b) => Number(b.verifie) - Number(a.verifie) || a.debutMs - b.debutMs)[0];
+  return l ? { v: l.v, creneau: l.creneau, debutMs: l.debutMs, verifie: l.verifie } : null;
 }
 
 /** Cartes de Home (Félix, 11 déc. 2026 : 5, dont une très proche). */

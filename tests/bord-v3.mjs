@@ -76,7 +76,7 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) { const q = new URL(u).searchParams.get("q"); geo.push(q); return route.fulfill({ json: { features: geocoder(q) } }); }
     tiers.push(u); return route.abort();
   });
-  if (o.horloge) await ctx.clock.install();
+  if (o.horloge) await ctx.clock.install(o.debut ? { time: new Date(o.debut) } : {});
   if (o.heure) await ctx.clock.setFixedTime(new Date(o.heure));
   const page = await ctx.newPage();
   // Vues successives de la carte (« z,xmin,xmax,ymin,ymax »), pour distinguer une vue passée d'un préchargement.
@@ -1067,6 +1067,9 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
   const auj = PARIS(Date.now()), Z0 = Date.parse(`${auj}T00:00:00Z`), DEC = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(Z0 + 12 * 36e5)) - 12, H = (h) => Z0 + (h - DEC) * 36e5;
   const inconnue = { statut: "INCONNU", origine: "v3", raison: "essai" }, sur = (debut, fin) => (l) => l.map((f) => ({ ...f, tide_approaches: { ...f.tide_approaches, basse: { statut: "INFÉRÉ", origine: "v3", texte: "essai", valeur: [{ id: "bm", reference: "BM", debut_h: debut, fin_h: fin, priorite: "prime" }] }, montante: inconnue, haute: inconnue, descendante: inconnue } }));
   const min = (x) => { const m = /(\d\d):(\d\d)–(\d\d):(\d\d)/.exec(x); return m ? [m[1] * 60 + +m[2], m[3] * 60 + +m[4]] : null; };
+  // L'écran se refait seul à la fin d'un créneau : horloge d'essai avancée, sans toucher l'écran.
+  { const l0 = async (page) => (await page.$$eval("article.rc .rc-time", (e) => e.map((x) => x.textContent))).map(min).filter(Boolean), { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, horloge: true, debut: H(12) }); await geolocaliser(page); for (let i = 0; i < 40 && !(await page.$("article.rc")); i++) { await page.clock.runFor(500); await page.waitForTimeout(150); }
+    const a = await l0(page); await page.clock.runFor(4 * 36e5); await page.waitForTimeout(600); await page.clock.runFor(1000); const b = await l0(page); t("C-04 : page laissée ouverte de 12 h à 16 h : les créneaux finis entre-temps ont disparu", a.length > 0 && b.length > 0 && b.every(([d, f]) => f < d || f > 16 * 60), JSON.stringify([a, b])); await ctx.close(); }
   for (const h of [12, 16]) { const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, heure: H(h) }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(400);
     const l = (await page.$$eval("article.rc .rc-time", (e) => e.map((x) => x.textContent))).map(min).filter(Boolean); t(`C-04, AC-P1-01 : Home à ${h} h : aucune carte avec un créneau terminé`, l.length > 0 && l.every(([d, f]) => f < d || f > h * 60), JSON.stringify(l)); await ctx.close(); }
   // Une seule fenêtre courte par basse mer, décalée pour qu'aucune ne touche la fin de soirée : à 23 h 30, tout est passé.

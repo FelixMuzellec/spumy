@@ -231,8 +231,14 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const f = a(fin + 1), avant = a(fin - 1);
   t("C-04 : plus aucun créneau à 1 h de route : la journée est dite finie, phrase comprise ; une minute avant, elle ne l'est pas", f.finie && /^Plus aucun créneau aujourd'hui$/.test(f.phrase) && f.termines.length >= avec.length && !avant.finie && avant.finSuivanteMs === fin, `${f.finie} ${f.phrase} ${avant.finie}`);
   t("C-04 : sans heure de départ (Carte, Météo, fiche), la journée reste entière et jamais « finie »", !J.finie && J.termines.length === 0 && J.finSuivanteMs === null);
-  const dem = journeeBord({ spots, dateISO: "2026-12-11", joursAvant: 1, registre, series, maintenantMs: fin, vigilance: { lue: false }, trajets }), p = prochainCreneau(dem), l = [...dem.candidats].flatMap((v) => v.creneaux).filter((c) => c.ev.securite.etat !== "DANGER" && c.ev.securite.etat !== "BLOCKED");
-  t("C-04 : prochain créneau : le premier de demain parmi les cartes, jamais un créneau non recommandé, dit non vérifié", !!p && !p.verifie && l.every((c) => (c.debutMs ?? 0) >= p.debutMs) && prochainCreneau({ verifies: [], candidats: [] }) === null, JSON.stringify(p && [p.creneau, p.v.id]));
+  const loin = spots.filter((s) => (trajets[s.id]?.minutes ?? 99) > 60).map((s) => s.id); t("C-04 : un spot au-delà d'1 h de route ne compte pas dans la journée finie", loin.length > 0 && !f.termines.some((x) => loin.includes(x)));
+  // Prochain créneau : jugé créneau par créneau (relecture du 17 déc. 2026).
+  const c = (/** @type {number} */ d, etat = "SAFE", publication = "nombre") => ({ creneau: `c${d}`, debutMs: d, ev: { securite: { etat }, favorabilite: { publication } } }), v = (/** @type {string} */ id, /** @type {any[]} */ ...creneaux) => /** @type {any} */ ({ id, creneaux }), pc = (/** @type {any} */ o) => { const x = prochainCreneau({ top: [], documentes: [], aVerifier: [], ...o }); return x && `${x.v.id} ${x.creneau} ${x.verifie}`; };
+  t("SEC-04, C-04 : prochain créneau : « vérifié » seulement si ce créneau l'est ; celui « à vérifier » d'un spot vérifié ne passe jamais pour sûr", pc({ top: [v("a", c(1, "CAUTION"), c(2, "INSUFFICIENT_DATA"), c(9))] }) === "a c9 true" && pc({ top: [v("a", c(1, "CAUTION"))] }) === "a c1 false" && pc({ top: [v("a", c(1, "SAFE", "fourchette"))] }) === "a c1 false" && pc({ aVerifier: [v("b", c(3))] }) === "b c3 false");
+  t("SEC-04, C-04 : prochain créneau : jamais un créneau non recommandé ; le vérifié d'abord, puis le premier à commencer", pc({ aVerifier: [v("b", c(1, "DANGER"), c(2, "BLOCKED"), c(5)), v("d", c(4))] }) === "d c4 false" && pc({ top: [v("a", c(8))], aVerifier: [v("b", c(1))] }) === "a c8 true" && pc({ aVerifier: [v("b", c(1, "DANGER"))] }) === null);
+  // Il ne reste que du non recommandé : Home le dit et passe au prochain ; tempête, juste avant la fin du dernier créneau.
+  const tard = fin - 1, tempete = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s, 22, 32)])), ts = a(tard, { series: tempete });
+  t("C-04, SEC-04 : seuls des créneaux non recommandés restent : « Plus aucun créneau recommandé », journée finie, ils restent listés", ts.finie && ts.phrase === "Plus aucun créneau recommandé aujourd'hui" && ts.nonRecommandes.some((x) => x.creneaux.length > 0), `${ts.finie} ${ts.phrase}`);
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);
