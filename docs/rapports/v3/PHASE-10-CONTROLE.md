@@ -69,7 +69,7 @@ Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390
 
 ### Réponses (session de fin n° 4, 17 déc. 2026, 23 h 01 à 1 h)
 
-Chaque correction a un test qui échoue sans elle (essais de retrait faits : CT-32, CT-33, CT-34, CT-38, et la relecture ci-dessous). Les 5 écarts d'écran du registre sont fermés avec leur test. Captures claires et foncées : `captures-phase-10/correction2-*`.
+Chaque correction a un test qui échoue sans elle (essais de retrait faits : CT-32, CT-33, CT-34, CT-38, et la relecture ci-dessous). Les 5 écarts d'écran du registre sont fermés avec leur test. Captures claires et foncées : `captures-phase-10/correction2-clair-*` et `correction2-sombre-*` (320, 390, 1 280 px), refaites après la relecture.
 
 | N° | Correction | Preuve |
 | --- | --- | --- |

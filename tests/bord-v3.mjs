@@ -1043,7 +1043,7 @@ for (const px of [40, 80]) {
 {
   const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, horloge: true });
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
-  for (let k = 0, n = -1; k < 6 && n !== compte.meteo; k++) { n = compte.meteo; await page.clock.runFor(3000); await page.waitForTimeout(400); } // spots que l'itinéraire IGN fait entrer à 1 h : leur météo est demandée une fois (SEC-01)
+  for (let k = 0, n = -1, stable = 0; k < 10 && stable < 2; k++) { stable = n === compte.meteo ? stable + 1 : 0; n = compte.meteo; await page.waitForTimeout(700); await page.clock.runFor(3000); await page.waitForTimeout(300); } // spots que l'itinéraire IGN fait entrer à 1 h : leur météo est demandée une fois (SEC-01)
   const n0 = compte.meteo; await page.clock.runFor(20 * 6e4); await page.waitForTimeout(300); const tx20 = await texte(page), n20 = compte.meteo;
   t("OFF-03 : l'âge de la météo avance à l'écran (CT-07)", /Météo : Open-Meteo \(AROME\), il y a (1[5-9]|2\d) min/.test(tx20) && n20 === n0, tx20.match(/Météo :[^\n]*/)?.[0]);
   for (let k = 0; k < 10; k++) { await page.clock.runFor(5 * 6e4); await page.waitForTimeout(250); } /* pas à pas : la réponse arrive avant le délai de 8 s */ const tx70 = await texte(page);
