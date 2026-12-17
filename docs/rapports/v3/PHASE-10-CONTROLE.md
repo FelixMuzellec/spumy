@@ -4,7 +4,7 @@ Deux contrôles : le second (17 déc. 2026, soir) est en tête ; le premier (16 
 
 ## Contrôle n° 2 (17 déc. 2026, 18 h 01 à 19 h 10)
 
-**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de CT-01 à CT-31 tiennent, sauf CT-19 (texte doublé), tenu en partie. Le contrôle trouve 7 défauts nouveaux : 2 bloquants et 5 majeurs, un point de sécurité à décider par Félix et 12 mineurs. Étape suivante : correction.
+**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de CT-01 à CT-31 tiennent, sauf CT-19 (texte doublé), tenu en partie. Le contrôle trouve 8 défauts nouveaux : 2 bloquants et 6 majeurs, un point de sécurité à décider par Félix et 12 mineurs. Étape suivante : correction.
 
 Session de fin n° 3, qui n'a rien corrigé ; code audité : `0993ea3`. Aucune source ni aucun test n'a été modifié. Deux relecteurs séparés (moteur, sécurité et preuves ; écrans) ont travaillé sans connaître les constats de la session, qui a rejoué ou relu chaque défaut bloquant et majeur. Services simulés : aucun service réel n'a été appelé d'ici. `RELU` : constat mesuré par un relecteur, non rejoué par la session.
 
@@ -37,6 +37,12 @@ Captures : `captures-phase-10/controle-clair-*` et `controle-sombre-*` (320, 390
 | CT-36 | **Home « 7 jours » sans état de sécurité** : ni dans le bandeau (la pastille « Prudence » d'« Aujourd'hui » disparaît pour le même créneau), ni sur la ligne de chaque jour | 04 § 1 et § 4 ; AC-P1-08 | VÉRIFIÉ, rejoué. `controle2-preuve-7-jours-390.png` |
 | CT-37 | **Météo hors ligne à 320 px : une pastille seule**, sans « +N » ; les autres spots manquent sans que rien ne le dise. La Carte, au même moment, montre bien son groupe. Distinct de la limite de regroupement déjà connue | MAP-01 ; AC-UX-10 | VÉRIFIÉ, rejoué. `controle2-preuve-hors-ligne-meteo-320.png` |
 | CT-38 | **Texte doublé (reste de CT-19).** Fiche : les créneaux sous la courbe sortent de l'écran, note coupée. Carte : le texte de la bulle déborde de 78 px sur les boutons ; le bouton « Fiche » est hors de la carte (857 px pour 782 à 390 ; 662 pour 506 à 320). En-tête : « SPUMY » caché sous la bascule. T-ACC-03 ne voit rien de cela : il n'ouvre pas la bulle et ne compare le texte qu'au bord de l'écran, pas au cadre qui le porte | AC-UX-11 ; WCAG 1.4.4 ; T-ACC-03 | VÉRIFIÉ : bulle et en-tête rejoués ; fiche sur la capture du relecteur (42 px à 390, 112 à 320). `controle2-preuve-texte-200-*` |
+
+### Ajouté après la première écriture : vitesse irrégulière en CI
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-52 (majeur) | **Carte et Météo hors budget dans un passage de la CI** (`6506b26`, 17 déc. 2026, 18 h 32 UTC) : plus grand affichage 2,71 s et 2,66 s pour 2,5. Carte, Météo et Journal y reçoivent 172 Ko de plus qu'à `0993ea3` (Carte 656 Ko au lieu de 484). Ici, sur le même code : 484 Ko, 2,01 s et 1,94 s, 31/31. Le Journal n'est pas touché par `6506b26` : ce n'est donc sans doute pas ce changement, mais un fichier demandé certaines fois seulement (INFÉRÉ ; poids voisin d'une photo d'en-tête de Home). À faire : que `tests/perf-v3.mjs` nomme les fichiers reçus par ces écrans, puis supprimer la demande en trop | T-PERF-01, T-PERF-05 | VÉRIFIÉ dans le journal de la CI ; non reproduit ici |
 
 ### À décider par Félix
 
@@ -72,7 +78,7 @@ Rejoués ce soir hors des suites : CT-01 (15 692 créneaux face à un calcul sol
 | 2 | Tests d'acceptation | NON | T-ACC-03 ne voit pas CT-38 ; CT-40 |
 | 3 | Écrans | NON | 5 écarts ouverts au registre |
 | 4 | Accessibilité | NON | axe sans violation ; texte doublé (CT-38), focus (CT-47) |
-| 5 | Performance | OUI | budgets tenus ici et en CI ; mesure à compléter (CT-40) |
+| 5 | Performance | NON PROUVÉ | budgets tenus ici et en CI sur `0993ea3`, dépassés dans un passage sur `6506b26` (CT-52) ; mesure à compléter (CT-40) |
 | 6 | Sécurité | NON | CT-32, CT-34, CT-35, CT-36 |
 | 7 | Indicateurs | OUI | aucun recul |
 | 8 | Relecture indépendante | NON | faite ; défauts bloquants et majeurs ouverts |
@@ -88,7 +94,7 @@ Services réels, justesse des marées face au SHOM, fréquence des heures AROME 
 
 ### Ordre de correction proposé
 
-1. CT-32, CT-33. 2. CT-34 à CT-36. 3. CT-37, CT-38, avec T-ACC-03 refait. 4. CT-39 selon la réponse de Félix. 5. Mineurs, CT-40 d'abord. 6. `PHASE-10.md`, captures, proposition vers `main` en brouillon. Chaque correction a un test qui échoue sans elle. Estimation (INFÉRÉE) : 1 à 2 sessions de correction, une vérification séparée, puis la soumission.
+1. CT-32, CT-33. 2. CT-34 à CT-36. 3. CT-52, CT-37, CT-38, avec T-ACC-03 refait. 4. CT-39 selon la réponse de Félix. 5. Mineurs, CT-40 d'abord. 6. `PHASE-10.md`, captures, proposition vers `main` en brouillon. Chaque correction a un test qui échoue sans elle. Estimation (INFÉRÉE) : 1 à 2 sessions de correction, une vérification séparée, puis la soumission.
 
 ---
 
