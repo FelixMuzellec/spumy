@@ -184,6 +184,8 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 
 **Consigne la plus prudente de la fiche** (Félix, 17 déc. 2026, 11 h 06 ; point 3 de « À décider »). Kernic « Non recommandé » au-dessus du coefficient 95, Carteret au-dessus de 90 ; Leydé et Trénaouret passent à l'engagement 3. La valeur V2 d'avant, la source et la date sont dans chaque fiche. Preuves : 60 jours de créneaux rejoués (`tests/moteur-bord-v3.mjs`) ; Home, Carte, fiche et comparaison (`tests/bord-v3.mjs`) ; et une règle générale dans `tests/spots-v3.mjs` : aucune consigne de courant ne peut rester plus stricte que la limite lue par le moteur, et un même avertissement donne le même engagement partout.
 
+**Créneaux déjà passés** (Félix, 17 déc. 2026, 13 h 47 ; point 4 de « À décider »). Home n'affiche plus que les créneaux en cours ou à venir, dans les cartes, la bande de 24 h et la ligne « Aujourd'hui » des 7 jours ; l'écran se refait à la fin de chaque créneau. S'il n'en reste aucun, Home le dit, donne le prochain (demain) et montre les cartes de demain. La Carte, la Météo et la fiche gardent la journée entière, comme décidé. Conséquence à juger : l'après-midi, la fiche ouverte depuis Home peut retenir un créneau du matin, avec une autre note que la carte touchée. Preuves : sept heures de la journée rejouées (`tests/journee-v3.mjs`) ; Home à 12 h, 16 h et 23 h 30 (`tests/bord-v3.mjs`).
+
 **Défauts trouvés pendant la session, hors du rapport de contrôle**
 
 | Constat | Réponse | Test |
@@ -196,8 +198,7 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 
 **Limite qui reste, à 320 px de large** (petit téléphone ancien). La partie libre de la carte y est si petite qu'un toucher n'avance souvent que d'un cran de zoom : jusqu'à cinq touchers sur la Carte, pour trois demandés par T-AFF-09. Dans l'onglet Météo, une partie des spots d'un groupe sort de l'écran pendant le zoom (8 sur 35 par temps calme, 24 sur 36 avec l'alerte de vent fort) : il faut alors déplacer la carte, ou passer par la liste de Home. Mesuré le 17 déc. 2026, fiches rendues complètes, départ de Brest.
 
-**À décider par Félix : état au 17 déc. 2026, 13 h 01.** Points 1, 2 et 3 : répondus et appliqués. Restent, une question à la fois :
+**À décider par Félix : état au 17 déc. 2026, après-midi.** Les quatre points du contrôle sont répondus et appliqués ; l'analyse de photos est gardée pour la V4 (13 h 50). Restent, une question à la fois :
 - poids du fond de carte (T-PERF-05, ci-dessus) : seul point qui laisse la CI rouge ;
-- point 4, créneaux déjà passés ;
-- à 320 px, ouvrir directement la liste « N spots ici » quand le groupe ne tient pas à l'écran une fois séparé (recommandé) : cela modifie la décision du 17 déc., 10 h 02, qui réserve la liste au zoom maximal ;
-- analyse de photos de prises avec la clé de l'utilisateur : gardée dans `docs/REQUIREMENTS.md`, absente des spécifications finales et de la V3.
+- créneau montré par la fiche et la Carte l'après-midi : étendre la règle de Home (recommandé) ou garder la journée entière ;
+- à 320 px, ouvrir directement la liste « N spots ici » quand le groupe ne tient pas à l'écran une fois séparé (recommandé) : cela modifie la décision du 17 déc., 10 h 02, qui réserve la liste au zoom maximal.

@@ -129,19 +129,21 @@ export function resumeSpot(spot, evalues, { trajetMin = null, trajetVerifie = fa
  * Sans créneau : le spot va dans « à vérifier » avec la raison (« Fenêtre non déterminable », REC-09).
  * @param {import("./fiche.js").SpotV3} spot @param {string} dateISO
  * @param {{ registre: import("./creneaux.js").RegistrePorts, serie: import("./meteo.js").Serie | null, maintenantMs: number, joursAvant?: number,
- *   vigilance?: Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean }} o
+ *   vigilance?: Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean, depuisMs?: number | null }} o
+ * `depuisMs` : seulement les créneaux en cours ou à venir à cet instant (Home : Félix, 17 déc. 2026, 13 h 47) ; `termine` : il y en avait, tous passés.
  */
 export function evaluerJournee(spot, dateISO, o) {
-  const { creneaux, raison } = creneauxGardes(spot, dateISO, o.registre);
+  const jour = creneauxGardes(spot, dateISO, o.registre), depuis = o.depuisMs ?? -Infinity;
+  const creneaux = jour.creneaux.filter((c) => c.finMs > depuis), termine = creneaux.length === 0 && jour.creneaux.length > 0, raison = termine ? "plus aucun créneau aujourd'hui" : jour.raison;
   const fixes = entreesFiche(spot);
   const evalues = creneaux.map((c) => {
     const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };
     const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit, pleineMer: c.pleineMer, luneVisible: c.luneVisible,
       consignesActives: spot.consignes, vigilance: o.vigilance, joursAvant: o.joursAvant ?? 0 };
-    return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, debutMs: c.debutMs, debutDec: c.debutDec, finDec: c.finDec, ev: evaluerCreneau(entree) };
+    return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, debutMs: c.debutMs, finMs: c.finMs, debutDec: c.debutDec, finDec: c.finDec, ev: evaluerCreneau(entree) };
   });
   const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true || accesFermeLe(spot, dateISO) });
-  return { creneaux: evalues, resume: evalues.length ? resume : { ...resume, lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison };
+  return { creneaux: evalues, resume: evalues.length ? resume : { ...resume, lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison, termine };
 }
 
 /** Heure décimale en « HH:MM » (heure de Paris, au-delà de 24 h ramenée sur le jour suivant). @param {number} dec */

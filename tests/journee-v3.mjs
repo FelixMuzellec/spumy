@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, raisonRang } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, prochainCreneau, raisonRang } from "../src/app/v3/journee.js";
 import { raisonAVerifier } from "../src/app/presentation/index.js";
 import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
 import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
@@ -216,6 +216,23 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
 {
   const tous = [...J.top, ...J.documentes, ...J.aVerifier, ...J.nonRecommandes, ...J.exclus].filter((v) => ["granville", "capcoz"].includes(v.id)), pm = (/** @type {any} */ c) => c.ev.securite.raisons.some((/** @type {any} */ r) => /^pleine mer à/.test(r.texte));
   t("SEC-04 : Granville et Cap-Coz : le créneau de pleine mer est écarté, un autre est retenu", tous.length === 2 && tous.every((v) => v.creneaux.some(pm) && v.creneaux.filter(pm).every((/** @type {any} */ c) => c.ev.securite.etat === "DANGER") && v.retenu && !pm(v.retenu)), JSON.stringify(tous.map((v) => [v.id, v.creneaux.length, v.retenu?.creneau])));
+}
+
+// Home n'affiche que les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47).
+{
+  const trajets = Object.fromEntries(spots.map((s) => [s.id, trajetDe({ id: s.id, poste: { lat: s.lat, lon: s.lon } }, BREST)])), series = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s)]));
+  const a = (/** @type {number} */ ms, /** @type {any} */ o = {}) => journeeBord({ spots, dateISO: DATE, registre, series, maintenantMs: ms, depuisMs: ms, vigilance: { lue: false }, trajets, ...o }), tous = (/** @type {any} */ j) => [...j.top, ...j.documentes, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus];
+  let perdus = 0, passes = 0, retenus = 0; const entier = new Map(groupes.map((v) => [v.id, v]));
+  for (const h of [6, 9, 12, 15, 18, 21, 22.5]) { const ms = Date.UTC(2026, 11, 10) + h * 36e5, j = a(ms), vus = new Map(tous(j).map((v) => [v.id, v]));
+    for (const v of vus.values()) { if (v.creneaux.some((/** @type {any} */ c) => c.finMs <= ms)) passes++; if (v.retenu) { retenus++; if (v.retenu.finMs <= ms) passes++; } }
+    for (const [id, v] of entier) { const reste = v.creneaux.filter((c) => (c.finMs ?? 0) > ms).length; if (reste !== (vus.get(id)?.creneaux.length ?? 0) || (v.creneaux.length > 0 && reste === 0) !== !vus.has(id)) perdus++; } }
+  t("C-04, AC-P1-01 : Home : à sept heures de la journée, aucun créneau terminé ; tous les créneaux en cours ou à venir restent", passes === 0 && perdus === 0 && retenus > 100, `${passes} passés, ${perdus} perdus, ${retenus} retenus`);
+  const avec = spots.filter((s) => (entier.get(s.id)?.creneaux.length ?? 0) > 0 && (trajets[s.id]?.minutes ?? 99) <= 60), fin = Math.max(...avec.flatMap((s) => entier.get(s.id)?.creneaux.map((c) => c.finMs ?? 0) ?? []));
+  const f = a(fin + 1), avant = a(fin - 1);
+  t("C-04 : plus aucun créneau à 1 h de route : la journée est dite finie, phrase comprise ; une minute avant, elle ne l'est pas", f.finie && /^Plus aucun créneau aujourd'hui$/.test(f.phrase) && f.termines.length >= avec.length && !avant.finie && avant.finSuivanteMs === fin, `${f.finie} ${f.phrase} ${avant.finie}`);
+  t("C-04 : sans heure de départ (Carte, Météo, fiche), la journée reste entière et jamais « finie »", !J.finie && J.termines.length === 0 && J.finSuivanteMs === null);
+  const dem = journeeBord({ spots, dateISO: "2026-12-11", joursAvant: 1, registre, series, maintenantMs: fin, vigilance: { lue: false }, trajets }), p = prochainCreneau(dem), l = [...dem.candidats].flatMap((v) => v.creneaux).filter((c) => c.ev.securite.etat !== "DANGER" && c.ev.securite.etat !== "BLOCKED");
+  t("C-04 : prochain créneau : le premier de demain parmi les cartes, jamais un créneau non recommandé, dit non vérifié", !!p && !p.verifie && l.every((c) => (c.debutMs ?? 0) >= p.debutMs) && prochainCreneau({ verifies: [], candidats: [] }) === null, JSON.stringify(p && [p.creneau, p.v.id]));
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);

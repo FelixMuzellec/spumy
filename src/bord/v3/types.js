@@ -108,7 +108,7 @@
 /** @typedef {Partial<Record<string, boolean>>} Declencheurs */
 
 /** @typedef {{ securite: Securite, favorabilite: Favorabilite, confiance: Confiance, affichage: string }} Evaluation */
-/** `debutDec`, `finDec` : heures de Paris du jour noté, négatives ou au-delà de 24 quand le créneau passe minuit. @typedef {{ creneau: string, ev: Evaluation, debutMs?: number, debutDec?: number, finDec?: number }} CreneauEvalue */
+/** `debutDec`, `finDec` : heures de Paris du jour noté, négatives ou au-delà de 24 quand le créneau passe minuit. @typedef {{ creneau: string, ev: Evaluation, debutMs?: number, finMs?: number, debutDec?: number, finDec?: number }} CreneauEvalue */
 
 /**
  * Spot prêt pour le classement (résumé d'un spot).

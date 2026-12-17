@@ -77,6 +77,7 @@ async function ouvrir(vue, o = {}) {
     tiers.push(u); return route.abort();
   });
   if (o.horloge) await ctx.clock.install();
+  if (o.heure) await ctx.clock.setFixedTime(new Date(o.heure));
   const page = await ctx.newPage();
   // Vues successives de la carte (« z,xmin,xmax,ymin,ymax »), pour distinguer une vue passée d'un préchargement.
   await page.addInitScript(() => { const w = /** @type {any} */ (window); w.__vues = []; new MutationObserver(() => { const v = document.querySelector(".map6")?.getAttribute("data-tuiles"); if (v && w.__vues.at(-1) !== v) w.__vues.push(v); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tuiles"] }); });
@@ -1059,6 +1060,23 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
   await page.click(".place6-f"); await page.fill('[role="dialog"] input', "Brest"); await page.waitForFunction(() => /Aucun lieu trouvé/.test(document.querySelector('[role="dialog"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => null);
   t(`T-SRV-01 ${nom} : recherche de lieu : le service manque, coordonnées et épingle restent`, /Aucun lieu trouvé \(lieu inconnu, ou service injoignable\)/.test(await page.textContent('[role="dialog"]')) && await page.isVisible("text=Poser l'épingle sur la carte"));
   t(`T-SRV-01 ${nom} : aucune erreur de programme`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
+// Home n'affiche que les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; la Carte et la fiche gardent la journée entière.
+{
+  const auj = PARIS(Date.now()), Z0 = Date.parse(`${auj}T00:00:00Z`), DEC = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(Z0 + 12 * 36e5)) - 12, H = (h) => Z0 + (h - DEC) * 36e5;
+  const inconnue = { statut: "INCONNU", origine: "v3", raison: "essai" }, sur = (debut, fin) => (l) => l.map((f) => ({ ...f, tide_approaches: { ...f.tide_approaches, basse: { statut: "INFÉRÉ", origine: "v3", texte: "essai", valeur: [{ id: "bm", reference: "BM", debut_h: debut, fin_h: fin, priorite: "prime" }] }, montante: inconnue, haute: inconnue, descendante: inconnue } }));
+  const min = (x) => { const m = /(\d\d):(\d\d)–(\d\d):(\d\d)/.exec(x); return m ? [m[1] * 60 + +m[2], m[3] * 60 + +m[4]] : null; };
+  for (const h of [12, 16]) { const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, heure: H(h) }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(400);
+    const l = (await page.$$eval("article.rc .rc-time", (e) => e.map((x) => x.textContent))).map(min).filter(Boolean); t(`C-04, AC-P1-01 : Home à ${h} h : aucune carte avec un créneau terminé`, l.length > 0 && l.every(([d, f]) => f < d || f > h * 60), JSON.stringify(l)); await ctx.close(); }
+  // Une seule fenêtre courte par basse mer, décalée pour qu'aucune ne touche la fin de soirée : à 23 h 30, tout est passé.
+  const { mareeDuPort } = await import("../src/bord/v3/creneaux.js"), R = JSON.parse(fs.readFileSync(path.join(root, "data/maree/ports.json"), "utf8")), soir = H(23.5), bm = Object.keys(R.ports).flatMap((p) => mareeDuPort(auj, p, R).events.filter((e) => e.type === "BM").map((e) => e.ms));
+  const k = [0, -1, -2, -3, -4, -5, 1, 2].find((d) => bm.every((ms) => { const x = ms + d * 36e5; return x + 9e5 < soir || x - 9e5 > soir + 36e5; })) ?? 0;
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, heure: soir, fiches: sur(k, k + 0.1) }); await geolocaliser(page); await page.waitForSelector(".prochain-v3", { timeout: 20000 }).catch(() => null); await page.waitForSelector(".suite-v3 article.rc", { timeout: 10000 }).catch(() => null);
+  const s = (await texte(page)).replace(/\s+/g, " "), pe = await page.$eval(".prochain-v3", (e) => e.getBoundingClientRect().bottom < innerHeight - 64).catch(() => false); t("C-04, AC-P1-01 : 23 h 30, plus aucun créneau : Home le dit, donne le prochain (demain) et les cartes de demain", /Plus aucun créneau aujourd'hui/.test(s) && /Prochain créneau : demain, \d\d:\d\d–\d\d:\d\d, .+\(sécurité non vérifiée\)/.test(s) && /Où pêcher demain/.test(s) && (await page.$$(".suite-v3 article.rc")).length > 0 && pe && termesInterdits(s).length === 0, `${pe} ${s.slice(0, 900)}`);
+  if (CAP) await page.screenshot({ fullPage: true, path: path.join(CAP, "home-fini-390.png") });
+  await page.click(".suite-v3 article.rc .rc-name a"); await page.waitForSelector(".fiche-v3:not([aria-busy])", { timeout: 10000 }); t("C-04, AC-P3-02 : une carte de demain ouvre la fiche de demain, nommée", (await page.textContent(".jour-fiche").catch(() => "")).includes(DATE(PLUS(auj, 1))), await page.textContent(".jour-fiche").catch(() => "absent"));
+  t("Home, fin de journée : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
 // Groupes ailleurs que sur la Carte à 390 px (T-AFF-09, C-22) : Météo avec l'alerte de vent fort, et petit téléphone. À 390 px : trois touchers au plus. À 320 px,

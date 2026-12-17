@@ -17,7 +17,7 @@ Colonne « Prototype » : fichier et fonction qui servent de référence visuell
 | C-01 | En-tête et bascule Shore / Offshore (`app.jsx` `ModeToggle` ; `home.jsx` `HomeTop`) | pleine, resserrée (bande fixe) ; mode actif contour orange | toucher change de mode, garde position, date, cadrage | `radiogroup`, mode actif lisible sans couleur | — |
 | C-02 | Champ de lieu (`carte6.jsx` `PlaceField`) | automatique, manuel, imprécis, ancien, aucun, refusé, indisponible (puce « Position indisponible » : réessayer ou saisir, UX-V3 § 5) | toucher ouvre la feuille de position (C-21) | bouton nommé « Position de référence : … » | état « indisponible » écrit (passe 4) |
 | C-03 | Barre de navigation (`app.jsx` `Nav`) | mobile en bas ; bureau en haut | toucher un onglet ; glisser la barre (aimantation) | `nav`, `aria-current` ; défilement jusqu'au focus | Journal 5ᵉ ; Matériel seulement quand l'inventaire existe |
-| C-04 | Jours (`home.jsx`) | Aujourd'hui, Demain, 7 jours | choix gardé entre onglets | groupe de boutons à état | — |
+| C-04 | Jours (`home.jsx`) | Aujourd'hui, Demain, 7 jours ; Home, aujourd'hui : créneaux en cours ou à venir seulement, sinon le prochain et les cartes de demain (Félix, 17 déc. 2026, 13 h 47) | choix gardé entre onglets | groupe de boutons à état | — |
 | C-05 | Écran de lancement (`app.jsx` `Launch`) | — | disparaît au premier rendu utile | aucune animation si mouvement réduit | — |
 
 ## 2. Scores, statuts, rang

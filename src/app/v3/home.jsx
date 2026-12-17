@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
-import { raisonRang } from "./journee.js";
+import { prochainCreneau, raisonRang } from "./journee.js";
 import { Icon } from "./icones.jsx";
 
 // ——— Home ———
@@ -71,6 +71,7 @@ function Semaine({ semaine, aller, choisirRang }) {
         return (
           <li key={d.date} className="card jour-v3"><b>{d.libelle}</b>
             {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
+              : d.journee.finie ? <span>Plus aucun créneau aujourd'hui.</span>
               : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => { choisirRang(k); aller("spot", v.id); }}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
                 : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => { choisirRang(k); aller("spot", c.id); }}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
           </li>
@@ -147,7 +148,42 @@ function LigneSpot({ v, aller }) {
 /** Majuscule en tête de phrase (états de position, POS-07 : ce qui se passe, pourquoi, que faire). @param {string} x */
 const phraseCap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
-export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
+/** Cartes « Où pêcher » d'une journée : les spots vérifiés, puis les mieux notés non vérifiés, à part (Félix, 11 déc. 2026). `titre` : jour, quand ce n'est pas celui choisi. */
+function Ou({ j, quand, images, aller, titre = "Où pêcher" }) {
+  const cartes = [...j.verifies, ...j.candidats];
+  return (
+    <>
+      <div><h2 className="sect-h" id="h-reco">{titre}</h2>
+        <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
+      {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={images[v.id]} aller={aller} autres={cartes} />)}</div>}
+      {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
+      {j.candidats.length > 0 && (
+        <>
+          <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
+            <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
+          <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={images[v.id]} aller={aller} autres={cartes} />)}</div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Le prochain créneau, au premier écran, quand il n'en reste aucun aujourd'hui. */
+function Prochain({ suite }) {
+  const p = prochainCreneau(suite);
+  return <p className="heroc6-sub prochain-v3">{p ? <>Prochain créneau : demain, <b className="num">{p.creneau}</b>, {p.v.nom}{p.verifie ? "" : " (sécurité non vérifiée)"}</> : "Aucun créneau recommandé demain : vois « 7 jours »"}</p>;
+}
+
+/** Plus aucun créneau aujourd'hui (Félix, 17 déc. 2026, 13 h 47) : Home le dit, donne le prochain (`Prochain`) et montre les cartes de demain ; ouvrir l'une d'elles passe à « Demain ». */
+function Suite({ suite, images, aller, setJour }) {
+  return (
+    <section className="sect suite-v3" aria-labelledby="h-reco" onClickCapture={(e) => { if (/** @type {HTMLElement} */ (e.target).closest("a")) setJour("demain"); }}>
+      {suite ? <Ou j={suite} quand="demain" images={images} aller={aller} titre="Où pêcher demain" /> : <h2 className="sect-h" id="h-reco">Calcul de demain…</h2>}
+    </section>
+  );
+}
+
+export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
   const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.cle ?? pos?.label ?? "" })?.id ?? null, [pos?.cle ?? pos?.label]);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
@@ -162,7 +198,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirR
       </div>
     );
   }
-  const j = journee, cartes = j ? [...j.verifies, ...j.candidats] : [];
+  const j = journee, vu = j?.finie ? suite : j, cartes = vu ? [...vu.verifies, ...vu.candidats] : [];
   const images = photosDe(cartes.map((/** @type {any} */ v) => v.id), hero);
   return (
     <div className="screen flush home6">
@@ -171,7 +207,8 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirR
         {hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
         <div className="heroc6-in">
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
-          {j && !chargement && jour !== "semaine" && <Premier j={j} aller={aller} />}
+          {j?.finie && suite && jour !== "semaine" && <Prochain suite={suite} />}
+          {j && !j.finie && !chargement && jour !== "semaine" && <Premier j={j} aller={aller} />}
           <p className="heroc6-sub"><Vigilance v={vigilance} /></p>
           {infoMeteo && <p className="heroc6-sub">Météo : {infoMeteo}</p>}
           {j && <Bande bande={j.bande} />}
@@ -183,19 +220,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, semaine, choisirR
         {posEtat.cle !== "ok" && <p className="why" role="status"><Icon name="info" size={16} /> {phraseCap(posEtat.quoi)} ({posEtat.pourquoi}) : {posEtat.queFaire}.</p>}
         {jour === "semaine" && semaine ? <Semaine semaine={semaine} aller={aller} choisirRang={choisirRang} /> : !j || jour === "semaine" ? <div className="cards2" aria-busy="true" aria-label="Calcul en cours">{[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 290 }} />)}</div> : (
           <>
-            <section className="sect" aria-labelledby="h-reco">
-              <div><h2 className="sect-h" id="h-reco">Où pêcher</h2>
-                <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
-              {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={images[v.id]} aller={aller} autres={cartes} />)}</div>}
-              {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
-              {j.candidats.length > 0 && (
-                <>
-                  <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
-                    <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
-                  <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={images[v.id]} aller={aller} autres={cartes} />)}</div>
-                </>
-              )}
-            </section>
+            {j.finie ? <Suite suite={suite} images={images} aller={aller} setJour={setJour} /> : <section className="sect" aria-labelledby="h-reco"><Ou j={j} quand={quand} images={images} aller={aller} /></section>}
             {j.nonRecommandes.length > 0 && (
               <section className="sect" aria-labelledby="h-nr">
                 <details className="card"><summary className="row between"><b id="h-nr">Non recommandés ({j.nonRecommandes.length})</b><Icon name="down" /></summary>

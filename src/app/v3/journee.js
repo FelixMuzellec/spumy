@@ -78,21 +78,25 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null) {
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
  *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
  *   vigilanceDe?: (spot: SpotV3) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string,
- *   ajustements?: Record<string, any> }} o
+ *   ajustements?: Record<string, any>, depuisMs?: number | null }} o
+ * `depuisMs` (Home, aujourd'hui) : seulement les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; un spot dont tout est passé va dans `termines`.
  * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot ; sinon `vigilance` vaut pour tous.
  */
 export function journeeBord(o) {
   /** @type {Record<string, { spot: SpotV3, j: ReturnType<typeof evaluerJournee>, trajet: Trajet | null }>} */
   const parId = {};
-  const resumes = o.spots.map((spot) => {
+  /** @type {string[]} */
+  const termines = [];
+  const resumes = o.spots.flatMap((spot) => {
     const t = o.trajets[spot.id] ?? null;
-    const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs,
+    const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs, depuisMs: o.depuisMs ?? null,
       joursAvant: o.joursAvant ?? 0, vigilance: o.vigilanceDe ? o.vigilanceDe(spot) : o.vigilance, trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+    if (j.termine) { if (typeof t?.minutes === "number" && t.minutes <= TRAJET_MAX_MIN) termines.push(spot.id); return []; }
     // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète.
     const aj = o.ajustements?.[spot.id];
     if (aj && aj.etat !== "theorique" && j.resume.favLargeur === 0 && j.resume.fav != null) j.resume.fav = noteAjustee(j.resume.fav, aj.multiplicateur);
     parId[spot.id] = { spot, j, trajet: t };
-    return j.resume;
+    return [j.resume];
   });
   const c = classer(resumes);
   const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g, o.ajustements?.[id] ?? null);
@@ -115,8 +119,16 @@ export function journeeBord(o) {
   // non recommandé). Si aucune carte n'est très proche, la dernière va au mieux noté des spots très proches (vérifié
   // d'abord). Le Top du moteur n'est pas changé (PF-27, REC-05) : un non vérifié n'y entre jamais.
   const { verifies, candidats } = cartesHome([...top, ...documentes], aVerifier);
-  return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0,
-    phrase: phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
+  // Journée finie : des spots proches avaient des créneaux, il n'en reste aucun (les postes sans fenêtre documentée n'en ont jamais).
+  const finie = termines.length > 0 && ![...top, ...documentes, ...aVerifier, ...nonRecommandes].some((v) => v.creneaux.length > 0);
+  return { top, documentes, aVerifier, nonRecommandes, exclus, verifies, candidats, autresAEgalite: c.autresAEgalite, topVide: top.length === 0, termines, finie, finSuivanteMs: o.depuisMs == null ? null : Object.values(parId).flatMap((x) => x.j.creneaux.map((k) => k.finMs ?? Infinity)).reduce((a, b) => Math.min(a, b), Infinity),
+    phrase: finie ? "Plus aucun créneau aujourd'hui" : phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
+}
+
+/** Prochain créneau d'une journée à venir : le premier à commencer, spots vérifiés d'abord, jamais un créneau non recommandé. @param {{ verifies: VueSpot[], candidats: VueSpot[] }} j @returns {{ v: VueSpot, creneau: string, debutMs: number, verifie: boolean } | null} */
+export function prochainCreneau(j) {
+  const de = (/** @type {VueSpot[]} */ l, /** @type {boolean} */ verifie) => l.flatMap((v) => v.creneaux.filter((c) => c.ev.securite.etat !== "DANGER" && c.ev.securite.etat !== "BLOCKED").map((c) => ({ v, creneau: c.creneau, debutMs: c.debutMs ?? Infinity, verifie }))).sort((a, b) => a.debutMs - b.debutMs)[0] ?? null;
+  return de(j.verifies, true) ?? de(j.candidats, false);
 }
 
 /** Cartes de Home (Félix, 11 déc. 2026 : 5, dont une très proche). */
