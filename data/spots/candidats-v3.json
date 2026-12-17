@@ -883,6 +883,23 @@
    "commune": "Saint-Malo",
    "categorie": "construction",
    "note_position": "la cale est au pied de la tour (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "anseduloch",
+   "nom": "Anse du Loc'h (Primelin)",
+   "requete": "Anse du Loc'h",
+   "departement": "29",
+   "milieu": "anse et petit port abrité par une jetée (1906), au fond de la baie d'Audierne, entre Saint-Tugen et Feunteun Aod",
+   "autres_requetes": [
+    "Port du Loc'h",
+    "Le Loc'h"
+   ],
+   "requetes_adresse": [
+    "Port du Loc'h, Primelin",
+    "Le Loc'h, Primelin"
+   ],
+   "date": "2026-12-17",
+   "un_seul_editeur": "fishbrain.com (« Anse du Loc'h », plan d'eau de pêche ; une prise signalée, une vieille, aucun bar) ; ajout demandé par Félix (17 déc. 2026, 21 h 05), gardé par sa décision du 11 déc. 2026, vers 10 h 51"
   }
  ]
 }

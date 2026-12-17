@@ -1,24 +1,8 @@
 {
- "//": "Demande du 16 déc. 2026, troisième : accès et risques officiels des quinze fiches créées à partir des postes à un seul éditeur.",
- "ids": [
-  "renote",
-  "corbeau",
-  "talut",
-  "arzic",
-  "bangor",
-  "croixgroix",
-  "saintjacques",
-  "grandrohu",
-  "tourchausey",
-  "kerbihan",
-  "servel",
-  "landrellec",
-  "passagere",
-  "vicomte",
-  "solidor"
- ],
- "requetes": {},
- "photos": false,
- "risques": true,
- "candidats": false
+  "//": "Demande du 17 déc. 2026 : position du candidat « anseduloch » (Anse du Loc'h, Primelin) par le géocodage de l'IGN, ajout demandé par Félix (17 déc. 2026, 21 h 05).",
+  "ids": [],
+  "requetes": {},
+  "photos": false,
+  "risques": false,
+  "candidats": true
 }

@@ -1,17 +1,17 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 396,
+  "sources": 397,
   "aEvaluer": 258,
-  "avecUrl": 153,
-  "editeurs": 126,
-  "editeurClasse": 381,
-  "groupes": 108,
+  "avecUrl": 154,
+  "editeurs": 127,
+  "editeurClasse": 382,
+  "groupes": 109,
   "parFamille": {
    "1": 26,
    "2": 53,
    "3": 10,
-   "4": 276,
+   "4": 277,
    "6": 19,
    "non fixée": 12
   },
@@ -21,7 +21,7 @@
    "texte réglementaire": 3,
    "administration": 5,
    "collectivité ou tourisme": 23,
-   "forum ou communauté": 7,
+   "forum ou communauté": 8,
    "document officiel ou institutionnel": 1,
    "encyclopédie collaborative": 12,
    "associatif": 2,
@@ -4308,6 +4308,33 @@
     "droits": "CC BY-NC (HYPOTHÈSE, à confirmer sur le site)",
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-fishbrain-anse-du-loch",
+   "texte": "Fishbrain, plan d'eau de pêche « Anse du Loc'h » (Bretagne)",
+   "editeur": "fishbrain.com",
+   "url": "https://fishbrain.com/fishing-waters/5hm9LaB-/anse-du-loch",
+   "evaluation": {
+    "statut": "évaluée",
+    "auteur": "utilisateurs de l'application (un seul pêcheur signalé, pseudonyme)",
+    "date": "non donnée",
+    "url_lue": "https://fishbrain.com/fishing-waters/5hm9LaB-/anse-du-loch",
+    "lecture": "page entière (outil de lecture)",
+    "methode": "signalements de prises par les utilisateurs de l'application",
+    "precision": "lieu nommé",
+    "independance": "plateforme communautaire",
+    "limites": "une seule prise signalée (une vieille) ; aucun bar ; coordonnées de l'éditeur jamais reprises (position par le géocodage de l'IGN) ; jamais une source seule pour l'espèce",
+    "droits": "droit de citation : courte citation, référence et faits tirés ; pas de copie",
+    "consulte_le": "2026-12-17",
+    "affirmation": "« Anse du Loc'h is a water located in Brittany, France. It is most popular for fishing Ballan wrasse. »",
+    "bar_au_poste": false
+   },
+   "type": "forum ou communauté",
+   "famille": 4,
+   "niveau_v2": null,
+   "manuelle": true,
+   "utilise_par": [],
+   "groupe": "editeur:fishbrain-com"
   },
   {
    "id": "src-fishipedia-fr-411451",
