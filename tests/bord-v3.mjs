@@ -989,6 +989,13 @@ for (const [nom, vue, verifie] of [["320 × 568", { width: 320, height: 568 }, t
   await ctx.close();
 }
 
+// Petit téléphone, alerte de vent fort plus haute que prévu (police plus large, vue en CI le 17 déc. 2026) : la carte n'est jamais vide.
+for (const px of [40, 80]) {
+  const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, hash: "#meteo", fiches: completer(() => true), tempete: () => true, csp: false }); await page.addStyleTag({ content: `.alerte6 { padding-bottom: ${px}px !important; }` });
+  await geolocaliser(page); await page.waitForSelector(".alerte6", { timeout: 20000 }); await page.waitForTimeout(1500);
+  t(`MAP-01, C-28 Météo 320 × 568 : alerte plus haute de ${px} px : des pastilles restent visibles`, (await page.$$(".mk6 .ring")).length > 0, await page.evaluate(() => `${document.querySelector(".top6").getBoundingClientRect().bottom} z${document.querySelector(".map6").dataset.zoom}`)); await ctx.close();
+}
+
 // Tempête de 13 h à 22 h UTC : sécurité de l'heure affichée (CT-02), panneau (CT-12), groupes en danger (CT-11).
 {
   const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`);

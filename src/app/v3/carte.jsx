@@ -14,7 +14,7 @@ import { km } from "../../core/routage/routage.js";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
 import { estPerso } from "./mes-spots.js";
-import { caler, grouper, placerNoms, zoomDuGroupe } from "./disposition.js";
+import { caler, calerAuMieux, grouper, placerNoms, zoomDuGroupe } from "./disposition.js";
 import { DEGRADE } from "./meteo-donnees.js";
 import { cleDeVue, garderVue, vueGardee } from "./visite.js";
 
@@ -197,6 +197,12 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
       const d = caler(pts.map((p) => m.project(/** @type {any} */ (p), q)), { w: t.x, h: t.y }, zonesPrises({ w: t.x, h: t.y }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8));
       if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) };
     }
+    // En-tête haut (alerte de vent fort) sur un petit téléphone : tout ne tient à aucun zoom. Les pastilles les mieux notées d'abord, autant qu'il en tient : jamais une carte vide.
+    const z = Math.max(m.getMinZoom(), Number.isFinite(zoom) ? zoom : 0), libres = zonesPrises({ w: t.x, h: t.y }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8);
+    if (cadres.length && !caler(pts.map((p) => m.project(/** @type {any} */ (p), z)), { w: t.x, h: t.y }, libres)) {
+      const d = calerAuMieux(grouper([...cadres].sort((a, b) => note(b) - note(a)).map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], z)) }))), { w: t.x, h: t.y }, libres);
+      if (d) return { zone, hg, bd, zoom: z, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], z) };
+    }
     return { zone, hg, bd, zoom, centre: null };
   }, [pos, cadres]); // eslint-disable-line react-hooks/exhaustive-deps
   const cadrer = useCallback(() => {
@@ -308,8 +314,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const tete = G.items[0].id, clavier = boite.current?.parentElement?.querySelector(".cluster:focus-visible") != null;
     if (clavier) mm.once("moveend", () => setTimeout(() => { const e = [...(boite.current?.parentElement?.querySelectorAll(".mk6 .ring") ?? [])].find((x) => /** @type {HTMLElement} */ (x).dataset.spot === tete || (/** @type {HTMLElement} */ (x).dataset.groupe ?? "").split("+").includes(tete)); /** @type {HTMLElement | undefined} */ (e)?.focus(); }, 60));
     // Le groupe entier dans la partie libre ; s'il n'y tient pas, son spot le mieux noté, puis tous ceux qui tiennent avec lui.
-    let d = place(cible);
-    if (!d) { /** @type {{ x: number, y: number }[]} */ let la = []; for (const g of tetes(cible)) { const avec = [...la, g], e = caler(avec, { w: t.x, h: t.y }, zones); if (e) { la = avec; d = e; } } }
+    const d = place(cible) ?? calerAuMieux(tetes(cible), { w: t.x, h: t.y }, zones);
     if (!d) return;
     const centre = L.point(t.x / 2 - d.x, t.y / 2 - d.y);
     mm.setView(mm.unproject(centre, cible), cible, { animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });

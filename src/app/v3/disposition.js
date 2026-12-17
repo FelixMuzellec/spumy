@@ -76,3 +76,10 @@ export function caler(pts, { w, h }, zones) {
   for (let y = y0; y <= y1; y += PAS) for (let x = x0; x <= x1; x += PAS) { const d = Math.hypot(x - cx, y - cy); if (d < d0 && libre(x, y)) { mieux = { x, y }; d0 = d; } }
   return mieux;
 }
+/** Quand tous les points ne tiennent pas : le premier, puis chacun de ceux qui tiennent avec les précédents. null : pas même un. @param {{ x: number, y: number }[]} pts du plus au moins prioritaire @param {{ w: number, h: number }} taille @param {Boite[]} zones */
+export function calerAuMieux(pts, taille, zones) {
+  /** @type {{ x: number, y: number }[]} */
+  let la = [], d = /** @type {{ x: number, y: number } | null} */ (null);
+  for (const p of pts) { const avec = [...la, p], e = caler(avec, taille, zones); if (e) { la = avec; d = e; } }
+  return d;
+}
