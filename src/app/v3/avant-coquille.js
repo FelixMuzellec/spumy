@@ -3,6 +3,11 @@
 (() => {
   const h = document.documentElement, ecran = h.dataset.ecran, app = document.getElementById("app");
   const t = /** @type {HTMLTemplateElement | null} */ (document.getElementById(ecran === "home" ? "coquille-home" : "coquille-autre"));
+  // La feuille de styles est là (elle bloquait ce script) : les fichiers de l'écran demandé et ses données partent maintenant, avec l'application.
+  const [morceaux, donnees] = /** @type {string[][]} */ (JSON.parse(h.dataset.morceaux ?? "[[],[]]")); h.removeAttribute("data-morceaux");
+  const lien = (/** @type {Record<string, string>} */ a) => { const l = document.createElement("link"); for (const k in a) l.setAttribute(k, a[k]); document.head.append(l); };
+  for (const href of morceaux) lien({ rel: "modulepreload", href });
+  for (const href of donnees) lien({ rel: "preload", as: "fetch", crossorigin: "", href });
   if (!app || !t) return;
   app.append(t.content.cloneNode(true));
   const racine = app.firstElementChild;

@@ -16,8 +16,8 @@
   const listes = /** @type {Record<string, string[]>} */ (JSON.parse(document.currentScript?.getAttribute("data-ecrans") ?? "{}")), m = /^#([a-z]+)(?:=([\w-]+))?/.exec(h);
   const ecran = m && m[1] !== "home" && (m[1] in listes) ? m[1] : "home", lien = (/** @type {Record<string, string>} */ a) => { const l = document.createElement("link"); for (const k in a) l.setAttribute(k, a[k]); document.head.append(l); };
   document.documentElement.setAttribute("data-ecran", ecran);
-  for (const f of listes[ecran] ?? []) lien({ rel: "modulepreload", href: f, fetchpriority: "low" }); // après la feuille de styles, dont dépend le premier affichage (T-PERF-02)
-  if (ecran === "spot" && m?.[2]) for (const href of [`fiches/${m[2]}.json`, "ports.json"]) lien({ rel: "preload", as: "fetch", crossorigin: "", href });
+  // Les fichiers de l'écran sont demandés par avant-coquille.js, une fois la feuille de styles reçue : avant, ils retardaient le premier affichage (T-PERF-02).
+  if (ecran !== "home") document.documentElement.setAttribute("data-morceaux", JSON.stringify([listes[ecran], ecran === "spot" && m?.[2] ? [`fiches/${m[2]}.json`, "ports.json"] : []]));
   if (ecran === "home") {
     const photo = JSON.parse(document.currentScript?.getAttribute("data-photo") ?? "null");
     if (r.photo && r.photo !== "auto") document.documentElement.setAttribute("data-sans-coquille", ""); else if (photo) lien(photo);
