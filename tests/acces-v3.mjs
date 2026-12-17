@@ -73,25 +73,47 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   await ctx.close();
 }
 
+// AC-UX-03, D-11 : zone de toucher mesurée comme un doigt la trouve (elementFromPoint), pas lue dans la feuille de styles : une zone invisible
+// coupée par sa rangée ne compte pas (CT-48). Les liens au fil du texte sont hors du critère, sauf celui de la vigilance.
+for (const [w, h] of [[320, 568], [390, 844], [1280, 800]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h } }), bas = [];
+  for (const e of ecrans(fiche)) { await aller(page, e); const l = await page.evaluate(() => { const r = [];
+    for (const x of document.querySelectorAll("button, summary, select, input, a.btn, a[class], .vigilance-v3 a")) { if (x.closest("[inert], .vh, .mk6, .leaflet-v3, .courbe6") || x.disabled || getComputedStyle(x).visibility === "hidden" || x.getBoundingClientRect().width < 2) continue;
+      x.scrollIntoView({ block: "center" }); const b = x.getClientRects()[0], cx = Math.min(innerWidth - 2, b.left + Math.min(b.width / 2, 30)), cy = b.top + b.height / 2, lab = x.closest("label"), la = (y) => { const q = document.elementFromPoint(cx, y); return !!q && (x.contains(q) || !!lab?.contains(q)); };
+      if (!la(cy)) continue; let haut = 0, sous = 0; while (haut < 40 && la(cy - haut - 0.5)) haut += 0.5; while (sous < 40 && la(cy + sous + 0.5)) sous += 0.5; if (haut + sous < 47) r.push(`${(x.getAttribute("aria-label") || x.textContent).trim().slice(0, 24)} ${haut + sous}`); }
+    return [...new Set(r)]; }); if (l.length) bas.push(`${e} ${l.slice(0, 5).join(", ")}`); }
+  t(`AC-UX-03 ${w} px : zones de toucher de 48 px trouvées au doigt sur les 8 écrans (CT-48)`, bas.length === 0, bas.join(" || ").slice(0, 900)); await ctx.close();
+}
+
 // T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement
 // doublé par le réglage de taille du navigateur (Page.setFontSizes), comme le fait la personne (CT-19) : rétrécir l'écran n'agrandit rien.
 for (const [nom, vue, grand] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true]]) {
   const { ctx, page, fiche } = await ouvrir({ vue, csp: false, grand });
   if (!grand) await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }" });
   const ko = [], tailles = [];
-  for (const e of ecrans(fiche)) {
-    await aller(page, e);
+  // Le nom de la marque est un logo : sans place, il disparaît en entier (il reste dans le nom du lien) ; à moitié sous la bascule, c'est un défaut.
+  // Bulle de la Carte et panneau de la Météo ouverts, toutes les rubriques dépliées : c'est là que le texte sortait de son cadre (CT-38).
+  for (const e of [...ecrans(fiche), `#carte=${fiche.split("=")[1]}`, "#meteo panneau"]) {
+    await aller(page, e.split(" ")[0]); if (/=/.test(e) && /carte/.test(e)) await page.waitForSelector(".pop6 .btn", { timeout: 8000 });
+    if (/panneau/.test(e)) { for (let k = 0; k < 4 && !(await page.$(".panel6")); k++) { await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector(".liste-v3 .ring, .mk6 .ring[data-spot]") ?? document.querySelector(".mk6 .ring")).click()); await page.waitForTimeout(700); } await page.waitForSelector(".panel6", { timeout: 8000 }); }
+    await page.evaluate(() => { for (const d of document.querySelectorAll("main details")) d.setAttribute("open", ""); }); await page.waitForTimeout(150);
     const r = await page.evaluate(() => { const W = innerWidth, l = [];
+      const lus = document.createTreeWalker(document.querySelector("#app"), NodeFilter.SHOW_TEXT);
+      for (let n = lus.nextNode(); n; n = lus.nextNode()) { const x = n.parentElement, dit = n.textContent.trim().slice(0, 30); if (!x || !dit || x.closest(".vh, .leaflet-v3, [inert], .mk6, svg, .cmp, select, .navwrap") || getComputedStyle(x).visibility === "hidden") continue;
+        const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); if (b.width < 2) continue;
+        const c = x.closest(".pop6, .panel6, .badge, .card, .btn, .chip, .rule6, .legend6, .heroc6, .rc-body, .res6 li")?.getBoundingClientRect(); if (c && (b.right > c.right + 2 || b.left < c.left - 2)) l.push(`sort de son cadre : ${dit}`);
+        const q = x.closest(".pop6, .panel6"), y = q && x.closest(".btn"); if (y && y.getBoundingClientRect().bottom > document.querySelector(".mapwrap6").getBoundingClientRect().bottom) l.push(`hors de la carte : ${dit}`); }
+      const nom = document.querySelector(".hdr6 .word6"), mode = document.querySelector(".hdr6 .mode6"); if (nom && mode && nom.getBoundingClientRect().width > 0 && nom.getBoundingClientRect().right > mode.getBoundingClientRect().left) l.push("SPUMY caché sous la bascule");
       for (const x of document.querySelectorAll("main :is(p, li, h1, h2, h3, b, span, a, button, label, summary, th, td), .hdr6 a")) {
         const c = getComputedStyle(x), b = x.getBoundingClientRect(), dit = x.textContent.trim().slice(0, 30);
         if (b.width < 2 || c.visibility === "hidden" || !dit || x.closest(".vh, .leaflet-v3, [aria-hidden='true'], [inert], .mk6, .vh-focus, svg")) continue;
-        if ((c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4) l.push(`coupé : ${dit}`);
+        if (!x.matches(".brand6") && (c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || !x.matches(".brand6") && (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4) l.push(`coupé : ${dit}`);
         if (!x.closest(".chips6, [style*='overflow'], .cmp") && (b.right > W + 2 || b.left < -2)) l.push(`hors de l'écran : ${dit}`);
       }
       return { l, w: document.documentElement.scrollWidth - W, corps: parseFloat(getComputedStyle(document.body).fontSize) }; });
     tailles.push(r.corps); if (r.l.length || r.w > 1) ko.push(`${e} (+${r.w}) ${r.l.slice(0, 3).join(", ")}`);
   }
-  t(`T-ACC-03, AC-UX-11 ${nom} : aucun texte coupé, aucun débordement sur les ${tailles.length} écrans`, ko.length === 0 && (!grand || tailles.every((x) => x >= 32)), `${tailles.join()} ${ko.join(" || ")}`.slice(0, 700));
+  t(`T-ACC-03, AC-UX-11 ${nom} : aucun texte coupé, hors de l'écran ou hors de son cadre sur les ${tailles.length} écrans, bulle et panneau ouverts compris`, ko.length === 0 && (!grand || tailles.every((x) => x >= 32)), `${tailles.join()} ${ko.join(" || ")}`.slice(0, 700));
   if (grand) { await aller(page, "#home"); t(`T-ACC-08, AC-UX-11 ${nom} : slogan entier, « 7 jours » et chaque onglet atteints`, await page.evaluate(() => { const v = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.left >= 0 && b.right <= innerWidth; }; return v(document.querySelector(".slogan6 .o")) && [...document.querySelectorAll(".days6 .chip6")].every(v) && [...document.querySelectorAll(".modecard6")].every(v); })); }
   await ctx.close();
 }

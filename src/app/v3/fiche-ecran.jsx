@@ -29,8 +29,9 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
         <div className="row between"><button className="btn ghost small" onClick={retour}><Icon name="left" size={18} />Retour</button></div>
         <h1>{spot.nom}</h1>
         <div className="skel skel-statut" />
-        <p className="meta"><Vigilance v={vigilance} /> · Non évalués : {A.texteSource(NON_EVALUES.join(", "))}</p>
-        <Consignes spot={spot} v={{ retenu: null }} /></> : null}
+        <p className="meta"><Vigilance v={vigilance} /></p>
+        <Consignes spot={spot} v={{ retenu: null }} />
+        <p className="meta">Non évalués : {A.texteSource(NON_EVALUES.join(", "))}</p></> : null}
       <div key={spot ? "suite" : "ecran"} className="skel skel-ecran" /></div>);
   if (!v) return <div className="screen"><p role="alert">Spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
   return (
@@ -42,8 +43,9 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
       <div className="row"><Statut s={v.securite} /><span className="meta">{v.securite.aide}</span></div>
       {dangersAVenir(v, maintenant).map((c) => <p key={c.creneau} className="danger-venir"><Icon name="stop" size={18} /><span><b className="num">{c.creneau}</b> <b>: non recommandé.</b> {raisonsDanger(c).join(" ; ")}.</span></p>)}
       {v.raisons.length > 0 && <ul className="list">{v.raisons.map((r) => <li key={r} className="meta"><Icon name="warn" size={14} /> {r}</li>)}</ul>}
-      <p className="meta"><Vigilance v={vigilance} />{v.retenu && <> · Non évalués : {A.texteSource(v.retenu.ev.securite.nonEvalues.join(", "))}</>}</p>
+      <p className="meta"><Vigilance v={vigilance} /></p>
       <Consignes spot={spot} v={v} />
+      {v.retenu && <p className="meta">Non évalués : {A.texteSource(v.retenu.ev.securite.nonEvalues.join(", "))}</p>}
       <div className="card">
         <Jauge fav={v.fav} />
         <JaugeConfiance c={v.confiance} />

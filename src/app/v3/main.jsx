@@ -117,6 +117,11 @@ function App() {
     if (soleil) document.documentElement.setAttribute("data-soleil", ""); else document.documentElement.removeAttribute("data-soleil");
     f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
   }, [soleil, reglages.theme]);
+  // Taille du texte changée pendant l'usage : la mise en page « grand texte » suit tout de suite, sans recharger (avant.js, CT-38).
+  useEffect(() => {
+    const e = document.createElement("span"), d = document.documentElement; e.setAttribute("aria-hidden", "true"); Object.assign(e.style, { position: "absolute", visibility: "hidden", width: "1rem", height: "0" }); document.body.append(e);
+    const o = new ResizeObserver(() => d.toggleAttribute("data-grand-texte", parseFloat(getComputedStyle(d).fontSize) >= 20)); o.observe(e); return () => { o.disconnect(); e.remove(); };
+  }, []);
   // Ancienne adresse d'un guide (OPS-04) : la position proposée est le pôle du guide, à confirmer ; l'adresse devient celle de la V3.
   useEffect(() => {
     if (!nav.guide) return;

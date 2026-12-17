@@ -51,6 +51,8 @@ let ctx2d = null;
 /** @param {string} nom */
 /** Taille des noms : celle réglée par la personne, une fois et demie au plus (même borne que la feuille de styles). */
 const grandNom = () => Math.min(1.5, Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1));
+/** Texte agrandi par la personne (avant.js) : la mise en page passe à la ligne. */
+const grandTexte = () => document.documentElement.hasAttribute("data-grand-texte");
 function largeurNom(nom) {
   const x = LARGEURS.get(nom); if (x) return x;
   const px = 16 * grandNom(); let w = (nom.length * 8.3 * px) / 16 + 6;
@@ -95,8 +97,10 @@ export function Pastille({ v, choisi, surChoix, cote = null, decor = false }) {
 }
 
 /** Légende (C-23) : les 6 paliers avec leurs bornes, puis les signes sans couleur. */
-function Legende({ vent = false }) {
+/** `cachee` : une bulle ou un panneau est ouvert : la légende se ferme, et l'ouvrir ferme la bulle (`surOuvrir`) ; l'une ne couvre jamais l'autre (CT-46). */
+function Legende({ vent = false, cachee = false, surOuvrir = () => {} }) {
   const [ouverte, setOuverte] = useState(false);
+  useEffect(() => { if (cachee) setOuverte(false); }, [cachee]);
   return (
     <div className={`legend6${ouverte ? " open" : ""}`}>
       {ouverte && (
@@ -109,7 +113,7 @@ function Legende({ vent = false }) {
           <p className="lg-note">Sans « ! » : aucun danger connu, ce qui ne veut pas dire sans risque ; la fiche dit ce qui n'a pas pu être vérifié.</p>
         </div>
       )}
-      <button className="lg-btn" aria-expanded={ouverte} aria-controls="lg-body" onClick={() => setOuverte((o) => !o)}>
+      <button className="lg-btn" aria-expanded={ouverte} aria-controls="lg-body" onClick={() => { if (!ouverte) surOuvrir(); setOuverte((o) => !o); }}>
         <span className="dots" aria-hidden="true">{TIERS.map((t) => <i key={t.id} style={{ background: `var(--tier-${t.id})` }} />)}</span>
         <span>Légende</span><Icon name={ouverte ? "down" : "up"} size={16} />
       </button>
@@ -119,12 +123,13 @@ function Legende({ vent = false }) {
 
 /** Bulle du spot (C-25) : temps de route (« jusqu'au poste » si l'accès manque), distance à vol d'oiseau dite en clair, meilleur moment, note. */
 function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
-  const droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
+  // Texte agrandi : la bulle prend la largeur de la carte, défile dans son cadre, et « Fiche » reste en vue (AC-UX-11, CT-38).
+  const grand = grandTexte(), droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
   const top = Math.min(Math.max(TOP, p.y - 40), h - 350);
   const c = cibleDe(v.id), d = c && depart ? km(depart, c) : null;
   const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
   return (
-    <div className={`pop6 ${droite ? "r" : "l"}`} style={/** @type {any} */ ({ left, top, width: BW, "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom}
+    <div className={`pop6 ${grand ? "grande" : droite ? "r" : "l"}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : { left, top, width: BW, "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom}
       onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <b className="pop6-t">{v.nom}</b>
       <ul>
@@ -197,10 +202,13 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
       const d = caler(pts.map((p) => m.project(/** @type {any} */ (p), q)), { w: t.x, h: t.y }, zonesPrises({ w: t.x, h: t.y }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8));
       if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) };
     }
-    // En-tête haut (alerte de vent fort) sur un petit téléphone : tout ne tient à aucun zoom. Les pastilles les mieux notées d'abord, autant qu'il en tient : jamais une carte vide.
+    // En-tête haut (alerte de vent fort, hors ligne) sur un petit téléphone : tout ne tient pas à ce zoom. Un peu plus loin, les spots se regroupent :
+    // le premier zoom où chaque groupe tient les montre tous, « +N » compris (MAP-01, CT-37). Sinon, les mieux notés d'abord : jamais une carte vide.
     const z = Math.max(m.getMinZoom(), Number.isFinite(zoom) ? zoom : 0), libres = zonesPrises({ w: t.x, h: t.y }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8);
     if (cadres.length && !caler(pts.map((p) => m.project(/** @type {any} */ (p), z)), { w: t.x, h: t.y }, libres)) {
-      const d = calerAuMieux(grouper([...cadres].sort((a, b) => note(b) - note(a)).map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], z)) }))), { w: t.x, h: t.y }, libres);
+      const tri = [...cadres].sort((a, b) => note(b) - note(a));
+      for (let q = z; q >= m.getMinZoom(); q--) { const d = caler(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], q)) }))), { w: t.x, h: t.y }, libres); if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) }; }
+      const d = calerAuMieux(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], z)) }))), { w: t.x, h: t.y }, libres);
       if (d) return { zone, hg, bd, zoom: z, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], z) };
     }
     return { zone, hg, bd, zoom, centre: null };
@@ -279,14 +287,20 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   if (gDeplie) for (const it of gDeplie.items) ou[it.id] = { x: gDeplie.x, y: gDeplie.y };
   const vChoisi = choisi ? montres.find((v) => v.id === choisi) ?? null : null;
   const pChoisi = vChoisi ? ou[vChoisi.id] ?? null : null;
+  const [posee, setPosee] = useState(0); // carte recentrée sur le spot de l'adresse : la bulle se replace
   const ref = pos && m ? ecran(pos) : null;
   // Panneau Météo : le spot choisi reste visible à gauche du panneau (C-28).
   // Il ne passe pas non plus sous la légende (bas gauche de l'écran étroit), où il ne serait plus dessiné.
   useEffect(() => {
+    // Bulle de la Carte : sans place d'un côté ni de l'autre, la carte glisse ; la bulle ne couvre jamais le spot choisi (C-25, CT-46).
+    if (!meteo && pChoisi && m && !grandTexte()) {
+      const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x; if (x <= aDroite || x - 30 - BW >= 12) return;
+      const dx = Math.ceil(x - aDroite) + 1, dy = aDroite < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0; m.panBy([dx, dy], { animate: false }); return;
+    }
     if (!meteo || !pChoisi || !m) return;
     const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0;
     if (dx || dy) m.panBy([dx, dy], { animate: false });
-  }, [choisi, !!pChoisi]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [choisi, !!pChoisi, z, posee]); // eslint-disable-line react-hooks/exhaustive-deps
   // Adresse « #carte=<spot> » (« Sur la carte ») : la carte se cadre sur le spot, et son groupe se déplie s'il n'est pas seul ; un
   // identifiant inconnu corrige l'adresse (01 § 3, CT-27).
   const visee = useRef(/** @type {string | null} */ (null));
@@ -296,7 +310,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (!v) { setChoisi(null); return; }
     // Assez près pour que le spot soit seul ; jamais séparé, même au zoom maximal : son groupe reste ouvert sur lui.
     const mm = carte.current; let q = 13; if (mm) { const tousL = [...montres]; if (!tousL.some((x) => x.id === vise)) tousL.push(v); while (q < mm.getMaxZoom() && !grouper(tousL.map((x) => ({ ...x, ...mm.project([x.lat, x.lon], q) }))).some((G) => G.items.length === 1 && G.items[0].id === vise)) q++; mm.setView([v.lat, v.lon], q, { animate: false }); }
-    setFiltre("tous"); setChoisi(vise); setDeplie(vise);
+    setFiltre("tous"); setChoisi(vise); setDeplie(vise); setPosee((k) => k + 1);
   }, [vise, journee, taille.w, proches, setChoisi]);
   // Toucher un groupe (Félix, 17 déc. 2026, 10 h 02) : la carte zoome jusqu'à séparer ses spots ; encore groupés au zoom maximal, leur liste s'ouvre.
   const enchaine = useRef(/** @type {{ zoom: number, centre: L.LatLng, n: number } | null} */ (null)); // zooms de suite par un groupe, sans autre geste
@@ -374,7 +388,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
             <button aria-label="Vue d'ensemble" onClick={cadrer}><Icon name="fit" size={22} /></button>
           </div>
         </div>
-        <Legende vent={!!meteo} />
+        <Legende vent={!!meteo} cachee={!!vChoisi || !!gDeplie} surOuvrir={() => { setChoisi(null); setDeplie(null); }} />
         <span className="attrib">{meteo?.attribution ? `${meteo.attribution} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
         <div className="top6" ref={haut}>
           {Champ}
@@ -385,7 +399,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
                 {l}<b className="num">{c}</b></button>
             ))}
           </div>}
-          {!enLigne && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
+          {/* Météo : le bandeau et l'attribution le disent déjà ; un message de plus ne laissait aucune place aux spots à 320 px (CT-37). */}
+          {!enLigne && !meteo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
           {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les spots et leurs notes restent justes. Déplace la carte pour réessayer.</p>}
           {jourDit && <p className="rule6 jour6" role="status">{jourDit}</p>}
           {filtre !== "tous" && <p className="rule6" role="status">{REGLE[filtre]}</p>}

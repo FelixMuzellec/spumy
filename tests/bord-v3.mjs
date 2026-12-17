@@ -1282,6 +1282,36 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   }
 }
 
+// Météo hors ligne sur un petit téléphone (MAP-01, AC-UX-10, CT-37) : chaque spot de la Carte est là, dans une pastille ou un « +N ».
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, hash: "#carte" }), dits = () => page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+")));
+  await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900); const total = Number(/^(\d+) spots/.exec(await page.textContent(".carte-pied"))?.[1]);
+  await ctx.setOffline(true); await page.waitForTimeout(300); await aller(page, "meteo", 1500); const ici = await dits(), plus = await page.$$eval(".mk6 .more6", (l) => l.length);
+  t(`MAP-01, AC-UX-10 Météo hors ligne 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"} : tous les spots à 1 h, groupes « +N » compris (CT-37)`, total > 10 && new Set(ici).size >= total && plus > 0, `${new Set(ici).size} sur ${total}`);
+  if (CAP) await page.screenshot({ path: path.join(CAP, `meteo-hors-ligne-${scheme === "light" ? "clair" : "sombre"}-320.png`) }); await ctx.close();
+}
+// Bulle de la Carte (C-25, CT-46) : jamais sur la pastille choisie, jamais sous la légende ouverte ; taille de texte changée en cours d'usage (CT-38).
+for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, height: 844 }], ["320 × 568", PETIT]])) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  const couverts = [], ids = await page.$$eval(".mk6 .ring", (l) => l.map((e) => (e.dataset.spot ?? e.dataset.groupe).split("+")[0]));
+  for (const id of ids.slice(0, 8)) { await aller(page, "home", 150); await aller(page, `carte=${id}`, 500); for (const bord of [0.5, 0.95]) { // au milieu, puis près du bord droit
+    if (bord > 0.5) { await page.keyboard.press("Escape"); const b = await page.$eval(`.mk6 .ring[data-spot="${id}"]`, (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).catch(() => null); if (!b) continue; await page.mouse.move(40, b.y + 60); await page.mouse.down(); await page.mouse.move(40 + (vue.width * 0.62 - b.x), b.y + 60, { steps: 5 }); await page.waitForTimeout(150); await page.mouse.up(); await page.waitForTimeout(500); await page.evaluate((x) => document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.click(), id); await page.waitForTimeout(400); }
+    const r = await page.evaluate((x) => { const p = document.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect(), q = document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.getBoundingClientRect(); return p && q ? { c: p.left < q.right - 6 && p.right > q.left + 6 && p.top < q.bottom - 6 && p.bottom > q.top + 6, d: p.left < 0 || p.right > innerWidth } : null; }, id); if (r && (r.c || r.d)) couverts.push(`${id} ${bord}`); } }
+  t(`C-25 Carte ${nom} : la bulle ne couvre jamais le spot choisi et reste dans l'écran, même près du bord (CT-46)`, ids.length > 3 && couverts.length === 0, couverts.join());
+  const ouvertes = await page.evaluate(() => !!document.querySelector(".pop6")); await page.click(".lg-btn"); await page.waitForTimeout(200); const apres = await page.evaluate(() => ({ bulle: !!document.querySelector(".pop6"), legende: !!document.querySelector(".lg-body") }));
+  t(`C-23, C-25 Carte ${nom} : ouvrir la légende ferme la bulle : l'une ne couvre jamais l'autre (CT-46)`, ouvertes && !apres.bulle && apres.legende, JSON.stringify({ ouvertes, ...apres }));
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; }); await page.waitForTimeout(300); const g = await page.evaluate(() => document.documentElement.hasAttribute("data-grand-texte") && getComputedStyle(document.querySelector(".hdr6 .word6")).display === "none"); await page.evaluate(() => { document.documentElement.style.fontSize = ""; }); await page.waitForTimeout(300);
+  t(`AC-UX-11 ${nom} : taille du texte changée pendant l'usage : la mise en page suit sans recharger, et revient (CT-38)`, g && !(await page.evaluate(() => document.documentElement.hasAttribute("data-grand-texte")))); await ctx.close();
+}
+// Focus au clavier sur une photo (WCAG 1.4.11, 2.4.7, CT-47) ; consignes du poste avant les facteurs non évalués (SEC-04, CT-49).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.keyboard.press("Tab"); await page.focus("article.rc .rc-name a");
+  const f = await page.$eval("article.rc .rc-name a", (e) => { const c = getComputedStyle(e), lum = (x) => { const [r, v, b] = x.match(/[\d.]+/g).map(Number).map((k) => ((k /= 255) <= 0.04045 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * v + 0.0722 * b; }, a = lum(c.outlineColor), b = /rgb[^)]*\)/.test(c.boxShadow) ? lum(/rgb[^)]*\)/.exec(c.boxShadow)[0]) : a; return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), l: parseFloat(c.outlineWidth) }; });
+  t(`AC-UX-02, WCAG 1.4.11, thème ${scheme === "light" ? "clair" : "foncé"} : focus sur une photo : anneau clair bordé de marine, contraste de 3 au moins sur toute image (CT-47)`, f.ratio >= 3 && f.l >= 3, JSON.stringify(f));
+  await aller(page, "spot=callot", 900); await page.waitForSelector(".fiche-v3:not([aria-busy]) .consignes-v3"); const o = await page.evaluate(() => { const c = document.querySelector(".consignes-v3").getBoundingClientRect(), n = [...document.querySelectorAll(".fiche-v3 > .meta")].find((e) => /^Non évalués/.test(e.textContent))?.getBoundingClientRect(); return { c: c.top + scrollY, n: n ? n.top + scrollY : null, h: innerHeight }; });
+  t(`SEC-04, 320 px, thème ${scheme === "light" ? "clair" : "foncé"} : les consignes propres au poste commencent au premier écran, avant les facteurs non évalués (CT-49)`, o.c < o.h - 62 && (o.n === null || o.n > o.c), JSON.stringify(o)); await ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);

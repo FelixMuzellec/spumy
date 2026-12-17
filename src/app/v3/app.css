@@ -293,3 +293,20 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .carte-v3 .cluster .nm.right { left: calc(100% + 21px); }   /* le nom passe à côté du « +N » */
 .carte-v3 .ring .nm.bas, .carte-v3 .ring .nm.dessus { left: 50%; transform: translateX(calc(-50% + var(--dx, 0px))); } .carte-v3 .ring .nm.bas { top: calc(100% + 3px); } .carte-v3 .ring.cluster .nm.bas { top: calc(100% + 9px); } .carte-v3 .ring .nm.dessus { top: auto; bottom: calc(100% + 3px); }
 @media (max-height: 700px) { [data-grand-texte] .mapwrap6 { height: auto; min-height: 720px; } }   /* texte doublé sur petit écran : la carte s'allonge et la page défile ; sans cela, aucun spot ne tenait entre l'en-tête et la légende */
+
+/* Correction du contrôle n° 2 du 17 déc. 2026. */
+[data-grand-texte] .badge { white-space: normal; max-width: 100%; text-align: left; } [data-grand-texte] .badge svg { flex: none; }   /* créneaux de la fiche : le texte passe à la ligne dans son cadre (CT-38) */
+.carte-v3 .pop6.grande { overflow-y: auto; overflow-wrap: anywhere; } .pop6.grande::before { display: none; } .pop6.grande li > span { min-width: 0; }
+.carte-v3 .pop6.grande .btn { position: sticky; bottom: 0; width: 100%; background: var(--v6-glass-2); }
+.lg-btn .dots i, .lg-body i { box-shadow: 0 0 0 1px var(--v6-ink-3); }   /* palier le plus sombre visible en thème foncé (CT-46) */
+:is(.rc-over, .heroc6) :focus-visible { outline: 3px solid var(--palette-off-white); outline-offset: 2px; box-shadow: 0 0 0 8px var(--palette-navy); }   /* sur une photo : anneau clair bordé de marine, lisible sur toute image (WCAG 1.4.11, CT-47) */
+/* Zones de toucher de 48 px mesurées au doigt (D-11, AC-UX-03, CT-48) : la zone invisible part du bord, trait compris, et la rangée ne la coupe plus. Dessin inchangé. */
+.btn.small::before { inset: -7px 0; } .chip::before { inset: -7px 0; }
+.chips6 { padding-top: 7px; padding-bottom: 7px; margin-top: -7px; margin-bottom: -7px; } .chip6::after, .days6 .chip6::after { top: -7px; bottom: -7px; }
+.hdr6 .brand6 { min-height: 48px; }
+.vigilance-v3 a { position: relative; } .vigilance-v3 a::after { content: ""; position: absolute; inset: -16px -4px; }
+.grammage-v3 .chip, li.lrow .btn.small { min-height: 48px; }
+@media (min-width: 1024px) { .page-meteo .mapwrap6:has(.panel6) .attrib { right: 232px; } }   /* ordinateur : la source du vent et du fond reste lisible à côté du panneau (CT-46) */
+.hdr6 .brand6 { flex: 1 1 0; flex-wrap: wrap; row-gap: 24px; max-height: 60px; overflow: clip; overflow-clip-margin: 6px; }   /* sans place pour lui, le nom passe à la ligne, hors de vue : jamais à moitié sous la bascule (CT-38) ; le lien garde son nom complet */
+.hdr6 .mode6 { flex: none; } .pop6 li > span:not(.cnt) { min-width: 0; overflow-wrap: anywhere; }
+.pop6 .cnt + span { white-space: normal; }
