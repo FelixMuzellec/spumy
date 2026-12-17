@@ -27,8 +27,6 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 .carte-v3 .mk6 { z-index: 2; }
 .carte-v3 .mk6-at.deplie { z-index: 3; }
 .carte-v3 .nm-v3 { position: absolute; left: 28px; top: -11px; white-space: nowrap; font: 400 15px/22px var(--font-text); color: var(--v6-ink); padding: 0 6px; border-radius: 6px; background: var(--v6-glass-2); pointer-events: none; }
-.carte-v3 .lead6 { z-index: 2; }
-.carte-v3 .lead6 circle { fill: var(--v6-ink); }
 .carte-v3 .top6 .rule6 { position: static; }
 .carte-v3 .pop6 { z-index: 7; }
 .carte-v3 .pop6 .btn { margin-top: 6px; }
@@ -76,7 +74,7 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 .horsligne6 { position: sticky; top: 0; z-index: 20; display: flex; gap: var(--sp-2); align-items: center; margin: 0; padding: var(--sp-2) var(--gutter);
   background: var(--surface-sunken); color: var(--text-primary); border-bottom: 1px solid var(--border-strong); font-size: 14px; }
 /* Mode actif sur Home (prototype validé : carte choisie bordée d'orange) ; jours (C-04) ; vue « 7 jours ». */
-a.modecard6[aria-current="page"] { background: var(--v6-card-on); border: 1.5px solid color-mix(in srgb, var(--v6-orange) 88%, black); }
+a.modecard6[aria-current="page"] { background: var(--v6-card-on); border: 1.5px solid var(--v6-orange); }
 a.modecard6:not([aria-current]) { opacity: .86; }
 .hbar6 .mode6 a.mode6-l { display: inline-flex; align-items: center; gap: 6px; }
 .hbar6 .mode6 img { border-radius: 6px; }
@@ -88,7 +86,10 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 /* Météo, vue conditions (P5) : heure choisie, jours, panneau, résumé du lieu. */
 .heure6 { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 999px; background: var(--v6-glass); border: 1px solid var(--v6-line-2); color: var(--v6-ink); }
 .heure6 b { font: 700 17px/1 var(--font-text); }
-.heure6 input { flex: 1; min-width: 0; height: 48px; margin: 0; accent-color: var(--v6-orange); cursor: pointer; }
+.heure6 input { flex: 1; min-width: 0; height: 48px; margin: 0; accent-color: var(--v6-orange); cursor: pointer; -webkit-appearance: none; appearance: none; background: linear-gradient(90deg, var(--v6-orange) var(--lu), var(--v6-track) var(--lu)) center / 100% 6px no-repeat; border-radius: 6px; }
+.heure6 input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--v6-orange); border: 3px solid var(--v6-disc); box-shadow: 0 0 0 1px var(--v6-ink-3); }
+.heure6 input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--v6-orange); border: 3px solid var(--v6-disc); box-shadow: 0 0 0 1px var(--v6-ink-3); }
+.heure6 input::-moz-range-track { background: none; }
 .heure6-now { min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--v6-ink); font: 600 14px/1 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .jours7 .chip6 { padding: 0 12px; }
 .alerte6 { position: static; display: flex; gap: 8px; align-items: flex-start; border-color: var(--danger-ink); font-weight: 600; }
@@ -154,7 +155,7 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 .epingle-v3 { display: grid; gap: var(--sp-2); grid-template-columns: minmax(0, 1fr); }
 .epingle-carte { position: relative; height: 260px; border-radius: 16px; overflow: hidden; isolation: isolate; border: 1px solid var(--border-strong); }
 .epingle-carte .leaflet-v3 { position: absolute; inset: 0; }
-.epingle-carte .leaflet-v3:focus-visible { outline: 3px solid var(--focus, var(--v6-orange)); outline-offset: -3px; }
+.epingle-carte .leaflet-v3:focus-visible { outline: 3px solid var(--v6-accent-ink); outline-offset: -3px; }
 .epingle-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -92%); z-index: 2; color: var(--danger-ink); pointer-events: none; }
 .epingle-pin path:first-child { fill: var(--surface-card); }
 .epingle-ctl { position: absolute; right: 10px; bottom: 10px; z-index: 2; }
@@ -250,7 +251,7 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .courbe-lire { position: absolute; top: 0; left: calc(12 / 340 * 100% - 14px); width: calc(316 / 340 * 100% + 28px); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; appearance: none; -webkit-appearance: none; }
 .courbe-lire::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 120px; }
 .courbe-lire::-moz-range-thumb { width: 28px; height: 120px; border: 0; }
-.courbe6:has(.courbe-lire:focus-visible) { outline: 3px solid var(--focus, var(--v6-orange)); outline-offset: 3px; border-radius: 8px; }
+.courbe6:has(.courbe-lire:focus-visible) { outline: 3px solid var(--v6-accent-ink); outline-offset: 3px; border-radius: 8px; }
 .courbe-lu { margin: 0; min-height: 44px; }
 .niveaux-v3 { display: grid; gap: var(--sp-2); }
 .niveaux-v3 .seg2 button { min-height: 48px; }
@@ -288,3 +289,6 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .screen a:not([class]), .sec6 a:not([class]), .srcs6 a, .modal a:not([class]), .rule6 a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }   /* jamais le bleu du navigateur (CT-29) */
 .rc-name a { text-decoration: none; }
 .skel-ecran { height: 320px; } .skel-statut { height: 150px; }   /* classes, pas d'attribut style : la politique de sécurité le refuse dans la coquille */
+.carte-v3 .cluster .nm.right { left: calc(100% + 21px); }   /* le nom passe à côté du « +N » */
+.carte-v3 .ring .nm.bas, .carte-v3 .ring .nm.dessus { left: 50%; transform: translateX(-50%); } .carte-v3 .ring .nm.bas { top: calc(100% + 3px); } .carte-v3 .ring.cluster .nm.bas { top: calc(100% + 9px); } .carte-v3 .ring .nm.dessus { top: auto; bottom: calc(100% + 3px); }
+@media (max-height: 700px) { [data-grand-texte] .mapwrap6 { height: auto; min-height: 720px; } }   /* texte doublé sur petit écran : la carte s'allonge et la page défile ; sans cela, aucun spot ne tenait entre l'en-tête et la légende */

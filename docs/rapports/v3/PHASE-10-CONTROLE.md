@@ -170,4 +170,8 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 
 **Poids du fond de carte : budget non tenu.** Le vrai Plan IGN pèse 420 à 773 Ko pour 16 tuiles, mesuré par la CI le 17 déc. 2026, pour 400 Ko autorisés (T-PERF-05, PT9-20). L'ancien « 25 Ko par tuile » était une supposition. Les tuiles arrivent après les pastilles et ne retardent aucune information. Le contrôle `ign` de la CI reste rouge tant que Félix n'a pas tranché : relever le budget à 800 Ko (recommandé) ou changer de fond.
 
-**Couleur** : deux réponses de Félix le 17 déc. 2026 (10 h 02 et 10 h 10) désignent deux couleurs différentes par la même lettre ; question reposée, rien n'est changé.
+**Couleur** (Félix, 17 déc. 2026, 10 h 02 ; « Marine », 10 h 33) : le marron #9E4E1C a disparu ; bouton marine en clair, crème en foncé, orange #F07824 en touches ; chaque endroit est lu à l'écran dans les deux thèmes (`tests/bord-v3.mjs`).
+
+**Regroupement de la Carte** (Félix, 17 déc. 2026, 10 h 02) : vraies positions, zoom au toucher d'un groupe, liste au zoom maximal, noms des mieux notés. Mesuré à 390 px autour de Brest : chaque spot groupé est atteint en un à trois touchers (avant : deux, par une liste).
+
+**Six postes de rade** (Félix, 17 déc. 2026, 10 h 14) : abrités de la houle seulement ; sécurité identique, prouvée par test.

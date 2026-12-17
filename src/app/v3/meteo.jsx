@@ -242,7 +242,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
       <div className="chips6" role="group" aria-label="Jour">{JOURS.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}</div>
       {jour === "semaine" && <div className="chips6 jours7" role="group" aria-label="Jour de la semaine">{Array.from({ length: 7 }, (_, k) => <button key={k} className="chip6" aria-pressed={rang === k} onClick={() => setRang(k)}>{COURT.format(midi(jourPlus(jourHeure(maintenant).jour, k)))}</button>)}</div>}
       <div className="heure6"><label htmlFor="h-vent"><span className="vh">Heure affichée : </span><b className="num">{deux(h)}:00</b></label>
-        <input id="h-vent" type="range" min="0" max="23" step="1" value={h} aria-valuetext={`${deux(h)} heures`} onChange={(e) => setHeure(Number(e.target.value))} />
+        <input id="h-vent" type="range" min="0" max="23" step="1" value={h} style={/** @type {any} */ ({ "--lu": `${(h / 23) * 100}%` })} aria-valuetext={`${deux(h)} heures`} onChange={(e) => setHeure(Number(e.target.value))} />
         {heure != null && <button className="heure6-now" onClick={() => setHeure(null)}>Maintenant</button>}</div>
       {alerte && <p className="rule6 alerte6" role="status"><Icon name="warn" size={18} /> {alerte}</p>}
     </>

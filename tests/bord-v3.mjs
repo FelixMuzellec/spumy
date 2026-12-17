@@ -84,6 +84,16 @@ async function ouvrir(vue, o = {}) {
   return { ctx, page, tiers, erreurs, tuiles, geo, inverses, compte };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
+/** Touche les groupes l'un après l'autre (zoom, puis liste au zoom maximal) jusqu'à voir la pastille du spot ; rend le nombre de touchers. */
+const atteindre = async (page, id) => {
+  for (let k = 0; k < 10; k++) {
+    if (await page.$(`:is(.mk6, .liste-v3) .ring[data-spot="${id}"]`)) return k;
+    const z = await page.getAttribute(".map6", "data-zoom");
+    if (!await page.evaluate((x) => { const g = [...document.querySelectorAll(".mk6 .ring.cluster")].find((e) => e.dataset.groupe.split("+").includes(x)); g?.click(); return !!g; }, id)) return -1;
+    await page.waitForFunction((q) => document.querySelector(".map6").dataset.zoom !== q || !!document.querySelector(".liste-v3"), z, { timeout: 4000 }).catch(() => null); await page.waitForTimeout(350);
+  }
+  return -1;
+};
 const sansDefilementHorizontal = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 
 // 1. Premier écran sans position : éléments de base demandés, rien d'inventé (T-AFF-11, POS-02).
@@ -448,7 +458,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const inter = (a, b) => a[0] < b[2] - 0.5 && a[2] > b[0] + 0.5 && a[1] < b[3] - 0.5 && a[3] > b[1] + 0.5;
     return { n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
   });
-  t(`Carte ${nom} : noms des spots à côté des pastilles, sans chevauchement ni débordement (MAP-03)`, (nom !== "bureau" || noms.n > 0) && !noms.chev && !noms.dehors, JSON.stringify(noms));
+  t(`Carte ${nom} : noms des spots à côté des pastilles, sans chevauchement ni débordement (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : 1) && !noms.chev && !noms.dehors, JSON.stringify(noms));
   // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
   const attrib = await page.$eval(".attrib", (e) => { const b = e.getBoundingClientRect(); return { t: e.textContent, ok: b.width > 0 && b.bottom <= innerHeight && b.right <= innerWidth && parseFloat(getComputedStyle(e).fontSize) >= 12 }; });
   t(`T-MAP-01 ${nom} : attribution « Plan IGN » visible et lisible`, /Plan IGN/.test(attrib.t) && attrib.ok, JSON.stringify(attrib));
@@ -468,7 +478,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     // T-AFF-09, AC-UX-10 : à chaque zoom de 9 à 13, chaque spot est atteint par sa pastille (sous le doigt) ou en un toucher
     // de plus (groupe déplié) ; le toucher ouvre la bulle de ce spot, d'aucun autre.
     const tous = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].flatMap((e) => e.dataset.spot ? [e.dataset.spot] : e.dataset.groupe.split("+")));
-    let zOk = 0, zTot = 0, manque = [];
+    let zOk = 0, zTot = 0, parGroupe = 0; const manque = [];
     for (const z of [9, 10, 11, 12, 13]) {
       for (let k = 0; k < 8 && Number(await page.getAttribute(".map6", "data-zoom")) !== z; k++) {
         await page.click(Number(await page.getAttribute(".map6", "data-zoom")) < z ? '[aria-label="Zoomer"]' : '[aria-label="Dézoomer"]', { force: true });
@@ -494,22 +504,24 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         zTot++;
         const p = r.seul ?? r.groupe;
         if (!p || p.cache) { manque.push(`${id}@${z} caché`); continue; }
+        if (r.groupe) { parGroupe++; continue; } // groupe sous le doigt : son ouverture est éprouvée plus bas, depuis le cadrage de départ
         await page.mouse.click(p.x, p.y);
-        if (r.groupe) {
-          await page.waitForSelector(".liste-v3", { timeout: 2000 }).catch(() => null);
-          const b = page.locator(`.liste-v3 .ring[data-spot="${id}"]`);
-          if (!(await b.count())) { manque.push(`${id}@${z} absent du groupe`); await page.keyboard.press("Escape"); continue; }
-          await b.click({ timeout: 5000 }); // localisateur : retrouvé à chaque essai, même si la liste vient d'être redessinée
-        }
         const titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
         if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre}`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(30);
       }
     }
-    t("T-AFF-09, AC-UX-10 : chaque spot visible atteint en un toucher, ou deux par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk === zTot, `${zOk}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
-    await page.click('[aria-label="Vue d\'ensemble"]', { force: true });
-    await page.waitForTimeout(300);
+    t("T-AFF-09, AC-UX-10 : chaque spot visible sous le doigt, seul ou par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk + parGroupe === zTot, `${zOk}+${parGroupe}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
+    // Groupes (C-22 ; Félix, 17 déc. 2026, 10 h 02) : depuis le cadrage de départ, chaque spot groupé est atteint en touchant son groupe : la carte zoome et le détache.
+    const vue0 = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(500); };
+    await vue0(); const z0 = Number(await page.getAttribute(".map6", "data-zoom")), G = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].map((e) => e.dataset.groupe.split("+"))), touchers = [], rates = [];
+    for (const id of G.flat()) { const k = await atteindre(page, id); if (k < 1) { rates.push(id); await vue0(); continue; } touchers.push(k); const zz = Number(await page.getAttribute(".map6", "data-zoom")); if (k === 1 && zz <= z0 && !await page.$(".liste-v3")) rates.push(`${id} sans zoom`);
+      await page.evaluate((x) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${x}"]`).click(), id); const ti = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null); if (ti !== NOMS[id]) rates.push(`${id} → ${ti}`); await vue0(); }
+    touchers.sort((x, y) => x - y); console.log(`[bord-v3] groupes au départ : ${G.length}, ${touchers.length} spots groupés, atteints en ${touchers.join(" ")} touchers`);
+    t("C-22, MAP-02, AC-UX-10 : toucher un groupe zoome et détache ses spots ; chacun est atteint, en trois touchers au plus (Félix, 17 déc. 2026, 10 h 02)", G.length > 0 && rates.length === 0 && touchers[touchers.length - 1] <= 3, `${touchers.join()} ${rates.slice(0, 6).join(" ; ")}`);
+    t("MAP-02 : aucun trait de rappel, aucune pastille écartée : les têtes sont à leur vraie place", !await page.$(".lead6"));
+    await vue0();
     // C-25, T-RTE-04 : bulle d'un spot sans point d'accès : « jusqu'au poste » ; avec accès : sans cette mention.
     const ids = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring[data-spot]")].map((e) => e.dataset.spot));
     let rte = 0, rteKo = [];
@@ -618,7 +630,7 @@ for (const [nom, vue, o] of /** @type {any} */ ([["390 × 844", { width: 390, he
   let id = await seul(), parGroupe = false; // tous groupés à ce zoom : le spot se choisit dans la liste du groupe (AC-UX-10)
   if (!id) {
     const g = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].map((e) => { const b = e.getBoundingClientRect(); return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, e }; }).find((q) => q.e.contains(document.elementFromPoint(q.x, q.y)))?.e.dataset.groupe ?? null);
-    if (g) { await page.click(`.mk6 .ring.cluster[data-groupe="${g}"]`); id = await page.waitForSelector(".liste-v3 .ring[data-spot]").then((e) => e.getAttribute("data-spot")); parGroupe = true; }
+    if (g) { id = g.split("+")[0]; await atteindre(page, id); parGroupe = !!await page.$(".liste-v3"); }
   }
   t(`Météo ${nom} : un spot à toucher, seul ou dans un groupe`, !!id);
   if (id) {
@@ -802,8 +814,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   const mult = Number((/× ([\d,]+)/.exec(await page.textContent(".ajust-v3")) ?? [])[1]?.replace(",", "."));
   await page.evaluate(() => { location.hash = "#carte"; }); await page.waitForSelector(".carte-v3 .ring"); await page.waitForTimeout(500);
   const lire = async () => { // seule, ou dans son groupe déplié
-    const g = await page.evaluate((id) => [...document.querySelectorAll(".mk6 .ring.cluster")].find((e) => e.dataset.groupe.split("+").includes(id))?.dataset.groupe ?? null, cible.id);
-    if (g) { await page.evaluate((k) => document.querySelector(`.mk6 .ring.cluster[data-groupe="${CSS.escape(k)}"]`).click(), g); await page.waitForSelector(".liste-v3"); }
+    await atteindre(page, cible.id);
     return lue(); };
   const lue = () => page.evaluate((id) => { const e = document.querySelector(`.ring[data-spot="${CSS.escape(id)}"]`); return e ? { v: Number(e.querySelector(".v").textContent), n: e.getAttribute("aria-label") } : null; }, cible.id);
   const a = await lire();
@@ -978,7 +989,7 @@ for (const [nom, vue, verifie] of [["320 × 568", { width: 320, height: 568 }, t
     await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
     await reglerHeure(page, 16); await page.waitForTimeout(200);
     const un = await page.$eval(".mk6 .ring", (e) => e.dataset.spot ?? e.dataset.groupe.split("+")[0]);
-    await page.evaluate((id) => { const g = [...document.querySelectorAll(".mk6 .ring")].find((e) => e.dataset.spot === id || (e.dataset.groupe ?? "").split("+").includes(id)); g.click(); }, un); await page.waitForSelector(".panel6, .liste-v3 .ring[data-spot]", { timeout: 8000 });
+    await atteindre(page, un); await page.evaluate((id) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${id}"]`).click(), un); await page.waitForSelector(".panel6, .liste-v3 .ring[data-spot]", { timeout: 8000 });
     if (!(await page.$(".panel6"))) await page.evaluate(() => document.querySelector(".liste-v3 .ring[data-spot]").click()); await page.waitForSelector(".panel6"); await page.waitForTimeout(500);
     const p16 = await page.evaluate(() => { const p = document.querySelector(".panel6").getBoundingClientRect(), h = document.querySelector(".top6").getBoundingClientRect(), vis = [...document.querySelectorAll(".days6, .chip6.day, .heure6, .alerte6")].map((e) => e.getBoundingClientRect());
       return { sec: document.querySelector(".p6-sec").textContent, raf: document.querySelector(".p6-rows").textContent, sous: p.top >= h.bottom - 1 && vis.length > 3 && vis.every((v) => v.bottom <= p.top + 1), haut: p.height, ctl: getComputedStyle(document.querySelector(".ctl6")).visibility, alerte: document.querySelector(".alerte6")?.textContent ?? "" }; });
@@ -1046,7 +1057,7 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
 // Consignes toujours visibles (CT-09), fiche sans position (CT-15), jauge et niveaux (CT-17).
 {
   const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { hash: "#spot=callot" });
-  await page.waitForSelector(".consignes-v3", { timeout: 15000 });
+  await page.waitForSelector(".fiche-v3:not([aria-busy]) .consignes-v3", { timeout: 15000 });
   const c = await page.evaluate(() => { const e = document.querySelector(".consignes-v3"); return { t: e.textContent, replie: !!e.closest("details"), vis: e.getBoundingClientRect().height > 60, h1: document.querySelector("#contenu h1").textContent, tx: document.body.innerText }; });
   t("SEC-04, AC-P3-01 : île Callot, sans créneau : les consignes de l'îlot sont visibles sans rien ouvrir (CT-09)", !c.replie && c.vis && /marée|chaussée|îlot|île/i.test(c.t), c.t.slice(0, 200));
   t("AC-P14-02, UX-05 : fiche ouverte sans position (page rechargée, adresse partagée) : le spot est montré, la position demandée pour la route (CT-15)", /Callot/.test(c.h1) && !/Spot introuvable/.test(c.tx) && /Route : inconnue : choisis une position/.test(c.tx));
@@ -1072,6 +1083,17 @@ for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "l
     t(`AC-P13-04 ${nom}, ${e} : bandeau « hors ligne » entier et lisible, boutons au-dessus de la barre (CT-13)`, r.pts && r.bas && r.hdr && r.haut === 0, JSON.stringify(r));
   }
   await ctx.close();
+}
+
+// Couleur d'accent (Félix, 17 déc. 2026, 10 h 02 et 10 h 33 : « Marine ») : chaque endroit de la décision, lu à l'écran dans les deux thèmes.
+for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(23, 43, 58)", "rgb(243, 241, 235)"], ["dark", "rgb(233, 220, 198)", "rgb(240, 120, 36)", "rgb(19, 32, 45)"]]) {
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme }), ORANGE = "rgb(240, 120, 36)", faux = [];
+  const lire = async (nom, attendu, sel, prop, pseudo) => { const v = await page.evaluate(([q, c, ps]) => { const e = document.querySelector(q); return e ? getComputedStyle(e, ps || undefined)[c] : "absent"; }, [sel, prop, pseudo]); if (v !== attendu) faux.push(`${nom} ${v}`); };
+  await lire("slogan", encre, ".slogan6 .o", "color"); await lire("bouton principal", btn, ".btn.primary", "backgroundColor"); await lire("texte du bouton", encreBtn, ".btn.primary", "color"); await lire("onglet actif", ORANGE, '.nav a[aria-current="page"]', "backgroundColor", "::before"); await lire("mode choisi", ORANGE, 'a.modecard6[aria-current="page"]', "borderTopColor");
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  await aller(page, "meteo", 1200); await lire("bouton de position", encre, ".place6-loc", "color"); await lire("repère de position", ORANGE, ".ref6", "backgroundColor"); await lire("curseur d'heure", ORANGE, ".heure6 input", "accentColor"); await lire("surtitre", encre, ".eyebrow6", "color");
+  await aller(page, "journal", 700); await lire("bouton du Journal", btn, ".btn.primary", "backgroundColor");
+  t(`V3-028, couleur d'accent (Félix, 17 déc. 2026, « Marine »), thème ${scheme === "light" ? "clair" : "foncé"} : la bonne à chaque endroit, Journal compris`, faux.length === 0, faux.join(" ; ")); await ctx.close();
 }
 
 // Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 122 autres ni télécharger la photo de Home ; puis tout arrive.

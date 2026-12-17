@@ -139,6 +139,7 @@ export function conseilLeurres(s) {
   if (!T) absents.push({ champ: "Taille", raison: "aucune source ne donne de taille pour cette saison et cette famille ; vise la taille des proies vues sur place" });
   if (!C) absents.push({ champ: "Couleurs", raison: "lumière ou ciel inconnus" });
   if (f === "plombe" && !G) absents.push({ champ: "Grammage", raison: "profondeur au poste inconnue" });
+  if (!FAMILLES[f].densite) absents.push({ champ: "Densité", raison: "aucune source ne la donne pour cette famille ; elle dépend du souple choisi" });
   if (m === null) absents.push({ champ: "Mer", raison: abriteDe(s) ? "la houle du large n'entre pas telle quelle dans un abri : état de la mer au poste inconnu" : "houle inconnue" });
   return { familles: F.map((x) => ({ ...x, ...FAMILLES[x.f] })), premiere: f, couche: FAMILLES[f].couche, taille: T, couleurs: C, grammage: G, densite: FAMILLES[f].densite, animation: animation(s, m, f), absents };
 }

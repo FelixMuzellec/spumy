@@ -11,7 +11,7 @@ import { evaluerJournee, lireFiche, serieOpenMeteo } from "../src/bord/v3/index.
 import { SOURCES_LEURRES, conseilLeurres } from "../src/bord/v3/leurres.js";
 import { situation, terrain } from "../src/app/v3/terrain-donnees.js";
 import { lune } from "../src/core/lune.js";
-import { disposer } from "../src/app/v3/disposition.js";
+import { grouper, zoomDuGroupe } from "../src/app/v3/disposition.js";
 import * as M from "../src/app/v3/meteo-donnees.js";
 import { vueSpot } from "../src/app/v3/journee.js";
 import { champsRegle, comparer, debutCreneau, fenetresFiche, statutInfo } from "../src/app/v3/fiche-donnees.js";
@@ -225,10 +225,10 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const SS = V.map((v) => ({ v, s: situation(v, F[v.id], cond, 6, lireFiche(F[v.id])) })), CC = SS.map(({ s }) => conseilLeurres(s));
   t("T-LEU-01, REC-10 : le conseil ne lit que le spot et le créneau ; une boîte ajoutée aux entrées ne change rien", SS.every(({ s }) => [[], ["Asturie 130"], [{ nom: "autre" }]].every((boite) => JSON.stringify(conseilLeurres({ ...s, boite, inventaire: boite })) === JSON.stringify(conseilLeurres(s)))) && !/boite|boîte possédée|inventaire|CATALOGUE/.test(fs.readFileSync("src/bord/v3/leurres.js", "utf8").replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "")));
   const raisons = (c) => [...c.familles.flatMap((f) => f.raisons), ...[c.taille, c.couleurs, c.grammage].filter(Boolean).flatMap((x) => x.raisons), ...(c.animation ? [c.animation] : [])];
-  t("T-LEU-02 : chaque champ conseillé a une raison, une source et un niveau ; un champ indéterminable est absent avec sa raison", CC.every((c) => c.familles.length <= 3 && c.familles.every((f) => f.raisons.length > 0) && raisons(c).every((r) => r.t && SOURCES_LEURRES[r.s]?.niveau) && c.absents.every((a) => a.raison) && (c.familles.length === 0 || ["taille", "couleurs"].every((k) => c[k] || c.absents.some((a) => a.champ.toLowerCase() === k)))));
+  t("T-LEU-02 : chaque champ conseillé a une raison, une source et un niveau ; un champ indéterminable est absent avec sa raison", CC.every((c) => c.familles.length <= 3 && c.familles.every((f) => f.raisons.length > 0) && raisons(c).every((r) => r.t && SOURCES_LEURRES[r.s]?.niveau) && c.absents.every((a) => a.raison) && (c.familles.length === 0 || ["taille", "couleurs", "densite"].every((k) => c[k] || c.absents.some((a) => a.champ.toLowerCase().replace("é", "e") === k)))));
   t("T-LEU-02 : profondeur inconnue : aucun grammage, la raison est écrite", (() => { const b = { mois: 6, lumiere: "nuit", nuagesPct: 10, houleM: 0.3, regime: "roche", eauC: 14, coef: 60, forceVent: 2, expo: "dos", contactFond: "oui", courantFort: null }, x = conseilLeurres({ ...b, profondeur: null }), y = conseilLeurres({ ...b, profondeur: "peu" }); return x.premiere === "plombe" && x.grammage === null && x.absents.some((a) => a.champ === "Grammage" && /profondeur/.test(a.raison)) && y.grammage.g.join() === "5,10"; })());
   t("T-LEU-02 : rien de connu : aucune famille, la raison est écrite", (() => { const x = conseilLeurres({ mois: null, lumiere: null, nuagesPct: null, houleM: null, regime: "roche", eauC: null, coef: null, forceVent: null, expo: null, profondeur: null, contactFond: null, courantFort: null }); return x.familles.length === 0 && x.absents.length === 1; })());
-  t("T-LEU-02 : poste abrité de la houle seulement (Félix, 17 déc. 2026, 10 h 14) : ni mer agitée ni eau chargée tirées de la houle du large", (() => { const b = { mois: 6, lumiere: "jour", nuagesPct: 10, houleM: 2, regime: "roche", eauC: 14, coef: 60, forceVent: 2, expo: "dos", profondeur: "peu", contactFond: "oui", courantFort: null }, o = conseilLeurres(b), a = conseilLeurres({ ...b, abriHoule: true }); return JSON.stringify(o) !== JSON.stringify(a) && !/houle d'au moins/.test(JSON.stringify(a)) && a.absents.some((x) => x.champ === "Mer" && /abri/.test(x.raison)) && situation(V[0], F.terenez, cond, 6, lireFiche(F.terenez)).abriHoule === true && situation(V[0], F.goury, cond, 6, lireFiche(F.goury)).abriHoule === false; })());
+  t("T-LEU-02 : poste abrité de la houle seulement (Félix, 17 déc. 2026, 10 h 14) : ni mer agitée ni eau chargée tirées de la houle du large", (() => { const b = { mois: 6, lumiere: "jour", nuagesPct: 10, houleM: 2, regime: "roche", eauC: 14, coef: 60, forceVent: 2, expo: "dos", profondeur: "peu", contactFond: "oui", courantFort: null }, o = conseilLeurres(b), a = conseilLeurres({ ...b, abriHoule: true }); return JSON.stringify(o) !== JSON.stringify(a) && !/houle d'au moins/.test(JSON.stringify(a)) && conseilLeurres({ ...b, lumiere: "nuit", abriHoule: true }).absents.some((x) => x.champ === "Mer" && /abri/.test(x.raison)) && situation(V[0], F.terenez, cond, 6, lireFiche(F.terenez)).abriHoule === true && situation(V[0], F.goury, cond, 6, lireFiche(F.goury)).abriHoule === false; })());
   t("T-LEU-04 : aucune règle générique fondée sur une source de niveau 5 ; chaque source publique a son adresse", Object.entries(SOURCES_LEURRES).every(([k, x]) => x.niveau <= 4 && (["fiche", "deduit"].includes(k) || /^https:/.test(x.url))));
   t("SPOT-09 : lune du jour : pleine le 24 déc. 2026, nouvelle le 9, croissante entre les deux", lune(Date.UTC(2026, 11, 24, 1)).eclairee > 0.99 && lune(Date.UTC(2026, 11, 9, 1)).eclairee < 0.01 && lune(Date.UTC(2026, 11, 16)).croissante && !lune(Date.UTC(2026, 11, 28)).croissante);
   const ecrits = [...TT.flatMap((x) => [x.verdict, ...x.lignes.flatMap((l) => [l.jour, l.fiche.texte ?? ""]), ...x.contexte.map((q) => q.texte ?? "")]), ...CC.flatMap((q) => [...raisons(q).map((r) => r.t), ...q.absents.map((a) => a.raison)])];
@@ -236,16 +236,19 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const textes = X.flatMap(([, x]) => x.criteres.flatMap((q) => [q.jour, q.poids, q.bareme])).concat(M.sansEffet(c, sav).flatMap((i) => [i.valeur, i.pourquoi]));
   t("AC-UX-05 : aucun terme interdit dans les explications de la Météo", textes.every((x) => A.termesInterdits(x).length === 0), textes.filter((x) => A.termesInterdits(x).length)[0]);
 }
-// ——— Pastilles écartées avant d'être groupées (MAP-02, MAP-03 ; prototype validé) ———
+// ——— Pastilles à leur vraie place, groupées quand elles se touchent (C-22, MAP-02, MAP-03 ; Félix, 17 déc. 2026, 10 h 02) ———
 {
   const p = (id, x, y) => ({ id, x, y }), sans = (n) => n.every((a, i) => n.every((b, j) => i === j || Math.abs(a.x - b.x) >= 48 || Math.abs(a.y - b.y) >= 48));
-  const d = disposer([p("a", 100, 100), p("b", 110, 105), p("c", 400, 100)]);
-  t("MAP-02, MAP-03 : deux spots proches sont écartés, reliés à leur vraie place, sans groupe", d.length === 3 && d.every((n) => n.items.length === 1) && sans(d) && d.find((n) => n.cle === "b").vx === 110 && d.find((n) => n.cle === "a").x === 100);
-  const foule = disposer(Array.from({ length: 9 }, (_, i) => p(`s${i}`, 100 + i, 100 + i)));
-  t("MAP-02 : au-delà de quatre spots serrés, un groupe, le mieux noté en tête, aucun spot perdu", foule.length === 1 && foule[0].items.length === 9 && foule[0].items[0].id === "s0");
+  const d = grouper([p("a", 100, 100), p("b", 110, 105), p("c", 400, 100)]);
+  t("MAP-02, MAP-03 : deux spots qui se touchent : le mieux noté reste à sa vraie place, l'autre rejoint son « +1 » ; rien n'est écarté", d.length === 2 && d[0].x === 100 && d[0].y === 100 && d[0].items.map((x) => x.id).join() === "a,b" && d[1].x === 400);
   let ok = true; let g = 7; const al = () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
-  for (let k = 0; k < 60; k++) { const l = Array.from({ length: 40 }, (_, i) => p(`q${i}`, al() * 390, al() * 700)), n = disposer(l); if (!sans(n) || n.reduce((a, x) => a + x.items.length, 0) !== 40) ok = false; }
-  t("MAP-03 : sur 60 dispositions tirées, jamais deux zones de toucher l'une sur l'autre, aucun spot perdu", ok);
+  for (let k = 0; k < 60; k++) { const l = Array.from({ length: 40 }, (_, i) => p(`q${i}`, al() * 390, al() * 700)), n = grouper(l); if (!sans(n) || n.reduce((a, x) => a + x.items.length, 0) !== 40 || !n.every((G) => G.x === G.items[0].x && G.y === G.items[0].y)) ok = false; }
+  t("MAP-03 : sur 60 dispositions tirées, jamais deux zones de toucher l'une sur l'autre, chaque tête à sa vraie place, aucun spot perdu", ok);
+  // Zoom d'un groupe : points du monde doublés à chaque niveau (comme la carte).
+  const a0 = (it, z) => ({ x: it.x * 2 ** (z - 10), y: it.y * 2 ** (z - 10) });
+  t("C-22 : toucher un groupe zoome juste assez pour séparer tous ses spots", zoomDuGroupe([p("a", 0, 0), p("b", 10, 0)], 10, 17, 17, a0) === 13);
+  t("C-22 : trop étendu pour tenir à l'écran une fois séparé : zoom jusqu'où tout tient, au moins un spot détaché", zoomDuGroupe([p("a", 0, 0), p("b", 1, 0), p("c", 40, 0)], 10, 12, 17, a0) === 12);
+  t("C-22 : encore groupés au zoom maximal : la liste s'ouvre", zoomDuGroupe([p("a", 0, 0), p("b", 0.1, 0)], 10, 17, 17, a0) === null && zoomDuGroupe([p("a", 0, 0), p("b", 30, 0)], 17, 17, 17, a0) === null);
 }
 
 // Relecture du 17 déc. 2026 : vent pendant la fenêtre lu aux heures du créneau (T-CMP-01, CT-18) ; danger établi malgré une heure absente.

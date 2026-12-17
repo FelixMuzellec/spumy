@@ -336,7 +336,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle-clair-carte-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "toucher un groupe zoome et détache ses spots"
+      ]
     },
     {
       "ecran": "Toutes",
@@ -347,7 +351,11 @@
         "docs/rapports/v3/captures-phase-10/controle-clair-journal-390.png",
         "docs/rapports/v3/captures-phase-10/proposition-couleur-accent-clair.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "couleur d'accent (Félix, 17 déc. 2026, « Marine »)"
+      ]
     }
   ]
 }
