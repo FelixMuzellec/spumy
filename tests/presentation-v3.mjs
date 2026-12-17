@@ -247,5 +247,13 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   t("MAP-03 : sur 60 dispositions tirées, jamais deux zones de toucher l'une sur l'autre, aucun spot perdu", ok);
 }
 
+// Relecture du 17 déc. 2026 : vent pendant la fenêtre lu aux heures du créneau (T-CMP-01, CT-18) ; danger établi malgré une heure absente.
+{
+  const { ventPendant } = await import("../src/app/v3/meteo-donnees.js"), t0 = Date.parse("2026-12-17T06:00:00Z") / 1000;
+  const serie = { t: Array.from({ length: 10 }, (_, i) => t0 + i * 3600), principal: { vent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], rafales: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dir: Array(10).fill(315) } };
+  t("T-CMP-01 : vent du créneau seulement : 8 h 30 à 10 h 30 GMT → heures de 8 h à 11 h (CT-18)", ventPendant(serie, { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 }) === `${A.noeuds(3)} à ${A.noeuds(6)} nœuds de NO, rafales ${A.noeuds(7)}`, ventPendant(serie, { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 }));
+  t("T-AFF-08 : tempête aux heures connues, autres heures absentes : dit en clair", A.raisonAVerifier("force 10 (heures connues) [28.0 m/s, 01:00]") === "Vent ou rafales de force 10 (54 nœuds) à 01:00 ; d'autres heures manquent");
+}
+
 console.log(`[presentation-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

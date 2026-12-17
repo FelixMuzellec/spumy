@@ -317,5 +317,37 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
   t("C-21 : sans commune ou service en échec, aucun nom inventé", await communeDe({ lat: 48, lon: -4 }, { fetch: rep(200, { features: [] }) }) === null && await communeDe({ lat: 48, lon: -4 }, { fetch: rep(404, {}) }) === null);
 }
 
+// ——— Relecture du 17 déc. 2026 : heures demandées, itinéraires manquants, mise à jour sans perte, position du téléphone jamais gardée ———
+{
+  const u = OM.url.prevision([{ lat: 48.5, lon: -4.5 }]), q = (/** @type {string} */ x) => new URL(x).searchParams;
+  t("AP-10, OFF-03 : la veille et le lendemain du 7e jour sont demandés (minuit à Paris est la veille en GMT)", [u, OM.url.vent([{ lat: 48.5, lon: -4.5 }]), OM.url.marine([{ lat: 48.5, lon: -4.5 }])].every((x) => q(x).get("past_days") === "1" && q(x).get("forecast_days") === "8"));
+
+  const { installerHorsLigne } = await import("../src/app/v3/hors-ligne.js");
+  /** Page simulée. @param {string | null} controleur @param {boolean} geste @param {(m: any) => void} [suite] */
+  const page = async (controleur, geste, enAttente = true) => {
+    const L = /** @type {Record<string, any>} */ ({}), W = /** @type {Record<string, any>} */ ({}), r = { recharges: 0, messages: 0, annonces: /** @type {any[]} */ ([]) }, sw = { postMessage: () => { r.messages++; } };
+    const avant = ["navigator", "location", "isSecureContext", "addEventListener"].map((k) => /** @type {const} */ ([k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+    const mettre = (/** @type {string} */ k, /** @type {any} */ value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+    mettre("navigator", { serviceWorker: { controller: controleur ? { scriptURL: controleur } : null, addEventListener: (/** @type {string} */ e, /** @type {any} */ f) => { L[e] = f; }, register: async () => ({ waiting: enAttente ? sw : null, addEventListener() {} }) } });
+    mettre("location", { href: "https://x.fr/spumy/bord-v3/index.html", reload: () => { r.recharges++; } }); mettre("isSecureContext", true); mettre("addEventListener", (/** @type {string} */ e, /** @type {any} */ f) => { W[e] = f; });
+    installerHorsLigne((f) => r.annonces.push(f)); if (geste) W.pointerdown(); await new Promise((f) => setTimeout(f, 0));
+    L.controllerchange(); const image = { ...r, annonces: r.annonces.length }; const derniere = r.annonces.at(-1); if (derniere) { derniere(); L.controllerchange(); }
+    for (const [k, d] of avant) if (d) Object.defineProperty(globalThis, k, d); else delete (/** @type {any} */ (globalThis))[k];
+    return { ...image, apresAccord: r.recharges };
+  };
+  const V3 = "https://x.fr/spumy/bord-v3/sw.js", v2 = await page("https://x.fr/spumy/sw.js", true), v2neuf = await page("https://x.fr/spumy/sw.js", false), autre = await page(V3, true, false), neuf = await page(V3, false), premier = await page(null, false);
+  t("OFF-01 : page contrôlée par la copie de la V2 : la première installation de la V3 ne recharge jamais la page", [v2, v2neuf].every((x) => x.recharges === 0 && x.messages === 0 && x.annonces === 0));
+  t("OFF-01 : mise à jour faite par un autre onglet, pendant l'usage : annoncée, rechargée seulement sur accord", autre.recharges === 0 && autre.annonces === 1 && autre.apresAccord === 1, JSON.stringify(autre));
+  t("OFF-01 : nouvelle version avant tout geste : appliquée une seule fois ; première visite : aucun rechargement", neuf.messages === 1 && neuf.recharges === 1 && premier.recharges === 0, JSON.stringify({ neuf, premier }));
+
+  const M = new Map(), avantS = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: { getItem: (/** @type {string} */ k) => M.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => M.set(k, v) } });
+  const { cleDeVue, garderVue, vueGardee } = await import("../src/app/v3/visite.js"), tel = { source: "GEOLOC", lat: 48.390417, lon: -4.486123 }, main = { ...tel, source: "MANUAL" };
+  garderVue("carte", { cle: cleDeVue(tel), lat: tel.lat, lon: tel.lon, zoom: 11 }, true); const ecrit = [...M.values()].join(" ");
+  t("PRV-01, T-POS-03 : cadrage gardé sans la position du téléphone, ni exacte ni à 100 m", !/48\.390|4\.486/.test(ecrit) && vueGardee("carte", "appareil")?.zoom === 11, ecrit);
+  t("T-POS-03 : position choisie à la main : arrondie à 100 m dans la clé du cadrage", !cleDeVue(main).includes("48.3904") && cleDeVue(main) !== "appareil", cleDeVue(main));
+  if (avantS) Object.defineProperty(globalThis, "sessionStorage", avantS); else delete (/** @type {any} */ (globalThis)).sessionStorage;
+}
+
 console.log(`[services-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

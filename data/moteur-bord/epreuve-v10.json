@@ -29,20 +29,20 @@
  ],
  "resume": {
   "35/20": {
-   "joursAvecPremier": 225,
-   "memePremier": 217,
+   "joursAvecPremier": 221,
+   "memePremier": 213,
    "partMemePremier": 0.964,
-   "ecartDeRangMoyen": 0.124,
-   "rangMoyenDuPremierDeReference": 1.044,
+   "ecartDeRangMoyen": 0.129,
+   "rangMoyenDuPremierDeReference": 1.041,
    "memeTopPublie": 252,
    "jours": 252
   },
   "25/30": {
-   "joursAvecPremier": 225,
-   "memePremier": 217,
+   "joursAvecPremier": 221,
+   "memePremier": 213,
    "partMemePremier": 0.964,
-   "ecartDeRangMoyen": 0.162,
-   "rangMoyenDuPremierDeReference": 1.044,
+   "ecartDeRangMoyen": 0.161,
+   "rangMoyenDuPremierDeReference": 1.041,
    "memeTopPublie": 252,
    "jours": 252
   }

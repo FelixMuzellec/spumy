@@ -154,6 +154,7 @@ export function raisonAVerifier(texte, o = {}) {
   }
   const vent = /^force (\d+) \((.+?)\)(?: \[(\d+\.\d) m\/s(?:, (\d{2}:\d{2}))?\])?$/.exec(texte);
   const kn = vent?.[3] ? `${noeuds(Number(vent[3]))} nœuds` : null;
+  if (vent?.[2] === "heures connues") return `Vent ou rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}${vent[4] ? ` à ${vent[4]}` : ""} ; d'autres heures manquent`;
   if (vent) return `${vent[2] === "rafales" ? `Rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}` : `Vent de force ${vent[1]} (${vent[2]}${kn ? `, ${kn}` : ""}, rafales inconnues)`}${vent[4] ? ` à ${vent[4]}` : ""}`;
   for (const [re, libelle] of RAISONS) if (re.test(texte)) return libelle ?? texte;
   return majuscule(texte);

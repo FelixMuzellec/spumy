@@ -137,3 +137,19 @@ Services réels, justesse des marées face au SHOM, fond de carte réel (les cap
 | CT-31 | Délai porté à 30 s : le test ne dépend plus d'une machine chargée | `tests/e2e.mjs` |
 
 Les quatre points « À décider par Félix » restent ouverts : rien n'a été changé sur eux.
+
+### Relecture séparée des corrections (17 déc. 2026, agent qui n'a rien produit)
+
+Elle a refusé la clôture ; chaque constat a été corrigé, avec un essai de retrait pour les trois premiers.
+
+| Constat | Réponse | Test |
+| --- | --- | --- |
+| **Bloquant, créé par CT-03** : une seule heure sans prévision effaçait un danger connu. Tempête du 17 déc. : 54 spots « Non recommandé » devenaient 43, et le Goyen montait en tête | Un danger établi aux heures connues l'emporte toujours, l'heure manquante est dite en plus ; la veille et un jour de plus sont demandés. Rejoué sur les mêmes 1 342 cas : 0 recul | `tests/moteur-bord-v3.mjs`, `tests/services-v3.mjs` |
+| **Majeur** : la position exacte du téléphone entrait dans la clé du cadrage gardé | Plus aucune position du téléphone dans la clé ; centre gardé à 1 km près | `tests/services-v3.mjs`, PRV-01 |
+| **Majeur** : page rechargée pendant l'usage (première visite après la V2, ou deux onglets) | Rechargement seulement avant tout geste, ou sur accord | `tests/services-v3.mjs`, OFF-01 |
+| Âge de la météo flatteur ; « ce qui le distingue » parfois faux ; itinéraires en échec jamais redemandés ; fiche sans position jamais relue ; nappe de vent en échec partiel | Corrigés. La relecture périodique de la fiche sans position, des itinéraires et de la nappe n'a pas de test propre | `tests/journee-v3.mjs` pour la raison du rang |
+| CT-18, CT-25 : tests trop faibles ; OFF-01 : la météo pouvait venir de la simulation | Tests refaits ; retraits essayés pour CT-18 et CT-25 | `tests/presentation-v3.mjs`, `tests/journee-v3.mjs`, `tests/bord-v3.mjs` |
+| Nappe de vent absente si la V3 est rouverte sans réseau | **Non corrigé** : la carte reste sans nappe, la météo de chaque spot est là. À juger au prochain contrôle | — |
+| CT-31 : 30 s ne suppriment pas la dépendance à la machine | Exact : le risque baisse, il ne disparaît pas | — |
+
+Trouvé en plus pendant la correction : dans la feuille de position, toute donnée reçue retirait le clavier du champ en cours de saisie. Corrigé, testé (C-21).

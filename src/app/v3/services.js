@@ -32,7 +32,7 @@ export function trajetsEstimes(spots, d) {
 
 /**
  * Trajets IGN : isochrone de 60 min, puis itinéraire de chaque spot dedans ou dans la marge (4 appels par seconde).
- * En échec, le trajet estimé reste, marqué « estimation » (RTE-02). `surTrajet` reçoit chaque réponse au fil de l'eau.
+ * En échec, le trajet estimé reste, marqué « estimation » (RTE-02). `surTrajet` reçoit chaque réponse au fil de l'eau ; `manquants` : itinéraires sans réponse.
  * @param {{ spot: SpotV3, acces: { lat: number, lon: number } | null }[]} spots @param {Depart} d
  * @param {{ fetch: IGN.Fetch, signal?: AbortSignal, surTrajet?: (id: string, t: Trajet) => void, maintenantMs: number }} o
  */
@@ -43,16 +43,16 @@ export async function trajetsIgn(spots, d, o) {
   const zone = /** @type {any} */ (iso.value);
   const proches = spots.filter(({ spot, acces }) => !traversee(d, spot) && (triIsochrone(cible({ acces, poste: { lat: spot.lat, lon: spot.lon } }).point, zone) !== "dehors"
     || estimationMin(d, acces ?? spot) <= TRAJET_MAX_MIN));
-  const enFile = IGN.file();
+  const enFile = IGN.file(), manquants = /** @type {string[]} */ ([]);
   await Promise.all(proches.map(({ spot, acces }) => enFile(async () => {
     if (o.signal?.aborted) return;
     const r = await IGN.itineraire(depart, cible({ acces, poste: { lat: spot.lat, lon: spot.lon } }).point, o);
-    if (!r.ok || o.signal?.aborted) return;
+    if (!r.ok || o.signal?.aborted) { manquants.push(spot.id); return; }
     const v = /** @type {{ minutes: number, km: number }} */ (r.value);
     o.surTrajet?.(spot.id, trajet({ id: spot.id, acces, poste: { lat: spot.lat, lon: spot.lon } }, d,
       { itineraireMin: v.minutes, itineraireKm: v.km, at: new Date(o.maintenantMs).toISOString(), precisionM: d.precisionM ?? null }));
   })));
-  return { ok: true, nombre: proches.length };
+  return { ok: true, nombre: proches.length, manquants };
 }
 
 /**

@@ -53,7 +53,7 @@ function useVent({ enLigne, maintenant }) {
     const r = await lireVent(g.points, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current });
     if (g0.current !== marque) return; // une vue plus récente a été demandée
     const recu = Object.values(r.parId).some(Boolean);
-    if (!recu) g0.current = null;
+    if (!recu) g0.current = null; else if (r.erreurs.length) marque.at -= 55 * 6e4; // une partie n'a pas répondu : nouvel essai dans 5 minutes
     setEtat((x) => (recu ? { g, parId: r.parId, echec: false } : x ? { ...x, echec: true } : { g, parId: {}, echec: true }));
   }, []);
   const surCadre = useCallback((/** @type {any} */ b) => { vue.current = b; clearTimeout(attente.current); attente.current = setTimeout(demander, 350); }, [demander]);

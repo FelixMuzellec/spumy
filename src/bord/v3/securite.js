@@ -77,11 +77,24 @@ function pireMoment(s, lue) {
   return max < 0 ? "" : ` [${max.toFixed(1)} m/s${s.heures?.[i] ? `, ${s.heures[i]}` : ""}]`;
 }
 
+/** Force au moins atteinte sur les heures connues, quand une autre heure manque : un danger établi ne s'efface jamais derrière une heure
+ * inconnue. Vent moyen + 1 aux heures sans rafale. 0 : rien de connu. @param {Creneau} s @returns {number} */
+export function forceConnue(s) {
+  const liste = (/** @type {Serie | undefined} */ x) => (Array.isArray(x) ? x : [x]);
+  const de = (/** @type {Serie | undefined} */ raf, /** @type {Serie | undefined} */ moy) => { const R = liste(raf), M = liste(moy);
+    return [...R.map((x) => (valide(x) ? /** @type {number} */ (forceBeaufort(x)) : 0)), ...M.map((x, i) => (valide(x) && !valide(R[i]) ? /** @type {number} */ (forceBeaufort(x)) + 1 : 0))]; };
+  return Math.max(0, ...de(s.rafalesMs, s.ventHeuresMs ?? s.ventMs), ...de(s.rafalesMsAutre, s.ventMsAutre));
+}
+
 /** Vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; direction inconnue par vent établi : à vérifier. */
 /** @type {Regle} */
 export function regleVent(s) {
   const F = forceSecurite(s), src = "Félix, 2 déc. 2026 (rafales en Beaufort)";
-  if (F == null) return [raison("INSUFFICIENT_DATA", "vent", "vent inconnu", src, true)];
+  if (F == null) {
+    const f = forceConnue(s), manque = raison("INSUFFICIENT_DATA", "vent", f ? "vent inconnu sur une partie du créneau" : "vent inconnu", src, true);
+    if (f < VENT_SECURITE.aVerifier) return [manque];
+    return [raison(f >= VENT_SECURITE.nonRecommande ? "DANGER" : "CAUTION", "vent", `force ${f} (heures connues)${pireMoment(s, "heures connues")}`, src), manque];
+  }
   const r = [];
   const txt = `force ${F.force} (${F.lue})${pireMoment(s, F.lue)}`;
   if (F.force >= VENT_SECURITE.nonRecommande) r.push(raison("DANGER", "vent", txt, src));
@@ -108,19 +121,27 @@ export function regleEngagement(s) {
   return engagementDe(s) == null ? [raison("INSUFFICIENT_DATA", "engagement", "niveau d'engagement du poste inconnu", V3, true)] : [];
 }
 
+/** Houle au-dessus du maximum du poste. @param {number} h @param {number} hmax @param {boolean | null} engage @param {string} src @returns {Raison[]} */
+function depassement(h, hmax, engage, src) {
+  if (engage === true || h > hmax + HOULE_MARGE_M) return [raison("DANGER", "houle", `houle ${h} m > maximum ${hmax} m${engage === true ? " (poste engagé)" : ` + ${HOULE_MARGE_M} m`}`, src)];
+  return [raison(engage === null ? "INSUFFICIENT_DATA" : "CAUTION", "houle", `houle ${h} m au-dessus du maximum ${hmax} m`, src, engage === null)];
+}
+
 /** Houle (règle V2) : côte ouverte sauf rade connue ; maximum du poste + 0,5 m, ou poste engagé au-delà du maximum. */
 /** @type {Regle} */
 export function regleHoule(s) {
   const n = engagementDe(s), engage = n == null ? null : n >= 3;
   if (tri(s.rade) === true) return [];
   const h = pire(s.houleM), hmax = unique(s.houleMaxM), src = "fiche du poste, règle V2";
+  const vues = (Array.isArray(s.houleM) ? s.houleM : []).filter(valide), connue = vues.length ? Math.max(...vues) : null;
   if (tri(s.houleConnue) !== true || h == null) {
+    // Une heure de houle manque : un dépassement établi aux autres heures compte quand même.
+    if (connue != null && hmax != null && connue > hmax) return [...depassement(connue, hmax, engage, src), raison("INSUFFICIENT_DATA", "houle", "houle inconnue sur une partie du créneau", "règle V2", true)];
     return [engage === true ? raison("DANGER", "houle", "houle inconnue sur un poste engagé", "règle V2", true) : raison("INSUFFICIENT_DATA", "houle", "houle inconnue en côte ouverte", "règle V2", true)];
   }
   if (hmax == null) return [raison("INSUFFICIENT_DATA", "houle", "houle maximale du poste inconnue", V3, true)];
   if (h <= hmax) return [];
-  if (engage === true || h > hmax + HOULE_MARGE_M) return [raison("DANGER", "houle", `houle ${h} m > maximum ${hmax} m${engage === true ? " (poste engagé)" : ` + ${HOULE_MARGE_M} m`}`, src)];
-  return [raison(engage === null ? "INSUFFICIENT_DATA" : "CAUTION", "houle", `houle ${h} m au-dessus du maximum ${hmax} m`, src, engage === null)];
+  return depassement(h, hmax, engage, src);
 }
 
 /** Courant : coefficient au-delà de la limite documentée du poste. */

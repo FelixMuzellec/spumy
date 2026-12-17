@@ -26,5 +26,8 @@ export function positionGardee(p) {
 }
 /** Cadrage d'une carte, gardé pour la même position et le même filtre. @param {string} nom @param {string} cle */
 export const vueGardee = (nom, cle) => { const v = lireVisite().vues?.[nom]; return v && v.cle === cle && coordonneesValides(v.lat, v.lon) && Number.isFinite(v.zoom) ? v : null; };
-/** @param {string} nom @param {{ cle: string, lat: number, lon: number, zoom: number }} v */
-export const garderVue = (nom, v) => garderVisite({ vues: { ...lireVisite().vues, [nom]: { ...v, lat: Math.round(v.lat * 1e3) / 1e3, lon: Math.round(v.lon * 1e3) / 1e3 } } });
+/** Clé de cadrage : jamais la position du téléphone, même arrondie (PRV-01) ; une position choisie à la main, arrondie à 100 m. @param {{ source: string, lat: number, lon: number }} p */
+export const cleDeVue = (p) => (p.source === "MANUAL" ? cleCache(p) : "appareil");
+/** Centre gardé à 100 m près ; à 1 km près quand la position est celle du téléphone, pour ne pas la laisser deviner.
+ * @param {string} nom @param {{ cle: string, lat: number, lon: number, zoom: number }} v @param {boolean} [appareil] */
+export const garderVue = (nom, v, appareil = false) => { const d = appareil ? 1e2 : 1e3; garderVisite({ vues: { ...lireVisite().vues, [nom]: { ...v, lat: Math.round(v.lat * d) / d, lon: Math.round(v.lon * d) / d } } }); };

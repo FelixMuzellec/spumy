@@ -14,7 +14,8 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
   const [aConfirmer, setAConfirmer] = useState(/** @type {{ label: string, lat: number, lon: number } | null} */ (null)), [carte, setCarte] = useState(false), demande = useRef(0);
   const [msg, setMsg] = useState("");
   const titre = useRef(/** @type {HTMLHeadingElement | null} */ (null));
-  useEffect(() => { titre.current?.focus(); const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") fermer(); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [fermer]);
+  useEffect(() => { titre.current?.focus(); }, []); // à l'ouverture seulement : une météo reçue ensuite ne doit jamais retirer le clavier du champ
+  useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") fermer(); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [fermer]);
   const chercher = async (/** @type {boolean} */ frappe) => {
     const c = lireCoordonnees(q);
     if (c && frappe) return;

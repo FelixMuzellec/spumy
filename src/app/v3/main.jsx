@@ -122,7 +122,8 @@ function App() {
   // Bascule vers Offshore : la position est gardée le temps de l'aller-retour, puis oubliée (01 § 3, T-NAV-02) ; jamais à un simple rechargement (PRV-01).
   useEffect(() => {
     const f = (/** @type {MouseEvent} */ e) => { if (/** @type {Element | null} */ (e.target)?.closest?.('a[href="../index.html"]')) garderVisite({ position: positionGardee(pos) }); };
-    document.addEventListener("click", f, true); return () => document.removeEventListener("click", f, true);
+    const retour = (/** @type {PageTransitionEvent} */ e) => { if (e.persisted) garderVisite({ position: null }); }; // page retrouvée par « Précédent » : la position est déjà à l'écran
+    document.addEventListener("click", f, true); addEventListener("pageshow", retour); return () => { document.removeEventListener("click", f, true); removeEventListener("pageshow", retour); };
   }, [pos]);
   // Fiches, ports et sources : lus dès qu'on en a besoin (position, feuille ouverte, autre écran), ou une fois la page au repos.
   const [repos, setRepos] = useState(false), lues = useRef(false), besoin = !!pos || feuille || nav.page !== "home" || repos;
@@ -160,14 +161,19 @@ function App() {
     return () => ctrl.abort();
   }, [pos, donnees]); // eslint-disable-line react-hooks/exhaustive-deps
   // Temps de route IGN : à chaque position, et de nouveau au retour du réseau s'ils n'ont pas abouti (AC-P13-02, CT-08).
-  const routes = useRef(/** @type {{ pos: any, donnees: any } | null} */ (null));
+  // Seuls les itinéraires manquants sont redemandés : trois essais au plus par position et par retour du réseau, à 5 minutes d'écart.
+  const routes = useRef(/** @type {{ pos: any, donnees: any, ctrl: AbortController, at: number, reseau: number, essais: number, fini: boolean, restent: Set<string> | null } | null} */ (null));
   useEffect(() => {
-    if (!pos || !donnees || !enLigne || (routes.current?.pos === pos && routes.current.donnees === donnees)) return undefined;
-    const ctrl = new AbortController();
-    trajetsIgn(donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal, maintenantMs: Date.now(), surTrajet: (id, t) => setTrajets((x) => ({ ...x, [id]: t })) })
-      .then((r) => { if (r.ok && !ctrl.signal.aborted) routes.current = { pos, donnees }; });
-    return () => ctrl.abort();
-  }, [pos, donnees, enLigne]);
+    const r = routes.current, meme = !!r && r.pos === pos && r.donnees === donnees;
+    if (r && !meme) { r.ctrl.abort(); routes.current = null; }
+    if (!pos || !donnees || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
+    if (meme) r.ctrl.abort();
+    const n = { pos, donnees, ctrl: new AbortController(), at: Date.now(), reseau, essais: meme && r.reseau === reseau ? r.essais + 1 : 1, fini: false, restent: meme ? r.restent : null }; routes.current = n;
+    trajetsIgn(n.restent ? donnees.spots.filter((x) => n.restent?.has(x.spot.id)) : donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: n.ctrl.signal, maintenantMs: Date.now(),
+      surTrajet: (id, t) => { if (!n.ctrl.signal.aborted) setTrajets((x) => ({ ...x, [id]: t })); } })
+      .then((x) => { if (x.ok && !n.ctrl.signal.aborted) { n.restent = new Set(x.manquants); n.fini = n.restent.size === 0; } });
+  }, [pos, donnees, enLigne, maintenant, reseau]);
+  useEffect(() => () => { routes.current?.ctrl.abort(); routes.current = null; }, []);
   // Météo relue dès qu'un spot n'en a pas ou que la sienne a plus d'une heure, et au retour du réseau (OFF-03, AC-P13-01, CT-07, CT-08) : l'écran
   // garde les valeurs d'avant, avec leur âge, jusqu'à la réponse. Un essai toutes les 5 minutes au plus ; quota atteint : une heure (06 § 3).
   useEffect(() => {
@@ -186,11 +192,12 @@ function App() {
     meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r)));
   }, [idLoin, enLigne, donnees]);
   const [seul, setSeul] = useState(/** @type {{ id: string, meteo: any } | null} */ (null)), idSeul = !pos && nav.page === "spot" ? nav.arg : null;
+  const perimeSeul = seul && seul.id === idSeul && maintenant - (seul.meteo.infos[seul.id]?.recupereLe ?? 0) >= VALIDITE_MS ? Math.floor(maintenant / 3e5) : 0; // relue après une heure, puis toutes les 5 minutes (CT-07)
   useEffect(() => {
     const sp = idSeul && donnees?.spots.find((x) => x.spot.id === idSeul)?.spot; if (!sp) return undefined;
     let fini = false; cache.current.pret.then(() => meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current })).then((m) => { if (!fini) setSeul({ id: sp.id, meteo: m }); });
     return () => { fini = true; };
-  }, [idSeul, donnees, enLigne]);
+  }, [idSeul, donnees, enLigne, perimeSeul]);
 
   // Nom de la commune d'une position du téléphone ou d'une épingle (UX-V3 § 5, point 2) : change le libellé, jamais le calcul.
   const [commune, setCommune] = useState(/** @type {{ pos: any, nom: string } | null} */ (null));
@@ -260,7 +267,8 @@ function App() {
   }, [jour, pos, donnees, meteo, trajets, maintenant, vigilance, ajustements, datesVoulues]);
 
   const infoMeteo = useMemo(() => {
-    const i = meteo ? Object.values(meteo.infos).find(Boolean) : null;
+    // Âges différents d'un spot à l'autre : le plus ancien est écrit, jamais le plus flatteur.
+    const i = meteo ? Object.values(meteo.infos).filter(Boolean).reduce((a, x) => (!a || x.recupereLe < a.recupereLe ? x : a), null) : null;
     return i ? `${i.source}, ${A.age(Math.max(0, maintenant - i.recupereLe) / 6e4)}` : meteo ? "indisponible : sécurité « à vérifier »" : null;
   }, [meteo, maintenant]);
 
@@ -268,7 +276,7 @@ function App() {
   // reçues ; au-delà de 12 h, le moteur met la sécurité « à vérifier » (âge de la prévision, PT9-01, T-MOT-17).
   const derniereDonnee = useMemo(() => {
     const t = meteo ? Object.values(meteo.infos).filter(Boolean).map((i) => i.recupereLe).filter((x) => typeof x === "number") : [];
-    return t.length ? Math.max(...t) : null;
+    return t.length ? Math.min(...t) : null;
   }, [meteo]);
   // Hauteur du bandeau : l'en-tête, la bande de Home et la carte se placent dessous (CT-13).
   const observe = useRef(/** @type {ResizeObserver | null} */ (null));

@@ -16,7 +16,7 @@ import { Icon } from "./icones.jsx";
 import { estPerso } from "./mes-spots.js";
 import { disposer } from "./disposition.js";
 import { DEGRADE } from "./meteo-donnees.js";
-import { garderVue, vueGardee } from "./visite.js";
+import { cleDeVue, garderVue, vueGardee } from "./visite.js";
 
 /** Plan IGN (WMTS de la Géoplateforme, licence ouverte) : seules les tuiles de la vue sont demandées (MAP-05, V3-012). */
 export const TUILES_PLAN_IGN = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"
@@ -190,13 +190,13 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Plus loin qu'1 h : dès qu'on dézoome sous le cadrage de départ, ou qu'on déplace la carte de plus de la moitié de l'écran.
   const zoomCadre = useRef(/** @type {{ zoom: number, centre?: L.LatLng, auto?: boolean } | null} */ (null)); // `auto` : cadrage de départ, pas une vue retrouvée
   useEffect(() => { const mm = carte.current; if (!mm) return undefined; const f = () => { const z = zoomCadre.current; if (!z) return; if (!z.centre) { z.centre = mm.getCenter(); return; } const t = mm.getSize(); if (mm.getZoom() < z.zoom || mm.project(mm.getCenter(), z.zoom).distanceTo(mm.project(z.centre, z.zoom)) > Math.min(t.x, t.y) * 0.6) setLoin(true); }; mm.on("moveend", f); return () => { mm.off("moveend", f); }; }, []);
-  const cadre = useRef(""), nom = meteo ? "meteo" : "carte";
+  const cadre = useRef(""), cleGardee = useRef({ cle: "", appareil: false }), nom = meteo ? "meteo" : "carte";
   useEffect(() => {
     // Recadrage à un changement de position ou de filtre, et à l'arrivée des spots ; jamais pendant qu'on regarde la carte.
     // Aucune vue (donc aucune tuile) avant que la journée soit calculée : un seul cadrage, sur les spots retenus.
-    const cle = `${pos?.lat},${pos?.lon},${filtre},${cadres.length > 0}`;
+    const lieu = pos ? cleDeVue(pos) : "", cle = `${pos?.lat},${pos?.lon},${filtre},${cadres.length > 0}`, garde = `${lieu},${filtre},${cadres.length > 0}`;
     if (!taille.w || !journee || cle === cadre.current) return;
-    const g = cadre.current ? null : vueGardee(nom, cle); cadre.current = cle;
+    const g = cadre.current ? null : vueGardee(nom, garde); cadre.current = cle; cleGardee.current = { cle: garde, appareil: !!pos && pos.source !== "MANUAL" };
     if (g && carte.current) { zoomCadre.current = { zoom: bornes(carte.current).zoom }; carte.current.setView([g.lat, g.lon], g.zoom, { animate: false }); } else cadrer();
   }, [taille.w, pos, filtre, cadres.length, cadrer, bornes, journee, nom]);
   // L'en-tête change de hauteur (alerte de vent fort, message) : tant que la carte n'a pas été déplacée, elle se recadre dessous ; sans cela, sur
@@ -209,7 +209,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Cadrage gardé d'un onglet à l'autre, au rechargement et au retour du mode Offshore (01 § 3).
   useEffect(() => {
     const mm = carte.current; if (!mm) return undefined;
-    const f = () => { if (cadre.current) { const c = mm.getCenter(); garderVue(nom, { cle: cadre.current, lat: c.lat, lon: c.lng, zoom: mm.getZoom() }); } };
+    const f = () => { if (cadre.current) { const c = mm.getCenter(); garderVue(nom, { cle: cleGardee.current.cle, lat: c.lat, lon: c.lng, zoom: mm.getZoom() }, cleGardee.current.appareil); } };
     mm.on("moveend", f); return () => { mm.off("moveend", f); };
   }, [nom]);
 

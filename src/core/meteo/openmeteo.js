@@ -30,6 +30,10 @@ export const AGE_MAX_MS = 12 * 3600 * 1000; // PT9-01 : au-delà, la sécurité 
 export const POINTS_PAR_APPEL = 50;        // HYPOTHÈSE : adresse courte, réponse de taille raisonnable
 export const JOURS = 7;   // « 7 jours » de Home (C-04) ; AROME couvre les premiers jours, ECMWF la suite (AP-04)
 
+/** Heures demandées, en GMT : la veille (minuit à Paris est la veille à 22 h ou 23 h GMT) et un jour de plus (créneau qui finit après minuit le
+ * septième jour) ; sans elles, la sécurité de ces créneaux ne pouvait pas être établie. */
+export const PERIODE = `&past_days=1&forecast_days=${JOURS + 1}`;
+
 /** Bornes de validation (unités : m/s, degrés, %, m, °C). Une valeur hors bornes devient null. */
 export const BORNES = Object.freeze({
   wind_speed_10m: [0, 75], wind_gusts_10m: [0, 100], wind_direction_10m: [0, 360], cloud_cover: [0, 100],
@@ -45,11 +49,11 @@ export const cle = (p) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
 /** Adresses (06 § 3) : coordonnées seulement, vent en m/s, heures en secondes UTC. @param {{ lat: number, lon: number }[]} pts */
 export const url = {
   prevision: (/** @type {{ lat: number, lon: number }[]} */ pts) => `${HOTES.prevision}/v1/forecast?latitude=${pts.map((p) => p.lat.toFixed(2)).join(",")}&longitude=${pts.map((p) => p.lon.toFixed(2)).join(",")}`
-    + `&hourly=${[...VARIABLES.prevision, ...COMPLEMENT].join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
+    + `&hourly=${[...VARIABLES.prevision, ...COMPLEMENT].join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT${PERIODE}`,
   vent: (/** @type {{ lat: number, lon: number }[]} */ pts) => `${HOTES.prevision}/v1/forecast?latitude=${pts.map((p) => p.lat.toFixed(2)).join(",")}&longitude=${pts.map((p) => p.lon.toFixed(2)).join(",")}`
-    + `&hourly=${VARIABLES_VENT.join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
+    + `&hourly=${VARIABLES_VENT.join(",")}&models=${MODELES.principal},${MODELES.second}&wind_speed_unit=ms&timeformat=unixtime&timezone=GMT${PERIODE}`,
   marine: (/** @type {{ lat: number, lon: number }[]} */ pts) => `${HOTES.marine}/v1/marine?latitude=${pts.map((p) => p.lat.toFixed(2)).join(",")}&longitude=${pts.map((p) => p.lon.toFixed(2)).join(",")}`
-    + `&hourly=${VARIABLES.marine.join(",")}&timeformat=unixtime&timezone=GMT&forecast_days=${JOURS}`,
+    + `&hourly=${VARIABLES.marine.join(",")}&timeformat=unixtime&timezone=GMT${PERIODE}`,
 };
 
 /**

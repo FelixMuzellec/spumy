@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, raisonRang } from "../src/app/v3/journee.js";
 import { raisonAVerifier } from "../src/app/presentation/index.js";
 import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
 import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
@@ -200,6 +200,16 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   t("AC-P1-03 : un créneau qui passe minuit n'est dessiné que pour sa part du jour noté (CT-25)", heuresDuCreneau({ creneau: "22:40–01:40", debutDec: -1.33, finDec: 1.67 }).join() === "0,1" && heuresDuCreneau({ creneau: "22:40–01:40", debutDec: 22.67, finDec: 25.67 }).join() === "22,23");
   const t0 = Date.parse("2026-12-16T12:00:00Z") / 1000, serie = { t: Array.from({ length: 48 }, (_, i) => t0 + i * 3600) }, d = Date.parse("2026-12-16T21:40:00Z");
   t("AC-P3-02 : indicateurs d'un créneau commencé la veille au soir : lus ce soir-là, pas le lendemain (CT-25)", debutCreneau("22:40–01:40", serie, "2026-12-17", d) === Date.parse("2026-12-16T21:00:00Z"));
+}
+
+// Relecture du 17 déc. 2026 : la bande de 24 h ne dessine que le jour noté (usage réel, CT-25) ; raison du rang jamais flatteuse (CT-16, CT-18).
+{
+  const s = J.documentes.concat(J.aVerifier, J.top).find((v) => v.retenu) ?? J.candidats[0], ev = { ...s.retenu.ev, affichage: "nombre", securite: { ...s.retenu.ev.securite, etat: "SAFE" } };
+  const b = bande24h([/** @type {any} */ ({ creneaux: [{ creneau: "22:40–01:40", debutMs: 0, debutDec: -1.33, finDec: 1.67, ev }] })]);
+  t("AC-P1-03 : bande de 24 h : un créneau commencé la veille ne colore pas 22 h et 23 h du jour noté (CT-25)", b[0].bande !== "neutre" && b[1].bande !== "neutre" && b[22].bande === "neutre" && b[23].bande === "neutre", JSON.stringify(b.filter((h) => h.bande !== "neutre")));
+  const v = (/** @type {string} */ id, /** @type {number} */ p) => /** @type {any} */ ({ id, retenu: { ev: { favorabilite: { criteres: [{ cle: "coef", pts: p, max: 10, raison: "coefficient 60" }, { cle: "vent", pts: p / 2, max: 10, raison: "vent léger" }] } } } });
+  t("AC-P6-02 : deux spots identiques : rien ne les distingue, le point fort est dit comme tel", !/distingue/.test(raisonRang(v("a", 8), [v("b", 8)]) ?? "") && /^Son point fort : /.test(raisonRang(v("a", 8), [v("b", 8)]) ?? ""));
+  t("AC-P6-02 : spot inférieur partout : jamais « ce qui le distingue » ; supérieur : le critère qui dépasse", !/distingue/.test(raisonRang(v("a", 3), [v("b", 8)]) ?? "") && /^Ce qui le distingue : /.test(raisonRang(v("b", 8), [v("a", 3)]) ?? ""));
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);

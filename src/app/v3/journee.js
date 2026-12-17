@@ -155,7 +155,10 @@ export function raisonRang(v, autres) {
     const a = autres.filter((x) => x.id !== v.id).map((x) => part(x, c.cle)).filter((x) => x != null), moy = a.length ? a.reduce((s, x) => s + /** @type {number} */ (x), 0) / a.length : 0, p = c.pts / c.max;
     return { texte: A.texteSource(c.raison), ecart: p - moy, p };
   }).sort((/** @type {any} */ a, /** @type {any} */ b) => b.ecart - a.ecart || b.p - a.p);
-  return l.length ? `Ce qui le distingue : ${l[0].texte}` : null;
+  // Rien ne le distingue si aucun critère ne dépasse la moyenne des autres : son critère le mieux rempli est alors dit tel quel.
+  if (!l.length) return null;
+  if (autres.some((x) => x.id !== v.id) && l[0].ecart > 1e-9) return `Ce qui le distingue : ${l[0].texte}`;
+  return `Son point fort : ${[...l].sort((/** @type {any} */ a, /** @type {any} */ b) => b.p - a.p)[0].texte}`;
 }
 
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */

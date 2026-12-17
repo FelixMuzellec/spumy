@@ -467,5 +467,20 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   const R = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../data/maree/ports.json", import.meta.url)), "utf8"));
   t("marée gardée en mémoire : égale au calcul direct, port par port, deux lectures de suite", ["2026-12-16", "2026-06-29"].every((d) => Object.keys(R.ports).every((p) => { const x = JSON.stringify(tideDay(d, p, undefined, R.ports)); return JSON.stringify(mareeDuPort(d, p, R)) === x && JSON.stringify(mareeDuPort(d, p, R)) === x; })));
 }
+// ——— Relecture du 17 déc. 2026 : un danger établi ne s'efface jamais derrière une heure inconnue (AP-10, SEC-01) ———
+{
+  const E = { engagement: 1, rade: false, houleMaxM: 1.5, houleConnue: true, houleM: [0.5], directionConnue: true, fermetureOfficielle: false, isolement: false, nuit: false, prevision: { ageMin: 10, couvreCreneau: true } };
+  const R = (/** @type {any} */ o) => securite({ ...E, ...o }), a = (/** @type {any} */ r, /** @type {string} */ regle, /** @type {string} */ etat) => r.raisons.some((/** @type {any} */ x) => x.regle === regle && x.etat === etat);
+  const tempete = R({ ventMs: null, ventHeuresMs: [null, 18, 18], rafalesMs: [null, 28, 28], heures: ["00:00", "01:00", "02:00"] });
+  t("SEC-01, AP-10 : première heure absente, tempête aux autres : « non recommandé », avec le signe et l'heure manquante dite", tempete.etat === "DANGER" && tempete.signe && a(tempete, "vent", "INSUFFICIENT_DATA") && /force 10 .*01:00/.test(tempete.raisons[0].texte), JSON.stringify(tempete.raisons));
+  t("SEC-01 : second modèle seul en tempête, une heure absente : « non recommandé »", R({ ventMs: null, ventHeuresMs: [null, 4], rafalesMs: [null, 6], ventMsAutre: [null, 18], rafalesMsAutre: [null, 28] }).etat === "DANGER");
+  t("AP-10 : rafale absente de toutes les heures connues : vent moyen + 1 aux heures connues", a(R({ ventMs: null, ventHeuresMs: [null, 9], rafalesMs: [null, null] }), "vent", "DANGER"));
+  const force5 = R({ ventMs: null, ventHeuresMs: [null, 5], rafalesMs: [null, 9.5] }), calme = R({ ventMs: null, ventHeuresMs: [null, 3], rafalesMs: [null, 4] });
+  t("SEC-02 : heure absente, force 5 ou calme aux autres : « à vérifier », jamais au vert", force5.etat === "INSUFFICIENT_DATA" && a(force5, "vent", "CAUTION") && calme.etat === "INSUFFICIENT_DATA" && !calme.signe);
+  const mer = R({ ventMs: 3, ventHeuresMs: [3, 3], rafalesMs: [4, 4], houleM: [null, 6], houleConnue: false });
+  t("SEC-01 : houle absente une heure, au-dessus du maximum à l'autre : « non recommandé »", mer.etat === "DANGER" && a(mer, "houle", "DANGER") && a(mer, "houle", "INSUFFICIENT_DATA"));
+  t("SEC-02 : houle absente une heure, calme à l'autre : « à vérifier »", R({ ventMs: 3, ventHeuresMs: [3, 3], rafalesMs: [4, 4], houleM: [null, 0.5], houleConnue: false }).etat === "INSUFFICIENT_DATA");
+}
+
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
