@@ -168,7 +168,7 @@ Trouvé en plus pendant la correction : dans la feuille de position, toute donn�
 
 Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 
-**Poids du fond de carte : budget non tenu.** Le vrai Plan IGN pèse 420 à 773 Ko pour 16 tuiles, mesuré par la CI le 17 déc. 2026, pour 400 Ko autorisés (T-PERF-05, PT9-20). L'ancien « 25 Ko par tuile » était une supposition. Les tuiles arrivent après les pastilles et ne retardent aucune information. Le contrôle `ign` de la CI reste rouge tant que Félix n'a pas tranché : relever le budget à 800 Ko (recommandé) ou changer de fond.
+**Poids du fond de carte : budget d'origine non tenu, relevé depuis.** Le vrai Plan IGN pèse 420 à 773 Ko pour 16 tuiles, mesuré par la CI le 17 déc. 2026, pour 400 Ko autorisés (T-PERF-05, PT9-20). L'ancien « 25 Ko par tuile » était une supposition. Les tuiles arrivent après les pastilles et ne retardent aucune information. Décidé par Félix le 17 déc. 2026 à 17 h 29 : budget relevé à 800 Ko, Plan IGN gardé.
 
 **Couleur** (Félix, 17 déc. 2026, 10 h 02 ; « Marine », 10 h 34) : le marron #9E4E1C a disparu ; bouton marine en clair, crème en foncé, orange #F07824 en touches ; chaque endroit est lu à l'écran dans les deux thèmes (`tests/bord-v3.mjs`).
 
@@ -202,7 +202,6 @@ Journée calculée sur Home : tâche la plus longue 91 ms (avant : 223 ms).
 **Limite qui reste, à 320 px de large** (petit téléphone ancien). La partie libre de la carte y est si petite qu'un toucher n'avance souvent que d'un cran de zoom : jusqu'à cinq touchers sur la Carte, pour trois demandés par T-AFF-09. Dans l'onglet Météo, une partie des spots d'un groupe sort de l'écran pendant le zoom (8 sur 35 par temps calme, 24 sur 36 avec l'alerte de vent fort) : il faut alors déplacer la carte. Mesuré le 17 déc. 2026, fiches rendues complètes, départ de Brest.
 
 **À décider par Félix : état au 17 déc. 2026, après-midi.** Les quatre points du contrôle sont répondus et appliqués ; l'analyse de photos est gardée pour la V4 (13 h 50). Restent, une question à la fois :
-- poids du fond de carte (T-PERF-05, ci-dessus) : seul point qui laisse la CI rouge ;
 - à 320 px, ouvrir directement la liste « N spots ici » quand le groupe ne tient pas à l'écran une fois séparé (recommandé) : cela modifie la décision du 17 déc., 10 h 02, qui réserve la liste au zoom maximal.
 
 **Relecture séparée de cette session** (agent qui n'a rien produit, 17 déc. 2026) : aucun bloquant, 3 majeurs, 8 mineurs.

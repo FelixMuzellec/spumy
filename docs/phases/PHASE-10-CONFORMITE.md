@@ -58,7 +58,7 @@ Félix : « J'exige un résultat top tier. » La phase 10 ne peut être soumise 
 3. **Écrans.** Aucun écart non décidé avec le cahier des charges, le prototype validé et le Design System, sur téléphone (320 et 390 px) et sur ordinateur, en thème clair et en thème foncé (Félix, 11 déc. 2026, 20 h 40 : « Tu ne m'as pas présenté de version claire et foncée » ; `node scripts/captures-v3.mjs --prefixe clair --theme clair` et `--prefixe sombre --theme sombre`). Les captures avant et après sont jointes au registre. Les décisions de Félix du 11 déc. sont respectées (Home à 5 cartes dont une très proche ; sur la carte, seulement les dangers avérés).
 4. **Accessibilité.** WCAG 2.2 AA : aucune violation sérieuse ou critique d'axe sur chaque écran ; clavier, texte agrandi à 200 % et mode plein soleil vérifiés.
 5. **Performance avec qualité.**
-   - Budgets validés tenus (blocage ≤ 200 ms, au plus 16 tuiles et 400 Ko au premier affichage de la carte, K-22 et K-23 mesurés en laboratoire).
+   - Budgets validés tenus (blocage ≤ 200 ms, au plus 16 tuiles et 800 Ko au premier affichage de la carte, relevé par Félix le 17 déc. 2026, 17 h 29, K-22 et K-23 mesurés en laboratoire).
    - Aucune perte de qualité visible : définition servie ≥ 2 fois la largeur affichée, contrôlée par comparaison d'images.
 6. **Sécurité.** Aucune règle assouplie ; aucune donnée inconnue au vert ; tests de sécurité et pare-feux verts, sabotage compris.
 7. **Indicateurs.** Aucun recul sur la référence (`data/kpi/reference.json`) ; chaque indicateur dû en phase 10 est mesuré.

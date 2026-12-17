@@ -120,7 +120,7 @@ try {
   await browser.close();
 }
 
-// 3. Poids réel du premier affichage de la Carte (PT9-20, T-PERF-05, CT-23) : 16 tuiles au plus (compté par tests/perf-v3.mjs) et 400 Ko. On
+// 3. Poids réel du premier affichage de la Carte (PT9-20, T-PERF-05, CT-23) : 16 tuiles au plus (compté par tests/perf-v3.mjs) et 800 Ko (Félix, 17 déc. 2026, 17 h 29 ; 400 Ko supposés avant toute mesure). On
 // demande ici les 16 tuiles qui entourent des villes de la côte, aux zooms du cadrage de départ ; le plus lourd des carrés doit tenir.
 console.log("[ign] poids des tuiles du Plan IGN");
 {
@@ -131,7 +131,7 @@ console.log("[ign] poids des tuiles du Plan IGN");
     const [x0, y0] = tuile(lat, lon, z), l = Array.from({ length: 16 }, (_, i) => modele.replace("{z}", String(z)).replace("{x}", String(x0 - 1 + (i % 4))).replace("{y}", String(y0 - 1 + Math.floor(i / 4))));
     const tailles = await Promise.all(l.map((u) => fetch(u, { headers: { Origin: ORIGINE } }).then(async (r) => (r.status === 200 ? (await r.arrayBuffer()).byteLength : NaN)).catch(() => NaN)));
     const ko = tailles.reduce((a, b) => a + b, 0) / 1024; compte.tuiles.push({ lieu: nom, zoom: z, ko: Math.round(ko), plusLourde: Math.round(Math.max(...tailles) / 1024) });
-    t(`T-PERF-05 : Plan IGN autour de ${nom}, zoom ${z} : 16 tuiles en 400 Ko au plus`, ko > 0 && ko <= 400, `${Math.round(ko)} Ko`);
+    t(`T-PERF-05 : Plan IGN autour de ${nom}, zoom ${z} : 16 tuiles en 800 Ko au plus`, ko > 0 && ko <= 800, `${Math.round(ko)} Ko`);
     await pause(400);
   }
 }

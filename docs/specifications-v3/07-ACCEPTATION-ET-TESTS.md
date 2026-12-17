@@ -126,7 +126,7 @@ Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md`
 | T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 |
 | T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01, K-23 |
 | T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (seuil « bon » de Lighthouse ; PT9-20) | QA-01, K-22, PT9-18 |
-| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko (PT9-20) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
+| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 800 Ko (PT9-20 ; relevé de 400 à 800 par Félix, 17 déc. 2026, 17 h 29) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
 | T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01, PF-43 |
 
 ## 5. Leurres conseillés
