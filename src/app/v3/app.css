@@ -326,3 +326,5 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .carte-v3 .pop6.pile .btn { position: sticky; bottom: 0; width: 100%; background: var(--v6-glass-2); }
 /* Rangées et en-têtes transparents au toucher : leur marge ou leur fondu ne prend jamais le doigt d'un champ voisin (CT-48, vu en CI à 320 px). */
 .chips6, .page-carte .hdr6 { pointer-events: none; } .chips6 > *, .page-carte .hdr6 > * { pointer-events: auto; }
+.top6 .place6 { position: relative; z-index: 1; }   /* le champ de lieu passe au-dessus de la zone invisible des filtres qui le suit */
+.hdr6 .word6 { pointer-events: none; }   /* nom de la marque, passé à la ligne et masqué sur petit écran : il ne prend jamais le doigt (le logo garde le lien) */
