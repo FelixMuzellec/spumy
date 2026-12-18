@@ -341,11 +341,11 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (vChoisi) { if (actif?.closest(".mk6, .liste-v3") && actif.matches(":focus-visible") || (actif === document.body && clavier.current)) /** @type {HTMLElement | null} */ (cadreC.querySelector(".pop6:not(.liste-v3), .panel6"))?.focus({ preventScroll: true }); }
     else if (avant && (!actif || actif === document.body) && clavier.current) /** @type {HTMLElement | undefined} */ ([...cadreC.querySelectorAll(".mk6 .ring")].find((e) => { const d = /** @type {HTMLElement} */ (e).dataset; return d.spot === avant || (d.groupe ?? "").split("+").includes(avant); }))?.focus({ preventScroll: true });
   }, [vChoisi?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Bulle ouverte : les boutons et la légende qu'elle couvrirait sont masqués le temps qu'elle reste ouverte, comme sous le panneau de la Météo ; jamais à moitié
+  // Bulle ou liste d'un groupe ouverte : les boutons et la légende qu'elle couvrirait sont masqués le temps qu'elle reste ouverte, comme sous le panneau de la Météo ; jamais à moitié
   // couverts (CT-66). Ils reviennent à sa fermeture.
   useLayoutEffect(() => {
     const cadreC = boite.current?.parentElement; if (!cadreC) return;
-    const b = cadreC.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect();
+    const b = cadreC.querySelector(".pop6")?.getBoundingClientRect(); // bulle ou liste d'un groupe (CT-71)
     for (const e of /** @type {HTMLElement[]} */ ([...cadreC.querySelectorAll(".ctl6 > *, .legend6")])) {
       const r = e.getBoundingClientRect(), sous = !!b && r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
       if (sous !== e.hasAttribute("data-sous-bulle")) e.toggleAttribute("data-sous-bulle", sous);
@@ -385,11 +385,14 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           ))}
         </div>
         {gDeplie && !vChoisi && (
-          <div className="pop6 liste-v3" role="dialog" aria-label={`Groupe de ${gDeplie.items.length} spots`} style={/** @type {any} */ ({ left: 12, right: 12, top: TOP, maxHeight: Math.max(120, taille.h - TOP - 12) })}>
+          <div className="pop6 liste-v3" role="dialog" aria-label={`Groupe de ${gDeplie.items.length} spots`} style={/** @type {any} */ ({ left: 12, right: 12, top: TOP, maxHeight: Math.max(120, taille.h - TOP - 16 - (/* au-dessus de l'attribution du fond (CT-71) */ boite.current?.parentElement?.querySelector(".attrib")?.getBoundingClientRect().height ?? 24)) })}>
             <div className="row between"><b className="pop6-t">{gDeplie.items.length} spots ici</b><button className="btn small" onClick={() => setDeplie(null)}>Fermer</button></div>
             <ul className="list">{gDeplie.items.map((it) => (
               <li key={it.id} className="lrow"><span className="mk6-at statique"><Pastille v={it} choisi={false} surChoix={(id) => setChoisi(id)} heureKo={meteo?.danger?.ids.has(it.id) ? meteo.danger.heure : null} /></span>
-                <span className="grow"><b>{it.nom}</b><br /><span className="meta">{it.fav.texte} · {it.trajet}</span></span></li>))}</ul>
+                <span className="grow"><b>{it.nom}</b><br /><span className="meta">{dangerAvere(it) ? it.trajet : `${it.fav.texte} · ${it.trajet}`}</span>
+                  {/* Un spot en danger dit son état et sa raison dans la liste du groupe, comme dans sa bulle (CT-71). */}
+                  {dangerAvere(it) ? <><br /><span className="liste-danger">! {it.securite.libelle}{it.raisons[0] ? ` · ${it.raisons[0]}` : ""}</span></>
+                    : meteo?.danger?.ids.has(it.id) ? <><br /><span className="liste-danger">! Non recommandé à {meteo.danger.heure}{meteo.danger.raisons?.get(it.id) ? ` · ${meteo.danger.raisons.get(it.id)}` : ""}</span></> : null}</span></li>))}</ul>
           </div>
         )}
         {meteo && vChoisi && meteo.panneau(vChoisi, () => setChoisi(null), TOP)}

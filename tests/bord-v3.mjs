@@ -1386,6 +1386,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     t(`T-SEC-01, REC-07 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : un groupe qui contient un danger avéré porte toujours « ! » (CT-54)`, l.some((x) => x.groupe) && caches.length === 0, JSON.stringify(caches.map((x) => x.nom.slice(0, 120))));
     t(`MAP-01, AC-UX-10 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : chaque spot à 1 h est là, seul ou dans un « +N » (CT-55)`, total > 10 && vus.size >= total, `${vus.size} sur ${total} : ${JSON.stringify(l.map((x) => x.ids.length))}`);
     if (CAP) await page.screenshot({ path: path.join(CAP, `tempete-hors-ligne-${ecran}-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
+    // CT-71 : dans la liste d'un groupe, un spot marqué « ! » dit « Non recommandé » et sa raison, comme dans sa bulle.
+    await page.locator(".mk6 .ring.cluster:has(.bang)").first().click(); await page.waitForSelector(".liste-v3 li", { timeout: 5000 });
+    const muets = await page.$$eval(".liste-v3 li", (l) => l.filter((li) => li.querySelector(".ring .bang")).map((li) => ({ t: (li.textContent ?? "").replace(/\s+/g, " ").trim(), ok: /! Non recommandé( à \d\d:00)? · \S/.test(li.textContent ?? "") && (li.textContent ?? "").split("Non recommandé").length === 2 })));
+    t(`T-SEC-01 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, chaque spot marqué « ! » dit « Non recommandé » une fois, avec sa raison (CT-71)`, muets.length > 0 && muets.every((x) => x.ok), JSON.stringify(muets.filter((x) => !x.ok).map((x) => x.t.slice(0, 100))).slice(0, 600));
+    await page.keyboard.press("Escape"); await page.locator(".liste-v3 button", { hasText: "Fermer" }).click().catch(() => {});
   }
   await ctx.close();
 }

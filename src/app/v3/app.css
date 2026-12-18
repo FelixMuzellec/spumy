@@ -343,3 +343,5 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 @media (max-width: 360px) { .place6-loc { width: 48px; } }
 li.lrow .btn.small { min-width: 48px; }
 .navwrap .more { pointer-events: none; cursor: default; }
+.liste-v3 .liste-danger { display: inline-block; margin-top: 2px; font-weight: 700; color: var(--danger-ink); }   /* CT-71 */
+.carte-v3 .liste-v3 { background: var(--v6-card); }   /* liste d'un groupe : fond opaque, rien de la carte ne se lit à travers (vu avec CT-71, comme CT-67) */
