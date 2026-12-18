@@ -1,11 +1,11 @@
 {
-  "arbre": "fe89a0c81a73964e",
-  "date": "2026-12-17 23:45 UTC",
+  "arbre": "8e7e3104958ddacd",
+  "date": "2026-12-18 00:14 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 78,
+      "secondes": 93,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 11,
@@ -26,7 +26,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 554,
+      "secondes": 582,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -101,8 +101,8 @@
     },
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
-      "code": 1,
-      "secondes": 44,
+      "code": 0,
+      "secondes": 57,
       "controles": {
         "T-KPI-01": 9
       }
@@ -122,7 +122,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -199,7 +199,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 19,
+      "secondes": 25,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -232,21 +232,21 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 140,
+      "secondes": 192,
       "controles": {
         "T-KPI-01": 0
       }
     },
     "tests/pare-feux.mjs": {
       "commande": "npm run -s test:pare-feux",
-      "code": 0,
-      "secondes": 1,
+      "code": 1,
+      "secondes": 2,
       "controles": {}
     },
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 102,
+      "secondes": 106,
       "controles": {
         "T-PERF-01": 5,
         "T-PERF-02": 5,
@@ -291,7 +291,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 53,
+      "secondes": 62,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -334,7 +334,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 16,
+      "secondes": 19,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
@@ -353,7 +353,7 @@
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 9,
+      "secondes": 10,
       "controles": {}
     }
   }
