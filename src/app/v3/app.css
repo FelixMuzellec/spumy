@@ -324,3 +324,5 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 [data-grand-texte] .rc-media { height: auto; min-height: 196px; display: grid; gap: 12px; padding: 12px 16px 16px; } [data-grand-texte] :is(.rc-tags, .rc-over) { position: relative; inset: auto; } [data-grand-texte] .rc-rank { height: auto; min-height: 30px; padding: 4px 10px; } [data-grand-texte] .rc-over { flex-wrap: wrap; align-self: end; }
 @media (max-width: 374px) { .hbar6-place svg { display: none; } .hbar6-place, .hbar6-day { padding: 0 10px; } }
 .carte-v3 .pop6.pile .btn { position: sticky; bottom: 0; width: 100%; background: var(--v6-glass-2); }
+/* Rangées et en-têtes transparents au toucher : leur marge ou leur fondu ne prend jamais le doigt d'un champ voisin (CT-48, vu en CI à 320 px). */
+.chips6, .page-carte .hdr6 { pointer-events: none; } .chips6 > *, .page-carte .hdr6 > * { pointer-events: auto; }
