@@ -1,6 +1,111 @@
 # Phase 10 : contrôles indépendants
 
-Deux contrôles : le second (17 déc. 2026, soir) est en tête ; le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+Trois contrôles : le troisième (18 déc. 2026, nuit) est en tête ; le deuxième (17 déc., soir), le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+
+## Contrôle n° 3 (18 déc. 2026, 4 h 01 à 6 h)
+
+**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections du contrôle n° 2 tiennent pour l'essentiel : CT-32, CT-39, CT-41 à CT-44, CT-47, CT-49 à CT-52 tenus ; CT-33 et CT-35 tenus. Mais le contrôle trouve **0 bloquant, 7 majeurs et 14 mineurs** nouveaux ou restants, dont deux dans la famille de CT-53 (danger ou spots cachés par un groupe, hors ligne en tempête). Étape suivante : correction.
+
+Session de fin n° 5, qui n'a rien corrigé ; code audité : `874f0bf`. Aucune source ni aucun test n'a été modifié ; seuls ce rapport, le registre des écarts d'écran (6 écarts ouverts) et les captures de preuve sont écrits. Deux relecteurs séparés (moteur, sécurité et données ; écrans en clair et en foncé, 320, 390 et 1 280 px, texte normal et à 200 %) ont travaillé sans lire les réponses de la session de correction ; la session a rejoué ou relu au code chaque défaut majeur (`RELU` : lu au code par la session ; `VÉRIFIÉ` : rejoué). Services simulés : aucun service réel n'a été appelé d'ici.
+
+### Commandes exécutées
+
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `npm run -s verifier` (machine chargée par les deux relecteurs) | 1 | 7 suites sur 8 ; `npm test` arrêté au sabotage (62/63, « phase lue close sur son seul rapport » non arrêtée dans ce passage) |
+| `node tests/pare-feux-sabotage.mjs`, seul | 0 | 63/63 : l'échec précédent venait de la charge ou du worktree d'un relecteur (INFÉRÉ) |
+| `npm test`, seul | 1 | toutes les suites vertes sauf `bord-v3` 446/447 : « Carte 390 × 844 : noms… le mieux noté compris (MAP-03) » en échec une fois (`mieux: false`), vert au passage suivant (CT-73) |
+| `node scripts/ecarts.mjs --executer` | 0 | 19 suites sur 20 (dont `bord-v3` 576 s, `perf-v3` et `pare-feux-sabotage` à 0) ; `tests/contrat-ign.mjs` échoue ici (réseau de la session fermé à l'IGN, refus 403), vert en CI ; 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 6 écarts d'écran ouverts (relancé après l'ajout des écarts au registre) |
+| `node scripts/captures-v3.mjs`, clair et foncé | 0 | `captures-phase-10/controle3-clair-*` et `controle3-sombre-*` (320, 390, 1 280 px) |
+| Suites isolées par le relecteur moteur | 0 | `moteur-bord-v3` 210/210, `services-v3` 108/108, `journal-v3` 65/65, `journee-v3` 61/61 ; fichiers de `0993ea3` remis dans une copie : les tests CT-32, CT-33, CT-34, CT-35, CT-39, CT-41 à CT-43 échouent sans leur correction |
+| CI sur `874f0bf` | verte | 8 contrôles sur 8, dont `ign` et `ecrans` |
+
+Preuves d'écran : `captures-phase-10/controle3-preuve-*`.
+
+### Défauts majeurs
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-54 | **Danger caché par la tête d'un groupe (variante de CT-53).** Tempête partout, Home ouvert en ligne puis réseau coupé, Météo à 320 px : groupe « ≥ 20 +31 », en tête Pointe du Cap Coz (« au moins », sans météo lue), **sans « ! »**, alors que son nom lu à voix haute dit « danger avéré sur 31 » et que sa liste montre 31 « ! ». Le « ! » ne vient que si la tête est en danger, ou si tous sont en danger ou sans note : une tête à note partielle, non lue, efface le danger des autres. Le danger n'est pas tu en entier (liste, voix), mais il disparaît de la vue d'ensemble | REC-07 ; T-SEC-01 ; CT-11, CT-53 | VÉRIFIÉ (relecteur, deux thèmes), RELU `src/app/v3/carte.jsx:376` (`tousMal`). `controle3-preuve-groupe-sans-danger-clair-meteo-320.png`, `-sombre-` |
+| CT-55 | **Carte hors ligne en tempête à 320 px : 32 spots sur 37 absents**, sans « +N » ni message ; « Tous 5 ». La Météo, au même moment, en montre 37 ; sans tempête, la Carte montre « +36 ». Faire glisser ne les ramène pas. Cause probable : la tête du grand groupe tombe sous la légende et le groupe sort de la partie libre (INFÉRÉ) | MAP-01 ; AC-UX-10 ; CT-37 | VÉRIFIÉ (relecteur ; capture vue par la session). `controle3-preuve-carte-spots-absents-clair-320.png`, `-sombre-` |
+| CT-56 | **Texte agrandi à 200 % sur ordinateur (1 280 px) : la page défile de 628 px à l'horizontale** ; Journal et Grammage hors écran dans la barre d'onglets (Home, Carte, Météo, Journal ; deux thèmes) ; attribution IGN coupée. T-ACC-03 ne mesure que 320 et 390 px | WCAG 1.4.4 et 1.4.10 ; AC-UX-11 ; T-ACC-03 | VÉRIFIÉ (relecteur ; capture vue par la session : quatre onglets seulement). `controle3-preuve-texte-200-clair-home-1280.png`, `controle3-preuve-texte-200-sombre-carte-1280.png` |
+| CT-57 | **Signe « ! » de danger presque illisible en thème foncé** : blanc sur `--danger-ink` #F3A79E, contraste 1,94 (4,5 exigé pour un texte de 14 px ; en clair 7,23). Le signe est ce qui évite que le danger passe par la couleur seule | WCAG 1.4.1 et 1.4.3 ; AC-UX-04 | VÉRIFIÉ (relecteur), RELU `src/prototype-v3/v6.css:94` (`color: #fff`) et `src/app/v3/app.css:68`. `controle3-preuve-signe-danger-sombre-390.png` |
+| CT-58 | **Houle bloquée à « inconnue » alors que le service répond.** Si chaque réponse de houle a des heures vides là où l'ancienne série avait une valeur, la série est « gardée » avec l'âge le plus ancien, et cet âge ne rajeunit jamais : 3,5 m affichée avec l'âge de la première lecture pendant 10 h, puis houle inconnue à partir de 12 h, durablement. Aucun danger au vert (houle inconnue : « à vérifier ») ; mais âge faux, houle connue perdue, Confiance baissée. Fréquence réelle : INCONNU | 06 § 3 (« chaque source garde son âge ») ; OFF-03 | VÉRIFIÉ (relecteur, script rejoué), RELU `src/core/meteo/openmeteo.js` (`completerHoule`, `marineLe: gardee ? avant : …`) |
+| CT-59 | **Home : coup de vent de l'après-midi absent du premier écran.** Force 9 de 13 h à 22 h : la carte du jour dit « Prudence » pour le créneau calme de 3 h 59 à 5 h 59, sa frise ne marque pas l'après-midi, rien ne dit le coup de vent ; la fiche, elle, le dit (CT-35). Même famille que CT-35 et CT-36 ; la règle exacte d'affichage est à confirmer contre 04 § 1 par la correction | 04 § 1 et § 4 ; AC-P1-08 ; SEC-01 | VÉRIFIÉ (relecteur ; capture vue par la session). `controle3-preuve-home-coup-de-vent-clair-390.png` |
+| CT-74 | **Fiche hors budget en CI, sans fichier en trop (reste de CT-52).** Sur `b6ac286`, où seuls des données et des documents changent, « parcours (fixe) » échoue : fiche, plus grand affichage 2 528 ms pour 2 500 (élément texte, 676 Ko, mêmes fichiers qu'à `874f0bf`). Sur `874f0bf` : 2 412 ms, et Home 2 376 ms. La demande en trop de CT-52 a disparu, mais la marge (moins de 4 %) ne tient pas au hasard des machines de la CI : le budget validé n'est pas prouvé | T-PERF-01 ; K-22 ; critère 5 | VÉRIFIÉ (journaux de la CI des deux commits) |
+
+### Défauts mineurs
+
+| N° | Défaut | Preuve |
+| --- | --- | --- |
+| CT-60 | Heure reprise d'ECMWF : rafale affichée plus faible que le vent (« vent 18, rafales 6 ») et raison « rafales inconnues » alors qu'une rafale est connue mais contredite. Verdict de sécurité juste | VÉRIFIÉ (relecteur). `src/bord/v3/meteo.js:68`, `src/app/v3/meteo-donnees.js:121`, `src/bord/v3/securite.js:76` |
+| CT-61 | Export « sans coordonnées » : « bar de 0,800 / 1,200 kg » devient « bar de (position retirée) kg » ; une clé `x` des conditions est retirée. Le journal n'est pas touché | VÉRIFIÉ (relecteur). `src/app/v3/journal.js:295-296` |
+| CT-62 | CT-45 en partie : des formes forgées passent encore (tableau `[48.12345,-4.65432]` sous une clé neutre, degrés-minutes-secondes, « N48.123 W004.65 », clé `loc`). Aucune fuite en usage normal | VÉRIFIÉ (relecteur) |
+| CT-63 | Note figée au départ d'une sortie : vigilance d'un seul jour pour un créneau qui passe minuit (`vigilanceDe` au lieu de `vigilanceCreneau`). Sans effet sur les écrans de décision | INFÉRÉ (lu). `src/app/v3/main.jsx:368` |
+| CT-64 | Reprise V2 : une sortie refusée par la validation (spot nommé « constructor », `spotId` objet) n'est ni reprise ni comptée dans `illisibles`. Le stockage V2 reste intact | VÉRIFIÉ (relecteur). `src/app/v3/journal.js:279` |
+| CT-65 | Ancien : une durée V2 absurde (`"1e10"`) fait échouer la reprise ; le Journal montre l'écran d'erreur de CT-33 à chaque ouverture | VÉRIFIÉ (relecteur). `src/app/v3/journal.js:248`, `journal-stock.js:64` |
+| CT-66 | CT-46 en partie : à 320 px, la bulle couvre la légende repliée ; à 390 px, les noms voisins et les boutons de la carte | VÉRIFIÉ (relecteur). `controle3-preuve-bulle-legende-sombre-320.png` |
+| CT-67 | CT-38 en partie : à 320 px et 200 %, « 0 sortie · 0 poisson » se lit à travers et autour du bouton « Fiche » collant (fond à 94 %) | VÉRIFIÉ (relecteur). `controle3-preuve-bulle-texte-200-clair-320.png` |
+| CT-68 | CT-48 en partie : bouton de position 46 × 48 px à 320 px (Carte, Météo) ; chevrons de la barre d'onglets sur 26 px de l'onglet Profil ; Profil, « Monter » et « Descendre » non touchables en leur centre | VÉRIFIÉ (relecteur, `elementFromPoint`) |
+| CT-69 | 1 280 px : ouvrir la légende fait descendre la page de 361 px ; en-tête, recherche et filtres sortent de l'écran | VÉRIFIÉ (relecteur). `controle3-preuve-legende-1280.png` |
+| CT-70 | Courbe de marée de la fiche : PM, BM et heures (environ 8 px) ne grossissent pas à 200 % | VÉRIFIÉ (relecteur). `controle3-preuve-courbe-texte-200-clair-320.png` |
+| CT-71 | Hors ligne en tempête : l'anse du Loc'h s'affiche « — · 20 min » avec « ! » dans la liste d'un groupe, sans « Non recommandé » ni raison | VÉRIFIÉ (relecteur) |
+| CT-72 | Bulle de la Carte sans l'état de sécurité (« Prudence ») que Home donne pour le même spot et le même créneau ; défaut seulement si la bulle doit le porter (INFÉRÉ ; 04 § 2 à relire) | VÉRIFIÉ (relecteur) |
+| CT-73 | Test instable : MAP-03 (« le mieux noté compris », Carte 390 px) a échoué une fois dans `npm test` à 4 h 45 (heure de Paris), puis est passé dans le registre exécuté ; cause INCONNUE (heure réelle de l'essai, ou ordre des noms). Une preuve qui change d'un passage à l'autre ne prouve rien | VÉRIFIÉ (deux passages, même code) |
+
+Point d'attention (INFÉRÉ) : un service de houle en panne est redemandé à chaque lecture, sans pause ; à surveiller pour le budget d'appels (refus 429).
+
+### Corrections du contrôle n° 2 rejouées
+
+| N° | État | Comment |
+| --- | --- | --- |
+| CT-32 | tenu | 4 cas rejoués « Non recommandé » ; tirage au hasard : 57 dangers tus sur 3 974 sans la correction, 0 avec |
+| CT-33 | tenu | import contrôlé champ par champ (rejoué) ; écran d'erreur tenu par `bord-v3`, non rejoué ici ; reste CT-65 |
+| CT-34 | en partie | cas du contrôle tenu ; CT-58 en sort |
+| CT-35 | tenu | moteur rejoué ; rendu de la fiche tenu par `bord-v3`, non rejoué ici ; Home : CT-59 |
+| CT-36 | non rejoué | tenu par `bord-v3` (vert au registre exécuté), non rejoué à la main par ce contrôle ; Home du jour : CT-59 |
+| CT-37 | tenu | Météo hors ligne à 320 px : « +36 », 37 spots ; Carte en tempête : CT-55 |
+| CT-38 | en partie | CT-67 ; « SPUMY » masqué exprès à 200 %, symbole gardé |
+| CT-39 | tenu | Portbail, 24 déc. : 04:49–06:49 « Non recommandé » ; Régnéville idem |
+| CT-41 à CT-44 | tenus | |
+| CT-45 | en partie | CT-61, CT-62 |
+| CT-46 | en partie | CT-66 |
+| CT-47 | tenu | anneau crème et halo marine |
+| CT-48 | en partie | CT-68 |
+| CT-49 à CT-51 | tenus | |
+| CT-52 | en partie | plus de demande en trop (seule l'image du symbole en ouvrant Carte ou Météo) ; la fiche dépasse encore en CI (CT-74) |
+| CT-53 | en partie | CT-54 |
+| Règle de groupe (17 déc., 18 h 58) | tenue sur échantillon | spot atteint en 1 à 2 touchers, Carte et Météo, 320 et 390 px, calme et tempête |
+| Couleurs (17 déc., 10 h 02) | tenue | aucun #9E4E1C ; bouton marine #172B3A en clair, crème #E9DCC6 en foncé |
+| Slogan, « V2 », logo | tenus | |
+
+### Les 13 critères
+
+| N° | Critère | Verdict | Raison |
+| --- | --- | --- | --- |
+| 1 | Exigences | NON | 76 sur 82, les 6 autres reportées par Félix ; mais OFF-03 n'est pas tenu dans le cas de CT-58 ; OFF-03 touché par CT-58 |
+| 2 | Tests d'acceptation | NON | T-ACC-03 ne mesure pas l'ordinateur (CT-56) |
+| 3 | Écrans | NON | 6 écarts ouverts au registre (CT-54 à CT-57, CT-59, CT-67) |
+| 4 | Accessibilité | NON | axe sans violation ; CT-56, CT-57, CT-68, CT-70 |
+| 5 | Performance | NON PROUVÉ | `perf-v3` à 0 ici, machine au repos, et CI verte sur `874f0bf` ; mais fiche à 2 528 ms en CI sur `b6ac286` (CT-74) |
+| 6 | Sécurité | NON | CT-54, CT-59 (danger hors de la vue d'ensemble) ; aucune règle assouplie, aucune donnée inconnue au vert |
+| 7 | Indicateurs | OUI | aucun recul (suite des indicateurs, code 0) |
+| 8 | Relecture indépendante | NON | faite ; 7 majeurs ouverts |
+| 9 | Rapport | NON | `PHASE-10.md` à refaire à la soumission |
+| 10 | Remarques de Félix | OUI | décisions du 16 et du 17 déc. au journal et appliquées ; question du 18 déc. vers 1 h (spot sans horaire de marée par tempête) sans réponse |
+| 11 | Icône | OUI | `tests/brand.py`, 50/50 |
+| 12 | Couverture des spots | OUI | `couverture-v3` 6/6, 34 zones, 0 à rechercher ; `spots-v3` 1500/1500 |
+| 13 | Règle de qualité | OUI | sabotage 63/63 (seul) ; contrôle de clôture |
+
+### Non vérifié
+
+Services réels, justesse des marées face au SHOM, fréquence réelle des séries de houle à trous (CT-58), vrai fond de carte, téléphones réels, lecteur d'écran, Safari et Firefox, mode plein soleil (suites du dépôt seulement), mode bateau au-delà des suites, chaque spot groupé (échantillon seulement).
+
+### Ordre de correction proposé
+
+1. CT-54, CT-55 (groupes hors ligne en tempête : aucun danger ni spot caché). 2. CT-59, CT-57. 3. CT-58, CT-74. 4. CT-56, avec T-ACC-03 étendu à 1 280 px. 5. Mineurs. 6. Vérification séparée, puis soumission. Chaque correction avec un test qui échoue sans elle, en clair et en foncé. Estimation (INFÉRÉE) : 1 session de correction, 1 de vérification séparée, puis la soumission.
+
+---
 
 ## Contrôle n° 2 (17 déc. 2026, 18 h 01 à 19 h 10)
 
