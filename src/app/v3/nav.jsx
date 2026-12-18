@@ -63,7 +63,6 @@ export function Barre({ ordre, page }) {
     if (a && ref.current && ref.current.scrollWidth > ref.current.clientWidth) amener(ref.current, /** @type {HTMLElement} */ (a));
     mesurer();
   }, [page, ordre, mesurer]);
-  const pas = (/** @type {number} */ d) => { const n = ref.current; if (n) n.scrollBy({ left: (d * n.clientWidth) / 4, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   const down = (/** @type {React.PointerEvent} */ e) => { if (e.pointerType === "mouse" && ref.current) drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false }; };
   const move = (/** @type {React.PointerEvent} */ e) => { const d = drag.current, n = ref.current; if (!d || !n) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) { d.moved = true; n.classList.add("dragging"); } n.scrollLeft = d.left - dx; };
   const up = () => {
@@ -80,8 +79,10 @@ export function Barre({ ordre, page }) {
             <Icon name={ICONE[/** @type {Onglet} */ (t)]} size={22} />{LIBELLE[/** @type {Onglet} */ (t)]}</a>
         ))}
       </nav>
-      {bord.l && <button className="more l" tabIndex={-1} aria-hidden="true" onClick={() => pas(-1)}><Icon name="left" size={20} /></button>}
-      {bord.r && <button className="more r" tabIndex={-1} aria-hidden="true" onClick={() => pas(1)}><Icon name="right" size={20} /></button>}
+      {/* Chevrons : simple signe qu'il reste des onglets, jamais une cible (CT-68 : posés sur 26 px de l'onglet Profil, ils prenaient
+          ses touchers). La barre défile au doigt, à la souris (glisser, molette) et au clavier. */}
+      {bord.l && <span className="more l" aria-hidden="true"><Icon name="left" size={20} /></span>}
+      {bord.r && <span className="more r" aria-hidden="true"><Icon name="right" size={20} /></span>}
     </div>
   );
 }

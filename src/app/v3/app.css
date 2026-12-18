@@ -335,3 +335,9 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .hdr6 .word6 { pointer-events: none; }   /* nom de la marque, passé à la ligne et masqué sur petit écran : il ne prend jamais le doigt (le logo garde le lien) */
 @media (max-width: 380px) { .page-carte .hdr6 .brand6 { pointer-events: none; } .page-carte .hdr6 .brand6 img { pointer-events: auto; } }   /* sur petit écran, seul le logo mène à l'accueil : la boîte du lien ne déborde jamais sur le champ de lieu */
 @media (max-width: 380px) { .page-carte .hdr6 .brand6 img { padding: 2px 0; margin-top: -6px; margin-bottom: -6px; box-sizing: content-box; } }   /* zone de toucher du logo portée à 48 px, dessin inchangé */
+
+/* CT-68 : 48 px au doigt en largeur aussi. Bouton de position à 320 px (46 px au prototype) ; « Monter » et « Descendre » de Profil (44 px) ;
+   chevrons de la barre d'onglets transparents aux touchers (l'onglet dessous les reçoit). */
+@media (max-width: 360px) { .place6-loc { width: 48px; } }
+li.lrow .btn.small { min-width: 48px; }
+.navwrap .more { pointer-events: none; cursor: default; }

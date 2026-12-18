@@ -75,14 +75,21 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 
 // AC-UX-03, D-11 : zone de toucher mesurée comme un doigt la trouve (elementFromPoint), pas lue dans la feuille de styles : une zone invisible
 // coupée par sa rangée ne compte pas (CT-48). Les liens au fil du texte sont hors du critère, sauf celui de la vigilance.
-for (const [w, h] of [[320, 568], [390, 844], [1280, 800]]) {
-  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h } }), bas = [];
+// En clair et en foncé : 320 px dans les deux thèmes, 390 px en clair, ordinateur en foncé.
+for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844, "light"], [1280, 800, "dark"]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h }, scheme }), bas = [];
   for (const e of ecrans(fiche)) { await aller(page, e); const l = await page.evaluate(() => { const r = [];
     for (const x of document.querySelectorAll("button, summary, select, input, a.btn, a[class], .vigilance-v3 a")) { if (x.closest("[inert], .vh, .mk6, .leaflet-v3, .courbe6") || x.disabled || getComputedStyle(x).visibility === "hidden" || x.getBoundingClientRect().width < 2) continue;
       x.scrollIntoView({ block: "center" }); const b = x.getClientRects()[0], cx = Math.min(innerWidth - 2, b.left + Math.min(b.width / 2, 30)), cy = b.top + b.height / 2, lab = x.closest("label"), la = (y) => { const q = document.elementFromPoint(cx, y); return !!q && (x.contains(q) || !!lab?.contains(q)); };
-      if (!la(cy)) continue; let haut = 0, sous = 0; while (haut < 40 && la(cy - haut - 0.5)) haut += 0.5; while (sous < 40 && la(cy + sous + 0.5)) sous += 0.5; if (haut + sous < 47) { const q = (y) => { const e = document.elementFromPoint(cx, y); return e ? `${e.tagName}.${String(e.className?.baseVal ?? e.className).split(" ")[0]}` : "rien"; }; r.push(`${(x.getAttribute("aria-label") || x.textContent).trim().slice(0, 24)} ${haut + sous} (boîte ${Math.round(b.height)} ; dessus ${q(cy - haut - 1)}, dessous ${q(cy + sous + 1)})`); } }
+      const nom = (x.getAttribute("aria-label") || x.textContent).trim().slice(0, 24), qui = (/** @type {number} */ px, /** @type {number} */ y) => { const e = document.elementFromPoint(px, y); return e ? `${e.tagName}.${String(e.className?.baseVal ?? e.className).split(" ")[0]}` : "rien"; };
+      // Touchable en son centre (CT-68 : « Monter » et « Descendre » de Profil ne l'étaient pas, et le contrôle les sautait) ; un onglet que la barre fait défiler hors de vue est hors du critère.
+      if (!la(cy)) { if (!x.closest(".nav") || (b.left >= 0 && b.right <= innerWidth)) r.push(`${nom} : pas touchable en son centre (${qui(cx, cy)} dessus)`); continue; }
+      let haut = 0, sous = 0; while (haut < 40 && la(cy - haut - 0.5)) haut += 0.5; while (sous < 40 && la(cy + sous + 0.5)) sous += 0.5; if (haut + sous < 47) r.push(`${nom} ${haut + sous} (boîte ${Math.round(b.height)} ; dessus ${qui(cx, cy - haut - 1)}, dessous ${qui(cx, cy + sous + 1)})`);
+      // En largeur aussi : 48 px au moins, au doigt (CT-68 : bouton de position de 46 px à 320 px ; flèches de la barre d'onglets posées sur l'onglet Profil).
+      const mx = b.left + b.width / 2, lx = (/** @type {number} */ px) => { const q = document.elementFromPoint(px, cy); return !!q && (x.contains(q) || !!lab?.contains(q)); };
+      if (lx(mx) && !x.closest("label")) { let g = 0, d = 0; while (g < 40 && lx(mx - g - 0.5)) g += 0.5; while (d < 40 && lx(mx + d + 0.5)) d += 0.5; if (g + d < 47 && (b.right <= innerWidth && b.left >= 0)) r.push(`${nom} : ${g + d} px de large (boîte ${Math.round(b.width)} ; à gauche ${qui(mx - g - 1, cy)}, à droite ${qui(mx + d + 1, cy)})`); } }
     return [...new Set(r)]; }); if (l.length) bas.push(`${e} ${l.slice(0, 5).join(", ")}`); }
-  t(`AC-UX-03 ${w} px : zones de toucher de 48 px trouvées au doigt sur les 8 écrans (CT-48)`, bas.length === 0, bas.join(" || ").slice(0, 900)); await ctx.close();
+  t(`AC-UX-03 ${w} px ${scheme === "dark" ? "foncé" : "clair"} : zones de toucher de 48 px trouvées au doigt, en hauteur et en largeur, sur les 8 écrans (CT-48, CT-68)`, bas.length === 0, bas.join(" || ").slice(0, 900)); await ctx.close();
 }
 
 // T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement
