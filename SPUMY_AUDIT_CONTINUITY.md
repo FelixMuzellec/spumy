@@ -50,7 +50,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 
 ## Prochaine action
 
-Suite : 24 déc., 8 h 01, 13 h 01, 18 h 01. Étape : correction (`docs/phases/PHASE-10-SESSIONS.md`) : corriger CT-75 à CT-90 du contrôle n° 4 (`docs/rapports/v3/PHASE-10-CONTROLE.md`, en tête) dans l'ordre du rapport, chacun avec un test qui échoue sans lui, en clair et en foncé. Ordre restant (estimation INFÉRÉE : 1 session de correction, 1 de vérification séparée, puis la soumission ; soit 3 sessions) :
+Suite : 24 déc. dès 8 h 01. Étape : correction (`docs/phases/PHASE-10-SESSIONS.md`) : corriger CT-75 à CT-90 du contrôle n° 4 (`docs/rapports/v3/PHASE-10-CONTROLE.md`, en tête) dans l'ordre du rapport, chacun avec un test qui échoue sans lui, en clair et en foncé. Ordre restant (estimation INFÉRÉE : 1 session de correction, 1 de vérification séparée, puis la soumission ; soit 3 sessions) :
 1. **Preuves d'abord** : CT-75 (CI rouge : `atteindre` vérifié dans `bord-v3.mjs:1012`, cause trouvée avec les journaux et captures de la CI, artefact `captures-e2e-fixe`), CT-77 (OFF-03 selon l'heure de départ), CT-76 (AC-UX-03 ne mesure pas les liens d'un `details` fermé). CI verte sur le dernier commit avant de passer à la suite.
 2. CT-78 (panneau Météo à 390 px qui couvre des « ! »), CT-81 (positions en clair à l'export), CT-79 (source et heure de la météo sur la Carte), CT-80 (rafale forte et heure manquante).
 3. Mineurs CT-82 à CT-90 (dont les captures Grammage dans `scripts/captures-v3.mjs`).
