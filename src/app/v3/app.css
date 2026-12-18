@@ -329,3 +329,4 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .top6 .place6 { position: relative; z-index: 1; }   /* le champ de lieu passe au-dessus de la zone invisible des filtres qui le suit */
 .hdr6 .word6 { pointer-events: none; }   /* nom de la marque, passé à la ligne et masqué sur petit écran : il ne prend jamais le doigt (le logo garde le lien) */
 @media (max-width: 380px) { .page-carte .hdr6 .brand6 { pointer-events: none; } .page-carte .hdr6 .brand6 img { pointer-events: auto; } }   /* sur petit écran, seul le logo mène à l'accueil : la boîte du lien ne déborde jamais sur le champ de lieu */
+@media (max-width: 380px) { .page-carte .hdr6 .brand6 img { padding: 2px 0; margin-top: -6px; margin-bottom: -6px; box-sizing: content-box; } }   /* zone de toucher du logo portée à 48 px, dessin inchangé */
