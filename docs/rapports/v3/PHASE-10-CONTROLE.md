@@ -1,6 +1,104 @@
 # Phase 10 : contrôles indépendants
 
-Trois contrôles : le troisième (18 déc. 2026, nuit) est en tête ; le deuxième (17 déc., soir), le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+Quatre contrôles : le quatrième (18 déc. 2026, après-midi) est en tête ; le troisième (18 déc., nuit), le deuxième (17 déc., soir), le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+
+## Contrôle n° 4 (18 déc. 2026, 14 h 01 à 15 h 45)
+
+**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de la session n° 6 tiennent pour l'essentiel (CT-54 à CT-59, CT-63 à CT-65, CT-67 à CT-71 tenus) ; mais **la CI est rouge depuis `9ed2c5f`** (trois commits) et deux preuves du registre dépendent de l'heure du passage : le registre exécuté retombe à 31 exigences sur 82. Le contrôle trouve **0 bloquant, 7 majeurs, 9 mineurs et 1 point à décider par Félix**. Étape suivante : correction.
+
+Session de fin n° 7, qui n'a rien corrigé ; code audité : `1d71595`. Aucune source ni aucun test n'a été modifié ; seuls ce rapport, le registre exécuté (`PHASE-10-ECARTS.md`, `PHASE-10-RESULTATS.json`) et les captures `controle4-*` sont écrits. Deux relecteurs séparés (moteur, services et journal, sans navigateur ; écrans en clair et en foncé, 320, 390 et 1 280 px, texte normal et à 200 %) ont jugé sans lire les réponses de la session n° 6 ; la session a relu au code ou rejoué chaque défaut majeur (`RELU` : lu au code par la session ; `VÉRIFIÉ` : rejoué ou vu). Services simulés : aucun service réel.
+
+### Commandes exécutées
+
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `npm run -s verifier` (13 h 05 à 13 h 27 UTC, machine au repos) | 1 | 7 lignes sur 8 ; `npm test` arrêté à `bord-v3` 474/475 : « OFF-03 : au-delà d'une heure, la météo est relue toute seule » (CT-77) ; les suites placées après `bord-v3` dans `npm test` ne tournent pas dans ce passage |
+| `node scripts/ecarts.mjs --executer` (13 h 27 à 13 h 49 UTC) | 0 | `bord-v3` en échec (OFF-03, même cas) ; `acces-v3` en échec (AC-UX-03 à 320 px clair et foncé, 390 px, 1 280 px : CT-76) ; `contrat-ign` en échec (réseau de la session fermé à l'IGN, refus 403) ; toutes les autres vertes, dont `perf-v3` et `pare-feux-sabotage` ; **31 exigences acceptées sur 82, 88 critères verts sur 195, 0 écart d'écran ouvert** (chute mécanique : une suite en échec retire toutes ses exigences) |
+| Suites isolées (relecteur moteur) | 0 | `moteur-bord-v3` 211/211, `services-v3` 110/110, `journal-v3` 70/70, `journee-v3` 64/64, `presentation-v3` 104/104 ; anciens fichiers de `874f0bf` remis dans une copie : les tests de CT-58, CT-60, CT-61, CT-62, CT-64, CT-65 échouent sans leur correction ; CT-63 : la suite ne se charge pas sans la fonction, son branchement dans `main.jsx` n'a pas de test |
+| `node scripts/captures-v3.mjs --theme clair` et `--theme sombre` | 0 | `captures-phase-10/controle4-clair-*` et `controle4-sombre-*` (320, 390, 1 280 px) ; Grammage absent du script (CT-90) |
+| Reproductions de la session (scripts hors du dépôt) | — | CT-75 : scène de `bord-v3.mjs:1012` rejouée à 7 h, 10 h, 12 h et 14 h UTC, 390 et 320 px : spot atteint chaque fois (non reproduit) ; CT-77 : relecture d'OFF-03 rejouée en partant à 8 h 30, 11 h 30 et 13 h 55 UTC ; CT-76 : liens mesurés lus dans la page |
+| CI sur `1d71595` | **rouge** | 5 contrôles sur 8 verts ; `parcours (fixe)` et `parcours (aujourdhui)` plantent dans `bord-v3` (CT-75), `tests` les suit ; même plantage sur `b2adbc2` et `9ed2c5f` (ligne 1011) |
+
+Preuves d'écran : `captures-phase-10/controle4-preuve-*`.
+
+### Défauts majeurs
+
+| N° | Défaut | Cahier des charges | Preuve |
+| --- | --- | --- | --- |
+| CT-75 | **CI rouge depuis `9ed2c5f`, sans que la suite le dise ici.** Dans les deux jobs `parcours`, `tests/bord-v3.mjs` plante (« Cannot read properties of null (reading 'click') », ligne 1012, scène « tempête de 13 h à 22 h ») : `atteindre` rend -1 (le spot de tête n'est ni sur la carte ni dans un groupe après un toucher) et le test clique sans le vérifier. Conséquence : en CI, `recette-v3`, `acces-v3` et `perf-v3` ne tournent plus depuis trois commits ; le budget de la fiche (CT-74) n'est pas reprouvé en CI. Non reproduit ici (quatre heures de départ, deux largeurs) ; cause INCONNUE : spot vraiment hors d'atteinte sur une machine lente, ou test | critère 13 ; critère 5 ; MAP-01 | VÉRIFIÉ (journaux de la CI des trois commits) |
+| CT-76 | **AC-UX-03 échoue : la mesure lit des liens cachés.** Les boutons « Fiche » de la liste repliée de Home (`details.card` fermé, `LigneSpot`) sont mesurés comme s'ils étaient à l'écran (« pas touchable en son centre »). L'utilisateur ne les voit pas tant que la liste est fermée ; ce n'est pas un défaut de l'écran (INFÉRÉ) mais une preuve qui dépend du contenu du moment (la session n° 6 l'avait verte) et retire `acces-v3` du registre | AC-UX-03 ; critère 2 | VÉRIFIÉ (session : liens dans `DETAILS.card` fermé, `elementFromPoint` vide) |
+| CT-77 | **OFF-03 instable, peut-être un défaut de l'application.** Avec l'horloge simulée, la météo est redemandée (compteur 4 → 7) mais Home affiche encore « il y a 1 h » après 70 min, et jusqu'à 90 min en partant à 11 h 30 UTC ; en partant à 13 h 55 UTC, le test passe. Échec dans les deux passages du contrôle (13 h 15 et 13 h 35 UTC). Cause probable (INFÉRÉ) : réponses arrivées après l'avance de l'horloge, donc coupées par le délai de 8 s ; une relecture vraiment perdue n'est pas exclue : à trancher par la correction | OFF-03 ; CT-07 ; critère 2 | VÉRIFIÉ (session, trois heures de départ) |
+| CT-78 | **Météo à 390 px : le panneau d'un spot couvre des groupes marqués « ! ».** Coup de vent l'après-midi, heure 15:00, toucher Kerlouan : le panneau cache « 73 +6 ! » (Île de Térénez) et « 64 ! » (Baie du Kernic). Rien de couvert à 320 ni à 1 280 px. Le danger reste dit ailleurs (fermer le panneau, liste), mais il disparaît de la vue d'ensemble tant que le panneau est ouvert | sécurité jamais cachée (CT-53, CT-54) ; C-28 | VÉRIFIÉ (relecteur ; capture vue par la session). `controle4-preuve-bulle-couvre-danger-meteo-clair-390.png`, `-sombre-` |
+| CT-79 | **Carte : notes sans source ni heure.** La bulle donne « 68/100 — Bon » et un meilleur moment ; l'écran Carte ne dit nulle part d'où vient la météo ni son âge (pied : « Fond : Plan IGN © IGN – Géoplateforme » seulement) ; Home et Météo le disent. `carte.jsx:410` n'écrit `meteo.attribution` que sur la Météo. Défaut ancien, manqué par les contrôles 1 à 3 | CLAUDE.md : « chaque chiffre a sa source et son heure » ; T-MAP-03 (la source peut aller au pied, pas dans la bulle) | VÉRIFIÉ (relecteur, toutes largeurs ; capture vue) ; RELU `src/app/v3/carte.jsx:410`. `controle4-preuve-bulle-carte-sans-source-sombre-320.png` |
+| CT-80 | **CT-60, variante : une forte rafale connue disparaît du texte quand une heure de rafale manque.** Rafales `[3, null, 25, 25]` m/s pour un vent de 9 m/s : « 17 nœuds de NO, rafale lue plus faible que le vent, écartée » ; la force 10 lue n'est pas dite, ni l'heure manquante. Texte seulement (Comparaison) : le verdict de sécurité lit bien le maximum | 01 P6 ; CT-18 ; information fausse | VÉRIFIÉ (relecteur, trois variantes) ; RELU `src/app/v3/meteo-donnees.js:141` (`valides.length && r.every(fini)`) |
+| CT-81 | **CT-62 en partie : des positions écrites en clair dans une note sortent de l'export « sans coordonnées ».** « 48.12345 et -4.65432 », « lat 48.12345 lon -4.65432 », « 48.12345, -4.65432 m du phare » (le « m » est pris pour une unité), « 48,12345 -4,65432 h » ; un objet `{p, q}` sous des clés neutres ; un couple à deux décimales (environ 1 km) | aucune coordonnée personnelle exportée ; CT-45 | VÉRIFIÉ (relecteur) ; RELU `src/app/v3/journal.js:314` |
+
+### Défauts mineurs
+
+| N° | Défaut | Preuve |
+| --- | --- | --- |
+| CT-82 | CT-61 en partie : l'export « sans coordonnées » prend « s » et « e » minuscules pour des hémisphères (drapeau `i`) : « Poids 1.250, 2.500 et 3.000 kg » devient « Poid(position retirée)t 3.000 kg ». Le journal n'est pas touché | VÉRIFIÉ (relecteur) ; RELU `src/app/v3/journal.js:314` |
+| CT-83 | Preuves à l'heure réelle : MAP-03 (`bord-v3.mjs:432`, Carte sans heure fixée, reste de CT-73) et le test de CT-59 (`bord-v3.mjs:1418`, créneaux de marée du jour réel) peuvent changer d'un jour ou d'une heure à l'autre | INFÉRÉ (lu) |
+| CT-84 | `DangerVenir` (Home) lit `Date.now()` au lieu du `maintenant` de l'application ; écart de 5 min au plus, sans effet sur le verdict | INFÉRÉ. `src/app/v3/home.jsx:99` |
+| CT-85 | CT-66 en partie : à 390 px, la bulle de la Carte couvre encore des noms et une pastille voisins (légende et boutons bien masqués) | VÉRIFIÉ (relecteur). `controle4-preuve-bulle-noms-clair-390.png` |
+| CT-86 | Texte à 200 % à 320 px, Carte et Météo : zoom, vue d'ensemble, attribution et ligne de source passent sous la barre d'onglets au premier écran ; tout revient en faisant défiler | VÉRIFIÉ (relecteur). `controle4-preuve-commandes-carte-sous-onglets-texte200-clair-320.png`, `-sombre-` |
+| CT-87 | Météo en tempête, en ligne, 320 px : un groupe « +8 ! » reste sous l'alerte « Vent fort » de 0,5 à 1,2 s, puis la carte se recadre | VÉRIFIÉ (relecteur). `controle4-preuve-tempete-groupe-sous-alerte-clair-320.png`, `-sombre-` |
+| CT-88 | Hors ligne en tempête, liste d'un groupe : la tête « Pointe du Cap Coz » s'affiche « ≥ 20 au moins Faible · 20 min » sans dire à l'écran que sa météo n'a pas été lue (seul le nom lu à voix haute le dit) ; rien au vert | VÉRIFIÉ (relecteur) |
+| CT-89 | Texte à 200 % à 1 280 px : la rangée de filtres reste large de 464 px et coupe « Mes spots » alors qu'il reste de la place ; elle défile | VÉRIFIÉ (relecteur) |
+| CT-90 | `scripts/captures-v3.mjs` ne fait pas l'écran Grammage : la série de captures exigée (chaque écran, clair et foncé) est incomplète ; Grammage contrôlé en navigateur seulement | VÉRIFIÉ (session : aucune capture Grammage dans `captures-phase-10/`) |
+
+### À décider par Félix (une question à la fois, après celles déjà en file)
+
+- **Carte l'après-midi avant un coup de vent.** Félix a décidé de garder la journée entière sur la Carte (17 déc. 2026, 17 h 05), en acceptant « à vérifier » sur la Carte contre « Non recommandé » à Home. Le contrôle voit une conséquence plus large : à 15 h, coup de vent de force 9 annoncé de 16 h à minuit, la bulle propose « Meilleur moment 06:39–10:09 » (passé), sans « ! », et la légende dit « Sans « ! » : aucun danger connu » ; la Météo dit « Sécurité à 15:00 : non recommandé ». Preuve : `controle4-preuve-carte-bulle-sans-danger-apresmidi-reelles-clair-390.png`, `-sombre-`. Recommandation (INFÉRÉ) : garder la journée entière, mais marquer « ! » sur la Carte dès qu'un créneau en cours ou à venir du jour est « Non recommandé ». Question en file après celle du 18 déc. vers 1 h (spot sans horaire de marée) et celle des chevrons (CT-68).
+
+### Corrections de la session n° 6 rejouées
+
+| N° | État | Comment |
+| --- | --- | --- |
+| CT-54, CT-55 | tenus | hors ligne en tempête, 320 px, clair et foncé, Carte et Météo : chaque groupe en danger porte « ! » ; Carte « Tous 37 » = 5 + 32 ; reste CT-87 (passager, en ligne) |
+| CT-56 | tenu | 1 280 px à 200 % : aucun défilement horizontal, 6 onglets, attribution entière ; reste CT-89 |
+| CT-57 | tenu | contraste 7,5 sur #172B3A, 9,1 sur #0D1A25 (calcul) |
+| CT-58 | tenu | test et cinq variantes (cache ancien, trou qui se déplace, panne de 12 h 05, réponse vide, valeurs absurdes) |
+| CT-59 | tenu | Home, coup de vent l'après-midi, 320 et 390 px, deux thèmes, à 4 h et 10 h ; test à la date réelle (CT-83) |
+| CT-60 | en partie | CT-80 |
+| CT-61, CT-62 | en partie | CT-82, CT-81 |
+| CT-63 | tenu | fonction testée ; branchement de `main.jsx` lu, sans test |
+| CT-64, CT-65 | tenus | 20 000 entrées V2 tirées au hasard : aucune exception, chaque entrée reprise ou comptée |
+| CT-66 | en partie | CT-85 ; panneau Météo : CT-78 |
+| CT-67 à CT-71 | tenus | reste CT-88 pour la liste d'un groupe |
+| CT-72 | sans objet | lecture d'AC-P4-03 acceptée |
+| CT-73 | en partie | nom du mieux noté vu à 320 et 390 px (4 essais par thème) ; mesure encore à l'heure réelle (CT-83) |
+| CT-74 | non reprouvé | `perf-v3` vert ici ; ne tourne plus en CI (CT-75) |
+| Couleurs, slogan, « V2 », logo | tenus | aucun #9E4E1C ; un seul slogan ; logo sans filtre |
+
+### Les 13 critères
+
+| N° | Critère | Verdict | Raison |
+| --- | --- | --- | --- |
+| 1 | Exigences | NON | registre : 31 sur 82 (deux suites en échec, CT-76, CT-77) ; 76 sur 82 au contrôle n° 3 |
+| 2 | Tests d'acceptation | NON | AC-UX-03 et OFF-03 en échec (CT-76, CT-77) ; preuves à l'heure réelle (CT-83) |
+| 3 | Écrans | NON | 0 écart ouvert au registre, mais CT-78, CT-79, CT-85 à CT-89 ; captures Grammage absentes (CT-90) |
+| 4 | Accessibilité | NON | axe sans violation (7 écrans, 320 et 1 280 px, deux thèmes) ; CT-86, CT-89 |
+| 5 | Performance | NON PROUVÉ | `perf-v3` vert ici ; ne tourne plus en CI (CT-75), budget de la fiche non reprouvé |
+| 6 | Sécurité | NON | CT-78 (danger couvert), CT-81 (positions exportées) ; aucune règle assouplie, aucune donnée inconnue au vert |
+| 7 | Indicateurs | OUI | suite des indicateurs, code 0 |
+| 8 | Relecture indépendante | NON | faite ; 7 majeurs ouverts |
+| 9 | Rapport | NON | `PHASE-10.md` à refaire à la soumission |
+| 10 | Remarques de Félix | OUI | décisions du 16 et du 17 déc. appliquées ; question du 18 déc. vers 1 h sans réponse ; un point nouveau à lui soumettre |
+| 11 | Icône | OUI | `marque` 50/50 |
+| 12 | Couverture des spots | OUI | `couverture-v3` 6/6 ; `spots-v3` 1500/1500 |
+| 13 | Règle de qualité | NON | CI rouge sur trois commits (CT-75) ; sabotage 63/63 |
+
+### Non vérifié
+
+Services réels, justesse des marées face au SHOM, vrai fond de carte, téléphones réels, lecteur d'écran, Safari et Firefox, mode plein soleil, mode bateau au-delà des suites, chaque spot groupé (échantillon), cause de CT-75 en CI.
+
+### Ordre de correction proposé
+
+1. CT-75 (CI verte, `atteindre` vérifié, cause trouvée), CT-77, CT-76 : sans eux, rien n'est prouvé. 2. CT-78, CT-81, CT-79. 3. CT-80. 4. Mineurs, dont CT-90 (captures Grammage). 5. Suite complète, registre exécuté, CI verte sur le dernier commit, puis vérification séparée. Chaque correction avec un test qui échoue sans elle, en clair et en foncé. Estimation (INFÉRÉE) : 1 session de correction, 1 de vérification séparée, puis la soumission.
+
+---
+
 
 ## Contrôle n° 3 (18 déc. 2026, 4 h 01 à 6 h)
 
