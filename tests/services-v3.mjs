@@ -157,6 +157,8 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("cache d'1 h : aucun appel avant l'heure", s2.appels.length === 0);
   await OM.lireMeteo(pts, { fetch: s2.f, maintenantMs: N + 61 * 6e4, cache: c, attendre: async () => {} });
   t("cache d'1 h : relu après l'heure", s2.appels.length === 6);
+  const s3 = faux(); await OM.lireMeteo(pts, { fetch: s3.f, maintenantMs: N + 61 * 6e4 + 52 * 6e4, cache: c, margeMs: 10 * 6e4, attendre: async () => {} });
+  t("OFF-03 : relecture avec une marge : ce qui serait périmé dans les 10 minutes est relu avec le reste, tous les spots gardent le même âge (CT-07)", s3.appels.length === 6);
   const deux = await OM.lireMeteo([{ id: "a", lat: 48.301, lon: -4.5 }, { id: "b", lat: 48.302, lon: -4.5 }], { fetch: faux().f, maintenantMs: N });
   t("points de la même maille (0,01°) : une seule demande", deux.appels === 2 && deux.parId.a && deux.parId.b);
   const s4 = faux([503]);

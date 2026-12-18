@@ -209,7 +209,7 @@ function App() {
     const ids = new Set(Object.keys(meteo.series)), perime = [...ids].some((id) => aRelire(meteo.infos[id], maintenant));
     if (!perime || (essai.current.reseau === reseau && Date.now() - essai.current.at < 5 * 6e4 - 5000)) return;
     essai.current = { at: Date.now(), reseau };
-    meteoDesSpots(donnees.spots.map((x) => x.spot).filter((sp) => ids.has(sp.id)), { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => {
+    meteoDesSpots(donnees.spots.map((x) => x.spot).filter((sp) => ids.has(sp.id)), { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current, margeMs: 10 * 6e4 }).then((r) => {
       essai.current = { at: quotaJusqua(r), reseau }; setMeteo((x) => fusionner(x, r)); setMaintenant(Date.now()); });
   }, [meteo, donnees, enLigne, maintenant, reseau]);
   // Fiche ouverte sans position (adresse partagée, page rechargée) : le spot est montré quand même, sans temps de route (01 § 3, CT-15).

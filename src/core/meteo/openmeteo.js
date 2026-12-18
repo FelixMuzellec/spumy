@@ -144,14 +144,15 @@ export function cacheMemoire() {
  * La mer a son propre âge (`marineLe`) : un service en panne n'efface pas la houle connue, et il est redemandé seul à la lecture suivante,
  * sans attendre l'heure (`marineVueLe` : dernière réponse du service, même sans valeur au point ; 06 § 3, CT-34).
  * @param {{ id: string, lat: number, lon: number }[]} points
- * @param {{ fetch: Fetch, maintenantMs: number, cache?: Cache, signal?: AbortSignal, attendre?: (ms: number) => Promise<void> }} o
+ * @param {{ fetch: Fetch, maintenantMs: number, cache?: Cache, signal?: AbortSignal, attendre?: (ms: number) => Promise<void>, margeMs?: number }} o
  */
 export async function lireMeteo(points, o) {
   const cache = o.cache ?? cacheMemoire();
   /** @type {Map<string, { lat: number, lon: number }>} */
   const mailles = new Map();
   for (const p of points) if (fini(p.lat) && fini(p.lon)) mailles.set(cle(p), { lat: Number(p.lat.toFixed(2)), lon: Number(p.lon.toFixed(2)) });
-  const perimee = (/** @type {number | undefined} */ at) => at == null || o.maintenantMs - at >= VALIDITE_MS;
+  // `margeMs` : relire aussi ce qui le sera bientôt, pour que tous les spots d'un écran gardent le même âge (CT-07).
+  const perimee = (/** @type {number | undefined} */ at) => at == null || o.maintenantMs - at >= VALIDITE_MS - (o.margeMs ?? 0);
   const vueLe = (/** @type {MeteoPoint | undefined} */ v) => v?.marineVueLe ?? (v?.marine ? v.marineLe ?? v.recupereLe : undefined), merVue = (/** @type {string} */ k) => vueLe(cache.get(k)?.v);
   const aLire = [...mailles.entries()].filter(([k]) => perimee(cache.get(k)?.at)), mers = [...mailles.entries()].filter(([k]) => perimee(merVue(k)));
   /** @type {SpumyError[]} */

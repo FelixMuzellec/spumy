@@ -57,7 +57,7 @@ export async function trajetsIgn(spots, d, o) {
 
 /**
  * Météo des spots (Open-Meteo) → séries du moteur, indexées par spot. Âge et source gardés pour l'affichage.
- * @param {SpotV3[]} spots @param {{ fetch: any, maintenantMs: number, cache?: import("../../core/meteo/openmeteo.js").Cache, signal?: AbortSignal }} o
+ * @param {SpotV3[]} spots @param {{ fetch: any, maintenantMs: number, cache?: import("../../core/meteo/openmeteo.js").Cache, signal?: AbortSignal, margeMs?: number }} o
  */
 export async function meteoDesSpots(spots, o) {
   const r = await lireMeteo(spots.map((s) => ({ id: s.id, lat: s.lat, lon: s.lon })), o);
