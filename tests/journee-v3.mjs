@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, prochainCreneau, raisonRang } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, prochainCreneau, raisonRang, vigilanceFigee } from "../src/app/v3/journee.js";
 import { raisonAVerifier } from "../src/app/presentation/index.js";
 import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
 import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
@@ -202,6 +202,12 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const calme = serieOpenMeteo({ principal: { ...r, hourly: { ...r.hourly, wind_speed_10m: col(4, 4), wind_gusts_10m: col(6, 6) } }, poste: un, recupereLe: m12 }), vus = /** @type {any[]} */ ([]);
   const w = jour({ series: { [un.id]: calme }, vigilanceDe: (/** @type {any} */ s, /** @type {any} */ c) => { vus.push([s.id, c.debutMs, c.finMs]); return c.debutMs < Date.parse(`${J0}T00:00:00Z`) ? { lue: true, couleur: "orange" } : { lue: false, couleur: null }; } });
   t("SEC-03 : la vigilance est demandée pour chaque créneau, avec ses heures, et compte dans celui-là seulement (CT-42)", vus.length === w.creneaux.length && vus.every(([, a, b]) => b > a) && w.creneaux.every((c) => c.ev.securite.raisons.some((x) => x.regle === "vigilance" && x.etat === "DANGER") === /** @type {number} */ (c.debutMs) < Date.parse(`${J0}T00:00:00Z`)), JSON.stringify(vus));
+}
+// ——— Contrôle n° 3 (18 déc. 2026) : note figée au départ d'une sortie, créneau qui passe minuit (CT-63) ———
+{
+  const carte = { jour: "2026-12-18", produiteLe: "2026-12-18T05:00:00Z", departements: { 29: { vent: 1, vagues: 1 } } }, spot = { id: "x", lat: 48.39, lon: -4.49, departement: "29" }, ms = Date.parse("2026-12-18T20:00:00Z");
+  const nuit = { debutMs: Date.parse("2026-12-18T22:30:00Z"), finMs: Date.parse("2026-12-19T01:30:00Z") }, soir = { debutMs: Date.parse("2026-12-18T19:00:00Z"), finMs: Date.parse("2026-12-18T21:00:00Z") }, f = vigilanceFigee(carte, "depart", ms);
+  t("SEC-03, JRN-06 : note figée au départ : un créneau qui passe minuit n'a pas la vigilance du seul premier jour ; un créneau du soir garde la sienne ; après coup, jamais celle d'aujourd'hui (CT-63)", f(spot, nuit).lue !== true && f(spot, soir).lue === true && vigilanceFigee(carte, "archive", ms)(spot, soir).lue !== true, JSON.stringify([f(spot, nuit), f(spot, soir)]));
 }
 // ——— Corrections du contrôle du 16 déc. 2026 : contrainte de marée (CT-14), jours et minuit (CT-25) ———
 {

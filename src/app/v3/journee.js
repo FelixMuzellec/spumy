@@ -6,6 +6,7 @@ import { classer, evaluerJournee } from "../../bord/v3/index.js";
 import { noteAjustee } from "../../bord/v3/ajustement.js";
 import { PROCHE_MIN, TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
 import * as A from "../presentation/index.js";
+import { vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
 
 /** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
 /** @typedef {import("../../bord/v3/meteo.js").Serie} Serie */
@@ -54,6 +55,12 @@ const ORDRE_RAISONS = ["fermeture", "vigilance", "vent", "houle", "courant", "is
 export const raisonsDanger = (c) => (c && enDanger(c) ? [...new Set(c.ev.securite.raisons.filter((x) => x.etat === c.ev.securite.etat).map((x) => A.raisonAVerifier(x.texte)))] : []);
 /** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier : jamais tus (SEC-04, CT-35). @param {VueSpot} v @param {number} ms */
 export const dangersAVenir = (v, ms) => (v.etat === "DANGER" || v.etat === "BLOCKED" ? [] : v.creneaux.filter((c) => enDanger(c) && (c.finMs ?? Infinity) > ms));
+
+/**
+ * Vigilance de la note figée au départ d'une sortie (JRN-06) : celle de chaque créneau, sur ses deux jours quand il passe minuit, comme à l'écran ;
+ * pour une sortie notée après coup, jamais celle d'aujourd'hui (CT-63). @param {any} carte @param {"depart" | "archive"} origine @param {number} ms
+ */
+export const vigilanceFigee = (carte, origine, ms) => (/** @type {any} */ spot, /** @type {any} */ c) => (origine === "depart" && c ? vigilanceCreneau(carte, spot, ms, c) : vigilanceDe(origine === "depart" ? carte : null, spot, ms));
 
 /** Créneau retenu par le moteur (celui du résumé), sinon le premier. @param {{ creneaux: CreneauEvalue[], resume: { fenetre: string | null } }} j */
 const retenuDe = (j) => j.creneaux.find((c) => c.creneau === j.resume.fenetre) ?? null;
