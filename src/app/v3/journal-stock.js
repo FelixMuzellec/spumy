@@ -58,11 +58,11 @@ export function modifier(f) {
 }
 /** Contenu enregistré, sans contrôle ni changement (écran d'erreur, CT-33) ; null s'il n'y en a pas. @returns {Promise<any>} */
 export const lireBrut = () => transaction("readonly", (m, rendre) => { const r = m.get(CLE); r.onsuccess = () => rendre(r.result ?? null); });
-/** Ouvre le journal et y ajoute les sorties du journal actuel qui n'y sont pas. @returns {Promise<{ etat: Etat, reprises: number, illisibles: string[] }>} */
+/** Ouvre le journal et y ajoute les sorties du journal actuel qui n'y sont pas. @returns {Promise<{ etat: Etat, reprises: number, illisibles: string[], ecartees: number }>} */
 export async function charger() {
-  const textes = textesActuels(); let reprises = 0, illisibles = /** @type {string[]} */ ([]);
-  const etat = await modifier((e) => { if (/** @type {any} */ (e).repriseArretee) return e; const r = reprendreV2(e, textes); reprises = r.ajoutees; illisibles = r.illisibles; return r.etat; });
-  return { etat, reprises, illisibles };
+  const textes = textesActuels(); let reprises = 0, ecartees = 0, illisibles = /** @type {string[]} */ ([]);
+  const etat = await modifier((e) => { if (/** @type {any} */ (e).repriseArretee) return e; const r = reprendreV2(e, textes); reprises = r.ajoutees; illisibles = r.illisibles; ecartees = r.ecartees; return r.etat; });
+  return { etat, reprises, illisibles, ecartees };
 }
 
 /** Photo d'une prise, réduite (1 600 px de côté, 1 Mo au plus) ; rend son identifiant. @param {File} fichier */

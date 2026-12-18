@@ -273,9 +273,9 @@ export function ApresSorties({ etat, v, demarrer, enCours }) {
 
 /**
  * Onglet Journal. @param {{ etat: J.Etat | null, erreur: string, dit: string, agir: (f: (e: J.Etat, ms: number) => J.Etat, message: string) => Promise<boolean>, spots: { id: string, nom: string }[],
- *   demarrer: (spotId: string | null) => void, passee: (spotId: string, ms: number) => Promise<any>, enLigne: boolean, nommer: (nom: string) => void, reprises: number, illisibles: string[], recharger: () => void }} p
+ *   demarrer: (spotId: string | null) => void, passee: (spotId: string, ms: number) => Promise<any>, enLigne: boolean, nommer: (nom: string) => void, reprises: number, illisibles: string[], ecartees?: number, recharger: () => void }} p
  */
-export function Journal({ etat, erreur, dit, agir, spots, demarrer, passee, enLigne, nommer, reprises, illisibles, recharger }) {
+export function Journal({ etat, erreur, dit, agir, spots, demarrer, passee, enLigne, nommer, reprises, illisibles, ecartees = 0, recharger }) {
   const [spot, setSpot] = useState(/** @type {string | null} */ (null)), [forme, setForme] = useState(""), [ouverte, setOuverte] = useState(/** @type {string | null} */ (null)), [aDire, setADire] = useState(/** @type {string | null} */ (null)), [nom, setNom] = useState(""), [combien, setCombien] = useState(20);
   const ms = Date.now(), choix = spot ?? spots[0]?.id ?? "";
   if (!etat) return <div className="screen"><h1>Journal</h1>{erreur ? <div className="card zone-verify" role="alert"><b>Journal illisible pour l'instant</b><p>{erreur} Rien n'a été effacé ni écrit.</p><button className="btn" onClick={recharger}>Réessayer</button></div> : <p className="meta" role="status">Lecture du journal…</p>}</div>;
@@ -297,6 +297,7 @@ export function Journal({ etat, erreur, dit, agir, spots, demarrer, passee, enLi
       {(sauver > 0 || !enLigne) && <p className="meta sauv-v3">{sauver ? `${s_(sauver, "sortie")} à sauvegarder : ${sauver > 1 ? "elles sont" : "elle est"} sur cet appareil ; exporte ton journal pour en garder une copie.` : "Hors ligne : le journal fonctionne sans réseau."}</p>}
       {reprises > 0 && <p className="card meta" role="status">{s_(reprises, "sortie")} de l'application actuelle reprise{reprises > 1 ? "s" : ""} ici, sans rien lui enlever.</p>}
       {illisibles.length > 0 && <p className="card zone-verify" role="alert">Un journal de l'application actuelle est illisible : il n'a pas été repris, et rien n'y a été changé.</p>}
+      {ecartees > 0 && <p className="card zone-verify ecartees-v3" role="alert">{s_(ecartees, "sortie")} de l'application actuelle illisible{ecartees > 1 ? "s" : ""} : non reprise{ecartees > 1 ? "s" : ""} ici, et rien n'y a été changé.</p>}
       {(etat.illisibles?.length ?? 0) > 0 && <p className="card zone-verify illisibles-v3" role="alert">{s_(etat.illisibles?.length ?? 0, "entrée")} illisible{(etat.illisibles?.length ?? 0) > 1 ? "s" : ""}, mise{(etat.illisibles?.length ?? 0) > 1 ? "s" : ""} à part : rien n'est effacé, tout reste dans ta sauvegarde.</p>}
       <Face etat={etat} />
       {liste.length === 0 ? <p className="meta">Aucune sortie pour l'instant.</p> : <ul className="list sorties-v3">{liste.slice(0, combien).map((s) => <Ligne key={`${s.id}:${s.version}`} s={s} moi={etat.pecheur.id} agir={agir} ouverte={ouverte === s.id} ouvrir={setOuverte} ms={ms} spots={spots} />)}</ul>}

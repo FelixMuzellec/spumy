@@ -244,10 +244,10 @@ export function instantParis(jour, heure) {
 /** Entrée BORD du journal actuel → V3 ; sans nombre de prises : résultat inconnu, jamais une bredouille. @param {string} guide @param {any} e @param {Etat} etat @returns {Entree | null} */
 function depuisV2Bord(guide, e, etat) {
   if (!e || typeof e !== "object" || !e.date || e.deleted) return null;
-  const n = nombreOuNul(e.fish), h = nombreOuNul(e.duree), t = instantParis(e.date, e.heure) ?? instantParis(e.date, "12:00");
+  const n = nombreOuNul(e.fish), d = nombreOuNul(e.duree), h = d != null && d > 0 && d <= 24 ? d : null, t = instantParis(e.date, e.heure) ?? instantParis(e.date, "12:00"); // durée absurde (« 1e10 ») : inconnue, jamais une date impossible (CT-65)
   if (t == null) return null;
   const entier = n != null && Number.isInteger(n) && n >= 0;
-  return { ...entree(etat, { debut: iso(t) }, t, () => 0), id: `v2-${guide}-${e.id}`, spotId: e.spotId != null ? String(e.spotId) : null, zone: String(e.spotName ?? e.spotId ?? ""), fin: iso(t + (h && h > 0 ? h * 36e5 : 0)), effortMin: h && h > 0 && h <= 24 ? h * 60 : null,
+  return { ...entree(etat, { debut: iso(t) }, t, () => 0), id: `v2-${guide}-${e.id}`, spotId: e.spotId != null ? String(e.spotId) : null, zone: String(e.spotName ?? e.spotId ?? ""), fin: iso(t + (h ? h * 36e5 : 0)), effortMin: h ? h * 60 : null,
     nombre: entier ? n : null, bilanConfirme: entier, issue: entier ? (n > 0 ? "capture" : "sans_capture") : "resultat_inconnu", leurres: e.lure ? [String(e.lure)] : [], notes: String(e.note ?? ""), conditions: { prevues: null, observees: e.cond ?? null }, aSauvegarder: false, origineV2: e };
 }
 /** Sortie en bateau du journal actuel → V3, gardée à part (mode BATEAU). @param {any} e @param {Etat} etat @returns {Entree | null} */
@@ -264,7 +264,7 @@ function depuisV2Bateau(e, etat) {
  * en bateau ne se corrige que là-bas : corrigée ou supprimée depuis, elle l'est aussi ici (CT-43). @param {Etat} etat @param {Record<string, string | null>} textes
  */
 export function reprendreV2(etat, textes) {
-  const connus = new Set(etat.sorties.map((s) => s.id)), ajout = [], illisibles = [];
+  const connus = new Set(etat.sorties.map((s) => s.id)), ajout = [], illisibles = []; let ecartees = 0; // sorties refusées une à une, comptées (CT-64)
   const bateau = new Map(etat.sorties.filter((s) => s.mode === "BATEAU" && !s.importeDe).map((s) => [s.id, s])), refaites = /** @type {Map<string, Entree | null>} */ (new Map());
   const spotsConnus = new Set([...etat.spots.map((s) => s.id), ...(etat.spotsRetires ?? [])]), spots = [];
   for (const [cle, texte] of Object.entries(textes)) {
@@ -278,10 +278,14 @@ export function reprendreV2(etat, textes) {
       if (e.deleted === true) refaites.set(a.id, null);
       else if (JSON.stringify(e) !== JSON.stringify(a.origineV2)) { const s = depuisV2Bateau(e, etat); if (s) refaites.set(a.id, { ...s, pecheur: a.pecheur, version: a.version + 1 }); }
     }
-    for (const e of l) { const s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); if (s && !connus.has(s.id) && sortieLue(s)) { connus.add(s.id); ajout.push(s); } }
+    for (const e of l) {
+      let s = null; try { s = cle === "bar:offshore:trips" ? depuisV2Bateau(e, etat) : depuisV2Bord(guide, e, etat); } catch { s = null; }
+      if (s && connus.has(s.id)) continue;
+      if (s && sortieLue(s)) { connus.add(s.id); ajout.push(s); } else if (e && typeof e === "object" && !e.deleted) ecartees++; // ni reprise ni perdue en silence
+    }
   }
   const gardees = refaites.size ? etat.sorties.flatMap((s) => { const r = refaites.get(s.id); return r === undefined ? [s] : r ? [r] : []; }) : etat.sorties;
-  return { etat: ajout.length || spots.length || refaites.size ? { ...etat, sorties: [...gardees, ...ajout], spots: [...etat.spots, ...spots] } : etat, ajoutees: ajout.length, spots: spots.length, illisibles };
+  return { etat: ajout.length || spots.length || refaites.size ? { ...etat, sorties: [...gardees, ...ajout], spots: [...etat.spots, ...spots] } : etat, ajoutees: ajout.length, spots: spots.length, illisibles, ecartees };
 }
 
 // ——— Export, import, effacement (P9, P12) ———
