@@ -277,3 +277,9 @@ Prochaine action d'avant :
   - CI : `perf-v3` échouait (photo d'en-tête comptée deux fois avec « no-store ») ; mesure refaite avec l'en-tête de cache de GitHub Pages, et un test refuse tout fichier téléchargé deux fois ;
   - type de côte (régime du moteur) : lecture corrigée. Le texte entier était lu au lieu du type (« Locmaria » pris pour une ria, une plage voisine changeant une roche en plage) : sept postes revenus au bon type (Agon, Kerjean, Lostmarc'h, Arzic, île Percée, la Moulière, Penvins), le Grand Bé lu comme une roche ; Landévennec et la Torche gardent leur type V2, écrit dans la fiche (`environment.milieu.valeur`). Test : les 66 spots V2 ont le type de la V2, sauf six postes de rade en question ;
   - sessions avancées par Félix (12 h 02) consignées.
+
+## Phase 10 : contrôle n° 1 et corrections du 17 déc. (déplacé tel quel le 18 déc. 2026)
+
+- **Conformité — session de fin n° 3 (contrôle, 16 déc. 2026, 22 h 05)** : aucune source de l'application modifiée ; suite complète, registre exécuté, captures claires et foncées, deux relectures séparées contre-vérifiées ; rapport de contrôle écrit, 10 écarts d'écran ouverts au registre.
+
+- **Sessions de fin du 17 déc. 2026, n° 1 et n° 2 (correction)** : CT-01 à CT-31 corrigés ; décisions de Félix du 17 déc. appliquées (10 h 02, 10 h 14, 10 h 30, 10 h 34, 11 h 06, 13 h 47) ; 10 h 02 avec une limite à 320 px, dite au rapport. Registre : 0 écart d'écran ouvert.

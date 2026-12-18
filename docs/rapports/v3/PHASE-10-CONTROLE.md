@@ -107,6 +107,31 @@ Services réels, justesse des marées face au SHOM, fréquence réelle des séri
 
 ---
 
+### Réponses (session de fin n° 6, 18 déc. 2026, 9 h 01)
+
+Chaque correction de l'application a un test qui échoue sans elle (échec constaté avant la correction, en clair et en foncé). Les 6 écarts d'écran ouverts au registre sont fermés avec leur test (`data/specifications-v3/ecarts-ecrans-phase-10.json`).
+
+| N° | Correction | Commit | Preuve |
+| --- | --- | --- | --- |
+| CT-54, CT-55 | Hors ligne en tempête : un groupe porte « ! » dès qu'il contient un danger avéré ; cadrage qui laisse chaque spot dans la partie libre | `b03752c` | `bord-v3` |
+| CT-57 | Signe « ! » en thème foncé : marine sur rose, contraste 7,5 | `bd1b6fc` | `bord-v3` |
+| CT-58 | Houle : chaque heure garde son âge ; seule l'heure de plus de 12 h redevient inconnue | `9a31e08` | `services-v3` |
+| CT-59 | Home : créneaux « non recommandé » à venir du n° 1 au premier écran, avec heures et raison | `8ebbddf` | `bord-v3` |
+| CT-74 | Fiche ouverte à son adresse sans charger la carte (52 Ko) | `1176a04` | `perf-v3` |
+| CT-56 | Ordinateur, texte doublé : onglets à la ligne ; T-ACC-03 à 1 280 px | `3fd9f0e` | `acces-v3` |
+| CT-60 | Rafale plus faible que le vent : dite écartée, raison exacte | `4ae6009` | `moteur-bord-v3`, `presentation-v3` |
+| CT-61, CT-62 | Export sans coordonnées, sans perte des autres champs | `0dee9a7` | `journal-v3` |
+| CT-63 | Note figée au départ : vigilance de chaque créneau, sur ses deux jours | `054b0f5` | `journee-v3` |
+| CT-64, CT-65 | Reprise du journal : sortie refusée comptée et dite ; durée absurde sans blocage | `2cd2d02` | `journal-v3` |
+| CT-66 | Bulle : boutons et légende couverts masqués tant qu'elle est ouverte | `a9c4494` | `bord-v3` |
+| CT-67 | Bulle en texte doublé : « Fiche » sur un pied opaque | `b09be42` | `bord-v3` |
+| CT-68 | 48 px au doigt en largeur aussi : bouton de position à 320 px, « Monter » et « Descendre » de Profil ; chevrons de la barre d'onglets devenus de simples signes, transparents aux touchers (la barre défile au doigt, à la souris et au clavier) | `76d4e48` | `acces-v3` (AC-UX-03 en hauteur et en largeur, 320 px clair et foncé, 390 px, 1 280 px foncé) |
+| CT-69 | Ordinateur : marge basse de défilement (barre du bas) réservée au téléphone ; ouvrir la légende à la souris ou au clavier laisse la page en place | `a947565` | `acces-v3` (clair et foncé) |
+| CT-70 | Courbe de marée : heures à 13 px × taille du texte / 16, à toute largeur (avant : 9 px à 320 px, 41 px à l'ordinateur) ; quand les heures des pleines ou basses mers ne tiennent plus côte à côte, elles passent sous le dessin en texte ordinaire | `a947565` | `acces-v3` (320 px, clair et foncé, texte normal et à 200 % : taille, cadre, aucun chevauchement) |
+| CT-71 | Liste d'un groupe : un spot marqué « ! » dit « Non recommandé » une fois, avec sa raison (sur la Météo : « à HH:00 », l'heure affichée) ; fond opaque, boutons couverts masqués, liste au-dessus de l'attribution du fond | `a56745c` | `bord-v3` (Carte et Météo hors ligne en tempête, clair et foncé) |
+| CT-72 | **Sans objet, rien changé.** 01 AC-P4-03 et 07 T-MAP-03 : « La bulle ne contient que : distance, sorties et poissons, meilleur moment, note ». 04 § 4 met « Prudence » sur les cartes (de Home) et la fiche, pas dans la bulle ; le « ! » d'un danger avéré y reste (AP-09) | — | lecture des spécifications (VÉRIFIÉ) |
+| CT-73 | Cause INCONNUE : 56 reprises de la même mesure sans échec (24 heures d'une journée ; 3 h à 5 h UTC du 18 déc. de 5 en 5 min ; 8 sous un processeur ralenti 4 à 10 fois, après un aller-retour de filtre). Cause plausible (INFÉRÉ) : cadrage encore en mouvement. La mesure attend désormais la carte posée (deux lectures identiques à 300 ms) et, en cas d'échec, écrit les pastilles en cause et l'heure | `30f3687` | `bord-v3` ; à surveiller au contrôle suivant |
+
 ## Contrôle n° 2 (17 déc. 2026, 18 h 01 à 19 h 10)
 
 **Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de CT-01 à CT-31 tiennent, sauf CT-19 (texte doublé), tenu en partie. Le contrôle trouve 8 défauts nouveaux : 2 bloquants et 6 majeurs, un point de sécurité à décider par Félix et 12 mineurs. Étape suivante : correction.
