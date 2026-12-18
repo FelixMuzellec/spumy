@@ -467,7 +467,11 @@
         "docs/rapports/v3/captures-phase-10/controle3-preuve-texte-200-clair-home-1280.png",
         "docs/rapports/v3/captures-phase-10/controle3-preuve-texte-200-sombre-carte-1280.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/acces-v3.mjs",
+        "aucun texte coupé, hors de l'écran ou hors de son cadre sur les"
+      ]
     },
     {
       "ecran": "Carte et Météo, thème foncé",

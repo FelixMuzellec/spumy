@@ -87,7 +87,7 @@ for (const [w, h] of [[320, 568], [390, 844], [1280, 800]]) {
 
 // T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement
 // doublé par le réglage de taille du navigateur (Page.setFontSizes), comme le fait la personne (CT-19) : rétrécir l'écran n'agrandit rien.
-for (const [nom, vue, grand] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true]]) {
+for (const [nom, vue, grand] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true], ["texte à 200 %, 1 280 px", { width: 1280, height: 800 }, true]]) { // 1 280 px : la page défilait de 628 px (CT-56)
   const { ctx, page, fiche } = await ouvrir({ vue, csp: false, grand });
   if (!grand) await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }" });
   const ko = [], tailles = [];
@@ -103,6 +103,7 @@ for (const [nom, vue, grand] of [["espacement 1.4.12", { width: 390, height: 844
         const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); if (b.width < 2) continue;
         const c = x.closest(".pop6, .panel6, .badge, .card, .btn, .chip, .rule6, .legend6, .heroc6, .rc-body, .res6 li")?.getBoundingClientRect(); if (c && (b.right > c.right + 2 || b.left < c.left - 2)) l.push(`sort de son cadre : ${dit}`);
         const q = x.closest(".pop6, .panel6"), y = q && x.closest(".btn"); if (y && y.getBoundingClientRect().bottom > document.querySelector(".mapwrap6").getBoundingClientRect().bottom) l.push(`hors de la carte : ${dit}`); }
+      const at = document.querySelector(".page-carte .attrib")?.getBoundingClientRect(); if (W >= 1024 && at && at.width > 0 && (at.bottom > innerHeight + 1 || at.top < 0)) l.push("attribution du fond hors de l'écran"); // ordinateur : la carte tient à l'écran (CT-56)
       const nom = document.querySelector(".hdr6 .word6"), mode = document.querySelector(".hdr6 .mode6"); if (nom && mode && nom.getBoundingClientRect().width > 0 && nom.getBoundingClientRect().right > mode.getBoundingClientRect().left) l.push("SPUMY caché sous la bascule");
       for (const x of document.querySelectorAll("main :is(p, li, h1, h2, h3, b, span, a, button, label, summary, th, td), .hdr6 a")) {
         const c = getComputedStyle(x), b = x.getBoundingClientRect(), dit = x.textContent.trim().slice(0, 30);
