@@ -14,6 +14,10 @@ const propre = (f) => git("status", "--porcelain", "--", f).trim() === "";
 // La construction ne doit rien changer aux fichiers publiés : on compare l'état Git avant et après (ce qui était déjà
 // modifié avant la commande n'est pas compté).
 const avant = git("status", "--porcelain");
+// Machine au repos (Félix, 18 déc. 2026, 9 h 38 ; scripts/environnement.mjs) : un navigateur déjà lancé fausse les temps
+// mesurés et a déjà fait échouer la suite (contrôle n° 3 de la phase 10). On le dit en tête, sans rien arrêter.
+const occupes = spawnSync("pgrep", ["-f", "chrom(e|ium).*--(headless|type=renderer)"], { encoding: "utf8" }).stdout?.trim().split("\n").filter(Boolean).length ?? 0;
+if (occupes) console.log(`! machine chargée : ${occupes} processus de navigateur déjà en cours ; temps mesurés et suite complète non probants tant qu'ils tournent`);
 const SUITES = [
   ["construction sans écart", "npm run -s build >/dev/null && git status --porcelain", false, (sortie) => sortie.split("\n").filter((l) => l.trim() && !avant.includes(l) && !l.endsWith("prototype/app.js")).length === 0],
   ["npm test (lint, couches, données, pare-feux, sabotage, unitaires, e2e…)", "npm test", true],
