@@ -59,7 +59,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 6. Après un changement de source ou de données : `node scripts/ecarts.mjs`, puis `--executer` dans le dépôt une fois tout commité (environ 22 min, machine au repos ; l'empreinte compte `data/`), jamais avec un `node_modules` en lien. `tests/contrat-ign.mjs` échoue ici : le réseau de la session refuse l'IGN ; la CI le mesure. Pas de suite complète pendant qu'un relecteur utilise un navigateur.
 Rien publié ; ni phase 11, ni fusion dans `main`.
 
-**Planification** : la session suivante (18 déc. 2026, 19 h 01) n'a pas pu être planifiée par la session n° 7 (création d'une tâche planifiée refusée sans l'accord de Félix dans la conversation) ; demande faite à Félix de dire quand reprendre (point 6, troisième cas).
+**Planification** : session suivante non planifiée (création refusée sans accord de Félix) ; Félix doit dire quand reprendre.
 
 - **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, puis un lien `headless_shell` vers `chrome-headless-shell`, pas vers le fichier de licence). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
 
