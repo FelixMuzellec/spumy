@@ -67,6 +67,7 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 /* Décision de Félix (11 déc. 2026) : « ! » seulement pour un danger avéré sur la carte ; cartes « non vérifié » sur Home. */
 .ring .badge-warn.bang { background: var(--danger-ink); font: 800 14px/1 var(--font-ui, inherit); }
 .legend6 .bang-lg { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--danger-ink); color: #fff; font-size: 12px; }
+:root[data-theme="dark"] .ring .badge-warn, :root[data-theme="dark"] .legend6 .bang-lg { color: var(--bg-app); }   /* signe « ! » lisible en thème foncé : marine sur rose, contraste 7,5 (blanc : 1,94 ; CT-57) */
 .nv-tete { margin-top: var(--sp-3); }
 .rc-nv { font-weight: 700; }
 .carte-v3 .mapwrap6 { overflow: clip; } /* pastilles au bord de la vue : jamais de défilement horizontal */

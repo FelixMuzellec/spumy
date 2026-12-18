@@ -1390,6 +1390,16 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   await ctx.close();
 }
 
+// Signe « ! » de danger lisible dans les deux thèmes, sur la carte et dans la légende (WCAG 1.4.3, AC-UX-04, CT-57).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#carte", tempete: () => true }); await geolocaliser(page); await page.waitForSelector(".mk6 .bang", { timeout: 20000 }); await page.waitForTimeout(400);
+  await page.click(".lg-btn"); await page.waitForSelector(".legend6 .bang-lg"); await page.waitForTimeout(200);
+  const r = await page.evaluate(() => { const lum = (x) => { const [r, v, b] = x.match(/[\d.]+/g).slice(0, 3).map(Number).map((k) => ((k /= 255) <= 0.04045 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * v + 0.0722 * b; }, ratio = (e) => { const c = getComputedStyle(e), a = lum(c.color), b = lum(c.backgroundColor); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; };
+    return { carte: [...document.querySelectorAll(".mk6 .bang")].map(ratio), legende: ratio(document.querySelector(".legend6 .bang-lg")) }; });
+  t(`WCAG 1.4.3, AC-UX-04, thème ${scheme === "light" ? "clair" : "foncé"} : le signe « ! » de danger a un contraste de 4,5 au moins, sur la carte et dans la légende (CT-57)`, r.carte.length > 0 && r.carte.every((x) => x >= 4.5) && r.legende >= 4.5, JSON.stringify(r));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `signe-danger-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); await ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);
