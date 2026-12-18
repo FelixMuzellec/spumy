@@ -1400,6 +1400,22 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   if (CAP) await page.screenshot({ path: path.join(CAP, `signe-danger-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); await ctx.close();
 }
 
+// Coup de vent l'après-midi, Home ouvert le matin : le créneau « non recommandé » à venir du spot n° 1, son heure et sa raison, au premier écran
+// et sur sa carte, comme dans sa fiche (04 § 4, AC-P1-08, SEC-01, CT-59).
+for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, height: 844 }], ["320 × 568", PETIT]])) for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), nomT = scheme === "light" ? "clair" : "foncé";
+  const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, scheme, heure: d + 3 * 36e5, tempete: (ms) => ms >= d + 12 * 36e5 && ms <= d + 21 * 36e5 });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
+  const h = await page.evaluate(() => { const un = document.querySelector(".heroc6 .un6"), dv = [...document.querySelectorAll(".heroc6 .danger-venir")], c = document.querySelector("article.rc"), r = dv[0]?.getBoundingClientRect();
+    return { id: decodeURIComponent((un?.getAttribute("href") ?? "").replace("#spot=", "")), hero: dv.map((e) => e.textContent), vu: !r || r.bottom <= innerHeight - 60, carte: c?.querySelector(".rc-name a")?.getAttribute("href") === un?.getAttribute("href") ? [...c.querySelectorAll(".danger-venir")].map((e) => e.textContent) : null }; });
+  await aller(page, `spot=${h.id}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const f = await page.$$eval(".fiche-v3 .danger-venir", (l) => l.map((e) => e.textContent));
+  const heures = (l) => l.flatMap((x) => x.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []);
+  t(`04 § 4, AC-P1-08, SEC-01 Home ${nom}, thème ${nomT} : coup de vent l'après-midi : le créneau « non recommandé » à venir du n° 1, son heure et sa raison, au premier écran et sur sa carte, comme dans la fiche (CT-59)`,
+    f.length > 0 && JSON.stringify(heures(h.hero)) === JSON.stringify(heures(f)) && h.hero.every((x) => /non recommandé/i.test(x) && /force \d/i.test(x)) && h.vu && (h.carte === null || JSON.stringify(heures(h.carte)) === JSON.stringify(heures(f))), JSON.stringify({ ...h, f }));
+  if (CAP && nom === "390 × 844") { await aller(page, "home", 700); await page.screenshot({ path: path.join(CAP, `home-coup-de-vent-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); }
+  t(`Home, coup de vent ${nom}, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
-import { prochainCreneau, raisonRang } from "./journee.js";
+import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger } from "./journee.js";
 import { Icon } from "./icones.jsx";
 
 // ——— Home ———
@@ -93,11 +93,19 @@ export function Champ({ pos, ouvrirPosition }) {
   );
 }
 
+/** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier, sur une ligne : jamais tus sur Home quand la fiche les dit
+ * (04 § 4, SEC-01, CT-59 ; même liste que la fiche, `dangersAVenir`). */
+export function DangerVenir({ v }) {
+  const l = dangersAVenir(v, Date.now()); if (!l.length) return null;
+  const raisons = [...new Set(l.flatMap((c) => raisonsDanger(c).map((r) => r.replace(/ à \d\d:\d\d$/, ""))))];
+  return <p className="danger-venir dv-court"><Icon name="stop" size={18} /><span><b>Non recommandé</b> {l.map((c, i) => <span key={c.creneau}>{i ? ", " : ""}<span className="num nowrap">{c.creneau}</span></span>)}{raisons.length ? ` : ${raisons.map((r) => r[0].toLowerCase() + r.slice(1)).join(" ; ")}` : ""}.</span></p>;
+}
+
 /** Premier spot au premier écran (AC-P1-08, CT-10) : son nom et son libellé de sécurité sous la phrase, sans défiler. Jamais d'heure pour un spot non vérifié (AP-09). */
 function Premier({ j, aller }) {
   const v = j.verifies[0] ?? j.candidats[0]; if (!v) return null;
   const nv = !j.verifies.length;
-  return <a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span><EtatSpot v={v} nonVerifie={nv} /></a>;
+  return <><a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span><EtatSpot v={v} nonVerifie={nv} /></a><DangerVenir v={v} /></>;
 }
 /** État de sécurité d'un spot proposé, le même partout à Home : son statut, ou « Non vérifié » quand rien n'est connu contre lui (04 § 4). */
 function EtatSpot({ v, nonVerifie }) {
@@ -131,6 +139,7 @@ function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
         <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">Non vérifié</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
         {nonVerifie ? <span className="rc-meta">Non vérifié : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
           : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
+        <DangerVenir v={v} />
         {raison && <span className="rc-meta rc-raison">{raison}.</span>}
         <div className="rc-act"><a className="btn small" href={`#carte=${encodeURIComponent(v.id)}`} aria-label={`${v.nom} sur la carte`}><Icon name="map" size={18} />Sur la carte</a>
           {autre && <a className="btn small" href={`#comparer=${encodeURIComponent(`${v.id},${autre.id}`)}`} aria-label={`Comparer ${v.nom} à ${autre.nom}`}>Comparer</a>}</div>

@@ -222,6 +222,8 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .un6 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; min-height: 48px; color: inherit; text-decoration: none; font: 500 16px/1.25 var(--font-text); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .un6 > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
 .un6 .badge { text-shadow: none; }
+.danger-venir .nowrap { white-space: nowrap; }
+.heroc6 .danger-venir { text-shadow: none; text-align: left; font: 500 14px/1.35 var(--font-text); padding: 8px 10px; margin: 2px 0 0; } .rc-body .danger-venir { font-size: 14px; padding: 8px 10px; }   /* créneaux non recommandés à venir du spot (CT-59) */
 @media (max-width: 1023px) and (max-height: 700px) {
   .htop6.connu { gap: 10px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
   .htop6.connu .hbrand6 { margin-bottom: 0; }

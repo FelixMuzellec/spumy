@@ -491,7 +491,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle3-preuve-home-coup-de-vent-clair-390.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "coup de vent l'après-midi : le créneau « non recommandé » à venir du n° 1, son heure et sa raison, au premier écran et sur sa carte, comme dans la fiche (CT-59)"
+      ]
     },
     {
       "ecran": "Carte, bulle en texte doublé",
