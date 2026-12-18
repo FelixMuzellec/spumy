@@ -4,7 +4,7 @@
 // fenêtres de la fiche (T-FIC-01, T-FIC-02), approche, stratégie, « Pourquoi ? » dans l'ordre du contrat (T-FIC-04),
 // réglementation règle par règle avec source et date (T-FIC-03), sources. Rien n'est inventé : une rubrique sans donnée
 // dit « non documenté » et sa raison (PF-01, PF-02).
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as A from "../presentation/index.js";
 import { lune } from "../../core/lune.js";
 import { conditions, heuresDuJour, jourHeure, mareeA, ventPendant } from "./meteo-donnees.js";
@@ -21,10 +21,14 @@ export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = 
   const [lu, setLu] = useState(/** @type {number | null} */ (null)); // minute lue en glissant sur la courbe (C-41, 04 § 8)
   // Heures écrites à la taille du texte (CT-70) : 13 px × corps / 16, jamais moins de 12 px ; elles suivent le réglage de taille du texte.
   const dessin = useRef(/** @type {SVGSVGElement | null} */ (null)), [vue, setVue] = useState({ larg: 340, corps: 16 });
-  const m = spot ? mareeDuJour({ spot, registre, jour, creneaux: v.creneaux, ajustement: v.ajustement }) : null;
+  // Calculée une fois par jour et par spot : la mesure de la largeur du dessin ne la refait pas (T-PERF-04).
+  const m = useMemo(() => (spot ? mareeDuJour({ spot, registre, jour, creneaux: v.creneaux, ajustement: v.ajustement }) : null), [spot, registre, jour, v.creneaux, v.ajustement]);
   const dessine = !!m && m.courbe.length >= 2;
-  useLayoutEffect(() => { const e = dessin.current; if (!e) return undefined; const lire = () => setVue((a) => { const larg = e.clientWidth || 340, corps = parseFloat(getComputedStyle(document.body).fontSize) || 16; return a.larg === larg && a.corps === corps ? a : { larg, corps }; });
-    lire(); const o = new ResizeObserver(lire); o.observe(e); o.observe(document.documentElement); return () => o.disconnect(); }, [dessine]);
+  const vueLue = useRef(vue); vueLue.current = vue;
+  useLayoutEffect(() => { const e = dessin.current; if (!e) return undefined;
+    // Rien n'est rendu de nouveau tant que la largeur et la taille du texte ne changent pas (la page grandit sans cesse au chargement ; T-PERF-04).
+    const lire = () => { const larg = e.clientWidth || 340, corps = parseFloat(getComputedStyle(document.body).fontSize) || 16, a = vueLue.current; if (a.larg !== larg || a.corps !== corps) setVue({ larg, corps }); };
+    lire(); const o = new ResizeObserver(lire); o.observe(e); const titre = e.closest("section")?.querySelector("h2"); if (titre) o.observe(titre); /* le titre change de hauteur avec la taille du texte */ return () => o.disconnect(); }, [dessine]);
   if (!m || m.courbe.length < 2) return <section className="card" aria-labelledby="t-courbe"><h2 id="t-courbe" className="h3">Marée</h2><p className="meta">Port de marée du spot inconnu : aucune courbe.</p></section>;
   const W = 340, hs = m.courbe.map((p) => p.height), lo = Math.min(...hs), hi = Math.max(...hs);
   const x = (/** @type {number} */ t) => 12 + (t / 24) * (W - 24), y = (/** @type {number} */ h) => 100 - ((h - lo) / Math.max(0.1, hi - lo)) * 72;
