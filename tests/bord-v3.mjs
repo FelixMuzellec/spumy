@@ -459,7 +459,8 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   // Noms des spots à côté des pastilles (prototype validé, maquette Carte) : lisibles, sans chevauchement (MAP-03).
   // Mesurés sur la carte posée : pastilles et noms inchangés sur deux lectures à 300 ms d'écart (CT-73 : un échec isolé, non reproduit à la même
   // heure ni sous charge ; un cadrage encore en mouvement après le retour au filtre « Tous » est la cause plausible, INFÉRÉ).
-  for (let k = 0, avant = "", stable = 0; k < 20 && stable < 2; k++) { await page.waitForTimeout(300); const ici = await page.evaluate(() => [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map((e) => { const b = e.getBoundingClientRect(); return `${Math.round(b.left)},${Math.round(b.top)},${e.querySelector(".nm")?.textContent ?? ""}`; }).join("|")); stable = ici === avant ? stable + 1 : 0; avant = ici; }
+  let posee = 0; // la carte doit se poser : un cadrage qui oscille est un défaut, signalé
+  for (let k = 0, avant = ""; k < 20 && posee < 2; k++) { await page.waitForTimeout(300); const ici = await page.evaluate(() => [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map((e) => { const b = e.getBoundingClientRect(); return `${Math.round(b.left)},${Math.round(b.top)},${e.querySelector(".nm")?.textContent ?? ""}`; }).join("|")); posee = ici === avant ? posee + 1 : 0; avant = ici; }
   const noms = await page.evaluate(() => {
     const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
     const n = [...document.querySelectorAll(".carte-v3 .ring .nm")].map(r), p = [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map(r);
@@ -468,7 +469,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const ko = notes.some((x) => x.n === haut && x.nom) ? null : [...document.querySelectorAll(".carte-v3 .mk6 .ring")].filter((e) => (parseInt(e.querySelector(".v")?.textContent ?? "", 10) || 0) === haut).map((e) => `${e.getAttribute("aria-label")?.slice(0, 60)} @${JSON.stringify(r(e).map(Math.round))}`);
     return { mieux: notes.some((x) => x.n === haut && x.nom), ...(ko ? { haut, ko, heure: new Date().toISOString() } : {}), n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
   });
-  t(`Carte ${nom} : noms des spots à côté des pastilles, le mieux noté compris, sans chevauchement ni débordement (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : nom === "390 × 844" ? 2 : 1) && noms.mieux && !noms.chev && !noms.dehors, JSON.stringify(noms));
+  t(`Carte ${nom} : noms des spots à côté des pastilles, le mieux noté compris, sans chevauchement ni débordement, sur la carte posée (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : nom === "390 × 844" ? 2 : 1) && noms.mieux && !noms.chev && !noms.dehors && posee >= 2, JSON.stringify({ ...noms, posee }));
   // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
   const attrib = await page.$eval(".attrib", (e) => { const b = e.getBoundingClientRect(); return { t: e.textContent, ok: b.width > 0 && b.bottom <= innerHeight && b.right <= innerWidth && parseFloat(getComputedStyle(e).fontSize) >= 12 }; });
   t(`T-MAP-01 ${nom} : attribution « Plan IGN » visible et lisible`, /Plan IGN/.test(attrib.t) && attrib.ok, JSON.stringify(attrib));

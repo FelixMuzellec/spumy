@@ -19,7 +19,7 @@ const NOMS = { fenetre: "Fenêtre de marée", coef: "Coefficient", vent: "Vent e
  * heures favorables coloriées au palier de leur Favorabilité et écrites à côté ; modèle de marée local, sans réseau. */
 export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = jour, serie = null, info = null }) {
   const [lu, setLu] = useState(/** @type {number | null} */ (null)); // minute lue en glissant sur la courbe (C-41, 04 § 8)
-  // Heures écrites à la taille du texte (CT-70) : 12 px au moins, et elles suivent le réglage de taille du texte (0,75 fois le corps).
+  // Heures écrites à la taille du texte (CT-70) : 13 px × corps / 16, jamais moins de 12 px ; elles suivent le réglage de taille du texte.
   const dessin = useRef(/** @type {SVGSVGElement | null} */ (null)), [vue, setVue] = useState({ larg: 340, corps: 16 });
   const m = spot ? mareeDuJour({ spot, registre, jour, creneaux: v.creneaux, ajustement: v.ajustement }) : null;
   const dessine = !!m && m.courbe.length >= 2;
@@ -36,9 +36,9 @@ export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = 
   const lecture = `${fmt(hl)} · ${pt == null ? "hauteur inconnue" : `${A.nombre(pt, 1)} m`}, marée ${sens?.sens ?? "inconnue"}`, meteoLue = cl ? `${A.vent({ ms: cl.vent, deg: cl.dir, rafalesMs: cl.rafales })} · ${cl.houle == null ? "houle inconnue" : `houle ${A.houle({ m: cl.houle })}`}` : "vent et houle inconnus";
   // Heures écrites hors du tracé : pleines mers au-dessus de la courbe, basses mers dessous (CT-29).
   const ancre = (/** @type {number} */ d) => (x(d) < 34 ? "start" : x(d) > W - 34 ? "end" : "middle"), borne = (/** @type {number} */ d) => Math.min(W - 4, Math.max(4, x(d)));
-  // Taille en unités du dessin pour que le texte rendu fasse 13 px × (corps / 16) quelle que soit la largeur (avant : 9 px à 320 px, 41 px à l'ordinateur). Si les heures des pleines ou des basses
+  // Taille en unités du dessin pour que le texte rendu fasse 13 px × (corps / 16), 12 px au moins, quelle que soit la largeur (avant : 9 px à 320 px, 41 px à l'ordinateur). Si les heures des pleines ou des basses
   // mers ne tiennent plus côte à côte (texte agrandi sur un écran étroit), elles passent sous le dessin, en texte ordinaire.
-  const f = 13 * (vue.corps / 16) * (W / vue.larg), largeur = (/** @type {string} */ s) => f * 0.66 * s.length;
+  const f = Math.max(12, 13 * (vue.corps / 16)) * (W / vue.larg), largeur = (/** @type {string} */ s) => f * 0.66 * s.length;
   const etendue = (/** @type {any} */ e, /** @type {string} */ s) => { const a = ancre(e.dec), b = borne(e.dec), l = largeur(s); return a === "start" ? [b, b + l] : a === "end" ? [b - l, b] : [b - l / 2, b + l / 2]; };
   const tient = (/** @type {any[]} */ l, /** @type {string} */ t) => l.map((e) => etendue(e, `${t} ${e.heure}`)).every(([g, d], i, r) => g >= 0 && d <= W && (i === 0 || g > r[i - 1][1] + 4));
   const dedans = tient(pm, "PM") && tient(bm, "BM"), yBM = 100 + f + 4, yH = (dedans ? yBM : 100) + f + 6, haut = f + 8, bas = yH + f * 0.3 + 4;

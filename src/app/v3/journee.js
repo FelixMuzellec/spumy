@@ -38,6 +38,15 @@ import { vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
  * @property {CreneauEvalue | null} retenu créneau qui sert au rang (AP-11)
  */
 
+/** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
+export const dangerAvere = (v) => v.fav.pastille.barre === true || v.securite.alerte === true;
+/**
+ * Ligne de danger d'un spot dans la liste d'un groupe (CT-71) : sur la Météo, l'état de l'heure affichée d'abord (un spot « À vérifier » sur la
+ * journée peut être « Non recommandé » à cette heure) ; sinon l'état du spot, comme dans sa bulle ; null sans danger avéré.
+ * @param {VueSpot} v @param {{ ids: Set<string>, raisons?: Map<string, string>, heure: string } | null | undefined} heure
+ */
+export const ligneDangerGroupe = (v, heure) => (heure?.ids.has(v.id) ? `! Non recommandé à ${heure.heure}${heure.raisons?.get(v.id) ? ` · ${heure.raisons.get(v.id)}` : ""}`
+  : dangerAvere(v) ? `! ${v.securite.libelle}${v.raisons[0] ? ` · ${v.raisons[0]}` : ""}` : null);
 /** Un créneau « Non recommandé » ? @param {CreneauEvalue | null | undefined} c */
 export const enDanger = (c) => c?.ev.securite.etat === "DANGER" || c?.ev.securite.etat === "BLOCKED";
 /**

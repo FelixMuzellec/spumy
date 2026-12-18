@@ -307,7 +307,7 @@ const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "la
 /** Nom de champ qui porte une position, seul ou composé (`start_lat`, `latDeg`). @param {string} k */
 const dePosition = (k) => k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-zàâéèêîôûç]+/).some((m) => MOTS_POSITION.has(m));
 /** Trois décimales ou plus : la précision d'une position, jamais celle d'un compte. @param {unknown} n */
-const fin = (n) => typeof n === "number" && Number.isFinite(n) && !Number.isInteger(n * 100);
+const fin = (n) => typeof n === "number" && Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) > 1e-6; // 1.1 * 100 = 110.00000000000001 : deux décimales, pas trois
 /** Deux nombres fins qui tiennent dans une latitude et une longitude, dans un sens ou dans l'autre. @param {any[]} l */
 const couple = (l) => l.length === 2 && fin(l[0]) && fin(l[1]) && ((Math.abs(l[0]) <= 90 && Math.abs(l[1]) <= 180) || (Math.abs(l[1]) <= 90 && Math.abs(l[0]) <= 180));
 /** Deux nombres à trois décimales ou plus à la suite, lettres d'hémisphère comprises ; jamais suivis d'une unité (« 0,800 / 1,200 kg »). */

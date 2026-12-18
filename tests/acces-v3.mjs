@@ -94,8 +94,8 @@ for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844
 
 // T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement
 // doublé par le réglage de taille du navigateur (Page.setFontSizes), comme le fait la personne (CT-19) : rétrécir l'écran n'agrandit rien.
-for (const [nom, vue, grand] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true], ["texte à 200 %, 1 280 px", { width: 1280, height: 800 }, true]]) { // 1 280 px : la page défilait de 628 px (CT-56)
-  const { ctx, page, fiche } = await ouvrir({ vue, csp: false, grand });
+for (const [nom, vue, grand, scheme] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true], ["texte à 200 %, 1 280 px", { width: 1280, height: 800 }, true], ["texte à 200 %, 1 280 px, foncé", { width: 1280, height: 800 }, true, "dark"]]) { // 1 280 px : la page défilait de 628 px (CT-56)
+  const { ctx, page, fiche } = await ouvrir({ vue, csp: false, grand, scheme });
   if (!grand) await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }" });
   const ko = [], tailles = [];
   // Le nom de la marque est un logo : sans place, il disparaît en entier (il reste dans le nom du lien) ; à moitié sous la bascule, c'est un défaut.

@@ -255,6 +255,13 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   t("MAP-03 : un nom seul se pose à gauche, sinon à droite, sinon dessous", placerNoms([G("a", 200, 300)], o).a.cote === "left" && placerNoms([G("a", 60, 300)], o).a.cote === "right" && placerNoms([G("a", 130, 300)], { ...o, largeur: 260 }).a.cote === "bas");
   const serre = placerNoms([G("a", 130, 300, 5)], { ...o, largeur: 260, prises: [[0, 324, 75, 400], [0, 200, 260, 276]] });
   t("MAP-03 : place prise dessous d'un côté : le nom glisse, sa pastille reste au-dessus de lui (petit téléphone)", serre.a.cote === "bas" && serre.a.dx > 0 && serre.a.dx < 60, JSON.stringify(serre));
+  // CT-73 (relevé à 320 × 568, 18 déc. 2026) : le mieux noté, serré entre deux pastilles, les boutons et ta position, n'a aucune place sur une
+  // ligne ; son nom passe sur deux lignes, dessous ou dessus, sans rien couvrir. Un nom sans espace reste caché plutôt que de couvrir.
+  const serre2 = { largeur: 320, prises: [[0, 0, 320, 112], [250, 222, 320, 512], [0, 396, 168, 512], [150, 249, 170, 269]], largeurNom: (/** @type {string} */ n) => (n.length * 8.3) + 14 };
+  const scene = [G("Île de Térénez", 200, 289, 13), G("A", 112, 265, 8), G("B", 141, 204, 6), G("C", 122, 353, 7), G("D", 208, 188, 2)], np = placerNoms(scene, serre2), t2 = np["Île de Térénez"];
+  const unSeul = placerNoms([G("Île de Térénez", 200, 289, 13)], { ...serre2, prises: [...serre2.prises, ...scene.slice(1).map((x) => [x.x - 24, x.y - 24, x.x + 24, x.y + 24])] })["Île de Térénez"];
+  t("MAP-03 : le mieux noté sans place sur une ligne : son nom passe sur deux lignes, dessous ou dessus (CT-73)", !!t2 && /bas|dessus/.test(t2.cote) && JSON.stringify(t2.lignes) === JSON.stringify(["Île de", "Térénez"]) && JSON.stringify(unSeul) === JSON.stringify(t2), JSON.stringify(np));
+  t("MAP-03 : nom sans espace et sans place : caché, jamais posé sur une pastille", placerNoms([G("Kerlouan", 200, 289, 3)], { ...serre2, largeurNom: () => 400 }).Kerlouan === undefined);
   let prio = true, net = true, vus = 0;
   for (let k = 0; k < 80; k++) {
     const l = grouper(Array.from({ length: 14 }, (_, i) => p(`n${i}`, 30 + al() * 330, 60 + al() * 400))).map((x) => ({ ...x, items: x.items.map((y) => ({ ...y, nom: y.id })) })), r = placerNoms(l, o), seul = placerNoms([l[0]], { ...o, prises: l.slice(1).map((x) => [x.x - 24, x.y - 24, x.x + 24, x.y + 24]) });
@@ -273,6 +280,10 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const { ventPendant } = await import("../src/app/v3/meteo-donnees.js"), t0 = Date.parse("2026-12-17T06:00:00Z") / 1000;
   const serie = { t: Array.from({ length: 10 }, (_, i) => t0 + i * 3600), principal: { vent: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], rafales: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dir: Array(10).fill(315) } };
   t("T-CMP-01 : vent du créneau seulement : 8 h 30 à 10 h 30 GMT → heures de 8 h à 11 h (CT-18)", ventPendant(serie, { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 }) === `${A.noeuds(3)} à ${A.noeuds(6)} nœuds de NO, rafales ${A.noeuds(7)}`, ventPendant(serie, { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 }));
+  // Relecture de la session de fin n° 6 : une rafale plus faible que le vent à une heure n'efface pas la forte rafale lue à une autre heure (CT-60).
+  const mixte = { t: serie.t, principal: { vent: Array(10).fill(9), rafales: [3, 3, 3, 25, 25, 25, 3, 3, 3, 3], dir: Array(10).fill(315) } }, lu = ventPendant(mixte, { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 });
+  const seule = ventPendant({ t: serie.t, principal: { vent: Array(10).fill(9), rafales: Array(10).fill(3), dir: Array(10).fill(315) } }, { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 });
+  t("T-CMP-01, SEC-01 : rafale forte d'une heure gardée quand une autre heure a une rafale plus faible que le vent, l'écart dit (CT-60)", lu === `${A.noeuds(9)} nœuds de NO, rafales ${A.noeuds(25)} (une rafale lue plus faible que le vent écartée)` && seule === `${A.noeuds(9)} nœuds de NO, rafale lue plus faible que le vent, écartée`, `${lu} | ${seule}`);
   t("T-AFF-08 : tempête aux heures connues, autres heures absentes : dit en clair", A.raisonAVerifier("force 10 (heures connues) [28.0 m/s, 01:00]") === "Vent ou rafales de force 10 (54 nœuds) à 01:00 ; d'autres heures manquent");
 }
 

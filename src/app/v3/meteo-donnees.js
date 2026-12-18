@@ -136,7 +136,10 @@ export function ventPendant(serie, c) {
   const v = lire(serie.principal.vent), r = lire(serie.principal.rafales), d = lire(serie.principal.dir), m = Math.floor(idx.length / 2);
   if (!v.every(fini)) return "vent inconnu";
   const a = A.noeuds(Math.min(...v)), b = A.noeuds(Math.max(...v));
-  return `${a === b ? a : `${a} à ${b}`} nœuds${fini(d[m]) ? ` de ${A.cardinal(d[m])}` : ""}, ${r.some((x, k) => fini(x) && x < v[k]) ? "rafale lue plus faible que le vent, écartée" : r.every(fini) ? `rafales ${A.noeuds(Math.max(...r))}` : "rafales inconnues"}`; // CT-60
+  // Une rafale plus faible que le vent de la même heure est écartée et dite ; elle n'efface jamais la rafale forte lue à une autre heure (CT-60).
+  const ecartee = r.some((x, k) => fini(x) && x < v[k]), valides = r.filter((x, k) => fini(x) && x >= v[k]);
+  const rafales = ecartee ? (valides.length && r.every(fini) ? `rafales ${A.noeuds(Math.max(...valides))} (une rafale lue plus faible que le vent écartée)` : "rafale lue plus faible que le vent, écartée") : r.every(fini) ? `rafales ${A.noeuds(Math.max(...r))}` : "rafales inconnues";
+  return `${a === b ? a : `${a} à ${b}`} nœuds${fini(d[m]) ? ` de ${A.cardinal(d[m])}` : ""}, ${rafales}`; // CT-60
 }
 /** Ciel en mots, d'après la part de ciel couvert et la pluie de l'heure. @param {{ nuages: number | null, pluie: number | null }} c */
 export function ciel(c) {

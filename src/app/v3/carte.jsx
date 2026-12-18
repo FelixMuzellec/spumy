@@ -18,6 +18,7 @@ import { caler, calerAuMieux, grouper, placerNoms, zoomDuGroupe } from "./dispos
 import { DEGRADE } from "./meteo-donnees.js";
 import { cleDeVue, garderVue, vueGardee } from "./visite.js";
 import { Nom, Pastille, dangerAvere } from "./pastille.jsx";
+import { ligneDangerGroupe } from "./journee.js";
 
 export { Pastille, dangerAvere }; // sans Leaflet, pour la fiche (pastille.jsx ; CT-74)
 
@@ -389,10 +390,9 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
             <div className="row between"><b className="pop6-t">{gDeplie.items.length} spots ici</b><button className="btn small" onClick={() => setDeplie(null)}>Fermer</button></div>
             <ul className="list">{gDeplie.items.map((it) => (
               <li key={it.id} className="lrow"><span className="mk6-at statique"><Pastille v={it} choisi={false} surChoix={(id) => setChoisi(id)} heureKo={meteo?.danger?.ids.has(it.id) ? meteo.danger.heure : null} /></span>
-                <span className="grow"><b>{it.nom}</b><br /><span className="meta">{dangerAvere(it) ? it.trajet : `${it.fav.texte} · ${it.trajet}`}</span>
+                <span className="grow"><b>{it.nom}</b><br /><span className="meta">{dangerAvere(it) || meteo?.danger?.ids.has(it.id) ? it.trajet : `${it.fav.texte} · ${it.trajet}`}</span>
                   {/* Un spot en danger dit son état et sa raison dans la liste du groupe, comme dans sa bulle (CT-71). */}
-                  {dangerAvere(it) ? <><br /><span className="liste-danger">! {it.securite.libelle}{it.raisons[0] ? ` · ${it.raisons[0]}` : ""}</span></>
-                    : meteo?.danger?.ids.has(it.id) ? <><br /><span className="liste-danger">! Non recommandé à {meteo.danger.heure}{meteo.danger.raisons?.get(it.id) ? ` · ${meteo.danger.raisons.get(it.id)}` : ""}</span></> : null}</span></li>))}</ul>
+                  {ligneDangerGroupe(it, meteo?.danger) && <><br /><span className="liste-danger">{ligneDangerGroupe(it, meteo?.danger)}</span></>}</span></li>))}</ul>
           </div>
         )}
         {meteo && vChoisi && meteo.panneau(vChoisi, () => setChoisi(null), TOP)}

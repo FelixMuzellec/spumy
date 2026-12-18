@@ -3,11 +3,11 @@
 
 /** @typedef {import("./journee.js").VueSpot} VueSpot */
 
-/** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
-export const dangerAvere = (v) => v.fav.pastille.barre === true || v.securite.alerte === true;
+import { dangerAvere } from "./journee.js";
+export { dangerAvere }; // défini avec la vue du spot (journee.js), testé sans navigateur
 
 /** Nom d'un spot à la place calculée (`placerNoms`) ; rien sans place. @param {{ nom: string, place?: import("./disposition.js").Place | null }} p */
-export const Nom = ({ nom, place }) => (place ? <span className={`nm ${place.cote}`} style={/** @type {any} */ ({ "--dx": `${place.dx}px` })} aria-hidden="true">{nom}</span> : null);
+export const Nom = ({ nom, place }) => (place ? <span className={`nm ${place.cote}${place.lignes ? " deux" : ""}`} style={/** @type {any} */ ({ "--dx": `${place.dx}px` })} aria-hidden="true">{place.lignes ? <>{place.lignes[0]}<br />{place.lignes[1]}</> : nom}</span> : null);
 
 /** Pastille (C-20) : anneau du palier pour un nombre ; neutre pour « ≥ N », « – » ou un mot ; « ! » pour un danger avéré ; barrée si non recommandé. */
 export function Pastille({ v, choisi, surChoix, cote = null, decor = false, heureKo = null }) {

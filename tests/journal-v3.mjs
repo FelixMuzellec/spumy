@@ -165,6 +165,8 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
   const forge = { ...base, sorties: [{ ...base.sorties[0], conditions: { prevues: null, observees: { x: 2, couple: [48.12345, -4.65432], loc: "48.1, -4.6", dms: "48°07'24\"N 4°39'15\"W", hemi: "N48.123 W004.65", recif: { x: -4.6543, y: 48.1234 } } }, notes: "Deux bars de 0,800 / 1,200 kg ; puis 2.500, 3.750 kg" }] }, fx = JSON.stringify(J.exporter(forge, { sansCoordonnees: true }, T0));
   t("T-EXP-01 : export partagé : un poids reste un poids, une clé « x » seule reste (CT-61)", /0,800 \/ 1,200 kg/.test(fx) && /2\.500, 3\.750 kg/.test(fx) && /"x":2/.test(fx), fx.slice(0, 400));
   t("T-EXP-01, PF-16 : export partagé : couple de nombres sous un nom neutre, degrés-minutes-secondes, « N48.123 W004.65 », clé « loc », point { x, y } : retirés (CT-62)", !/48\.12|4\.65|4\.6543|48°|39'|"loc"|N48/.test(fx) && /"couple":"\(position retirée\)"/.test(fx), fx.slice(0, 600));
+  const mesures = JSON.stringify(J.exporter({ ...base, sorties: [{ ...base.sorties[0], conditions: { prevues: null, observees: { tailles: [1.1, 0.57], houles: [0.07, 1.15] } } }] }, { sansCoordonnees: true }, T0));
+  t("T-EXP-01 : export partagé : deux mesures à une ou deux décimales restent des mesures, jamais prises pour une position (relecture de CT-61)", /"tailles":\[1\.1,0\.57\]/.test(mesures) && /"houles":\[0\.07,1\.15\]/.test(mesures), mesures.slice(0, 400));
   t("T-EXP-01, PF-16 : export partagé : aucune position, même glissée dans les conditions d'une sortie (CT-45)", !/48\.1|-4\.6/.test(ex) && /"vent":3/.test(ex) && /"climat":"doux"/.test(ex) && /Au \(position retirée\), derrière la roche/.test(ex));
 }
 // ——— Migrations de schéma (OFF-04) ———

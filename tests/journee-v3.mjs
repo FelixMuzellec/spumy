@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, prochainCreneau, raisonRang, vigilanceFigee } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, ligneDangerGroupe, prochainCreneau, raisonRang, vigilanceFigee } from "../src/app/v3/journee.js";
 import { raisonAVerifier } from "../src/app/presentation/index.js";
 import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
 import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
@@ -257,6 +257,16 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   // Il ne reste que du non recommandé : Home le dit et passe au prochain ; tempête, juste avant la fin du dernier créneau.
   const tard = fin - 1, tempete = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s, 22, 32)])), ts = a(tard, { series: tempete });
   t("C-04, SEC-04 : seuls des créneaux non recommandés restent : « Plus aucun créneau recommandé », journée finie, ils restent listés", ts.finie && ts.phrase === "Plus aucun créneau recommandé aujourd'hui" && ts.nonRecommandes.some((x) => x.creneaux.length > 0), `${ts.finie} ${ts.phrase}`);
+}
+
+// Liste d'un groupe (CT-71, relecture de la session de fin n° 6) : sur la Météo, un spot « À vérifier » sur la journée mais « Non recommandé » à
+// l'heure affichée dit l'état de l'heure, pas celui de la journée ; sur la Carte, l'état du spot ; aucun texte sans danger avéré.
+{
+  const vue = (/** @type {any} */ o) => /** @type {any} */ ({ id: "x", fav: { pastille: { barre: false } }, securite: { alerte: false, libelle: "Aucune alerte connue" }, raisons: [], ...o });
+  const aVerifier = vue({ securite: { alerte: true, libelle: "À vérifier" }, raisons: ["Houle de 2,5 m"] }), non = vue({ fav: { pastille: { barre: true } }, securite: { alerte: true, libelle: "Non recommandé" }, raisons: ["Vent de force 8"] }), calme = vue({});
+  const heure = { ids: new Set(["x"]), raisons: new Map([["x", "Rafales de force 9"]]), heure: "15:00" }, rien = { ids: new Set(), raisons: new Map(), heure: "15:00" };
+  t("T-SEC-01 : liste d'un groupe sur la Météo : l'état de l'heure affichée passe avant celui de la journée (CT-71)", ligneDangerGroupe(aVerifier, heure) === "! Non recommandé à 15:00 · Rafales de force 9" && ligneDangerGroupe(non, heure) === "! Non recommandé à 15:00 · Rafales de force 9", ligneDangerGroupe(aVerifier, heure) ?? "null");
+  t("T-SEC-01 : liste d'un groupe sur la Carte : l'état du spot et sa raison ; rien sans danger avéré (CT-71)", ligneDangerGroupe(aVerifier, null) === "! À vérifier · Houle de 2,5 m" && ligneDangerGroupe(non, rien) === "! Non recommandé · Vent de force 8" && ligneDangerGroupe(calme, rien) === null);
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);

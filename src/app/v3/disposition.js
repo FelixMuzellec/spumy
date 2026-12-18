@@ -33,36 +33,46 @@ export function zoomDuGroupe(items, zoom, tient, max, projeter) {
 
 const R = ZONE / 2, GLISSE = 12; // demi-pastille ; pas du glissement d'un nom le long de sa pastille
 /** @typedef {number[]} Boite [gauche, haut, droite, bas], en points d'écran */
-/** @typedef {{ cote: "left" | "right" | "bas" | "dessus", dx: number }} Place côté du nom ; `dx` : glissement d'un nom posé dessous ou dessus */
+/** @typedef {{ cote: "left" | "right" | "bas" | "dessus", dx: number, lignes?: [string, string] }} Place côté du nom ; `dx` : glissement d'un nom posé dessous ou dessus ; `lignes` : nom coupé en deux lignes */
 /**
  * Places possibles d'un nom, dans l'ordre : à gauche, à droite, dessous, dessus ; puis dessous et dessus en glissant le long de la pastille,
  * qui reste toujours sous ou sur son nom. @param {{ x: number, y: number, items: any[] }} G @param {number} w @param {number} k @param {number} largeur @returns {(Place & { b: Boite })[]}
  */
-function placesDuNom(G, w, k, largeur) {
-  const plus = G.items.length > 1, l = w + (plus ? 12 : 0), demi = w / 2, sous = G.y + R + (plus ? 9 : 3), sur = G.y - R - 3;
+function placesDuNom(G, w, k, largeur, lignes = 1) {
+  const plus = G.items.length > 1, l = w + (plus ? 12 : 0), demi = w / 2, sous = G.y + R + (plus ? 9 : 3), sur = G.y - R - 3, haut = 20 * k * lignes;
   /** @param {number} dx @returns {(Place & { b: Boite })[]} */
-  const autour = (dx) => [{ cote: "bas", dx, b: [G.x + dx - demi, sous, G.x + dx + demi, sous + 20 * k] }, { cote: "dessus", dx, b: [G.x + dx - demi, sur - 20 * k, G.x + dx + demi, sur] }];
+  const autour = (dx) => [{ cote: "bas", dx, b: [G.x + dx - demi, sous, G.x + dx + demi, sous + haut] }, { cote: "dessus", dx, b: [G.x + dx - demi, sur - haut, G.x + dx + demi, sur] }];
   const pas = Array.from({ length: Math.floor(Math.max(0, demi - 6) / GLISSE) }, (_, i) => (i + 1) * GLISSE).flatMap((d) => [d, -d]);
   /** @type {(Place & { b: Boite })[]} */
   const cotes = [{ cote: "left", dx: 0, b: [G.x - R - 9 - l, G.y - 11 * k, G.x - R - 8, G.y + 11 * k] }, { cote: "right", dx: 0, b: [G.x + R + 8, G.y - 11 * k, G.x + R + 9 + l, G.y + 11 * k] }];
-  return [...cotes, ...[0, ...pas].flatMap(autour)].filter(({ cote, b }) => b[0] >= 4 && b[2] <= largeur - (cote === "right" ? 74 : 4));
+  return [...(lignes === 1 ? cotes : []), ...[0, ...pas].flatMap(autour)].filter(({ cote, b }) => b[0] >= 4 && b[2] <= largeur - (cote === "right" ? 74 : 4));
 }
 /**
  * Noms des spots à côté de leur pastille (MAP-03 ; Félix, 17 déc. 2026, 10 h 02 : les mieux notés d'abord). Un nom ne couvre jamais une pastille,
- * un autre nom ni une zone prise (en-tête, boutons, légende, ta position) ; sans place libre, il reste caché. Pur, testé avec des points d'écran.
+ * un autre nom ni une zone prise (en-tête, boutons, légende, ta position) ; sans place sur une ligne, il passe sur deux, dessous ou dessus ; sans place du tout, il reste caché. Pur, testé avec des points d'écran.
  * @param {{ x: number, y: number, items: any[] }[]} groupes du plus au moins prioritaire @param {{ largeur: number, prises: Boite[], largeurNom: (nom: string) => number, k?: number }} o `k` : taille du texte choisie par la personne
  * @returns {Record<string, Place>} place du nom, par identifiant du spot de tête
  */
 export function placerNoms(groupes, { largeur, prises, largeurNom, k = 1 }) {
   /** @type {Record<string, Place>} */
   const out = {}, boites = [...prises, ...groupes.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R])];
+  const libre = (/** @type {{ b: Boite }} */ { b }) => !boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   for (const G of groupes) {
-    const p = placesDuNom(G, largeurNom(G.items[0].nom), k, largeur).find(({ b }) => !boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]));
-    if (p) { out[G.items[0].id] = { cote: p.cote, dx: p.dx }; boites.push(p.b); }
+    const nom = G.items[0].nom, p = placesDuNom(G, largeurNom(nom), k, largeur).find(libre);
+    if (p) { out[G.items[0].id] = { cote: p.cote, dx: p.dx }; boites.push(p.b); continue; }
+    // Sans place sur une ligne (petit écran, spots serrés), le nom coupé en deux lignes, dessous ou dessus (CT-73 : le mieux noté restait sans nom).
+    const lignes = couper(nom); if (!lignes) continue;
+    const q = placesDuNom(G, Math.max(...lignes.map(largeurNom)), k, largeur, 2).find(libre);
+    if (q) { out[G.items[0].id] = { cote: q.cote, dx: q.dx, lignes }; boites.push(q.b); }
   }
   return out;
 }
 
+/** Nom coupé à l'espace le plus proche de son milieu ; null sans espace. @param {string} nom @returns {[string, string] | null} */
+function couper(nom) {
+  let m = -1; for (let i = 0; i < nom.length; i++) if (nom[i] === " " && (m < 0 || Math.abs(i - nom.length / 2) < Math.abs(m - nom.length / 2))) m = i;
+  return m > 0 ? [nom.slice(0, m), nom.slice(m + 1)] : null;
+}
 const MARGE = R + 2, PAS = 8; // une pastille entière reste libre ; pas de la recherche
 /**
  * Décalage qui montre tous les points (déjà projetés à un zoom) dans la partie libre de la carte : jamais sous l'en-tête, les boutons ou la légende.
