@@ -427,6 +427,69 @@
         "tests/bord-v3.mjs",
         "jamais une page blanche (CT-33)"
       ]
+    },
+    {
+      "ecran": "Météo, hors ligne en tempête",
+      "largeur": "320",
+      "reference": "CT-54 ; REC-07 ; T-SEC-01 ; CT-53",
+      "ecart": "groupe « ≥ 20 +31 » sans « ! » : une tête à note partielle, sans météo lue, efface le danger avéré des 31 autres spots du groupe",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-groupe-sans-danger-clair-meteo-320.png",
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-groupe-sans-danger-sombre-meteo-320.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte, hors ligne en tempête",
+      "largeur": "320",
+      "reference": "CT-55 ; MAP-01 ; AC-UX-10",
+      "ecart": "32 spots sur 37 absents, sans « +N » ni message (« Tous 5 »), alors que la Météo en montre 37",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-carte-spots-absents-clair-320.png",
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-carte-spots-absents-sombre-320.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Home, Carte, Météo, Journal, texte agrandi à 200 %",
+      "largeur": "1280",
+      "reference": "CT-56 ; WCAG 1.4.4 et 1.4.10 ; AC-UX-11 ; T-ACC-03",
+      "ecart": "la page défile de 628 px à l'horizontale ; Journal et Grammage hors écran dans la barre d'onglets ; attribution IGN coupée",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-texte-200-clair-home-1280.png",
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-texte-200-sombre-carte-1280.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte et Météo, thème foncé",
+      "largeur": "toutes",
+      "reference": "CT-57 ; WCAG 1.4.1 et 1.4.3",
+      "ecart": "signe « ! » de danger blanc sur #F3A79E : contraste 1,94",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-signe-danger-sombre-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Home, Aujourd'hui",
+      "largeur": "toutes",
+      "reference": "CT-59 ; 04 § 1 et § 4 ; AC-P1-08 ; SEC-01",
+      "ecart": "coup de vent de force 9 l'après-midi absent du premier écran : « Prudence » sur le créneau calme du matin, frise sans marque",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-home-coup-de-vent-clair-390.png"
+      ],
+      "etat": "ouvert"
+    },
+    {
+      "ecran": "Carte, bulle en texte doublé",
+      "largeur": "320",
+      "reference": "CT-67 ; CT-38 ; AC-UX-11",
+      "ecart": "« 0 sortie · 0 poisson » se lit à travers et autour du bouton « Fiche » collant",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle3-preuve-bulle-texte-200-clair-320.png"
+      ],
+      "etat": "ouvert"
     }
   ]
 }
