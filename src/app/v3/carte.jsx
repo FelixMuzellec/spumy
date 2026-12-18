@@ -207,7 +207,15 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     // En-tête haut (alerte de vent fort, hors ligne) sur un petit téléphone : tout ne tient pas à ce zoom. Un peu plus loin, les spots se regroupent :
     // le premier zoom où chaque groupe tient les montre tous, « +N » compris (MAP-01, CT-37). Sinon, les mieux notés d'abord : jamais une carte vide.
     const z = Math.max(m.getMinZoom(), Number.isFinite(zoom) ? zoom : 0), libres = zonesPrises({ w: t.x, h: t.y }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8);
-    if (cadres.length && !caler(pts.map((p) => m.project(/** @type {any} */ (p), z)), { w: t.x, h: t.y }, libres)) {
+    const aZ = pts.map((p) => m.project(/** @type {any} */ (p), z)), ici = cadres.length ? caler(aZ, { w: t.x, h: t.y }, libres) : null;
+    if (ici && zoom === z) {
+      // Tout tient à ce zoom. Le cadrage de Leaflet (marges fixes) peut pourtant poser un spot sous la légende ou les boutons quand l'en-tête est haut
+      // (hors ligne en tempête, 320 px : 32 spots sur 37 cachés, CT-55) : on garde alors le décalage calculé, qui laisse chaque pastille dans la partie libre.
+      const c = m.project(zone.getSouthWest(), z).add(m.project(zone.getNorthEast(), z)).divideBy(2).add(bd.subtract(hg).divideBy(2)), d = L.point(t.x / 2 - c.x, t.y / 2 - c.y);
+      const Z = libres.map((q) => [q[0] - 26, q[1] - 26, q[2] + 26, q[3] + 26]);
+      if (aZ.some((p) => p.x + d.x < 26 || p.x + d.x > t.x - 26 || p.y + d.y < 26 || p.y + d.y > t.y - 26 || Z.some((q) => p.x + d.x > q[0] && p.x + d.x < q[2] && p.y + d.y > q[1] && p.y + d.y < q[3]))) return { zone, hg, bd, zoom: z, centre: m.unproject([t.x / 2 - ici.x, t.y / 2 - ici.y], z) };
+    }
+    if (cadres.length && !ici) {
       const tri = [...cadres].sort((a, b) => note(b) - note(a));
       for (let q = z; q >= m.getMinZoom(); q--) { const d = caler(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], q)) }))), { w: t.x, h: t.y }, libres); if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) }; }
       const d = calerAuMieux(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], z)) }))), { w: t.x, h: t.y }, libres);
@@ -373,14 +381,14 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}
         <div className="mk6">
-          {visibles.map((G) => { const mal = G.items.filter(enMal).length, tousMal = mal > 0 && (enMal(G.items[0]) || G.items.every((v) => enMal(v) || note(v) < 0)); /* un spot sans note ne cache jamais le danger des autres */ return G.items.length === 1 ? null : (
+          {visibles.map((G) => { const mal = G.items.filter(enMal).length, unMal = mal > 0; /* un danger avéré dans le groupe se voit toujours, quelle que soit la tête (légende : sans « ! », aucun danger connu ; CT-11, CT-53, CT-54) */ return G.items.length === 1 ? null : (
             <div key={G.cle} className="mk6-at" style={{ left: G.x, top: G.y }}>
-              <button className={`ring cluster${tousMal ? " danger" : ""}`} data-groupe={G.cle} style={/** @type {any} */ ({ "--tier": G.items[0].fav.palier && G.items[0].fav.pastille.anneau === "palier" ? `var(--tier-${G.items[0].fav.palier.id})` : "var(--v6-ring-muted)" })}
+              <button className={`ring cluster${unMal ? " danger" : ""}`} data-groupe={G.cle} style={/** @type {any} */ ({ "--tier": G.items[0].fav.palier && G.items[0].fav.pastille.anneau === "palier" ? `var(--tier-${G.items[0].fav.palier.id})` : "var(--v6-ring-muted)" })}
                 aria-label={`Groupe de ${G.items.length} spots, meilleur ${G.items[0].fav.aria.nom}${mal ? `, danger avéré sur ${mal === G.items.length ? "tous" : mal}` : ""} : ${G.items.map((i) => i.nom).join(", ")} ; zoomer pour les séparer`}
                 onClick={() => ouvrirGroupe(G)}>
                 <svg className="arc" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" className="track" /><circle cx="24" cy="24" r="21" className="val" pathLength="100" strokeDasharray={`${G.items[0].fav.nombre ?? 0} 100`} /></svg>
                 <span className={`v num${/^[\d–≥ ]+$/.test(G.items[0].fav.pastille.texte) ? "" : " mot"}`}>{G.items[0].fav.pastille.texte}</span><span className="more6 num" aria-hidden="true">+{G.items.length - 1}</span>
-                {tousMal && <span className="badge-warn bang" aria-hidden="true">!</span>}
+                {unMal && <span className="badge-warn bang" aria-hidden="true">!</span>}
                 <Nom nom={G.items[0].nom} place={cotes[G.items[0].id]} />
               </button>
             </div>

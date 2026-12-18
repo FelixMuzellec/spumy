@@ -1372,6 +1372,24 @@ for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "
   t(`AC-UX-11 fiche ${vue.width} px, thème ${scheme === "light" ? "clair" : "foncé"}, texte doublé : les créneaux sous la courbe se lisent, dans leur cadre (CT-38)`, b.length > 0 && b.every((x) => x.svg <= 20 && x.h < 160 && x.dans), JSON.stringify(b)); await ctx.close();
 }
 
+// Contrôle n° 3 : tempête partout, Home ouvert en ligne, puis réseau coupé, à 320 px : aucun danger ni spot caché par un groupe (CT-54, CT-55).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const nomT = scheme === "light" ? "clair" : "foncé";
+  const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, tempete: () => true }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
+  await ctx.setOffline(true); await page.waitForTimeout(300);
+  const lire = () => page.$$eval(".mk6 .ring", (l) => l.map((e) => ({ ids: (e.dataset.spot ?? e.dataset.groupe).split("+"), groupe: e.classList.contains("cluster"), bang: !!e.querySelector(".bang"), nom: e.getAttribute("aria-label") ?? "" })));
+  let total = 0;
+  for (const ecran of ["carte", "meteo"]) {
+    await aller(page, "home", 400); await aller(page, ecran, 1500); if (ecran === "carte") total = Number(/^(\d+) spots/.exec(await page.textContent(".carte-pied"))?.[1]);
+    const l = await lire(), vus = new Set(l.flatMap((x) => x.ids));
+    const caches = l.filter((x) => x.groupe && /danger avéré/.test(x.nom) && !x.bang);
+    t(`T-SEC-01, REC-07 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : un groupe qui contient un danger avéré porte toujours « ! » (CT-54)`, l.some((x) => x.groupe) && caches.length === 0, JSON.stringify(caches.map((x) => x.nom.slice(0, 120))));
+    t(`MAP-01, AC-UX-10 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : chaque spot à 1 h est là, seul ou dans un « +N » (CT-55)`, total > 10 && vus.size >= total, `${vus.size} sur ${total} : ${JSON.stringify(l.map((x) => x.ids.length))}`);
+    if (CAP) await page.screenshot({ path: path.join(CAP, `tempete-hors-ligne-${ecran}-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
+  }
+  await ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);
