@@ -17,7 +17,7 @@ const HALIEUTIQUE = /halieutique|spots|technique|conditions locales|présence d'
 /** Une source ne corrobore un spot que si sa citation le nomme : un article général (« les plateaux rocheux ») ne prouve
  *  rien d'un lieu précis. */
 /** Citation qui parle de pêche en bateau, de navigation, ou dit ne pas parler du bar : n'atteste pas un poste du bord. */
-const PAS_BORD = /en bateau|pêche en bateau|navigation|voilier|ne parle ni/i;
+const PAS_BORD = /en bateau|pêche en bateau|navigation|voilier|ne parle ni/i, SANS_PECHE = /ne parle pas de pêche/i;
 const ANOMALIE_POSITION = /^Position V2 |^Position de la fiche à |^Coordonnées V2 seulement en texte|^Aucun toponyme|^Position d'un lieu habité|^Position d'un équipement de loisirs/;
 const ANOMALIE_ZONE = /48ᵉ parallèle/;
 
@@ -34,7 +34,7 @@ const sourcee = (i) => connu(i) && ((i.sources || []).length > 0 || (i.source_te
 
 /** Critères QUAL-1 à QUAL-7 et statut d'une fiche. Fonction pure : même résultat dans le script et dans le test. */
 export function qualifier(f, sources) {
-  const hal = sources.filter((s) => !s.prive && !s.hors_peche && s.famille != null && s.famille <= 4 && HALIEUTIQUE.test((s.editeur_classe?.domaines || []).join(" ")) && !PAS_BORD.test(s.texte) && texteNommeLeSpot(f.name, `${s.texte} ${s.evaluation?.affirmation || ""}`));
+  const hal = sources.filter((s) => !s.prive && !s.hors_peche && s.famille != null && s.famille <= 4 && HALIEUTIQUE.test((s.editeur_classe?.domaines || []).join(" ")) && !PAS_BORD.test(s.texte) && !SANS_PECHE.test(s.evaluation?.limites ?? "") && texteNommeLeSpot(f.name, `${s.texte} ${s.evaluation?.affirmation || ""}`));
   const groupes = [...new Set(hal.map((s) => s.groupe))].sort();
   const nonClasses = sources.filter((s) => !s.prive && s.famille == null).length;
   const lues = hal.filter((s) => s.evaluation?.statut === "évaluée");
@@ -60,7 +60,7 @@ export function qualifier(f, sources) {
     "QUAL-3": { ok: posOk && !posAnom.length, detail: posAnom.length ? posAnom.join(" ") : posOk ? "position contrôlée par l'IGN (toponyme officiel naturel à 1,5 km au plus) ou corrigée" : controleHabite ? `position contrôlée par un toponyme qui n'est pas un lieu naturel (${categorieControle || "catégorie non donnée"}), pas par le poste` : "position non contrôlée" },
     "QUAL-4": { ok: connu(f.access.stationnement) && connu(f.access.marche_min), detail: connu(f.access.stationnement) && connu(f.access.marche_min) ? `stationnement et marche documentés (${f.access.marche_min.valeur} min)` : "stationnement ou temps de marche inconnu" },
     // L'engagement est l'échelle SPUMY (1 à 3) : un jugement, exigé connu et appuyé par au moins une consigne de source externe.
-    "QUAL-5": { ok: connu(s.engagement) && s.consignes.some(sourcee) && connu(s.acces_maree) && !!s.mouvements_terrain, detail: `engagement ${connu(s.engagement) ? `${s.engagement.valeur} (jugement ${s.engagement.origine === "v2" ? "V2" : "V3"})` : "inconnu"}, ${s.consignes.filter(sourcee).length} consigne${s.consignes.filter(sourcee).length > 1 ? "s" : ""} sourcée${s.consignes.filter(sourcee).length > 1 ? "s" : ""} sur ${s.consignes.length}, contrainte de marée ${connu(s.acces_maree) ? s.acces_maree.valeur.join(", ") : "non documentée"}, mouvements de terrain ${s.mouvements_terrain?.valeur?.total ?? 0}` },
+    "QUAL-5": { ok: connu(s.engagement) && s.consignes.some(sourcee) && connu(s.acces_maree) && !!s.mouvements_terrain, detail: `engagement ${connu(s.engagement) ? `${s.engagement.valeur} (jugement ${s.engagement.decide_le ? "relevé par Félix" : s.engagement.origine === "v2" ? "V2" : "V3"})` : "inconnu"}, ${s.consignes.filter(sourcee).length} consigne${s.consignes.filter(sourcee).length > 1 ? "s" : ""} sourcée${s.consignes.filter(sourcee).length > 1 ? "s" : ""} sur ${s.consignes.length}, contrainte de marée ${connu(s.acces_maree) ? s.acces_maree.valeur.join(", ") : "non documentée"}, mouvements de terrain ${s.mouvements_terrain?.valeur?.total ?? 0}` },
     "QUAL-6": { ok: !aVerifier.length && !zone && !nonRecherche, detail: [...aVerifier.map((r) => `règle locale à vérifier au poste (${r.valeur.portee})`), ...(zone ? ["zone CIEM 7 ou 8 incertaine (48ᵉ parallèle)"] : []), ...(nonRecherche ? [`règles locales du département ${dep || "inconnu"} non recherchées dans un texte officiel`] : [])].join(" ; ") || "réglementation nationale ; règles locales du département recherchées, aucune à vérifier au poste" },
     "QUAL-7": { ok: !sources.some((s) => s.prive), detail: sources.some((s) => s.prive) ? "cite le journal personnel de Félix : à retirer de la fiche publique" : "aucune source privée" },
   };

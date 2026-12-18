@@ -34,6 +34,10 @@ Chaque valeur chiffrée qui n'est pas dans une source (poids, marge, seuil de pr
 | Espèces prioritaires | Félix | Section 4 |
 | Aucun spot fourni d'avance : tes marques restent les tiennes | v8.15, gardé | Section 2 |
 | Le modèle empirique actuel (tes sorties) est gardé, comme apprentissage personnel | v8.15, gardé | Section 7 |
+| **PT9-01** : prévision de plus de 12 h ou créneau non couvert → « à vérifier », même règle qu'au BORD | Félix, 4 déc. 2026, 19 h 00 (`docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md`) | SEC_DONNEES |
+| **PT9-02** : même hauteur et même vent partout : Hs de SEC_HOULE pour toutes les règles de mer ; rafales pour la catégorie ; période de pic, sinon moyenne ; cambrure à la profondeur connue | Félix, 4 déc. 2026, 19 h 00 | SEC_CATEGORIE, SEC_MER, SEC_HOULE |
+| **PT9-03** : donnée inconnue = plage entière (fourchette), comme au BORD ; critère « proies » retiré ; Confiance avec les six dimensions du BORD et leur minimum ; la note garde l'avantage du multi-espèces, même avec une donnée manquante (remarque de Félix, testée) | Félix, 4 déc. 2026, 19 h 00 | Sections 4, 6, 8 |
+| **PT9-10** : la saison n'agit que par la présence (jamais aussi comme critère) | Félix, 4 déc. 2026, 19 h 00 | Section 4 |
 
 ## 1. Le circuit
 
@@ -106,13 +110,14 @@ Un seul « non recommandé » empêche la sortie ou la zone. Un seul « à véri
   - B : force 8 et 4 m au plus ;
   - C : force 6 et 2 m au plus ;
   - D : force 4 et 0,3 m au plus, vagues occasionnelles de 0,5 m.
-- Pire moment du créneau au-delà de la catégorie : **non recommandé**.
+- Pire moment du créneau au-delà de la catégorie : **non recommandé**. Le vent comparé à la catégorie est celui des **rafales** (converties en Beaufort ; sinon vent moyen + 1 force), la hauteur est la **Hs de SEC_HOULE** (1,25 × Hm0 à la côte) (PT9-02).
 - Moins de 1 Beaufort ou moins de 20 % de vagues sous la limite : **à vérifier** (marge HYPOTHÈSE).
 
 ### SEC_VENT et SEC_MER — tes limites
 - **Décidé par Félix le 2 déc. 2026 (10 h 23 et 10 h 53)** : vent « à vérifier » à force 4, « non recommandé » dès force 5, lus sur les rafales quand elles sont connues (sinon vent moyen + 1 force) ; pour la mer, les marges, la nuit et le cas seul à bord : « reste sur les règles générales » (réglementation, catégorie du bateau, échelle de Météo-France ci-dessous ; les marges et la mer courte restent des hypothèses marquées).
 - Valeurs de départ proposées à l'origine, **remplacées** par la décision ci-dessus : force 5 ou 50 km/h de rafales, force 6 ou 60 km/h. Dans tous les cas, jamais au-delà de la catégorie du bateau.
 - Mer :
+  - hauteur lue : la **Hs de SEC_HOULE** (1,25 × Hm0 à la côte), la même pour toutes les règles de mer ; période : **de pic**, sinon moyenne (plus prudente) (PT9-02) ;
   - à vérifier dès « agitée » (1,25 m et plus, échelle de Météo-France) ;
   - à vérifier aussi pour une mer courte : période de moins de 5 s avec 0,8 m et plus (HYPOTHÈSE) ;
   - non recommandé au-delà de ta limite ou de celle du bateau.
@@ -132,7 +137,7 @@ Demande de Félix (2 déc. 2026, 11 h 38, point 3 du cadrage) : établir par des
 - La Division 240 ne fixe aucune limite de vent ni de mer : elle lie l'armement à la distance d'un abri (VÉRIFIÉ, mer.gouv.fr).
 - Non vérifié, donc non utilisé : la règle « vague de chavirement = 30 à 55 % de la longueur » (sources bloquées) ; la définition de la vague dans ISO 12217 (norme payante).
 
-**Seuils proposés** (pire moment du créneau ; cambrure S = Hs / (1,56 × T²)). **Hs = 1,25 × la hauteur significative d'Open-Meteo (Hm0)** pour toute zone côtière ou peu profonde, puisque H1/3, la grandeur de la directive, peut y dépasser Hm0 de 10 à 25 % (INFÉRÉ, fiche Cerema-Shom) ; au large, Hs = Hm0. Correction de la relecture indépendante (passe 2) : sans ce facteur, le seuil « non recommandé » serait trop permissif à la côte.
+**Seuils proposés** (pire moment du créneau ; cambrure S = Hs / (1,56 × T²) au large ; **à la profondeur connue de la zone, longueur d'onde en eau peu profonde** (relation de dispersion, plus courte, donc cambrure plus forte : PT9-02) ; T = période de pic, sinon période moyenne). **Hs = 1,25 × la hauteur significative d'Open-Meteo (Hm0)** pour toute zone côtière ou peu profonde, puisque H1/3, la grandeur de la directive, peut y dépasser Hm0 de 10 à 25 % (INFÉRÉ, fiche Cerema-Shom) ; au large, Hs = Hm0. Correction de la relecture indépendante (passe 2) : sans ce facteur, le seuil « non recommandé » serait trop permissif à la côte.
 
 | Cat. | Niveau | Règle | Statut |
 |---|---|---|---|
@@ -173,7 +178,7 @@ Changements par rapport à la règle actuelle : la marge de 20 % sous la limite 
 - Courant inconnu, ou heures de renverse du raz inconnues : **à vérifier**, avec la consigne de passer à l'étale.
 
 ### SEC_DONNEES — âge et couverture
-- Prévision de plus de 12 h, ou qui ne couvre pas tout le créneau : **à vérifier** (HYPOTHÈSE).
+- Prévision de plus de 12 h, ou qui ne couvre pas tout le créneau : **à vérifier** (décidé par Félix le 4 déc. 2026, PT9-01, même règle qu'au BORD ; 12 h tout juste : pas d'alerte de cette règle).
 
 ### SEC_SEUL — seul à bord
 - Seul à bord : **aucune marge supplémentaire** (le cran proposé était une limite personnelle ; Félix, 2 déc. 2026, 10 h 53 : « reste sur les règles générales », aucune limite personnelle ajoutée ; lecture confirmée par délégation, Félix, 4 déc. 2026, 11 h 53, recommandation de Claude retenue). Le rappel « informer un proche » (SEC_RAPPELS) reste affiché.
@@ -185,7 +190,9 @@ Changements par rapport à la règle actuelle : la marge de 20 % sous la limite 
 
 ## 4. Favorabilité par espèce (0 à 100)
 
-Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Chaque espèce a ses critères. Un critère dont la donnée manque sort du calcul ; sous la moitié des critères, il n'y a pas de note. Les poids sont des HYPOTHÈSES de départ (niveau 4) ; la colonne « Preuve » donne le niveau de ce qui fonde le critère.
+Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Chaque espèce a ses critères. **Un critère dont la donnée manque compte pour toute sa plage (de 0 à son maximum) : la note devient une fourchette, comme au BORD (AP-04) ; il ne sort jamais du calcul, et une donnée manquante ne fait jamais monter la note (PT9-03, 4 déc. 2026 ; l'ancienne règle « sort du calcul » renormalisait).** Moins de la moitié des maximums connus : pas de note (« — », avec la raison), comme au BORD. La **saison n'agit que par la présence** (PT9-10) : les critères de saison et le critère « proies » du saint-pierre sont retirés, leurs points répartis au prorata sur les autres critères de l'espèce (arrondi au plus fort reste ; HYPOTHÈSE, niveau 4). Les poids sont des HYPOTHÈSES de départ (niveau 4) ; la colonne « Preuve » donne le niveau de ce qui fonde le critère.
+
+**Avantage du multi-espèces (remarque de Félix, PT9-03)** : la réponse d'une zone suit la meilleure espèce proposée (sa note, ou sa borne basse quand une donnée manque) ; ajouter une espèce ne la fait jamais baisser, avec ou sans donnée manquante (test T-BAT-10).
 
 ### ESP_LIEU_JAUNE — lieu jaune (Pollachius pollachius)
 
@@ -205,11 +212,11 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 | Critère | Points | Fondement | Preuve |
 | --- | --- | --- | --- |
-| Profondeur | 35 | 37 à 364 m, côtier et du large (FishBase) | 1 |
-| Saison : printemps en côte, hiver au large | 25 | Entre en eaux côtières au printemps et regagne le large en hiver (FishBase) | 1 |
-| Structure | 20 | Pratique de pêcheur, source à trouver | 5 |
-| Marée et lumière | 20 | Pratique de pêcheur, source à trouver | 5 |
+| Profondeur | 47 (35 avant PT9-10) | 37 à 364 m, côtier et du large (FishBase) | 1 |
+| Structure | 27 (20) | Pratique de pêcheur, source à trouver | 5 |
+| Marée et lumière | 26 (20) | Pratique de pêcheur, source à trouver | 5 |
 
+- Présence : saison (ancien critère de 25 points, PT9-10) : entre en eaux côtières au printemps et regagne le large en hiver (FishBase, niveau 1).
 - Présence : le golfe de Gascogne est à la limite sud de son aire, où il est rare (FishBase).
   - En Finistère, la présence est faible et la confiance basse (INFÉRÉ).
   - Le lieu noir n'est proposé que si tes sorties en ont déjà pris, ou si tu l'ajoutes (**À DÉCIDER**).
@@ -218,12 +225,12 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 | Critère | Points | Fondement | Preuve |
 | --- | --- | --- | --- |
-| Saison et température de l'eau | 35 | Hiverne plus profond, vient en côte au printemps quand l'eau est entre 11 et 14 °C (FishBase) ; en côte du printemps à octobre (peche.com) | 1 et 2 |
-| Lumière : le jour | 20 | Se nourrit surtout de jour (FishBase) | 1 |
-| Profondeur de pêche : souvent 15 à 30 m | 20 | « se pêche fréquemment entre 15 et 30 m » (peche.com) | 2 |
-| Mer praticable | 15 | Chasses en surface repérées aux piqués d'oiseaux (peche.com) ; le seuil de mer est une HYPOTHÈSE | 2 et 4 |
-| Marée | 10 | Source à trouver | 5 |
+| Lumière : le jour | 31 (20 avant PT9-10) | Se nourrit surtout de jour (FishBase) | 1 |
+| Profondeur de pêche : souvent 15 à 30 m | 31 (20) | « se pêche fréquemment entre 15 et 30 m » (peche.com) | 2 |
+| Mer praticable | 23 (15) | Chasses en surface repérées aux piqués d'oiseaux (peche.com) ; le seuil de mer est une HYPOTHÈSE | 2 et 4 |
+| Marée | 15 (10) | Source à trouver | 5 |
 
+- Présence : saison et température de l'eau (ancien critère de 35 points, PT9-10) : hiverne plus profond, vient en côte au printemps quand l'eau est entre 11 et 14 °C (FishBase) ; en côte du printemps à octobre (peche.com).
 - Présence : du printemps à octobre, forte quand l'eau dépasse 11 °C ; faible en hiver (HYPOTHÈSE bâtie sur les sources ci-dessus).
 - Frai de mars à juillet (peche.com). Taille de première maturité 28,7 cm (FishBase), au-dessus de la taille légale de 20 cm.
 
@@ -245,12 +252,12 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 | Critère | Points | Fondement | Preuve |
 | --- | --- | --- | --- |
-| Roche et laminaires, 2 à 30 m | 35 | FishBase ; revue Devon and Severn IFCA (2016) | 1 |
-| Le jour | 25 | Plus active de jour (Morel et al. 2013, cité par la revue) | 1 |
-| Saison | 20 | Plus active au printemps et en été (Morel et al. 2013) ; les labres « hibernent » dans les failles en hiver (revue, labres en général) | 1 |
-| Vives-eaux | 10 | Plus détectée aux phases de lune des vives-eaux, davantage à la nouvelle lune qu'à la pleine (Morel et al. 2013, Jersey, une seule étude) | 1 |
-| Mer praticable sur la roche | 10 | HYPOTHÈSE | 4 |
+| Roche et laminaires, 2 à 30 m | 44 (35 avant PT9-10) | FishBase ; revue Devon and Severn IFCA (2016) | 1 |
+| Le jour | 31 (25) | Plus active de jour (Morel et al. 2013, cité par la revue) | 1 |
+| Vives-eaux | 13 (10) | Plus détectée aux phases de lune des vives-eaux, davantage à la nouvelle lune qu'à la pleine (Morel et al. 2013, Jersey, une seule étude) | 1 |
+| Mer praticable sur la roche | 12 (10) | HYPOTHÈSE | 4 |
 
+- Présence : saison (ancien critère de 20 points, PT9-10) : plus active au printemps et en été (Morel et al. 2013) ; les labres « hibernent » dans les failles en hiver (revue, labres en général).
 - Présence : résidente toute l'année sur un petit territoire (fidélité forte).
 - Hermaphrodite (naît femelle, une partie devient mâle) ; le mâle garde un nid d'algues dans une faille ; frai d'avril à août.
   - Vulnérable à un prélèvement répété sur une même roche (INFÉRÉ).
@@ -260,10 +267,11 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 | Critère | Points | Fondement | Preuve |
 | --- | --- | --- | --- |
-| Près du fond, 50 à 150 m (de 5 à 400 m) | 35 | FishBase | 1 |
-| Présence de petits poissons en bancs (sa proie) | 25 | Se nourrit surtout de poissons en bancs (FishBase) ; non mesurable par l'application | 1 |
-| Saison en côte | 20 | Inconnue : source à trouver | 5 |
-| Marée et lumière | 20 | Source à trouver | 5 |
+| Près du fond, 50 à 150 m (de 5 à 400 m) | 64 (35 avant PT9-03 et PT9-10) | FishBase | 1 |
+| Marée et lumière | 36 (20) | Source à trouver | 5 |
+
+- Critère « proies » (25 points, petits poissons en bancs, non mesurable par l'application) **retiré** (PT9-03) : il n'était jamais connu, donc toujours renormalisé.
+- Saison en côte (ancien critère de 20 points, inconnue, source à trouver) : présence seulement (PT9-10) ; présence inconnue → plage entière de la présence (0,3 à 1), donc fourchette.
 
 - Présence : solitaire ; frai en fin d'hiver et au début du printemps (FishBase).
 - La confiance reste faible tant que la saison en côte n'est pas sourcée.
@@ -280,12 +288,7 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 ## 6. Confiance (0 à 100)
 
-| Part | Points | Ce qui la fait baisser |
-| --- | --- | --- |
-| Données | 40 | Âge et échéance de la prévision ; part des critères calculés ; visibilité ou courant inconnus |
-| Modèles | 20 | AROME et ECMWF en désaccord sur le vent ; MFWAM et ECMWF WAM en désaccord sur les vagues |
-| Preuves | 25 | Niveau de preuve des critères de l'espèce (le saint-pierre et le lieu noir partent bas) et des informations de ta zone |
-| Tes sorties | 15 | Nombre de sorties sur cette zone et cette espèce |
+**Décidé le 4 déc. 2026 (PT9-03, et AE-06 « exactement comme en BORD »)** : la Confiance BATEAU reprend les **six dimensions du BORD** (données, couverture, accord des modèles, preuves des règles, preuves du poste, domaine de validité ; `docs/moteur-bord/01-CONTRAT.md` § 4) et garde **leur minimum**, la dimension limitante (et la deuxième) nommées. Lectures propres au BATEAU : « accord des modèles » compare AROME et ECMWF sur le vent, MFWAM et ECMWF WAM sur les vagues (le plus bas des deux) ; « preuves du poste » lit le niveau de preuve des critères de l'espèce et de ta zone (le saint-pierre et le lieu noir partent bas) ; tes sorties n'y entrent qu'à travers l'ajustement (§ 7). Une prévision inconnue donne 0 à « données » (l'ancienne Confiance additive en quatre parts laissait 60). L'ancienne table (Données 40, Modèles 20, Preuves 25, Tes sorties 15) est retirée.
 
 La confiance ne change jamais le rang ; elle s'affiche à côté.
 
@@ -299,7 +302,7 @@ Le modèle actuel est gardé (`src/bateau/offshore.js`, `fitModel` : régression
 ## 8. Données manquantes
 
 Aucune valeur n'est remplacée en silence par une valeur neutre :
-- un critère de favorabilité manquant sort du calcul, et la note dit sur quelle part elle repose ;
+- un critère de favorabilité manquant compte pour toute sa plage : la note devient une fourchette (PT9-03), jamais renormalisée ;
 - une donnée de sécurité manquante rend la sortie « à vérifier » ;
 - une espèce sans source de saison (le saint-pierre) garde une confiance faible et le dit.
 

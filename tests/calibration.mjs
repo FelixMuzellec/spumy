@@ -5,6 +5,7 @@
 //   3. Les jeux synthétiques et l'épreuve sur les journées archivées sont à jour, et leurs critères fixés d'avance tiennent.
 //   4. L'audit stratifié des fiches est à jour et ne trouve aucune contradiction grave hors sécurité.
 // Usage : node tests/calibration.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -13,7 +14,7 @@ import { brier, brierSkill, auc, penteFiabilite, verifier, trier, dansLeDepot, S
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 let pass = 0, fail = 0;
-const t = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
+const t = (name, ok, detail = "") => { noter(name, ok); if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
 const proche = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
 
 // ——— 1. Calculs sur des cas connus ———
@@ -61,7 +62,7 @@ t("PF-17 : un export du journal placé dans le dépôt est refusé", dansLeDepot
   t("PF-17 : l'outil refuse de lire un fichier du dépôt (code 2)", code === 2); }
 
 // ——— 3. Jeux synthétiques et épreuve à jour ; critères fixés d'avance ———
-for (const [f, nom] of [["scripts/calibration/journal-synthetique.mjs", "calibration synthétique"], ["scripts/epreuve-v3/epreuve.mjs", "épreuve de la phase 8"]]) {
+for (const [f, nom] of [["scripts/calibration/journal-synthetique.mjs", "calibration synthétique"], ["scripts/epreuve-v3/epreuve.mjs", "épreuve de la phase 8"], ["scripts/epreuve-v3/v10.mjs", "épreuve V-10 (répartitions 30/25, 35/20, 25/30)"]]) {
   let ok = true; try { execFileSync("node", [path.join(root, f), "--verifier"], { stdio: "pipe" }); } catch { ok = false; }
   t(`${nom} à jour (${f} --verifier)`, ok);
 }
@@ -85,12 +86,41 @@ t("V-03 : la météo perturbée passe par le vrai moteur, qui reproduit exacteme
 t("V-04 : avec les fiches supposées documentées, des spots sont réellement classés (le critère peut échouer)", R.v04_classementSecurite.spotsDocumentesParJourneeSiDocumente > 1);
 t("épreuve : aucune session du journal dans les résultats (PF-17)", !/journal|seedJournal|fish/.test(JSON.stringify(R.exemples)));
 
+// ——— 3 bis. T-KPI-01 : règles de verdict de K-01 à K-03 (PT9-12), éprouvées sur des jeux synthétiques, jamais comme une preuve ———
+{
+  const V = await import("../scripts/calibration/verification.mjs");
+  const r = V.alea(7);
+  /** Sorties synthétiques : nPrise avec prise, nBred bredouilles ; note et durée données par des fonctions ; chance facultative. */
+  const jeu = (nPrise, nBred, { fav = () => 50, heures = () => 2, chance = null } = {}) => [
+    ...Array.from({ length: nPrise }, (_, i) => ({ noteFigee: true, resultat: "prise", prises: 1, favorabilite: fav(1, i), heures: heures(1, i), ...(chance ? { chance: chance(1, i) } : {}) })),
+    ...Array.from({ length: nBred }, (_, i) => ({ noteFigee: true, resultat: "bredouille", prises: 0, favorabilite: fav(0, i), heures: heures(0, i), ...(chance ? { chance: chance(0, i) } : {}) })),
+  ];
+  t("T-KPI-01 : sous 40 sorties, aucune mesure ni verdict", V.verifier(jeu(20, 19)).statut === "insuffisant" && !V.verifier(jeu(20, 19)).verdicts);
+  // Même note partout, mais les sorties avec prise sont deux fois plus longues : l'aire ROC sur Favorabilité × durée vaut 1.
+  const d = V.verifier(jeu(55, 55, { heures: (y) => (y ? 4 : 2) }));
+  t("T-KPI-01 : aire ROC calculée sur Favorabilité × durée (note égale, durée qui sépare : 1 ; note seule : 0,5)", d.verdicts.k03.valeur === 1 && d.favorabilite.auc === 0.5, JSON.stringify(d.verdicts.k03));
+  t("T-KPI-01 : barre de 0,7 jugée à partir de 50 prises et 50 bredouilles", d.verdicts.k03.verdict === "atteint");
+  const e = V.verifier(jeu(45, 45, { heures: (y) => (y ? 4 : 2) }));
+  t("T-KPI-01 : sous 50 prises ou 50 bredouilles, l'aire ROC est publiée sans verdict", e.verdicts.k03.valeur === 1 && /^non jugé/.test(e.verdicts.k03.verdict), e.verdicts.k03.verdict);
+  // Valeur au-dessus de 0,7 mais intervalle large : « indécis », jamais « atteint » sur la valeur seule.
+  const f = V.verifier(jeu(50, 50, { fav: () => Math.round(r() * 100), heures: (y) => (y ? 1 + r() * 1.6 : 1 + r()) }));
+  const k = f.verdicts.k03;
+  t("T-KPI-01 : verdict sur la borne basse de l'intervalle à 90 % : valeur ≥ 0,7 et borne basse < 0,7 → indécis", k.intervalle90 && k.intervalle90.bas <= k.valeur && k.valeur <= k.intervalle90.haut
+    && (k.intervalle90.bas > 0.7 ? k.verdict === "atteint" : k.intervalle90.haut <= 0.7 ? k.verdict === "non atteint" : k.verdict === "indécis"), JSON.stringify(k));
+  // Chance de prise (outil d'étude seulement) : pente publiée avec son intervalle dès 40 sorties, sans verdict avant 400.
+  const g = V.verifier(jeu(30, 30, { chance: (y, i) => (y ? 0.2 + (0.6 * ((i * 37) % 100)) / 100 : 0.05 + (0.6 * ((i * 53) % 100)) / 100) }));
+  t("T-KPI-01 : pente de fiabilité publiée avec son intervalle, sans verdict avant 400 sorties (AP-13)", g.verdicts.k02.intervalle90 && /sans verdict avant 400/.test(g.verdicts.k02.verdict), JSON.stringify(g.verdicts.k02));
+  t("T-KPI-01 : BSS jugé sur la borne basse de son intervalle", ["atteint", "non atteint", "indécis"].includes(g.verdicts.k01.verdict) && g.verdicts.k01.intervalle90.bas <= g.verdicts.k01.valeur);
+  t("T-KPI-01 : intervalles reproductibles (graine fixe)", JSON.stringify(V.verifier(jeu(30, 30, { chance: (y, i) => (y ? 0.2 + (0.6 * ((i * 37) % 100)) / 100 : 0.05 + (0.6 * ((i * 53) % 100)) / 100) })).verdicts) === JSON.stringify(g.verdicts));
+  t("T-KPI-01 : sans chance publiée (D6-12), K-01 et K-02 restent « non mesurés »", /non mesuré/.test(d.verdicts.k01.verdict) && /non mesuré/.test(d.verdicts.k02.verdict));
+}
+
 // ——— 4. Audit stratifié des fiches (phase 8) ———
 { let ok = true; try { execFileSync("node", [path.join(root, "scripts/audit-fiches-phase-8.mjs"), "--verifier"], { stdio: "pipe" }); } catch { ok = false; }
   t("audit stratifié des fiches à jour (scripts/audit-fiches-phase-8.mjs --verifier)", ok);
   const A = JSON.parse(fs.readFileSync(path.join(root, "data/spots/audit-phase-8.json"), "utf8"));
   t("audit : toutes les fiches TOP_TIER, corroborées, engagées, d'engagement inconnu, à contrainte de marée et à position douteuse sont tirées", ["1", "2", "2b", "3", "4"].every((k) => Object.entries(A.strates).filter(([s]) => s.startsWith(k)).every(([, v]) => v.fiches === v.tirees)));
-  t("audit : aucune contradiction, position hors zone, source hors registre ni statut incohérent, sur les 98 fiches", A.graveHorsSecuriteSurToutesLesFiches.length === 0, JSON.stringify(A.graveHorsSecuriteSurToutesLesFiches)); }
+  t("audit : aucune contradiction, position hors zone, source hors registre ni statut incohérent, sur les 123 fiches", A.graveHorsSecuriteSurToutesLesFiches.length === 0, JSON.stringify(A.graveHorsSecuriteSurToutesLesFiches)); }
 
 console.log(`[calibration et épreuve] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

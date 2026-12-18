@@ -59,7 +59,10 @@ def main():
     with open(L.OUT / "ORIGINE.txt", "a", encoding="utf-8") as f:
         f.write(f"Symbole détouré (spumy-symbole-744.png, -256.png, -128.png, scripts/logos-symbole-v6.py) : même recadrage que le médaillon, origine {origin} ; "
                 f"fond crème d'origine relié au bord (écart < {CREAM_GAP}) et haut des lettres rendus transparents ; aucune valeur de couleur modifiée.\n")
-    print("symbole : spumy-symbole-744.png, -256.png, -128.png")
+    # Mêmes pixels, sans perte, en fichier plus léger pour l'application (T-PERF-01 ; contrôlé par tests/brand.py).
+    for s in (256, 128):
+        Image.open(L.OUT / f"spumy-symbole-{s}.png").save(L.OUT / f"spumy-symbole-{s}.webp", "WEBP", lossless=True, quality=100, method=6, exact=True)
+    print("symbole : spumy-symbole-744.png, -256.png, -128.png et .webp sans perte")
 
 
 if __name__ == "__main__":

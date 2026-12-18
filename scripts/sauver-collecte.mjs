@@ -1,6 +1,6 @@
 // Enregistre le résultat d'un passage CI de collecte (lignes du journal) dans data/spots/collecte/.
 // Usage : node scripts/sauver-collecte.mjs <acces|photos|risques|candidats> <passage CI> <fichier de sortie> [jour AAAA-MM-JJ]
-// Lit le journal par `gh run view <passage> --log`. Seules les données sous Licence Ouverte (IGN, Géorisques)
+// Lit le journal par l'API REST de GitHub (`gh api`). Seules les données sous Licence Ouverte (IGN, Géorisques)
 // et les métadonnées Wikimedia Commons sont gardées ; tout résultat OpenStreetMap (ODbL) est retiré.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -12,7 +12,10 @@ if (!PREFIXE || !/^\d+$/.test(passage || "") || !sortie) {
   process.exit(2);
 }
 const jour = jourArg || new Date().toISOString().slice(0, 10);
-const journal = execFileSync("gh", ["run", "view", passage, "--log"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+// API REST seulement (`gh run view` n'est pas admis dans toutes les sessions) : un journal par travail du passage.
+const gh = (/** @type {string[]} */ ...a) => execFileSync("gh", ["api", ...a], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+const DEPOT = "repos/felixmuzellec/spumy/actions";
+const journal = gh(`${DEPOT}/runs/${passage}/jobs`, "--jq", ".jobs[].id").trim().split("\n").map((id) => gh(`${DEPOT}/jobs/${id}/logs`)).join("\n");
 const motif = new RegExp(`${PREFIXE} (\\{.*\\})\\s*$`);
 const lignes = journal.split("\n").map((l) => l.match(motif)?.[1]).filter(Boolean).map((l) => JSON.parse(l));
 if (!lignes.length) {

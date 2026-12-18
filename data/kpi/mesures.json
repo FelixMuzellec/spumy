@@ -10,37 +10,37 @@
       "detail": "872/885 instructions"
     },
     "donnees.spots": {
-      "valeur": 98,
-      "detail": "66 spots V2 gardés et 32 spots V3 recherchés"
+      "valeur": 123,
+      "detail": "66 spots V2 gardés et 57 spots V3 recherchés"
     },
     "donnees.securite_documentee": {
-      "valeur": 22.4,
+      "valeur": 17.9,
       "compte": 22,
-      "detail": "22 fiches sur 98"
+      "detail": "22 fiches sur 123"
     },
     "donnees.credibilite": {
-      "valeur": 49,
-      "compte": 48,
-      "detail": "48 fiches sur 98"
+      "valeur": 42.3,
+      "compte": 52,
+      "detail": "52 fiches sur 123"
     },
     "donnees.exactitude": {
-      "valeur": 70.4,
-      "compte": 69,
-      "detail": "69 fiches sur 98"
+      "valeur": 72.4,
+      "compte": 89,
+      "detail": "89 fiches sur 123"
     },
     "donnees.completude": {
-      "valeur": 64.4,
-      "compte": 63.11,
-      "detail": "moyenne sur 98 fiches"
+      "valeur": 56.4,
+      "compte": 69.41,
+      "detail": "moyenne sur 123 fiches"
     },
     "donnees.reglementation": {
-      "valeur": 64.3,
-      "compte": 63,
-      "detail": "63 fiches sur 98"
+      "valeur": 58.5,
+      "compte": 72,
+      "detail": "72 fiches sur 123"
     },
     "donnees.confidentialite": {
       "valeur": 100,
-      "detail": "98 fiches sur 98"
+      "detail": "123 fiches sur 123"
     },
     "donnees.actualite": {
       "valeur": 100,
@@ -57,7 +57,7 @@
     },
     "code.v3_complexite_non_justifiee": {
       "valeur": 0,
-      "detail": "13 fonctions au-delà de 15 : 5 prototype, 3 à simplifier, 4 hors produit, 1 nécessaire"
+      "detail": "13 fonctions au-delà de 15 : 5 prototype, 7 hors produit, 1 nécessaire"
     },
     "compatibilite.navigateurs": {
       "valeur": 1,

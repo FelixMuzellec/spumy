@@ -24,6 +24,6 @@
   "src/bord/ui/tabs/Spots.jsx": 4,
   "src/bord/ui/tabs/Synthese.jsx": 13,
   "src/core/MySpotForm.jsx": 6,
-  "src/core/core.js": 6,
-  "src/core/myspots-core.js": 1
+  "src/core/myspots-core.js": 1,
+  "src/core/soleil.js": 6
 }

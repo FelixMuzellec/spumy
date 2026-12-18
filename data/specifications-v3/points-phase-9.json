@@ -1,0 +1,301 @@
+{
+ "//": "Points restés ouverts à la validation de la phase 9, tranchés par Félix le 4 déc. 2026 (19 h 00) et le 5 déc. 2026 (10 h 29) : docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md. Report de la phase 10 : chaque point est marqué « PT9-NN » dans chaque document cité, avec ses tests (catalogue du document 07). Contrôlé par tests/specifications-v3.mjs.",
+ "source": "docs/phases/DECISIONS-2026-12-04-POINTS-PHASE-9.md",
+ "points": {
+  "PT9-01": {
+   "sujet": "Âge maximal d'une prévision : 12 h, au BORD comme au BATEAU",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+    "docs/SPEC-MOTEUR-BATEAU.md",
+    "docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md"
+   ],
+   "tests": [
+    "T-MOT-17",
+    "T-BAT-06"
+   ]
+  },
+  "PT9-02": {
+   "sujet": "BATEAU : même hauteur et même vent partout",
+   "documents": [
+    "docs/SPEC-MOTEUR-BATEAU.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-BAT-09"
+   ]
+  },
+  "PT9-03": {
+   "sujet": "BATEAU : donnée inconnue en fourchette, « proies » retiré, Confiance à six dimensions, avantage du multi-espèces",
+   "documents": [
+    "docs/SPEC-MOTEUR-BATEAU.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-BAT-10",
+    "T-BAT-11",
+    "T-BAT-12"
+   ]
+  },
+  "PT9-04": {
+   "sujet": "Hébergeur gratuit à en-têtes de sécurité, en fin de projet",
+   "documents": [
+    "docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-SEC-04"
+   ]
+  },
+  "PT9-05": {
+   "sujet": "Novembre de 0,95 à 0,85",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/moteur-bord/12-PARAMETRES-RELANCE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-18"
+   ]
+  },
+  "PT9-06": {
+   "sujet": "Palier bas d'eau froide sous 9 °C",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/moteur-bord/12-PARAMETRES-RELANCE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-18"
+   ]
+  },
+  "PT9-07": {
+   "sujet": "Eau chaude : présence 1, Confiance baissée",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/moteur-bord/12-PARAMETRES-RELANCE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-18",
+    "T-MOT-19"
+   ]
+  },
+  "PT9-08": {
+   "sujet": "Répartition des 10 points de la lumière : fenêtre 30, coefficient 25 (expérimental)",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/moteur-bord/12-PARAMETRES-RELANCE.md",
+    "docs/moteur-bord/FACTEURS-ET-POIDS.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-15",
+    "T-MOT-20"
+   ]
+  },
+  "PT9-09": {
+   "sujet": "Table déclencheur → dimension → valeur de la Confiance",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-19"
+   ]
+  },
+  "PT9-10": {
+   "sujet": "Effets comptés deux fois : lumière de jour unique ; saison BATEAU dans la présence",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/SPEC-MOTEUR-BATEAU.md",
+    "docs/moteur-bord/FACTEURS-ET-POIDS.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-15",
+    "T-BAT-11"
+   ]
+  },
+  "PT9-11": {
+   "sujet": "Plage de coefficient : INCONNUE → critère inconnu ; INFÉRÉE → Confiance baissée",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/moteur-bord/12-PARAMETRES-RELANCE.md",
+    "docs/moteur-bord/FACTEURS-ET-POIDS.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-MOT-03"
+   ]
+  },
+  "PT9-12": {
+   "sujet": "K-01 à K-03 à petit échantillon",
+   "documents": [
+    "docs/specifications-v3/03-MOTEUR-ENVIRONNEMENTAL-ET-JOURNAL.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+    "tests/pare-feux/kpis.mjs"
+   ],
+   "tests": [
+    "T-KPI-01"
+   ]
+  },
+  "PT9-13": {
+   "sujet": "Base de connaissances alignée, test de concordance",
+   "documents": [
+    "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+    "data/knowledge/bar-bord.json"
+   ],
+   "tests": [
+    "T-MOT-21"
+   ]
+  },
+  "PT9-14": {
+   "sujet": "Accueil : éléments de base d'abord ; hors ligne signalé",
+   "documents": [
+    "docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md",
+    "docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-AFF-11"
+   ]
+  },
+  "PT9-15": {
+   "sujet": "Accessibilité : plein soleil, texte agrandi, clavier ; bilan en boutons écarté",
+   "documents": [
+    "docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-ACC-08"
+   ]
+  },
+  "PT9-16": {
+   "sujet": "Images plus légères, qualité d'affichage au meilleur niveau",
+   "documents": [
+    "docs/specifications-v3/06-DONNEES-SERVICES-STOCKAGE.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+    "tests/pare-feux/regles.mjs"
+   ],
+   "tests": [
+    "T-PERF-07"
+   ]
+  },
+  "PT9-17": {
+   "sujet": "Test d'utilisation : 5 visés, 3 au minimum ; aucun canal de remarques",
+   "documents": [
+    "docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": []
+  },
+  "PT9-18": {
+   "sujet": "K-22 et K-23 mesurés en laboratoire, approximation dite",
+   "documents": [
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-PERF-03",
+    "T-PERF-04"
+   ]
+  },
+  "PT9-19": {
+   "sujet": "Fourchette lue en entier par la lecture vocale",
+   "documents": [
+    "docs/specifications-v3/05-COMPOSANTS.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-ACC-07"
+   ]
+  },
+  "PT9-20": {
+   "sujet": "Budgets de vitesse : TBT ≤ 200 ms ; 16 tuiles et 400 Ko",
+   "documents": [
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-PERF-04",
+    "T-PERF-05"
+   ]
+  },
+  "PT9-21": {
+   "sujet": "Reprise par le paquet de contexte ; concordance des trois copies",
+   "documents": [
+    "CLAUDE.md",
+    "SPUMY_AUDIT_CONTINUITY.md",
+    "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md"
+   ],
+   "tests": [
+    "T-PRO-01"
+   ]
+  }
+ },
+ "presents": [
+  {
+   "document": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+   "texte": "fenêtre de marée 30 (« bonne » 18), coefficient 25"
+  },
+  {
+   "document": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+   "texte": "**sous 9 °C : 0,3**"
+  },
+  {
+   "document": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+   "texte": "**0,85** pour la roche et la plage"
+  },
+  {
+   "document": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+   "texte": "au-dessus de 19 °C : présence **1**"
+  },
+  {
+   "document": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+   "texte": "aube et crépuscule **15**, nuit **9** (**12** de décembre à février, D3), jour **3**"
+  },
+  {
+   "document": "docs/specifications-v3/02-CONTRAT-MOTEUR-BORD.md",
+   "texte": "`ageMin` > 720"
+  },
+  {
+   "document": "docs/SPEC-MOTEUR-BATEAU.md",
+   "texte": "Un critère dont la donnée manque compte pour toute sa plage"
+  },
+  {
+   "document": "docs/SPEC-MOTEUR-BATEAU.md",
+   "texte": "reprend les **six dimensions du BORD**"
+  },
+  {
+   "document": "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+   "texte": "≤ 200 ms (seuil « bon » de Lighthouse ; PT9-20)"
+  }
+ ],
+ "absents": [
+  {
+   "document": "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+   "texte": "proposition, non décidée"
+  },
+  {
+   "document": "docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md",
+   "texte": "plage par défaut (fiche sans plage) : note gardée"
+  },
+  {
+   "document": "docs/SPEC-MOTEUR-BATEAU.md",
+   "texte": "Un critère dont la donnée manque sort du calcul"
+  },
+  {
+   "document": "docs/SPEC-MOTEUR-BATEAU.md",
+   "texte": "| Tes sorties | 15 |"
+  },
+  {
+   "document": "docs/SPEC-MOTEUR-BATEAU.md",
+   "texte": "| Présence de petits poissons en bancs (sa proie) | 25 |"
+  },
+  {
+   "document": "docs/specifications-v3/01-PRODUIT-PARCOURS-ECRANS.md",
+   "texte": "à trancher par Félix | compte rendu"
+  }
+ ]
+}

@@ -1,0 +1,954 @@
+{
+ "//": "Géocodage IGN (index poi de la Géoplateforme, Licence Ouverte) des candidats, filtré par département. Passage CI 49810225519.",
+ "date": "2026-12-16",
+ "passage_ci": "49810225519",
+ "candidats": [
+  {
+   "id": "renote",
+   "requete": "Île Renote",
+   "departement": "22",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Île Renote",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "postcode": "22730",
+     "commune": "Trégastel",
+     "citycode": "22353",
+     "lat": 48.836277,
+     "lon": -3.503902
+    },
+    {
+     "nom": "Route de l'Île Renote",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22730",
+     "commune": "Trégastel",
+     "citycode": "22353",
+     "lat": 48.834544,
+     "lon": -3.509464
+    },
+    {
+     "nom": "Impasse de l'Île Renote",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22730",
+     "commune": "Trégastel",
+     "citycode": "22353",
+     "lat": 48.835236,
+     "lon": -3.512513
+    }
+   ]
+  },
+  {
+   "id": "corbeau",
+   "requete": "Porz Gelen",
+   "departement": "22",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Porz Gélen",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.806672,
+     "lon": -3.566141
+    },
+    {
+     "nom": "Île Grande",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.800745,
+     "lon": -3.575905
+    },
+    {
+     "nom": "Île Grande",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "22100",
+     "commune": "Dinan",
+     "citycode": "22050",
+     "lat": 48.436293,
+     "lon": -2.067016
+    },
+    {
+     "nom": "Rue de Pors Gelen",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.80292,
+     "lon": -3.566317
+    },
+    {
+     "nom": "Hent Porz Don",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.808705,
+     "lon": -3.531217
+    },
+    {
+     "nom": "Hameau de Pors Gelen",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.804636,
+     "lon": -3.567327
+    },
+    {
+     "nom": "Impasse de Pors Gelen",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.804601,
+     "lon": -3.564952
+    },
+    {
+     "nom": "Hent Porz ar Skaf",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.814655,
+     "lon": -3.542395
+    },
+    {
+     "nom": "Route de l'Île Grande",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.78834,
+     "lon": -3.547662
+    },
+    {
+     "nom": "Route de Pleumeur-Bodou",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22700",
+     "commune": "Perros-Guirec",
+     "citycode": "22168",
+     "lat": 48.799517,
+     "lon": -3.475728
+    },
+    {
+     "nom": "Route de Pleumeur-Bodou",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Trébeurden",
+     "citycode": "22343",
+     "lat": 48.772331,
+     "lon": -3.548011
+    },
+    {
+     "nom": "Rue des Îles",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.800398,
+     "lon": -3.575273
+    },
+    {
+     "nom": "Rue de Molène",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.797072,
+     "lon": -3.583354
+    },
+    {
+     "nom": "Rue de l'Île Canton",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.800934,
+     "lon": -3.580819
+    },
+    {
+     "nom": "Route de Landrellec",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.811526,
+     "lon": -3.534787
+    },
+    {
+     "nom": "Côte de Boudilléo",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.779205,
+     "lon": -3.525888
+    },
+    {
+     "nom": "Pleumeur-Bodou",
+     "categorie": "adresse BAN (municipality)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.788326,
+     "lon": -3.529183
+    }
+   ]
+  },
+  {
+   "id": "talut",
+   "requete": "Pointe du Talut",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe du Talut",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.29415,
+     "lon": -3.222071
+    },
+    {
+     "nom": "la Pointe du Talud",
+     "categorie": "camping, zone d'activité ou d'intérêt",
+     "postcode": "56270",
+     "commune": "Ploemeur",
+     "citycode": "56162",
+     "lat": 47.700441,
+     "lon": -3.453137
+    },
+    {
+     "nom": "Sémaphore du Talut Domois",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.294673,
+     "lon": -3.218547
+    }
+   ]
+  },
+  {
+   "id": "arzic",
+   "requete": "Pointe d'Arzic",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe d'Arzic",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "56360",
+     "commune": "Locmaria",
+     "citycode": "56114",
+     "lat": 47.287181,
+     "lon": -3.075031
+    },
+    {
+     "nom": "Port Blanc",
+     "categorie": "camping, zone d'activité ou d'intérêt",
+     "postcode": "56510",
+     "commune": "Saint-Pierre-Quiberon",
+     "citycode": "56234",
+     "lat": 47.524497,
+     "lon": -3.145496
+    },
+    {
+     "nom": "Port Blanc",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56870",
+     "commune": "Baden",
+     "citycode": "56008",
+     "lat": 47.602111,
+     "lon": -2.860121
+    },
+    {
+     "nom": "Port Blanc",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56360",
+     "commune": "Locmaria",
+     "citycode": "56114",
+     "lat": 47.287583,
+     "lon": -3.077528
+    },
+    {
+     "nom": "Route de Port Blanc",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56360",
+     "commune": "Locmaria",
+     "citycode": "56114",
+     "lat": 47.292647,
+     "lon": -3.085706
+    }
+   ]
+  },
+  {
+   "id": "bangor",
+   "requete": "Île de Bangor",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Île de Bangor",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.292688,
+     "lon": -3.195463
+    },
+    {
+     "nom": "Belle Île",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.328476,
+     "lon": -3.19135
+    },
+    {
+     "nom": "Îles de Domois",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.296024,
+     "lon": -3.227144
+    },
+    {
+     "nom": "Aérodrome de Belle Île",
+     "categorie": "aérodrome, transport",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.325633,
+     "lon": -3.20063
+    },
+    {
+     "nom": "Grand Phare de Belle Île",
+     "categorie": "phare, construction, construction ponctuelle",
+     "postcode": "56360",
+     "commune": "Bangor",
+     "citycode": "56009",
+     "lat": 47.310841,
+     "lon": -3.227107
+    }
+   ]
+  },
+  {
+   "id": "saintnicolas",
+   "requete": "Port Saint-Nicolas",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "la Pointe",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56910",
+     "commune": "Saint-Nicolas-du-Tertre",
+     "citycode": "56230",
+     "lat": 47.800832,
+     "lon": -2.242999
+    }
+   ]
+  },
+  {
+   "id": "croixgroix",
+   "requete": "Pointe de la Croix",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Phare de la Pointe de la Croix",
+     "categorie": "feu, détail hydrographique, hydrographie",
+     "postcode": "56590",
+     "commune": "Groix",
+     "citycode": "56069",
+     "lat": 47.634284,
+     "lon": -3.416766
+    }
+   ]
+  },
+  {
+   "id": "saintjacques",
+   "requete": "Pointe de Saint-Jacques",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Rue du Port Saint Jacques",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.487878,
+     "lon": -2.793365
+    },
+    {
+     "nom": "Route de Saint Jacques",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.500735,
+     "lon": -2.791897
+    },
+    {
+     "nom": "Camping St Jacques",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.489553,
+     "lon": -2.80161
+    },
+    {
+     "nom": "Rue Jacques Cartier",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.512598,
+     "lon": -2.677972
+    },
+    {
+     "nom": "Les Plages de St Jacques 2",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.491773,
+     "lon": -2.789066
+    },
+    {
+     "nom": "Les Plages de St Jacques I",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.491835,
+     "lon": -2.788351
+    },
+    {
+     "nom": "Venelle du Varech- Les plages de Saint Jacques 1",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.491786,
+     "lon": -2.78826
+    },
+    {
+     "nom": "Venelle du Varech - Les plages de Saint Jacques 2",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56370",
+     "commune": "Sarzeau",
+     "citycode": "56240",
+     "lat": 47.491849,
+     "lon": -2.789087
+    }
+   ]
+  },
+  {
+   "id": "grandrohu",
+   "requete": "Grand Rohu",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "le Grand Rohu",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56510",
+     "commune": "Saint-Pierre-Quiberon",
+     "citycode": "56234",
+     "lat": 47.510277,
+     "lon": -3.124308
+    },
+    {
+     "nom": "le Rohu",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56750",
+     "commune": "Damgan",
+     "citycode": "56052",
+     "lat": 47.518531,
+     "lon": -2.591497
+    },
+    {
+     "nom": "le Rohu",
+     "categorie": "lieu-dit non habité, élément topographique ou forestier",
+     "postcode": "56500",
+     "commune": "Moustoir-Ac",
+     "citycode": "56141",
+     "lat": 47.843532,
+     "lon": -2.867514
+    },
+    {
+     "nom": "le Rohu",
+     "categorie": "cours d'eau, hydrographie",
+     "postcode": "56870",
+     "commune": "Baden",
+     "citycode": "56008",
+     "lat": 47.607113,
+     "lon": -2.928883
+    },
+    {
+     "nom": "Le Grand Rohu",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.517979,
+     "lon": -2.854232
+    },
+    {
+     "nom": "Route du Rohu",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.519671,
+     "lon": -2.852379
+    },
+    {
+     "nom": "Route du Riellec",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.519794,
+     "lon": -2.821333
+    },
+    {
+     "nom": "Route du Roh Vras",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.499607,
+     "lon": -2.815065
+    },
+    {
+     "nom": "Route du Pont",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.517505,
+     "lon": -2.846748
+    },
+    {
+     "nom": "Route du Cossay",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.495191,
+     "lon": -2.812759
+    },
+    {
+     "nom": "Route de Sarzeau",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.503338,
+     "lon": -2.827732
+    },
+    {
+     "nom": "Route du Croizio",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.522297,
+     "lon": -2.847649
+    },
+    {
+     "nom": "Route des Sables",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.514166,
+     "lon": -2.844417
+    },
+    {
+     "nom": "Route des Goahieu",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56730",
+     "commune": "Saint-Gildas-de-Rhuys",
+     "citycode": "56214",
+     "lat": 47.522193,
+     "lon": -2.830439
+    }
+   ]
+  },
+  {
+   "id": "tourchausey",
+   "requete": "Pointe de la Tour",
+   "departement": "50",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Grande Île",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "postcode": "50400",
+     "commune": "Granville",
+     "citycode": "50218",
+     "lat": 48.871599,
+     "lon": -1.829029
+    },
+    {
+     "nom": "La Grande Piece",
+     "categorie": "adresse BAN (street)",
+     "postcode": "50400",
+     "commune": "Granville",
+     "citycode": "50218",
+     "lat": 48.842486,
+     "lon": -1.572532
+    }
+   ]
+  },
+  {
+   "id": "kerbihan",
+   "requete": "Pointe de Kerbihan",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe de Kerbihan",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "56470",
+     "commune": "La Trinité-sur-Mer",
+     "citycode": "56258",
+     "lat": 47.566872,
+     "lon": -3.018321
+    },
+    {
+     "nom": "Kerbihan",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56420",
+     "commune": "Plaudren",
+     "citycode": "56157",
+     "lat": 47.781414,
+     "lon": -2.682062
+    },
+    {
+     "nom": "Kerbihan",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56250",
+     "commune": "Treffléan",
+     "citycode": "56255",
+     "lat": 47.67356,
+     "lon": -2.664599
+    },
+    {
+     "nom": "Kerbihan",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56850",
+     "commune": "Caudan",
+     "citycode": "56036",
+     "lat": 47.819541,
+     "lon": -3.310452
+    },
+    {
+     "nom": "Kerbihan",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56470",
+     "commune": "La Trinité-sur-Mer",
+     "citycode": "56258",
+     "lat": 47.576629,
+     "lon": -3.024727
+    },
+    {
+     "nom": "Kerbihan",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56660",
+     "commune": "Saint-Jean-Brévelay",
+     "citycode": "56222",
+     "lat": 47.85569,
+     "lon": -2.720893
+    },
+    {
+     "nom": "Rue de Kerbihan",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56470",
+     "commune": "La Trinité-sur-Mer",
+     "citycode": "56258",
+     "lat": 47.575751,
+     "lon": -3.025144
+    }
+   ]
+  },
+  {
+   "id": "servel",
+   "requete": "Pointe de Servel",
+   "departement": "22",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe Servel",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "22300",
+     "commune": "Lannion",
+     "citycode": "22113",
+     "lat": 48.733854,
+     "lon": -3.550242
+    },
+    {
+     "nom": "Servel",
+     "categorie": "quartier, zone d'habitation",
+     "postcode": "22300",
+     "commune": "Lannion",
+     "citycode": "22113",
+     "lat": 48.746286,
+     "lon": -3.488583
+    },
+    {
+     "nom": "Rue de l'Eglise - Servel",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22300",
+     "commune": "Lannion",
+     "citycode": "22113",
+     "lat": 48.745706,
+     "lon": -3.488105
+    }
+   ]
+  },
+  {
+   "id": "landrellec",
+   "requete": "Pointe de Landrellec",
+   "departement": "22",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Camping Gcu de Landrellec",
+     "categorie": "camping, zone d'activité ou d'intérêt",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.813113,
+     "lon": -3.545438
+    },
+    {
+     "nom": "Landrellec",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.818322,
+     "lon": -3.53683
+    },
+    {
+     "nom": "Corniche de Landrellec",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.809874,
+     "lon": -3.532051
+    },
+    {
+     "nom": "Route de Landrellec",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.811526,
+     "lon": -3.534787
+    },
+    {
+     "nom": "Chemin de Landrellec",
+     "categorie": "adresse BAN (street)",
+     "postcode": "22560",
+     "commune": "Pleumeur-Bodou",
+     "citycode": "22198",
+     "lat": 48.811512,
+     "lon": -3.533275
+    }
+   ]
+  },
+  {
+   "id": "passagere",
+   "requete": "Pointe de la Passagère",
+   "departement": "35",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "la Passagère",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "35460",
+     "commune": "Le Tiercent",
+     "citycode": "35336",
+     "lat": 48.348084,
+     "lon": -1.40831
+    },
+    {
+     "nom": "IME la Passagère",
+     "categorie": "structure d'accueil pour personnes handicapées, zone d'activité ou d'intérêt",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.608597,
+     "lon": -1.996563
+    },
+    {
+     "nom": "la Passagère",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.59939,
+     "lon": -2.007
+    },
+    {
+     "nom": "la Passagère",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "35140",
+     "commune": "Saint-Hilaire-des-Landes",
+     "citycode": "35280",
+     "lat": 48.347701,
+     "lon": -1.407099
+    },
+    {
+     "nom": "I.M.E. la-Passagère Carfantin Dol-de-Bretagne",
+     "categorie": "structure d'accueil pour personnes handicapées, zone d'activité ou d'intérêt",
+     "postcode": "35120",
+     "commune": "Dol-de-Bretagne",
+     "citycode": "35095",
+     "lat": 48.539239,
+     "lon": -1.74887
+    },
+    {
+     "nom": "Rue de la Passagère",
+     "categorie": "adresse BAN (street)",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.602884,
+     "lon": -2.005944
+    },
+    {
+     "nom": "Route de la Passagère",
+     "categorie": "adresse BAN (street)",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.610256,
+     "lon": -1.996341
+    },
+    {
+     "nom": "Plage de la passagère",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.598274,
+     "lon": -2.010974
+    }
+   ]
+  },
+  {
+   "id": "vicomte",
+   "requete": "Pointe de la Vicomté",
+   "departement": "35",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe de la Vicomté",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "35800",
+     "commune": "Dinard",
+     "citycode": "35093",
+     "lat": 48.626364,
+     "lon": -2.033397
+    },
+    {
+     "nom": "la Vicomté",
+     "categorie": "quartier, zone d'habitation",
+     "postcode": "35800",
+     "commune": "Dinard",
+     "citycode": "35093",
+     "lat": 48.623678,
+     "lon": -2.037121
+    },
+    {
+     "nom": "Avenue de la Vicomté",
+     "categorie": "adresse BAN (street)",
+     "postcode": "35800",
+     "commune": "Dinard",
+     "citycode": "35093",
+     "lat": 48.623448,
+     "lon": -2.047021
+    },
+    {
+     "nom": "Chemin du Port de la Vicomté",
+     "categorie": "adresse BAN (street)",
+     "postcode": "35800",
+     "commune": "Dinard",
+     "citycode": "35093",
+     "lat": 48.620544,
+     "lon": -2.03452
+    },
+    {
+     "nom": "Clos de la Vicomté",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "35800",
+     "commune": "Dinard",
+     "citycode": "35093",
+     "lat": 48.629008,
+     "lon": -2.060191
+    }
+   ]
+  },
+  {
+   "id": "solidor",
+   "requete": "Tour Solidor",
+   "departement": "35",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Tour Solidor",
+     "categorie": "construction, zone d'activité ou d'intérêt",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.634028,
+     "lon": -2.026054
+    },
+    {
+     "nom": "Quai Solidor",
+     "categorie": "adresse BAN (street)",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.634793,
+     "lon": -2.021695
+    },
+    {
+     "nom": "Plage de solidor",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.634283,
+     "lon": -2.021622
+    },
+    {
+     "nom": "Cale Saint-Père",
+     "categorie": "adresse BAN (street)",
+     "postcode": "35400",
+     "commune": "Saint-Malo",
+     "citycode": "35288",
+     "lat": 48.634923,
+     "lon": -2.026028
+    }
+   ]
+  }
+ ]
+}

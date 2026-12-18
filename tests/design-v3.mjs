@@ -41,6 +41,13 @@ t("palette : ardoise #344B5A", T.PALETTE.slate === "#344B5A");
 t("palette : blanc cassé #F3F1EB", T.PALETTE.offWhite === "#F3F1EB");
 t("marque : brand-logo-orange = #C76A31 (mesuré sur la source)", T.BRAND.brandLogoOrange === "#C76A31");
 t("marque : brand-logo-orange distinct de l'accent d'interface", T.BRAND.brandLogoOrange !== T.PALETTE.accentOrange);
+{ // Félix, 17 déc. 2026, 10 h 02 et 10 h 34 (« Marine ») : bouton marine ou crème, orange en touches, aucun texte orange en clair.
+  const V6 = fs.readFileSync(path.join(root, "src/prototype-v3/v6.css"), "utf8"), APP = fs.readFileSync(path.join(root, "src/app/v3/app.css"), "utf8"), lum = (/** @type {string} */ h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, ct = (/** @type {string} */ a, /** @type {string} */ b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const [clair, fonce] = V6.split(':root[data-theme="dark"]').map((b) => (/** @type {string} */ n) => new RegExp(`--v6-${n}: (#[0-9A-F]{6})`).exec(b)?.[1] ?? "#000000");
+  t("couleur : bouton marine #172B3A en clair, crème #E9DCC6 en foncé, texte à 7:1 au moins", clair("btn") === "#172B3A" && clair("btn-ink") === "#F3F1EB" && fonce("btn") === "#E9DCC6" && fonce("btn-ink") === "#13202D" && ct(clair("btn"), clair("btn-ink")) >= 7 && ct(fonce("btn"), fonce("btn-ink")) >= 7);
+  t("couleur : surtitres, icônes et focus marine en clair, orange en foncé, lisibles (4,5:1) sur leur fond", clair("accent-ink") === "#172B3A" && fonce("accent-ink") === "#F07824" && ct(clair("accent-ink"), clair("bg")) >= 4.5 && ct(fonce("accent-ink"), fonce("bg")) >= 4.5);
+  t("couleur : l'orange des touches n'écrit jamais un texte ; l'ancien marron a disparu", !/[^-]color: var\(--v6-orange\)/.test(V6 + APP) && !/9E4E1C|E58A4C/i.test(V6 + APP));
+}
 t("marque : fond crème d'origine du logo #E9E2D2 (mesuré)", T.BRAND.brandCream === "#E9E2D2");
 t("marque : texte marine lisible sur le fond crème (4,5:1)", ratio(T.PALETTE.navy, T.BRAND.brandCream) >= 4.5);
 for (const [name, th] of Object.entries(T.THEMES)) {

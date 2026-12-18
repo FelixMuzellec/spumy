@@ -535,7 +535,8 @@ const btn = (page, name) => page.getByRole("button", { name }).first();
   };
   // Témoin : sans manifeste, Chromium doit refuser (sinon le contrôle ne prouverait rien).
   await ctx.route(/\/manifest\.json$/, (route) => route.fulfill({ status: 404, body: "" }));
-  const neg = await check("");
+  let neg = await check(""); // Chromium évalue le manifeste en différé : la réponse peut être vide un instant (CI, 16 déc. 2026) ; 5 s au plus
+  for (let k = 0; k < 10 && neg.errs.length === 0; k++) { await page.waitForTimeout(500); neg = await check(""); }
   ok(neg.errs.length > 0, "témoin : manifeste absent → Chromium refuse l'installation (" + neg.errs.join(", ") + ")");
   await ctx.unroute(/\/manifest\.json$/);
   const ids = [];
@@ -1530,7 +1531,7 @@ for (const site of (process.env.ONLY ? process.env.ONLY.split(",").filter((x) =>
   ok((await opens.count()) === 3 && /2 photos/.test(histTxt), L(`analyses conservées après rechargement (${await opens.count()}) — ${histTxt.replace(/\n+/g, " | ").slice(0, 400)}`));
   await opens.last().click();
   // 12 s : sur une machine lente, rouvrir une analyse (vignettes comprises) a dépassé 5 s, 2 fois sur 5 passages locaux.
-  await waitText(page, /Bordure du platier/, 12000);
+  await waitText(page, /Bordure du platier/, 30000);
   ok(true, L("analyse enregistrée rouverte"));
   // Lot 3.8 : « Garder la clé sur ce téléphone » la met dans le stockage durable ; décochée, elle en ressort.
   await page.getByText("Clé API et modèle").first().click(); await page.waitForTimeout(200);

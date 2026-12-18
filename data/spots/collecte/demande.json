@@ -1,8 +1,8 @@
 {
- "//": "Aucune demande en cours (5.13 : collectes du 23 nov. 2026 enregistrées).",
- "ids": [],
- "requetes": {},
- "photos": false,
- "risques": false,
- "candidats": false
+  "//": "Demande du 17 déc. 2026 : position du candidat « anseduloch » (Anse du Loc'h, Primelin) par le géocodage de l'IGN, ajout demandé par Félix (17 déc. 2026, 21 h 05).",
+  "ids": [],
+  "requetes": {},
+  "photos": false,
+  "risques": false,
+  "candidats": true
 }

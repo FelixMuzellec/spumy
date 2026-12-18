@@ -1,0 +1,100 @@
+// V3, phase 10 — composants de base de l'application BORD (Design System § 7, classes du prototype validé) : photo, statut,
+// disque de score, jauge. Partagés par Home (premier écran) et la fiche (chargée à part).
+import catalogue from "../../../data/photos/catalogue.json";
+import derives from "../../../data/photos/derives.json";
+import { TIER_INK } from "../../design/v3/tokens.js";
+import * as A from "../presentation/index.js";
+import { Icon } from "./icones.jsx";
+
+/* global PHOTO_BASE, BRAND_BASE, PHOTOS_DISPONIBLES */
+const photoSrc = (/** @type {string} */ id, size = 1600) => `${typeof PHOTO_BASE === "string" ? PHOTO_BASE : "photos/"}${id}-${size}.webp`;
+export const brandSrc = (/** @type {string} */ f) => `${typeof BRAND_BASE === "string" ? BRAND_BASE : "brand/"}${f}`;
+/**
+ * Photo (T-PERF-07) : AVIF puis WebP en repli, tailles 720, 1 200 et 1 600 avec leurs largeurs réelles (derives.json) ;
+ * le navigateur prend la plus petite qui couvre la largeur affichée × la densité de l'écran.
+ * Sur grand écran, l'AVIF ne sert que s'il existe en 1 600 px : jamais une image plus petite pour un fichier plus léger (PF-43).
+ * Sans lui, la largeur d'écran admise est la moitié de la plus grande image AVIF : une photo en hauteur (670 px) ne suffit pas à 390 px.
+ * `tete` : image principale de l'écran, la seule en priorité haute (T-PERF-06).
+ * @param {{ id: string, sizes: string, lazy?: boolean, tete?: boolean }} p
+ */
+export function Photo({ id, sizes, lazy = false, tete = false }) {
+  const d = /** @type {Record<string, { w: number }>} */ (/** @type {any} */ (derives.photos)[id] ?? {});
+  const liste = (/** @type {string} */ ext) => [720, 1200, 1600].filter((t) => d[`${t}.${ext}`]).map((t) => `${photoSrc(id, t).replace(/\.webp$/, `.${ext}`)} ${d[`${t}.${ext}`].w}w`).join(", ");
+  const avif = liste("avif"), webp = liste("webp");
+  return (
+    <picture>
+      {avif && <source type="image/avif" srcSet={avif} sizes={sizes} media={d["1600.avif"] ? undefined : `(max-width: ${Math.floor((d["1200.avif"]?.w ?? 0) / 2)}px)`} />}
+      <img src={photoSrc(id, 1600)} srcSet={webp || undefined} sizes={sizes} alt="" width={d["1600.webp"]?.w} height={d["1600.webp"]?.h} {...(lazy ? { loading: "lazy" } : {})} {...(tete ? { fetchpriority: "high" } : {})} decoding="async" />
+    </picture>
+  );
+}
+export const TAILLES_HERO = "(min-width: 1024px) min(1280px, 100vw), min(560px, 100vw)";
+export const TAILLES_CARTE = "(min-width: 1024px) 420px, min(560px, 100vw)";
+
+// Photos publiées dans assets/photos (liste fixée à la construction) : jamais une photo absente.
+const DISPO = new Set(typeof PHOTOS_DISPONIBLES === "string" ? PHOTOS_DISPONIBLES.split(",") : []);
+export const PHOTOS = catalogue.photos.filter((p) => !p.remplacee_par && DISPO.has(p.id));
+
+// ——— Composants de base (Design System § 7, classes du prototype) ———
+
+/** Statut de sécurité : toujours un pictogramme et un mot ; jamais de vert (04 § 4). */
+export function Statut({ s }) {
+  const cls = s.ton === "rouge" ? "danger" : s.ton === "ambre" ? "verify" : s.ton === "ambre-clair" ? "warn" : "neutre";
+  const ic = s.signe === "octogone" ? "stop" : s.signe === "question" ? "help" : s.signe ? "warn" : "info";
+  return <span className={`badge ${cls}`}><Icon name={ic} size={16} dashed={s.signe === "question"} />{s.libelle}{s.alerte && <b aria-hidden="true"> !</b>}</span>;
+}
+
+/** Vigilance Météo-France (SEC-03, AC-P1-07) : couleur et heure si elle est lue ; sinon « non lue », avec le lien du site. @param {{ v: { lue?: boolean, couleur?: string | null, at?: string | null } | null, court?: boolean }} p `court` : sous un titre « Vigilance », le mot n'est pas répété. */
+export function Vigilance({ v, court = false }) {
+  const [avant, apres] = A.vigilance(v).replace(/^Vigilance /, court ? "" : "Vigilance ").split(SITE_VIGILANCE);
+  return <span className="vigilance-v3">{avant}{apres !== undefined && <a href={`https://${SITE_VIGILANCE}/`} target="_blank" rel="noopener noreferrer">{SITE_VIGILANCE}</a>}{apres}</span>;
+}
+const SITE_VIGILANCE = "vigilance.meteofrance.fr";
+
+/** Disque de score : le seul chiffre publié, sur la couleur de son palier ; sinon neutre (04 § 2.1). */
+export function Disque({ fav }) {
+  const p = fav.palier;
+  const style = p && fav.niveau === "nombre" ? { background: `var(--tier-${p.id})`, color: `var(--palette-${TIER_INK[/** @type {0|1|2|3|4|5} */ (p.id)] === "navy" ? "navy" : "off-white"})` }
+    : { background: "var(--surface-sunken)", color: "var(--text-primary)" };
+  return <span className={`disc${fav.pastille.barre ? " barre" : ""}`} style={style} role="img" aria-label={`Favorabilité : ${fav.aria.nom}`}>{fav.pastille.texte}</span>;
+}
+
+/** Jauge (C-10) : remplie au palier pour un nombre ; bornes sans couleur pour une fourchette ; `meter` seulement si un nombre est publié. */
+export function Jauge({ fav, label = "Favorabilité" }) {
+  const j = fav.jauge, a = fav.aria;
+  return (
+    <div className="gauge big">
+      <div className="lbl"><span>{label}</span><span className="val">{fav.texte}</span></div>
+      {j.forme !== "aucune" && (
+        <div className={`track${j.forme === "bornes" || j.forme === "borne" ? " neutre" : ""}`} {...(a.meter ? { role: "meter", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": a.valuenow ?? undefined, "aria-valuetext": a.valuetext ?? undefined } : { "aria-hidden": true })}>
+          {j.forme === "remplie" && fav.palier && <><div className="fill" style={{ width: `${j.valeur}%`, background: `var(--tier-${fav.palier.id})` }} /><div className="index" style={{ left: `${j.valeur}%` }} /></>}
+          {(j.forme === "bornes" || j.forme === "borne") && <span className="borne" style={{ left: `${j.bas}%` }} />}
+          {j.forme === "bornes" && <span className="borne" style={{ left: `${j.haut}%` }} />}
+        </div>
+      )}
+      {fav.raison && fav.niveau !== "nombre" && <p className="meta">{fav.raison}</p>}
+    </div>
+  );
+}
+
+/** Jauge fine de la Confiance (C-10, 04 § 3) : remplie à la couleur du palier numérique de sa valeur ; son mot n'est jamais celui du palier. @param {{ c: ReturnType<typeof A.confiance> }} p */
+export function JaugeConfiance({ c }) {
+  return (
+    <div className="gauge thin" data-confiance={c.nombre ?? ""}><div className="lbl"><span>Confiance</span><span className="val">{c.texte}</span></div>
+      {c.nombre != null && c.palier && <div className="track" role="meter" aria-label="Confiance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.nombre} aria-valuetext={c.texte}><div className="fill" style={{ width: `${c.nombre}%`, background: `var(--tier-${c.palier.id})` }} /></div>}
+      <p className="meta">{c.aide}</p></div>
+  );
+}
+
+/** Bande de 24 h (C-17) : heures au palier, hachurées (fourchette) ou neutres ; horaires écrits à côté. */
+export function Bande({ bande }) {
+  const notees = bande.filter((h) => h.bande !== "neutre");
+  return (
+    <div className="band6">
+      <div className="band6-bar" role="img" aria-label={notees.length ? `Heures notées : ${notees.map((h) => `${String(h.h).padStart(2, "0")} h (${h.texte})`).join(", ")}` : "Aucune heure notée : aucun spot documenté"}>
+        {notees.map((h) => <span key={h.h} className={`fv${h.bande === "hachure" ? " hachure" : ""}`} style={{ left: `${(h.h / 24) * 100}%`, width: `${100 / 24}%`, ...(h.palier ? { background: `var(--tier-${h.palier.id})` } : {}) }} />)}
+      </div>
+      <div className="band6-h num" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    </div>
+  );
+}

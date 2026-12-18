@@ -1,0 +1,245 @@
+{
+ "//": "Géocodage IGN (index poi de la Géoplateforme, Licence Ouverte) des candidats, filtré par département. Passage CI 49804629825.",
+ "date": "2026-12-16",
+ "passage_ci": "49804629825",
+ "candidats": [
+  {
+   "id": "pontlorois",
+   "requete": "Pont Lorois",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pont Lorois",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56550",
+     "commune": "Belz",
+     "citycode": "56013",
+     "lat": 47.675723,
+     "lon": -3.19643
+    },
+    {
+     "nom": "Résidence du Pont-Lorois",
+     "categorie": "quartier, zone d'habitation",
+     "postcode": "56680",
+     "commune": "Plouhinec",
+     "citycode": "56169",
+     "lat": 47.680154,
+     "lon": -3.20918
+    },
+    {
+     "nom": "Route de Pont Lorois",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56550",
+     "commune": "Belz",
+     "citycode": "56013",
+     "lat": 47.675817,
+     "lon": -3.190012
+    },
+    {
+     "nom": "Rue du Pont-Lorois",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56680",
+     "commune": "Plouhinec",
+     "citycode": "56169",
+     "lat": 47.679796,
+     "lon": -3.207432
+    }
+   ]
+  },
+  {
+   "id": "kerners",
+   "requete": "Pointe de Kerners",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe de Kerners",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.563998,
+     "lon": -2.880434
+    },
+    {
+     "nom": "Kerners",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.555404,
+     "lon": -2.880708
+    },
+    {
+     "nom": "Île de Kerner",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "postcode": "56670",
+     "commune": "Riantec",
+     "citycode": "56193",
+     "lat": 47.703928,
+     "lon": -3.31437
+    },
+    {
+     "nom": "Rue de Kerners",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.551399,
+     "lon": -2.886278
+    }
+   ]
+  },
+  {
+   "id": "portblanc56",
+   "requete": "Port Blanc",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Port Blanc",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56870",
+     "commune": "Baden",
+     "citycode": "56008",
+     "lat": 47.602111,
+     "lon": -2.860121
+    },
+    {
+     "nom": "Port Blanc",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56360",
+     "commune": "Locmaria",
+     "citycode": "56114",
+     "lat": 47.287674,
+     "lon": -3.077595
+    },
+    {
+     "nom": "Port Blanche",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56920",
+     "commune": "Noyal-Pontivy",
+     "citycode": "56151",
+     "lat": 48.073931,
+     "lon": -2.839381
+    },
+    {
+     "nom": "Port Blanc",
+     "categorie": "camping, zone d'activité ou d'intérêt",
+     "postcode": "56510",
+     "commune": "Saint-Pierre-Quiberon",
+     "citycode": "56234",
+     "lat": 47.524497,
+     "lon": -3.145496
+    },
+    {
+     "nom": "Port-Blanc",
+     "categorie": "adresse BAN (locality)",
+     "postcode": "56870",
+     "commune": "Baden",
+     "citycode": "56008",
+     "lat": 47.602713,
+     "lon": -2.860331
+    },
+    {
+     "nom": "Route de Port Blanc",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56870",
+     "commune": "Baden",
+     "citycode": "56008",
+     "lat": 47.605203,
+     "lon": -2.87098
+    }
+   ]
+  },
+  {
+   "id": "penboch",
+   "requete": "Pointe de Penboc'h",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Pointe de Penmarc'h",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "postcode": "56360",
+     "commune": "Sauzon",
+     "citycode": "56241",
+     "lat": 47.373663,
+     "lon": -3.258969
+    },
+    {
+     "nom": "Penboc'h",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56610",
+     "commune": "Arradon",
+     "citycode": "56003",
+     "lat": 47.620715,
+     "lon": -2.801803
+    },
+    {
+     "nom": "Camping de Penboch",
+     "categorie": "camping, zone d'activité ou d'intérêt",
+     "postcode": "56610",
+     "commune": "Arradon",
+     "citycode": "56003",
+     "lat": 47.621771,
+     "lon": -2.801037
+    },
+    {
+     "nom": "Chemin de Penboch",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56610",
+     "commune": "Arradon",
+     "citycode": "56003",
+     "lat": 47.621918,
+     "lon": -2.801196
+    }
+   ]
+  },
+  {
+   "id": "arzonsud",
+   "requete": "Pointe de Port-Navalo",
+   "departement": "56",
+   "erreur": null,
+   "toponymes": [
+    {
+     "nom": "Phare de Port Navalo",
+     "categorie": "phare, construction, construction ponctuelle",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.547938,
+     "lon": -2.918205
+    },
+    {
+     "nom": "Port Navalo",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.547238,
+     "lon": -2.915829
+    },
+    {
+     "nom": "Dolmen de Bilgroix",
+     "categorie": "mégalithe, zone d'activité ou d'intérêt",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.556018,
+     "lon": -2.913871
+    },
+    {
+     "nom": "Impasse du Sance de Port Navalo",
+     "categorie": "adresse BAN (street)",
+     "postcode": "56640",
+     "commune": "Arzon",
+     "citycode": "56005",
+     "lat": 47.546983,
+     "lon": -2.910897
+    }
+   ]
+  }
+ ]
+}

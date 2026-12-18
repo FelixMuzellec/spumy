@@ -98,14 +98,43 @@ export function isochrone(json, depart) {
 }
 
 /**
- * Résultat d'un géocodage (`geocodage/search`) → premier lieu, ou erreur si rien d'utilisable.
+ * Résultats d'un géocodage (`geocodage/search`) → lieux utilisables, dans l'ordre du service, sans doublon ; erreur si aucun.
+ * `precis` : adresse ou lieu-dit ; une commune ou une rue ne dit pas où se tient la personne (POS-03).
+ * @param {unknown} json
+ * @returns {import("../errors.js").Result<{ label: string, detail: string, lon: number, lat: number, precis: boolean }[]>}
+ */
+export function geocodages(json) {
+  const f = /** @type {{ features?: { geometry?: { coordinates?: unknown[] }, properties?: Record<string, unknown> }[] }} */ (json || {}).features;
+  if (!Array.isArray(f) || !f.length) return invalide("geocodage", "aucun lieu utilisable");
+  /** @type {{ label: string, detail: string, lon: number, lat: number, precis: boolean }[]} */
+  const l = [];
+  let dehors = false;
+  for (const x of f) {
+    const c = x?.geometry?.coordinates, p = x?.properties ?? {};
+    if (!Array.isArray(c) || !fini(c[0]) || !fini(c[1]) || typeof p.label !== "string") continue;
+    if (c[0] < EMPRISE.lonMin || c[0] > EMPRISE.lonMax || c[1] < EMPRISE.latMin || c[1] > EMPRISE.latMax) { dehors = true; continue; }
+    const detail = typeof p.context === "string" ? p.context : typeof p.postcode === "string" ? p.postcode : "";
+    if (!l.some((y) => y.label === p.label && y.detail === detail)) l.push({ label: p.label, detail, lon: c[0], lat: c[1], precis: p.type === "housenumber" || p.type === "locality" });
+  }
+  return l.length ? ok(l) : invalide("geocodage", dehors ? "lieu hors de France métropolitaine" : "aucun lieu utilisable");
+}
+
+/**
+ * Réponse de `geocodage/reverse` → nom de la commune du point ; erreur si le service n'en donne pas (aucun nom inventé).
+ * @param {unknown} json @returns {import("../errors.js").Result<string>}
+ */
+export function commune(json) {
+  const p = /** @type {{ features?: { properties?: Record<string, unknown> }[] }} */ (json || {}).features?.[0]?.properties;
+  const nom = typeof p?.city === "string" ? p.city.trim() : "";
+  return nom ? ok(nom) : invalide("geocodage", "aucune commune pour ce point");
+}
+
+/**
+ * Premier lieu d'un géocodage, ou erreur si rien d'utilisable.
  * @param {unknown} json
  * @returns {import("../errors.js").Result<{ label: string, lon: number, lat: number }>}
  */
 export function geocodage(json) {
-  const f = /** @type {{ features?: { geometry?: { coordinates?: unknown[] }, properties?: { label?: unknown } }[] }} */ (json || {}).features?.[0];
-  const c = f?.geometry?.coordinates;
-  if (!f || !Array.isArray(c) || !fini(c[0]) || !fini(c[1]) || typeof f.properties?.label !== "string") return invalide("geocodage", "aucun lieu utilisable");
-  if (c[0] < EMPRISE.lonMin || c[0] > EMPRISE.lonMax || c[1] < EMPRISE.latMin || c[1] > EMPRISE.latMax) return invalide("geocodage", "lieu hors de France métropolitaine");
-  return ok({ label: f.properties.label, lon: c[0], lat: c[1] });
+  const r = geocodages(json && typeof json === "object" ? { features: (/** @type {{ features?: unknown[] }} */ (json).features ?? []).slice(0, 1) } : json);
+  return r.ok ? ok({ label: r.value[0].label, lon: r.value[0].lon, lat: r.value[0].lat }) : r;
 }

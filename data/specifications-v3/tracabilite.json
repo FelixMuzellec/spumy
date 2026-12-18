@@ -96,7 +96,8 @@
     "06 §4"
    ],
    "acceptation": [
-    "AC-P2-01"
+    "AC-P2-01",
+    "AC-P1-08"
    ],
    "tests": [
     "T-POS-01"
@@ -187,7 +188,8 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-MOT-01"
+    "T-MOT-01",
+    "T-MOT-19"
    ],
    "realisation": "phase 10"
   },
@@ -254,7 +256,9 @@
    ],
    "acceptation": [],
    "tests": [
-    "T-MOT-02"
+    "T-MOT-02",
+    "T-MOT-18",
+    "T-MOT-20"
    ],
    "realisation": "phase 10"
   },
@@ -344,7 +348,8 @@
     "T-MOT-08",
     "T-SEC-01",
     "T-SEC-03",
-    "T-SRV-01"
+    "T-SRV-01",
+    "T-MOT-17"
    ],
    "realisation": "phase 10"
   },
@@ -698,7 +703,8 @@
     "T-AJ-02",
     "T-AJ-03",
     "T-AJ-08",
-    "T-AJ-12"
+    "T-AJ-12",
+    "T-KPI-01"
    ],
    "realisation": "phase 10"
   },
@@ -777,7 +783,11 @@
     "T-BAT-01",
     "T-BAT-02",
     "T-BAT-05",
-    "T-BAT-06"
+    "T-BAT-06",
+    "T-BAT-09",
+    "T-BAT-10",
+    "T-BAT-11",
+    "T-BAT-12"
    ],
    "realisation": "phase 13, après l'approbation de BAT-04"
   },
@@ -919,7 +929,8 @@
     "AC-P5-02"
    ],
    "tests": [
-    "T-MET-03"
+    "T-MET-03",
+    "T-MOT-21"
    ],
    "realisation": "phase 10"
   },
@@ -985,7 +996,8 @@
    ],
    "acceptation": [
     "AC-UX-02",
-    "AC-UX-04"
+    "AC-UX-04",
+    "AC-UX-11"
    ],
    "tests": [
     "T-ACC-01",
@@ -994,7 +1006,9 @@
     "T-ACC-04",
     "T-ACC-05",
     "T-ACC-06",
-    "T-H-02"
+    "T-H-02",
+    "T-ACC-07",
+    "T-ACC-08"
    ],
    "realisation": "phase 10"
   },
@@ -1065,10 +1079,12 @@
     "04 §7"
    ],
    "acceptation": [
-    "AC-P13-01"
+    "AC-P13-01",
+    "AC-P13-04"
    ],
    "tests": [
-    "T-OFF-01"
+    "T-OFF-01",
+    "T-AFF-11"
    ],
    "realisation": "phase 10"
   },
@@ -1114,7 +1130,9 @@
     "06 §3"
    ],
    "acceptation": [],
-   "tests": [],
+   "tests": [
+    "T-SEC-04"
+   ],
    "realisation": "toutes les phases (tests/secrets.mjs)"
   },
   "PRV-03": {
@@ -1178,7 +1196,8 @@
     "T-PERF-03",
     "T-PERF-04",
     "T-PERF-05",
-    "T-PERF-06"
+    "T-PERF-06",
+    "T-PERF-07"
    ],
    "realisation": "phases 10 à 12 (budgets ARCHITECTURE-V3 § 11.5)"
   },
@@ -1206,7 +1225,9 @@
     "00"
    ],
    "acceptation": [],
-   "tests": [],
+   "tests": [
+    "T-PRO-01"
+   ],
    "realisation": "toutes les phases (crochets Git)"
   },
   "OPS-02": {

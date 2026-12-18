@@ -428,7 +428,11 @@
    ],
    "verifie_le": null,
    "texte": "Accès praticable seulement autour de la basse mer ; le flot peut couper le retour. Classement relu à la main depuis la consigne de la fiche : « Platier accessible à basse mer seulement : surveiller la montée depuis le platier. »",
-   "source_texte": "fiche du spot (accès)"
+   "source_texte": "fiche du spot (accès)",
+   "quand": {
+    "cote": "basse_mer"
+   },
+   "decide_le": "2026-12-17"
   },
   "mouvements_terrain": {
    "statut": "INCONNU",

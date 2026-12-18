@@ -1,5 +1,5 @@
 {
- "//": "Candidats de la passe exhaustive (5.12, 23 nov. 2026) : postes des quatre zones sans fiche, nommés par au moins deux éditeurs indépendants dans des pages lues. Les positions viennent du géocodage IGN (collecte CI), jamais des sources de pêche. Le toponyme retenu (nom exact et commune) est choisi à la main parmi les résultats de l'IGN : Querqueville n'a pas de toponyme naturel, le port sert de repère (précision 1 km) ; au cap Lévi, le phare marque la pointe.",
+ "//": "Candidats de la passe exhaustive (5.12, 23 nov. 2026) : postes des quatre zones sans fiche, nommés par au moins deux éditeurs indépendants dans des pages lues. Les positions viennent du géocodage IGN (collecte CI), jamais des sources de pêche. Le toponyme retenu (nom exact et commune) est choisi à la main parmi les résultats de l'IGN : Querqueville n'a pas de toponyme naturel, le port sert de repère (précision 1 km) ; au cap Lévi, le phare marque la pointe. Ajouts du 11 déc. 2026 (Félix, 10 h 28, recherche des îles, de la ria d'Étel et du golfe du Morbihan) : variantes de toponymes et requêtes d'adresse (index « address » de la Géoplateforme, lieux-dits de la BAN) pour Étel, le Berchis et Penvins ; nouveaux candidats « arcouest » et « callot » (data/spots/couverture-v3.json). Depuis le 16 déc. 2026, un poste du bord nommé par un seul éditeur est aussi gardé (`un_seul_editeur`, décision de Félix du 11 déc. 2026, vers 10 h 51).",
  "candidats": [
   {
    "id": "percho",
@@ -61,11 +61,22 @@
    "requete": "Pointe du Berchis",
    "departement": "56",
    "milieu": "pointe rocheuse du golfe du Morbihan (Larmor-Baden)",
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) : pas de fiche tant que la position n'est pas sourcée",
    "autres_requetes": [
     "Le Berchis",
-    "Berchis"
-   ]
+    "Berchis",
+    "Plage du Berchis",
+    "Pointe de Berchis",
+    "Locmiquel"
+   ],
+   "requetes_adresse": [
+    "Berchis, Larmor-Baden",
+    "Chemin du Berchis, Larmor-Baden"
+   ],
+   "date": "2026-12-11",
+   "toponyme": "Plage de Berchis",
+   "commune": "Larmor-Baden",
+   "categorie": "adresse BAN",
+   "note_position": "le Berchis « prolonge la plage du même nom » (carnet-de-peche.com) ; repère de la Base Adresse Nationale, à environ 300 m du poste (INFÉRÉ) (choix du 11 déc. 2026)"
   },
   {
    "id": "begenaud",
@@ -179,9 +190,20 @@
    "autres_requetes": [
     "Barre d'Etel",
     "Embouchure de la rivière d'Étel",
-    "Plage de Kervégant"
+    "Plage de Kervégant",
+    "Pointe du Mât Fenoux",
+    "Le Magouër",
+    "Pointe du Magouër"
    ],
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes (géocodage du 23 nov. 2026) : pas de fiche tant que la position n'est pas sourcée"
+   "requetes_adresse": [
+    "Le Magouër, Plouhinec",
+    "Quai d'Étel, Étel"
+   ],
+   "date": "2026-12-11",
+   "toponyme": "le Magouër",
+   "commune": "Plouhinec",
+   "categorie": "lieu-dit habité",
+   "note_position": "rive de Plouhinec de l'embouchure, en face du port d'Étel (carnet-de-peche.com : « rive Plouhinec ») ; position d'un lieu-dit habité, le poste reste à placer sur la barre (choix du 11 déc. 2026)"
   },
   {
    "id": "perherel",
@@ -308,7 +330,18 @@
    "requete": "Pointe de Penvins",
    "departement": "56",
    "milieu": "éperon rocheux entre la plage et la sortie de la rivière de Pénerf (Sarzeau)",
-   "sans_position": "aucun toponyme IGN de ce nom ni de ses variantes dans le département (géocodage du 23 nov. 2026) : pas de fiche tant que la position n'est pas sourcée"
+   "autres_requetes": [
+    "Penvins",
+    "Chapelle Notre-Dame de la Côte"
+   ],
+   "requetes_adresse": [
+    "Penvins, Sarzeau"
+   ],
+   "date": "2026-12-11",
+   "toponyme": "Chapelle Notre-Dame de la Côte",
+   "commune": "Sarzeau",
+   "categorie": "culte chrétien",
+   "note_position": "la chapelle est bâtie sur l'éperon de Penvins (INFÉRÉ) ; repère le plus proche du poste parmi les résultats de l'IGN (choix du 11 déc. 2026)"
   },
   {
    "id": "chatsgroix",
@@ -403,6 +436,474 @@
    ],
    "toponyme": "Île Tatihou",
    "commune": "Saint-Vaast-la-Hougue"
+  },
+  {
+   "id": "arcouest",
+   "nom": "Pointe de l'Arcouest",
+   "requete": "Pointe de l'Arcouest",
+   "departement": "22",
+   "milieu": "pointe rocheuse face à l'île de Bréhat (Ploubazlanec)",
+   "autres_requetes": [
+    "L'Arcouest",
+    "Embarcadère de l'Arcouest"
+   ],
+   "requetes_adresse": [
+    "L'Arcouest, Ploubazlanec"
+   ],
+   "date": "2026-12-11",
+   "toponyme": "Pointe de l'Arcouest",
+   "commune": "Ploubazlanec",
+   "categorie": "adresse BAN",
+   "note_position": "nom exact du poste, servi par la Base Adresse Nationale (lieu-dit) (choix du 11 déc. 2026)"
+  },
+  {
+   "id": "callot",
+   "nom": "Carantec : île Callot",
+   "requete": "Île Callot",
+   "departement": "29",
+   "milieu": "île de la baie de Morlaix reliée à marée basse par une chaussée submersible",
+   "autres_requetes": [
+    "Ile Callot",
+    "Chapelle Notre-Dame de Callot"
+   ],
+   "date": "2026-12-11",
+   "toponyme": "Île Callot",
+   "commune": "Carantec",
+   "categorie": "ile",
+   "note_position": "toponyme officiel de l'île entière, poste précis non nommé par l'éditeur",
+   "precision_m": 1500,
+   "un_seul_editeur": "pecheaubar.com ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51) ; la page « Île Callot » de lechasseursousmarin.com n'a pas pu être lue le 16 déc. 2026"
+  },
+  {
+   "id": "pontlorois",
+   "nom": "Pont-Lorois (ria d'Étel)",
+   "requete": "Pont Lorois",
+   "departement": "56",
+   "milieu": "goulet de la ria d'Étel, au pont qui relie Belz et Plouhinec",
+   "autres_requetes": [
+    "Pont-Lorois",
+    "Pont de Lorois"
+   ],
+   "requetes_adresse": [
+    "Pont Lorois, Belz",
+    "Pont Lorois, Plouhinec"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "peche.com (« Pont de Lorois », pêche du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pont Lorois",
+   "commune": "Belz",
+   "categorie": "lieu-dit habité",
+   "note_position": "rive de Belz du pont ; repère d'un lieu-dit habité, le poste reste à placer au pont (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "kerners",
+   "nom": "Pointe de Kerners (golfe du Morbihan)",
+   "requete": "Pointe de Kerners",
+   "departement": "56",
+   "milieu": "pointe du golfe du Morbihan (Arzon)",
+   "autres_requetes": [
+    "Kerners",
+    "Plage de Kerners"
+   ],
+   "requetes_adresse": [
+    "Kerners, Arzon"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "pecheaubar.com (« Port-Blanc et la pointe de Kerners ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe de Kerners",
+   "commune": "Arzon",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "portblanc56",
+   "nom": "Port-Blanc (Baden)",
+   "requete": "Port Blanc",
+   "departement": "56",
+   "milieu": "embarcadère du golfe du Morbihan, face à l'Île-aux-Moines (Baden)",
+   "autres_requetes": [
+    "Port-Blanc",
+    "Pointe de Port Blanc"
+   ],
+   "requetes_adresse": [
+    "Port Blanc, Baden"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "pecheaubar.com (« Port-Blanc et la pointe de Kerners ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Port-Blanc",
+   "commune": "Baden",
+   "categorie": "adresse BAN",
+   "note_position": "lieu-dit de l'embarcadère (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "penboch",
+   "nom": "Jetée de Penboc'h (Arradon)",
+   "requete": "Pointe de Penboc'h",
+   "departement": "56",
+   "milieu": "jetée et blocs du golfe du Morbihan (Arradon)",
+   "autres_requetes": [
+    "Penboc'h",
+    "Penboch"
+   ],
+   "requetes_adresse": [
+    "Penboc'h, Arradon"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "aucoindepeche.fr (« Jetée de Penboc'h ») ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Penboc'h",
+   "commune": "Arradon",
+   "categorie": "lieu-dit habité",
+   "note_position": "repère d'un lieu-dit habité ; la jetée reste à placer (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "arzonsud",
+   "nom": "Arzon : pointe sud",
+   "requete": "Pointe de Port-Navalo",
+   "departement": "56",
+   "milieu": "entrée du golfe du Morbihan (Arzon) ; l'éditeur ne nomme pas la pointe",
+   "autres_requetes": [
+    "Port-Navalo",
+    "Pointe de Bilgroix",
+    "Pointe du Petit Mont"
+   ],
+   "requetes_adresse": [
+    "Port Navalo, Arzon"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "aucoindepeche.fr (« Pointe Sud d'Arzon » : lieu peu précis, pointe à choisir parmi les toponymes) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "sans_position": "l'éditeur ne nomme pas la pointe : aucun toponyme IGN ne peut être choisi sans deviner (16 déc. 2026) ; pas de fiche tant que le poste n'est pas nommé"
+  },
+  {
+   "id": "renote",
+   "nom": "Île Renote (Trégastel)",
+   "requete": "Île Renote",
+   "departement": "22",
+   "milieu": "presqu'île rocheuse et algues, côte de Granit rose",
+   "autres_requetes": [
+    "Ile Renote"
+   ],
+   "requetes_adresse": [
+    "Île Renote, Trégastel"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Île Renote",
+   "commune": "Trégastel",
+   "categorie": "ile",
+   "note_position": "toponyme de la presqu'île ; l'éditeur nomme sa pointe nord-est (choix du 16 déc. 2026)",
+   "precision_m": 800
+  },
+  {
+   "id": "corbeau",
+   "nom": "Île Grande : Porz Gélen",
+   "requete": "Porz Gelen",
+   "departement": "22",
+   "milieu": "sable peu profond et roche au nord-ouest de l'Île Grande (Pleumeur-Bodou)",
+   "autres_requetes": [
+    "Porz Gélen",
+    "Plage de Porz Gelen",
+    "Île Grande"
+   ],
+   "requetes_adresse": [
+    "Porz Gelen, Pleumeur-Bodou",
+    "Île Grande, Pleumeur-Bodou"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Porz Gélen",
+   "commune": "Pleumeur-Bodou",
+   "categorie": "lieu-dit habité",
+   "note_position": "repère du lieu-dit, la plage et la rampe sont à côté (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "talut",
+   "nom": "Pointe du Talut (Belle-Île)",
+   "requete": "Pointe du Talut",
+   "departement": "56",
+   "milieu": "pointe rocheuse de la côte sauvage (Bangor)",
+   "autres_requetes": [
+    "Pointe du Talus"
+   ],
+   "requetes_adresse": [
+    "Le Talut, Bangor"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe du Talut",
+   "commune": "Bangor",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "arzic",
+   "nom": "Pointe d'Arzic et Port Blanc (Belle-Île)",
+   "requete": "Pointe d'Arzic",
+   "departement": "56",
+   "milieu": "plage et pointe du sud de Belle-Île (Locmaria)",
+   "autres_requetes": [
+    "Port Blanc"
+   ],
+   "requetes_adresse": [
+    "Port Blanc, Locmaria"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe d'Arzic",
+   "commune": "Locmaria",
+   "categorie": "cap",
+   "note_position": "nom exact ; la plage de Port Blanc est juste à l'ouest (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "bangor",
+   "nom": "Île de Bangor (Belle-Île)",
+   "requete": "Île de Bangor",
+   "departement": "56",
+   "milieu": "falaise et îlot de la côte sauvage (Bangor)",
+   "autres_requetes": [
+    "Ile de Bangor"
+   ],
+   "requetes_adresse": [],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Île de Bangor",
+   "commune": "Bangor",
+   "categorie": "ile",
+   "note_position": "toponyme de l'îlot ; le bord est la falaise en face (choix du 16 déc. 2026)",
+   "precision_m": 800
+  },
+  {
+   "id": "saintnicolas",
+   "nom": "Port Saint-Nicolas (Groix)",
+   "requete": "Port Saint-Nicolas",
+   "departement": "56",
+   "milieu": "port-abri et pointes rocheuses du sud de Groix",
+   "autres_requetes": [
+    "Pointe Saint-Nicolas",
+    "Port-Saint-Nicolas"
+   ],
+   "requetes_adresse": [
+    "Port Saint-Nicolas, Groix"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "sans_position": "aucun toponyme IGN de Port Saint-Nicolas à Groix (géocodage du 16 déc. 2026) : pas de fiche tant que la position n'est pas sourcée"
+  },
+  {
+   "id": "croixgroix",
+   "nom": "Pointe de la Croix (Groix)",
+   "requete": "Pointe de la Croix",
+   "departement": "56",
+   "milieu": "plage et pointe de l'est de Groix",
+   "autres_requetes": [],
+   "requetes_adresse": [],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Phare de la Pointe de la Croix",
+   "commune": "Groix",
+   "categorie": "feu",
+   "note_position": "feu de la pointe (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "saintjacques",
+   "nom": "Pointe de Saint-Jacques (Sarzeau)",
+   "requete": "Pointe de Saint-Jacques",
+   "departement": "56",
+   "milieu": "pointe et plage de la côte océane de Rhuys",
+   "autres_requetes": [
+    "Pointe Saint-Jacques",
+    "Saint-Jacques"
+   ],
+   "requetes_adresse": [
+    "Saint-Jacques, Sarzeau"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Rue du Port Saint Jacques",
+   "commune": "Sarzeau",
+   "categorie": "adresse BAN",
+   "note_position": "rue du port, au pied de la pointe ; aucun toponyme de la pointe à l'IGN (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "grandrohu",
+   "nom": "Grand Rohu (Saint-Gildas-de-Rhuys)",
+   "requete": "Grand Rohu",
+   "departement": "56",
+   "milieu": "plage et roches de la côte océane de Rhuys",
+   "autres_requetes": [
+    "Le Grand Rohu",
+    "Plage du Rohu",
+    "Le Rohu"
+   ],
+   "requetes_adresse": [
+    "Le Rohu, Saint-Gildas-de-Rhuys"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Le Grand Rohu",
+   "commune": "Saint-Gildas-de-Rhuys",
+   "categorie": "adresse BAN",
+   "note_position": "lieu-dit, la plage est devant (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "tourchausey",
+   "nom": "Chausey : pointe de la Tour",
+   "requete": "Pointe de la Tour",
+   "departement": "50",
+   "milieu": "pointe rocheuse de la Grande Île",
+   "autres_requetes": [
+    "Grande Île",
+    "Îles Chausey"
+   ],
+   "requetes_adresse": [
+    "Grande Île, Granville"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "lechasseursousmarin.com (départ depuis la côte) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Grande Île",
+   "commune": "Granville",
+   "categorie": "ile",
+   "note_position": "toponyme de l'île entière ; la pointe de la Tour n'a pas de toponyme servi (choix du 16 déc. 2026)",
+   "precision_m": 1500
+  },
+  {
+   "id": "kerbihan",
+   "nom": "Pointe de Kerbihan (La Trinité-sur-Mer)",
+   "requete": "Pointe de Kerbihan",
+   "departement": "56",
+   "milieu": "pointe de la rivière de Crac'h",
+   "autres_requetes": [
+    "Kerbihan"
+   ],
+   "requetes_adresse": [
+    "Kerbihan, La Trinité-sur-Mer"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe de Kerbihan",
+   "commune": "La Trinité-sur-Mer",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "servel",
+   "nom": "Pointe de Servel (Lannion)",
+   "requete": "Pointe de Servel",
+   "departement": "22",
+   "milieu": "rochers de l'estuaire du Léguer",
+   "autres_requetes": [
+    "Pointe Servel",
+    "Servel"
+   ],
+   "requetes_adresse": [
+    "Pointe de Servel, Lannion",
+    "Servel, Lannion"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe Servel",
+   "commune": "Lannion",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "landrellec",
+   "nom": "Pointe de Landrellec (Pleumeur-Bodou)",
+   "requete": "Pointe de Landrellec",
+   "departement": "22",
+   "milieu": "pointe rocheuse entre l'Île Grande et Trégastel",
+   "autres_requetes": [
+    "Landrellec"
+   ],
+   "requetes_adresse": [
+    "Landrellec, Pleumeur-Bodou"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Landrellec",
+   "commune": "Pleumeur-Bodou",
+   "categorie": "adresse BAN",
+   "note_position": "lieu-dit de la pointe (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "passagere",
+   "nom": "Pointe de la Passagère (Rance)",
+   "requete": "Pointe de la Passagère",
+   "departement": "35",
+   "milieu": "pointe de l'estuaire de la Rance, en amont du barrage",
+   "autres_requetes": [
+    "La Passagère",
+    "Passagère"
+   ],
+   "requetes_adresse": [
+    "La Passagère, Saint-Malo"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Plage de la passagère",
+   "commune": "Saint-Malo",
+   "categorie": "adresse BAN",
+   "note_position": "plage au pied de la pointe (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "vicomte",
+   "nom": "Pointe de la Vicomté (Dinard)",
+   "requete": "Pointe de la Vicomté",
+   "departement": "35",
+   "milieu": "pointe de l'embouchure de la Rance, en aval du barrage",
+   "autres_requetes": [
+    "La Vicomté"
+   ],
+   "requetes_adresse": [
+    "La Vicomté, Dinard"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Pointe de la Vicomté",
+   "commune": "Dinard",
+   "categorie": "cap",
+   "note_position": "nom exact du poste (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "solidor",
+   "nom": "Cale sous la tour Solidor (Saint-Malo)",
+   "requete": "Tour Solidor",
+   "departement": "35",
+   "milieu": "cale de Saint-Servan, à l'embouchure de la Rance",
+   "autres_requetes": [
+    "Cale Solidor",
+    "Port Solidor"
+   ],
+   "requetes_adresse": [
+    "Cale Solidor, Saint-Malo",
+    "Tour Solidor, Saint-Malo"
+   ],
+   "date": "2026-12-16",
+   "un_seul_editeur": "mieuxpecher.com (liste de postes du bord) ; gardé par décision de Félix (11 déc. 2026, vers 10 h 51)",
+   "toponyme": "Tour Solidor",
+   "commune": "Saint-Malo",
+   "categorie": "construction",
+   "note_position": "la cale est au pied de la tour (choix du 16 déc. 2026)"
+  },
+  {
+   "id": "anseduloch",
+   "nom": "Anse du Loc'h (Primelin)",
+   "requete": "Anse du Loc'h",
+   "departement": "29",
+   "milieu": "anse et petit port abrité par une jetée (1906), au fond de la baie d'Audierne, entre Saint-Tugen et Feunteun Aod",
+   "autres_requetes": [
+    "Port du Loc'h",
+    "Le Loc'h"
+   ],
+   "requetes_adresse": [
+    "Port du Loc'h, Primelin",
+    "Le Loc'h, Primelin"
+   ],
+   "date": "2026-12-17",
+   "un_seul_editeur": "fishbrain.com (« Anse du Loc'h », plan d'eau de pêche ; une prise signalée, une vieille, aucun bar) ; ajout demandé par Félix (17 déc. 2026, 21 h 05), gardé par sa décision du 11 déc. 2026, vers 10 h 51",
+   "toponyme": "le Loc'h",
+   "commune": "Primelin",
+   "categorie": "lieu-dit habité, zone d'habitation",
+   "note_position": "l'IGN n'a pas de toponyme pour l'anse elle-même : le lieu-dit « le Loc'h » (Primelin), au bord de l'anse et de son port, sert de repère, à quelques centaines de mètres de l'eau (choix du 17 déc. 2026)"
   }
  ]
 }

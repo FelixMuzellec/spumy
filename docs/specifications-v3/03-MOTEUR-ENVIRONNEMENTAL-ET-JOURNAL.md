@@ -83,7 +83,7 @@ Examen : `docs/moteur-bord/10-EXAMEN-PROPOSITION-GEMINI.md` (§ 2, et § 7 pour 
 | Lumière × saison | Dans les 15 points de lumière, la nuit un peu mieux notée en hiver ; faible poids (départ proposé : +3 points de décembre à février, HYPOTHÈSE), Confiance basse | D3 : **accepté par Félix** (3 déc. 2026, 17 h 58 : « Oui, avec un faible poids ») | `docs/moteur-bord/11-LUMIERE-VERIFICATION-RELANCE.md` |
 | Probabilité de capture | Ni calculée en production, ni affichée, tant qu'AE-01 n'est pas activé ; objet d'étude seulement | déjà décidé : AE-02 (a), approuvée le 2 déc. 2026 ; D2 sans objet (correction de la passe 2 : « interne seulement » aurait été l'option (b), écartée) | AE-02 |
 
-**Validation (K-01 à K-03).** Les mesures se font sur des **blocs chronologiques** (par saison : on apprend sur les saisons passées, on mesure sur la suivante), jamais sur un découpage aléatoire des sorties, qui mélangerait des jours voisins et flatterait le modèle. K-01 (score de Brier rapporté à une référence naïve) et K-02 (pente de fiabilité, avec la règle d'AP-13) se calculent dans l'étude, hors production, sur la probabilité du moteur 1 (AE-02 (a)) ; K-03 (aire ROC) sur la note. Seuils inchangés (`docs/regles/KPI.md`).
+**Validation (K-01 à K-03).** Les mesures se font sur des **blocs chronologiques** (par saison : on apprend sur les saisons passées, on mesure sur la suivante), jamais sur un découpage aléatoire des sorties, qui mélangerait des jours voisins et flatterait le modèle. K-01 (score de Brier rapporté à une référence naïve) et K-02 (pente de fiabilité, avec la règle d'AP-13) se calculent dans l'étude, hors production, sur la probabilité du moteur 1 (AE-02 (a)) ; K-03 (aire ROC) sur la note. **Règles de verdict décidées le 4 déc. 2026 (PT9-12)** : dès 40 sorties, le verdict de K-01 à K-03 porte sur la borne basse de l'intervalle à 90 % (jamais sur la valeur seule) ; la barre de l'aire ROC à 0,7 ne s'applique qu'à partir de 50 prises et 50 bredouilles ; l'aire ROC se calcule sur Favorabilité × durée de la sortie (la durée compte) ; règle de la pente de K-02 inchangée (AP-13) (`docs/regles/KPI.md`, test T-KPI-01).
 
 ## 4. Note ajustée d'un spot (décisions du 27 nov. 2026, 5 h 46 à 5 h 55)
 
@@ -173,7 +173,7 @@ Félix veut **un seul chiffre** sur la carte, dont la part « pratique » est ar
 - nombre de sorties complètes, avec prise, bredouilles déclarées ; résultats inconnus **à part** ;
 - prises par heure par classe de note du modèle (0–39, 40–59, 60–74, 75–100), avec le nombre de sorties de chaque classe ;
 - sous 40 sorties complètes (dont 10 avec prise et 10 bredouilles) : aucune conclusion, seulement le nombre de sorties qui manquent ;
-- à partir de 40 : BSS, aire ROC et pente de fiabilité avec son intervalle, sans verdict sur la pente avant 400 sorties (AP-13) ;
+- à partir de 40 : BSS, aire ROC (sur Favorabilité × durée) et pente de fiabilité avec leurs intervalles à 90 % ; verdict sur la borne basse ; aire ROC jugée à 0,7 seulement à partir de 50 prises et 50 bredouilles ; aucun verdict sur la pente avant 400 sorties (AP-13, PT9-12) ;
 - la part des sorties sans bilan est affichée : elle mesure le biais de sélection.
 
 Rien de ces chiffres n'entre dans le dépôt, sauf des agrégats que Félix choisit de transmettre (PF-17).

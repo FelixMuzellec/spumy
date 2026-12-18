@@ -140,7 +140,7 @@ const rock = L.SPOTS.find((s) => L.regimeOf(s) === "roche" && s.exposedAngles?.l
   t("présence : eau à 6 °C en côte ouverte → 0,3 (la plus restrictive)", cold.pres.factor === 0.3, String(cold.pres.factor));
   t("paliers (recalés en phase 8) : 75 / 65 / 55 / 45", [100, 75, 74, 65, 64, 55, 54, 45, 44, 0].map(L.bandOf).join() === "5,5,4,4,3,3,2,2,1,1" && L.bandOf(null) === null); }
 { // Niveaux de preuve des critères = ceux de bar-bord.json
-  const lv = (id) => K.connaissances.find((k) => k.id === id)?.niveau;
+  const lv = (id) => { const k = K.connaissances.find((x) => x.id === id); return k?.niveau_moteur_v2 ?? k?.niveau; }; // moteur V2 gelé : son niveau (PT9-13)
   t("niveaux de preuve des critères égaux à bar-bord.json", L.CRIT_NIVEAU.fenetre === lv("maree-flot") && L.CRIT_NIVEAU.coef === lv("coefficient-plage-utile") && L.CRIT_NIVEAU.lumiere === lv("lumiere-basse") && L.CRIT_NIVEAU.vent === lv("vent-exposition") && L.CRIT_NIVEAU.presence === lv("seuils-thermiques"));
   t("niveaux de preuve des rubriques lus pour chaque spot du guide", L.SPOTS.every((s) => Number.isInteger(L.evidenceOf(s).exposition)), L.SPOTS.filter((s) => !Number.isInteger(L.evidenceOf(s).exposition)).map((s) => s.id).join(","));
   t("spot que tu as ajouté : preuves estimées (niveau 5)", L.evidenceOf({ id: "x", custom: true }).exposition === 5); }
