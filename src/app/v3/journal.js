@@ -289,13 +289,27 @@ export function reprendreV2(etat, textes) {
 /** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort, où qu'elle soit dans une sortie (CT-45). @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
 export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sansPositions(s) : s)),
   versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: s.nom } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansPositions(etat.illisibles) : etat.illisibles } : {}) });
-/** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur. @param {any} x @returns {any} */
-export const sansPositions = (x) => (Array.isArray(x) ? x.map(sansPositions) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k)).map(([k, v]) => [k, sansPositions(v)])) : typeof x === "string" ? x.replace(COUPLE, "(position retirée)") : x);
-const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "bbox", "centre", "center", "point", "x", "y"]);
+/** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur : par le nom du champ, par la forme de la valeur (couple de nombres
+ * qui tient dans une latitude et une longitude, degrés-minutes-secondes, « N48.123 W004.65 »), et jamais un poids ou une mesure (CT-45, CT-61, CT-62). @param {any} x @returns {any} */
+export const sansPositions = (x) => {
+  if (Array.isArray(x)) return couple(x) ? RETIREE : x.map(sansPositions);
+  if (typeof x === "string") return x.replace(DMS, RETIREE).replace(COUPLE, RETIREE);
+  if (!x || typeof x !== "object") return x;
+  const xy = "x" in x && "y" in x; // `x` et `y` ensemble : un point ; seuls, un autre sens (CT-61)
+  return Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k) && !(xy && (k === "x" || k === "y"))).map(([k, v]) => [k, sansPositions(v)]));
+};
+const RETIREE = "(position retirée)";
+const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "loc", "bbox", "centre", "center", "point"]);
 /** Nom de champ qui porte une position, seul ou composé (`start_lat`, `latDeg`). @param {string} k */
 const dePosition = (k) => k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-zàâéèêîôûç]+/).some((m) => MOTS_POSITION.has(m));
-/** Deux nombres à trois décimales ou plus à la suite : une latitude et une longitude écrites dans un texte. */
-const COUPLE = /-?\d{1,2}[.,]\d{3,}\s*°?\s*[NS]?\s*[;,/ ]\s*-?\d{1,3}[.,]\d{3,}/g;
+/** Trois décimales ou plus : la précision d'une position, jamais celle d'un compte. @param {unknown} n */
+const fin = (n) => typeof n === "number" && Number.isFinite(n) && !Number.isInteger(n * 100);
+/** Deux nombres fins qui tiennent dans une latitude et une longitude, dans un sens ou dans l'autre. @param {any[]} l */
+const couple = (l) => l.length === 2 && fin(l[0]) && fin(l[1]) && ((Math.abs(l[0]) <= 90 && Math.abs(l[1]) <= 180) || (Math.abs(l[1]) <= 90 && Math.abs(l[0]) <= 180));
+/** Deux nombres à trois décimales ou plus à la suite, lettres d'hémisphère comprises ; jamais suivis d'une unité (« 0,800 / 1,200 kg »). */
+const COUPLE = /(?:[NS]\s*)?-?\d{1,2}[.,]\d{3,}(?!\d)\s*°?\s*[NS]?\s*[;,/ ]\s*[EOW]?\s*-?\d{1,3}[.,]\d{2,}(?!\d)(?:\s*°)?(?:\s*[EOW])?(?!\s*(?:kg|g|cm|mm|km|m|nœuds?|kn|°C|%|l|h|min)\b)/gi;
+/** Degrés, minutes et secondes : « 48°07'24"N », « 4° 39′ W ». */
+const DMS = /\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*['′](?:\s*\d{1,2}(?:[.,]\d+)?\s*["″])?\s*[NSEOW]?/gi;
 
 /** Lecture d'un fichier d'export ; erreur en clair. @param {string} texte */
 export function lireExport(texte) {
