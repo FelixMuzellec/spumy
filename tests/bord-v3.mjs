@@ -1416,6 +1416,21 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
   t(`Home, coup de vent ${nom}, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
+// Bulle de la Carte : aucun bouton ni la légende à moitié couverts ; ils reviennent à sa fermeture (C-25, CT-66).
+for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 844", { width: 390, height: 844 }]])) for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  const ids = await page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))), sous = [];
+  for (const id of ids.slice(0, 8)) {
+    await aller(page, "home", 150); await aller(page, `carte=${id}`, 700);
+    const r = await page.evaluate(() => { const b = document.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect(); if (!b) return null; return [...document.querySelectorAll(".ctl6 > *, .legend6")].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top; }).map((e) => e.className || e.getAttribute("aria-label")); });
+    if (r?.length) sous.push(`${id} : ${r.join(", ")}`);
+    if (CAP && r !== null && id === ids[0]) await page.screenshot({ path: path.join(CAP, `bulle-${scheme === "light" ? "clair" : "sombre"}-${vue.width}.png`) });
+    await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  }
+  const revenus = await page.evaluate(() => [...document.querySelectorAll(".ctl6 > *, .legend6")].every((e) => getComputedStyle(e).visibility !== "hidden"));
+  t(`C-25 Carte ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : la bulle ne couvre ni un bouton ni la légende ; ils reviennent à sa fermeture (CT-66)`, ids.length > 2 && sous.length === 0 && revenus, `${ids.length} ${revenus} ${sous.join(" | ")}`); await ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);

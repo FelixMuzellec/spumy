@@ -217,6 +217,7 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .maj6 { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; margin: 0; padding: var(--sp-2) var(--gutter); background: var(--surface-sunken); color: var(--text-primary); font-size: 15px; position: relative; z-index: 27; }
 /* Météo (CT-12) : le panneau commence sous les jours et l'heure ; les boutons de la carte qu'il couvrirait s'effacent tant qu'il est ouvert. */
 .page-meteo .mapwrap6:has(.panel6) .ctl6 { visibility: hidden; }
+.carte-v3 [data-sous-bulle] { visibility: hidden; }   /* bouton ou légende sous la bulle ouverte : masqué, jamais à moitié couvert (CT-66) */
 .why6p-s { margin: 2px 0 6px; font-size: 13px; color: var(--v6-ink-2); }
 /* Premier spot sous la phrase de Home (AC-P1-08, CT-10) ; sur un petit écran, le haut se resserre une fois la position connue. */
 .un6 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; min-height: 48px; color: inherit; text-decoration: none; font: 500 16px/1.25 var(--font-text); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }

@@ -340,6 +340,16 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (vChoisi) { if (actif?.closest(".mk6, .liste-v3") && actif.matches(":focus-visible") || (actif === document.body && clavier.current)) /** @type {HTMLElement | null} */ (cadreC.querySelector(".pop6:not(.liste-v3), .panel6"))?.focus({ preventScroll: true }); }
     else if (avant && (!actif || actif === document.body) && clavier.current) /** @type {HTMLElement | undefined} */ ([...cadreC.querySelectorAll(".mk6 .ring")].find((e) => { const d = /** @type {HTMLElement} */ (e).dataset; return d.spot === avant || (d.groupe ?? "").split("+").includes(avant); }))?.focus({ preventScroll: true });
   }, [vChoisi?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Bulle ouverte : les boutons et la légende qu'elle couvrirait sont masqués le temps qu'elle reste ouverte, comme sous le panneau de la Météo ; jamais à moitié
+  // couverts (CT-66). Ils reviennent à sa fermeture.
+  useLayoutEffect(() => {
+    const cadreC = boite.current?.parentElement; if (!cadreC) return;
+    const b = cadreC.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect();
+    for (const e of /** @type {HTMLElement[]} */ ([...cadreC.querySelectorAll(".ctl6 > *, .legend6")])) {
+      const r = e.getBoundingClientRect(), sous = !!b && r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+      if (sous !== e.hasAttribute("data-sous-bulle")) e.toggleAttribute("data-sous-bulle", sous);
+    }
+  });
   const clavier = useRef(false); // dernier geste : clavier ou doigt
   useEffect(() => { const k = () => { clavier.current = true; }, d = () => { clavier.current = false; }; addEventListener("keydown", k, true); addEventListener("pointerdown", d, true); return () => { removeEventListener("keydown", k, true); removeEventListener("pointerdown", d, true); }; }, []);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
