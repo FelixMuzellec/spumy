@@ -169,6 +169,31 @@ for (const scheme of ["light", "dark"]) {
   t("T-NAV-01 : 4 onglets visibles ; glisser montre les autres ; l'onglet actif reste visible", a.vis.join() === "Home,Carte,Météo,Profil" && b.vis.includes("Journal") && b.vis.length === 4 && c.actif, JSON.stringify([a, b, c]));
   await ctx.close();
 }
+// CT-69 : à l'ordinateur, ouvrir la légende (souris ou clavier) ne fait pas descendre la page ; en-tête, recherche et filtres restent à l'écran,
+// en clair et en foncé. La marge basse de défilement (barre d'onglets du bas) ne vaut que sur téléphone.
+for (const scheme of ["light", "dark"]) {
+  const { ctx, page } = await ouvrir({ vue: { width: 1280, height: 800 }, scheme }), rel = [];
+  for (const facon of ["souris", "clavier"]) {
+    await aller(page, "#carte"); await page.evaluate(() => scrollTo(0, 0));
+    if (facon === "souris") await page.click(".lg-btn"); else { await page.focus(".lg-btn"); await page.keyboard.press("Enter"); }
+    await page.waitForSelector(".lg-body"); await page.waitForTimeout(300);
+    const m = await page.evaluate(() => ({ y: Math.round(scrollY), hdr: Math.round(document.querySelector(".hdr6")?.getBoundingClientRect().top ?? -1) }));
+    if (m.y !== 0 || m.hdr < 0) rel.push(`${facon} : page descendue de ${m.y} px, en-tête à ${m.hdr} px`);
+    await page.keyboard.press("Escape");
+  }
+  t(`CT-69 1280 px ${scheme === "dark" ? "foncé" : "clair"} : ouvrir la légende à la souris ou au clavier laisse la page en place`, rel.length === 0, rel.join(" ; ")); await ctx.close();
+}
+// CT-70 : heures de la courbe de marée de la fiche (PM, BM, graduations) lisibles comme le texte : 12 px au moins, et elles doublent avec le
+// texte (0,75 fois la taille du corps), sans se chevaucher ni sortir du dessin ; 320 px, clair et foncé, texte normal et à 200 %.
+for (const [scheme, grand] of [["light", false], ["dark", true], ["light", true], ["dark", false]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: 320, height: 568 }, scheme, csp: false, grand }); await aller(page, fiche); await page.waitForSelector(".courbe6 svg text");
+  const m = await page.evaluate(() => { const svg = /** @type {SVGSVGElement} */ (document.querySelector(".courbe6 svg")), k = svg.getScreenCTM()?.a ?? 0, cadre = svg.getBoundingClientRect(), corps = parseFloat(getComputedStyle(document.body).fontSize);
+    const t = [...svg.querySelectorAll("text")].map((x) => ({ txt: x.textContent, px: parseFloat(getComputedStyle(x).fontSize) * k, b: x.getBoundingClientRect() })), ko = [];
+    for (const a of t) { if (a.px < Math.max(12, 0.75 * corps) - 0.2) ko.push(`${a.txt} ${a.px.toFixed(1)} px (corps ${corps})`); if (a.b.left < cadre.left - 1 || a.b.right > cadre.right + 1 || a.b.top < cadre.top - 1 || a.b.bottom > cadre.bottom + 1) ko.push(`${a.txt} hors du dessin`);
+      for (const c of t) if (c !== a && a.b.left < c.b.right && c.b.left < a.b.right && a.b.top < c.b.bottom && c.b.top < a.b.bottom) ko.push(`${a.txt} chevauche ${c.txt}`); }
+    return { n: t.length, ko: [...new Set(ko)] }; });
+  t(`CT-70 320 px ${scheme === "dark" ? "foncé" : "clair"}${grand ? ", texte à 200 %" : ""} : heures de la courbe de marée lisibles, qui grandissent avec le texte, sans chevauchement`, m.n >= 5 && m.ko.length === 0, `${m.n} textes ; ${m.ko.slice(0, 6).join(" ; ")}`); await ctx.close();
+}
 await browser.close(); s.close();
 console.log(`[acces-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

@@ -180,6 +180,8 @@ textarea.champ-v3 { padding: var(--sp-2); resize: vertical; width: 100%; }
 html { scroll-padding: 76px 0 84px; }   /* un élément au clavier n'arrive jamais sous la bande ou la barre fixes (T-ACC-02) */
 /* Ordinateur : la barre d'onglets est en haut ; la bande resserrée s'efface dès qu'un onglet prend le clavier (elle le couvrait quelques images, le temps de se replier). */
 @media (min-width: 1024px) { .app:has(.navwrap :focus-visible) .hbar6 { visibility: hidden; } }
+/* Ordinateur : aucune barre fixe en bas, donc aucune marge basse ; sinon le bouton de la légende, pris au clic, faisait descendre la page de 361 px (CT-69). */
+@media (min-width: 1024px) { html { scroll-padding-bottom: 0; } }
 .slogan6 { overflow: visible; white-space: normal; }
 .carte-v3 .attrib { padding: 2px 8px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink-2); text-shadow: none; }
 

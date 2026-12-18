@@ -4,7 +4,7 @@
 // fenêtres de la fiche (T-FIC-01, T-FIC-02), approche, stratégie, « Pourquoi ? » dans l'ordre du contrat (T-FIC-04),
 // réglementation règle par règle avec source et date (T-FIC-03), sources. Rien n'est inventé : une rubrique sans donnée
 // dit « non documenté » et sa raison (PF-01, PF-02).
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import * as A from "../presentation/index.js";
 import { lune } from "../../core/lune.js";
 import { conditions, heuresDuJour, jourHeure, mareeA, ventPendant } from "./meteo-donnees.js";
@@ -19,9 +19,14 @@ const NOMS = { fenetre: "Fenêtre de marée", coef: "Coefficient", vent: "Vent e
  * heures favorables coloriées au palier de leur Favorabilité et écrites à côté ; modèle de marée local, sans réseau. */
 export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = jour, serie = null, info = null }) {
   const [lu, setLu] = useState(/** @type {number | null} */ (null)); // minute lue en glissant sur la courbe (C-41, 04 § 8)
+  // Heures écrites à la taille du texte (CT-70) : 12 px au moins, et elles suivent le réglage de taille du texte (0,75 fois le corps).
+  const dessin = useRef(/** @type {SVGSVGElement | null} */ (null)), [vue, setVue] = useState({ larg: 340, corps: 16 });
   const m = spot ? mareeDuJour({ spot, registre, jour, creneaux: v.creneaux, ajustement: v.ajustement }) : null;
+  const dessine = !!m && m.courbe.length >= 2;
+  useLayoutEffect(() => { const e = dessin.current; if (!e) return undefined; const lire = () => setVue((a) => { const larg = e.clientWidth || 340, corps = parseFloat(getComputedStyle(document.body).fontSize) || 16; return a.larg === larg && a.corps === corps ? a : { larg, corps }; });
+    lire(); const o = new ResizeObserver(lire); o.observe(e); o.observe(document.documentElement); return () => o.disconnect(); }, [dessine]);
   if (!m || m.courbe.length < 2) return <section className="card" aria-labelledby="t-courbe"><h2 id="t-courbe" className="h3">Marée</h2><p className="meta">Port de marée du spot inconnu : aucune courbe.</p></section>;
-  const W = 340, H = 158, hs = m.courbe.map((p) => p.height), lo = Math.min(...hs), hi = Math.max(...hs);
+  const W = 340, hs = m.courbe.map((p) => p.height), lo = Math.min(...hs), hi = Math.max(...hs);
   const x = (/** @type {number} */ t) => 12 + (t / 24) * (W - 24), y = (/** @type {number} */ h) => 100 - ((h - lo) / Math.max(0.1, hi - lo)) * 72;
   const courbe = `M${m.courbe.map((p) => `${x(p.hour).toFixed(1)},${y(p.height).toFixed(1)}`).join(" L")}`, aire = `${courbe} L${x(24)},100 L${x(0)},100 Z`;
   const ici = A.heure(maintenant).split(":").map(Number), now = ici[0] + ici[1] / 60;
@@ -31,10 +36,16 @@ export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = 
   const lecture = `${fmt(hl)} · ${pt == null ? "hauteur inconnue" : `${A.nombre(pt, 1)} m`}, marée ${sens?.sens ?? "inconnue"}`, meteoLue = cl ? `${A.vent({ ms: cl.vent, deg: cl.dir, rafalesMs: cl.rafales })} · ${cl.houle == null ? "houle inconnue" : `houle ${A.houle({ m: cl.houle })}`}` : "vent et houle inconnus";
   // Heures écrites hors du tracé : pleines mers au-dessus de la courbe, basses mers dessous (CT-29).
   const ancre = (/** @type {number} */ d) => (x(d) < 34 ? "start" : x(d) > W - 34 ? "end" : "middle"), borne = (/** @type {number} */ d) => Math.min(W - 4, Math.max(4, x(d)));
+  // Taille en unités du dessin pour que le texte rendu fasse 13 px × (corps / 16) quelle que soit la largeur (avant : 9 px à 320 px, 41 px à l'ordinateur). Si les heures des pleines ou des basses
+  // mers ne tiennent plus côte à côte (texte agrandi sur un écran étroit), elles passent sous le dessin, en texte ordinaire.
+  const f = 13 * (vue.corps / 16) * (W / vue.larg), largeur = (/** @type {string} */ s) => f * 0.66 * s.length;
+  const etendue = (/** @type {any} */ e, /** @type {string} */ s) => { const a = ancre(e.dec), b = borne(e.dec), l = largeur(s); return a === "start" ? [b, b + l] : a === "end" ? [b - l, b] : [b - l / 2, b + l / 2]; };
+  const tient = (/** @type {any[]} */ l, /** @type {string} */ t) => l.map((e) => etendue(e, `${t} ${e.heure}`)).every(([g, d], i, r) => g >= 0 && d <= W && (i === 0 || g > r[i - 1][1] + 4));
+  const dedans = tient(pm, "PM") && tient(bm, "BM"), yBM = 100 + f + 4, yH = (dedans ? yBM : 100) + f + 6, haut = f + 8, bas = yH + f * 0.3 + 4;
   const etiquette = `Marée ${jour === aujourdhui ? "du jour" : `du ${dateLongue(jour)}`} à ${m.port} : ${m.extremes.map((e) => `${e.type === "PM" ? "pleine mer" : "basse mer"} ${e.heure}${e.coef ? `, coefficient ${e.coef}` : ""}`).join(" ; ")}. Heures favorables : ${m.favorables.map((f) => f.creneau).join(", ") || "aucune"}.`;
   return (
     <section className="card tide" aria-labelledby="t-courbe"><h2 id="t-courbe" className="h3">Marée et heures favorables{jour === aujourdhui ? "" : `, ${dateLongue(jour)}`}</h2>
-      <div className="courbe6"><svg viewBox={`0 -18 ${W} ${H}`} role="img" aria-label={etiquette} className="courbe-maree">
+      <div className="courbe6"><svg ref={dessin} viewBox={`0 ${-haut} ${W} ${haut + bas}`} role="img" aria-label={etiquette} className="courbe-maree">
         <defs><clipPath id={`sous-${v.id}`}><path d={aire} /></clipPath></defs>
         {m.lever != null && <rect x={x(0)} y="6" width={x(m.lever) - x(0)} height="94" fill="var(--surface-sunken)" />}
         {m.coucher != null && <rect x={x(m.coucher)} y="6" width={x(24) - x(m.coucher)} height="94" fill="var(--surface-sunken)" />}
@@ -43,11 +54,12 @@ export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = 
         <line x1={x(0)} x2={x(24)} y1="100" y2="100" stroke="var(--border-strong)" />
         {jour === aujourdhui && <line x1={x(now)} x2={x(now)} y1="4" y2="100" stroke="var(--gauge-index)" strokeWidth="2" strokeDasharray="4 3" />}
         {lu != null && <g><line x1={x(hl)} x2={x(hl)} y1="4" y2="100" stroke="var(--text-primary)" strokeWidth="1.5" />{pt != null && <circle cx={x(hl)} cy={y(pt)} r="5" fill="var(--surface-card)" stroke="var(--text-primary)" strokeWidth="2.5" />}</g>}
-        {pm.map((e) => <text key={`p${e.dec}`} x={borne(e.dec)} y="-4" fontSize="12" fontWeight="700" textAnchor={ancre(e.dec)} fill="var(--text-primary)">PM {e.heure}</text>)}
-        {bm.map((e) => <text key={`b${e.dec}`} x={borne(e.dec)} y="116" fontSize="12" fontWeight="700" textAnchor={ancre(e.dec)} fill="var(--text-primary)">BM {e.heure}</text>)}
-        {[0, 6, 12, 18, 24].map((t) => <text key={t} x={x(t)} y="134" fontSize="12" fill="var(--text-muted)" textAnchor={t === 0 ? "start" : t === 24 ? "end" : "middle"}>{String(t).padStart(2, "0")}</text>)}
+        {dedans && pm.map((e) => <text key={`p${e.dec}`} x={borne(e.dec)} y="-4" fontSize={f} fontWeight="700" textAnchor={ancre(e.dec)} fill="var(--text-primary)">PM {e.heure}</text>)}
+        {dedans && bm.map((e) => <text key={`b${e.dec}`} x={borne(e.dec)} y={yBM} fontSize={f} fontWeight="700" textAnchor={ancre(e.dec)} fill="var(--text-primary)">BM {e.heure}</text>)}
+        {[0, 6, 12, 18, 24].map((t) => <text key={t} x={x(t)} y={yH} fontSize={f} fill="var(--text-muted)" textAnchor={t === 0 ? "start" : t === 24 ? "end" : "middle"}>{String(t).padStart(2, "0")}</text>)}
       </svg>
         <input type="range" className="courbe-lire" min="0" max="1439" step="10" value={minute} aria-label="Heure à lire sur la courbe de marée" aria-valuetext={`${lecture}, ${meteoLue}`} onChange={(e) => setLu(Number(e.target.value))} /></div>
+      {!dedans && <p className="courbe-extremes num" aria-hidden="true">{m.extremes.map((e) => `${e.type}\u00a0${e.heure}`).join(" · ")}</p>}
       <p className="courbe-lu"><b className="num">{lecture}</b><br /><span className="meta">{meteoLue}{lu == null ? (jour === aujourdhui ? " · maintenant (trait pointillé) ; glisse sur la courbe pour une autre heure" : " · glisse sur la courbe pour une autre heure") : ""}</span></p>
       <div className="row">{m.favorables.map((f) => <span key={f.creneau} className="badge info"><i className="sw" style={{ background: f.palier ? `var(--tier-${f.palier.id})` : "var(--text-muted)" }} /><span className="num">{f.creneau} · {f.texte}</span></span>)}
         {v.creneaux.filter(enDanger).map((/** @type {any} */ c) => <span key={c.creneau} className="badge danger retire"><Icon name="stop" size={16} /><span className="num">{c.creneau} · non recommandé</span></span>)}
