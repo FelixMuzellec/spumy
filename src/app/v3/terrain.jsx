@@ -2,10 +2,10 @@
 // leurres conseillés (SPOT-05, 04 § 9.1). Mise en page du prototype validé (carte6.jsx TerrainSections).
 import { SOURCES_LEURRES } from "../../bord/v3/leurres.js";
 import * as A from "../presentation/index.js";
-import { Pastille } from "./carte.jsx";
+import { Pastille } from "./pastille.jsx";
 import { debutCreneau } from "./fiche-donnees.js";
 import { conditions } from "./meteo-donnees.js";
-import { Effet, Niveau, Regle } from "./meteo.jsx";
+import { Effet, Niveau, Regle } from "./regle.jsx";
 import { conseilLeurres, situation, terrain } from "./terrain-donnees.js";
 
 /** Conditions de l'heure où commence le créneau retenu ; null sans créneau ni série. @param {any} v @param {any} serie @param {any} info @param {string} jour */

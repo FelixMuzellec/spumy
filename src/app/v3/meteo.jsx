@@ -16,8 +16,11 @@ import { mareeDuJour } from "./fiche-donnees.js";
 import { securiteHeure } from "../../bord/v3/index.js";
 import { Icon } from "./icones.jsx";
 import { jourPlus, midi } from "./jours.js";
-import { avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, motNiveau, sansEffet } from "./meteo-donnees.js";
+import { avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, sansEffet } from "./meteo-donnees.js";
 import { CoucheVent } from "./vent.jsx";
+import { Effet, Niveau, Regle } from "./regle.jsx";
+
+export { Effet, Niveau, Regle }; // sans Leaflet, pour la fiche (regle.jsx ; CT-74)
 
 const JOURS = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
 const COURT = formateurDate("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric" });
@@ -25,21 +28,7 @@ const deux = (/** @type {number} */ h) => String(h).padStart(2, "0");
 const hhmm = (/** @type {number} */ h) => { const t = Math.round(h * 60); return `${deux(Math.floor(t / 60) % 24)}:${deux(t % 60)}`; };
 const ptsTexte = (/** @type {number} */ x) => A.nombre(x, x % 1 ? 1 : 0);
 
-/** Sens d'un élément : un signe et un mot, jamais la couleur seule. */
-const SENS = { fav: ["+", "Favorable"], defav: ["−", "Défavorable"], neutre: ["=", "Neutre"], inconnu: ["?", "Inconnu"] };
-export function Effet({ e }) { const [g, mot] = SENS[/** @type {keyof typeof SENS} */ (e)]; return <span className={`eff eff-${e}`}><b aria-hidden="true">{g}</b><span>{mot}</span></span>; }
-export function Niveau({ n }) { return n == null ? null : <span className={`lvl lvl${n}`}>niveau {n} · {motNiveau(n)}</span>; }
-/** Règle générale et ses sources (MET-05, AC-P4-05) ; sans source publiée, c'est écrit. */
-export function Regle({ regle }) {
-  if (!regle) return null;
-  return (
-    <>
-      <p><b>Règle générale.</b> {A.texteFiche(regle.enonce)} <Niveau n={regle.niveau} /></p>
-      {regle.sources.length ? <ul className="srcs6">{regle.sources.map((/** @type {any} */ x, /** @type {number} */ i) => <li key={i}>{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer">{A.texteFiche(x.ref)}</a> : A.texteFiche(x.ref)}</li>)}</ul>
-        : <p className="src6">Source : hypothèse de pêcheur, sans source publiée.</p>}
-    </>
-  );
-}
+
 
 /** Vent de la zone affichée : grille demandée quand la vue sort de la précédente, une fois par heure au plus. */
 function useVent({ enLigne, maintenant }) {

@@ -38,6 +38,12 @@ async function passage(hash) {
   t("T-PERF-05 : aucun fichier téléchargé deux fois au premier écran", deux.length === 0, [...new Set(deux)].join(", "));
   t("T-PERF-05 : premier écran ≤ 500 Ko compressés, polices comprises", v.ko <= 500, `${Math.round(v.ko)} Ko : ${Object.entries(gros).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 }
+// La fiche ouverte à son adresse ne charge pas la bibliothèque de carte (52 Ko compressés) avant son premier affichage : marge du budget (CT-74).
+{
+  const page0 = fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"), l = JSON.parse(/data-ecrans='([^']*)'/.exec(page0)?.[1] ?? "{}");
+  const avec = ["spot", "comparer"].flatMap((e) => (l[e] ?? []).filter((f) => /leaflet/i.test(fs.readFileSync(new URL(`../bord-v3/${f}`, import.meta.url), "utf8"))));
+  t("T-PERF-01, K-22 : Fiche et comparaison : aucun fichier de leur premier affichage ne contient Leaflet (CT-74)", (l.spot ?? []).length > 0 && avec.length === 0, avec.join(", "));
+}
 // Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
 for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche", "#spot=goury"], ["Journal", "#journal"]]) {
   const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros, qui: p.qui, etat: p.etat }); await p.ctx.close(); }
