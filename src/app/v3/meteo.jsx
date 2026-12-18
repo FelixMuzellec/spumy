@@ -78,7 +78,7 @@ function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut }) {
     ["thermo", "Air", c.air == null ? "inconnu" : `${A.nombre(c.air, 1)} °C`, null],
     ["waves", "Eau", c.eau == null ? "inconnue" : A.eau(c.eau), null],
     ["arrow", "Vent", c.vent == null ? "inconnu" : `${A.noeuds(c.vent)} nœuds${c.dir == null ? "" : ` de ${A.cardinal(c.dir)}`}`, c.dir],
-    ["wind", "Rafales", c.rafales == null ? "inconnues" : `${A.noeuds(c.rafales)} nœuds`, null],
+    ["wind", "Rafales", c.rafales == null ? "inconnues" : c.vent != null && c.rafales < c.vent ? `lue plus faible que le vent (${A.noeuds(c.rafales)} nœuds), écartée` : `${A.noeuds(c.rafales)} nœuds`, null],
     ["waves", "Houle", c.houle == null ? "inconnue" : A.houle({ m: c.houle }), null],
     ["gauge", "Pression", c.pression == null ? "inconnue" : A.pression(c.pression, c.tendance), null],
     ["tide", "Marée", maree ? `${maree.sens}${maree.suivante ? `, ${maree.suivante}` : ""}` : "inconnue", null],

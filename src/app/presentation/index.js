@@ -156,7 +156,7 @@ export function raisonAVerifier(texte, o = {}) {
   const vent = /^force (\d+) \((.+?)\)(?: \[(\d+\.\d) m\/s(?:, (\d{2}:\d{2}))?\])?$/.exec(texte);
   const kn = vent?.[3] ? `${noeuds(Number(vent[3]))} nœuds` : null;
   if (vent?.[2] === "heures connues") return `Vent ou rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}${vent[4] ? ` à ${vent[4]}` : ""} ; d'autres heures manquent`;
-  if (vent) return `${vent[2] === "rafales" ? `Rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}` : `Vent de force ${vent[1]} (${vent[2]}${kn ? `, ${kn}` : ""}, rafales inconnues)`}${vent[4] ? ` à ${vent[4]}` : ""}`;
+  if (vent) return `${vent[2] === "rafales" ? `Rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}` : `Vent de force ${vent[1]} (vent moyen + 1${kn ? `, ${kn}` : ""}, ${/contredite/.test(vent[2]) ? "rafale lue plus faible que le vent" : "rafales inconnues"})`}${vent[4] ? ` à ${vent[4]}` : ""}`;
   for (const [re, libelle] of RAISONS) if (re.test(texte)) return libelle ?? texte;
   return majuscule(texte);
 }
@@ -190,7 +190,8 @@ export const cardinal = (deg) => POINTS[Math.round((((deg % 360) + 360) % 360) /
 export function vent(v) {
   if (!fini(v.ms)) return "vent inconnu";
   const dir = fini(v.deg) ? ` de ${cardinal(v.deg)}` : ", direction inconnue";
-  const raf = fini(v.rafalesMs) ? `, rafales ${noeuds(v.rafalesMs)}` : ", rafales inconnues";
+  // Rafale plus faible que le vent de la même heure (deux modèles mêlés) : contredite, jamais montrée comme la valeur sûre (CT-60).
+  const raf = fini(v.rafalesMs) && !(v.rafalesMs < v.ms) ? `, rafales ${noeuds(v.rafalesMs)}` : fini(v.rafalesMs) ? `, rafale lue plus faible que le vent (${noeuds(v.rafalesMs)}), écartée` : ", rafales inconnues";
   return `${noeuds(v.ms)} nœuds${dir}${raf}`;
 }
 

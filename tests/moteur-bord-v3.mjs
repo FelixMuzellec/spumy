@@ -115,6 +115,7 @@ const ev = (x) => M.evaluerCreneau(C(x));
   t("T-MOT-14 : rafales et vent inconnus → à vérifier, jamais au vert", s({ rafalesMs: null, rafalesMsAutre: undefined, ventMs: null, ventMsAutre: undefined }).etat === "INSUFFICIENT_DATA");
   t("T-MOT-13 : la sécurité lit le plus fort des deux modèles", s({ rafalesMs: [7], rafalesMsAutre: [11] }).etat === "DANGER");
   t("T-MOT-13 : à la pire heure du créneau", s({ rafalesMs: [5, 5, 11, 5], rafalesMsAutre: [5] }).etat === "DANGER");
+  t("SEC-01, AP-10 : rafale plus faible que le vent de la même heure : vent moyen + 1, et la raison le dit (CT-60)", forceSecurite(C({ rafalesMs: [3], rafalesMsAutre: [3], ventMs: [9.3], ventHeuresMs: [9.3] })).lue === "vent moyen + 1, rafale contredite", JSON.stringify(forceSecurite(C({ rafalesMs: [3], rafalesMsAutre: [3], ventMs: [9.3], ventHeuresMs: [9.3] }))));
   t("T-MOT-13 : une heure sans valeur rend les rafales inconnues (lecture : vent moyen + 1)", forceSecurite(C({ rafalesMs: [5, NaN], rafalesMsAutre: [5], ventMs: 3 })).lue === "vent moyen + 1");
   t("T-MOT-13 : second modèle déclaré mais illisible → mesure inconnue", securite(C({ rafalesMs: [5], rafalesMsAutre: [null], ventMs: null, ventMsAutre: undefined })).etat === "INSUFFICIENT_DATA");
 }

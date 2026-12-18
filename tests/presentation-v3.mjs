@@ -101,7 +101,7 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
     ["réglementation locale non lue, ou application au poste à vérifier", "Réglementation locale non lue"],
     ["position non contrôlée", "Position du poste à confirmer"],
     ["Fenêtre non déterminable : marée du port inconnue", "Fenêtre non déterminable : marée du port inconnue"],
-    ["force 5 (rafales) [10.3 m/s, 10:00]", "Rafales de force 5 (20 nœuds) à 10:00"], ["force 5 (vent moyen + 1) [7.7 m/s, 07:00]", "Vent de force 5 (vent moyen + 1, 15 nœuds, rafales inconnues) à 07:00"], ["force 6 (rafales)", "Rafales de force 6"],
+    ["force 5 (rafales) [10.3 m/s, 10:00]", "Rafales de force 5 (20 nœuds) à 10:00"], ["force 5 (vent moyen + 1) [7.7 m/s, 07:00]", "Vent de force 5 (vent moyen + 1, 15 nœuds, rafales inconnues) à 07:00"], ["force 6 (rafales)", "Rafales de force 6"], ["force 7 (vent moyen + 1, rafale contredite) [9.3 m/s, 14:00]", "Vent de force 7 (vent moyen + 1, 18 nœuds, rafale lue plus faible que le vent) à 14:00"],
   ];
   const ko = cas.filter(([e, a]) => A.raisonAVerifier(e) !== a);
   t("T-AFF-08 : libellés uniques du document 04 § 5", ko.length === 0, JSON.stringify(ko.map(([e]) => [e, A.raisonAVerifier(e)])));
@@ -112,6 +112,7 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
 {
   t("T-AFF-05 fenêtre « HH:MM–HH:MM » ou « Fenêtre non déterminable : raison »", A.fenetre("07:30–11:00") === "07:30–11:00" && A.fenetre(null, "marée du port inconnue") === "Fenêtre non déterminable : marée du port inconnue");
   t("T-AFF-05 vent en nœuds : « 14 nœuds de NO, rafales 22 »", A.vent({ ms: 7.2, deg: 315, rafalesMs: 11.3 }) === "14 nœuds de NO, rafales 22", A.vent({ ms: 7.2, deg: 315, rafalesMs: 11.3 }));
+  t("T-AFF-05 vent : rafale plus faible que le vent de la même heure : dite écartée, jamais « vent 18, rafales 6 » (CT-60)", A.vent({ ms: 9.3, deg: 270, rafalesMs: 3.1 }) === "18 nœuds de O, rafale lue plus faible que le vent (6), écartée", A.vent({ ms: 9.3, deg: 270, rafalesMs: 3.1 }));
   t("T-AFF-05 vent : direction et rafales inconnues écrites", A.vent({ ms: 5, deg: null, rafalesMs: null }) === "10 nœuds, direction inconnue, rafales inconnues");
   t("T-AFF-05 houle « 1,4 m · 9 s · O »", A.houle({ m: 1.4, s: 9, deg: 270 }) === "1,4 m · 9 s · O");
   t("T-AFF-05 eau « 12,5 °C » ; coefficient « coef. 92 »", A.eau(12.5) === "12,5 °C" && A.coefficient(92) === "coef. 92");

@@ -67,14 +67,14 @@ export function regleFermeture(s) {
 
 /**
  * Force retenue pour la sécurité (AP-10) : plus forte rafale du créneau (deux modèles) en Beaufort ; rafales inconnues :
- * force du vent moyen + 1. { force, lue: "rafales" | "vent moyen + 1" } ou null.
- * @param {Creneau} s @returns {{ force: number, lue: "rafales" | "vent moyen + 1" } | null}
+ * force du vent moyen + 1 ; rafale plus faible que le vent de la même heure : vent moyen + 1, et c'est dit (CT-60). { force, lue } ou null.
+ * @param {Creneau} s @returns {{ force: number, lue: "rafales" | "vent moyen + 1" | "vent moyen + 1, rafale contredite" } | null}
  */
 export function forceSecurite(s) {
   const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
   if (raf != null) {
     const f = /** @type {number} */ (forceBeaufort(raf)), contre = ventContredit(s), g = contre == null ? 0 : /** @type {number} */ (forceBeaufort(contre)) + 1;
-    return g > f ? { force: g, lue: "vent moyen + 1" } : { force: f, lue: "rafales" };
+    return g > f ? { force: g, lue: "vent moyen + 1, rafale contredite" } : { force: f, lue: "rafales" };
   }
   const moy = deuxModeles(s.ventHeuresMs ?? s.ventMs, s.ventMsAutre);
   if (moy == null) return null;

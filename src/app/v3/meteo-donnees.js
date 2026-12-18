@@ -136,7 +136,7 @@ export function ventPendant(serie, c) {
   const v = lire(serie.principal.vent), r = lire(serie.principal.rafales), d = lire(serie.principal.dir), m = Math.floor(idx.length / 2);
   if (!v.every(fini)) return "vent inconnu";
   const a = A.noeuds(Math.min(...v)), b = A.noeuds(Math.max(...v));
-  return `${a === b ? a : `${a} à ${b}`} nœuds${fini(d[m]) ? ` de ${A.cardinal(d[m])}` : ""}, ${r.every(fini) ? `rafales ${A.noeuds(Math.max(...r))}` : "rafales inconnues"}`;
+  return `${a === b ? a : `${a} à ${b}`} nœuds${fini(d[m]) ? ` de ${A.cardinal(d[m])}` : ""}, ${r.some((x, k) => fini(x) && x < v[k]) ? "rafale lue plus faible que le vent, écartée" : r.every(fini) ? `rafales ${A.noeuds(Math.max(...r))}` : "rafales inconnues"}`; // CT-60
 }
 /** Ciel en mots, d'après la part de ciel couvert et la pluie de l'heure. @param {{ nuages: number | null, pluie: number | null }} c */
 export function ciel(c) {
@@ -200,7 +200,7 @@ const regimes = (c) => [["côte rocheuse", "roche"], ["plage", "plage"], ["abri"
 /** Éléments affichés sans effet sur la note : la valeur, pourquoi elle ne compte pas, la règle sourcée (niveau écrit). @param {ReturnType<typeof conditions>} c @param {Record<string, any> | null} K */
 export function sansEffet(c, K) {
   const l = [
-    { cle: "rafales", nom: "Rafales", valeur: fini(c.rafales) ? `${A.noeuds(c.rafales)} nœuds (force ${forceBeaufort(c.rafales)})` : "inconnues", pourquoi: `Elles jouent sur la sécurité, jamais sur la note : à vérifier à force ${VENT_SECURITE.aVerifier}, non recommandé dès la force ${VENT_SECURITE.nonRecommande}.`, regle: null },
+    { cle: "rafales", nom: "Rafales", valeur: fini(c.rafales) && !(fini(c.vent) && c.rafales < c.vent) ? `${A.noeuds(c.rafales)} nœuds (force ${forceBeaufort(c.rafales)})` : fini(c.rafales) ? `lue plus faible que le vent (${A.noeuds(c.rafales)} nœuds), écartée : la sécurité lit le vent moyen + 1` : "inconnues", pourquoi: `Elles jouent sur la sécurité, jamais sur la note : à vérifier à force ${VENT_SECURITE.aVerifier}, non recommandé dès la force ${VENT_SECURITE.nonRecommande}.`, regle: null },
     { cle: "houle", nom: "Houle", valeur: fini(c.houle) ? A.houle({ m: c.houle }) : "inconnue", pourquoi: "Elle compte d'abord pour la sécurité, selon la houle que le poste supporte ; inconnue en côte ouverte, le critère « Vent et mer » reste inconnu.", regle: K?.[REGLES.houle] ?? null },
     { cle: "pression", nom: "Pression", valeur: A.pression(c.pression, c.tendance), pourquoi: "Son effet sur le bar n'est pas démontré : elle est affichée, elle ne compte pas.", regle: K?.[REGLES.pression] ?? null },
     { cle: "pluie", nom: "Pluie", valeur: fini(c.pluie) ? `${A.nombre(c.pluie, 1)} mm dans l'heure` : "inconnue", pourquoi: "Une eau teintée change le choix du leurre, pas la note.", regle: K?.[REGLES.pluie] ?? null },
