@@ -300,7 +300,7 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 /* Correction du contrôle n° 2 du 17 déc. 2026. */
 [data-grand-texte] .badge { white-space: normal; max-width: 100%; text-align: left; } [data-grand-texte] .badge svg { flex: none; }   /* créneaux de la fiche : le texte passe à la ligne dans son cadre (CT-38) */
 .carte-v3 .pop6.grande { overflow-y: auto; overflow-wrap: anywhere; } .pop6.grande::before { display: none; } .pop6.grande li > span { min-width: 0; }
-.carte-v3 .pop6.grande .btn { position: sticky; bottom: 0; width: 100%; background: var(--v6-glass-2); }
+.carte-v3 .pop6.grande .pop6-pied { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 8px 14px 10px; background: var(--v6-card); border-top: 1px solid var(--v6-line); } .carte-v3 .pop6.grande .pop6-pied .btn { width: 100%; }   /* « Fiche » sur un pied opaque : aucun texte ne se lit à travers ni autour (CT-67) */
 .lg-btn .dots i, .lg-body i { box-shadow: 0 0 0 1px var(--v6-ink-3); }   /* palier le plus sombre visible en thème foncé (CT-46) */
 :is(.rc-over, .heroc6) :focus-visible { outline: 3px solid var(--palette-off-white); outline-offset: 2px; box-shadow: 0 0 0 8px var(--palette-navy); }   /* sur une photo : anneau clair bordé de marine, lisible sur toute image (WCAG 1.4.11, CT-47) */
 /* Zones de toucher de 48 px mesurées au doigt (D-11, AC-UX-03, CT-48) : la zone invisible part du bord, trait compris, et la rangée ne la coupe plus. Dessin inchangé. */

@@ -1431,6 +1431,21 @@ for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 84
   t(`C-25 Carte ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : la bulle ne couvre ni un bouton ni la légende ; ils reviennent à sa fermeture (CT-66)`, ids.length > 2 && sous.length === 0 && revenus, `${ids.length} ${revenus} ${sous.join(" | ")}`); await ctx.close();
 }
 
+// Bulle en texte doublé, 320 px : « Fiche » sur un pied opaque, aucun texte ne se lit à travers ni autour (AC-UX-11, CT-67).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(700);
+  const id = await page.$eval(".mk6 .ring", (e) => (e.dataset.spot ?? e.dataset.groupe).split("+")[0]); await aller(page, "home", 150);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; }); await page.waitForTimeout(300); await aller(page, `carte=${id}`, 900); await page.waitForSelector(".pop6.grande", { timeout: 8000 });
+  const r = await page.evaluate(() => { const p = document.querySelector(".pop6.grande"), pied = p.querySelector(".pop6-pied"), li = [...p.querySelectorAll("li")].find((x) => /sortie/.test(x.textContent));
+    if (!pied || !li) return { pied: !!pied, li: !!li };
+    p.scrollTop = 0; const b0 = pied.getBoundingClientRect(); p.scrollTop += li.getBoundingClientRect().top - b0.top + 6; // la ligne des sorties passe sous le pied
+    const b = pied.getBoundingClientRect(), pts = [[b.left + 3, b.top + 3], [b.right - 3, b.top + 3], [b.left + 16, b.bottom - 3], [b.right - 16, b.bottom - 3], [b.left + b.width / 2, b.top + 3]];
+    const qui = pts.map(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}.${e.className}` : "rien"; }), ok = pts.every(([x, y]) => document.elementFromPoint(x, y)?.closest(".pop6-pied") === pied), c = getComputedStyle(pied).backgroundColor, a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(c)?.[1];
+    const q = p.getBoundingClientRect(); return { qui: ok ? [] : qui, pied: true, li: true, ok, opaque: a === undefined || Number(a) === 1, bas: Math.abs(b.bottom - q.bottom) <= 2, gauche: b.left <= q.left + 2, droite: b.right >= q.right - 2 }; });
+  t(`AC-UX-11 Carte 320 px, texte doublé, thème ${scheme === "light" ? "clair" : "foncé"} : « Fiche » sur un pied opaque, de bord à bord ; aucun texte ne se lit à travers ni autour (CT-67)`, r.pied && r.ok && r.opaque && r.bas && r.gauche && r.droite, JSON.stringify(r));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bulle-texte-200-${scheme === "light" ? "clair" : "sombre"}-320.png`) }); await ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log(`[bord-v3] ${pass}/${pass + fail}`);

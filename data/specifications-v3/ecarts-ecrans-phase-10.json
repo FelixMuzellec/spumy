@@ -509,7 +509,11 @@
       "captures": [
         "docs/rapports/v3/captures-phase-10/controle3-preuve-bulle-texte-200-clair-320.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "« Fiche » sur un pied opaque, de bord à bord ; aucun texte ne se lit à travers ni autour (CT-67)"
+      ]
     }
   ]
 }

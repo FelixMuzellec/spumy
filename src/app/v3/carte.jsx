@@ -117,7 +117,8 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal }) {
         <li><Icon name="fish" size={20} /><span>{v.fav.texte}</span></li>
       </ul>
       {dangerAvere(v) && <p className="pop6-src">! {v.securite.libelle}{v.raisons[0] ? ` · ${v.raisons[0]}` : ""}</p>}
-      <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a>
+      {grand ? <div className="pop6-pied"><a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a></div>
+        : <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a>}
     </div>
   );
 }
