@@ -10,7 +10,7 @@ import { SpumyError, fail, ok } from "../errors.js";
 /** @typedef {(url: string, init?: { signal?: AbortSignal }) => Promise<{ status: number, json: () => Promise<any> }>} Fetch */
 /** @typedef {{ time: number[], [cle: string]: (number | null)[] }} Horaire */
 /** @typedef {{ latitude: number, longitude: number, hourly: Horaire }} ReponsePoint */
-/** @typedef {{ principal: ReponsePoint | null, second: ReponsePoint | null, marine: ReponsePoint | null, secours: boolean, recupereLe: number, marineLe?: number | null, marineVueLe?: number }} MeteoPoint */
+/** @typedef {{ principal: ReponsePoint | null, second: ReponsePoint | null, marine: ReponsePoint | null, secours: boolean, recupereLe: number, marineLe?: number | null, marineVueLe?: number, marineAges?: (number | null)[] }} MeteoPoint */
 /** @typedef {{ get: (cle: string) => { v: MeteoPoint, at: number } | undefined, set: (cle: string, e: { v: MeteoPoint, at: number }) => void }} Cache */
 
 export const HOTES = Object.freeze({ prevision: "https://api.open-meteo.com", marine: "https://marine-api.open-meteo.com", archive: "https://historical-forecast-api.open-meteo.com" });
@@ -90,15 +90,35 @@ export function validerPoint(rep, variables, suffixe = "", complement = []) {
 const aDuVent = (p) => !!p && ["wind_speed_10m", "wind_gusts_10m"].some((k) => p.hourly[k]?.some((x) => x !== null));
 /**
  * Houle reçue complétée, heure par heure, par celle déjà connue : une réponse partielle (température de l'eau seule, par exemple) n'efface pas un
- * danger connu (CT-34). `gardee` : une valeur d'avant sert encore, l'âge reste donc le sien ; `vide` : aucune houle dans la réponse, alors qu'il y en avait.
- * @param {ReponsePoint | null} lue @param {ReponsePoint | null | undefined} avant
+ * danger connu (CT-34). Chaque heure garde son âge (`ages`) : une heure reçue a celui de la réponse, une heure comblée celui de sa lecture ; une série
+ * à trous rajeunit donc à chaque réponse, et seule l'heure trop vieille redevient inconnue (CT-58). `vide` : aucune houle dans la réponse, alors qu'il y en avait.
+ * @param {ReponsePoint | null} lue @param {ReponsePoint | null | undefined} avant @param {(number | null)[] | undefined} agesAvant @param {number | null} leAvant @param {number} maintenant
+ * @returns {{ point: ReponsePoint | null, ages: (number | null)[] | null, vide: boolean }}
  */
-function completerHoule(lue, avant) {
+function completerHoule(lue, avant, agesAvant, leAvant, maintenant) {
   const H = avant?.hourly, connue = !!H?.wave_height?.some((x) => x !== null), sans = !lue || lue.hourly.wave_height.every((x) => x === null);
-  if (!lue || !H || !connue) return { point: lue, gardee: false, vide: connue && sans };
-  const t = new Map(H.time.map((x, i) => [x, H.wave_height[i]])); let gardee = false;
-  const wave_height = lue.hourly.wave_height.map((x, i) => { const a = x === null ? t.get(lue.hourly.time[i]) ?? null : null; if (a !== null) gardee = true; return x ?? a; });
-  return { point: { ...lue, hourly: { ...lue.hourly, wave_height } }, gardee, vide: sans };
+  if (!lue) return { point: null, ages: null, vide: connue && sans };
+  if (!H || !connue) return { point: lue, ages: lue.hourly.wave_height.map((x) => (x === null ? null : maintenant)), vide: false };
+  const t = new Map(H.time.map((x, i) => [x, { h: H.wave_height[i], le: H.wave_height[i] === null ? null : agesAvant?.[i] ?? leAvant ?? maintenant }]));
+  /** @type {(number | null)[]} */ const ages = [];
+  const wave_height = lue.hourly.wave_height.map((x, i) => { if (x !== null) { ages.push(maintenant); return x; } const a = t.get(lue.hourly.time[i]); ages.push(a?.h != null ? a.le : null); return a?.h ?? null; });
+  return { point: { ...lue, hourly: { ...lue.hourly, wave_height } }, ages, vide: sans };
+}
+/**
+ * Houle servie : chaque heure de plus de 12 h redevient inconnue ; l'âge dit est celui de la plus vieille heure encore utile (à venir), sinon
+ * celui de la réponse (CT-58). Sans âges par heure (cache d'une version d'avant), la série garde son âge unique.
+ * @param {MeteoPoint} v @param {number} maintenant @returns {{ marine: ReponsePoint | null, marineLe: number | null }}
+ */
+function merServie(v, maintenant) {
+  const le = v.marine ? v.marineLe ?? v.recupereLe : null, ages = v.marineAges;
+  if (!v.marine || le == null) return { marine: null, marineLe: null };
+  if (!ages || ages.length !== v.marine.hourly.time.length) return maintenant - le <= AGE_MAX_MS ? { marine: v.marine, marineLe: le } : { marine: null, marineLe: null };
+  const frais = ages.map((a) => a != null && maintenant - a <= AGE_MAX_MS), wave_height = v.marine.hourly.wave_height.map((x, i) => (frais[i] ? x : null));
+  const utiles = ages.filter((a, i) => frais[i] && v.marine?.hourly.time[i] != null && v.marine.hourly.time[i] * 1000 >= maintenant - 36e5);
+  const recue = maintenant - le <= AGE_MAX_MS;
+  if (!recue && !wave_height.some((x) => x !== null)) return { marine: null, marineLe: null };
+  const plusVieux = /** @type {number[]} */ (utiles).reduce((m, a) => Math.min(m, a), Infinity);
+  return { marine: { ...v.marine, hourly: { ...v.marine.hourly, wave_height } }, marineLe: Number.isFinite(plusVieux) ? plusVieux : le };
 }
 
 /** Réponse multi-points d'Open-Meteo : un objet pour un point, un tableau pour plusieurs. @param {unknown} json @param {number} n */
@@ -176,13 +196,14 @@ export async function lireMeteo(points, o) {
       const v = principal ? { principal, second, secours: false } : { principal: second, second: null, secours: true }, a = cache.get(k)?.v;
       // Réponse sans aucun vent (nuages ou air seulement) : un vent connu n'est pas remplacé par rien ; il garde son âge, et le point est redemandé.
       if (a && ![v.principal, v.second].some(aDuVent) && [a.principal, a.second].some(aDuVent)) return;
-      if (v.principal) cache.set(k, { v: { ...v, marine: a?.marine ?? null, marineLe: a?.marine ? a.marineLe ?? a.recupereLe : null, marineVueLe: vueLe(a), recupereLe: o.maintenantMs }, at: o.maintenantMs });
+      if (v.principal) cache.set(k, { v: { ...v, marine: a?.marine ?? null, marineLe: a?.marine ? a.marineLe ?? a.recupereLe : null, marineVueLe: vueLe(a), marineAges: a?.marine ? a.marineAges : undefined, recupereLe: o.maintenantMs }, at: o.maintenantMs });
     });
     if (lm) lotMer.forEach(([k], j) => {
       const e = cache.get(k), lue = validerPoint(lm[j], VARIABLES.marine); if (!e) return;
-      const { point, gardee, vide } = completerHoule(lue, e.v.marine), avant = e.v.marine ? e.v.marineLe ?? e.v.recupereLe : null;
-      // Houle absente de la réponse alors qu'elle était connue : elle reste, avec son âge, et le service est redemandé à la lecture suivante.
-      cache.set(k, { v: { ...e.v, ...(vide ? {} : { marineVueLe: o.maintenantMs }), ...(point ? { marine: point, marineLe: gardee ? avant : o.maintenantMs } : {}) }, at: e.at });
+      const avant = e.v.marine ? e.v.marineLe ?? e.v.recupereLe : null, { point, ages, vide } = completerHoule(lue, e.v.marine, e.v.marineAges, avant, o.maintenantMs);
+      // Houle absente de la réponse alors qu'elle était connue : elle reste, heure par heure avec son âge, et le service est redemandé à la lecture suivante.
+      // `marineLe` : instant de la réponse ; l'âge dit à l'écran est calculé à la sortie, d'après celui de chaque heure (merServie).
+      cache.set(k, { v: { ...e.v, ...(vide ? {} : { marineVueLe: o.maintenantMs }), ...(point ? { marine: point, marineAges: ages ?? undefined, marineLe: vide ? avant : o.maintenantMs } : {}) }, at: e.at });
     });
   }
   /** @type {Record<string, MeteoPoint & { ageMs: number, source: string } | null>} */
@@ -191,8 +212,7 @@ export async function lireMeteo(points, o) {
     const e = fini(p.lat) && fini(p.lon) ? cache.get(cle(p)) : undefined;
     const age = e ? o.maintenantMs - e.at : Infinity;
     if (!e || age > AGE_MAX_MS) { parId[p.id] = null; continue; }
-    const marineLe = e.v.marine ? e.v.marineLe ?? e.v.recupereLe : null, mer = marineLe != null && o.maintenantMs - marineLe <= AGE_MAX_MS;
-    parId[p.id] = { ...e.v, marine: mer ? e.v.marine : null, marineLe: mer ? marineLe : null, ageMs: age, source: e.v.secours ? SOURCES.second : SOURCES.principal };
+    parId[p.id] = { ...e.v, ...merServie(e.v, o.maintenantMs), ageMs: age, source: e.v.secours ? SOURCES.second : SOURCES.principal };
   }
   return { parId, erreurs, appels };
 }

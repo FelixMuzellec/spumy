@@ -191,6 +191,13 @@ const N = Date.UTC(2026, 11, 10, 8);
   await part({ houle: 3.5, rafale: 20 }, 0); const q1 = await part({}, 61), q2 = await part({ houle: 1, rafale: 5 }, 66);
   t("06 § 3, SEC-01 : réponse sans houle (eau seule) et sans vent (nuages seuls) : 3,5 m et 20 m/s restent, avec leur âge, et tout est redemandé ensuite (CT-34)", q1.p.marine.hourly.wave_height[0] === 3.5 && q1.p.marineLe === N && q1.p.marine.hourly.sea_surface_temperature[0] === 11.5 && q1.p.principal.hourly.wind_gusts_10m[0] === 20 && q1.p.recupereLe === N
     && q2.vus.length === 2 && q2.p.marine.hourly.wave_height[0] === 1 && q2.p.marineLe === N + 66 * 6e4 && q2.p.principal.hourly.wind_gusts_10m[0] === 5);
+  // CT-58 : chaque réponse a une heure vide là où l'ancienne série avait une valeur : chaque heure garde son âge, la série reçue rajeunit, et au-delà de 12 h
+  // seule l'heure trop vieille redevient inconnue, jamais toute la houle.
+  const trou = async (/** @type {string} */ u) => ({ status: 200, json: async () => { const la = coords(u, "latitude")[0], lo = coords(u, "longitude")[0]; if (!u.includes("/marine")) return point(la, lo); const q = mar(la, lo); q.hourly.wave_height = plat(2).map((x, i) => (i === 30 ? null : x)); return q; } });
+  const ct = OM.cacheMemoire(); await OM.lireMeteo(un, { fetch: mer(3.5), maintenantMs: N, cache: ct }); const lus = {};
+  for (const min of [61, 180, 360, 540, 720, 780]) lus[min] = (await OM.lireMeteo(un, { fetch: trou, maintenantMs: N + min * 6e4, cache: ct, attendre: async () => {} })).parId.s0;
+  t("06 § 3, OFF-03 : houle à trous : l'heure comblée garde son âge (la plus vieille dite), les heures reçues sont les nouvelles (CT-58)", lus[61].marine?.hourly.wave_height[20] === 2 && lus[61].marine.hourly.wave_height[30] === 3.5 && lus[61].marineLe === N, JSON.stringify(lus[61]?.marineLe));
+  t("06 § 3, OFF-03, PT9-01 : houle à trous, 13 h plus tard : la houle reçue reste connue et rajeunit ; seule l'heure de plus de 12 h redevient inconnue (CT-58)", lus[780].marine !== null && lus[780].marine.hourly.wave_height[20] === 2 && lus[780].marine.hourly.wave_height[30] === null && lus[780].marineLe === N + 780 * 6e4, JSON.stringify([lus[780]?.marineLe, lus[780]?.marine?.hourly.wave_height[30]]));
   const cv = OM.cacheMemoire(); await OM.lireMeteo(un, { fetch: mer(3.5), maintenantMs: N, cache: cv }); { const e = cv.get(OM.cle(un[0])); delete e.v.marineLe; delete e.v.marineVueLe; } let relues = 0;
   for (const min of [61, 66]) await OM.lireMeteo(un, { fetch: (u) => { if (u.includes("/marine")) relues++; return mer(null)(u); }, maintenantMs: N + min * 6e4, cache: cv, attendre: async () => {} });
   t("06 § 3 : cache d'une version d'avant : la houle en panne est redemandée à chaque lecture (CT-34)", relues === 4, String(relues));
