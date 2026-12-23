@@ -61,7 +61,7 @@ Rien publié ; ni phase 11, ni fusion dans `main`.
 
 **Planification** : session suivante non planifiée (création refusée sans accord de Félix) ; Félix doit dire quand reprendre.
 
-- **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, puis un lien `headless_shell` vers `chrome-headless-shell`, pas vers le fichier de licence). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
+- **Environnement** : `npm run -s environnement` en tête de session (navigateur attendu relié et lancé, IGN, machine au repos ; `docs/phases/PHASE-10-SESSIONS.md`). `npm run -s verifier` dure plus de 10 min : en arrière-plan, jamais pendant qu'un relecteur utilise un navigateur.
 
 ## Phase 9 (close)
 
