@@ -107,9 +107,18 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, cache
   // Ni à droite ni à gauche (carte glissée par la personne) : dessous ou dessus, du côté le plus libre, jamais sur le spot choisi (C-25) ; elle défile si elle est plus haute.
   const pile = !grand && !droite && p.x - 30 - BW < 12, sous = h - p.y - 46, sur = p.y - 34 - TOP, enBas = sous >= sur;
   // Jamais au-dessus de l'en-tête ni sous la barre d'onglets : la bulle s'arrête au bas de la carte et défile dans son cadre, « Fiche » en vue (contrôle n° 5, CT-92).
-  // Petit téléphone ou texte agrandi : moins de lignes (Félix, 24 déc. 2026) ; la distance et le journal restent dans la fiche.
-  const court = petitEcran();
-  const top = pile ? (enBas ? p.y + 34 : TOP) : court ? Math.max(TOP, Math.min(p.y - 40, h - 350)) : Math.min(Math.max(TOP, p.y - 40), h - 350);
+  // Quand la bulle ne tient pas dans la partie vue de la carte (petit téléphone, paysage, texte agrandi ; Félix, 24 déc. 2026 : « réduis le nombre
+  // d'éléments ») : moins de lignes (la distance et le journal restent dans la fiche), bornée entre l'en-tête et la barre d'onglets, ou le bas de la carte.
+  const moi = useRef(/** @type {HTMLDivElement | null} */ (null)), [deborde, setDeborde] = useState(false), [basVu, setBasVu] = useState(h);
+  const court = petitEcran() || deborde;
+  useLayoutEffect(() => {
+    const e = moi.current, cadre = /** @type {HTMLElement | null} */ (e?.offsetParent ?? null); if (!e || !cadre) return;
+    const nav = [...document.querySelectorAll("nav")].pop()?.getBoundingClientRect().top ?? innerHeight, c = cadre.getBoundingClientRect();
+    const bas = Math.min(h, Math.min(nav, innerHeight) - c.top), r = e.getBoundingClientRect();
+    if (Math.abs(bas - basVu) > 1) setBasVu(bas);
+    if (!court && r.bottom - c.top > bas + 0.5) setDeborde(true);
+  });
+  const top = pile ? (enBas ? p.y + 34 : TOP) : court ? Math.max(TOP, Math.min(p.y - 40, basVu - 350)) : Math.min(Math.max(TOP, p.y - 40), h - 350);
   const c = cibleDe(v.id), d = c && depart && !court ? km(depart, c) : null;
   const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
   // Petit écran : les dangers d'abord, sous le nom, toujours lus sans faire défiler la bulle (contrôle n° 5, CT-92).
@@ -118,7 +127,7 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, cache
     {caches.length > 0 && <p className="pop6-src pop6-caches">! Danger avéré aussi sous cette bulle : {caches.length > 3 ? `${caches.slice(0, 3).join(", ")} et ${caches.length - 3} autre${caches.length > 4 ? "s" : ""}` : caches.join(", ")}.</p>}
   </>;
   return (
-    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}${court && !grand && !pile ? " courte" : ""}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, ...(court ? { maxHeight: Math.max(160, h - top - 8) } : {}), "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1}
+    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}${court && !grand && !pile ? " courte" : ""}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, ...(court ? { maxHeight: Math.max(120, basVu - top - 8) } : {}), "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1} ref={moi}
       onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <b className="pop6-t">{v.nom}</b>
       {court && dangers}
@@ -440,7 +449,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           </div>
         )}
         {meteo && vChoisi && meteo.panneau(vChoisi, () => setChoisi(null), TOP, sousPanneau)}
-        {!meteo && vChoisi && pChoisi && <Bulle caches={sousPanneau} v={vChoisi} p={pChoisi} w={taille.w} h={taille.h} TOP={TOP} depart={pos} cibleDe={cibleDe} aller={aller} journal={journal} fermer={() => setChoisi(null)} />}
+        {!meteo && vChoisi && pChoisi && <Bulle key={vChoisi.id} caches={sousPanneau} v={vChoisi} p={pChoisi} w={taille.w} h={taille.h} TOP={TOP} depart={pos} cibleDe={cibleDe} aller={aller} journal={journal} fermer={() => setChoisi(null)} />}
         <div className="ctl6">
           <button className="ctlb" aria-label="Position : me géolocaliser ou saisir" onClick={ouvrirPosition}><Icon name="locate" size={24} /></button>
           {!meteo && <button className="ctlb" aria-label="Couches de terrain" onClick={() => setMessage("Couches de terrain (fonds, profondeurs, estran, courants) : aucune donnée réelle disponible pour l'instant ; rien n'est dessiné sans source.")}><Icon name="layers" size={24} /></button>}
