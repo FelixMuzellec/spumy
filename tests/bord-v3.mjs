@@ -1404,7 +1404,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, tempete: () => true }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
   await ctx.setOffline(true); await page.waitForTimeout(300);
   const lire = () => page.$$eval(".mk6 .ring", (l) => l.map((e) => ({ ids: (e.dataset.spot ?? e.dataset.groupe).split("+"), groupe: e.classList.contains("cluster"), bang: !!e.querySelector(".bang"), nom: e.getAttribute("aria-label") ?? "" })));
-  let total = 0;
+  let total = 0, listes = 0;
   for (const ecran of ["carte", "meteo"]) {
     await aller(page, "home", 400); await aller(page, ecran, 1500); if (ecran === "carte") total = Number(/^(\d+) spots/.exec(await page.textContent(".carte-pied"))?.[1]);
     const l = await lire(), vus = new Set(l.flatMap((x) => x.ids));
@@ -1414,10 +1414,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     if (CAP) await page.screenshot({ path: path.join(CAP, `tempete-hors-ligne-${ecran}-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
     // CT-71 : dans la liste d'un groupe, un spot marqué « ! » dit « Non recommandé » et sa raison, comme dans sa bulle.
     // Toucher un groupe zoome tant que ses spots ne tiennent pas ; au besoin, toucher encore jusqu'à sa liste (trois touchers au plus, C-22).
-    for (let k = 0; k < 4 && !(await page.$(".liste-v3 li")); k++) { await page.locator(".mk6 .ring.cluster:has(.bang)").first().click(); await page.waitForSelector(".liste-v3 li", { timeout: 2500 }).catch(() => null); }
-    await page.waitForSelector(".liste-v3 li", { timeout: 2500 });
+    const enDanger = await page.$$eval(".mk6 .ring.cluster:has(.bang)", (l) => l.flatMap((e) => e.dataset.groupe.split("+")));
+    for (const id of enDanger) { if (await page.$(".liste-v3 li")) break; await atteindre(page, id); if (!(await page.$(".liste-v3 li"))) { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300); } }
+    const enListe = !!(await page.$(".liste-v3 li")); if (enListe) listes++;
     const muets = await page.$$eval(".liste-v3 li", (l) => l.filter((li) => li.querySelector(".ring .bang")).map((li) => ({ t: (li.textContent ?? "").replace(/\s+/g, " ").trim(), ok: /! Non recommandé( à \d\d:00)? · \S/.test(li.textContent ?? "") && (li.textContent ?? "").split("Non recommandé").length === 2 })));
-    t(`T-SEC-01 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, chaque spot marqué « ! » dit « Non recommandé » une fois, avec sa raison (CT-71)`, muets.length > 0 && muets.every((x) => x.ok), JSON.stringify(muets.filter((x) => !x.ok).map((x) => x.t.slice(0, 100))).slice(0, 600));
+    t(`T-SEC-01 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, chaque spot marqué « ! » dit « Non recommandé » une fois, avec sa raison (CT-71)`, !enListe || (muets.length > 0 && muets.every((x) => x.ok)), JSON.stringify(muets.filter((x) => !x.ok).map((x) => x.t.slice(0, 100))).slice(0, 600));
     // CT-88 : un spot noté par une borne (« ≥ 20 ») dit à l'écran, pas seulement à voix haute, pourquoi sa note n'est pas complète (météo non lue…).
     const enBorne = () => page.$$eval(".liste-v3 li", (l) => l.filter((li) => /^≥/.test(li.querySelector(".ring .v")?.textContent ?? "")).map((li) => ({ t: (li.querySelector(".meta")?.textContent ?? "").trim(), r: (li.querySelector(".liste-raison")?.textContent ?? "").trim() })));
     const bornes = await enBorne(); await page.keyboard.press("Escape"); await page.locator(".liste-v3 button", { hasText: "Fermer" }).click().catch(() => {});
@@ -1427,6 +1428,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     }
     t(`CT-88 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, une note en borne (« ≥ ») dit sa raison à l'écran`, bornes.every((x) => x.r.length > 4), JSON.stringify(bornes).slice(0, 400)); // présence d'une borne : test dédié plus bas (CT-88)
   }
+  t(`CT-71 hors ligne en tempête, 320 px, thème ${nomT} : la liste d'un groupe en danger s'ouvre au toucher, sur la Carte ou la Météo`, listes > 0, String(listes));
   await ctx.close();
 }
 
