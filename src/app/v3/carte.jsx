@@ -105,7 +105,8 @@ function Legende({ vent = false, cachee = false, surOuvrir = () => {}, hautMax =
 /** Bulle du spot (C-25) : temps de route (« jusqu'au poste » si l'accès manque), distance à vol d'oiseau dite en clair, meilleur moment, note. */
 function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, caches = [] }) {
   // Texte agrandi : la bulle prend la largeur de la carte, défile dans son cadre, et « Fiche » reste en vue (AC-UX-11, CT-38).
-  const grand = grandTexte(), droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
+  // Paysage d'un téléphone (480 px de haut au plus) : bulle de bord à bord, comme en texte agrandi ; la bulle étroite n'y tenait pas (CT-92, CI).
+  const grand = grandTexte() || (innerWidth < 1024 && innerHeight <= 480), droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
   // Ni à droite ni à gauche (carte glissée par la personne) : dessous ou dessus, du côté le plus libre, jamais sur le spot choisi (C-25) ; elle défile si elle est plus haute.
   const pile = !grand && !droite && p.x - 30 - BW < 12, sous = h - p.y - 46, sur = p.y - 34 - TOP, enBas = sous >= sur;
   // Jamais au-dessus de l'en-tête ni sous la barre d'onglets : la bulle s'arrête au bas de la carte et défile dans son cadre, « Fiche » en vue (contrôle n° 5, CT-92).

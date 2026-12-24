@@ -1599,10 +1599,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   {
     const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#meteo", ...FORT }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
     const meteo = await page.evaluate(() => { const h = document.querySelector(".alerte6-haut"), b = document.querySelector(".alerte6-bas"); return { haut: !!h && getComputedStyle(h).display !== "none", bas: !!b && getComputedStyle(b).display !== "none" }; });
-    await aller(page, "carte=kermorvan", 1200);
-    const bulle = await page.evaluate(() => { const p = document.querySelector(".pop6:not(.liste-v3)"); return p ? { km: /vol d'oiseau/.test(p.textContent), sortie: /sortie/.test(p.textContent), courte: p.classList.contains("courte") } : null; });
-    t(`CT-95, CT-92 390 × 844 en tempête, thème ${th} : bandeau en haut de la Météo, bulle complète (inchangés sur un écran assez grand)`, meteo.haut && !meteo.bas && !!bulle && bulle.km && bulle.sortie && !bulle.courte && !erreurs.length, JSON.stringify({ meteo, bulle }) + erreurs.join());
     await ctx.close();
+    // Bulle par temps calme (en tempête, une bulle qui ne tient pas se raccourcit aussi sur un grand écran : polices de la CI).
+    const x = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#carte" }); await geolocaliser(x.page); await x.page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await x.page.waitForTimeout(1200);
+    await aller(x.page, "carte=kermorvan", 1200); erreurs.push(...x.erreurs);
+    const bulle = await x.page.evaluate(() => { const p = document.querySelector(".pop6:not(.liste-v3)"); return p ? { km: /vol d'oiseau/.test(p.textContent), sortie: /sortie/.test(p.textContent), courte: p.classList.contains("courte") } : null; });
+    t(`CT-95, CT-92 390 × 844, thème ${th} : bandeau de vent fort en haut de la Météo, bulle complète par temps calme (inchangés sur un écran assez grand)`, meteo.haut && !meteo.bas && !!bulle && bulle.km && bulle.sortie && !bulle.courte && !erreurs.length, JSON.stringify({ meteo, bulle }) + erreurs.join());
+    await x.ctx.close();
   }
 }
 
