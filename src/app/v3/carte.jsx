@@ -54,6 +54,8 @@ let ctx2d = null;
 const grandNom = () => Math.min(1.5, Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1));
 /** Texte agrandi par la personne (avant.js) : la mise en page passe à la ligne. */
 const grandTexte = () => document.documentElement.hasAttribute("data-grand-texte");
+/** Petit téléphone (hauteur de 640 px au plus) ou texte agrandi sur un téléphone ou une tablette : moins d'éléments à l'écran (Félix, 24 déc. 2026). */
+export const petitEcran = () => innerWidth < 1024 && (innerHeight <= 640 || grandTexte());
 function largeurNom(nom) {
   const x = LARGEURS.get(nom); if (x) return x;
   const px = 16 * grandNom(); let w = (nom.length * 8.3 * px) / 16 + 6;
@@ -104,22 +106,30 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, cache
   const grand = grandTexte(), droite = p.x + 30 + BW <= w - 12, left = droite ? p.x + 30 : Math.max(12, p.x - 30 - BW);
   // Ni à droite ni à gauche (carte glissée par la personne) : dessous ou dessus, du côté le plus libre, jamais sur le spot choisi (C-25) ; elle défile si elle est plus haute.
   const pile = !grand && !droite && p.x - 30 - BW < 12, sous = h - p.y - 46, sur = p.y - 34 - TOP, enBas = sous >= sur;
-  const top = pile ? (enBas ? p.y + 34 : TOP) : Math.min(Math.max(TOP, p.y - 40), h - 350);
-  const c = cibleDe(v.id), d = c && depart ? km(depart, c) : null;
+  // Jamais au-dessus de l'en-tête ni sous la barre d'onglets : la bulle s'arrête au bas de la carte et défile dans son cadre, « Fiche » en vue (contrôle n° 5, CT-92).
+  // Petit téléphone ou texte agrandi : moins de lignes (Félix, 24 déc. 2026) ; la distance et le journal restent dans la fiche.
+  const court = petitEcran();
+  const top = pile ? (enBas ? p.y + 34 : TOP) : court ? Math.max(TOP, Math.min(p.y - 40, h - 350)) : Math.min(Math.max(TOP, p.y - 40), h - 350);
+  const c = cibleDe(v.id), d = c && depart && !court ? km(depart, c) : null;
   const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
+  // Petit écran : les dangers d'abord, sous le nom, toujours lus sans faire défiler la bulle (contrôle n° 5, CT-92).
+  const dangers = <>
+    {dangerAvere(v) && <p className="pop6-src">! {v.securite.libelle}{v.raisons[0] ? ` · ${v.raisons[0]}` : ""}</p>}
+    {caches.length > 0 && <p className="pop6-src pop6-caches">! Danger avéré aussi sous cette bulle : {caches.length > 3 ? `${caches.slice(0, 3).join(", ")} et ${caches.length - 3} autre${caches.length > 4 ? "s" : ""}` : caches.join(", ")}.</p>}
+  </>;
   return (
-    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1}
+    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}${court && !grand && !pile ? " courte" : ""}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, ...(court ? { maxHeight: Math.max(160, h - top - 8) } : {}), "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1}
       onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <b className="pop6-t">{v.nom}</b>
+      {court && dangers}
       <ul>
         <li><Icon name="pin" size={20} /><span className="num">{v.trajet}{d != null ? <><br /><span className="meta">{A.nombre(d, 1)} km à vol d'oiseau</span></> : null}</span></li>
-        <li><span className="cnt num" aria-hidden="true">{j.sorties}</span><span>sortie{j.sorties > 1 ? "s" : ""} · {j.poissons} poisson{j.poissons > 1 ? "s" : ""}</span></li>
+        {!court && <li><span className="cnt num" aria-hidden="true">{j.sorties}</span><span>sortie{j.sorties > 1 ? "s" : ""} · {j.poissons} poisson{j.poissons > 1 ? "s" : ""}</span></li>}
         <li className="best6"><Icon name="clock" size={20} /><span>{/^\d/.test(v.fenetre) ? <>Meilleur moment<br /><b className="num">{v.fenetre}</b></> : v.fenetre}</span></li>
         <li><Icon name="fish" size={20} /><span>{v.fav.texte}</span></li>
       </ul>
-      {dangerAvere(v) && <p className="pop6-src">! {v.securite.libelle}{v.raisons[0] ? ` · ${v.raisons[0]}` : ""}</p>}
-      {caches.length > 0 && <p className="pop6-src pop6-caches">! Danger avéré aussi sous cette bulle : {caches.length > 3 ? `${caches.slice(0, 3).join(", ")} et ${caches.length - 3} autre${caches.length > 4 ? "s" : ""}` : caches.join(", ")}.</p>}
-      {grand ? <div className="pop6-pied"><a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a></div>
+      {!court && dangers}
+      {grand || (court && !pile) ? <div className="pop6-pied"><a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a></div>
         : <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a>}
     </div>
   );
@@ -372,14 +382,16 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
       if (sous !== e.hasAttribute("data-sous-bulle")) e.toggleAttribute("data-sous-bulle", sous);
     }
     const bulle = !meteo && vChoisi ? pose(cadreC.querySelector(".pop6:not(.liste-v3)")) : undefined, panneau = meteo && vChoisi ? pose(cadreC.querySelector(".panel6")) : undefined;
+    // Liste d'un groupe ouverte (Carte et Météo) : comme la bulle, elle masque ce qu'elle couvre et nomme les dangers d'autres spots qu'elle couvre (contrôle n° 5, CT-91).
+    const liste = gDeplie && !vChoisi ? pose(cadreC.querySelector(".liste-v3")) : undefined, duGroupe = new Set((gDeplie?.items ?? []).map((/** @type {any} */ v) => v.id)), dessus = bulle ?? liste;
     const parCle = new Map(visibles.map((G) => [G.items.length === 1 ? G.items[0].id : G.cle, G])), noms = /** @type {string[]} */ ([]);
     for (const e of /** @type {HTMLElement[]} */ ([...cadreC.querySelectorAll(".mk6 .ring")])) {
       // Mesures faites masqué ou non : `visibility` ne change pas la place d'un élément.
-      const moi = e.dataset.spot === vChoisi?.id, r = e.getBoundingClientRect(), nm = /** @type {HTMLElement | null} */ (e.querySelector(".nm"));
-      const sousRond = !moi && touche(r, bulle ?? panneau), cache = !moi && touche(r, bulle), sousNom = !moi && !!nm && touche(nm.getBoundingClientRect(), bulle);
+      const moi = !!vChoisi && e.dataset.spot === vChoisi.id, r = e.getBoundingClientRect(), nm = /** @type {HTMLElement | null} */ (e.querySelector(".nm"));
+      const sousRond = !moi && touche(r, dessus ?? panneau), cache = !moi && touche(r, dessus), sousNom = !moi && !!nm && touche(nm.getBoundingClientRect(), dessus);
       if (cache !== e.hasAttribute("data-sous-bulle")) e.toggleAttribute("data-sous-bulle", cache);
       if (nm && sousNom !== nm.hasAttribute("data-sous-bulle")) nm.toggleAttribute("data-sous-bulle", sousNom);
-      if (sousRond) { const G = parCle.get(e.dataset.spot ?? e.dataset.groupe ?? ""); if (G) noms.push(...G.items.filter((v) => enMal(v) && v.id !== vChoisi?.id).map((v) => v.nom)); }
+      if (sousRond) { const G = parCle.get(e.dataset.spot ?? e.dataset.groupe ?? ""); if (G) noms.push(...G.items.filter((v) => enMal(v) && v.id !== vChoisi?.id && !duGroupe.has(v.id)).map((v) => v.nom)); }
     }
     if (noms.join("|") !== sousPanneau.join("|")) setSousPanneau(noms);
   });
@@ -419,6 +431,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         {gDeplie && !vChoisi && (
           <div className="pop6 liste-v3" role="dialog" aria-label={`Groupe de ${gDeplie.items.length} spots`} style={/** @type {any} */ ({ left: 12, right: 12, top: TOP, maxHeight: Math.max(120, taille.h - TOP - 16 - (/* au-dessus de l'attribution du fond (CT-71) */ boite.current?.parentElement?.querySelector(".attrib")?.getBoundingClientRect().height ?? 24)) })}>
             <div className="row between"><b className="pop6-t">{gDeplie.items.length} spots ici</b><button className="btn small" onClick={() => setDeplie(null)}>Fermer</button></div>
+            {sousPanneau.length > 0 && <p className="pop6-src pop6-caches">! Danger avéré aussi sous cette liste : {sousPanneau.length > 3 ? `${sousPanneau.slice(0, 3).join(", ")} et ${sousPanneau.length - 3} autre${sousPanneau.length > 4 ? "s" : ""}` : sousPanneau.join(", ")}.</p>}
             <ul className="list">{gDeplie.items.map((it) => (
               <li key={it.id} className="lrow"><span className="mk6-at statique"><Pastille v={it} choisi={false} surChoix={(id) => setChoisi(id)} heureKo={meteo?.danger?.ids.has(it.id) ? meteo.danger.heure : null} /></span>
                 <span className="grow"><b>{it.nom}</b><br /><span className="meta">{dangerAvere(it) || meteo?.danger?.ids.has(it.id) ? it.trajet : <>{it.fav.texte}{it.fav.pastille.alerte && it.fav.raison ? <span className="liste-raison"> ({it.fav.raison})</span> : null} · {it.trajet}</>}</span>

@@ -238,18 +238,21 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
       <div className="heure6"><label htmlFor="h-vent"><span className="vh">Heure affichée : </span><b className="num">{deux(h)}:00</b></label>
         <input id="h-vent" type="range" min="0" max="23" step="1" value={h} style={/** @type {any} */ ({ "--lu": `${(h / 23) * 100}%` })} aria-valuetext={`${deux(h)} heures`} onChange={(e) => setHeure(Number(e.target.value))} />
         {heure != null && <button className="heure6-now" onClick={() => setHeure(null)}>Maintenant</button>}</div>
-      {alerte && <p className="rule6 alerte6" role="status"><Icon name="warn" size={18} /> {alerte}</p>}
+      {alerte && <p className="rule6 alerte6 alerte6-haut" role="status"><Icon name="warn" size={18} /> {alerte}</p>}
     </>
   );
   const D = foyer ? donnees(foyer) : null;
   return (
     <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={ouvrirPosition} cibleDe={cibleDe} Champ={Champ} surVue={surVue}
       meteo={{ couche, entete, danger, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer, /** @type {number} */ haut, /** @type {string[]} */ caches) => <Panneau v={v} fermer={fermer} haut={haut} caches={caches} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
-      dessous={journee && (
+      dessous={<>
+        {/* Petit téléphone ou texte agrandi (Félix, 24 déc. 2026) : le bandeau quitte le haut de la carte et se lit juste dessous ; chaque spot en danger garde son « ! » (CT-95). */}
+        {alerte && <p className="rule6 alerte6 alerte6-bas" role="status"><Icon name="warn" size={18} /> {alerte}</p>}
+        {journee && (
         <>
           {foyer && D && <Pese v={foyer} X={X} c={D.c} />}
           {foyer && D && <div className="sec6 suite6"><SansEffet c={D.c} K={K} /></div>}
           {pres && <Resume v={pres.v} dist={pres.d} serie={meteo?.series?.[pres.v.id] ?? null} c={donnees(pres.v).c} jour={jourISO} ms={ms} vigilance={vigilancePour(pres.v)} />}
-        </>)} />
+        </>)}</>} />
   );
 }

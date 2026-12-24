@@ -80,7 +80,7 @@ async function ouvrir(vue, o = {}) {
   // Heure du passage fixée (CT-75, CT-83) : l'horloge part de MAINTENANT, ou de `debut`, sauf heure figée par `heure`.
   if (!o.heure) await figer(ctx, o.debut ?? MAINTENANT);
   if (o.heure) await ctx.clock.setFixedTime(new Date(o.heure));
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); if (o.grand) await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // texte doublé par le réglage du navigateur
   // Vues successives de la carte (« z,xmin,xmax,ymin,ymax »), pour distinguer une vue passée d'un préchargement.
   await page.addInitScript(() => { const w = /** @type {any} */ (window); w.__vues = []; new MutationObserver(() => { const v = document.querySelector(".map6")?.getAttribute("data-tuiles"); if (v && w.__vues.at(-1) !== v) w.__vues.push(v); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tuiles"] }); });
   page.on("pageerror", (e) => erreurs.push(String(e)));
@@ -1536,6 +1536,63 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     const q = p.getBoundingClientRect(); return { qui: ok ? [] : qui, pied: true, li: true, ok, opaque: a === undefined || Number(a) === 1, bas: Math.abs(b.bottom - q.bottom) <= 2, gauche: b.left <= q.left + 2, droite: b.right >= q.right - 2 }; });
   t(`AC-UX-11 Carte 320 px, texte doublé, thème ${scheme === "light" ? "clair" : "foncé"} : « Fiche » sur un pied opaque, de bord à bord ; aucun texte ne se lit à travers ni autour (CT-67)`, r.pied && r.ok && r.opaque && r.bas && r.gauche && r.droite, JSON.stringify(r));
   if (CAP) await page.screenshot({ path: path.join(CAP, `bulle-texte-200-${scheme === "light" ? "clair" : "sombre"}-320.png`) }); await ctx.close();
+}
+
+// Petit téléphone ou texte agrandi (Félix, 24 déc. 2026 : « Si un téléphone ne peut pas tout afficher, réduis le nombre d'éléments, n'affiche pas le bandeau
+// si le téléphone est trop petit ») ; contrôle n° 5, CT-91, CT-92, CT-95. Tempête toute la journée, clair et foncé ; chaque preuve compte ses cas (jamais vide).
+const sousOnglets = (page) => page.evaluate(() => [...document.querySelectorAll("nav")].pop().getBoundingClientRect().top);
+const vu = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; const b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 10)); return !!x && (x === e || e.contains(x)); }, sel);
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "foncé";
+  // CT-91 : liste d'un groupe, Carte 320 × 568 : chaque « ! » d'un autre spot qu'elle couvre est masqué et nommé dans la liste.
+  {
+    const { ctx, page, erreurs } = await ouvrir(PETIT, { geo: true, scheme, hash: "#carte", ...FORT }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+    const cible = await page.$eval(".mk6 .ring.cluster", (e) => e.dataset.groupe.split("+")[0]).catch(() => null);
+    for (let k = 0; cible && k < 10 && !(await page.$(".liste-v3")); k++) { if (!await page.evaluate((x) => { const g = [...document.querySelectorAll(".mk6 .ring.cluster")].find((e) => e.dataset.groupe.split("+").includes(x)); g?.click(); return !!g; }, cible)) break; await page.waitForTimeout(1000); }
+    const r = await page.evaluate(() => { const L = document.querySelector(".liste-v3"); if (!L) return null; const b = L.getBoundingClientRect(), dit = L.querySelector(".pop6-caches")?.textContent ?? "", dans = new Set([...L.querySelectorAll(".ring[data-spot]")].map((e) => e.dataset.spot));
+      const sous = [...document.querySelectorAll(".mk6 .ring")].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top; });
+      const autres = sous.filter((e) => e.querySelector(".bang") && (e.dataset.spot ?? e.dataset.groupe).split("+").some((i) => !dans.has(i)));
+      return { n: autres.length, visibles: autres.filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.dataset.spot ?? e.dataset.groupe), dit, nomUn: autres.some((e) => { const nm = e.querySelector(".nm")?.textContent?.trim(); return !!nm && dit.includes(nm); }) }; });
+    t(`CT-91 Carte 320 × 568 en tempête, thème ${th} : la liste d'un groupe masque les « ! » d'autres spots qu'elle couvre et les nomme`, !!r && r.n > 0 && r.visibles.length === 0 && /^! Danger avéré aussi sous cette liste : /.test(r.dit) && r.nomUn && !erreurs.length, JSON.stringify(r) + erreurs.join());
+    await ctx.close();
+  }
+  // CT-92 : bulle d'un spot, Carte 320 × 568 : moins de lignes, au-dessus de la barre d'onglets, dangers lus sans défiler, « Fiche » touchable.
+  {
+    const { ctx, page, erreurs } = await ouvrir(PETIT, { geo: true, scheme, hash: "#carte", ...FORT }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+    const ids = ["kermorvan", ...(await page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))))].filter((x, i, a) => a.indexOf(x) === i).slice(0, 6), ko = [];
+    let ouvertes = 0, avecCaches = 0;
+    for (const id of ids) {
+      await aller(page, "home", 150); await aller(page, `carte=${id}`, 900);
+      if (!(await page.$(".pop6:not(.liste-v3)"))) { ko.push(`${id} : bulle absente`); continue; }
+      ouvertes++;
+      const m = await page.evaluate(() => { const p = document.querySelector(".pop6:not(.liste-v3)"); return { bas: p.getBoundingClientRect().bottom, km: /vol d'oiseau/.test(p.textContent), sortie: /sortie/.test(p.textContent), caches: !!p.querySelector(".pop6-caches"), danger: !!p.querySelector(".pop6-src") }; });
+      const nav = await sousOnglets(page), fiche = await vu(page, ".pop6:not(.liste-v3) .btn"), caches = m.caches ? await vu(page, ".pop6:not(.liste-v3) .pop6-caches") : true, danger = m.danger ? await vu(page, ".pop6:not(.liste-v3) .pop6-src") : true;
+      if (m.caches) avecCaches++;
+      if (m.bas > nav + 0.5 || m.km || m.sortie || !fiche || !caches || !danger) ko.push(`${id} : ${JSON.stringify({ ...m, nav, fiche, caches, danger })}`);
+      await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+    }
+    t(`CT-92 Carte 320 × 568 en tempête, thème ${th} : bulle courte, au-dessus de la barre d'onglets, dangers et « Fiche » à l'écran sans défiler`, ouvertes >= 4 && avecCaches >= 1 && ko.length === 0 && !erreurs.length, `${ouvertes} bulles, ${avecCaches} avec un danger couvert ; ${ko.slice(0, 4).join(" ; ")}${erreurs.join()}`);
+    await ctx.close();
+  }
+  // CT-95 : Météo en tempête, petit téléphone et texte doublé : le bandeau de vent fort passe sous la carte ; pastilles et commandes au premier écran.
+  for (const [quoi, o] of /** @type {const} */ ([["320 × 568", {}], ["320 × 568, texte doublé", { grand: true }]])) {
+    const { ctx, page, erreurs } = await ouvrir(PETIT, { geo: true, scheme, hash: "#meteo", ...FORT, ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1500);
+    const m = await page.evaluate(() => { const nav = [...document.querySelectorAll("nav")].pop().getBoundingClientRect().top, top = document.querySelector(".top6").getBoundingClientRect().bottom, haut = document.querySelector(".alerte6-haut"), bas = document.querySelector(".alerte6-bas");
+      const pastilles = [...document.querySelectorAll(".mk6 .ring")].filter((e) => { const b = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && b.top >= top && b.bottom <= nav && b.left >= 0 && b.right <= innerWidth; }).length;
+      const cmd = [...document.querySelectorAll('[aria-label="Zoomer"], [aria-label="Dézoomer"], [aria-label="Vue d\'ensemble"]')].every((e) => { const b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.bottom <= nav && !!x && (x === e || e.contains(x)); });
+      return { haut: !!haut && getComputedStyle(haut).display !== "none", bas: !!bas && getComputedStyle(bas).display !== "none" && /vent|rafale/i.test(bas.textContent), basSousCarte: !!bas && bas.getBoundingClientRect().top >= document.querySelector(".mapwrap6").getBoundingClientRect().bottom - 1, pastilles, cmd, libre: Math.round(nav - top) }; });
+    t(`CT-95 Météo ${quoi} en tempête, thème ${th} : bandeau de vent fort sous la carte, pas au-dessus ; des pastilles et les commandes au premier écran`, !m.haut && m.bas && m.basSousCarte && m.pastilles >= 2 && m.cmd && !erreurs.length, JSON.stringify(m) + erreurs.join());
+    await ctx.close();
+  }
+  // Écran assez grand (390 × 844) : rien ne change ; bandeau en haut de la Météo, bulle complète (distance et journal).
+  {
+    const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#meteo", ...FORT }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+    const meteo = await page.evaluate(() => { const h = document.querySelector(".alerte6-haut"), b = document.querySelector(".alerte6-bas"); return { haut: !!h && getComputedStyle(h).display !== "none", bas: !!b && getComputedStyle(b).display !== "none" }; });
+    await aller(page, "carte=kermorvan", 1200);
+    const bulle = await page.evaluate(() => { const p = document.querySelector(".pop6:not(.liste-v3)"); return p ? { km: /vol d'oiseau/.test(p.textContent), sortie: /sortie/.test(p.textContent), courte: p.classList.contains("courte") } : null; });
+    t(`CT-95, CT-92 390 × 844 en tempête, thème ${th} : bandeau en haut de la Météo, bulle complète (inchangés sur un écran assez grand)`, meteo.haut && !meteo.bas && !!bulle && bulle.km && bulle.sortie && !bulle.courte && !erreurs.length, JSON.stringify({ meteo, bulle }) + erreurs.join());
+    await ctx.close();
+  }
 }
 
 await browser.close();

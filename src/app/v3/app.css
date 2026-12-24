@@ -354,3 +354,13 @@ li.lrow .btn.small { min-width: 48px; }
 .liste-v3 .liste-danger { display: inline-block; margin-top: 2px; font-weight: 700; color: var(--danger-ink); }   /* CT-71 */
 .carte-v3 .liste-v3 { background: var(--v6-card); }   /* liste d'un groupe : fond opaque, rien de la carte ne se lit à travers (vu avec CT-71, comme CT-67) */
 .carte-v3 .ring .nm.deux { text-align: center; line-height: 1.25; }   /* nom sur deux lignes, quand une ligne ne tient pas (CT-73) */
+
+/* Petit téléphone ou texte agrandi (Félix, 24 déc. 2026 : moins d'éléments) : la bulle s'arrête au bas de la carte, au-dessus de la barre d'onglets,
+   défile dans son cadre, « Fiche » sur un pied opaque toujours en vue (contrôle n° 5, CT-92). */
+.carte-v3 .pop6.courte { overflow-y: auto; overflow-wrap: anywhere; } .pop6.courte::before { display: none; }
+.carte-v3 .pop6.courte .pop6-pied { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 8px 14px 10px; background: var(--v6-card); border-top: 1px solid var(--v6-line); } .carte-v3 .pop6.courte .pop6-pied .btn { width: 100%; }
+/* Bandeau de vent fort de la Météo : en haut de la carte ; sur un petit téléphone ou en texte agrandi, juste sous la carte, pour laisser la carte aux spots
+   (Félix, 24 déc. 2026 ; contrôle n° 5, CT-95). Les spots en danger gardent leur « ! ». */
+.alerte6-bas { display: none; margin: 12px 16px 0; }
+@media (max-width: 1023px) and (max-height: 640px) { .alerte6-haut { display: none; } .alerte6-bas { display: flex; } }
+@media (max-width: 1023px) { [data-grand-texte] .alerte6-haut { display: none; } [data-grand-texte] .alerte6-bas { display: flex; } }
