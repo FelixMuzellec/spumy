@@ -1558,8 +1558,8 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   }
   // CT-92 : bulle d'un spot en tempête, là où elle ne tient pas entière (320 × 568, 375 × 667, paysage 844 × 390) : jamais sous l'en-tête ni sous la barre
   // d'onglets, dangers sous le nom lus sans défiler, « Fiche » touchable ; sur le plus petit, moins de lignes (distance et journal dans la fiche).
-  for (const [quoi, vue] of /** @type {const} */ ([["320 × 568", PETIT], ["375 × 667", { width: 375, height: 667 }], ["paysage 844 × 390", { width: 844, height: 390 }]])) {
-    const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, scheme, hash: "#carte", ...FORT }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+  for (const [quoi, vue, o] of /** @type {const} */ ([["320 × 568", PETIT, {}], ["375 × 667", { width: 375, height: 667 }, {}], ["paysage 844 × 390", { width: 844, height: 390 }, {}], ["paysage 844 × 390, texte doublé", { width: 844, height: 390 }, { grand: true }]])) {
+    const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, scheme, hash: "#carte", ...FORT, ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
     const ids = ["kermorvan", ...(await page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))))].filter((x, i, a) => a.indexOf(x) === i).slice(0, 6), ko = [];
     let ouvertes = 0, avecCaches = 0, avecDanger = 0;
     for (const id of ids) {
@@ -1587,7 +1587,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     await ctx.close();
   }
   // CT-106 : panneau d'un spot de la Météo là où la carte dépasse la partie vue (paysage, texte doublé) : au-dessus de la barre d'onglets, sécurité à l'écran.
-  for (const [quoi, vue, o] of /** @type {const} */ ([["paysage 844 × 390", { width: 844, height: 390 }, {}], ["320 × 568, texte doublé", PETIT, { grand: true }]])) {
+  for (const [quoi, vue, o] of /** @type {const} */ ([["paysage 844 × 390", { width: 844, height: 390 }, {}], ["320 × 568, texte doublé", PETIT, { grand: true }], ["paysage 844 × 390, texte doublé", { width: 844, height: 390 }, { grand: true }]])) {
     const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, scheme, hash: "#meteo", ...FORT, ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
     for (let k = 0; k < 6 && !(await page.$(".panel6")); k++) { await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector(".liste-v3 .ring[data-spot]") ?? document.querySelector(".mk6 .ring[data-spot]") ?? document.querySelector(".mk6 .ring"))?.click()); await page.waitForTimeout(800); }
     const m = await page.evaluate(() => { const p = document.querySelector(".panel6"); if (!p) return null; const r = p.getBoundingClientRect(), nav = [...document.querySelectorAll("nav")].pop().getBoundingClientRect().top, s = document.querySelector(".p6-sec")?.getBoundingClientRect();

@@ -118,27 +118,31 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, cache
     if (Math.abs(bas - basVu) > 1) setBasVu(bas);
     if (!court && r.bottom - c.top > bas + 0.5) setDeborde(true);
   });
+  // Fenêtre agrandie ou tournée : la bulle se remesure depuis sa forme complète.
+  useEffect(() => { const f = () => setDeborde(false); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
   const top = pile ? (enBas ? p.y + 34 : TOP) : court ? Math.max(TOP, Math.min(p.y - 40, basVu - 350)) : Math.min(Math.max(TOP, p.y - 40), h - 350);
   const c = cibleDe(v.id), d = c && depart && !court ? km(depart, c) : null;
   const j = journal?.(v.id) ?? { sorties: 0, poissons: 0 };
-  // Petit écran : les dangers d'abord, sous le nom, toujours lus sans faire défiler la bulle (contrôle n° 5, CT-92).
+  // Bulle bornée : les dangers sous le nom (bulle étroite) ou sur le pied opaque avec « Fiche » (bulle de bord à bord, texte agrandi), toujours à
+  // l'écran même quand la bulle n'a la place que de quelques lignes (contrôle n° 5, CT-92) ; le reste défile.
+  const pied = grand || (court && !pile);
   const dangers = <>
     {dangerAvere(v) && <p className="pop6-src">! {v.securite.libelle}{v.raisons[0] ? ` · ${v.raisons[0]}` : ""}</p>}
     {caches.length > 0 && <p className="pop6-src pop6-caches">! Danger avéré aussi sous cette bulle : {caches.length > 3 ? `${caches.slice(0, 3).join(", ")} et ${caches.length - 3} autre${caches.length > 4 ? "s" : ""}` : caches.join(", ")}.</p>}
   </>;
   return (
-    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}${court && !grand && !pile ? " courte" : ""}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(220, Math.min(h, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, ...(court ? { maxHeight: Math.max(120, basVu - top - 8) } : {}), "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1} ref={moi}
+    <div className={`pop6 ${grand ? "grande" : pile ? "pile" : droite ? "r" : "l"}${court && !grand && !pile ? " courte" : ""}`} style={/** @type {any} */ (grand ? { left: 12, right: 12, top: TOP, maxHeight: Math.max(120, Math.min(basVu, innerHeight - 92) - TOP - 12) } : pile ? { left, width: BW, maxHeight: Math.max(120, enBas ? sous : sur), ...(enBas ? { top } : { bottom: h - p.y + 34 }) } : { left, top, width: BW, ...(court ? { maxHeight: Math.max(120, basVu - top - 8) } : {}), "--ay": `${p.y - top}px` })} role="dialog" aria-label={v.nom} tabIndex={-1} ref={moi}
       onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <b className="pop6-t">{v.nom}</b>
-      {court && dangers}
+      {court && !grand && dangers}
       <ul>
         <li><Icon name="pin" size={20} /><span className="num">{v.trajet}{d != null ? <><br /><span className="meta">{A.nombre(d, 1)} km à vol d'oiseau</span></> : null}</span></li>
         {!court && <li><span className="cnt num" aria-hidden="true">{j.sorties}</span><span>sortie{j.sorties > 1 ? "s" : ""} · {j.poissons} poisson{j.poissons > 1 ? "s" : ""}</span></li>}
         <li className="best6"><Icon name="clock" size={20} /><span>{/^\d/.test(v.fenetre) ? <>Meilleur moment<br /><b className="num">{v.fenetre}</b></> : v.fenetre}</span></li>
         <li><Icon name="fish" size={20} /><span>{v.fav.texte}</span></li>
       </ul>
-      {!court && dangers}
-      {grand || (court && !pile) ? <div className="pop6-pied"><a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a></div>
+      {!court && !grand && dangers}
+      {pied ? <div className="pop6-pied">{grand && (dangerAvere(v) || caches.length > 0) && <div className="pop6-pied-d">{dangers}</div>}<a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a></div>
         : <a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a>}
     </div>
   );
