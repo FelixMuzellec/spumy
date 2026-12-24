@@ -55,6 +55,8 @@ const grandNom = () => Math.min(1.5, Math.max(1, parseFloat(getComputedStyle(doc
 /** Texte agrandi par la personne (avant.js) : la mise en page passe à la ligne. */
 const grandTexte = () => document.documentElement.hasAttribute("data-grand-texte");
 /** Petit téléphone (hauteur de 640 px au plus) ou texte agrandi sur un téléphone ou une tablette : moins d'éléments à l'écran (Félix, 24 déc. 2026). */
+/** Bas de la partie vue sous un élément dont le haut est `haut` : la barre d'onglets du bas (téléphone), sinon le bas de la fenêtre (ordinateur : onglets en haut). */
+export const basVisible = (/** @type {number} */ haut) => { const n = [...document.querySelectorAll("nav")].map((e) => e.getBoundingClientRect().top).filter((t) => t > haut + 40); return Math.min(innerHeight, ...n); };
 export const petitEcran = () => innerWidth < 1024 && (innerHeight <= 640 || grandTexte());
 function largeurNom(nom) {
   const x = LARGEURS.get(nom); if (x) return x;
@@ -113,7 +115,7 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, cache
   const court = petitEcran() || deborde;
   useLayoutEffect(() => {
     const e = moi.current, cadre = /** @type {HTMLElement | null} */ (e?.offsetParent ?? null); if (!e || !cadre) return;
-    const nav = [...document.querySelectorAll("nav")].pop()?.getBoundingClientRect().top ?? innerHeight, c = cadre.getBoundingClientRect();
+    const c = cadre.getBoundingClientRect(), nav = basVisible(c.top);
     const bas = Math.min(h, Math.min(nav, innerHeight) - c.top), r = e.getBoundingClientRect();
     if (Math.abs(bas - basVu) > 1) setBasVu(bas);
     if (!court && r.bottom - c.top > bas + 0.5) setDeborde(true);

@@ -11,7 +11,7 @@ import { km } from "../../core/routage/routage.js";
 import { heuresSoleil } from "../../core/soleil.js";
 import * as A from "../presentation/index.js";
 import { Vigilance } from "./base.jsx";
-import { Carte, PW, Pastille } from "./carte.jsx";
+import { Carte, PW, Pastille, basVisible } from "./carte.jsx";
 import { mareeDuJour } from "./fiche-donnees.js";
 import { securiteHeure } from "../../bord/v3/index.js";
 import { Icon } from "./icones.jsx";
@@ -87,7 +87,7 @@ function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut, caches =
   const moi = useRef(/** @type {HTMLElement | null} */ (null)), [bas, setBas] = useState(/** @type {number | null} */ (null)), [serre, setSerre] = useState(false);
   useLayoutEffect(() => {
     const cadre = /** @type {HTMLElement | null} */ (moi.current?.offsetParent ?? null); if (!cadre) return;
-    const nav = [...document.querySelectorAll("nav")].pop()?.getBoundingClientRect().top ?? innerHeight, c = cadre.getBoundingClientRect(), vu = Math.min(nav, innerHeight) - c.top;
+    const c = cadre.getBoundingClientRect(), vu = basVisible(c.top) - c.top;
     const b = vu < c.height - 48 ? Math.round(c.height - vu + 8) : null; if (b !== bas) setBas(b);
     // Très peu de place (paysage et texte doublé) : la sécurité passe avant le nom, qui reste dans le nom lu du panneau (Félix, 24 déc. 2026 : moins d'éléments).
     const s = b != null && vu - (moi.current?.offsetTop ?? 0) < 200; if (s !== serre) setSerre(s);
