@@ -926,7 +926,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   }
   // Dimensions lues par le navigateur (décodeurs WebP et AVIF de Chromium).
   {
-    const ctx = await browser.newContext(), page = await ctx.newPage();
+    const ctx = await browser.newContext(); await figer(ctx); const page = await ctx.newPage();
     await page.goto(`${ORIGINE}/bord-v3/index.html`);
     const dims = await page.evaluate(async (l) => Promise.all(l.map((x) => new Promise((ok) => { const i = new Image(); i.onload = () => ok({ ...x, W: i.naturalWidth, H: i.naturalHeight }); i.onerror = () => ok({ ...x, W: 0, H: 0 }); i.src = `../assets/photos/${x.f}`; }))), fichiers);
     for (const d of dims) if (d.W !== d.w || d.H !== d.h) ko.push(`${d.f} ${d.W}×${d.H} ≠ ${d.w}×${d.h}`);
@@ -941,6 +941,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
       if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
       if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15 } });
       return route.abort(); });
+    await figer(ctx, MAINTENANT); // CT-96 : réponses calées sur MAINTENANT, horloge aussi (sinon Home change de contenu dès le 26 déc.)
     const page = await ctx.newPage(); await page.goto(BASE); return { ctx, page };
   })();
   await geolocaliser(page);

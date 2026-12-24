@@ -219,5 +219,20 @@ for (const k of ["01", "03", "04", "05", "07"]) t(`${k} : aucun libellé théori
   for (const nom of ["CLAUDE.md", "SPUMY_AUDIT_CONTINUITY.md"]) t(`T-PRO-01 : ${nom} fait reprendre par le paquet de contexte et l'état Git (PT9-21)`, /npm run -s contexte/.test(copies[nom]) && /état Git/.test(copies[nom]) && /PT9-21/.test(copies[nom]));
 }
 
+// CT-96 (contrôle n° 5) : aucune preuve d'écran ne dépend de la date du passage : chaque contexte de navigateur des suites d'écran pose son
+// horloge (figer, ou clock.setFixedTime) avant d'ouvrir sa page. perf-v3 garde l'heure réelle, voulue (mesure du premier affichage) ; prototype-v3
+// éprouve la maquette validée, aux données écrites en dur (Date.now n'y sert qu'à nommer un élément).
+{
+  const sans = /** @type {string[]} */ ([]);
+  for (const f of fs.readdirSync(path.join(root, "tests")).filter((x) => x.endsWith(".mjs") && /-v3\.mjs$/.test(x) && !["perf-v3.mjs", "prototype-v3.mjs"].includes(x))) {
+    const code = lire(`tests/${f}`);
+    for (const m of code.matchAll(/\.newContext\(/g)) {
+      const suite = code.slice(m.index), fin = suite.search(/\.newPage\(/), bloc = fin < 0 ? suite : suite.slice(0, fin);
+      if (!/\bfiger\(|clock\.(install|setFixedTime)\(/.test(bloc)) sans.push(`${f}:${code.slice(0, m.index).split("\n").length}`);
+    }
+  }
+  t("CT-96 : chaque contexte de navigateur des suites d'écran V3 (hors perf-v3) a son horloge posée avant sa page", sans.length === 0, sans.join(", "));
+}
+
 console.log(`[specifications-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
