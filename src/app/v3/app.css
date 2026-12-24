@@ -13,7 +13,7 @@ form .searchf input { width: 100%; }
 .recentes-v3 { flex-wrap: wrap; overflow: visible; row-gap: var(--sp-3); }
 a.modecard6 { color: inherit; text-decoration: none; }                                   /* cartes de mode en liens : même rendu que les boutons du prototype */
 /* Phase 10, suite : en-tête des onglets (bascule Shore / Offshore en liens), Carte sur fond Plan IGN, mode plein soleil. */
-.mode6 a.mode6-l { position: relative; display: inline-grid; place-items: center; min-height: 36px; min-width: 44px; padding: 0 9px; border-radius: 999px; color: var(--v6-ink); font: 400 17px/1 var(--font-text); text-decoration: none; }
+.mode6 a.mode6-l { position: relative; display: inline-grid; place-items: center; min-height: 36px; min-width: 48px; padding: 0 9px; border-radius: 999px; color: var(--v6-ink); font: 400 17px/1 var(--font-text); text-decoration: none; }
 .mode6 a.mode6-l[aria-current="page"] { background: var(--v6-pill-on); color: var(--v6-pill-on-ink); font-weight: 700; }
 .leaflet-v3 { background: var(--v6-sea); font: inherit; }
 .leaflet-v3 .leaflet-tile-pane { filter: saturate(.85); }
@@ -101,6 +101,9 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 .page-meteo .panel6 { top: calc(90px + env(safe-area-inset-top, 0px)); z-index: 8; }
 .p6-sec { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--v6-line); font-size: 14px; line-height: 1.3; }
 .p6-sec svg { flex: none; }
+.p6-caches { margin: 8px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--v6-line); font-size: 13px; line-height: 1.35; font-weight: 600; color: var(--v6-ink); }   /* danger couvert par le panneau, dit dans le panneau (CT-78) */
+.p6-caches .bang-lg { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--danger-ink); color: #fff; font-size: 12px; margin-right: 4px; }
+:root[data-theme="dark"] .p6-caches .bang-lg { color: var(--bg-app); }
 .page-meteo .p6-src { margin-top: 0; }
 .inconnu6 { display: grid; place-items: center; color: var(--v6-ink-2); }
 .p6-fermer { min-height: 48px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--v6-line-2); background: none; color: var(--v6-ink); font: 600 15px/1 var(--font-text); cursor: pointer; }
@@ -117,6 +120,7 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 [data-soleil] .btn.primary { background: var(--v6-pill-on); color: var(--v6-pill-on-ink); }
 [data-soleil] .fig6 text { font-size: 16px; }
 @media (min-width: 1024px) { .carte-v3 .mapwrap6 .top6 { max-width: 480px; } }   /* bureau : l'en-tête ne couvre pas les spots */
+@media (min-width: 1024px) { [data-grand-texte] .carte-v3 .chips6 { flex-wrap: wrap; overflow: visible; } }   /* bureau, texte doublé : les filtres passent à la ligne, aucun n'est coupé (CT-89) */
 @media (max-width: 1023px) {   /* téléphone : source et âge du vent sur toute la largeur, sous la légende, jamais sur une pastille seule */
   .page-meteo .attrib { left: 16px; right: 76px; bottom: 4px; text-align: left; padding: 2px 8px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink-2); text-shadow: none; }
   .page-meteo .legend6 { bottom: 48px; }
@@ -202,10 +206,10 @@ html { scroll-padding: 76px 0 84px; }   /* un élément au clavier n'arrive jama
 /* Téléphone : attribution sur sa propre ligne, sous la légende, jamais par-dessus (AC-P4-06). */
 @media (max-width: 480px) {
   .page-carte:not(.page-meteo) .attrib { left: 16px; right: 76px; bottom: 4px; width: fit-content; max-width: none; text-align: left; }
-  .page-carte:not(.page-meteo) .legend6 { bottom: 34px; }
+  .page-carte:not(.page-meteo) .legend6 { bottom: 52px; }   /* pied sur deux lignes : source de la météo et fond (CT-79) */
 }
 /* À 320 px, l'attribution peut passer sur deux lignes selon la police rendue : la légende lui laisse la place. */
-@media (max-width: 374px) { .page-carte:not(.page-meteo) .legend6 { bottom: 52px; } .page-meteo .legend6 { bottom: 72px; } }
+@media (max-width: 374px) { .page-carte:not(.page-meteo) .legend6 { bottom: 72px; } .page-meteo .legend6 { bottom: 72px; } }
 /* Carte entière cliquable (Profil : Journal ; Home : sortie en cours) : couleurs du texte, pas celles d'un lien du navigateur. */
 a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-content: space-between; color: var(--text-primary); text-decoration: none; }
 
@@ -219,7 +223,8 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .maj6 { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; margin: 0; padding: var(--sp-2) var(--gutter); background: var(--surface-sunken); color: var(--text-primary); font-size: 15px; position: relative; z-index: 27; }
 /* Météo (CT-12) : le panneau commence sous les jours et l'heure ; les boutons de la carte qu'il couvrirait s'effacent tant qu'il est ouvert. */
 .page-meteo .mapwrap6:has(.panel6) .ctl6 { visibility: hidden; }
-.carte-v3 [data-sous-bulle] { visibility: hidden; }   /* bouton ou légende sous la bulle ouverte : masqué, jamais à moitié couvert (CT-66) */
+.carte-v3 [data-sous-bulle] { visibility: hidden; }   /* bouton, légende, pastille ou nom sous la bulle ouverte : masqué, jamais à moitié couvert (CT-66, CT-85) */
+.mapwrap6 .ctl6 { translate: 0 calc(-1 * var(--cache-bas, 0px)); }   /* carte plus haute que l'écran : boutons au bas de la partie vue (CT-86) */
 .why6p-s { margin: 2px 0 6px; font-size: 13px; color: var(--v6-ink-2); }
 /* Premier spot sous la phrase de Home (AC-P1-08, CT-10) ; sur un petit écran, le haut se resserre une fois la position connue. */
 .un6 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; min-height: 48px; color: inherit; text-decoration: none; font: 500 16px/1.25 var(--font-text); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }

@@ -28,7 +28,9 @@ export function CourbeMaree({ v, spot, registre, jour, maintenant, aujourdhui = 
   useLayoutEffect(() => { const e = dessin.current; if (!e) return undefined;
     // Rien n'est rendu de nouveau tant que la largeur et la taille du texte ne changent pas (la page grandit sans cesse au chargement ; T-PERF-04).
     const lire = () => { const larg = e.clientWidth || 340, corps = parseFloat(getComputedStyle(document.body).fontSize) || 16, a = vueLue.current; if (a.larg !== larg || a.corps !== corps) setVue({ larg, corps }); };
-    lire(); const o = new ResizeObserver(lire); o.observe(e); const titre = e.closest("section")?.querySelector("h2"); if (titre) o.observe(titre); /* le titre change de hauteur avec la taille du texte */ return () => o.disconnect(); }, [dessine]);
+    // Mesure laissée au premier rappel de l'observateur, après la mise en page du navigateur : la lire ici forçait une mise en page de toute la fiche
+    // dans la même tâche (63 ms à 4 × de ralentissement ; T-PERF-04).
+    const o = new ResizeObserver(lire); o.observe(e); const titre = e.closest("section")?.querySelector("h2"); if (titre) o.observe(titre); /* le titre change de hauteur avec la taille du texte */ return () => o.disconnect(); }, [dessine]);
   if (!m || m.courbe.length < 2) return <section className="card" aria-labelledby="t-courbe"><h2 id="t-courbe" className="h3">Marée</h2><p className="meta">Port de marée du spot inconnu : aucune courbe.</p></section>;
   const W = 340, hs = m.courbe.map((p) => p.height), lo = Math.min(...hs), hi = Math.max(...hs);
   const x = (/** @type {number} */ t) => 12 + (t / 24) * (W - 24), y = (/** @type {number} */ h) => 100 - ((h - lo) / Math.max(0.1, hi - lo)) * 72;

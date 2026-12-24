@@ -60,7 +60,8 @@ for (const vue of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { w
   const cap = async (nom, plein = false) => { const f = `${PREFIXE}-${nom}-${vue.width}.png`; await page.screenshot({ path: path.join(OUT, f), fullPage: plein }); faites.push(f); };
   await cap("home"); if (vue.width === 390) await cap("home-entiere", true);
   const lien = await page.$("article.rc .rc-name a"); const href = await lien.getAttribute("href");
-  for (const ecran of ["carte", "meteo", "journal", "profil"]) { await page.evaluate((h) => { location.hash = h; }, ecran); await page.waitForTimeout(900); await cap(ecran); if (vue.width === 390 && ecran !== "carte") await cap(`${ecran}-entiere`, true); }
+  // Chaque écran de l'application, Grammage et l'ajout d'un spot compris (CT-90 ; même liste que tests/acces-v3.mjs).
+  for (const ecran of ["carte", "meteo", "journal", "profil", "grammage", "ajouter"]) { await page.evaluate((h) => { location.hash = h; }, ecran); await page.waitForTimeout(900); await cap(ecran); if (vue.width === 390 && ecran !== "carte") await cap(`${ecran}-entiere`, true); }
   await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, "")); await page.waitForSelector("text=Pourquoi ?"); await page.waitForTimeout(400);
   await cap("fiche"); if (vue.width === 390) await cap("fiche-entiere", true);
   await ctx.close();

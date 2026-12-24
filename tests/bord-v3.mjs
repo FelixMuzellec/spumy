@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { termesInterdits } from "../src/app/presentation/index.js";
+import { MAINTENANT, figer, parisVersMs } from "./heure-v3.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
@@ -28,7 +29,7 @@ let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 /** Réponses simulées : temps calme et complet ; IGN : isochrone large, itinéraire de 20 min, géocodage de Brest. */
-const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+const H0 = Math.floor(MAINTENANT / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
 /** Prévision d'essai : vent fort aux heures que `tempete` désigne ; AROME absent au-delà de `arome` heures (ECMWF prend le relais). */
 const previsionDe = (o) => (lat, lon) => { const r = prevision(lat, lon), h = r.hourly, v = (k, fort) => { h[k] = h[k].map((x, i) => (o.tempete?.(heures[i] * 1000) ? fort : x)); };
   for (const m of ["meteofrance_seamless", "ecmwf_ifs025"]) { v(`wind_speed_10m_${m}`, 16); v(`wind_gusts_10m_${m}`, 24); }
@@ -76,7 +77,8 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) { const q = new URL(u).searchParams.get("q"); geo.push(q); return route.fulfill({ json: { features: geocoder(q) } }); }
     tiers.push(u); return route.abort();
   });
-  if (o.horloge) await ctx.clock.install(o.debut ? { time: new Date(o.debut) } : {});
+  // Heure du passage fixée (CT-75, CT-83) : l'horloge part de MAINTENANT, ou de `debut`, sauf heure figée par `heure`.
+  if (!o.heure) await figer(ctx, o.debut ?? MAINTENANT);
   if (o.heure) await ctx.clock.setFixedTime(new Date(o.heure));
   const page = await ctx.newPage();
   // Vues successives de la carte (« z,xmin,xmax,ymin,ymax »), pour distinguer une vue passée d'un préchargement.
@@ -439,6 +441,8 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
   const vis = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; };
     const ref = document.querySelector(".ref6"); return { ref: !!ref && r(ref), rings: [...document.querySelectorAll(".mk6 .ring")].filter(r).length }; });
   t(`MAP-01 ${nom} : position active et pastilles visibles sans geste`, vis.ref && vis.rings > 0, JSON.stringify(vis));
+  const pied = await page.evaluate(() => { const a = document.querySelector(".carte-v3 .attrib"), b = a?.getBoundingClientRect(), l = document.querySelector(".lg-btn")?.getBoundingClientRect(); return { t: a?.textContent ?? "", vu: !!b && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth, sousLegende: !!l && !!b && !(l.bottom > b.top + 1 && l.top < b.bottom && l.left < b.right && l.right > b.left) }; });
+  t(`CT-79 Carte ${nom} : le pied donne la source et l'âge de la météo des notes, lisible, sans toucher la légende`, /^Notes : météo Open-Meteo \(AROME\), il y a \d+ min · Fond : Plan IGN/.test(pied.t) && pied.vu && pied.sousLegende, JSON.stringify(pied));
   // MAP-04, C-24 : chaque compteur égale le nombre de spots qu'il montre (pastilles seules et membres des groupes).
   for (const [i, f] of ["Tous", "Favorables"].entries()) {
     await page.click(`.chip6:nth-child(${i + 1})`, { force: true });
@@ -467,7 +471,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     const inter = (a, b) => a[0] < b[2] - 0.5 && a[2] > b[0] + 0.5 && a[1] < b[3] - 0.5 && a[3] > b[1] + 0.5;
     const notes = [...document.querySelectorAll(".carte-v3 .mk6 .ring")].map((e) => ({ n: parseInt(e.querySelector(".v")?.textContent ?? "", 10) || 0, nom: !!e.querySelector(".nm") })), haut = Math.max(...notes.map((x) => x.n));
     const ko = notes.some((x) => x.n === haut && x.nom) ? null : [...document.querySelectorAll(".carte-v3 .mk6 .ring")].filter((e) => (parseInt(e.querySelector(".v")?.textContent ?? "", 10) || 0) === haut).map((e) => `${e.getAttribute("aria-label")?.slice(0, 60)} @${JSON.stringify(r(e).map(Math.round))}`);
-    return { mieux: notes.some((x) => x.n === haut && x.nom), ...(ko ? { haut, ko, heure: new Date().toISOString() } : {}), n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
+    return { mieux: notes.some((x) => x.n === haut && x.nom), ...(ko ? { haut, ko, heure: new Date(Date.now()).toISOString() } : {}), n: n.length, chev: n.some((a, i) => n.some((b, j) => i !== j && inter(a, b)) || p.some((b) => inter(a, b))), dehors: n.some((a) => a[0] < 0 || a[2] > innerWidth) };
   });
   t(`Carte ${nom} : noms des spots à côté des pastilles, le mieux noté compris, sans chevauchement ni débordement, sur la carte posée (MAP-03)`, noms.n >= (nom === "bureau" ? 6 : nom === "390 × 844" ? 2 : 1) && noms.mieux && !noms.chev && !noms.dehors && posee >= 2, JSON.stringify({ ...noms, posee }));
   // T-MAP-01 : attribution visible ; seules des tuiles Plan IGN de la vue, aucun préchargement.
@@ -536,32 +540,34 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     t("MAP-02 : aucun trait de rappel, aucune pastille écartée : les têtes sont à leur vraie place", !await page.$(".lead6"));
     await vue0();
     // C-25, T-RTE-04 : bulle d'un spot sans point d'accès : « jusqu'au poste » ; avec accès : sans cette mention.
-    const ids = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring[data-spot]")].map((e) => e.dataset.spot));
+    // Spots pris seuls ou dans leurs groupes (CT-75 : à la vue d'ensemble, tous les spots peuvent être groupés ; le test cliquait alors « undefined »).
+    const ids = (await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].flatMap((e) => (e.dataset.spot ? [e.dataset.spot] : e.dataset.groupe.split("+"))))).slice(0, 12);
+    const ouvrirSpot = async (id) => { if (await atteindre(page, id) < 0) return false; await page.evaluate((x) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${x}"]`).click(), id); return true; };
     let rte = 0, rteKo = [];
-    for (const id of ids.slice(0, 12)) {
-      await page.click(`.mk6 .ring[data-spot="${id}"]`, { force: true });
+    for (const id of ids) {
+      if (!await ouvrirSpot(id)) { rteKo.push(`${id} non atteint`); await vue0(); continue; }
       const b = await page.waitForSelector(".pop6:not(.liste-v3)").then((e) => e.textContent());
       if (/jusqu'au poste/.test(b) === SANS_ACCES.has(id) && /km à vol d'oiseau/.test(b)) rte++; else rteKo.push(id);
       await page.keyboard.press("Escape");
       if (await page.$(".pop6:not(.liste-v3)")) rteKo.push(`${id} : Échap ne ferme pas`);
+      await vue0();
     }
     {
-      await page.click(`.mk6 .ring[data-spot="${ids[0]}"]`, { force: true });
+      t("CT-75 : la vue d'ensemble montre des spots, seuls ou groupés ; le premier s'ouvre", ids.length > 0 && await ouvrirSpot(ids[0]), JSON.stringify(ids));
       const b = await page.waitForSelector(".pop6:not(.liste-v3)").then((e) => e.evaluate((x) => [...x.querySelectorAll("li")].map((l) => l.innerText.replace(/\s+/g, " "))));
       t("T-MAP-03, AC-P4-03 : bulle : distance et temps, sorties et poissons du journal, meilleur moment, note ; rien d'autre", b.length === 4 && /min|inconnu/.test(b[0]) && /sortie.* · \d+ poisson/.test(b[1]) && /Meilleur moment|Fenêtre/.test(b[2]) && b[3].length > 0, JSON.stringify(b));
       const tr = await page.evaluate(() => ({ t: document.querySelector("#h-terrain")?.textContent ?? "", nom: document.querySelector(".pop6-t")?.textContent ?? "", l: [...document.querySelectorAll("[data-terrain]")].map((e) => ({ e: e.querySelector(".eff")?.innerText ?? "", r: /Règle générale/.test(e.textContent), n: /niveau \d/.test(e.textContent) })), tout: document.querySelector(".terrain6")?.innerText ?? "" }));
       t("MAP-09, AC-P4-05 : sous la Carte, le terrain du spot choisi : quatre effets en mots, chacun avec sa règle et son niveau ; fond, structures, profondeur dits ou « non documenté »", tr.t.includes(tr.nom) && tr.l.length === 4 && tr.l.every((x) => /Favorable|Défavorable|Neutre|Inconnu/.test(x.e) && x.r && x.n) && ["Milieu.", "Fond.", "Structures.", "Profondeur."].every((x) => tr.tout.includes(x)) && termesInterdits(tr.tout).length === 0, JSON.stringify(tr).slice(0, 300));
       await page.keyboard.press("Escape");
     }
-    t("T-RTE-04, C-25 : bulle : « jusqu'au poste » si et seulement si l'accès manque ; distance à vol d'oiseau dite ; Échap ferme", rte === Math.min(12, ids.length) && rteKo.length === 0, rteKo.join());
+    t("T-RTE-04, C-25 : bulle : « jusqu'au poste » si et seulement si l'accès manque ; distance à vol d'oiseau dite ; Échap ferme", ids.length > 0 && rte === ids.length && rteKo.length === 0, rteKo.join());
     // Décision de Félix (11 déc. 2026) : aucune mention « à vérifier » sur la carte ; « ! » seulement pour un danger avéré ;
     // la fiche d'un spot non vérifié dit ce qui n'a pas pu l'être (REC-07, modifiée).
     const txc = await texte(page);
     const bangs = await page.$$eval(".mk6 .ring .bang", (l) => l.length), barres = await page.$$eval(".mk6 .ring.nr, .mk6 .ring.danger", (l) => l.length);
     t("Carte : aucune mention « à vérifier », aucun ⚠ ; « ! » seulement sur un danger avéré", !/à vérifier/i.test(txc) && (await page.$$(".mk6 .ring.verify")).length === 0 && bangs === barres, `${bangs}/${barres}`);
-    const nv = await page.$(".mk6 .ring[data-spot]");
-    if (nv) {
-      const id = await nv.getAttribute("data-spot");
+    { // spot pris dans la liste de la vue d'ensemble, seul ou groupé (CT-75 : sans pastille seule, ce test était sauté sans le dire)
+      const id = ids[0];
       await page.goto(`${BASE}#spot=${id}`);
       await page.waitForTimeout(300);
       if (await page.$(".place6-f")) await geolocaliser(page); // la position reste dans la page : la fiche peut s'ouvrir tout de suite
@@ -827,7 +833,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   const mult = Number((/× ([\d,]+)/.exec(await page.textContent(".ajust-v3")) ?? [])[1]?.replace(",", "."));
   await page.evaluate(() => { location.hash = "#carte"; }); await page.waitForSelector(".carte-v3 .ring"); await page.waitForTimeout(500);
   const lire = async () => { // seule, ou dans son groupe déplié
-    await atteindre(page, cible.id);
+    if (await atteindre(page, cible.id) < 0) return null;
     return lue(); };
   const lue = () => page.evaluate((id) => { const e = document.querySelector(`.ring[data-spot="${CSS.escape(id)}"]`); return e ? { v: Number(e.querySelector(".v").textContent), n: e.getAttribute("aria-label") } : null; }, cible.id);
   const a = await lire();
@@ -1003,13 +1009,17 @@ for (const px of [40, 80]) {
 
 // Tempête de 13 h à 22 h UTC : sécurité de l'heure affichée (CT-02), panneau (CT-12), groupes en danger (CT-11).
 {
-  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`);
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`);
   for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 568", { width: 320, height: 568 }]]) {
     const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, hash: "#meteo", fiches: completer(() => true), tempete: (ms) => ms >= d + 13 * 36e5 && ms <= d + 22 * 36e5 });
     await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
     await reglerHeure(page, 16); await page.waitForTimeout(200);
     const un = await page.$eval(".mk6 .ring", (e) => e.dataset.spot ?? e.dataset.groupe.split("+")[0]);
-    await atteindre(page, un); await page.evaluate((id) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${id}"]`).click(), un); await page.waitForSelector(".panel6, .liste-v3 .ring[data-spot]", { timeout: 8000 });
+    // CT-75 : à 320 × 568, l'alerte couvre presque toute la carte ; toucher le groupe ouvre sa liste, qui restait fermée quand le groupe glissait sous
+    // l'en-tête (tête changée à l'arrivée de la météo) : le spot devenait inaccessible et le test plantait sans le dire.
+    const kUn = await atteindre(page, un); t(`CT-75, C-22 Météo ${nom}, alerte de vent fort : le spot de tête est atteint en touchant son groupe, la liste reste ouverte`, kUn >= 0, `${un} : ${kUn}`);
+    if (kUn < 0) { await ctx.close(); continue; }
+    await page.evaluate((id) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${id}"]`).click(), un); await page.waitForSelector(".panel6, .liste-v3 .ring[data-spot]", { timeout: 8000 });
     if (!(await page.$(".panel6"))) await page.evaluate(() => document.querySelector(".liste-v3 .ring[data-spot]").click()); await page.waitForSelector(".panel6"); await page.waitForTimeout(500);
     const p16 = await page.evaluate(() => { const p = document.querySelector(".panel6").getBoundingClientRect(), h = document.querySelector(".top6").getBoundingClientRect(), vis = [...document.querySelectorAll(".days6, .chip6.day, .heure6, .alerte6")].map((e) => e.getBoundingClientRect());
       return { sec: document.querySelector(".p6-sec").textContent, raf: document.querySelector(".p6-rows").textContent, sous: p.top >= h.bottom - 1 && vis.length > 3 && vis.every((v) => v.bottom <= p.top + 1), haut: p.height, ctl: getComputedStyle(document.querySelector(".ctl6")).visibility, alerte: document.querySelector(".alerte6")?.textContent ?? "" }; });
@@ -1028,7 +1038,7 @@ for (const px of [40, 80]) {
 
 // Le jour choisi suit jusqu'à la fiche (CT-04) ; « 7 jours » mène au bon jour ; ECMWF prend le relais (CT-20).
 {
-  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, arome: 60 }), auj = PARIS(Date.now()), dem = PLUS(auj, 1);
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, arome: 60 }), auj = PARIS(MAINTENANT), dem = PLUS(auj, 1);
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
   const lire = async () => page.evaluate(() => ({ jour: document.querySelector(".jour-fiche")?.textContent ?? "", courbe: document.querySelector(".courbe-maree")?.getAttribute("aria-label") ?? "", ind: document.querySelector("#t-ind")?.textContent ?? "", lu: document.querySelector(".courbe-lu")?.textContent ?? "", src: document.querySelector(".ind-v3")?.textContent ?? "" }));
   const h = (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href"))).slice(1);
@@ -1046,13 +1056,20 @@ for (const px of [40, 80]) {
 
 // Météo relue (OFF-03, CT-07), retour du réseau (AC-P13-01, AC-P13-02, CT-08), services en panne (T-SRV-01).
 {
-  const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, horloge: true });
+  // CT-77 : l'horloge simulée n'avance jamais pendant qu'une demande de météo est en cours (sinon son délai de 8 s expire d'un coup et la relecture
+  // est perdue par le test, pas par l'application) ; la première relecture après une heure échoue exprès : la suivante, 5 min plus tard, doit aboutir.
+  let couper = false; const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, horloge: true, panne: (k) => (couper && k === "meteo" ? "coupe" : null) });
+  const enVol = new Set(), vol = (r) => /open-meteo/.test(r.url()), fin = (r) => enVol.delete(r);
+  page.on("request", (r) => { if (vol(r)) enVol.add(r); }); page.on("requestfinished", fin); page.on("requestfailed", fin);
+  const calme = async () => { await page.waitForTimeout(200); for (let i = 0; i < 100 && enVol.size; i++) await page.waitForTimeout(100); await page.waitForTimeout(150); };
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
-  for (let k = 0, n = -1, stable = 0; k < 10 && stable < 2; k++) { stable = n === compte.meteo ? stable + 1 : 0; n = compte.meteo; await page.waitForTimeout(700); await page.clock.runFor(3000); await page.waitForTimeout(300); } // spots que l'itinéraire IGN fait entrer à 1 h : leur météo est demandée une fois (SEC-01)
-  const n0 = compte.meteo; await page.clock.runFor(20 * 6e4); await page.waitForTimeout(300); const tx20 = await texte(page), n20 = compte.meteo;
+  for (let k = 0, n = -1, stable = 0; k < 10 && stable < 2; k++) { stable = n === compte.meteo ? stable + 1 : 0; n = compte.meteo; await calme(); await page.clock.runFor(3000); await calme(); } // spots que l'itinéraire IGN fait entrer à 1 h : leur météo est demandée une fois (SEC-01)
+  const n0 = compte.meteo; await page.clock.runFor(20 * 6e4); await calme(); const tx20 = await texte(page), n20 = compte.meteo;
   t("OFF-03 : l'âge de la météo avance à l'écran (CT-07)", /Météo : Open-Meteo \(AROME\), il y a (1[5-9]|2\d) min/.test(tx20) && n20 === n0, tx20.match(/Météo :[^\n]*/)?.[0]);
-  for (let k = 0; k < 10; k++) { await page.clock.runFor(5 * 6e4); await page.waitForTimeout(250); } /* pas à pas : la réponse arrive avant le délai de 8 s */ const tx70 = await texte(page);
-  t("OFF-03 : au-delà d'une heure, la météo est relue toute seule (CT-07)", compte.meteo > n20 && /il y a 1?\d min/.test(tx70.match(/Météo :[^\n]*/)?.[0] ?? ""), `${n0} ${n20} ${compte.meteo} ${tx70.match(/Météo :[^\n]*/)?.[0]}`);
+  couper = true; let rate = -1; const ages = [];
+  for (let k = 0; k < 12; k++) { await page.clock.runFor(5 * 6e4); await calme(); ages.push((await texte(page)).match(/Météo :[^\n]*/)?.[0]?.replace(/^.*il y a /, "") ?? "?"); if (couper && compte.meteo > n20) { rate = compte.meteo; couper = false; } }
+  const tx70 = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\), il y a (\d|1\d) min/.test(document.body.innerText), null, { timeout: 15000 }).then(() => texte(page)).catch(() => texte(page));
+  t("OFF-03 : au-delà d'une heure, la météo est relue toute seule ; une relecture en échec est refaite 5 min plus tard (CT-07, CT-77)", rate > n20 && compte.meteo > rate && /il y a 1?\d min/.test(tx70.match(/Météo :[^\n]*/)?.[0] ?? ""), `${n0} ${n20} ${rate} ${compte.meteo} ${ages.join(",")} ${tx70.match(/Météo :[^\n]*/)?.[0]}`);
   await ctx.close();
 }
 {
@@ -1077,7 +1094,7 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
 
 // Home n'affiche que les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; la Carte et la fiche gardent la journée entière.
 {
-  const auj = PARIS(Date.now()), Z0 = Date.parse(`${auj}T00:00:00Z`), DEC = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(Z0 + 12 * 36e5)) - 12, H = (h) => Z0 + (h - DEC) * 36e5;
+  const auj = PARIS(MAINTENANT), Z0 = Date.parse(`${auj}T00:00:00Z`), DEC = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(Z0 + 12 * 36e5)) - 12, H = (h) => Z0 + (h - DEC) * 36e5;
   const inconnue = { statut: "INCONNU", origine: "v3", raison: "essai" }, sur = (debut, fin) => (l) => l.map((f) => ({ ...f, tide_approaches: { ...f.tide_approaches, basse: { statut: "INFÉRÉ", origine: "v3", texte: "essai", valeur: [{ id: "bm", reference: "BM", debut_h: debut, fin_h: fin, priorite: "prime" }] }, montante: inconnue, haute: inconnue, descendante: inconnue } }));
   const min = (x) => { const m = /(\d\d):(\d\d)–(\d\d):(\d\d)/.exec(x); return m ? [m[1] * 60 + +m[2], m[3] * 60 + +m[4]] : null; };
   // L'écran se refait seul à la fin d'un créneau : horloge d'essai avancée, sans toucher l'écran.
@@ -1263,7 +1280,7 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
 
 // Danger à venir jamais tu (SEC-04, AC-P3-01, CT-35) ; « 7 jours » avec l'état de sécurité (AC-P1-08, CT-36).
 {
-  const { creneauxDuJour } = await import("../src/bord/v3/creneaux.js"), { lireFiche } = await import("../src/bord/v3/index.js"), reg = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/ports.json"), "utf8")), auj = PARIS(Date.now()), minuit = Date.parse(`${auj}T00:00:00Z`);
+  const { creneauxDuJour } = await import("../src/bord/v3/creneaux.js"), { lireFiche } = await import("../src/bord/v3/index.js"), reg = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/ports.json"), "utf8")), auj = PARIS(MAINTENANT), minuit = Date.parse(`${auj}T00:00:00Z`);
   // Un poste calme à trois créneaux ou plus, dont le dernier commence bien après les autres : le coup de vent ne touche que lui.
   const toutes = completer(() => true), choix = toutes(FICHES).map((f) => ({ id: f.id, s: lireFiche(f) })).filter(({ s }) => s.engagement === 1 && !s.coefMaxDur && s.fenetres.length).map(({ id, s }) => ({ id, l: creneauxDuJour(s, auj, reg).creneaux })).filter(({ l }) => l.length > 2 && l.every((c) => !c.pleineMer) && l.at(-1).debutMs > minuit + 13 * 36e5 && l.at(-1).debutMs - l.at(-2).finMs > 2 * 36e5 - 1)[0];
   for (const scheme of /** @type {const} */ (["light", "dark"])) {
@@ -1299,7 +1316,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 // Bulle de la Carte (C-25, CT-46) : jamais sur la pastille choisie, jamais sous la légende ouverte ; taille de texte changée en cours d'usage (CT-38).
 for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, height: 844 }], ["320 × 568", PETIT]])) {
   const { ctx, page } = await ouvrir(vue, { geo: true, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
-  const couverts = [], ids = await page.$$eval(".mk6 .ring", (l) => l.map((e) => (e.dataset.spot ?? e.dataset.groupe).split("+")[0]));
+  const couverts = [], ids = await page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))); // membres des groupes compris : « carte=<id> » les détache
   for (const id of ids.slice(0, 8)) { await aller(page, "home", 150); await aller(page, `carte=${id}`, 500); for (const bord of [0.5, 0.95]) { // au milieu, puis près du bord droit
     if (bord > 0.5) { await page.keyboard.press("Escape"); const b = await page.$eval(`.mk6 .ring[data-spot="${id}"]`, (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).catch(() => null); if (!b) continue; await page.mouse.move(40, b.y + 60); await page.mouse.down(); await page.mouse.move(40 + (vue.width * 0.62 - b.x), b.y + 60, { steps: 5 }); await page.waitForTimeout(150); await page.mouse.up(); await page.waitForTimeout(500); await page.evaluate((x) => document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.click(), id); await page.waitForTimeout(400); }
     const r = await page.evaluate((x) => { const p = document.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect(), q = document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.getBoundingClientRect(); return p && q ? { c: p.left < q.right - 6 && p.right > q.left + 6 && p.top < q.bottom - 6 && p.bottom > q.top + 6, d: p.left < 0 || p.right > innerWidth } : null; }, id); if (r && (r.c || r.d)) couverts.push(`${id} ${bord}`); } }
@@ -1323,7 +1340,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 
 // Météo : danger à l'heure affichée dit sur la pastille (SEC-01, CT-51) ; adresse d'un spot inconnu corrigée sans position (01 § 3, CT-51) ; textes (CT-50).
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
-  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), nomT = scheme === "light" ? "clair" : "foncé";
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), nomT = scheme === "light" ? "clair" : "foncé";
   const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#meteo", fiches: completer(() => true), heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 14 * 36e5 && ms <= d + 17 * 36e5 });
   await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
   const lire = () => page.$$eval(".mk6 .ring", (l) => l.map((e) => ({ bang: !!e.querySelector(".bang"), n: e.getAttribute("aria-label") }))); await reglerHeure(page, 16); await page.waitForTimeout(300); const fort = await lire(); await reglerHeure(page, 9); await page.waitForTimeout(300); const calme = await lire();
@@ -1340,7 +1357,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 
 // Relecture séparée du 17 déc. 2026 au soir : petit téléphone hors ligne et vent fort, bulle qui ne saute pas, légende et clavier, texte doublé.
 for (const [nom, vue, ordre] of /** @type {any} */ ([["320 × 568, alerte puis coupure", PETIT, "alerte"], ["320 × 568, coupure puis alerte", PETIT, "coupure"], ["360 × 640, alerte puis coupure", { width: 360, height: 640 }, "alerte"]])) for (const scheme of /** @type {const} */ (["light", "dark"])) {
-  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#meteo", heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 14 * 36e5 && ms <= d + 17 * 36e5 }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#meteo", heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 14 * 36e5 && ms <= d + 17 * 36e5 }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
   const n = () => page.$$eval(".mk6 .ring", (l) => new Set(l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))).size), avant = await n(), fort = async () => { await reglerHeure(page, 16); await page.waitForSelector(".alerte6"); await page.waitForTimeout(500); }, coupe = async () => { await ctx.setOffline(true); await page.waitForSelector(".horsligne6"); await page.waitForTimeout(700); };
   if (ordre === "alerte") { await fort(); await coupe(); } else { await coupe(); await fort(); } const apres = await n();
   t(`MAP-01 Météo ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : alerte de vent fort et hors ligne ensemble : tous les spots restent (CT-37)`, avant > 10 && apres >= avant, `${apres} sur ${avant}`); await ctx.close();
@@ -1374,7 +1391,7 @@ for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 84
 
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
-  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });
   await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); await page.goto(`${BASE}#spot=kernic`); await page.waitForSelector(".tide .badge", { timeout: 20000 }); await page.waitForTimeout(500);
   const b = await page.$$eval(".tide .badge", (l) => l.map((e) => { const r = e.getBoundingClientRect(), s = e.querySelector("svg")?.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e.lastChild); const x = g.getBoundingClientRect(); return { h: r.height, svg: s?.width ?? 0, dans: x.left >= r.left - 1 && x.right <= r.right + 1, t: e.textContent }; }));
   t(`AC-UX-11 fiche ${vue.width} px, thème ${scheme === "light" ? "clair" : "foncé"}, texte doublé : les créneaux sous la courbe se lisent, dans leur cadre (CT-38)`, b.length > 0 && b.every((x) => x.svg <= 20 && x.h < 160 && x.dans), JSON.stringify(b)); await ctx.close();
@@ -1398,7 +1415,14 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     await page.locator(".mk6 .ring.cluster:has(.bang)").first().click(); await page.waitForSelector(".liste-v3 li", { timeout: 5000 });
     const muets = await page.$$eval(".liste-v3 li", (l) => l.filter((li) => li.querySelector(".ring .bang")).map((li) => ({ t: (li.textContent ?? "").replace(/\s+/g, " ").trim(), ok: /! Non recommandé( à \d\d:00)? · \S/.test(li.textContent ?? "") && (li.textContent ?? "").split("Non recommandé").length === 2 })));
     t(`T-SEC-01 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, chaque spot marqué « ! » dit « Non recommandé » une fois, avec sa raison (CT-71)`, muets.length > 0 && muets.every((x) => x.ok), JSON.stringify(muets.filter((x) => !x.ok).map((x) => x.t.slice(0, 100))).slice(0, 600));
-    await page.keyboard.press("Escape"); await page.locator(".liste-v3 button", { hasText: "Fermer" }).click().catch(() => {});
+    // CT-88 : un spot noté par une borne (« ≥ 20 ») dit à l'écran, pas seulement à voix haute, pourquoi sa note n'est pas complète (météo non lue…).
+    const enBorne = () => page.$$eval(".liste-v3 li", (l) => l.filter((li) => /^≥/.test(li.querySelector(".ring .v")?.textContent ?? "")).map((li) => ({ t: (li.querySelector(".meta")?.textContent ?? "").trim(), r: (li.querySelector(".liste-raison")?.textContent ?? "").trim() })));
+    const bornes = await enBorne(); await page.keyboard.press("Escape"); await page.locator(".liste-v3 button", { hasText: "Fermer" }).click().catch(() => {});
+    for (let i = 0, n = await page.$$eval(".mk6 .ring.cluster", (l) => l.length); i < Math.min(6, n) && bornes.length === 0; i++) {
+      await page.locator(".mk6 .ring.cluster").nth(i).click().catch(() => {}); if (await page.waitForSelector(".liste-v3 li", { timeout: 2500 }).catch(() => null)) bornes.push(...await enBorne());
+      await page.keyboard.press("Escape"); await page.locator(".liste-v3 button", { hasText: "Fermer" }).click().catch(() => {}); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300);
+    }
+    t(`CT-88 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, une note en borne (« ≥ ») dit sa raison à l'écran`, bornes.length > 0 && bornes.every((x) => x.r.length > 4), JSON.stringify(bornes).slice(0, 400));
   }
   await ctx.close();
 }
@@ -1416,7 +1440,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 // Coup de vent l'après-midi, Home ouvert le matin : le créneau « non recommandé » à venir du spot n° 1, son heure et sa raison, au premier écran
 // et sur sa carte, comme dans sa fiche (04 § 4, AC-P1-08, SEC-01, CT-59).
 for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, height: 844 }], ["320 × 568", PETIT]])) for (const scheme of /** @type {const} */ (["light", "dark"])) {
-  const auj = PARIS(Date.now()), d = Date.parse(`${auj}T00:00:00Z`), nomT = scheme === "light" ? "clair" : "foncé";
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), nomT = scheme === "light" ? "clair" : "foncé";
   const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, scheme, heure: d + 3 * 36e5, tempete: (ms) => ms >= d + 12 * 36e5 && ms <= d + 21 * 36e5 });
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
   const h = await page.evaluate(() => { const un = document.querySelector(".heroc6 .un6"), dv = [...document.querySelectorAll(".heroc6 .danger-venir")], c = document.querySelector("article.rc"), r = dv[0]?.getBoundingClientRect();
@@ -1429,19 +1453,61 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
   t(`Home, coup de vent ${nom}, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
+// Météo à 390 px, coup de vent l'après-midi, 15 h : un « ! » que le panneau couvre est dit dans le panneau, avec son nom (CT-78 ; sécurité jamais cachée).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#meteo", tempete: (ms) => ms >= d + 13 * 36e5 && ms <= d + 23 * 36e5 });
+  await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900); await reglerHeure(page, 15); await page.waitForTimeout(300);
+  const vue0m = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(400); };
+  const ids = ["kerlouan", ...(await page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))))].filter((x, i, a) => a.indexOf(x) === i).slice(0, 10), cas = [], ko = [];
+  for (const id of ids) {
+    if (await atteindre(page, id) < 0) { await vue0m(); continue; }
+    await page.evaluate((x) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${x}"]`)?.click(), id); if (!await page.waitForSelector(".panel6", { timeout: 3000 }).catch(() => null)) { await vue0m(); continue; } await page.waitForTimeout(300);
+    const r = await page.evaluate((x) => { const p = document.querySelector(".panel6").getBoundingClientRect(), dit = document.querySelector(".p6-caches")?.textContent ?? "";
+      const sous = [...document.querySelectorAll(".mk6 .ring")].filter((e) => e.querySelector(".bang") && e.dataset.spot !== x).filter((e) => { const b = e.getBoundingClientRect(); return b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top; });
+      return { n: sous.length, manque: sous.filter((e) => !(e.getAttribute("aria-label") ?? "").split(/[:,]/).some((nom) => nom.trim().length > 3 && dit.includes(nom.trim())) && !/autre/.test(dit)).map((e) => (e.getAttribute("aria-label") ?? "").slice(0, 60)) }; }, id);
+    if (r.n) { cas.push(id); if (r.manque.length) ko.push(`${id} : ${r.manque.join(" ; ")}`); if (CAP && cas.length === 1) await page.screenshot({ path: path.join(CAP, `ct78-panneau-danger-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); }
+    await vue0m();
+  }
+  t(`CT-78, C-28 Météo 390 × 844, thème ${scheme === "light" ? "clair" : "foncé"} : un « ! » couvert par le panneau est dit dans le panneau, avec son nom`, cas.length > 0 && ko.length === 0, `${cas.length} cas (${cas.join(", ")}) ; ${ko.join(" | ").slice(0, 400)}`); await ctx.close();
+}
+// Home : les créneaux « Non recommandé » à venir se lisent à l'heure de l'application, celle du calcul de la journée, jamais à l'horloge lue à part
+// (CT-84) : l'horloge avance au-delà de la fin du premier créneau sans que l'application ait recalculé : la liste ne change pas d'elle-même.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, heure: d + 11 * 36e5, tempete: (ms) => ms >= d + 12 * 36e5 && ms <= d + 21 * 36e5 });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
+  const lire = () => page.$$eval(".heroc6 .danger-venir, article.rc .danger-venir", (l) => l.map((e) => (e.textContent.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []).join(","))), a = await lire();
+  const fin = (a.join(",").match(/–(\d\d):(\d\d)/) ?? []).slice(1).map(Number), ms = fin.length ? parisVersMs(auj, fin[0], fin[1]) + 10 * 6e4 : null;
+  if (ms) { await page.clock.setFixedTime(new Date(ms)); await page.click(".days6 >> text=Demain"); await page.waitForTimeout(300); await page.click(".days6 >> text=Aujourd'hui"); await page.waitForTimeout(500); }
+  const b = await lire();
+  t(`CT-84 Home 390 × 844, thème ${scheme === "light" ? "clair" : "foncé"} : les créneaux non recommandés à venir suivent l'heure de l'application, pas l'horloge lue à part`, a.some(Boolean) && !!ms && JSON.stringify(a) === JSON.stringify(b), JSON.stringify({ a, b, ms }));
+  await ctx.close();
+}
+// Météo en tempête, en ligne, 320 × 568 : quand l'alerte de vent fort arrive, aucune pastille ni aucun groupe n'est jamais dessiné sous l'en-tête, même
+// le temps que la carte se recadre (CT-87) ; relevé toutes les 40 ms pendant 3 s, dans les deux thèmes.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, hash: "#meteo", tempete: () => true, fiches: completer(() => true) }); await geolocaliser(page);
+  await page.waitForSelector(".alerte6", { timeout: 20000 }); const sous = [];
+  for (let i = 0; i < 75; i++) { const r = await page.evaluate(() => { const h = document.querySelector(".top6")?.getBoundingClientRect(); return h ? [...document.querySelectorAll(".mk6 .ring")].filter((e) => getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().top + 24 < h.bottom).map((e) => (e.getAttribute("aria-label") ?? "").slice(0, 40)) : []; }); if (r.length) sous.push(`${i * 40} ms : ${r.join(", ")}`); await page.waitForTimeout(40); }
+  t(`CT-87, C-28 Météo 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"}, tempête en ligne : aucune pastille dessinée sous l'en-tête et son alerte, même pendant le recadrage`, sous.length === 0, sous.slice(0, 3).join(" | "));
+  await ctx.close();
+}
 // Bulle de la Carte : aucun bouton ni la légende à moitié couverts ; ils reviennent à sa fermeture (C-25, CT-66).
 for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 844", { width: 390, height: 844 }]])) for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
   const ids = await page.$$eval(".mk6 .ring", (l) => l.flatMap((e) => (e.dataset.spot ?? e.dataset.groupe).split("+"))), sous = [];
   for (const id of ids.slice(0, 8)) {
     await aller(page, "home", 150); await aller(page, `carte=${id}`, 700);
-    const r = await page.evaluate(() => { const b = document.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect(); if (!b) return null; return [...document.querySelectorAll(".ctl6 > *, .legend6")].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top; }).map((e) => e.className || e.getAttribute("aria-label")); });
+    const r = await page.evaluate((x) => { const b = document.querySelector(".pop6:not(.liste-v3)")?.getBoundingClientRect(); if (!b) return null; return [...document.querySelectorAll(`.ctl6 > *, .legend6, .mk6 .ring:not([data-spot="${x}"]), .mk6 .ring:not([data-spot="${x}"]) .nm`)].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top; }).map((e) => e.className || e.getAttribute("aria-label")); }, id);
     if (r?.length) sous.push(`${id} : ${r.join(", ")}`);
+    const dz = await page.evaluate(() => { const c = document.querySelector(".pop6-caches")?.textContent ?? ""; return [...document.querySelectorAll(".mk6 .ring[data-sous-bulle]")].filter((e) => e.querySelector(".bang") && !(e.getAttribute("aria-label") ?? "").split(/[:,]/).some((n) => n.trim().length > 3 && c.includes(n.trim())) && !/autre/.test(c)).map((e) => (e.getAttribute("aria-label") ?? "").slice(0, 50)); });
+    if (dz.length) sous.push(`${id} : danger caché sans être dit ${dz.join()}`);
     if (CAP && r !== null && id === ids[0]) await page.screenshot({ path: path.join(CAP, `bulle-${scheme === "light" ? "clair" : "sombre"}-${vue.width}.png`) });
     await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   }
-  const revenus = await page.evaluate(() => [...document.querySelectorAll(".ctl6 > *, .legend6")].every((e) => getComputedStyle(e).visibility !== "hidden"));
-  t(`C-25 Carte ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : la bulle ne couvre ni un bouton ni la légende ; ils reviennent à sa fermeture (CT-66)`, ids.length > 2 && sous.length === 0 && revenus, `${ids.length} ${revenus} ${sous.join(" | ")}`); await ctx.close();
+  const revenus = await page.evaluate(() => [...document.querySelectorAll(".ctl6 > *, .legend6, .mk6 .ring, .mk6 .nm")].every((e) => getComputedStyle(e).visibility !== "hidden"));
+  const pied = await page.evaluate(() => { const a = document.querySelector(".carte-v3 .attrib"), b = a?.getBoundingClientRect(), l = document.querySelector(".lg-btn")?.getBoundingClientRect(); return { t: a?.textContent ?? "", vu: !!b && b.bottom <= innerHeight, sousLegende: !!l && !!b && !(l.bottom > b.top + 1 && l.top < b.bottom && l.left < b.right && l.right > b.left) }; });
+  t(`CT-79 Carte ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : source et âge de la météo des notes au pied, sans toucher la légende`, /^Notes : météo Open-Meteo \(AROME\), il y a \d+ min/.test(pied.t) && pied.vu && pied.sousLegende, JSON.stringify(pied));
+  t(`C-25 Carte ${nom}, thème ${scheme === "light" ? "clair" : "foncé"} : la bulle ne couvre ni un bouton, ni la légende, ni une pastille ou un nom voisins ; ils reviennent à sa fermeture (CT-66, CT-85)`, ids.length > 2 && sous.length === 0 && revenus, `${ids.length} ${revenus} ${sous.join(" | ")}`); await ctx.close();
 }
 
 // Bulle en texte doublé, 320 px : « Fiche » sur un pied opaque, aucun texte ne se lit à travers ni autour (AC-UX-11, CT-67).

@@ -24,7 +24,7 @@ const photos = [...new Set(fs.readdirSync(path.join(root, "assets/photos")).filt
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const COMMUN = { bundle: true, minify: true, jsx: "automatic", legalComments: "none", logLevel: "warning", nodePaths: [path.join(root, "node_modules")],
+const COMMUN = { bundle: true, minify: process.env.SANS_MINIF !== "1", jsx: "automatic", legalComments: "none", logLevel: "warning", nodePaths: [path.join(root, "node_modules")],
   define: { "process.env.NODE_ENV": '"production"', PHOTO_BASE: JSON.stringify("../assets/photos/"), BRAND_BASE: JSON.stringify("../assets/brand/v3/"), PHOTOS_DISPONIBLES: JSON.stringify(photos.join(",")) } };
 // Styles (une feuille) ; puis l'application en modules : le premier écran, et un morceau par écran chargé ensuite (T-PERF-05).
 await build({ ...COMMUN, stdin: { contents: ['import "@fontsource-variable/roboto";', 'import "@fontsource-variable/roboto-condensed";', 'import "@fontsource-variable/montserrat";',

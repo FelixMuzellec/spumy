@@ -243,15 +243,34 @@ export function makeTidePredictor(station) {
     return Math.hypot(re, im);
   }
 
-  return { level: h, extremes, semidiurnalAmplitude, params: (ms) => paramsFor(ms).p };
+  // Mêmes extrêmes demandés pour chaque spot d'un même port : calculés une fois par intervalle, rendus en copie (T-PERF-04).
+  const memo = new Map();
+  const extremesGardes = (ms0, ms1) => {
+    const k = `${ms0}|${ms1}`;
+    let r = memo.get(k);
+    if (!r) { r = extremes(ms0, ms1); memo.set(k, r); if (memo.size > 256) memo.delete(memo.keys().next().value); }
+    return r.map((e) => ({ ...e }));
+  };
+  return { level: h, extremes: extremesGardes, semidiurnalAmplitude, params: (ms) => paramsFor(ms).p };
 }
 // ── Heure légale de Paris (indépendante du fuseau de l'appareil) ──────
 export const PARIS_FMT = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23",
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+// Décalage de Paris lu une fois par heure UTC (les changements d'heure tombent sur une heure UTC entière), puis calcul direct : mêmes valeurs que
+// formatToParts à chaque appel, sans son coût (courbe de marée de la fiche, T-PERF-04).
+const DECALAGES = new Map();
 export function parisParts(ms) {
-  const p = {};
-  for (const x of PARIS_FMT.formatToParts(new Date(ms))) p[x.type] = x.value;
-  return { y: +p.year, m: +p.month, d: +p.day, hh: (+p.hour) % 24, mi: +p.minute, ss: +p.second };
+  const k = Math.floor(ms / 36e5);
+  let o = DECALAGES.get(k);
+  if (o === undefined) {
+    const p = {};
+    for (const x of PARIS_FMT.formatToParts(new Date(k * 36e5))) p[x.type] = x.value;
+    o = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second) - k * 36e5;
+    if (DECALAGES.size > 20000) DECALAGES.clear();
+    DECALAGES.set(k, o);
+  }
+  const d = new Date(Math.floor(ms / 1000) * 1000 + o);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mi: d.getUTCMinutes(), ss: d.getUTCSeconds() };
 }
 /** Heure murale (décimale) d'un instant, relative à minuit du jour `dateISO` à Paris. */
 export function localDecimal(ms, dateISO) {

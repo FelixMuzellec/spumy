@@ -71,7 +71,7 @@ function PictoCiel({ c, nuit }) {
 }
 
 /** Panneau du spot touché (C-28, AC-P5-01) : sécurité, ciel, air, eau, vent, rafales, houle, pression, marée ; puis la note. */
-function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut }) {
+function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut, caches = [] }) {
   const raison = S?.raisons.filter((/** @type {any} */ r) => r.etat === S.etat).map((/** @type {any} */ r) => A.raisonAVerifier(r.texte))[0];
   const rs = S ? A.securite(S.etat, { prudences: S.prudences.length, alerte: S.signe }) : null;
   const lignes = /** @type {[any, string, string, number | null][]} */ ([
@@ -87,6 +87,7 @@ function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut }) {
     <aside className="panel6" tabIndex={-1} style={{ width: PW, top: haut }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <div className="panel6-h"><b>{v.nom}</b><Pastille v={v} choisi={false} surChoix={() => {}} decor /></div>
       <p className="p6-sec"><Icon name="shield" size={17} /><span><b>Sécurité à {c.heure}</b> : {rs ? <>{rs.libelle.toLowerCase()}{rs.alerte && <b aria-hidden="true"> !</b>}<br /><span className="meta">{raison ?? rs.aide}</span></> : "inconnue"}</span></p>
+      {caches.length > 0 && <p className="p6-caches"><b className="bang-lg" aria-hidden="true">!</b> Danger avéré aussi sous ce panneau : {caches.length > 3 ? `${caches.slice(0, 3).join(", ")} et ${caches.length - 3} autre${caches.length > 4 ? "s" : ""}` : caches.join(", ")}. Ferme le panneau pour les voir.</p>}
       <PictoCiel c={c} nuit={nuit} />
       <p className="sky6-t">{ciel(c)}</p>
       <p className="sky6-s num">{c.heure} · pluie {c.pluie == null ? "inconnue" : `${A.nombre(c.pluie, 1)} mm/h`}</p>
@@ -243,7 +244,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const D = foyer ? donnees(foyer) : null;
   return (
     <Carte journee={journee} pos={pos} enLigne={enLigne} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={ouvrirPosition} cibleDe={cibleDe} Champ={Champ} surVue={surVue}
-      meteo={{ couche, entete, danger, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer, /** @type {number} */ haut) => <Panneau v={v} fermer={fermer} haut={haut} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
+      meteo={{ couche, entete, danger, attribution, surCadre, panneau: (/** @type {any} */ v, /** @type {() => void} */ fermer, /** @type {number} */ haut, /** @type {string[]} */ caches) => <Panneau v={v} fermer={fermer} haut={haut} caches={caches} X={explication(v, K)} versPourquoi={versPourquoi} {...donnees(v)} /> }}
       dessous={journee && (
         <>
           {foyer && D && <Pese v={foyer} X={X} c={D.c} />}

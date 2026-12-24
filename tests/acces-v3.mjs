@@ -15,6 +15,10 @@ const aller = async (page, h) => { await page.evaluate((x) => { location.hash = 
 const ouvrir = async (o) => { const x = await contexte(browser, origine, o); await x.page.goto(BASE); await geolocaliser(x.page); await x.page.waitForSelector("article.rc", { timeout: 20000 }); const href = await x.page.$eval("article.rc .rc-name a", (a) => a.getAttribute("href")); return { ...x, fiche: href }; };
 const ecrans = (fiche) => ["#home", "#carte", "#meteo", "#profil", "#journal", "#grammage", "#ajouter", fiche];
 
+// CT-90 : la série de captures (scripts/captures-v3.mjs, chaque écran en clair et en foncé) couvre chaque écran éprouvé ici.
+{ const c = fs.readFileSync(path.join(root, "scripts/captures-v3.mjs"), "utf8"), manque = ecrans("").filter(Boolean).map((e) => e.slice(1)).filter((e) => e !== "home" && !new RegExp(`"${e}"`).test(c));
+  t("CT-90 : les captures d'écran couvrent chaque écran de l'application (Grammage et l'ajout d'un spot compris), en plus de Home et de la fiche", manque.length === 0 && /cap\("home"\)/.test(c) && /cap\("fiche"\)/.test(c), manque.join()); }
+
 // T-ACC-01, AC-UX-02 : axe sur chaque écran, aux 4 largeurs, dans les 2 thèmes ; T-VIS-01, MAP-07 ; AC-UX-03 ; AC-UX-04.
 for (const [w, h] of LARGEURS) for (const scheme of ["light", "dark"]) {
   const { ctx, page, erreurs, tiers, fiche } = await ouvrir({ vue: { width: w, height: h }, scheme, csp: false });
@@ -73,13 +77,10 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   await ctx.close();
 }
 
-// AC-UX-03, D-11 : zone de toucher mesurée comme un doigt la trouve (elementFromPoint), pas lue dans la feuille de styles : une zone invisible
-// coupée par sa rangée ne compte pas (CT-48). Les liens au fil du texte sont hors du critère, sauf celui de la vigilance.
-// En clair et en foncé : 320 px dans les deux thèmes, 390 px en clair, ordinateur en foncé.
-for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844, "light"], [1280, 800, "dark"]]) {
-  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h }, scheme }), bas = [];
-  for (const e of ecrans(fiche)) { await aller(page, e); const l = await page.evaluate(() => { const r = [];
-    for (const x of document.querySelectorAll("button, summary, select, input, a.btn, a[class], .vigilance-v3 a")) { if (x.closest("[inert], .vh, .mk6, .leaflet-v3, .courbe6") || x.disabled || getComputedStyle(x).visibility === "hidden" || x.getBoundingClientRect().width < 2) continue;
+/** Zones de toucher trouvées au doigt sur l'écran affiché ; `deplie` : tous les `details` ouverts le temps de la mesure. @param {boolean} deplie */
+function mesurerToucher(deplie) { const r = [], fermes = deplie ? [...document.querySelectorAll("details:not([open])")] : [];
+    for (const d of fermes) d.open = true;
+    for (const x of document.querySelectorAll("button, summary, select, input, a.btn, a[class], .vigilance-v3 a")) { if (x.closest("[inert], .vh, .mk6, .leaflet-v3, .courbe6") || x.disabled || getComputedStyle(x).visibility === "hidden" || x.getBoundingClientRect().width < 2 || !x.checkVisibility({ contentVisibilityAuto: true }) || x.parentElement?.closest("details:not([open])") && !(x.matches("summary") && x.parentElement.matches("details:not([open])"))) continue;
       x.scrollIntoView({ block: "center" }); const b = x.getClientRects()[0], cx = Math.min(innerWidth - 2, b.left + Math.min(b.width / 2, 30)), cy = b.top + b.height / 2, lab = x.closest("label"), la = (y) => { const q = document.elementFromPoint(cx, y); return !!q && (x.contains(q) || !!lab?.contains(q)); };
       const nom = (x.getAttribute("aria-label") || x.textContent).trim().slice(0, 24), qui = (/** @type {number} */ px, /** @type {number} */ y) => { const e = document.elementFromPoint(px, y); return e ? `${e.tagName}.${String(e.className?.baseVal ?? e.className).split(" ")[0]}` : "rien"; };
       // Touchable en son centre (CT-68 : « Monter » et « Descendre » de Profil ne l'étaient pas, et le contrôle les sautait) ; un onglet que la barre fait défiler hors de vue est hors du critère.
@@ -88,8 +89,45 @@ for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844
       // En largeur aussi : 48 px au moins, au doigt (CT-68 : bouton de position de 46 px à 320 px ; flèches de la barre d'onglets posées sur l'onglet Profil).
       const mx = b.left + b.width / 2, lx = (/** @type {number} */ px) => { const q = document.elementFromPoint(px, cy); return !!q && (x.contains(q) || !!lab?.contains(q)); };
       if (lx(mx) && !x.closest("label")) { let g = 0, d = 0; while (g < 40 && lx(mx - g - 0.5)) g += 0.5; while (d < 40 && lx(mx + d + 0.5)) d += 0.5; if (g + d < 47 && (b.right <= innerWidth && b.left >= 0)) r.push(`${nom} : ${g + d} px de large (boîte ${Math.round(b.width)} ; à gauche ${qui(mx - g - 1, cy)}, à droite ${qui(mx + d + 1, cy)})`); } }
-    return [...new Set(r)]; }); if (l.length) bas.push(`${e} ${l.slice(0, 5).join(", ")}`); }
+    for (const d of fermes) d.open = false;
+    return [...new Set(r)];
+}
+
+// AC-UX-03, D-11 : zone de toucher mesurée comme un doigt la trouve (elementFromPoint), pas lue dans la feuille de styles : une zone invisible
+// coupée par sa rangée ne compte pas (CT-48). Les liens au fil du texte sont hors du critère, sauf celui de la vigilance.
+// En clair et en foncé : 320 px dans les deux thèmes, 390 px en clair, ordinateur en foncé.
+for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844, "light"], [1280, 800, "dark"]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h }, scheme }), bas = [];
+  // CT-76 : un lien d'un `details` fermé n'est pas à l'écran (le doigt ne le trouve pas) : il est mesuré une fois le `details` ouvert,
+  // comme la personne le touche, jamais fermé. Chaque écran est donc mesuré deux fois : tel qu'il s'ouvre, puis tous ses `details` ouverts.
+  if (w === 320 && scheme === "light") { // témoin de CT-76 : un bouton trop petit, caché dans un `details` fermé, n'est compté que déplié
+    await aller(page, "#home"); await page.evaluate(() => { const d = document.createElement("details"); d.className = "temoin-ct76"; d.innerHTML = '<summary style="display:block;min-height:56px">Témoin</summary><button style="height:12px;width:12px;padding:0">témoin-petit</button>'; document.querySelector("main, body").prepend(d); });
+    const [ferme, ouvert] = [await page.evaluate(mesurerToucher, false), await page.evaluate(mesurerToucher, true)]; await page.evaluate(() => document.querySelector(".temoin-ct76")?.remove());
+    t("CT-76, AC-UX-03 : témoin : un bouton d'un `details` fermé n'est pas mesuré tant qu'il est caché ; il l'est, et échoue, une fois déplié", !ferme.some((x) => /témoin-petit/.test(x)) && ouvert.some((x) => /témoin-petit/.test(x)), JSON.stringify([ferme.filter((x) => /émoin/.test(x)), ouvert.filter((x) => /émoin/.test(x))])); }
+  for (const e of ecrans(fiche)) for (const deplie of [false, true]) { await aller(page, e); const l = await page.evaluate(mesurerToucher, deplie); if (l.length) bas.push(`${e}${deplie ? " (déplié)" : ""} ${l.slice(0, 5).join(", ")}`); }
   t(`AC-UX-03 ${w} px ${scheme === "dark" ? "foncé" : "clair"} : zones de toucher de 48 px trouvées au doigt, en hauteur et en largeur, sur les 8 écrans (CT-48, CT-68)`, bas.length === 0, bas.join(" || ").slice(0, 900)); await ctx.close();
+}
+
+// CT-89 : texte doublé à 1 280 px, Carte : les trois filtres se lisent en entier, sans défilement de leur rangée, dans les deux thèmes.
+for (const scheme of ["light", "dark"]) {
+  const { ctx, page } = await ouvrir({ vue: { width: 1280, height: 800 }, scheme, grand: true }); await aller(page, "#carte"); await page.waitForTimeout(500);
+  const r = await page.evaluate(() => { const c = document.querySelector(".carte-v3 .chips6"), b = c?.getBoundingClientRect(); return { defile: !!c && c.scrollWidth > c.clientWidth + 1, coupes: [...(c?.querySelectorAll(".chip6") ?? [])].filter((x) => { const q = x.getBoundingClientRect(); return !b || q.right > b.right + 1 || q.left < b.left - 1 || x.scrollWidth > x.clientWidth + 1; }).map((x) => x.textContent), n: c?.querySelectorAll(".chip6").length ?? 0 }; });
+  t(`CT-89, T-ACC-03 1 280 px ${scheme === "dark" ? "foncé" : "clair"}, texte doublé : les filtres de la Carte se lisent en entier, sans défilement`, r.n === 3 && !r.defile && r.coupes.length === 0, JSON.stringify(r));
+  await ctx.close();
+}
+
+// CT-86 : texte doublé à 320 × 568, Carte et Météo : la carte s'allonge et la page défile (sinon aucun spot ne tient), mais les boutons (position,
+// zoom, vue d'ensemble) restent au premier écran, au-dessus de la barre d'onglets, dans les deux thèmes ; des pastilles restent visibles au premier écran.
+for (const scheme of ["light", "dark"]) {
+  const { ctx, page } = await ouvrir({ vue: { width: 320, height: 568 }, scheme, grand: true });
+  for (const e of ["#carte", "#meteo"]) {
+    await aller(page, e); await page.waitForTimeout(600); await page.evaluate(() => scrollTo(0, 0));
+    const r = await page.evaluate(() => { const nav = document.querySelector(".navwrap").getBoundingClientRect().top, b = (q) => document.querySelector(q)?.getBoundingClientRect();
+      const boutons = ['[aria-label="Zoomer"]', '[aria-label="Dézoomer"]', '[aria-label="Vue d\'ensemble"]'].map(b), haut = b(".top6");
+      return { nav, boutons: boutons.map((x) => x && [Math.round(x.top), Math.round(x.bottom)]), vus: boutons.every((x) => !!x && x.top >= (haut?.bottom ?? 0) - 1 && x.bottom <= nav + 1), pastilles: [...document.querySelectorAll(".mk6 .ring")].filter((x) => { const q = x.getBoundingClientRect(); return q.top >= (haut?.bottom ?? 0) && q.bottom <= nav; }).length }; });
+    t(`CT-86, T-ACC-03 320 px ${e} ${scheme === "dark" ? "foncé" : "clair"}, texte doublé : zoom, dézoom et vue d'ensemble au premier écran, au-dessus de la barre d'onglets ; des pastilles visibles`, r.vus && r.pastilles > 0, JSON.stringify(r));
+  }
+  await ctx.close();
 }
 
 // T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement

@@ -1,6 +1,6 @@
 // V3, phase 10 — Home (P1, UX-09 ; maquette de Félix, V3-028) : premier écran de l'application. Rendu aussi à la construction
 // (coquille.jsx) : la marque et la photo s'affichent avant l'application (T-PERF-01, T-PERF-02).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
@@ -93,10 +93,12 @@ export function Champ({ pos, ouvrirPosition }) {
   );
 }
 
+/** Heure de l'application (`maintenant` de main.jsx), celle du calcul de la journée : jamais l'horloge lue à part (CT-84). */
+const Maintenant = createContext(0);
 /** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier, sur une ligne : jamais tus sur Home quand la fiche les dit
  * (04 § 4, SEC-01, CT-59 ; même liste que la fiche, `dangersAVenir`). */
 export function DangerVenir({ v }) {
-  const l = dangersAVenir(v, Date.now()); if (!l.length) return null;
+  const l = dangersAVenir(v, useContext(Maintenant)); if (!l.length) return null;
   const raisons = [...new Set(l.flatMap((c) => raisonsDanger(c).map((r) => r.replace(/ à \d\d:\d\d$/, ""))))];
   return <p className="danger-venir dv-court"><Icon name="stop" size={18} /><span><b>Non recommandé</b> {l.map((c, i) => <span key={c.creneau}>{i ? ", " : ""}<span className="num nowrap">{c.creneau}</span></span>)}{raisons.length ? ` : ${raisons.map((r) => r[0].toLowerCase() + r.slice(1)).join(" ; ")}` : ""}.</span></p>;
 }
@@ -196,7 +198,7 @@ function Suite({ suite, images, aller, setJour }) {
   );
 }
 
-export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA }) {
+export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
   const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.cle ?? pos?.label ?? "" })?.id ?? null, [pos?.cle ?? pos?.label]);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
@@ -214,6 +216,7 @@ export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, sem
   const j = journee, vu = j?.finie ? suite : j, cartes = vu ? [...vu.verifies, ...vu.candidats] : [];
   const images = photosDe(cartes.map((/** @type {any} */ v) => v.id), hero);
   return (
+    <Maintenant.Provider value={maintenant}>
     <div className="screen flush home6">
       {top}
       <section className="heroc6" aria-label="Synthèse du jour">
@@ -247,5 +250,6 @@ export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, sem
       </div>
       <p className="vh" role="status">{etat}</p>
     </div>
+    </Maintenant.Provider>
   );
 }
