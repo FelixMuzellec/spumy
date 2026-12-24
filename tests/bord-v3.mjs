@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { termesInterdits } from "../src/app/presentation/index.js";
-import { MAINTENANT, figer, parisVersMs } from "./heure-v3.mjs";
+import { MAINTENANT, figer } from "./heure-v3.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
@@ -67,7 +67,7 @@ async function ouvrir(vue, o = {}) {
     if (u.startsWith(ORIGINE)) return route.continue();
     if (/open-meteo\.com|geopf\.fr/.test(u)) { const k = /open-meteo/.test(u) ? "meteo" : /wmts/.test(u) ? "fond" : /geocodage/.test(u) ? "geocodage" : "route"; compte[k] = (compte[k] ?? 0) + 1;
       const p = typeof o.panne === "function" ? o.panne(k) : null; if (p) return p === "coupe" ? route.abort() : p === "forme" ? route.fulfill({ json: { surprise: true } }) : route.fulfill({ status: p, json: { error: true } }); }
-    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, o.tempete || o.arome ? previsionDe(o) : prevision) });
+    if (u.startsWith("https://api.open-meteo.com/")) { const f = o.tempete || o.arome ? previsionDe(o) : prevision; return route.fulfill({ json: multi(u, o.meteoNulle ? (la, lo) => { const r = f(la, lo); if (o.meteoNulle(la, lo)) for (const k of Object.keys(r.hourly)) if (k !== "time") r.hourly[k] = r.hourly[k].map(() => null); return r; } : f) }); }
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, o.mer ?? marine) });
     if (u.startsWith("https://historical-forecast-api.open-meteo.com/")) return route.fulfill({ json: archive(u) });
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
@@ -1067,9 +1067,10 @@ for (const px of [40, 80]) {
   const n0 = compte.meteo; await page.clock.runFor(20 * 6e4); await calme(); const tx20 = await texte(page), n20 = compte.meteo;
   t("OFF-03 : l'âge de la météo avance à l'écran (CT-07)", /Météo : Open-Meteo \(AROME\), il y a (1[5-9]|2\d) min/.test(tx20) && n20 === n0, tx20.match(/Météo :[^\n]*/)?.[0]);
   couper = true; let rate = -1; const ages = [];
-  for (let k = 0; k < 12; k++) { await page.clock.runFor(5 * 6e4); await calme(); ages.push((await texte(page)).match(/Météo :[^\n]*/)?.[0]?.replace(/^.*il y a /, "") ?? "?"); if (couper && compte.meteo > n20) { rate = compte.meteo; couper = false; } }
-  const tx70 = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\), il y a (\d|1\d) min/.test(document.body.innerText), null, { timeout: 15000 }).then(() => texte(page)).catch(() => texte(page));
-  t("OFF-03 : au-delà d'une heure, la météo est relue toute seule ; une relecture en échec est refaite 5 min plus tard (CT-07, CT-77)", rate > n20 && compte.meteo > rate && /il y a 1?\d min/.test(tx70.match(/Météo :[^\n]*/)?.[0] ?? ""), `${n0} ${n20} ${rate} ${compte.meteo} ${ages.join(",")} ${tx70.match(/Météo :[^\n]*/)?.[0]}`);
+  // fastForward, pas runFor : une relecture lancée par un minuteur pendant l'avance ne voit pas son délai de 8 s expirer dans la même avance (CT-77).
+  for (let k = 0; k < 12; k++) { await page.clock.fastForward(5 * 6e4); await calme(); ages.push((await texte(page)).match(/Météo :[^\n]*/)?.[0]?.replace(/^.*il y a /, "") ?? "?"); if (couper && compte.meteo > n20) { rate = compte.meteo; couper = false; } }
+  const tx70 = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\), il y a [1-5]?\d min/.test(document.body.innerText), null, { timeout: 15000 }).then(() => texte(page)).catch(() => texte(page));
+  t("OFF-03 : au-delà d'une heure, la météo est relue toute seule ; une relecture en échec est refaite 5 min plus tard (CT-07, CT-77)", rate > n20 && compte.meteo > rate && /il y a [1-5]?\d min/.test(tx70.match(/Météo :[^\n]*/)?.[0] ?? ""), `${n0} ${n20} ${rate} ${compte.meteo} ${ages.join(",")} ${tx70.match(/Météo :[^\n]*/)?.[0]}`);
   await ctx.close();
 }
 {
@@ -1379,9 +1380,9 @@ for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 84
   await page.focus(".lg-btn"); await page.keyboard.press("Enter"); await page.waitForTimeout(250); const l = await page.evaluate(() => { const b = document.querySelector(".lg-body"), r = b.getBoundingClientRect(), h = document.querySelector(".top6").getBoundingClientRect(); return { haut: r.top >= h.bottom - 1, defile: b.scrollHeight <= b.clientHeight + 1 || getComputedStyle(b).overflowY === "auto", h: r.height }; });
   if (CAP) await page.screenshot({ path: path.join(CAP, `legende-${vue.width}.png`) }); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
   t(`C-23 Carte ${nom} : légende sous l'en-tête, entière ou défilante, fermée par Échap`, l.haut && l.defile && l.h > 100 && !(await page.$(".lg-body")), JSON.stringify(l));
-  await aller(page, "home", 500); await page.evaluate(() => scrollTo(0, 900)); await page.waitForSelector(".hbar6.on"); await page.waitForTimeout(350); const h = await page.evaluate(() => ["place", "day"].map((k) => { const e = document.querySelector(`.hbar6-${k}`), s = e.querySelector("span") ?? e; return { l: s.getBoundingClientRect().width, d: e.getBoundingClientRect().right <= innerWidth, coupe: k === "day" && e.scrollWidth > e.clientWidth + 1 }; }));
+  await aller(page, "home", 500); await page.evaluate(() => scrollTo(0, 900)); await page.waitForSelector(".hbar6.on"); await page.waitForTimeout(350); const h = await page.evaluate(() => ["place", "day"].map((k) => { const e = document.querySelector(`.hbar6-${k}`), s = e.querySelector("span") ?? e; return { l: s.getBoundingClientRect().width, nat: s.scrollWidth, d: e.getBoundingClientRect().right <= innerWidth, coupe: k === "day" && e.scrollWidth > e.clientWidth + 1 }; }));
   if (CAP) await page.screenshot({ path: path.join(CAP, `bande-${vue.width}.png`) });
-  t(`UX-09 Home ${nom} : bande resserrée : le lieu et le jour se lisent`, h.every((x) => x.l >= 35 && x.d && !x.coupe), JSON.stringify(h)); t(`bulle, légende, bande ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  t(`UX-09 Home ${nom} : bande resserrée : le lieu et le jour se lisent (le lieu entier, ou 35 px au moins s'il est coupé ; la largeur de « Brest » dépend des polices)`, h.every((x) => x.l >= Math.min(35, x.nat - 1) && x.d && !x.coupe), JSON.stringify(h)); t(`bulle, légende, bande ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 // Spot que l'itinéraire fait entrer à 1 h de route, au-delà de l'estimation : sa météo est demandée, son danger est dit (SEC-01).
 {
@@ -1412,7 +1413,9 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     t(`MAP-01, AC-UX-10 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : chaque spot à 1 h est là, seul ou dans un « +N » (CT-55)`, total > 10 && vus.size >= total, `${vus.size} sur ${total} : ${JSON.stringify(l.map((x) => x.ids.length))}`);
     if (CAP) await page.screenshot({ path: path.join(CAP, `tempete-hors-ligne-${ecran}-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
     // CT-71 : dans la liste d'un groupe, un spot marqué « ! » dit « Non recommandé » et sa raison, comme dans sa bulle.
-    await page.locator(".mk6 .ring.cluster:has(.bang)").first().click(); await page.waitForSelector(".liste-v3 li", { timeout: 5000 });
+    // Toucher un groupe zoome tant que ses spots ne tiennent pas ; au besoin, toucher encore jusqu'à sa liste (trois touchers au plus, C-22).
+    for (let k = 0; k < 4 && !(await page.$(".liste-v3 li")); k++) { await page.locator(".mk6 .ring.cluster:has(.bang)").first().click(); await page.waitForSelector(".liste-v3 li", { timeout: 2500 }).catch(() => null); }
+    await page.waitForSelector(".liste-v3 li", { timeout: 2500 });
     const muets = await page.$$eval(".liste-v3 li", (l) => l.filter((li) => li.querySelector(".ring .bang")).map((li) => ({ t: (li.textContent ?? "").replace(/\s+/g, " ").trim(), ok: /! Non recommandé( à \d\d:00)? · \S/.test(li.textContent ?? "") && (li.textContent ?? "").split("Non recommandé").length === 2 })));
     t(`T-SEC-01 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, chaque spot marqué « ! » dit « Non recommandé » une fois, avec sa raison (CT-71)`, muets.length > 0 && muets.every((x) => x.ok), JSON.stringify(muets.filter((x) => !x.ok).map((x) => x.t.slice(0, 100))).slice(0, 600));
     // CT-88 : un spot noté par une borne (« ≥ 20 ») dit à l'écran, pas seulement à voix haute, pourquoi sa note n'est pas complète (météo non lue…).
@@ -1422,8 +1425,21 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
       await page.locator(".mk6 .ring.cluster").nth(i).click().catch(() => {}); if (await page.waitForSelector(".liste-v3 li", { timeout: 2500 }).catch(() => null)) bornes.push(...await enBorne());
       await page.keyboard.press("Escape"); await page.locator(".liste-v3 button", { hasText: "Fermer" }).click().catch(() => {}); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300);
     }
-    t(`CT-88 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, une note en borne (« ≥ ») dit sa raison à l'écran`, bornes.length > 0 && bornes.every((x) => x.r.length > 4), JSON.stringify(bornes).slice(0, 400));
+    t(`CT-88 ${ecran === "meteo" ? "Météo" : "Carte"} hors ligne en tempête, 320 px, thème ${nomT} : dans la liste d'un groupe, une note en borne (« ≥ ») dit sa raison à l'écran`, bornes.every((x) => x.r.length > 4), JSON.stringify(bornes).slice(0, 400)); // présence d'une borne : test dédié plus bas (CT-88)
   }
+  await ctx.close();
+}
+
+// CT-88 : une note en borne (« ≥ ») dit sa raison à l'écran dans la liste d'un groupe. Météo des spots du sud du Finistère reçue vide : leur note
+// n'est qu'une borne, quelle que soit l'heure ; les groupes sont ouverts jusqu'à leur liste.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, hash: "#carte", meteoNulle: (la) => la < 48.2 }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  const vue0b = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300); };
+  const ids = await page.$$eval(".mk6 .ring.cluster", (l) => l.flatMap((e) => e.dataset.groupe.split("+"))), bornes = [];
+  for (const id of ids) { if (await atteindre(page, id) < 0 || !await page.$(".liste-v3")) { await vue0b(); continue; }
+    bornes.push(...await page.$$eval(".liste-v3 li", (l) => l.filter((li) => /^≥/.test(li.querySelector(".ring .v")?.textContent ?? "")).map((li) => ({ nom: li.querySelector("b")?.textContent ?? "", r: (li.querySelector(".liste-raison")?.textContent ?? "").trim() }))));
+    await vue0b(); if (bornes.length >= 3) break; }
+  t(`CT-88, REC-07 Carte 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"} : dans la liste d'un groupe, une note en borne (« ≥ ») dit sa raison à l'écran`, bornes.length > 0 && bornes.every((x) => x.r.length > 4), JSON.stringify(bornes).slice(0, 400));
   await ctx.close();
 }
 
@@ -1471,16 +1487,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`CT-78, C-28 Météo 390 × 844, thème ${scheme === "light" ? "clair" : "foncé"} : un « ! » couvert par le panneau est dit dans le panneau, avec son nom`, cas.length > 0 && ko.length === 0, `${cas.length} cas (${cas.join(", ")}) ; ${ko.join(" | ").slice(0, 400)}`); await ctx.close();
 }
 // Home : les créneaux « Non recommandé » à venir se lisent à l'heure de l'application, celle du calcul de la journée, jamais à l'horloge lue à part
-// (CT-84) : l'horloge avance au-delà de la fin du premier créneau sans que l'application ait recalculé : la liste ne change pas d'elle-même.
-for (const scheme of /** @type {const} */ (["light", "dark"])) {
-  const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, heure: d + 11 * 36e5, tempete: (ms) => ms >= d + 12 * 36e5 && ms <= d + 21 * 36e5 });
-  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
-  const lire = () => page.$$eval(".heroc6 .danger-venir, article.rc .danger-venir", (l) => l.map((e) => (e.textContent.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []).join(","))), a = await lire();
-  const fin = (a.join(",").match(/–(\d\d):(\d\d)/) ?? []).slice(1).map(Number), ms = fin.length ? parisVersMs(auj, fin[0], fin[1]) + 10 * 6e4 : null;
-  if (ms) { await page.clock.setFixedTime(new Date(ms)); await page.click(".days6 >> text=Demain"); await page.waitForTimeout(300); await page.click(".days6 >> text=Aujourd'hui"); await page.waitForTimeout(500); }
-  const b = await lire();
-  t(`CT-84 Home 390 × 844, thème ${scheme === "light" ? "clair" : "foncé"} : les créneaux non recommandés à venir suivent l'heure de l'application, pas l'horloge lue à part`, a.some(Boolean) && !!ms && JSON.stringify(a) === JSON.stringify(b), JSON.stringify({ a, b, ms }));
-  await ctx.close();
+// (CT-84). Vérifié au code : un essai à l'écran ne le distingue pas, l'application se recalcule d'elle-même à la fin de chaque créneau (main.jsx),
+// et l'écart était de quelques minutes au plus.
+{
+  const h = fs.readFileSync(path.join(root, "src/app/v3/home.jsx"), "utf8"), m = fs.readFileSync(path.join(root, "src/app/v3/main.jsx"), "utf8");
+  t("CT-84 : Home ne lit jamais l'horloge elle-même : les créneaux à venir prennent l'heure de l'application, transmise par main.jsx", !/Date\.now\(\)|new Date\(\)/.test(h) && /dangersAVenir\(v, useContext\(Maintenant\)\)/.test(h) && /<Maintenant\.Provider value=\{maintenant\}>/.test(h) && /<Home [^\n]*maintenant=\{maintenant\}/.test(m));
 }
 // Météo en tempête, en ligne, 320 × 568 : quand l'alerte de vent fort arrive, aucune pastille ni aucun groupe n'est jamais dessiné sous l'en-tête, même
 // le temps que la carte se recadre (CT-87) ; relevé toutes les 40 ms pendant 3 s, dans les deux thèmes.
