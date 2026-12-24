@@ -1412,6 +1412,15 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`SEC-01 Loc'h ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
+// Bulle d'un spot dont la météo n'est pas arrivée : « Météo inconnue : sécurité « à vérifier » », comme sa fiche, jamais un « — » seul (CT-99).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const nom = scheme === "dark" ? "foncé" : "clair", { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#carte", panne: (k) => (k === "meteo" ? 503 : null) }); await geolocaliser(page);
+  await page.waitForSelector(".mk6 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(600);
+  await page.evaluate(() => document.querySelector(".mk6 .ring[data-spot]").click()); await page.waitForSelector(".pop6", { timeout: 5000 }).catch(() => null);
+  const b = await page.evaluate(() => document.querySelector(".pop6")?.textContent ?? null);
+  t(`CT-99 Carte ${nom} : météo absente : la bulle dit « Météo inconnue : sécurité « à vérifier » »`, /Météo inconnue : sécurité « à vérifier »/.test(b ?? ""), String(b)); await ctx.close();
+}
+
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });

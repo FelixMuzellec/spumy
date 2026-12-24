@@ -36,6 +36,7 @@ import { vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
  * @property {any} ajustement part de tes sorties dans la note (03 § 4) ; null sans sortie
  * @property {CreneauEvalue[]} creneaux
  * @property {CreneauEvalue | null} retenu créneau qui sert au rang (AP-11)
+ * @property {boolean} [sansMeteo] météo du spot pas encore arrivée (CT-99)
  */
 
 /** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
@@ -134,7 +135,8 @@ export function journeeBord(o) {
     return [j.resume];
   });
   const c = classer(resumes);
-  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g, o.ajustements?.[id] ?? null, o.maintenantMs);
+  // `sansMeteo` : la météo du spot n'est pas arrivée ; la bulle le dit, comme la fiche (CT-99).
+  const vue = (/** @type {string} */ id, /** @type {VueSpot["groupe"]} */ g) => ({ ...vueSpot(parId[id].spot, parId[id].j, parId[id].trajet, g, o.ajustements?.[id] ?? null, o.maintenantMs), sansMeteo: !o.series[id] });
   const top = c.top.map((s, i, tous) => {
     const v = vue(s.id, "top");
     const exAequo = tous.some((x, k) => k !== i && x.fav === s.fav);
