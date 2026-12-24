@@ -74,7 +74,7 @@ function largeurNom(nom) {
 /** Hauteur de la légende fermée et de l'attribution, selon la largeur de l'écran. @param {number} w @param {boolean} meteo */
 const basFerme = (w, meteo) => (meteo ? (w < 375 ? 134 : 110) : w < 375 ? 134 : w <= 480 ? 116 : 84); // Carte : source de la météo au pied, sur deux ou trois lignes (CT-79)
 /** Zones de la carte prises par l'en-tête, les boutons et la légende. @param {{ w: number, h: number }} t @param {HTMLElement | null} haut @param {number} basLegende @param {boolean} meteo @param {number} [sous] une pastille peut passer un peu sous le bord de l'en-tête quand on déplace la carte ; au cadrage, jamais (8) @returns {number[][]} */
-const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN) - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h]]; // `hc` : bas des boutons (CT-86)
+const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN) - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h], ...(hc < h ? [[0, hc, w, h]] : [])]; // `hc` : bas des boutons et de la partie vue (CT-86) ; dessous, rien n'est calé (CT-97, relecture séparée)
 
 const xy = (/** @type {{ x: number, y: number }} */ p) => ({ x: p.x, y: p.y });
 
