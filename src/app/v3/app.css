@@ -59,7 +59,8 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 [data-soleil] .tag { color: var(--text-primary); }
 .heroc6 > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* photo en <picture> (AVIF, T-PERF-07) */
 .champ-v3 { display: grid; gap: var(--sp-1); border: 0; padding: 0; margin: var(--sp-2) 0 0; }
-.champ-v3 input, .champ-v3 select { min-height: 48px; font: inherit; padding: 0 var(--sp-3); border-radius: 12px; border: 1px solid var(--border); background: var(--surface-card); color: var(--text-primary); }
+/* Grammage : le libellé et le groupe ne sont pas des cadres ; seul le champ en est un, au style des autres champs (contrôle n° 5, CT-103). */
+.champ-v3 :is(input, select) { min-height: 48px; font: inherit; padding: 0 var(--sp-2); border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); }
 .champ-v3 legend { padding: 0; margin-bottom: var(--sp-1); }
 .repere-v3 { margin-top: var(--sp-2); }
 .repere-v3 b { font-size: 1.4em; }
@@ -84,7 +85,7 @@ a.modecard6:not([aria-current]) { opacity: .86; }
 .semaine-v3 .jour-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 .danger-venir { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; color: var(--danger-ink); background: var(--danger-soft); } .danger-venir svg { flex: none; }   /* danger annoncé plus tard, au premier écran de la fiche (SEC-04, CT-35) */
 /* Profil (PRO-03) : champ du nom et listes de choix, cibles de 48 px. */
-.champ-v3, .screen select { min-height: 48px; max-width: 100%; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); font: inherit; }
+:is(input, textarea, select).champ-v3, .screen select { min-height: 48px; max-width: 100%; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); font: inherit; }
 /* Météo, vue conditions (P5) : heure choisie, jours, panneau, résumé du lieu. */
 .heure6 { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 999px; background: var(--v6-glass); border: 1px solid var(--v6-line-2); color: var(--v6-ink); }
 .heure6 b { font: 700 17px/1 var(--font-text); }

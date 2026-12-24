@@ -1421,6 +1421,16 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`CT-99 Carte ${nom} : météo absente : la bulle dit « Météo inconnue : sécurité « à vérifier » »`, /Météo inconnue : sécurité « à vérifier »/.test(b ?? ""), String(b)); await ctx.close();
 }
 
+// Grammage : les champs ont le cadre des autres champs (Profil) ; le libellé et le groupe ne sont pas encadrés (Design System § 7 ; contrôle n° 5, CT-103).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const nom = scheme === "dark" ? "foncé" : "clair", { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, hash: "#profil" }); await page.waitForSelector("input.champ-v3");
+  const style = (/** @type {string} */ sel) => page.$$eval(sel, (l) => l.map((e) => { const c = getComputedStyle(e); return `${c.borderTopWidth} ${c.borderTopColor} ${c.borderRadius} ${c.backgroundColor}`; }));
+  const profil = (await style("input.champ-v3"))[0]; await aller(page, "grammage", 500); await page.waitForSelector(".grammage-v3 input");
+  const champs = await style(".grammage-v3 :is(input, select)"), cadres = await page.$$eval(".grammage-v3 :is(label, fieldset).champ-v3", (l) => l.map((e) => getComputedStyle(e).borderTopWidth));
+  t(`CT-103 Grammage ${nom} : champs au cadre des autres champs, libellés et groupes sans cadre`, champs.length >= 2 && champs.every((x) => x === profil) && cadres.length >= 4 && cadres.every((x) => x === "0px"), JSON.stringify({ profil, champs, cadres }));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `grammage-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); await ctx.close();
+}
+
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });
