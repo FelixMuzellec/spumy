@@ -253,7 +253,7 @@ export const REGLES = [
     versions: { toutes: { etat: "controle", gardes: [["tests/lint-regles.mjs", "Contrôle de la configuration ESLint 10"], ["tests/actions-epinglees.mjs", "épinglée par l'empreinte complète de son commit"], [PF, "Dependabot hors des actions GitHub"]],
       note: "les failles des bibliothèques npm sont surveillées par un contrôle, sans mise à jour automatique (PF-47, Félix, 25 nov. 2026, 8 h 13)" } } },
   { id: "PF-39", titre: "Zones tactiles invisibles de 48 px au moins (D-11) à l'intégration",
-    sources: ["23 nov. 2026, 19 h 07"], portee: "produit",
+    sources: ["23 nov. 2026, 19 h 07", "24 déc. 2026, 14 h 02"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "prevu", phase: 12, raison: "appliqué à l'intégration ; le prototype 6.2 reste à 44 px" },
