@@ -56,6 +56,19 @@ Preuves d'écran : `captures-phase-10/controle5-preuve-*` (clair et foncé).
 
 Conséquence : le code a changé après le registre exécuté ; le registre écrit (`35d43e7`) attend une nouvelle exécution, à faire une seule fois par la session de 18 h 01 après ses corrections. Le registre du code audité reste dans `e27b732`.
 
+### Correction faite à la demande de Félix pendant le contrôle (24 déc. 2026, 14 h 45 à 15 h 40)
+
+Félix, 14 h 45 : « Fais au plus simple. Si un téléphone ne peut pas tout afficher. Réduis le nombre d'éléments, n'affiche pas le bandeau si le téléphone est trop petit » (journal). Fait dans cette session, après le contrôle, puis relu par un agent séparé qui ne l'a pas écrit.
+
+| N° | Correction | Preuve |
+| --- | --- | --- |
+| CT-95 | Petit téléphone (640 px de haut au plus) ou texte agrandi, hors ordinateur : le bandeau de vent fort de la Météo se lit juste sous la carte ; chaque spot en danger garde son « ! ». Texte doublé à 320 px : la carte garde 278 px, 4 pastilles et ses commandes (51 px et 0 avant) | `bord-v3` CT-95 (320 × 568, texte normal et doublé, deux thèmes) ; 390 × 844 inchangé ; échec constaté sans la correction |
+| CT-92 | Bulle : là où elle ne tient pas dans la partie vue (mesuré à l'écran, pas un seuil seul), elle s'arrête entre l'en-tête et la barre d'onglets, défile dans son cadre, dit ses dangers sous le nom et garde « Fiche » sur un pied opaque ; sur un petit téléphone, sans la distance ni le journal (dans la fiche). La relecture séparée a trouvé 375 × 667 et le paysage encore en défaut avec un seuil de hauteur seul : corrigé | `bord-v3` CT-92 (320 × 568, 375 × 667, paysage 844 × 390, deux thèmes ; au moins 4 bulles et un danger, couvert à 320 px) ; échec constaté sans la correction |
+| CT-91 | Liste d'un groupe (Carte et Météo) : les « ! » d'autres spots qu'elle couvre sont masqués et nommés (« Danger avéré aussi sous cette liste : … »). Au passage, un défaut réel : sans spot choisi, chaque groupe était pris pour « le spot choisi » et jamais masqué | `bord-v3` CT-91 (320 × 568, deux thèmes) ; échec constaté sans la correction ; relecteur : Météo tenue aussi |
+| CT-94 | Preuve positive : les tests CT-91 et CT-92 comptent leurs cas (au moins un danger couvert et nommé) | idem |
+
+Restes trouvés par la relecture séparée : **CT-106 (majeur, antérieur)** : panneau de la Météo en paysage (bas à 452 px, barre à 328) et en texte doublé à 320 px (bas à 672, barre à 488) : la ligne Sécurité reste à l'écran, le reste se lit en faisant défiler ; même règle que la bulle attendue, avec test. **CT-107 (mineur)** : à 320 px, le nom du spot choisi est coupé par la bulle. Restent aussi CT-93, CT-96, CT-105 et les mineurs.
+
 ### Corrections du 24 déc., 8 h 01, rejouées
 
 | N° | État | Comment |
