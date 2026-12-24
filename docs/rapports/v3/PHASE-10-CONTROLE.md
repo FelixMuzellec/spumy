@@ -1,6 +1,100 @@
 # Phase 10 : contrôles indépendants
 
-Quatre contrôles : le quatrième (18 déc. 2026, après-midi) est en tête ; le troisième (18 déc., nuit), le deuxième (17 déc., soir), le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+Cinq contrôles : le cinquième (24 déc. 2026, après-midi) est en tête ; le quatrième (18 déc. 2026, après-midi), le troisième (18 déc., nuit), le deuxième (17 déc., soir), le premier (16 déc.) et les réponses des sessions de correction suivent, inchangés.
+
+## Contrôle n° 5 (24 déc. 2026, 13 h 01 à 14 h)
+
+**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de la session de 8 h 01 tiennent (CT-75 à CT-90, voir le tableau), la CI est verte sur le dernier commit audité et le registre exécuté met au vert toutes les exigences et tous les critères du périmètre. Mais des scènes de tempête à 320 px, jamais éprouvées par les suites, montrent des dangers couverts sans être dits, et l'export « sans coordonnées » laisse encore passer des positions. Le contrôle trouve **0 bloquant, 6 majeurs, 8 mineurs**. Étape suivante : correction (session de 18 h 01), après la décision de Félix du 24 déc. vers 10 h 40 (spot sans horaire de marée).
+
+Session qui n'a rien corrigé avant ce contrôle ; code audité : `7979910`. Deux relecteurs séparés, sans les réponses de la session de 8 h 01 comme référence : code (moteur, présentation, journal, tests ; sans navigateur, 50 variantes d'export) ; écrans (8 écrans, 320, 390 et 1 280 px, clair et foncé, texte à 200 %, scènes de tempête et de coup de vent l'après-midi, heure fixée). La session a revu les deux bloquants annoncés par le relecteur des écrans (captures vues : classés majeurs, comme CT-78, car le danger reste dit ailleurs et revient à la fermeture) et rejoué l'export (`VÉRIFIÉ`). Services simulés : aucun service réel.
+
+### Commandes exécutées
+
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `npm run -s environnement` | 0 | prêt ; réseau IGN ouvert |
+| CI sur `7979910` | verte | 8 contrôles sur 8 (`tests`, `parcours (fixe)`, `parcours (aujourdhui)`, `statique`, `ecrans`, `collecte`, `contrat`, `ign`) ; `tests` = `npm test` complet |
+| `node scripts/ecarts.mjs --executer` (13 h 02 à 13 h 32, machine au repos) | 0 | **76 exigences acceptées sur 82 (6 reportées par Félix), 168 critères verts sur 195 (27 reportés par Félix), 0 écart d'écran** : tout le périmètre au vert. Toutes les suites à 0 sauf `contrat-ign` (code 1, sans message, 15 s) ; rejouée seule à 13 h 25 : 24/24 (passager, CT-104). `bord-v3` 1 138 s, `perf-v3`, `acces-v3`, `recette-v3`, `pare-feux-sabotage` à 0. Commit `e27b732` |
+| `node scripts/captures-v3.mjs --theme clair` et `--theme sombre` | 0 | `captures-phase-10/controle5-clair-*`, `controle5-sombre-*` : 8 écrans dont Grammage et l'ajout, 320, 390, 1 280 px (CT-90 tenu) |
+| Suites sans navigateur (relecteur code) | 0 | `journal-v3` 72/72, `presentation-v3` 105/105, `moteur-bord-v3` 211/211, `services-v3` 110/110, `journee-v3` 64/64 ; heure de Paris = `formatToParts` sur 200 006 instants |
+| Scènes d'écran (relecteur écrans, scripts hors du dépôt) | — | axe (`color-contrast`, `target-size`) : 0 violation sur 8 écrans, 320 et 390 px, deux thèmes ; aucun défilement horizontal ; un slogan ; « V2 » absent ; aucun #9E4E1C |
+| Recherche de l'heure réelle dans `tests/` | — | seul reste : T-PERF-07 (CT-96) ; `E2E_DATE=aujourdhui` et `perf-v3` voulus et documentés |
+
+Preuves d'écran : `captures-phase-10/controle5-preuve-*` (clair et foncé).
+
+### Défauts majeurs
+
+| N° | Défaut | Cahier des charges | Preuve attendue de la correction |
+| --- | --- | --- | --- |
+| CT-91 | **Carte en tempête, 320 px : la liste d'un groupe couvre des « ! » d'autres spots sans les nommer ni les masquer.** Liste de y 162 à 432 sur presque toute la carte ; Feunteun Aod, Goyen, Leydé, Trénaouret couverts, pastilles restées visibles dessous. La règle de CT-78 et CT-85 (danger couvert écrit dedans) ne vise que la bulle et le panneau (`carte.jsx:375`). VÉRIFIÉ (captures vues) | sécurité jamais cachée (CT-53, CT-78, CT-85) | ligne « Danger avéré aussi sous cette liste : … » ; test en tempête à 320 px, deux thèmes, au moins un cas trouvé, 0 écart |
+| CT-92 | **Carte en tempête, 320 px : la bulle descend sous la barre d'onglets.** 12 bulles sur 12 finissent entre y 547 et 605, barre à y 506 ; la ligne du danger couvert (Kermorvan, Landévennec) et le bouton « Fiche » sont sous la barre tant qu'on ne fait pas défiler. VÉRIFIÉ (capture vue) | C-25 ; sécurité jamais cachée ; AC-UX-03 | bas de la bulle au-dessus de la barre (ou bulle défilante, ligne du danger visible d'emblée) ; C-25 étendu à la tempête à 320 px, deux thèmes |
+| CT-93 | **Export « sans coordonnées » : positions encore exportées.** Chaîne JSON dans une note (`{"lat":48.12345,"lon":-4.65432}`), paramètres d'URL (`lat=…&lon=…`), tableau à trois valeurs (altitude), objet neutre à trois nombres ou à nombres en texte, objet à deux décimales (retiré en texte, gardé en objet), séparateurs `|`, `&`, « puis », « vers », degrés-minutes sans `°` ou sans `'`. VÉRIFIÉ (rejoué par la session : 4 fuites sur 4 ; `journal.js:304`, `:316`, `:318`) | aucune coordonnée personnelle exportée (CT-45, CT-81) | `journal-v3` couvre chaque forme, échoue avant, passe après ; une seule règle pour le texte et les objets |
+| CT-94 | **Preuve creuse : la bulle de la Carte (C-25, CT-66, CT-85).** `bord-v3.mjs:1513` : `if (!b) return null` sans compter les bulles ouvertes ; scène sans tempête, donc la vérification « danger caché sans être dit » ne voit jamais de « ! ». La moitié sécurité de CT-85 n'a aucune preuve positive (l'écran la tient à 390 px : `controle5-preuve-bulle-danger-ecrit-clair-390.png`). RELU | critère 2 ; critère 13 | nombre de bulles ouvertes affirmé ; scène en tempête où au moins un « ! » est couvert et nommé |
+| CT-95 | **Météo, texte à 200 %, 320 px, en tempête : la carte quitte le premier écran.** En-tête et alerte jusqu'à y 437, barre à y 488 : 51 px de carte, aucune pastille ; l'alerte couvre zoom et vue d'ensemble. Variante de CT-86 que la correction (temps calme) ne couvre pas. VÉRIFIÉ (relecteur, deux thèmes) | V3-029 (carte au premier écran) ; critère 4 | au moins une pastille et les commandes visibles à 200 % en tempête (alerte repliable ou sur une ligne) ; test deux thèmes |
+| CT-96 | **Un test dépend encore de la date du passage.** Bloc T-PERF-07 (`bord-v3.mjs:937`) : contexte ouvert sans `figer`, réponses calées sur `MAINTENANT` (23 déc.) ; dès le 26 déc. 2026 vers 11 h UTC, l'horloge réelle sort des prévisions simulées et Home change de contenu. RELU | critère 13 (aucune preuve selon l'heure) | `figer(ctx, MAINTENANT)` et recherche outillée : aucun `newContext` sans `figer` dans les suites d'écran (hors `perf-v3`, documenté) |
+
+### Défauts mineurs
+
+| N° | Défaut | Preuve |
+| --- | --- | --- |
+| CT-97 | Carte, texte à 200 %, 320 px : badges « +N » sur les pastilles voisines ; une pastille coupée par la barre d'onglets | VÉRIFIÉ (relecteur). `controle5-preuve-carte-texte200-*-320.png` |
+| CT-98 | Export : faux retraits, la note perd des heures ou des mesures (« 14.30 15.45 », « entre 10.25 et 12.75 », `{a:12.345,b:56.789}`) | VÉRIFIÉ (session : « 14.30 15.45 » → « (position retirée) ») |
+| CT-99 | Bulle d'un spot dont la météo n'est pas arrivée (anse du Loc'h, tempête) : « — » seul, sans « Météo inconnue : sécurité à vérifier » (la fiche le dit). Rien au vert | VÉRIFIÉ (relecteur). `controle5-preuve-bulle-meteo-inconnue-*-320.png` |
+| CT-100 | Même statut, deux mots : « Non vérifié » (cartes de Home), « À vérifier » (fiche) | VÉRIFIÉ (relecteur) |
+| CT-101 | Noms : « Pointe du Bendy » posé entre deux « ! » ; Baie du Kernic sans nom sur la Météo à 1 280 px (nommée sur la Carte) | VÉRIFIÉ (relecteur). `controle5-*-carte-390.png`, `controle5-sombre-meteo-1280.png` |
+| CT-102 | Compteur : « Tous 36 » sur la Carte des captures, 37 pastilles sur la Météo (Cap Coz) ; 37 aux passages à l'heure fixée. Ordre de chargement probable (INFÉRÉ) | test « compteur Carte = Météo » attendu |
+| CT-103 | Grammage : cadres de saisie au style du navigateur (hors Design System § 7) ; Journal : vide d'environ 60 px sous « Démarrer » face au prototype ; captures pleine page de Home prises avant les photos différées | VÉRIFIÉ (relecteur) |
+| CT-104 | Assertions sur des listes vides (CT-88 dans la scène hors ligne, T-SEC-01 par écran, AC-UX-03 sans compte des éléments mesurés) ; test CT-78 accepte un nom manquant dès que « autre » est écrit ; `contrat-ign` en échec une fois dans le registre, sans message (vert seul et en CI) | RELU (relecteur code) ; registre `e27b732` |
+
+### Corrigé par ce contrôle (mineur, sans risque, avec son test)
+
+| N° | Correction | Preuve |
+| --- | --- | --- |
+| CT-80 (reste) | Une rafale négative était dite « plus faible que le vent, écartée » ; elle compte désormais comme une heure sans rafale lue, comme pour le verdict de sécurité (`securite.js`, `valide`) | `presentation-v3` 106/106 ; 105/106 sans la correction. Commits `bd157a6`, `d4dc257` (fichiers publiés) |
+
+Conséquence : le code a changé après le registre exécuté ; le registre écrit (`35d43e7`) attend une nouvelle exécution, à faire une seule fois par la session de 18 h 01 après ses corrections. Le registre du code audité reste dans `e27b732`.
+
+### Corrections du 24 déc., 8 h 01, rejouées
+
+| N° | État | Comment |
+| --- | --- | --- |
+| CT-75 | tenu | CI verte sur `a02e4f6` et `7979910` (deux jobs `parcours`) ; `bord-v3` vert dans le registre |
+| CT-76, CT-77 | tenus | `acces-v3` et `bord-v3` (OFF-03) verts ; logique de l'avance d'horloge relue |
+| CT-78 | tenu | Météo 390 px, coup de vent 13 h–23 h, curseur 15 h : 14 panneaux couvrent un « ! », 14 le nomment, deux thèmes ; reste CT-104 (test) |
+| CT-79 | tenu | pied de la Carte : source et âge de la météo |
+| CT-80 | tenu | trous, `null`, `NaN`, chaînes, tableau vide ; reste corrigé ci-dessus |
+| CT-81, CT-82 | en partie | CT-93, CT-98 ; « poids … kg » tenu |
+| CT-83, CT-84 | tenus | reste CT-96 (T-PERF-07) ; `main.jsx:390` (heure de mise à jour affichée) lit encore l'horloge, sans effet sur un verdict |
+| CT-85 | en partie | écran tenu à 390 px ; preuve creuse (CT-94) ; 320 px en tempête : CT-92 |
+| CT-86 | en partie | CT-95, CT-97 |
+| CT-87 à CT-90 | tenus | CT-90 : captures Grammage et ajout faites |
+| Couleurs, slogan, « V2 », logo, mode BATEAU | tenus | `src/bateau` hors du diff ; bascule Shore / Offshore 48 px |
+
+### Les 13 critères
+
+| N° | Critère | Verdict | Raison |
+| --- | --- | --- | --- |
+| 1 | Exigences | OUI (code audité) | 76 sur 82, les 6 autres reportées par Félix ; à réexécuter après correction |
+| 2 | Tests d'acceptation | NON | preuve creuse CT-94 ; CT-104 |
+| 3 | Écrans | NON | 0 écart au registre ; CT-91, CT-92, CT-95, CT-97, CT-99 à CT-103. Aucun écart de structure avec le prototype pour Home, Carte, Météo, Profil |
+| 4 | Accessibilité | NON | axe : 0 violation ; CT-95, CT-97 (texte à 200 %) |
+| 5 | Performance | OUI | `perf-v3` vert dans le registre et en CI ; marges faibles (Home 2 468 ms pour 2 500 à 8 h 01) |
+| 6 | Sécurité | NON | CT-91, CT-92 (dangers couverts), CT-93 (positions exportées) ; aucune règle assouplie, aucune donnée inconnue au vert |
+| 7 | Indicateurs | OUI | suite verte |
+| 8 | Relecture indépendante | NON | faite ; 6 majeurs ouverts |
+| 9 | Rapport | NON | `PHASE-10.md` à refaire à la soumission |
+| 10 | Remarques de Félix | NON | décision du 24 déc. vers 10 h 40 (spot sans horaire de marée) pas encore construite ; les autres appliquées |
+| 11 | Icône | OUI | `marque` vert |
+| 12 | Couverture des spots | OUI | `couverture-v3`, `spots-v3` verts |
+| 13 | Règle de qualité | NON | CI verte, sabotage vert ; mais CT-94, CT-96 |
+
+### Non vérifié
+
+Services réels, marées face au SHOM, vrai fond de carte, téléphones réels, lecteur d'écran, Safari et Firefox, plein soleil, mode bateau au-delà des suites, Météo en coup de vent à 320 px (panneau), chaque spot groupé (échantillon).
+
+### Ordre de correction proposé (session de 18 h 01)
+
+1. Décision de Félix du 24 déc. vers 10 h 40 (règles communes sur la journée entière, anse du Loc'h), avec test. 2. CT-91, CT-92, CT-93 (sécurité), chacun avec un test en tempête à 320 px, deux thèmes. 3. CT-94, CT-96 (preuves). 4. CT-95. 5. Mineurs s'il reste du temps, sinon reportés en clair au rapport. 6. Registre exécuté une fois, CI verte sur le dernier commit, relecture par un agent séparé, puis soumission si les 13 critères sont prouvés ; sinon, rapport à Félix de ce qui reste. Estimation (INFÉRÉE) : le tout ne tient probablement pas en une session ; la session de 18 h 01 dira à Félix ce qui reste et le nombre de sessions nécessaires, sans en planifier.
 
 ## Contrôle n° 4 (18 déc. 2026, 14 h 01 à 15 h 45)
 
