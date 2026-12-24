@@ -173,6 +173,15 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
   t("T-EXP-01, PF-16 : export partagé : position avec « et », « lat … lon », suivie de « m » ou de « h », à deux décimales, ou sous des clés neutres { p, q } : retirée (CT-81)", !/48[.,]12|4[.,]65/.test(tx4) && ex4.sorties.every((x) => x.notes.includes("(position retirée)")) && /"vent":3/.test(tx4) && /m du phare/.test(tx4), tx4.slice(0, 500));
   const poids4 = ["Poids 1.250, 2.500 et 3.000 kg", "Prises : 3 bars (2.15, 3.40 kg)", "marée 4.35 m, coef 0.95", "Bar de 62.5 cm, 2.350 kg", "Sortie super, puis encore 1.250, 2.500 kg"], ex4b = J.exporter({ ...base, sorties: poids4.map((n, i) => ({ ...base.sorties[0], id: `p4-${i}`, notes: n })) }, { sansCoordonnees: true }, T0);
   t("T-EXP-01 : export partagé : une liste de poids reste entière ; un « s » ou un « e » d'un mot n'est jamais pris pour un hémisphère (CT-82)", ex4b.sorties.every((x, i) => x.notes === poids4[i]), JSON.stringify(ex4b.sorties.map((x) => x.notes)));
+  // Contrôle n° 5 (CT-93) : formes qui passaient encore ; une seule règle pour le texte, les tableaux et les objets. CT-98 : des heures restent des heures.
+  const notes5 = ['{"lat":48.12345,"lon":-4.65432}', "https://carte.example/?lat=48.12345&lon=-4.65432", "48.12345 | -4.65432", "48.12345 & -4.65432", "48.12345 puis -4.65432", "48.12345 vers -4.65432",
+    "48 07 24 N 4 39 15 W", "48 07.40 N, 004 39.25 W", "48°07.4 N 4°39.2 W"];
+  const obs5 = [{ alt: [48.12345, -4.65432, 12] }, { a: 48.12345, b: -4.65432, c: 12 }, { p: "48.12345", q: "-4.65432" }, { p: 48.12, q: -4.65, vent: 3 }];
+  const ex5 = J.exporter({ ...base, sorties: [...notes5.map((n, i) => ({ ...base.sorties[0], id: `n5-${i}`, notes: n })), ...obs5.map((o, i) => ({ ...base.sorties[0], id: `o5-${i}`, notes: "", conditions: { prevues: null, observees: o } }))] }, { sansCoordonnees: true }, T0), tx5 = JSON.stringify(ex5);
+  t("T-EXP-01, PF-16 : export partagé : position en JSON ou en adresse dans une note, avec « | », « & », « puis », « vers », en degrés-minutes sans « ° » ou sans « ' », dans un tableau à trois valeurs, un objet à trois nombres, en texte ou à deux décimales : retirée (CT-93)",
+    !/48[.,\s]*0?12|4[.,]65|4 39|004|48°|39[.,]2|48 07/.test(tx5) && ex5.sorties.slice(0, notes5.length).every((x) => x.notes.includes("(position retirée)")) && /"vent":3/.test(tx5) && /"c":12/.test(tx5), tx5.slice(0, 1600));
+  const garder5 = ["Arrivé 14.30, reparti 15.45", "basses mers 14.30 15.45", "vent 315° 12 nœuds", "Poids 1.250, 2.500 et 3.000 kg"], ex5b = J.exporter({ ...base, sorties: garder5.map((n, i) => ({ ...base.sorties[0], id: `g5-${i}`, notes: n })) }, { sansCoordonnees: true }, T0);
+  t("T-EXP-01 : export partagé : des heures (« 14.30 », « 15.45 »), une direction et une vitesse (« 315° 12 nœuds »), des poids restent entiers (CT-98)", ex5b.sorties.every((x, i) => x.notes === garder5[i]), JSON.stringify(ex5b.sorties.map((x) => x.notes)));
 }
 // ——— Migrations de schéma (OFF-04) ———
 {
