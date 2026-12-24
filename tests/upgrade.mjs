@@ -101,12 +101,15 @@ try {
   await page.evaluate(() => Promise.race([navigator.serviceWorker.getRegistration().then((r) => r?.update()), new Promise((r) => setTimeout(r, 15000))]));
   // Installé (cache de la nouvelle version rempli) puis activé (cache de l'ancienne supprimé) : attendre les deux.
   await page.waitForFunction(([b, o]) => caches.keys().then((ks) => ks.includes(`guide-bar-${b}`) && !ks.includes(`guide-bar-${o}`)), [newBuild, oldBuild], { timeout: 30000 }).catch(() => {});
-  await page.reload(); await waitText(page, READY);
+  // CT-105 : le rechargement attend ce dont la preuve a besoin (la page servie, puis son texte), pas l'événement « load » de toutes les ressources,
+  // que l'activation du nouveau service worker peut retenir sur une machine lente (CI rouge sur 6f0a099 : « page.reload: Timeout 30000ms »).
+  const recharger = async () => { await page.reload({ waitUntil: "commit", timeout: 60000 }); await waitText(page, READY, 45000); };
+  await recharger();
   // Une page encore servie par l'ancien service worker a pu recréer son cache : l'ouverture de page suivante, servie
   // par le nouveau, le supprime. On compte les ouvertures nécessaires (au plus trois tolérées).
   let opens = 1;
   while (opens < 4 && (await swCaches()).includes(`guide-bar-${oldBuild}`)) {
-    await page.waitForTimeout(1500); await page.reload(); await waitText(page, READY); opens++;
+    await page.waitForTimeout(1500); await recharger(); opens++;
     await page.waitForFunction((o) => caches.keys().then((ks) => !ks.includes(`guide-bar-${o}`)), oldBuild, { timeout: 5000 }).catch(() => {});
   }
   const isNew = await page.evaluate(() => !!document.querySelector('script[src="app.js"]') || !!document.documentElement.dataset.page);
