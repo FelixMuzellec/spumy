@@ -137,8 +137,10 @@ export function ventPendant(serie, c) {
   if (!v.every(fini)) return "vent inconnu";
   const a = A.noeuds(Math.min(...v)), b = A.noeuds(Math.max(...v));
   // Une rafale plus faible que le vent de la même heure est écartée et dite ; elle n'efface jamais la rafale forte lue à une autre heure (CT-60).
-  const ecartee = r.some((x, k) => fini(x) && x < v[k]), valides = r.filter((x, k) => fini(x) && x >= v[k]);
-  const rafales = ecartee ? (valides.length && r.every(fini) ? `rafales ${A.noeuds(Math.max(...valides))} (une rafale lue plus faible que le vent écartée)` : "rafale lue plus faible que le vent, écartée") : r.every(fini) ? `rafales ${A.noeuds(Math.max(...r))}` : "rafales inconnues";
+  // Une heure sans rafale lue ne fait pas disparaître la forte rafale d'une autre heure : elle est dite « au moins », avec l'heure manquante (CT-80).
+  const ecartees = r.filter((x, k) => fini(x) && x < v[k]).length, inconnues = r.filter((x) => !fini(x)).length, valides = r.filter((x, k) => fini(x) && x >= v[k]);
+  const notes = [...(inconnues ? [inconnues === 1 ? "une heure sans rafale lue" : `${inconnues} heures sans rafale lue`] : []), ...(ecartees && valides.length + inconnues ? [ecartees === 1 ? "une rafale lue plus faible que le vent écartée" : `${ecartees} rafales lues plus faibles que le vent écartées`] : [])];
+  const rafales = (valides.length ? `rafales ${inconnues ? "au moins " : ""}${A.noeuds(Math.max(...valides))}` : inconnues ? "rafales inconnues" : "rafale lue plus faible que le vent, écartée") + (notes.length ? ` (${notes.join(", ")})` : "");
   return `${a === b ? a : `${a} à ${b}`} nœuds${fini(d[m]) ? ` de ${A.cardinal(d[m])}` : ""}, ${rafales}`; // CT-60
 }
 /** Ciel en mots, d'après la part de ciel couvert et la pluie de l'heure. @param {{ nuages: number | null, pluie: number | null }} c */
