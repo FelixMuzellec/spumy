@@ -74,7 +74,7 @@ function largeurNom(nom) {
 /** Hauteur de la légende fermée et de l'attribution, selon la largeur de l'écran. @param {number} w @param {boolean} meteo */
 const basFerme = (w, meteo) => (meteo ? (w < 375 ? 134 : 110) : w < 375 ? 134 : w <= 480 ? 116 : 84); // Carte : source de la météo au pied, sur deux ou trois lignes (CT-79)
 /** Zones de la carte prises par l'en-tête, les boutons et la légende. @param {{ w: number, h: number }} t @param {HTMLElement | null} haut @param {number} basLegende @param {boolean} meteo @param {number} [sous] une pastille peut passer un peu sous le bord de l'en-tête quand on déplace la carte ; au cadrage, jamais (8) @returns {number[][]} */
-const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN) - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h], ...(hc < h ? [[0, hc, w, h]] : [])]; // `hc` : bas des boutons et de la partie vue (CT-86) ; dessous, rien n'est calé (CT-97, relecture séparée)
+const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN) - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h]]; // `hc` : bas des boutons (CT-86)
 
 const xy = (/** @type {{ x: number, y: number }} */ p) => ({ x: p.x, y: p.y });
 
@@ -305,9 +305,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const lg = /** @type {HTMLElement | null} */ (boite.current?.parentElement?.querySelector(".lg-btn") ?? null), lgHaut = lg ? taille.h - (lg.getBoundingClientRect().top - (boite.current?.getBoundingClientRect().top ?? 0)) : 0;
   const basLegende = lgHaut > 150 ? lgHaut : basFerme(taille.w, !!meteo);
   const couverts = taille.w ? zonesPrises({ w: taille.w, h: taille.h, hc: H(taille.h) }, haut.current, basLegende, !!meteo) : [];
-  // Bas de la partie vue de la carte : une pastille entière au-dessus de la barre d'onglets, jamais coupée par elle (CT-97).
-  const hautCarte = boite.current?.getBoundingClientRect().top ?? 0, basVu = taille.w ? Math.min(taille.h, basVisible(hautCarte) - hautCarte) : taille.h;
-  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && p.y + 24 <= basVu && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
+  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
   const dessinees = (/** @type {"tous" | "favorables" | "mine"} */ k) => (taille.w && m ? places[k].map(aEcran).filter(dansVue) : []);
   const visibles = dessinees(/** @type {any} */ (filtre));
   // Compteurs = spots dessinés dans la vue, membres des groupes compris (MAP-04), pour chaque filtre.
