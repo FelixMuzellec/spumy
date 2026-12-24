@@ -325,7 +325,7 @@
       "etat": "corrige",
       "test": [
         "tests/acces-v3.mjs",
-        "aucun texte coupé, aucun débordement sur les"
+        "aucun texte coupé, hors de l'écran ou hors de son cadre sur les"
       ]
     },
     {
@@ -514,6 +514,17 @@
         "tests/bord-v3.mjs",
         "« Fiche » sur un pied opaque, de bord à bord ; aucun texte ne se lit à travers ni autour (CT-67)"
       ]
+    },
+    {
+      "ecran": "Carte et Météo, noms des spots",
+      "largeur": "390 et 1280",
+      "reference": "CT-101 ; C-20 ; MAP-02",
+      "ecart": "« Pointe du Bendy » posé entre deux « ! » (390 px) ; Baie du Kernic sans nom sur la Météo à 1 280 px alors qu'elle est nommée sur la Carte (contrôle n° 5, mineur)",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/controle5-clair-carte-390.png",
+        "docs/rapports/v3/captures-phase-10/controle5-sombre-meteo-1280.png"
+      ],
+      "etat": "ouvert"
     }
   ]
 }
