@@ -53,7 +53,7 @@ export const REGLES = [
         aCompleter: { phase: 12, quoi: "chaque chiffre de l'application intégrée porte sa source et son heure" } },
     } },
   { id: "PF-03", titre: "Du général au spécifique : la carte au premier écran, puis le spot et sa note, puis la justification, puis le détail sourcé",
-    sources: ["CLAUDE.md « L'information va toujours du général au spécifique »", "V3-029"], portee: "produit",
+    sources: ["CLAUDE.md « L'information va toujours du général au spécifique »", "V3-029", "24 déc. 2026, 14 h 45"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "Carte : vue d'ensemble en colonne le long de la côte"]],
