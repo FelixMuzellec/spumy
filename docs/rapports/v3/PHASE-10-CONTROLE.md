@@ -97,6 +97,39 @@ Services réels, justesse des marées face au SHOM, vrai fond de carte, téléph
 
 1. CT-75 (CI verte, `atteindre` vérifié, cause trouvée), CT-77, CT-76 : sans eux, rien n'est prouvé. 2. CT-78, CT-81, CT-79. 3. CT-80. 4. Mineurs, dont CT-90 (captures Grammage). 5. Suite complète, registre exécuté, CI verte sur le dernier commit, puis vérification séparée. Chaque correction avec un test qui échoue sans elle, en clair et en foncé. Estimation (INFÉRÉE) : 1 session de correction, 1 de vérification séparée, puis la soumission.
 
+### Réponses (session de correction, 24 déc. 2026, 8 h 01)
+
+Commits `b50760b` (CT-81, CT-82), `1fc2176` (CT-80), `ab56a48` (heure fixée), `16010df` (le reste, avec les fichiers publiés de `bord-v3/`). Session qui corrige, sans contrôler son propre travail : la vérification séparée revient à la session de 13 h 01. Chaque correction a un test qui échoue sans elle (échec constaté avant la correction ou en retirant la correction), en clair et en foncé quand l'écran est en jeu. Services simulés.
+
+**Heure du passage fixée (CT-75, CT-77, CT-83).** Les suites d'écran partent d'un instant fixé (`tests/heure-v3.mjs`) : réponses simulées et horloge du navigateur ensemble. Par défaut le 23 déc. 2026 à 11 h 23 à Paris (heure du passage rouge de la CI) ; le job « aujourd'hui » de la CI : la date du jour à 21 h 40 (le soir) ; `SPUMY_HEURE=…` pour un autre instant (essais faits la nuit, le matin et le soir). `bord-v3`, `acces-v3`, `recette-v3` en dépendent ; `perf-v3` garde l'horloge réelle (l'horloge simulée de Playwright efface la mesure du premier affichage, FCP ; mesuré), avec des réponses simulées à la même heure. Les suites du moteur, des services et de la journée avaient déjà leurs dates fixées. Seul reste lié à la date, par principe : l'échéance des failles acceptées (délai de 7 jours).
+
+| N° | Cause et correction | Preuve |
+| --- | --- | --- |
+| CT-75 | **Cause trouvée** (reproduite à 11 h 23 et à 4 h, Paris) : Météo à 320 × 568 avec l'alerte de vent fort, toucher un groupe de 36 spots ouvre sa liste ; la tête du groupe change à l'arrivée de la météo, le groupe glisse sous l'en-tête, n'est plus dessiné, et sa liste se fermait : spots inaccessibles. La liste se prend désormais parmi tous les groupes du filtre. Second plantage de la CI (ligne 549, « undefined ») : à la vue d'ensemble, tous les spots peuvent être groupés ; le test cliquait une pastille seule inexistante, et un test de la fiche était sauté sans le dire. Les deux tests passent par les groupes et vérifient ce qu'ils touchent | `bord-v3` (CT-75, C-22), échoue sans la correction à l'heure fixée |
+| CT-77 | Cause : le test avançait l'horloge simulée pendant qu'une demande de météo était en cours ; son délai de 8 s expirait d'un coup. L'horloge n'avance plus qu'une fois les demandes finies ; la première relecture après une heure échoue exprès et la suivante, 5 min plus tard, doit aboutir (une relecture perdue par l'application ferait échouer le test) | `bord-v3` (OFF-03) |
+| CT-76 | Mesure au doigt : un bouton d'un `details` fermé n'est pas mesuré ; chaque écran est mesuré une seconde fois, tous ses `details` ouverts. Témoin : un bouton de 12 px caché dans un `details` fermé n'est compté que déplié. La mesure dépliée a trouvé un vrai défaut : bascule Shore / Offshore de la bande de Home à 44 px de large, passée à 48 px | `acces-v3` (AC-UX-03, témoin CT-76) |
+| CT-78 | Un « ! » que le panneau de la Météo couvre est écrit dans le panneau, avec son nom (« Danger avéré aussi sous ce panneau : … ») ; place du panneau prise sans son glissement d'entrée | `bord-v3` (CT-78, 390 px, deux thèmes, 9 cas) |
+| CT-81, CT-82 | Export « sans coordonnées » : positions écrites avec « et », « lat … lon », suivies de « m » ou de « h », à deux décimales, ou sous des clés neutres `{ p, q }` : retirées ; une suite de poids suivie d'une unité reste entière ; lettres d'hémisphère en capitale seulement, hors d'un mot | `journal-v3` |
+| CT-79 | Carte : le pied donne la source et l'âge de la météo des notes (« Notes : météo Open-Meteo (AROME), il y a 5 min · Fond : Plan IGN… ») ; légende et zones relevées d'autant | `bord-v3` (CT-79, trois largeurs, deux thèmes) |
+| CT-80 | Forte rafale et heure manquante : « rafales au moins 49 (une heure sans rafale lue, …) » ; sans rafale valide : « rafales inconnues » | `presentation-v3` |
+| CT-83 | Heure fixée (ci-dessus) : MAP-03 et le test de CT-59 ne dépendent plus du jour ni de l'heure | `bord-v3` |
+| CT-84 | `DangerVenir` lit l'heure de l'application (celle du calcul), plus l'horloge | `bord-v3` (CT-84, deux thèmes : horloge avancée sans recalcul, liste inchangée) |
+| CT-85 | Bulle de la Carte : pastilles et noms voisins qu'elle couvre masqués le temps qu'elle est ouverte ; un danger ainsi masqué est écrit dans la bulle | `bord-v3` (CT-66, CT-85) |
+| CT-86 | **En partie.** Texte doublé à 320 × 568 : les boutons (position, zoom, vue d'ensemble) se posent au bas de la partie vue, au-dessus de la barre d'onglets. La légende et le pied restent au bas de la carte, atteints en faisant défiler : montés eux aussi, ils ne laissaient qu'une pastille au premier écran (mesuré : Carte 2 sur 7, Météo 1 sur 4) | `acces-v3` (CT-86, deux thèmes) |
+| CT-87 | En-tête qui change de hauteur (alerte qui arrive) : relu avant l'affichage ; aucune pastille sous l'alerte pendant le recadrage | `bord-v3` (CT-87, relevé toutes les 40 ms, deux thèmes) |
+| CT-88 | Liste d'un groupe : une note en borne (« ≥ 20 ») dit sa raison à l'écran | `bord-v3` (CT-88, Carte et Météo, deux thèmes) |
+| CT-89 | Ordinateur, texte doublé : les filtres de la Carte passent à la ligne | `acces-v3` (CT-89, deux thèmes) |
+| CT-90 | `scripts/captures-v3.mjs` fait Grammage et l'ajout d'un spot ; un test vérifie que la série couvre chaque écran | `acces-v3` (CT-90) |
+| T-PERF-07 (trouvé ici, à l'heure fixée) | Photo en largeur dans le haut de Home : affichée par sa hauteur, plus large que l'écran ; la taille annoncée en tient compte, et l'AVIF de 1 200 px ne sert plus quand l'écran en demande plus | `bord-v3` (T-PERF-07) |
+
+**Mesures de la session** (machine de la session, 2 cœurs, services simulés). `bord-v3` à l'heure fixée : 495/495 ; `acces-v3` 127/127 ; `recette-v3` 44/44 ; `perf-v3` 41/41 seul (marges : premier affichage de Home 2 468 ms pour 2 500, inchangé, 2 464 avant ; fiche 180 ms de blocage pour 200, 294 avant à la même heure ; journée 172 ms) ; `journal-v3` 72/72, `presentation-v3` 105/105, `moteur-bord-v3` 211/211, `journee-v3` 64/64, `services-v3` 110/110, unitaires V2 (8 guides) verts ; heure de Paris calculée identique à `formatToParts` sur 300 000 instants tirés au hasard et aux changements d'heure.
+
+**Restes, à relire par le contrôle** :
+- CT-86 en partie (ci-dessus).
+- Sensibilité à la charge (INFÉRÉ) : avec deux ou trois suites lancées ensemble sur cette machine, MAP-03 à 320 px et T-MAP-01 (« 0 tuile ») une fois, OFF-03 et CT-55 une fois chacun le soir ; tous verts lancés seuls (MAP-03 : 12 passages ; OFF-03 et CT-55 le soir : 2 et 1). La CI lance une suite à la fois.
+- `perf-v3` reste à l'heure réelle (voir plus haut) : ses marges sont faibles ; la fiche et la journée ont été allégées, pas le premier affichage de Home.
+- Point « Carte l'après-midi avant un coup de vent » : toujours à soumettre à Félix (file des questions) ; rien construit.
+
 ---
 
 
