@@ -56,7 +56,7 @@ Preuves d'écran : `captures-phase-10/controle5-preuve-*` (clair et foncé).
 
 Conséquence : le code a changé après le registre exécuté ; le registre écrit (`35d43e7`) attend une nouvelle exécution, à faire une seule fois par la session de 18 h 01 après ses corrections. Le registre du code audité reste dans `e27b732`.
 
-### Correction faite à la demande de Félix pendant le contrôle (24 déc. 2026, 14 h 45 à 15 h 40)
+### Correction faite à la demande de Félix pendant le contrôle (24 déc. 2026, 14 h 45 à 17 h)
 
 Félix, 14 h 45 : « Fais au plus simple. Si un téléphone ne peut pas tout afficher. Réduis le nombre d'éléments, n'affiche pas le bandeau si le téléphone est trop petit » (journal). Fait dans cette session, après le contrôle, puis relu par un agent séparé qui ne l'a pas écrit.
 
@@ -67,7 +67,10 @@ Félix, 14 h 45 : « Fais au plus simple. Si un téléphone ne peut pas tout aff
 | CT-91 | Liste d'un groupe (Carte et Météo) : les « ! » d'autres spots qu'elle couvre sont masqués et nommés (« Danger avéré aussi sous cette liste : … »). Au passage, un défaut réel : sans spot choisi, chaque groupe était pris pour « le spot choisi » et jamais masqué | `bord-v3` CT-91 (320 × 568, deux thèmes) ; échec constaté sans la correction ; relecteur : Météo tenue aussi |
 | CT-94 | Preuve positive : les tests CT-91 et CT-92 comptent leurs cas (au moins un danger couvert et nommé) | idem |
 
-Restes trouvés par la relecture séparée : **CT-106 (majeur, antérieur)** : panneau de la Météo en paysage (bas à 452 px, barre à 328) et en texte doublé à 320 px (bas à 672, barre à 488) : la ligne Sécurité reste à l'écran, le reste se lit en faisant défiler ; même règle que la bulle attendue, avec test. **CT-107 (mineur)** : à 320 px, le nom du spot choisi est coupé par la bulle. Restent aussi CT-93, CT-96, CT-105 et les mineurs.
+| CT-106 (trouvé par la relecture séparée, antérieur) | Panneau de la Météo là où la carte dépasse la partie vue (paysage, texte doublé) : il s'arrête au-dessus de la barre d'onglets ; quand il ne reste presque plus de place, la ligne de sécurité passe avant le nom | `bord-v3` CT-106 (paysage, 320 × 568 et paysage en texte doublé, deux thèmes) ; échec constaté sans la correction |
+| Paysage en texte doublé (relecture séparée n° 2) | Bulle de bord à bord bornée par la barre d'onglets mesurée ; dangers et « Fiche » côte à côte sur le pied ; bulle remesurée quand la fenêtre change | `bord-v3` CT-92 (paysage en texte doublé, deux thèmes) |
+
+Deux relectures séparées (agent qui n'a pas écrit ce code) : la première a trouvé 375 × 667 et le paysage en défaut et CT-106 ; la seconde, le paysage en texte doublé ; tout corrigé et rejoué. Limite connue (INFÉRÉ acceptable) : en paysage avec le texte doublé, la bulle n'a que 124 px de haut ; le nom du spot y passe sous les dangers (il reste dans le nom lu de la bulle). **CT-107 (mineur)** : à 320 px, le nom du spot choisi est coupé par la bulle. **CT-108 (mineur)** : en paysage avec le texte doublé, le bouton « Couches » chevauche le champ de recherche. Restent aussi CT-93, CT-96, CT-105 et les mineurs CT-97 à CT-104.
 
 ### Corrections du 24 déc., 8 h 01, rejouées
 
