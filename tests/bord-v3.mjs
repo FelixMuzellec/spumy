@@ -1618,7 +1618,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     const r = await page.evaluate(() => { const L = document.querySelector(".liste-v3"); if (!L) return null; const b = L.getBoundingClientRect(), dit = L.querySelector(".pop6-caches")?.textContent ?? "", dans = new Set([...L.querySelectorAll(".ring[data-spot]")].map((e) => e.dataset.spot));
       const sous = [...document.querySelectorAll(".mk6 .ring")].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top; });
       const autres = sous.filter((e) => e.querySelector(".bang") && (e.dataset.spot ?? e.dataset.groupe).split("+").some((i) => !dans.has(i)));
-      return { n: autres.length, visibles: autres.filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.dataset.spot ?? e.dataset.groupe), dit, nomUn: autres.some((e) => { const nm = e.querySelector(".nm")?.textContent?.trim(); return !!nm && dit.includes(nm); }) }; });
+      // Noms lus dans l'étiquette pour l'aide technique (un spot : avant la première virgule ; un groupe : après « : »), pas dans l'étiquette visible,
+      // qui ne porte que la tête du groupe ; « et N autres » compte ceux qui ne sont pas nommés (CT-104).
+      const noms = (e) => { const a = e.getAttribute("aria-label") ?? ""; return (e.dataset.groupe ? (a.split(" : ")[1] ?? "").split(" ; ")[0].split(", ") : [a.split(", ")[0]]).map((x) => x.trim()).filter((x) => x.length > 3); };
+      const nommes = autres.filter((e) => noms(e).some((x) => dit.includes(x))).length, enPlus = Number(/et (\d+) autres?/.exec(dit)?.[1] ?? 0);
+      return { n: autres.length, visibles: autres.filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.dataset.spot ?? e.dataset.groupe), dit, nomUn: nommes > 0 && autres.length - nommes <= enPlus }; });
     t(`CT-91 Carte 320 × 568 en tempête, thème ${th} : la liste d'un groupe masque les « ! » d'autres spots qu'elle couvre et les nomme`, !!r && r.n > 0 && r.visibles.length === 0 && /^! Danger avéré aussi sous cette liste : /.test(r.dit) && r.nomUn && !erreurs.length, JSON.stringify(r) + erreurs.join());
     await ctx.close();
   }
