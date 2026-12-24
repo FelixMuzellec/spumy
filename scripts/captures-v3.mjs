@@ -57,7 +57,10 @@ for (const vue of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { w
   const { ctx, page } = await ouvrir(`${ORIGINE}/bord-v3/index.html`, vue);
   await page.click(".place6-f"); await page.click("text=Me géolocaliser");
   await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(400);
-  const cap = async (nom, plein = false) => { const f = `${PREFIXE}-${nom}-${vue.width}.png`; await page.screenshot({ path: path.join(OUT, f), fullPage: plein }); faites.push(f); };
+  // Pleine page : les photos différées (chargement paresseux) se chargent d'abord, défilées jusqu'à elles, puis la page revient en haut (contrôle n° 5, CT-103).
+  const photos = async () => { await page.evaluate(async () => { for (const i of document.querySelectorAll("img")) { i.loading = "eager"; } const h = document.documentElement.scrollHeight; for (let y = 0; y < h; y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+    await page.waitForFunction(() => [...document.querySelectorAll("img")].every((i) => i.complete), null, { timeout: 10000 }).catch(() => null); };
+  const cap = async (nom, plein = false) => { const f = `${PREFIXE}-${nom}-${vue.width}.png`; if (plein) await photos(); await page.screenshot({ path: path.join(OUT, f), fullPage: plein }); faites.push(f); };
   await cap("home"); if (vue.width === 390) await cap("home-entiere", true);
   const lien = await page.$("article.rc .rc-name a"); const href = await lien.getAttribute("href");
   // Chaque écran de l'application, Grammage et l'ajout d'un spot compris (CT-90 ; même liste que tests/acces-v3.mjs).
