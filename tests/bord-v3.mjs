@@ -1529,9 +1529,9 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir(PETIT, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(700);
   const id = await page.$eval(".mk6 .ring", (e) => (e.dataset.spot ?? e.dataset.groupe).split("+")[0]); await aller(page, "home", 150);
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; }); await page.waitForTimeout(300); await aller(page, `carte=${id}`, 900); await page.waitForSelector(".pop6.grande", { timeout: 8000 });
-  const r = await page.evaluate(() => { const p = document.querySelector(".pop6.grande"), pied = p.querySelector(".pop6-pied"), li = [...p.querySelectorAll("li")].find((x) => /sortie/.test(x.textContent));
+  const r = await page.evaluate(() => { const p = document.querySelector(".pop6.grande"), pied = p.querySelector(".pop6-pied"), li = [...p.querySelectorAll("li")].at(-1); // la ligne des sorties n'est plus dans la bulle en texte doublé (Félix, 24 déc. 2026 : moins d'éléments)
     if (!pied || !li) return { pied: !!pied, li: !!li };
-    p.scrollTop = 0; const b0 = pied.getBoundingClientRect(); p.scrollTop += li.getBoundingClientRect().top - b0.top + 6; // la ligne des sorties passe sous le pied
+    p.scrollTop = 0; const b0 = pied.getBoundingClientRect(); p.scrollTop += li.getBoundingClientRect().top - b0.top + 6; // la dernière ligne passe sous le pied
     const b = pied.getBoundingClientRect(), pts = [[b.left + 3, b.top + 3], [b.right - 3, b.top + 3], [b.left + 16, b.bottom - 3], [b.right - 16, b.bottom - 3], [b.left + b.width / 2, b.top + 3]];
     const qui = pts.map(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}.${e.className}` : "rien"; }), ok = pts.every(([x, y]) => document.elementFromPoint(x, y)?.closest(".pop6-pied") === pied), c = getComputedStyle(pied).backgroundColor, a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(c)?.[1];
     const q = p.getBoundingClientRect(); return { qui: ok ? [] : qui, pied: true, li: true, ok, opaque: a === undefined || Number(a) === 1, bas: Math.abs(b.bottom - q.bottom) <= 2, gauche: b.left <= q.left + 2, droite: b.right >= q.right - 2 }; });
@@ -1584,6 +1584,15 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
       const cmd = [...document.querySelectorAll('[aria-label="Zoomer"], [aria-label="Dézoomer"], [aria-label="Vue d\'ensemble"]')].every((e) => { const b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.bottom <= nav && !!x && (x === e || e.contains(x)); });
       return { haut: !!haut && getComputedStyle(haut).display !== "none", bas: !!bas && getComputedStyle(bas).display !== "none" && /vent|rafale/i.test(bas.textContent), basSousCarte: !!bas && bas.getBoundingClientRect().top >= document.querySelector(".mapwrap6").getBoundingClientRect().bottom - 1, pastilles, cmd, libre: Math.round(nav - top) }; });
     t(`CT-95 Météo ${quoi} en tempête, thème ${th} : bandeau de vent fort sous la carte, pas au-dessus ; des pastilles et les commandes au premier écran`, !m.haut && m.bas && m.basSousCarte && m.pastilles >= 2 && m.cmd && !erreurs.length, JSON.stringify(m) + erreurs.join());
+    await ctx.close();
+  }
+  // CT-106 : panneau d'un spot de la Météo là où la carte dépasse la partie vue (paysage, texte doublé) : au-dessus de la barre d'onglets, sécurité à l'écran.
+  for (const [quoi, vue, o] of /** @type {const} */ ([["paysage 844 × 390", { width: 844, height: 390 }, {}], ["320 × 568, texte doublé", PETIT, { grand: true }]])) {
+    const { ctx, page, erreurs } = await ouvrir(vue, { geo: true, scheme, hash: "#meteo", ...FORT, ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+    for (let k = 0; k < 6 && !(await page.$(".panel6")); k++) { await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector(".liste-v3 .ring[data-spot]") ?? document.querySelector(".mk6 .ring[data-spot]") ?? document.querySelector(".mk6 .ring"))?.click()); await page.waitForTimeout(800); }
+    const m = await page.evaluate(() => { const p = document.querySelector(".panel6"); if (!p) return null; const r = p.getBoundingClientRect(), nav = [...document.querySelectorAll("nav")].pop().getBoundingClientRect().top, s = document.querySelector(".p6-sec")?.getBoundingClientRect();
+      return { haut: Math.round(r.top), secH: s && [Math.round(s.top), Math.round(s.bottom)], bas: Math.round(r.bottom), limite: Math.round(Math.min(nav, innerHeight)), sec: !!s && s.top >= r.top && s.top + 16 <= Math.min(r.bottom, nav) }; }); // la ligne de sécurité commence à l'écran ; la suite se lit en faisant défiler le panneau
+    t(`CT-106 Météo ${quoi} en tempête, thème ${th} : le panneau d'un spot s'arrête au-dessus de la barre d'onglets, sa ligne de sécurité commence à l'écran`, !!m && m.bas <= m.limite + 0.5 && m.sec && !erreurs.length, JSON.stringify(m) + erreurs.join());
     await ctx.close();
   }
   // Écran assez grand (390 × 844) : rien ne change ; bandeau en haut de la Météo, bulle complète (distance et journal).

@@ -4,7 +4,7 @@
 // preuve. Chaque valeur a sa source et son heure ; une donnée absente est dite inconnue. Mise en page du prototype validé
 // (carte6.jsx Meteo, Panel, MeteoSections), données réelles.
 import { formateurDate } from "../../core/formateur.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ILLUSTRATION as IL } from "../../design/v3/tokens.js";
 import { lireVent } from "../../core/meteo/openmeteo.js";
 import { km } from "../../core/routage/routage.js";
@@ -83,8 +83,15 @@ function Panneau({ v, fermer, c, S, X, maree, nuit, versPourquoi, haut, caches =
     ["gauge", "Pression", c.pression == null ? "inconnue" : A.pression(c.pression, c.tendance), null],
     ["tide", "Marée", maree ? `${maree.sens}${maree.suivante ? `, ${maree.suivante}` : ""}` : "inconnue", null],
   ]);
+  // Carte plus haute que la partie vue (paysage, texte agrandi) : le panneau s'arrête au-dessus de la barre d'onglets et défile dans son cadre (contrôle n° 5, CT-106).
+  const moi = useRef(/** @type {HTMLElement | null} */ (null)), [bas, setBas] = useState(/** @type {number | null} */ (null));
+  useLayoutEffect(() => {
+    const cadre = /** @type {HTMLElement | null} */ (moi.current?.offsetParent ?? null); if (!cadre) return;
+    const nav = [...document.querySelectorAll("nav")].pop()?.getBoundingClientRect().top ?? innerHeight, c = cadre.getBoundingClientRect(), vu = Math.min(nav, innerHeight) - c.top;
+    const b = vu < c.height - 48 ? Math.round(c.height - vu + 8) : null; if (b !== bas) setBas(b);
+  });
   return (
-    <aside className="panel6" tabIndex={-1} style={{ width: PW, top: haut }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
+    <aside className="panel6" ref={moi} tabIndex={-1} style={{ width: PW, top: haut, ...(bas != null ? { bottom: bas } : {}) }} aria-label={`Conditions à ${v.nom}, à ${c.heure}`} onKeyDown={(e) => e.key === "Escape" && fermer()}>
       <div className="panel6-h"><b>{v.nom}</b><Pastille v={v} choisi={false} surChoix={() => {}} decor /></div>
       <p className="p6-sec"><Icon name="shield" size={17} /><span><b>Sécurité à {c.heure}</b> : {rs ? <>{rs.libelle.toLowerCase()}{rs.alerte && <b aria-hidden="true"> !</b>}<br /><span className="meta">{raison ?? rs.aide}</span></> : "inconnue"}</span></p>
       {caches.length > 0 && <p className="p6-caches"><b className="bang-lg" aria-hidden="true">!</b> Danger avéré aussi sous ce panneau : {caches.length > 3 ? `${caches.slice(0, 3).join(", ")} et ${caches.length - 3} autre${caches.length > 4 ? "s" : ""}` : caches.join(", ")}. Ferme le panneau pour les voir.</p>}
