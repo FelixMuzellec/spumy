@@ -54,7 +54,8 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
   await voir("première demande", {}, [/Demande d'autorisation du système/i, /accepter, ou toucher la puce/], async (x) => { await x.page.evaluate(() => { navigator.geolocation.getCurrentPosition = () => {}; }); await geolocaliser(x.page); await x.page.waitForTimeout(400); });
   await voir("indisponible", {}, [/Position indisponible/, /pas de signal/, /réessaie, ou saisis un lieu/], async (x) => { await x.page.evaluate(() => { navigator.geolocation.getCurrentPosition = (_, ko) => ko({ code: 2 }); }); await geolocaliser(x.page); await x.page.waitForTimeout(400); });
   await voir("recherche en échec", { panne: [/geocodage/] }, [/Aucun lieu trouvé/, /lieu inconnu, ou service injoignable/, /colle des coordonnées ou pose l'épingle/], async (x) => { await x.page.click(".place6-f"); await x.page.fill('[role="dialog"] input', "Brest"); await x.page.waitForSelector("text=Aucun lieu trouvé", { timeout: 20000 }); });
-  await voir("ancienne", {}, [/il y a \d+ min|il y a 1 h/, /Dernière position connue/, /position ancienne/, /actualiser/], async (x) => { await x.page.clock.install(); await x.page.reload(); await geolocaliser(x.page); await pret(x.page); await x.page.clock.runFor(21 * 6e4); await x.page.waitForTimeout(400); });
+  await voir("ancienne", {}, [/il y a \d+ min|il y a 1 h/, /Dernière position connue/, /position ancienne/, /actualiser/], async (x) => { await x.page.reload(); // horloge déjà posée par contexte() (heure du passage fixée)
+     await geolocaliser(x.page); await pret(x.page); await x.page.clock.runFor(21 * 6e4); await x.page.waitForTimeout(400); });
   const ko = etats.filter((e) => !e[1]);
   t("AC-P2-01, CR-04 : avec « refusée », les 9 états de position sont rendus avec quoi, pourquoi, que faire", ko.length === 0 && etats.length === 8, ko.map((e) => `${e[0]} : ${e[2]}`).join(" || "));
 }

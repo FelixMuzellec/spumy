@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { MAINTENANT, figer } from "./heure-v3.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
@@ -20,22 +21,25 @@ export function servir(cache = "no-store") {
   }).listen(0);
   return { s, origine: `http://127.0.0.1:${s.address().port}` };
 }
-const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
-const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 4], ["wind_gusts_10m", 6], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10.4], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, v]) => [`${k}_${m}`, plat(v)]))) } });
-const marine = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: plat(0.5), sea_surface_temperature: plat(11) } });
+/** Heures simulées : 24 h avant l'instant donné, puis 72 h après. @param {number} ms */
+const heuresDe = (ms) => { const H0 = Math.floor(ms / 3.6e6) * 3600 - 24 * 3600; return Array.from({ length: 96 }, (_, i) => H0 + i * 3600); };
+const prevision = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 4], ["wind_gusts_10m", 6], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10.4], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, v]) => [`${k}_${m}`, heures.map(() => v)]))) } });
+const marine = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: heures.map(() => 0.5), sea_surface_temperature: heures.map(() => 11) } });
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number), r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
 export const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
-/** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement). `vu(url)` reçoit chaque demande vers un tiers connu. */
+/** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement) ; `horloge: false` : horloge réelle du navigateur. `vu(url)` reçoit chaque demande vers un tiers connu. */
 export async function contexte(browser, origine, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.sansPermission ? {} : { permissions: ["geolocation"] }), geolocation: o.position ?? { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
-  const tiers = [], erreurs = [], demandes = [];
+  // Heure du passage fixée (CT-75, CT-83) ; `horloge: false` (mesures de vitesse : l'horloge simulée efface les mesures d'affichage du navigateur) : heure réelle,
+  // et les réponses simulées partent de cette heure-là, comme le navigateur.
+  const tiers = [], erreurs = [], demandes = [], heures = heuresDe(o.horloge === false ? Date.now() : MAINTENANT);
   await ctx.route((u) => u.origin !== origine, async (route) => {
     const u = route.request().url(); demandes.push(u);
     if (/open-meteo\.com/.test(u) && o.retardMs) await new Promise((r) => setTimeout(r, o.retardMs));
     if (o.panne?.some((/** @type {RegExp} */ r) => r.test(u))) return route.abort("failed"); // service en panne (CR-04)
-    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
-    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision(heures)) });
+    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine(heures)) });
     if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
     if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15, timeUnit: "minute", distanceUnit: "kilometer" } });
     if (u.startsWith("https://data.geopf.fr/wmts")) return route.fulfill({ body: TUILE, contentType: "image/png" });
@@ -43,6 +47,7 @@ export async function contexte(browser, origine, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest", type: "municipality" } }] } });
     tiers.push(u); return route.abort();
   });
+  if (o.horloge !== false) await figer(ctx);
   const page = await ctx.newPage(); if (o.grand) await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // texte doublé par le réglage du navigateur
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
