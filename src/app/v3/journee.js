@@ -99,7 +99,7 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs
   if (aVerifier) fav.pastille = { ...fav.pastille, alerte: true };
   return {
     id: spot.id, nom: spot.nom, lat: spot.lat, lon: spot.lon, etat, fav,
-    securite: A.securite(etat, { prudences: ev?.securite.prudences.length ?? 0, alerte: ev?.securite.signe === true }),
+    securite: A.securite(etat, { prudences: ev?.securite.prudences.length ?? 0, alerte: (ev ?? j.journee?.ev)?.securite.signe === true }), // sans créneau : la journée entière (Félix, 24 déc. 2026)
     confiance: A.confiance({ score: ev?.confiance.score ?? null, niveau: ev?.confiance.niveau ?? null }),
     fenetre: A.fenetre(j.resume.fenetre, j.creneaux.length ? (nonRec ? "aucun créneau recommandé ce jour-là" : null) : j.raison), raisons, trajet: A.trajet(trajet), trajetMin: trajet?.minutes ?? null, km: trajet?.km ?? null,
     aVerifier, favorable: A.estFavorable({ niveau, valeur: fav.nombre ?? f?.valeur ?? null, securite: etat, aVerifier }), groupe,

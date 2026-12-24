@@ -574,6 +574,10 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
     JSON.stringify(tempete.resume));
   t("SEC-01 : vigilance orange lue → « Non recommandé » ; temps calme → reste « à vérifier », sans danger inventé ; sans météo → rien de déduit", orange.resume.securite === "DANGER" && orange.journee?.ev.securite.raisons.some((r) => r.regle === "vigilance")
     && calme.journee === null && calme.resume.securite !== "DANGER" && calme.resume.aVerifier === true && sans.journee === null && sans.resume.securite !== "SAFE", `${orange.resume.securite} ${calme.resume.securite} ${sans.resume.securite}`);
+  const jaune = M.evaluerJournee(loch, jour, { ...ici, serie: serie(() => [4, 6, 250, 40]), vigilance: { lue: true, couleur: "jaune" } });
+  const f5 = M.evaluerJournee(loch, jour, { ...ici, serie: serie((x) => (x === Date.parse(`${jour}T10:00:00Z`) ? [8, 10, 250, 60] : [3, 4, 250, 40])) });
+  t("SEC-01 : vigilance jaune ou force 5 sur la journée : le spot reste « à vérifier » et la raison est dite (relecture séparée)", jaune.resume.securite === "CAUTION" && jaune.resume.lacunes.some((l) => /vigilance jaune/.test(l))
+    && f5.resume.securite === "CAUTION" && f5.resume.lacunes.some((l) => /force 5/.test(l)) && classer([jaune.resume]).aVerifier.some((x) => (x.id ?? x) === loch.id), JSON.stringify([jaune.resume.lacunes, f5.resume.lacunes]));
   const C = classer([tempete.resume]);
   t("SEC-01 : classé parmi les « Non recommandés », jamais proposé", C.nonRecommandes.some((x) => x.id === loch.id) && !C.top.length && !C.aVerifier.some((x) => (x.id ?? x) === loch.id), JSON.stringify(C.aVerifier));
   // La nuit, l'isolement et l'engagement demandent un créneau : ils ne s'appliquent pas à la journée entière (aucune règle inventée).

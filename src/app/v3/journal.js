@@ -297,14 +297,18 @@ export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCH
  * les tableaux et les objets (`paire`) : deux nombres qui tiennent dans une latitude et une longitude, à la précision d'une position ; plus les
  * degrés-minutes(-secondes) et « N48.123 W004.65 ». Jamais un poids ou une mesure (CT-45, CT-61, CT-62, CT-81, CT-93). @param {any} x @returns {any} */
 export const sansPositions = (x) => {
-  if (Array.isArray(x)) { const n = x.map(jeton); return paires(n).size ? RETIREE : x.map(sansPositions); } // un tableau qui contient une position (altitude comprise) part entier
-  if (typeof x === "string") return sansCouples(x.replace(DMS, RETIREE).replace(DM_SANS_SIGNE, RETIREE));
+  if (Array.isArray(x)) { const n = x.map(jeton); return paires(n).size ? RETIREE : x.map((v) => sansPositions(v)); } // un tableau qui contient une position (altitude comprise) part entier
+  if (typeof x === "string") { const t = decode(x); return sansCouples(t.replace(DMS, RETIREE).replace(DM_SANS_SIGNE, RETIREE)); }
   if (!x || typeof x !== "object") return x;
   const xy = "x" in x && "y" in x; // `x` et `y` ensemble : un point ; seuls, un autre sens (CT-61)
   // Nombres d'un objet sous des noms neutres (`{ p, q }`, `{ a, b, c }`), en nombre ou en texte : deux d'entre eux qui font une position partent (CT-81, CT-93).
   const neutres = Object.entries(x).filter(([k]) => !MESURE.test(k)), pris = new Set([...paires(neutres.map(([, v]) => jeton(v)))].map((i) => neutres[i][0]));
-  return Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k) && !(xy && (k === "x" || k === "y")) && !pris.has(k)).map(([k, v]) => [k, sansPositions(v)]));
+  return Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k) && !(xy && (k === "x" || k === "y")) && !pris.has(k)).map(([k, v]) => [k, MESURE.test(k) && Array.isArray(v) ? mesures(v) : sansPositions(v)]));
 };
+/** Série d'une mesure (`tailles`, `vent`) : seule la précision d'une position (trois décimales ou plus) la fait retirer ; « [52.25, 61.75] » reste (relecture séparée). @param {any[]} l */
+const mesures = (l) => (paires(l.map((v) => { const j = jeton(v); return j && j.dec >= 3 ? j : null; })).size ? RETIREE : l.map((v) => sansPositions(v)));
+/** Adresse copiée (`%C2%B0`, `%22`, `+`) lue en clair avant la recherche : une position encodée ne passe pas (relecture séparée). @param {string} t */
+const decode = (t) => { if (!/%[0-9A-F]{2}/i.test(t)) return t; try { return decodeURIComponent(t.replace(/\+/g, " ")); } catch { return t; } };
 const RETIREE = "(position retirée)";
 const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "loc", "bbox", "centre", "center", "point"]);
 /** Nom d'une mesure : jamais une position. */
@@ -316,7 +320,8 @@ const dansLeMonde = (/** @type {number} */ a, /** @type {number} */ b) => (Math.
 /** Nombre écrit (« -4,65432 ») : valeur, décimales, signe. @param {string} t @returns {Jeton} */
 const lu = (t) => { const d = t.replace("-", "").split(/[.,]/)[1] ?? ""; return { v: Number(t.replace(",", ".")), dec: d.length, signe: t.startsWith("-") }; };
 /** Valeur d'un tableau ou d'un objet : un nombre, ou un texte qui n'est qu'un nombre ; null sinon. @param {unknown} v @returns {Jeton | null} */
-const jeton = (v) => (typeof v === "number" && Number.isFinite(v) && !/e/i.test(String(v)) ? lu(String(v)) : typeof v === "string" && /^\s*-?\d+(?:[.,]\d+)?\s*$/.test(v) ? lu(v.trim()) : null);
+const jeton = (v) => { if (typeof v === "number") return Number.isFinite(v) && !/e/i.test(String(v)) ? lu(String(v)) : null;
+  const m = typeof v === "string" ? /^\s*[NSEOW]?\s*([-+]?\d+(?:[.,]\d+)?)\s*°?\s*[NSEOW]?\s*$/.exec(v) : null; return m ? lu(m[1].replace("+", "")) : null; }; // « 48.12345 N » aussi
 /** « 14.30 », « 15.45 » : deux heures, jamais une position (CT-98). @param {Jeton} a @param {Jeton} b */
 const heures = (a, b) => [a, b].every((x) => x.dec === 2 && !x.signe && x.v < 24 && Math.round((x.v % 1) * 100) < 60);
 /**
@@ -333,10 +338,10 @@ const paires = (l) => { const pris = /** @type {Set<number>} */ (new Set());
 const DMS = /\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*['′](?:\s*\d{1,2}(?:[.,]\d+)?\s*["″])?\s*[NSEOW]?|\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*[NSEOW](?![A-Za-zÀ-ÿ])/g;
 /** Degrés-minutes sans « ° », suivis d'un hémisphère en capitale : « 48 07 24 N », « 48 07.40N », « 48'07.4 N » (CT-93 ; jamais un « s » de mot, CT-82). */
 const DM_SANS_SIGNE = /(?<![\d.,])\d{1,3}[\s'′]+\d{1,2}(?:[.,]\d+)?(?:[\s'′"″]+\d{1,2}(?:[.,]\d+)?)?\s*["″]?\s*[NSEOW](?![A-Za-zÀ-ÿ])/g;
-const NOMBRE = /-?\d+(?:[.,]\d+)?/g, LETTRE = "A-Za-zÀ-ÿ";
-/** Entre deux nombres d'une position : signes et ponctuation (`|`, `&`, guillemets, accolades), « et », « puis », « vers », « lat », « lon », une lettre
+const NOMBRE = /[-+]?\d+(?:[.,]\d+)?/g, LETTRE = "A-Za-zÀ-ÿ";
+/** Entre deux nombres d'une position : signes et ponctuation (`|`, `&`, `+`, `~`, tirets, guillemets, accolades), « et », « puis », « vers », « lat », « lon », une lettre
  * d'hémisphère en capitale (jamais un « s » ou un « e » d'un mot, CT-82 ; CT-93). */
-const ENTRE = new RegExp(`^(?:[\\s;,/°:=|&"'{}()\\[\\]]|(?<![${LETTRE}])(?:et|and|puis|vers|to|lat|latitude|lon|lng|long|longitude)(?![${LETTRE}])|(?<![${LETTRE}])[NSEOW](?![${LETTRE}]))*$`, "i");
+const ENTRE = new RegExp(`^(?:[\\s;,/°:=|&"'{}()\\[\\]~+—–-]|(?<![${LETTRE}])(?:et|and|puis|vers|to|lat|latitude|lon|lng|long|longitude)(?![${LETTRE}])|(?<![${LETTRE}])[NSEOW](?![${LETTRE}]))*$`, "i");
 const UNITE = /^\s*°?\s*(?:kg|g|cm|mm|km|m|nœuds?|kn|°C|%|l|h|min|€)(?![A-Za-zÀ-ÿ])/i;
 /**
  * Positions écrites en clair dans un texte (CT-45, CT-61, CT-62, CT-81, CT-82, CT-93) : deux nombres à la suite, séparés seulement par des signes ou

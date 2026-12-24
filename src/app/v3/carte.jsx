@@ -142,7 +142,7 @@ function Bulle({ v, p, w, h, TOP, depart, cibleDe, aller, fermer, journal, cache
         <li><Icon name="pin" size={20} /><span className="num">{v.trajet}{d != null ? <><br /><span className="meta">{A.nombre(d, 1)} km à vol d'oiseau</span></> : null}</span></li>
         {!court && <li><span className="cnt num" aria-hidden="true">{j.sorties}</span><span>sortie{j.sorties > 1 ? "s" : ""} · {j.poissons} poisson{j.poissons > 1 ? "s" : ""}</span></li>}
         <li className="best6"><Icon name="clock" size={20} /><span>{/^\d/.test(v.fenetre) ? <>Meilleur moment<br /><b className="num">{v.fenetre}</b></> : v.fenetre}</span></li>
-        <li><Icon name="fish" size={20} /><span>{v.fav.texte}{v.sansMeteo ? <><br /><span className="meta">Météo inconnue : sécurité « à vérifier »</span></> : null}</span></li>
+        <li><Icon name="fish" size={20} /><span>{v.fav.texte}{v.sansMeteo && v.etat !== "DANGER" && v.etat !== "BLOCKED" ? <><br /><span className="meta">Météo inconnue : sécurité « à vérifier »</span></> : null}</span></li>
       </ul>
       {!court && !grand && dangers}
       {pied ? <div className="pop6-pied">{grand && (dangerAvere(v) || caches.length > 0) && <div className="pop6-pied-d">{dangers}</div>}<a className="btn small" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}>Fiche</a></div>

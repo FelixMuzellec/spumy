@@ -182,6 +182,11 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
     !/48[.,\s]*0?12|4[.,]65|4 39|004|48°|39[.,]2|48 07/.test(tx5) && ex5.sorties.slice(0, notes5.length).every((x) => x.notes.includes("(position retirée)")) && /"vent":3/.test(tx5) && /"c":12/.test(tx5), tx5.slice(0, 1600));
   const garder5 = ["Arrivé 14.30, reparti 15.45", "basses mers 14.30 15.45", "vent 315° 12 nœuds", "Poids 1.250, 2.500 et 3.000 kg"], ex5b = J.exporter({ ...base, sorties: garder5.map((n, i) => ({ ...base.sorties[0], id: `g5-${i}`, notes: n })) }, { sansCoordonnees: true }, T0);
   t("T-EXP-01 : export partagé : des heures (« 14.30 », « 15.45 »), une direction et une vitesse (« 315° 12 nœuds »), des poids restent entiers (CT-98)", ex5b.sorties.every((x, i) => x.notes === garder5[i]), JSON.stringify(ex5b.sorties.map((x) => x.notes)));
+  // Relecture séparée de CT-93 : adresse copiée encodée, tirets, « + », hémisphère dans une valeur ; une série de mesures à deux décimales reste.
+  const notes6 = ["https://www.google.com/maps/place/48%C2%B007'24.4%22N+4%C2%B039'15.6%22W", "48.12345 - 4.65432", "48.12345 — -4.65432", "+48.12345 +4.65432"];
+  const ex6 = J.exporter({ ...base, sorties: [...notes6.map((n, i) => ({ ...base.sorties[0], id: `n6-${i}`, notes: n })), { ...base.sorties[0], id: "o6", notes: "", conditions: { prevues: null, observees: { r: ["48.12345 N", "4.65432 W"], tailles: [52.25, 61.75], vent: [12.25, 14.75] } } }] }, { sansCoordonnees: true }, T0), tx6 = JSON.stringify(ex6);
+  t("T-EXP-01, PF-16 : export partagé : lien de carte encodé, tirets, « + », hémisphère dans une valeur : retirés ; séries de mesures à deux décimales gardées (relecture de CT-93)",
+    !/48[.,]12|4[.,]65|B007|039/.test(tx6) && ex6.sorties.slice(0, notes6.length).every((x) => x.notes.includes("(position retirée)")) && /"tailles":\[52\.25,61\.75\]/.test(tx6) && /"vent":\[12\.25,14\.75\]/.test(tx6), tx6.slice(0, 1400));
 }
 // ——— Migrations de schéma (OFF-04) ———
 {
