@@ -4,7 +4,7 @@ Cinq contrôles : le cinquième (24 déc. 2026, après-midi) est en tête ; le q
 
 ## Contrôle n° 5 (24 déc. 2026, 13 h 01 à 14 h)
 
-**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de la session de 8 h 01 tiennent (CT-75 à CT-90, voir le tableau), la CI est verte sur le dernier commit audité et le registre exécuté met au vert toutes les exigences et tous les critères du périmètre. Mais des scènes de tempête à 320 px, jamais éprouvées par les suites, montrent des dangers couverts sans être dits, et l'export « sans coordonnées » laisse encore passer des positions. Le contrôle trouve **0 bloquant, 6 majeurs, 8 mineurs**. Étape suivante : correction (session de 18 h 01), après la décision de Félix du 24 déc. vers 10 h 40 (spot sans horaire de marée).
+**Verdict : la phase 10 n'est pas prête à être soumise.** Les corrections de la session de 8 h 01 tiennent (CT-75 à CT-90, voir le tableau), la CI est verte sur le dernier commit audité et le registre exécuté met au vert toutes les exigences et tous les critères du périmètre. Mais des scènes de tempête à 320 px, jamais éprouvées par les suites, montrent des dangers couverts sans être dits, et l'export « sans coordonnées » laisse encore passer des positions. Le contrôle trouve **0 bloquant, 7 majeurs, 8 mineurs** ; la CI est rouge sur le dernier commit de la session (`6f0a099`, CT-105). Étape suivante : correction (session de 18 h 01), après la décision de Félix du 24 déc. vers 10 h 40 (spot sans horaire de marée).
 
 Session qui n'a rien corrigé avant ce contrôle ; code audité : `7979910`. Deux relecteurs séparés, sans les réponses de la session de 8 h 01 comme référence : code (moteur, présentation, journal, tests ; sans navigateur, 50 variantes d'export) ; écrans (8 écrans, 320, 390 et 1 280 px, clair et foncé, texte à 200 %, scènes de tempête et de coup de vent l'après-midi, heure fixée). La session a revu les deux bloquants annoncés par le relecteur des écrans (captures vues : classés majeurs, comme CT-78, car le danger reste dit ailleurs et revient à la fermeture) et rejoué l'export (`VÉRIFIÉ`). Services simulés : aucun service réel.
 
@@ -13,6 +13,7 @@ Session qui n'a rien corrigé avant ce contrôle ; code audité : `7979910`. Deu
 | Commande | Code | Résultat |
 | --- | --- | --- |
 | `npm run -s environnement` | 0 | prêt ; réseau IGN ouvert |
+| CI sur `6f0a099` (après la correction et la décision des chevrons) | **rouge** | `parcours (fixe)` : `test:upgrade` 2/3 (CT-105) ; les 7 autres contrôles verts |
 | CI sur `7979910` | verte | 8 contrôles sur 8 (`tests`, `parcours (fixe)`, `parcours (aujourdhui)`, `statique`, `ecrans`, `collecte`, `contrat`, `ign`) ; `tests` = `npm test` complet |
 | `node scripts/ecarts.mjs --executer` (13 h 02 à 13 h 32, machine au repos) | 0 | **76 exigences acceptées sur 82 (6 reportées par Félix), 168 critères verts sur 195 (27 reportés par Félix), 0 écart d'écran** : tout le périmètre au vert. Toutes les suites à 0 sauf `contrat-ign` (code 1, sans message, 15 s) ; rejouée seule à 13 h 25 : 24/24 (passager, CT-104). `bord-v3` 1 138 s, `perf-v3`, `acces-v3`, `recette-v3`, `pare-feux-sabotage` à 0. Commit `e27b732` |
 | `node scripts/captures-v3.mjs --theme clair` et `--theme sombre` | 0 | `captures-phase-10/controle5-clair-*`, `controle5-sombre-*` : 8 écrans dont Grammage et l'ajout, 320, 390, 1 280 px (CT-90 tenu) |
@@ -31,6 +32,7 @@ Preuves d'écran : `captures-phase-10/controle5-preuve-*` (clair et foncé).
 | CT-93 | **Export « sans coordonnées » : positions encore exportées.** Chaîne JSON dans une note (`{"lat":48.12345,"lon":-4.65432}`), paramètres d'URL (`lat=…&lon=…`), tableau à trois valeurs (altitude), objet neutre à trois nombres ou à nombres en texte, objet à deux décimales (retiré en texte, gardé en objet), séparateurs `|`, `&`, « puis », « vers », degrés-minutes sans `°` ou sans `'`. VÉRIFIÉ (rejoué par la session : 4 fuites sur 4 ; `journal.js:304`, `:316`, `:318`) | aucune coordonnée personnelle exportée (CT-45, CT-81) | `journal-v3` couvre chaque forme, échoue avant, passe après ; une seule règle pour le texte et les objets |
 | CT-94 | **Preuve creuse : la bulle de la Carte (C-25, CT-66, CT-85).** `bord-v3.mjs:1513` : `if (!b) return null` sans compter les bulles ouvertes ; scène sans tempête, donc la vérification « danger caché sans être dit » ne voit jamais de « ! ». La moitié sécurité de CT-85 n'a aucune preuve positive (l'écran la tient à 390 px : `controle5-preuve-bulle-danger-ecrit-clair-390.png`). RELU | critère 2 ; critère 13 | nombre de bulles ouvertes affirmé ; scène en tempête où au moins un « ! » est couvert et nommé |
 | CT-95 | **Météo, texte à 200 %, 320 px, en tempête : la carte quitte le premier écran.** En-tête et alerte jusqu'à y 437, barre à y 488 : 51 px de carte, aucune pastille ; l'alerte couvre zoom et vue d'ensemble. Variante de CT-86 que la correction (temps calme) ne couvre pas. VÉRIFIÉ (relecteur, deux thèmes) | V3-029 (carte au premier écran) ; critère 4 | au moins une pastille et les commandes visibles à 200 % en tempête (alerte repliable ou sur une ligne) ; test deux thèmes |
+| CT-105 | **CI rouge sur `6f0a099` (dernier commit du contrôle) : `test:upgrade` interrompu, « page.reload: Timeout 30000ms exceeded » (job `parcours (fixe)`, 2/3, 13 h 36 UTC) ; `tests` le suit.** `bord-v3` 498/498, `recette-v3`, `acces-v3`, `perf-v3` verts avant lui dans le même job ; `parcours (aujourdhui)` vert. Rejoué ici trois fois, `E2E_DATE=fixe` : 12/12 chaque fois. Deuxième rechargement trop long du jour (déjà vu au registre de 8 h 01). Cause INCONNUE : le rechargement attend probablement la page entière pendant que le nouveau service worker s'installe (INFÉRÉ) ; le changement de `bd157a6` ne touche que le texte des rafales. VÉRIFIÉ (journal de la CI) | critère 13 ; T-UPG | cause trouvée, rechargement qui attend ce qu'il doit attendre, CI verte sur le dernier commit, sans relancer le job pour la faire passer |
 | CT-96 | **Un test dépend encore de la date du passage.** Bloc T-PERF-07 (`bord-v3.mjs:937`) : contexte ouvert sans `figer`, réponses calées sur `MAINTENANT` (23 déc.) ; dès le 26 déc. 2026 vers 11 h UTC, l'horloge réelle sort des prévisions simulées et Home change de contenu. RELU | critère 13 (aucune preuve selon l'heure) | `figer(ctx, MAINTENANT)` et recherche outillée : aucun `newContext` sans `figer` dans les suites d'écran (hors `perf-v3`, documenté) |
 
 ### Défauts mineurs
@@ -81,12 +83,12 @@ Conséquence : le code a changé après le registre exécuté ; le registre écr
 | 5 | Performance | OUI | `perf-v3` vert dans le registre et en CI ; marges faibles (Home 2 468 ms pour 2 500 à 8 h 01) |
 | 6 | Sécurité | NON | CT-91, CT-92 (dangers couverts), CT-93 (positions exportées) ; aucune règle assouplie, aucune donnée inconnue au vert |
 | 7 | Indicateurs | OUI | suite verte |
-| 8 | Relecture indépendante | NON | faite ; 6 majeurs ouverts |
+| 8 | Relecture indépendante | NON | faite ; 7 majeurs ouverts |
 | 9 | Rapport | NON | `PHASE-10.md` à refaire à la soumission |
 | 10 | Remarques de Félix | NON | décision du 24 déc. vers 10 h 40 (spot sans horaire de marée) pas encore construite ; les autres appliquées |
 | 11 | Icône | OUI | `marque` vert |
 | 12 | Couverture des spots | OUI | `couverture-v3`, `spots-v3` verts |
-| 13 | Règle de qualité | NON | CI verte, sabotage vert ; mais CT-94, CT-96 |
+| 13 | Règle de qualité | NON | CI verte sur `7979910`, rouge sur `6f0a099` (CT-105) ; sabotage 63/63 ; CT-94, CT-96 |
 
 ### Non vérifié
 
@@ -94,7 +96,7 @@ Services réels, marées face au SHOM, vrai fond de carte, téléphones réels, 
 
 ### Ordre de correction proposé (session de 18 h 01)
 
-1. Décision de Félix du 24 déc. vers 10 h 40 (règles communes sur la journée entière, anse du Loc'h), avec test. 2. CT-91, CT-92, CT-93 (sécurité), chacun avec un test en tempête à 320 px, deux thèmes. 3. CT-94, CT-96 (preuves). 4. CT-95. 5. Mineurs s'il reste du temps, sinon reportés en clair au rapport. 6. Registre exécuté une fois, CI verte sur le dernier commit, relecture par un agent séparé, puis soumission si les 13 critères sont prouvés ; sinon, rapport à Félix de ce qui reste. Estimation (INFÉRÉE) : le tout ne tient probablement pas en une session ; la session de 18 h 01 dira à Félix ce qui reste et le nombre de sessions nécessaires, sans en planifier.
+1. Décision de Félix du 24 déc. vers 10 h 40 (règles communes sur la journée entière, anse du Loc'h), avec test. 2. CT-91, CT-92, CT-93 (sécurité), chacun avec un test en tempête à 320 px, deux thèmes. 3. CT-105 (CI), CT-94, CT-96 (preuves). 4. CT-95. 5. Mineurs s'il reste du temps, sinon reportés en clair au rapport. 6. Registre exécuté une fois, CI verte sur le dernier commit, relecture par un agent séparé, puis soumission si les 13 critères sont prouvés ; sinon, rapport à Félix de ce qui reste. Estimation (INFÉRÉE) : le tout ne tient probablement pas en une session ; la session de 18 h 01 dira à Félix ce qui reste et le nombre de sessions nécessaires, sans en planifier.
 
 ## Contrôle n° 4 (18 déc. 2026, 14 h 01 à 15 h 45)
 
