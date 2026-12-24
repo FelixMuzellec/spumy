@@ -1513,7 +1513,9 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     await page.evaluate((x) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${x}"]`)?.click(), id); if (!await page.waitForSelector(".panel6", { timeout: 3000 }).catch(() => null)) { await vue0m(); continue; } await page.waitForTimeout(300);
     const r = await page.evaluate((x) => { const p = document.querySelector(".panel6").getBoundingClientRect(), dit = document.querySelector(".p6-caches")?.textContent ?? "";
       const sous = [...document.querySelectorAll(".mk6 .ring")].filter((e) => e.querySelector(".bang") && e.dataset.spot !== x).filter((e) => { const b = e.getBoundingClientRect(); return b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top; });
-      return { n: sous.length, manque: sous.filter((e) => !(e.getAttribute("aria-label") ?? "").split(/[:,]/).some((nom) => nom.trim().length > 3 && dit.includes(nom.trim())) && !/autre/.test(dit)).map((e) => (e.getAttribute("aria-label") ?? "").slice(0, 60)) }; }, id);
+      // CT-104 : un nom manquant n'est admis que dans le compte « et N autres » du panneau, jamais dès que le mot « autre » est écrit.
+      const autres = Number(/et (\d+) autres?/.exec(dit)?.[1] ?? 0), manque = sous.filter((e) => !(e.getAttribute("aria-label") ?? "").split(/[:,]/).some((nom) => nom.trim().length > 3 && dit.includes(nom.trim()))).map((e) => (e.getAttribute("aria-label") ?? "").slice(0, 60));
+      return { n: sous.length, manque: manque.length > autres ? manque : [] }; }, id);
     if (r.n) { cas.push(id); if (r.manque.length) ko.push(`${id} : ${r.manque.join(" ; ")}`); if (CAP && cas.length === 1) await page.screenshot({ path: path.join(CAP, `ct78-panneau-danger-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); }
     await vue0m();
   }
