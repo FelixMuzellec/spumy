@@ -168,6 +168,11 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
   const mesures = JSON.stringify(J.exporter({ ...base, sorties: [{ ...base.sorties[0], conditions: { prevues: null, observees: { tailles: [1.1, 0.57], houles: [0.07, 1.15] } } }] }, { sansCoordonnees: true }, T0));
   t("T-EXP-01 : export partagé : deux mesures à une ou deux décimales restent des mesures, jamais prises pour une position (relecture de CT-61)", /"tailles":\[1\.1,0\.57\]/.test(mesures) && /"houles":\[0\.07,1\.15\]/.test(mesures), mesures.slice(0, 400));
   t("T-EXP-01, PF-16 : export partagé : aucune position, même glissée dans les conditions d'une sortie (CT-45)", !/48\.1|-4\.6/.test(ex) && /"vent":3/.test(ex) && /"climat":"doux"/.test(ex) && /Au \(position retirée\), derrière la roche/.test(ex));
+  // Contrôle n° 4 : positions écrites autrement dans une note (CT-81) ; « s » et « e » d'un mot pris pour des hémisphères (CT-82).
+  const notes4 = ["48.12345 et -4.65432", "lat 48.12345 lon -4.65432", "48.12345, -4.65432 m du phare", "48,12345 -4,65432 h", "48.12, -4.65"], ex4 = J.exporter({ ...base, sorties: notes4.map((n, i) => ({ ...base.sorties[0], id: `n4-${i}`, notes: n, conditions: { prevues: null, observees: i === 0 ? { p: 48.12345, q: -4.65432, vent: 3 } : null } })) }, { sansCoordonnees: true }, T0), tx4 = JSON.stringify(ex4);
+  t("T-EXP-01, PF-16 : export partagé : position avec « et », « lat … lon », suivie de « m » ou de « h », à deux décimales, ou sous des clés neutres { p, q } : retirée (CT-81)", !/48[.,]12|4[.,]65/.test(tx4) && ex4.sorties.every((x) => x.notes.includes("(position retirée)")) && /"vent":3/.test(tx4) && /m du phare/.test(tx4), tx4.slice(0, 500));
+  const poids4 = ["Poids 1.250, 2.500 et 3.000 kg", "Prises : 3 bars (2.15, 3.40 kg)", "marée 4.35 m, coef 0.95", "Bar de 62.5 cm, 2.350 kg", "Sortie super, puis encore 1.250, 2.500 kg"], ex4b = J.exporter({ ...base, sorties: poids4.map((n, i) => ({ ...base.sorties[0], id: `p4-${i}`, notes: n })) }, { sansCoordonnees: true }, T0);
+  t("T-EXP-01 : export partagé : une liste de poids reste entière ; un « s » ou un « e » d'un mot n'est jamais pris pour un hémisphère (CT-82)", ex4b.sorties.every((x, i) => x.notes === poids4[i]), JSON.stringify(ex4b.sorties.map((x) => x.notes)));
 }
 // ——— Migrations de schéma (OFF-04) ———
 {

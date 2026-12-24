@@ -297,23 +297,50 @@ export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCH
  * qui tient dans une latitude et une longitude, degrés-minutes-secondes, « N48.123 W004.65 »), et jamais un poids ou une mesure (CT-45, CT-61, CT-62). @param {any} x @returns {any} */
 export const sansPositions = (x) => {
   if (Array.isArray(x)) return couple(x) ? RETIREE : x.map(sansPositions);
-  if (typeof x === "string") return x.replace(DMS, RETIREE).replace(COUPLE, RETIREE);
+  if (typeof x === "string") return sansCouples(x.replace(DMS, RETIREE));
   if (!x || typeof x !== "object") return x;
   const xy = "x" in x && "y" in x; // `x` et `y` ensemble : un point ; seuls, un autre sens (CT-61)
-  return Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k) && !(xy && (k === "x" || k === "y"))).map(([k, v]) => [k, sansPositions(v)]));
+  // Deux nombres seuls dans un objet, sous des noms neutres (`{ p, q }`), qui tiennent dans une latitude et une longitude : un point (CT-81).
+  const nombres = Object.entries(x).filter(([k, v]) => typeof v === "number" && !MESURE.test(k)), point = nombres.length === 2 && couple(nombres.map(([, v]) => v));
+  return Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k) && !(xy && (k === "x" || k === "y")) && !(point && nombres.some(([n]) => n === k))).map(([k, v]) => [k, sansPositions(v)]));
 };
 const RETIREE = "(position retirée)";
 const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "loc", "bbox", "centre", "center", "point"]);
+/** Nom d'une mesure : jamais une position. */
+const MESURE = /poids|weight|taille|size|longueur|length|kg|cm|mm|effort|vent|wind|rafale|gust|houle|wave|coef|temp|eau|air|pression|pressure|nombre|count|duree|durée|minute|note|multipl|prix|price/i;
 /** Nom de champ qui porte une position, seul ou composé (`start_lat`, `latDeg`). @param {string} k */
 const dePosition = (k) => k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-zàâéèêîôûç]+/).some((m) => MOTS_POSITION.has(m));
 /** Trois décimales ou plus : la précision d'une position, jamais celle d'un compte. @param {unknown} n */
 const fin = (n) => typeof n === "number" && Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) > 1e-6; // 1.1 * 100 = 110.00000000000001 : deux décimales, pas trois
 /** Deux nombres fins qui tiennent dans une latitude et une longitude, dans un sens ou dans l'autre. @param {any[]} l */
-const couple = (l) => l.length === 2 && fin(l[0]) && fin(l[1]) && ((Math.abs(l[0]) <= 90 && Math.abs(l[1]) <= 180) || (Math.abs(l[1]) <= 90 && Math.abs(l[0]) <= 180));
-/** Deux nombres à trois décimales ou plus à la suite, lettres d'hémisphère comprises ; jamais suivis d'une unité (« 0,800 / 1,200 kg »). */
-const COUPLE = /(?:[NS]\s*)?-?\d{1,2}[.,]\d{3,}(?!\d)\s*°?\s*[NS]?\s*[;,/ ]\s*[EOW]?\s*-?\d{1,3}[.,]\d{2,}(?!\d)(?:\s*°)?(?:\s*[EOW])?(?!\s*(?:kg|g|cm|mm|km|m|nœuds?|kn|°C|%|l|h|min)\b)/gi;
+const couple = (l) => l.length === 2 && fin(l[0]) && fin(l[1]) && dansLeMonde(l[0], l[1]);
+const dansLeMonde = (/** @type {number} */ a, /** @type {number} */ b) => (Math.abs(a) <= 90 && Math.abs(b) <= 180) || (Math.abs(b) <= 90 && Math.abs(a) <= 180);
 /** Degrés, minutes et secondes : « 48°07'24"N », « 4° 39′ W ». */
 const DMS = /\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*['′](?:\s*\d{1,2}(?:[.,]\d+)?\s*["″])?\s*[NSEOW]?/gi;
+const NOMBRE = /-?\d+(?:[.,]\d+)?/g, LETTRE = "A-Za-zÀ-ÿ";
+/** Entre deux nombres d'une position : séparateurs, « et », « lon », lettres d'hémisphère en capitale (jamais un « s » ou un « e » d'un mot, CT-82). */
+const ENTRE = new RegExp(`^(?:[\\s;,/°:=]|(?<![${LETTRE}])(?:et|and|lon|lng|long|longitude)(?![${LETTRE}])|(?<![${LETTRE}])[NSEOW](?![${LETTRE}]))*$`, "i");
+const UNITE = /^\s*°?\s*(?:kg|g|cm|mm|km|m|nœuds?|kn|°C|%|l|h|min|€)(?![A-Za-zÀ-ÿ])/i;
+/**
+ * Positions écrites en clair dans un texte (CT-45, CT-61, CT-62, CT-81, CT-82) : deux nombres à la suite, séparés seulement par des signes, « et »,
+ * « lon » ou une lettre d'hémisphère en capitale, qui tiennent dans une latitude et une longitude, avec trois décimales ou plus (environ 100 m),
+ * ou deux (environ 1 km) dès que l'un dépasse 10. Une suite de nombres suivie d'une unité (« 1.250, 2.500 et 3.000 kg ») est une mesure, sauf à
+ * quatre décimales ou plus, la précision d'une position (« 48.12345, -4.65432 m du phare »). @param {string} texte
+ */
+const sansCouples = (texte) => {
+  const n = [...texte.matchAll(NOMBRE)].map((m) => { const [e, d = ""] = m[0].replace("-", "").split(/[.,]/); return { s: /** @type {number} */ (m.index), e: /** @type {number} */ (m.index) + m[0].length, v: Number(m[0].replace(",", ".")), dec: d.length, ent: e.length }; });
+  const lie = (/** @type {number} */ i) => i + 1 < n.length && ENTRE.test(texte.slice(n[i].e, n[i + 1].s)) && !UNITE.test(texte.slice(n[i].e, n[i + 1].s)) && texte.slice(n[i].e, n[i + 1].s).length <= 20;
+  const paire = (/** @type {any} */ a, /** @type {any} */ b) => a.dec >= 2 && b.dec >= 2 && (Math.min(a.dec, b.dec) >= 3 || Math.max(Math.abs(a.v), Math.abs(b.v)) >= 10) && dansLeMonde(a.v, b.v);
+  /** @type {[number, number][]} */ const retirer = [];
+  for (let i = 0; i < n.length; ) {
+    let j = i; while (lie(j)) j++; // suite de nombres liés, de i à j
+    const suite = n.slice(i, j + 1), mesure = suite.length > 1 && UNITE.test(texte.slice(n[j].e)) && Math.max(...suite.map((x) => x.dec)) <= 3;
+    if (!mesure) for (let k = 0; k + 1 < suite.length; ) { const a = suite[k], b = suite[k + 1];
+      if (paire(a, b)) { let s = a.s, e = b.e; const avant = /(?:^|[^A-Za-zÀ-ÿ])([NS]\s?)$/.exec(texte.slice(0, s)); if (avant) s -= avant[1].length; const apres = /^\s?°?\s?(?:[EOW](?![A-Za-zÀ-ÿ]))?/.exec(texte.slice(e)); if (apres) e += apres[0].trimEnd().length; retirer.push([s, e]); k += 2; } else k++; }
+    i = j + 1;
+  }
+  return retirer.reverse().reduce((t, [s, e]) => t.slice(0, s) + RETIREE + t.slice(e), texte);
+};
 
 /** Lecture d'un fichier d'export ; erreur en clair. @param {string} texte */
 export function lireExport(texte) {
