@@ -1391,6 +1391,26 @@ for (const [nom, vue] of /** @type {any} */ ([["320 × 568", PETIT], ["390 × 84
   t("SEC-01 : tempête partout : aucun spot à 1 h de route ne reste sans sa météo, donc sans son danger", !/vent inconnu/i.test(tx) && (await page.$$eval("article.rc", (l) => l.map((e) => e.textContent))).every((x) => /Fenêtre non déterminable/.test(x)), tx.slice(0, 900)); await ctx.close();
 }
 
+// Spot sans fenêtre de marée documentée (anse du Loc'h), coup de vent : les règles de sécurité communes, lues sur la journée entière, le disent
+// « Non recommandé » sur Home, la Carte et sa fiche, avec la raison ; sa Favorabilité reste « Fenêtre non déterminable » (Félix, 24 déc. 2026, vers 10 h 40).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const nom = scheme === "dark" ? "foncé" : "clair", id = "anseduloch";
+  let { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, tempete: () => true }); await geolocaliser(page); await page.waitForSelector(".home6 .sect", { timeout: 20000 });
+  await page.waitForFunction(() => /Non recommandés \(\d+\)/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => null);
+  const home = await page.evaluate((n) => { const d = [...document.querySelectorAll("details")].find((x) => /Non recommandés/.test(x.textContent)); if (d) d.open = true; const li = d && [...d.querySelectorAll("li, a, button, article")].find((x) => x.textContent.includes(n)); return li ? li.closest("li, article")?.textContent ?? li.textContent : null; }, NOMS[id]);
+  t(`SEC-01 Home ${nom} : anse du Loc'h sans fenêtre, en tempête : dans « Non recommandés », avec la raison du vent`, !!home && /force \d|vent/i.test(home), String(home));
+  await aller(page, "carte", 600); await page.waitForSelector(".mk6 .ring", { timeout: 20000 });
+  const k = await atteindre(page, id); if (k >= 0) { await page.evaluate((x) => document.querySelector(`:is(.mk6, .liste-v3) .ring[data-spot="${x}"]`).click(), id); await page.waitForSelector(".pop6", { timeout: 5000 }).catch(() => null); }
+  const bulle = await page.evaluate(() => document.querySelector(".pop6")?.textContent ?? null);
+  const bang = await page.evaluate((x) => !!document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.closest(".mk6")?.querySelector(".bang"), id);
+  t(`SEC-01 Carte ${nom} : sa pastille porte « ! » et sa bulle dit « Non recommandé » et la raison`, k >= 0 && bang && /Non recommandé/.test(bulle ?? "") && /vent|force/i.test(bulle ?? ""), JSON.stringify({ k, bang, bulle }));
+  await ctx.close();
+  ({ ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: `#spot=${id}`, tempete: () => true }));
+  await page.waitForFunction(() => /Non recommandé/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => null); const f = await texte(page);
+  t(`SEC-01 fiche ${nom} : « Non recommandé », la raison du vent, et « Fenêtre non déterminable » (aucun créneau inventé)`, /Non recommandé/.test(f) && /force \d/i.test(f) && /Fenêtre non déterminable/.test(f) && !/\b\d\d:\d\d–\d\d:\d\d\b/.test(f.split("Fenêtre non déterminable")[0].slice(-200)), f.slice(0, 700));
+  t(`SEC-01 Loc'h ${nom} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });

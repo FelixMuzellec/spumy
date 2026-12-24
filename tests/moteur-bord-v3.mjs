@@ -556,5 +556,29 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   }
 }
 
+// ——— Spot sans créneau : sécurité commune sur la journée entière (Félix, 24 déc. 2026, vers 10 h 40) ———
+{
+  const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), R = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  const loch = lireFiche(JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches/anseduloch.json"), "utf8"))), jour = "2026-12-23";
+  const serie = (/** @type {(h: number) => number[]} */ f) => { const d = Date.parse(`${jour}T00:00:00Z`) - 24 * 36e5, h = Array.from({ length: 72 }, (_, i) => d + i * 36e5);
+    const rep = () => ({ latitude: loch.lat, longitude: loch.lon, hourly: { time: h.map((x) => x / 1000), ...Object.fromEntries(["wind_speed_10m", "wind_gusts_10m", "wind_direction_10m", "cloud_cover"].map((c, j) => [c, h.map((x) => f(x)[j])])) } });
+    return serieOpenMeteo({ principal: rep(), second: rep(), marine: { latitude: loch.lat, longitude: loch.lon, hourly: { time: h.map((x) => x / 1000), wave_height: h.map(() => 0.3), sea_surface_temperature: h.map(() => 12) } }, poste: loch, recupereLe: Date.parse(`${jour}T05:00:00Z`) }); };
+  const ici = { registre: R, maintenantMs: Date.parse(`${jour}T06:00:00Z`), trajetMin: 30, trajetVerifie: true };
+  // Coup de vent à 16 h UTC seulement (17 h à Paris) : la journée entière le voit, même loin de tout créneau.
+  const tempete = M.evaluerJournee(loch, jour, { ...ici, serie: serie((x) => (x === Date.parse(`${jour}T16:00:00Z`) ? [16, 25, 250, 90] : [4, 6, 250, 40])) });
+  const calme = M.evaluerJournee(loch, jour, { ...ici, serie: serie(() => [4, 6, 250, 40]) });
+  const orange = M.evaluerJournee(loch, jour, { ...ici, serie: serie(() => [4, 6, 250, 40]), vigilance: { lue: true, couleur: "orange" } });
+  const sans = M.evaluerJournee(loch, jour, { ...ici, serie: null });
+  t("SEC-01 : anse du Loc'h sans fenêtre documentée : coup de vent d'une heure → « Non recommandé » sur la journée, raison du vent, Favorabilité « Fenêtre non déterminable »",
+    loch.fenetres.length === 0 && tempete.creneaux.length === 0 && tempete.resume.securite === "DANGER" && tempete.journee?.ev.securite.raisons.some((r) => r.regle === "vent" && r.etat === "DANGER" && /17:00/.test(r.texte)) && /^Fenêtre non déterminable/.test(tempete.resume.lacunes[0]) && tempete.resume.fav === null,
+    JSON.stringify(tempete.resume));
+  t("SEC-01 : vigilance orange lue → « Non recommandé » ; temps calme → reste « à vérifier », sans danger inventé ; sans météo → rien de déduit", orange.resume.securite === "DANGER" && orange.journee?.ev.securite.raisons.some((r) => r.regle === "vigilance")
+    && calme.journee === null && calme.resume.securite !== "DANGER" && calme.resume.aVerifier === true && sans.journee === null && sans.resume.securite !== "SAFE", `${orange.resume.securite} ${calme.resume.securite} ${sans.resume.securite}`);
+  const C = classer([tempete.resume]);
+  t("SEC-01 : classé parmi les « Non recommandés », jamais proposé", C.nonRecommandes.some((x) => x.id === loch.id) && !C.top.length && !C.aVerifier.some((x) => (x.id ?? x) === loch.id), JSON.stringify(C.aVerifier));
+  // La nuit, l'isolement et l'engagement demandent un créneau : ils ne s'appliquent pas à la journée entière (aucune règle inventée).
+  t("SEC-01 : journée entière : seules les règles communes (fermeture, vent, prévision, houle, vigilance)", tempete.journee?.ev.securite.raisons.every((r) => ["fermeture", "vent", "direction", "prevision", "houle", "vigilance"].includes(r.regle)), tempete.journee?.ev.securite.raisons.map((r) => r.regle).join());
+}
+
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

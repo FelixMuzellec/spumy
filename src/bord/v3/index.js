@@ -14,7 +14,8 @@ import { favorabilite, forceBeaufort } from "./favorabilite.js";
 import { accesFermeLe, entreesFiche } from "./fiche.js";
 import { meteoCreneau } from "./meteo.js";
 import { EAU_CHAUDE_C } from "./parametres.js";
-import { securite } from "./securite.js";
+import { regleFermeture, regleHoule, reglePrevision, regleVent, regleVigilance, securite } from "./securite.js";
+import { msAtLocal } from "../../core/maree.js";
 
 export * from "./parametres.js";
 export { securiteHeure } from "./heure.js";
@@ -145,7 +146,29 @@ export function evaluerJournee(spot, dateISO, o) {
     return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, raccourci: c.raccourci, debutMs: c.debutMs, finMs: c.finMs, debutDec: c.debutDec, finDec: c.finDec, ev: evaluerCreneau(entree) };
   });
   const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true || accesFermeLe(spot, dateISO) });
-  return { creneaux: evalues, resume: evalues.length ? resume : { ...resume, lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison, termine };
+  // Sans fenêtre documentée (pas « toutes passées ») : la sécurité commune sur la journée entière (Félix, 24 déc. 2026).
+  const journee = jour.creneaux.length ? null : dangerJournee(spot, dateISO, o);
+  if (evalues.length) return { creneaux: evalues, resume, raison, termine, journee };
+  return { creneaux: evalues, resume: { ...resume, ...(journee ? { securite: journee.ev.securite.etat } : {}), lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison, termine, journee };
+}
+
+/** Règles de sécurité communes à tous les spots, lisibles sans créneau : fermeture, vent et rafales, âge de la prévision, houle, vigilance. */
+const REGLES_JOURNEE = [regleFermeture, regleVent, reglePrevision, regleHoule, regleVigilance];
+
+/**
+ * Spot sans créneau (aucune fenêtre de marée documentée) : les règles de sécurité communes lues sur la journée entière, de minuit à minuit à
+ * Paris (Félix, 24 déc. 2026, vers 10 h 40). Seul un danger avéré compte : il rend le spot « Non recommandé », avec sa raison ; sa Favorabilité
+ * reste « Fenêtre non déterminable » et aucune règle n'est assouplie. null : pas de météo, ou aucun danger avéré sur la journée.
+ * @param {import("./fiche.js").SpotV3} spot @param {string} dateISO
+ * @param {{ serie: import("./meteo.js").Serie | null, maintenantMs: number, vigilance?: Creneau["vigilance"], vigilanceDe?: (c: { debutMs: number, finMs: number }) => Creneau["vigilance"] }} o
+ * @returns {CreneauEvalue | null}
+ */
+export function dangerJournee(spot, dateISO, o) {
+  if (!o.serie) return null;
+  const debutMs = msAtLocal(dateISO, 0), finMs = msAtLocal(dateISO, 24), jour = { debutMs, finMs };
+  const s = securite({ ...entreesFiche(spot), ...meteoCreneau(o.serie, debutMs, finMs, o.maintenantMs, forceBeaufort), vigilance: o.vigilanceDe ? o.vigilanceDe(jour) : o.vigilance }, REGLES_JOURNEE);
+  if (s.etat !== "DANGER" && s.etat !== "BLOCKED") return null;
+  return /** @type {CreneauEvalue} */ (/** @type {unknown} */ ({ creneau: "journée", journee: true, debutMs, finMs, debutDec: 0, finDec: 24, raccourci: false, ev: { securite: s, favorabilite: null, confiance: null, affichage: "non recommandé" } }));
 }
 
 /** Heure décimale en « HH:MM » (heure de Paris, au-delà de 24 h ramenée sur le jour suivant). @param {number} dec */

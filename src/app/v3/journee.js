@@ -84,7 +84,8 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs
   const etat = /** @type {Etat} */ (j.resume.securite);
   const criteres = ev ? A.criteresInconnus(ev.favorabilite.criteres) : [];
   const nonRec = etat === "DANGER" || etat === "BLOCKED" || groupe === "nonRecommande";
-  const raisonsNR = nonRec ? raisonsDuSpot(j.creneaux, etat, maintenantMs) : [];
+  // Spot sans créneau : ses raisons viennent de la journée entière (Félix, 24 déc. 2026), jamais d'un créneau inventé.
+  const raisonsNR = nonRec ? raisonsDuSpot(j.creneaux.length || !j.journee ? j.creneaux : [j.journee], etat, maintenantMs) : [];
   const raisons = nonRec ? raisonsNR : j.resume.lacunes.map((l) => A.raisonAVerifier(l, { criteresInconnus: criteres }));
   const niveau = A.niveauPublication({ affichage: nonRec ? "non recommandé" : ev?.affichage ?? "aucune", horsPlage: j.resume.horsPlage, securite: etat });
   // Note ajustée par tes sorties (AE-04 : un seul chiffre, sans libellé) : seulement pour une note publiée en nombre ; la
