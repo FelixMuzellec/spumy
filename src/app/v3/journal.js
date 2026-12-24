@@ -307,8 +307,8 @@ export const sansPositions = (x) => {
 };
 /** Série d'une mesure (`tailles`, `vent`) : seule la précision d'une position (trois décimales ou plus) la fait retirer ; « [52.25, 61.75] » reste (relecture séparée). @param {any[]} l */
 const mesures = (l) => (paires(l.map((v) => { const j = jeton(v); return j && j.dec >= 3 ? j : null; })).size ? RETIREE : l.map((v) => sansPositions(v)));
-/** Adresse copiée (`%C2%B0`, `%22`, `+`) lue en clair avant la recherche : une position encodée ne passe pas (relecture séparée). @param {string} t */
-const decode = (t) => { if (!/%[0-9A-F]{2}/i.test(t)) return t; try { return decodeURIComponent(t.replace(/\+/g, " ")); } catch { return t; } };
+/** Adresse copiée (`%C2%B0`, `%22`, `+`), une adresse seulement (« 50%20 ok » reste tel quel), lue en clair avant la recherche : une position encodée ne passe pas (relecture séparée). @param {string} t */
+const decode = (t) => { if (!/:\/\/|%C2%B0|%22|%2C/i.test(t)) return t; try { return decodeURIComponent(t.replace(/\+/g, " ")); } catch { return t; } };
 const RETIREE = "(position retirée)";
 const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "loc", "bbox", "centre", "center", "point"]);
 /** Nom d'une mesure : jamais une position. */

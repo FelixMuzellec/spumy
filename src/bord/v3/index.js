@@ -149,7 +149,7 @@ export function evaluerJournee(spot, dateISO, o) {
   // Sans fenêtre documentée (pas « toutes passées ») : la sécurité commune sur la journée entière (Félix, 24 déc. 2026).
   const journee = jour.creneaux.length ? null : dangerJournee(spot, dateISO, o);
   if (evalues.length) return { creneaux: evalues, resume, raison, termine, journee };
-  const prudence = journee?.ev.securite.etat === "CAUTION" ? journee.ev.securite.raisons.filter((r) => r.etat === "CAUTION" && !r.inconnue).map((r) => r.texte) : [];
+  const prudence = journee && journee.ev.securite.etat !== "DANGER" && journee.ev.securite.etat !== "BLOCKED" ? journee.ev.securite.raisons.filter((r) => r.etat === "CAUTION" && !r.inconnue).map((r) => r.texte) : [];
   return { creneaux: evalues, resume: { ...resume, ...(journee ? { securite: journee.ev.securite.etat } : {}), lacunes: [`Fenêtre non déterminable : ${raison}`, ...prudence] }, raison, termine, journee };
 }
 
@@ -172,9 +172,9 @@ export function dangerJournee(spot, dateISO, o) {
   // Un danger avéré, ou une condition qui appelle la prudence (force 5, vigilance jaune : relecture séparée) : dite, jamais tue. Une donnée inconnue seule ne change rien.
   const dit = s.etat === "DANGER" || s.etat === "BLOCKED" || s.raisons.some((r) => r.etat === "CAUTION" && !r.inconnue);
   if (!dit) return null;
-  const etat = s.etat === "DANGER" || s.etat === "BLOCKED" ? s.etat : "CAUTION";
+  const etat = s.etat; // le pire l'emporte : une inconnue (INSUFFICIENT_DATA) reste au-dessus de la prudence (relecture séparée)
   return /** @type {CreneauEvalue} */ (/** @type {unknown} */ ({ creneau: "journée", journee: true, debutMs, finMs, debutDec: 0, finDec: 24, raccourci: false,
-    ev: { securite: { ...s, etat }, favorabilite: null, confiance: null, affichage: etat === "CAUTION" ? "aucune" : "non recommandé" } }));
+    ev: { securite: { ...s, etat }, favorabilite: null, confiance: null, affichage: etat === "DANGER" || etat === "BLOCKED" ? "non recommandé" : "aucune" } }));
 }
 
 /** Heure décimale en « HH:MM » (heure de Paris, au-delà de 24 h ramenée sur le jour suivant). @param {number} dec */
