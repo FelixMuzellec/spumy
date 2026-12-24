@@ -288,6 +288,9 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const fenetre = { debutMs: Date.parse("2026-12-17T08:30:00Z"), debutDec: 9.5, finDec: 11.5 }, avecTrou = (r) => ventPendant({ t: serie.t, principal: { vent: Array(10).fill(9), rafales: r, dir: Array(10).fill(315) } }, fenetre);
   const v1 = avecTrou([0, 0, 3, null, 25, 25, 0, 0, 0, 0]), v2 = avecTrou([0, 0, 25, null, 26, 25, 0, 0, 0, 0]), v3 = avecTrou([0, 0, 3, null, null, 3, 0, 0, 0, 0]);
   t("T-CMP-01, SEC-01 : forte rafale lue et une heure sans rafale : « au moins », l'heure manquante et l'écart dits ; sans rafale valide, « inconnues » (CT-80)", v1 === `${A.noeuds(9)} nœuds de NO, rafales au moins ${A.noeuds(25)} (une heure sans rafale lue, une rafale lue plus faible que le vent écartée)` && v2 === `${A.noeuds(9)} nœuds de NO, rafales au moins ${A.noeuds(26)} (une heure sans rafale lue)` && v3 === `${A.noeuds(9)} nœuds de NO, rafales inconnues (2 heures sans rafale lue, 2 rafales lues plus faibles que le vent écartées)`, `${v1} | ${v2} | ${v3}`);
+  // Contrôle n° 5 : une rafale négative est une heure sans rafale lue (même règle que securite.js), jamais « plus faible que le vent ».
+  const v4 = avecTrou([0, 0, 25, -5, 26, 25, 0, 0, 0, 0]);
+  t("T-CMP-01, SEC-01 : rafale négative dite « sans rafale lue », la plus forte gardée (contrôle n° 5)", v4 === `${A.noeuds(9)} nœuds de NO, rafales au moins ${A.noeuds(26)} (une heure sans rafale lue)`, v4);
   t("T-AFF-08 : tempête aux heures connues, autres heures absentes : dit en clair", A.raisonAVerifier("force 10 (heures connues) [28.0 m/s, 01:00]") === "Vent ou rafales de force 10 (54 nœuds) à 01:00 ; d'autres heures manquent");
 }
 
