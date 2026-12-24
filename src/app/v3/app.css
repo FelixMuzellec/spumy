@@ -254,6 +254,9 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .lien-v3 { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .horsligne6 svg { flex: none; }
 @media (max-height: 640px) and (max-width: 1023px) { .ctl6 > .ctlb:first-child { display: none; } .ctl6 { bottom: 12px; } }   /* petit écran : la position se change par le champ du haut, les boutons ne montent pas sous les messages */
+/* Paysage d'un téléphone : « Couches » (aucune donnée à montrer) s'efface et le zoom se couche sur une ligne : les boutons ne montent plus jusqu'au champ
+   de position ni aux filtres, même en texte doublé (Félix, 24 déc. 2026 : « réduis le nombre d'éléments » ; contrôle n° 5, CT-108). */
+@media (max-height: 480px) and (max-width: 1023px) { .ctl6 > .ctlb { display: none; } .ctl6 .ctlg { flex-direction: row; } .ctl6 .ctlg button + button { border-top: 0; border-left: 1px solid var(--v6-line); } }
 @media (max-width: 1023px) {   /* panneau ouvert : la source du vent et du fond reste lisible sous lui, sur toute la largeur */
   .page-meteo .panel6 { bottom: 48px; }
   .page-meteo .mapwrap6:has(.panel6) .attrib { right: 12px; }

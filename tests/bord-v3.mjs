@@ -1431,6 +1431,15 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   if (CAP) await page.screenshot({ path: path.join(CAP, `grammage-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); await ctx.close();
 }
 
+// Paysage d'un téléphone, texte normal et doublé, deux thèmes : aucun bouton de la carte ne chevauche le champ de position ni les filtres (CT-108).
+for (const [grand, scheme] of /** @type {const} */ ([[true, "light"], [true, "dark"], [false, "light"]])) {
+  const { ctx, page } = await ouvrir({ width: 844, height: 390 }, { geo: true, scheme, hash: "#carte", grand }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForTimeout(600);
+  const r = await page.evaluate(() => { const box = (e) => e.getBoundingClientRect(), haut = [...document.querySelectorAll(".place6, .place6-f, .chips6, .chip")].filter((e) => box(e).width > 0).map(box);
+    const btns = [...document.querySelectorAll(".ctl6 button")].filter((e) => getComputedStyle(e).display !== "none" && box(e).width > 0);
+    return { n: btns.length, haut: haut.length, chevauche: btns.filter((b) => haut.some((h) => { const x = box(b); return x.left < h.right && x.right > h.left && x.top < h.bottom && x.bottom > h.top; })).map((b) => b.getAttribute("aria-label")) }; });
+  t(`CT-108 Carte paysage 844 × 390, texte ${grand ? "doublé" : "normal"}, thème ${scheme === "light" ? "clair" : "foncé"} : aucun bouton sur le champ de position ni sur les filtres`, r.n >= 3 && r.haut > 0 && r.chevauche.length === 0, JSON.stringify(r)); await ctx.close();
+}
+
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });
