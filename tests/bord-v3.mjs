@@ -1440,6 +1440,21 @@ for (const [grand, scheme] of /** @type {const} */ ([[true, "light"], [true, "da
   t(`CT-108 Carte paysage 844 × 390, texte ${grand ? "doublé" : "normal"}, thème ${scheme === "light" ? "clair" : "foncé"} : aucun bouton sur le champ de position ni sur les filtres`, r.n >= 3 && r.haut > 0 && r.chevauche.length === 0, JSON.stringify(r)); await ctx.close();
 }
 
+// 320 px, deux thèmes : bulle ouverte, l'étiquette du spot choisi n'est jamais coupée par la bulle : visible en entier, ou effacée (son nom est le titre de la bulle) (CT-107).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(600);
+  const ids = await page.$$eval(".mk6 .ring[data-spot]", (l) => l.map((e) => e.dataset.spot).slice(0, 6)), coupes = [];
+  let vus = 0;
+  for (const id of ids) {
+    await page.evaluate((x) => document.querySelector(`.mk6 .ring[data-spot="${x}"]`)?.click(), id); if (!await page.waitForSelector(".pop6:not(.liste-v3)", { timeout: 3000 }).catch(() => null)) continue; await page.waitForTimeout(250);
+    const r = await page.evaluate((x) => { const nm = document.querySelector(`.mk6 .ring[data-spot="${x}"] > .nm`), b = document.querySelector(".pop6:not(.liste-v3)").getBoundingClientRect(); if (!nm) return { sans: true };
+      const n = nm.getBoundingClientRect(), vu = getComputedStyle(nm).visibility !== "hidden"; return { vu, coupe: vu && n.left < b.right && n.right > b.left && n.top < b.bottom && n.bottom > b.top }; }, id);
+    vus++; if (r.coupe) coupes.push(id);
+    await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  }
+  t(`CT-107 Carte 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"} : bulle ouverte, l'étiquette du spot choisi n'est jamais coupée par la bulle`, vus >= 1 && coupes.length === 0, JSON.stringify({ vus, coupes })); await ctx.close();
+}
+
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });

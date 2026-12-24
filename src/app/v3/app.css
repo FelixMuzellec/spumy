@@ -371,3 +371,5 @@ li.lrow .btn.small { min-width: 48px; }
 /* Paysage (peu de hauteur, assez de largeur) : dangers et « Fiche » côte à côte sur le pied, qui tient ainsi dans une bulle de quelques lignes (CT-92). */
 @media (max-height: 480px) and (min-width: 600px) { .carte-v3 .pop6.grande .pop6-pied { display: flex; align-items: center; gap: 12px; } .carte-v3 .pop6.grande .pop6-pied .pop6-pied-d { flex: 1 1 auto; min-width: 0; } .carte-v3 .pop6.grande .pop6-pied .btn { width: auto; flex: none; margin-top: 0; } }
 .pop6-pied-d .pop6-src { margin-top: 0; }
+/* Bulle ouverte : le nom du spot choisi est son titre ; sur la carte, son étiquette s'efface au lieu d'être coupée par la bulle (contrôle n° 5, CT-107). */
+.mapwrap6:has(.pop6:not(.liste-v3)) .mk6 .ring.sel > .nm { visibility: hidden; }
