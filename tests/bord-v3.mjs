@@ -1455,6 +1455,17 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`CT-107 Carte 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"} : bulle ouverte, l'étiquette du spot choisi n'est jamais coupée par la bulle`, vus >= 1 && coupes.length === 0, JSON.stringify({ vus, coupes })); await ctx.close();
 }
 
+// Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille sous la barre d'onglets (CT-97).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte", grand: true, ...FORT }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => { const box = (e) => e.getBoundingClientRect(), rings = [...document.querySelectorAll(".mk6 .ring")].filter((e) => box(e).width > 0), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight;
+    const disque = (e) => { const b = e.querySelector("svg.arc")?.getBoundingClientRect() ?? box(e); return b; }, sur = (a, b) => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
+    const couvre = []; for (const e of rings) for (const x of e.querySelectorAll(".bang, .cnt, .plus, [class*='badge']")) for (const o of rings) if (o !== e && sur(box(x), disque(o))) couvre.push(`${(e.dataset.spot ?? e.dataset.groupe).slice(0, 20)} sur ${(o.dataset.spot ?? o.dataset.groupe).slice(0, 20)}`);
+    return { n: rings.length, badges: document.querySelectorAll(".mk6 .more6, .mk6 .bang").length, couvre, sous: rings.filter((e) => disque(e).bottom > nav + 1).map((e) => (e.dataset.spot ?? e.dataset.groupe).slice(0, 20)) }; });
+  t(`CT-97 Carte 320 × 568, texte doublé, thème ${scheme === "light" ? "clair" : "foncé"} : aucun « +N » ni « ! » sur une pastille voisine, aucune pastille sous la barre d'onglets`, r.n >= 2 && r.badges > 0 && r.couvre.length === 0 && r.sous.length === 0, JSON.stringify(r));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `ct97-carte-texte200-${scheme === "light" ? "clair" : "sombre"}-320.png`) }); await ctx.close();
+}
+
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).
 for (const [vue, scheme] of /** @type {any} */ ([[{ width: 390, height: 844 }, "light"], [PETIT, "dark"]])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir(vue, { scheme, heure: d + 8 * 36e5, tempete: (ms) => ms >= d + 17 * 36e5 });

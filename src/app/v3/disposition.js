@@ -5,14 +5,15 @@ const ZONE = 48; // zone de toucher d'une pastille (D-11, AC-UX-03) ; deux zones
  * Chaque spot est dessiné à sa vraie position : rien n'est écarté. Dans l'ordre de la note, chaque pastille rejoint le premier groupe
  * (« +N ») dont la pastille de tête, la meilleure note, chevauche sa zone de toucher ; sinon elle ouvre un groupe, posé à sa propre place.
  * Deux têtes ne se chevauchent donc jamais : chaque zone de 48 px reste libre (D-11). Pur, testé avec des points d'écran.
- * @template {{ id: string }} T @param {(T & { x: number, y: number })[]} pts du mieux noté au moins bien noté
+ * `zone` : plus large quand le texte est agrandi, pour que le « +N » et le « ! », agrandis avec lui, ne couvrent pas la pastille voisine (contrôle n° 5, CT-97).
+ * @template {{ id: string }} T @param {(T & { x: number, y: number })[]} pts du mieux noté au moins bien noté @param {number} [zone]
  * @returns {{ cle: string, x: number, y: number, items: (T & { x: number, y: number })[] }[]}
  */
-export function grouper(pts) {
+export function grouper(pts, zone = ZONE) {
   /** @type {{ cle: string, x: number, y: number, items: (T & { x: number, y: number })[] }[]} */
   const g = [];
   for (const p of pts) {
-    const G = g.find((q) => Math.abs(q.x - p.x) < ZONE && Math.abs(q.y - p.y) < ZONE);
+    const G = g.find((q) => Math.abs(q.x - p.x) < zone && Math.abs(q.y - p.y) < zone);
     if (G) G.items.push(p); else g.push({ cle: p.id, x: p.x, y: p.y, items: [p] });
   }
   for (const G of g) G.cle = G.items.map((i) => i.id).join("+");

@@ -51,6 +51,8 @@ const LARGEURS = new Map();
 let ctx2d = null;
 /** @param {string} nom */
 /** Taille des noms : celle réglée par la personne, une fois et demie au plus (même borne que la feuille de styles). */
+/** Zone de groupement des pastilles : 48 px, plus large avec le texte agrandi (CT-97). */
+const zoneTexte = () => Math.round(48 * grandNom());
 const grandNom = () => Math.min(1.5, Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1));
 /** Texte agrandi par la personne (avant.js) : la mise en page passe à la ligne. */
 const grandTexte = () => document.documentElement.hasAttribute("data-grand-texte");
@@ -233,8 +235,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     }
     if (cadres.length && !ici) {
       const tri = [...cadres].sort((a, b) => note(b) - note(a));
-      for (let q = z; q >= m.getMinZoom(); q--) { const d = caler(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], q)) }))), { w: t.x, h: t.y }, libres); if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) }; }
-      const d = calerAuMieux(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], z)) }))), { w: t.x, h: t.y }, libres);
+      for (let q = z; q >= m.getMinZoom(); q--) { const d = caler(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], q)) })), zoneTexte()), { w: t.x, h: t.y }, libres); if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) }; }
+      const d = calerAuMieux(grouper(tri.map((v) => ({ ...v, ...xy(m.project([v.lat, v.lon], z)) })), zoneTexte()), { w: t.x, h: t.y }, libres);
       if (d) return { zone, hg, bd, zoom: z, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], z) };
     }
     return { zone, hg, bd, zoom, centre: null };
@@ -290,10 +292,11 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Disposition calculée en points du monde au zoom affiché : elle ne change pas quand on déplace la carte, seulement au zoom.
   const z = m ? m.getZoom() : 0;
   const monde = useCallback((/** @type {{ lat: number, lon: number }} */ v) => { const p = /** @type {L.Map} */ (carte.current).project([v.lat, v.lon], z); return { x: p.x, y: p.y }; }, [z]);
+  const zone = zoneTexte();
   const places = useMemo(() => {
-    const f = (/** @type {string} */ k) => (z ? grouper(filtrer(vues, k).sort((a, b) => note(b) - note(a)).map((v) => ({ ...v, ...monde(v) }))) : []);
+    const f = (/** @type {string} */ k) => (z ? grouper(filtrer(vues, k).sort((a, b) => note(b) - note(a)).map((v) => ({ ...v, ...monde(v) })), zone) : []);
     return { tous: f("tous"), favorables: f("favorables"), mine: f("mine") };
-  }, [vues, z, monde]);
+  }, [vues, z, monde, zone]);
   const origine = m && z ? (() => { const a = m.project(m.containerPointToLatLng([0, 0]), z); return { x: a.x, y: a.y }; })() : { x: 0, y: 0 };
   const ecran = (/** @type {{ lat: number, lon: number }} */ v) => { if (!m) return { x: -1e4, y: -1e4 }; const p = monde(v); return { x: p.x - origine.x, y: p.y - origine.y }; };
   const aEcran = (/** @type {any} */ G) => ({ ...G, x: G.x - origine.x, y: G.y - origine.y });
@@ -302,7 +305,9 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const lg = /** @type {HTMLElement | null} */ (boite.current?.parentElement?.querySelector(".lg-btn") ?? null), lgHaut = lg ? taille.h - (lg.getBoundingClientRect().top - (boite.current?.getBoundingClientRect().top ?? 0)) : 0;
   const basLegende = lgHaut > 150 ? lgHaut : basFerme(taille.w, !!meteo);
   const couverts = taille.w ? zonesPrises({ w: taille.w, h: taille.h, hc: H(taille.h) }, haut.current, basLegende, !!meteo) : [];
-  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
+  // Bas de la partie vue de la carte : une pastille entière au-dessus de la barre d'onglets, jamais coupée par elle (CT-97).
+  const hautCarte = boite.current?.getBoundingClientRect().top ?? 0, basVu = taille.w ? Math.min(taille.h, basVisible(hautCarte) - hautCarte) : taille.h;
+  const dansVue = (/** @type {{ x: number, y: number }} */ p) => p.x >= 0 && p.y >= 0 && p.x <= taille.w && p.y <= taille.h && p.y + 24 <= basVu && !couverts.some((z) => p.x > z[0] - 14 && p.x < z[2] + 14 && p.y > z[1] - 14 && p.y < z[3] + 14);
   const dessinees = (/** @type {"tous" | "favorables" | "mine"} */ k) => (taille.w && m ? places[k].map(aEcran).filter(dansVue) : []);
   const visibles = dessinees(/** @type {any} */ (filtre));
   // Compteurs = spots dessinés dans la vue, membres des groupes compris (MAP-04), pour chaque filtre.
