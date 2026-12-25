@@ -129,19 +129,20 @@ La V2 reste à l'adresse habituelle. Pour revenir en arrière, il faut annuler l
 
 ## 7. Preuves
 
-Registre exécuté une fois, le 25 déc. 2026 à 11 h 22 UTC, sur le commit `200f88e` (`node scripts/ecarts.mjs --executer`, code 0). Les 20 suites sortent avec le code 0 :
+Registre exécuté le 25 déc. 2026 à 13 h 46 UTC, sur le commit `3c04d5f` (`node scripts/ecarts.mjs --executer`, code 0). Les 20 suites sortent avec le code 0. Il a été repassé après deux corrections de tests trouvées par la CI (sabotage de la clôture, test CT-51 à la date du jour) : chaque changement de test périme le registre.
+
 
 | Suite | Durée | Code |
 | --- | --- | --- |
 | `bord-v3` | 1 357 s | 0 |
-| `pare-feux-sabotage` | 166 s | 0 |
-| `acces-v3` | 137 s | 0 |
+| `pare-feux-sabotage` | 163 s | 0 |
+| `acces-v3` | 144 s | 0 |
 | `perf-v3` | 102 s | 0 |
-| `recette-v3` | 53 s | 0 |
-| `calibration` | 45 s | 0 |
-| `specifications-v3` | 21 s | 0 |
+| `recette-v3` | 54 s | 0 |
+| `calibration` | 40 s | 0 |
+| `specifications-v3` | 22 s | 0 |
 | `contrat-ign` | 14 s | 0 |
-| `moteur-bord-v3`, `services-v3`, `upgrade` | 9 s, 8 s, 6 s | 0 |
+| `moteur-bord-v3`, `services-v3`, `upgrade` | 9 s, 8 s, 5 s | 0 |
 | `design-v3`, `journal-v3`, `journee-v3`, `knowledge`, `layers`, `pare-feux`, `presentation-v3`, `socle`, `spots-v3` | 2 s au plus | 0 |
 
 Autres commandes exécutées le 25 déc. :

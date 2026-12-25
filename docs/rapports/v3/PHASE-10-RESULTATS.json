@@ -1,11 +1,11 @@
 {
   "arbre": "71902ca419ee7fbe",
-  "date": "2026-12-25 13:12 UTC",
+  "date": "2026-12-25 13:46 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 140,
+      "secondes": 144,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -26,7 +26,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 1353,
+      "secondes": 1357,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -102,7 +102,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 41,
+      "secondes": 40,
       "controles": {
         "T-KPI-01": 9
       }
@@ -110,7 +110,7 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 15,
+      "secondes": 14,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -233,14 +233,14 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 164,
+      "secondes": 163,
       "controles": {
         "T-KPI-01": 0
       }
     },
     "tests/pare-feux.mjs": {
       "commande": "npm run -s test:pare-feux",
-      "code": 1,
+      "code": 0,
       "secondes": 2,
       "controles": {}
     },
@@ -292,7 +292,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 55,
+      "secondes": 54,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -335,7 +335,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 21,
+      "secondes": 22,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
@@ -354,7 +354,7 @@
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 6,
+      "secondes": 5,
       "controles": {}
     }
   }
