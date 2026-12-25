@@ -1498,8 +1498,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`C-21, 360 px, texte du téléphone de Félix, thème ${nomT} : rien hors de l'écran ; l'indication du champ se lit en entier`, r.dehors.length === 0 && r.indication.texte <= r.indication.libre, JSON.stringify({ dehors: r.dehors, indication: r.indication }));
   if (CAP) await page.screenshot({ path: path.join(CAP, `feuille-position-${scheme === "light" ? "clair" : "sombre"}-360.png`) });
   // L'épingle de la petite carte : le champ prend ses coordonnées, « Utiliser cette position » la retient.
-  await page.click(".minimap-v3 .pinbtn"); const champ = await page.inputValue('[role="dialog"] .searchf input'); await page.click("text=Utiliser cette position"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
-  t(`C-21, thème ${nomT} : « Poser l'épingle ici » met ses coordonnées dans le champ ; « Utiliser cette position » la retient`, /^48,390 ; -4,486$/.test(champ) && /épingle|48,390/i.test(await page.textContent(".place6-f")), `${champ} → ${await page.textContent(".place6-f")}`);
+  // Sans déplacer la carte, l'épingle serait la position du téléphone : refusée (PRV-01, jamais gardée sous un autre nom) ; déplacée, elle est prise.
+  const pin = '[role="dialog"] .minimap-v3 .pinbtn', desactive = await page.$eval(pin, (b) => b.disabled);
+  const b = await page.locator('[role="dialog"] .minimap-v3 .epingle-carte').boundingBox(); await page.mouse.move(b.x + 160, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300);
+  await page.click(pin); const champ = await page.inputValue('[role="dialog"] .searchf input'); await page.click("text=Utiliser cette position"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  const gardees = await page.evaluate(() => JSON.parse(localStorage.getItem("spumy:v3:positions") ?? "[]"));
+  t(`C-21, PRV-01, thème ${nomT} : épingle inactive tant que la carte n'a pas bougé ; déplacée, ses coordonnées vont au champ et « Utiliser cette position » la retient, jamais la position du téléphone`,
+    desactive && /^48,3\d\d ; -4,4\d\d$/.test(champ) && champ !== "48,390 ; -4,486" && /épingle/i.test(await page.textContent(".place6-f")) && gardees.every((x) => Math.abs(x.lat - 48.3904) > 0.0009 || Math.abs(x.lon + 4.4861) > 0.0009), `${desactive} ${champ} → ${await page.textContent(".place6-f")} ${JSON.stringify(gardees)}`);
   t(`C-21, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 

@@ -15,7 +15,7 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
   const [lieux, setLieux] = useState(/** @type {{ label: string, detail: string, lat: number, lon: number, precis: boolean }[]} */ ([]));
   const [aConfirmer, setAConfirmer] = useState(/** @type {{ label: string, lat: number, lon: number } | null} */ (null)), [carte, setCarte] = useState(false), demande = useRef(0);
   // Épingle posée sur la petite carte : le champ montre ses coordonnées, « Utiliser cette position » la prend (prototype validé).
-  const [epingle, setEpingle] = useState(/** @type {{ lat: number, lon: number } | null} */ (null)), manuel = pos?.source !== "DEVICE";
+  const [epingle, setEpingle] = useState(/** @type {{ lat: number, lon: number } | null} */ (null)), auto = pos?.source === "DEVICE", manuel = !!pos && !auto; // sans position, ni l'un ni l'autre n'est enfoncé
   const initial = useRef(q);
   const utiliser = () => { if (epingle) { choisir({ ...epingle, label: "Épingle" }); return; } if (!q.trim() || (!tape && q === initial.current)) { fermer(); return; } chercher(false); };
   const [msg, setMsg] = useState("");
@@ -42,10 +42,10 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="t-pos">
         <span className="grip" aria-hidden="true" />
         <div className="row between" style={{ flexWrap: "nowrap" }}><h2 id="t-pos" tabIndex={-1} ref={titre}>Position</h2><button className="iconbtn" aria-label="Fermer" onClick={fermer}><Icon name="x" size={20} /></button></div>
-        <div className="seg2" role="group" aria-label="Mode de la position"><button type="button" aria-pressed={!manuel} onClick={demanderAppareil}>Automatique</button><button type="button" aria-pressed={manuel} onClick={() => champ.current?.focus()}>Manuelle</button></div>
+        <div className="seg2" role="group" aria-label="Mode de la position"><button type="button" aria-pressed={auto} onClick={demanderAppareil}>Automatique</button><button type="button" aria-pressed={manuel} onClick={() => champ.current?.focus()}>Manuelle</button></div>
         <button className="optrow" onClick={demanderAppareil}>
           <span className="optic"><Icon name="locate" size={20} /></span>
-          <span className="grow"><b>Me géolocaliser</b><br /><span className="meta">{!manuel ? `Position du téléphone${typeof pos?.precisionM === "number" ? ` · ±${A.nombre(Math.round(pos.precisionM), 0)} m` : ""}` : "Repasser en automatique"}</span></span><Icon name="right" size={18} />
+          <span className="grow"><b>Me géolocaliser</b><br /><span className="meta">{auto ? `Position du téléphone${typeof pos?.precisionM === "number" ? ` · ±${A.nombre(Math.round(pos.precisionM), 0)} m` : ""}` : "Repasser en automatique"}</span></span><Icon name="right" size={18} />
         </button>
         {attente && <p className="meta" role="status">Le téléphone te demande l'autorisation : accepte, ou saisis un lieu ci-dessous.</p>}
         {!attente && permission === "unavailable" && <p className="meta" role="status">Position indisponible (pas de signal, ou fonction absente) : réessaie, ou saisis un lieu ci-dessous.</p>}
@@ -62,14 +62,16 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
           : lieux.length > 0 && <div className="suggest" role="group" aria-label="Propositions">{lieux.map((l) => (
             <button key={`${l.label}|${l.detail}`} onClick={() => toucher(l)}><Icon name="pin" size={18} /><span><b>{l.label}</b>{l.detail && <><br /><span className="meta">{l.detail}</span></>}</span></button>))}</div>}
         {carte ? <Epingle depart={aConfirmer ?? pos ?? { lat: 48.45, lon: -3.2 }} zoom={aConfirmer || pos ? 13 : 7} aPlacer={!aConfirmer && !pos} enLigne={enLigne} action="Partir d'ici" valider={(p) => choisir({ ...p, label: aConfirmer ? `${aConfirmer.label}, épingle` : "Épingle" })} />
-          : !aConfirmer && (pos ? <div className="minimap minimap-v3"><Epingle depart={pos} zoom={13} enLigne={enLigne} compact action={epingle ? "Épingle posée" : "Poser l'épingle ici"}
-            valider={(p) => { setEpingle(p); setQ(`${A.nombre(p.lat, 3)} ; ${A.nombre(p.lon, 3)}`); setTape(false); setLieux([]); setMsg(""); }} /></div>
+          : !aConfirmer && (pos ? <div className="minimap minimap-v3"><Epingle depart={pos} zoom={13} enLigne={enLigne} compact aPlacer surBouge={() => { if (epingle) { setEpingle(null); setQ(initial.current); setTape(false); } }} action={epingle ? "Épingle posée" : "Poser l'épingle ici"}
+            valider={(p) => { if (auto && Math.hypot(p.lat - pos.lat, (p.lon - pos.lon) * Math.cos((pos.lat * Math.PI) / 180)) * 111e3 < 100) { setMsg("L'épingle est sur la position du téléphone : déplace la carte pour en choisir une autre."); return; } // PRV-01 : jamais la position du téléphone gardée sous un autre nom
+              setEpingle(p); setQ(`${A.nombre(p.lat, 3)} ; ${A.nombre(p.lon, 3)}`); setTape(false); setLieux([]); setMsg(""); }} /></div>
             // Sans position, aucune carte ne s'ouvre d'office : ni région par défaut ni demande de tuiles avant ton geste (POS-02, AC-P2-03).
             : <div className="minimap minimap-v3 minimap-vide"><span className="meta">Aucune position : la carte s'ouvre quand tu poses l'épingle.</span><button type="button" className="btn small pinbtn" onClick={() => setCarte(true)}><Icon name="pin" size={18} />Poser l'épingle ici</button></div>)}
         {recentes.length > 0 && <div className="chips recentes-v3" role="group" aria-label="Positions récentes, sur cet appareil">
           {recentes.map((r) => <button type="button" key={r.label} className="chip" onClick={() => choisir(r)}>{r.label}</button>)}
           <button type="button" className="chip" aria-label="Effacer les positions récentes" onClick={() => { effacerPositions(); setRecentes([]); titre.current?.focus(); }}>Effacer</button></div>}
-        <button type="button" className="btn primary" onClick={utiliser}>Utiliser cette position</button>
+        {/* Grande carte ou lieu à confirmer ouverts : leurs propres boutons (« Partir d'ici », « Partir du centre ») décident ; « Utiliser » n'y perdrait rien. */}
+        {!carte && !aConfirmer && <button type="button" className="btn primary" onClick={utiliser}>Utiliser cette position</button>}
         <p className="meta">Jamais de géolocalisation par adresse IP. La position reste sur ton appareil ; seule une position arrondie à 100 m sert au calcul des trajets et au nom de la commune.</p>
       </div>
     </>

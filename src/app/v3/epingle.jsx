@@ -7,14 +7,15 @@ import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
 import { Icon } from "./icones.jsx";
 
 /** `aPlacer` : le départ n'est qu'une vue d'ensemble ; l'épingle se valide seulement une fois placée (aucune position inventée, POS-02). @param {{ depart: { lat: number, lon: number }, zoom?: number, enLigne: boolean, action: string, aPlacer?: boolean, valider: (p: { lat: number, lon: number }) => void }} p */
-export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer = false, compact = false }) {
+export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer = false, compact = false, surBouge = null }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
+  const bougee = useRef(surBouge); bougee.current = surBouge; // carte déplacée : une épingle déjà posée ne vaut plus (feuille de position)
   const [c, setC] = useState(depart), [bouge, setBouge] = useState(false), pret = !aPlacer || (bouge && (carte.current?.getZoom() ?? 0) >= 11);
   useEffect(() => {
     if (!boite.current) return undefined;
     const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: 6, maxZoom: 17 }).setView([depart.lat, depart.lon], zoom, { animate: false });
     carte.current = m;
-    m.on("move", () => { setBouge(true); const x = m.getCenter(); setC({ lat: x.lat, lon: x.lng }); });
+    m.on("move", () => { setBouge(true); const x = m.getCenter(); setC({ lat: x.lat, lon: x.lng }); bougee.current?.(); });
     const ro = new ResizeObserver(() => m.invalidateSize(false)); ro.observe(boite.current);
     return () => { ro.disconnect(); m.remove(); carte.current = null; };
   }, [depart.lat, depart.lon, zoom]);
