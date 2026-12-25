@@ -129,21 +129,29 @@ La V2 reste à l'adresse habituelle. Pour revenir en arrière, il faut annuler l
 
 ## 7. Preuves
 
-Registre exécuté le 25 déc. 2026 à 13 h 46 UTC, sur le commit `3c04d5f` (`node scripts/ecarts.mjs --executer`, code 0). Les 20 suites sortent avec le code 0. Il a été repassé après deux corrections de tests trouvées par la CI (sabotage de la clôture, test CT-51 à la date du jour) : chaque changement de test périme le registre.
+Registre exécuté le 25 déc. 2026 à 16 h 11 UTC, sur le commit `e6ecafd` (`node scripts/ecarts.mjs --executer`, code 0). Les 20 suites sortent avec le code 0.
 
+Il a été repassé plusieurs fois : chaque changement de test périme le registre. Trois corrections ont été trouvées par la CI :
+- le sabotage de la clôture ;
+- le test CT-51 à la date du jour ;
+- le rechargement de `test:upgrade`.
+
+Un passage précédent a vu une fois `perf-v3` à 260 ms de blocage sur la Météo, au lieu de 200 ms au plus. Rejouée seule deux fois juste après, la mesure a donné 112 ms et 86 ms. Le passage final est vert.
 
 | Suite | Durée | Code |
 | --- | --- | --- |
-| `bord-v3` | 1 357 s | 0 |
-| `pare-feux-sabotage` | 163 s | 0 |
-| `acces-v3` | 144 s | 0 |
-| `perf-v3` | 102 s | 0 |
-| `recette-v3` | 54 s | 0 |
-| `calibration` | 40 s | 0 |
-| `specifications-v3` | 22 s | 0 |
-| `contrat-ign` | 14 s | 0 |
-| `moteur-bord-v3`, `services-v3`, `upgrade` | 9 s, 8 s, 5 s | 0 |
+| `bord-v3` | 1 359 s | 0 |
+| `pare-feux-sabotage` | 177 s | 0 |
+| `acces-v3` | 146 s | 0 |
+| `perf-v3` | 103 s | 0 |
+| `recette-v3` | 55 s | 0 |
+| `calibration` | 43 s | 0 |
+| `specifications-v3` | 23 s | 0 |
+| `contrat-ign` | 13 s | 0 |
+| `moteur-bord-v3`, `services-v3`, `upgrade` | 9 s, 8 s, 7 s | 0 |
 | `design-v3`, `journal-v3`, `journee-v3`, `knowledge`, `layers`, `pare-feux`, `presentation-v3`, `socle`, `spots-v3` | 2 s au plus | 0 |
+
+CI : les 8 contrôles sont verts sur `e6ecafd` (`tests`, `parcours (fixe)`, `parcours (aujourdhui)`, `statique`, `ecrans`, `collecte`, `contrat`, `ign`). Le délai des parcours passe à 45 minutes : `bord-v3` seul dure environ 23 minutes.
 
 Autres commandes exécutées le 25 déc. :
 - `node scripts/kpi/mesurer.mjs --verifier` : code 0, 37 indicateurs, aucun recul ;
@@ -151,7 +159,6 @@ Autres commandes exécutées le 25 déc. :
 - `node tests/couverture-v3.mjs --cloture` : code 0, 6/6, 34 zones ;
 - `node scripts/ecarts.mjs --cloture` : code 0.
 
-La CI du dernier commit est consignée dans la continuité et dans la proposition.
 
 ## 8. Résultats fonctionnels et qualité
 
