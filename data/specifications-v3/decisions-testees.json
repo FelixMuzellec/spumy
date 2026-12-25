@@ -50,6 +50,11 @@
       "decision": "Un seul mot, « À vérifier », pour la sécurité non établie, partout (Home compris) ; « Non vérifié » ne s'affiche plus",
       "journal": "Félix, 25 déc. 2026, 11 h 10 (heure de lecture par Claude, à quelques minutes près) : « « À vérifier » partout (Recommandé) »",
       "gardes": [["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"], ["tests/bord-v3.mjs", "phrase, premier spot et son libellé de sécurité visibles sans défiler"]]
+    },
+    {
+      "decision": "Feuille de position comme le prototype validé (Automatique ou Manuelle, champ seul, petite carte et « Poser l'épingle ici », « Utiliser cette position »), entière à 360 px au texte du téléphone de Félix",
+      "journal": "Félix, 25 déc. 2026, 19 h 05 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "C-21, prototype validé, 360 px, texte du téléphone de Félix"], ["tests/bord-v3.mjs", "rien hors de l'écran ; l'indication du champ se lit en entier"], ["tests/bord-v3.mjs", "OFF-01 : la page V3 déclare son manifeste"]]
     }
   ]
 }

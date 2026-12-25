@@ -529,6 +529,20 @@
         "tests/bord-v3.mjs",
         "chaque pastille à droite de l'en-tête a son nom, sur la Météo comme sur la Carte"
       ]
+    },
+    {
+      "ecran": "Feuille de position",
+      "largeur": "360",
+      "reference": "C-21 ; prototype validé (misc.jsx) ; Félix, 25 déc. 2026",
+      "ecart": "feuille différente du prototype validé (pas d'Automatique / Manuelle, bouton « Chercher », pas de petite carte ni de « Utiliser cette position ») ; champ coupé au texte du téléphone de Félix",
+      "captures": [
+        "docs/rapports/v3/captures-phase-10/feuille-position-clair-360.png"
+      ],
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "C-21, prototype validé, 360 px, texte du téléphone de Félix"
+      ]
     }
   ]
 }
