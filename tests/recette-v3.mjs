@@ -30,7 +30,7 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
   t("AC-P1-08 : le mode (Shore ou Offshore) est visible et choisi d'un toucher", (await x.page.$$(".modecard6")).length === 2 && await x.page.isVisible('a.modecard6[aria-current="page"]'));
   t("AC-P2-03 : aucune position par l'adresse IP ni région par défaut : avant le choix, aucune demande ne part", x.demandes.length === 0 && /ni adresse IP, ni région par défaut/.test(tx), x.demandes.join());
   await x.page.click(".place6-f"); await x.page.click("text=Me géolocaliser"); await x.page.waitForSelector("text=Position refusée par le téléphone");
-  t("AC-P2-04 : permission refusée : la saisie, l'épingle et la marche à suivre sont sur le même écran", await x.page.isVisible('[role="dialog"] input') && await x.page.isVisible("text=Poser l'épingle sur la carte") && /Pour l'autoriser : réglages/.test(await texte(x.page)));
+  t("AC-P2-04 : permission refusée : la saisie, l'épingle et la marche à suivre sont sur le même écran", await x.page.isVisible('[role="dialog"] input') && await x.page.isVisible("text=Poser l'épingle ici") && /Pour l'autoriser : réglages/.test(await texte(x.page)));
   await x.page.keyboard.press("Escape");
   for (const h of ["carte", "meteo", "profil", "home"]) { await x.page.evaluate((v) => { location.hash = v; }, h); await x.page.waitForTimeout(250); }
   t("AC-P14-01 : l'autorisation n'est demandée qu'au toucher, une fois ; après un refus, plus aucune demande", await n() === 1);

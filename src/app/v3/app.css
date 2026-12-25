@@ -373,3 +373,11 @@ li.lrow .btn.small { min-width: 48px; }
 .pop6-pied-d .pop6-src { margin-top: 0; }
 /* Bulle ouverte : le nom du spot choisi est son titre ; sur la carte, son étiquette s'efface au lieu d'être coupée par la bulle (contrôle n° 5, CT-107). */
 .mapwrap6:has(.pop6:not(.liste-v3)) .mk6 .ring.sel > .nm { visibility: hidden; }
+/* Feuille de position comme le prototype validé (misc.jsx) : petite carte de 180 px, bouton de l'épingle posé dessus (Félix, 25 déc. 2026). */
+.minimap-v3 .epingle-carte { height: 180px; }
+.minimap-v3 .pinbtn { min-height: 48px; gap: 6px; white-space: nowrap; max-width: calc(100% - 140px); overflow: hidden; text-overflow: ellipsis; }
+.minimap-v3 .pinbtn:disabled { opacity: 1; color: var(--text-secondary); }
+.modal .seg2 button { min-height: 48px; }
+.minimap-v3 .epingle-carte .pinbtn { position: absolute; top: auto; bottom: 12px; z-index: 5; }
+.minimap-vide { height: 180px; display: grid; place-items: center; align-content: start; padding: var(--sp-3) var(--sp-3) 0; text-align: center; background: var(--surface-sunken); border: 1px solid var(--border-strong); }
+.minimap-vide .pinbtn { position: absolute; top: auto; bottom: 12px; }

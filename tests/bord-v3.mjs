@@ -146,7 +146,7 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   await page.waitForSelector('[role="dialog"]');
   t("POS-02 : permission refusée : la feuille de saisie reste ouverte, aucune position inventée", await page.isVisible('[role="dialog"] input') && /Choisir une position/.test(await page.textContent(".place6-f")));
   await page.fill('[role="dialog"] input', "48.39, -4.49");
-  await page.click('[role="dialog"] button[type="submit"]');
+  await page.press('[role="dialog"] .searchf input', "Enter"); // touche « Rechercher » du clavier (le prototype n'a pas de bouton « Chercher »)
   await page.waitForSelector("article.rc", { timeout: 15000 });
   t("POS-03 : coordonnées collées acceptées : puce « 48,390 ; -4,490 »", /48,390 ; -4,490/.test(await page.textContent(".place6-f")));
   t("PRV-03 : seules Open-Meteo et l'IGN sont appelées", tiers.length === 0, tiers.join(" | "));
@@ -214,11 +214,11 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   await page.click('[aria-label="Effacer le lieu"]'); await page.waitForFunction(() => document.activeElement?.tagName === "INPUT", null, { timeout: 3000 }).catch(() => null); t("C-21 : « Effacer » vide le champ et y remet le clavier", await champ() === "" && await page.evaluate(() => document.activeElement?.tagName) === "INPUT");
   await page.evaluate(() => { dispatchEvent(new Event("offline")); dispatchEvent(new Event("online")); }); await page.waitForTimeout(600); // l'application se redessine pendant la saisie
   t("C-21 : pendant la saisie, une donnée reçue ne retire pas le clavier du champ", await page.evaluate(() => document.activeElement?.tagName) === "INPUT");
-  for (const c of ["48.10, -4.30", "48.20, -4.40", "48.30, -4.50", "48.40, -4.60"]) { if (!await page.$('[role="dialog"]')) await ouvrirFeuille(); await page.fill('[role="dialog"] .searchf input', c); await page.click('[role="dialog"] button[type="submit"]'); await page.waitForSelector('[role="dialog"]', { state: "detached" }); }
+  for (const c of ["48.10, -4.30", "48.20, -4.40", "48.30, -4.50", "48.40, -4.60"]) { if (!await page.$('[role="dialog"]')) await ouvrirFeuille(); await page.fill('[role="dialog"] .searchf input', c); await page.press('[role="dialog"] .searchf input', "Enter"); await page.waitForSelector('[role="dialog"]', { state: "detached" }); }
   await ouvrirFeuille(); const l = await page.$$eval(".recentes-v3 .chip", (b) => b.map((x) => x.textContent));
   t("C-21 : trois positions récentes au plus, la dernière d'abord", l.length === 4 && /^48,400/.test(l[0]) && /^48,200/.test(l[2]) && l[3] === "Effacer", l.join(" | "));
   const coupes = () => page.$$eval('[role="dialog"] button, [role="dialog"] input, [role="dialog"] .meta', (b) => b.filter((x) => { const r = x.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5; }).map((x) => x.textContent || x.tagName));
-  for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); await page.waitForTimeout(200); const c = await coupes(); t(`C-21 ${width} px : feuille de position entière, « Chercher » et « Effacer » compris`, c.length === 0, c.join(" | ")); }
+  for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); await page.waitForTimeout(200); const c = await coupes(); t(`C-21 ${width} px : feuille de position entière, « Utiliser cette position » et « Effacer » compris`, c.length === 0, c.join(" | ")); }
   await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(200);
   t("C-21 320 × 568 : les lignes de la feuille ne se tassent pas (texte dans sa carte), la feuille défile", await page.$$eval('[role="dialog"] .optrow', (b) => b.every((x) => x.scrollHeight <= x.clientHeight + 1)));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1091,7 +1091,7 @@ for (const [nom, p] of [["erreur 500", 500], ["quota 429", 429], ["réponse de f
   await aller(page, "carte", 1200); t(`T-SRV-01 ${nom} : Carte : fond indisponible dit en clair, pastilles là`, /Fond de carte indisponible/.test(await texte(page)) && (await page.$$(".mk6 .ring")).length > 0);
   await aller(page, "meteo"); await page.waitForFunction(() => /Vent : aucune donnée reçue/.test(document.body?.innerText ?? ""), null, { timeout: 12000 }).catch(() => null); t(`T-SRV-01 ${nom} : Météo : aucune donnée reçue, jamais un écran bloqué`, /Vent : aucune donnée reçue/.test(await texte(page)));
   await page.click(".place6-f"); await page.fill('[role="dialog"] input', "Brest"); await page.waitForFunction(() => /Aucun lieu trouvé/.test(document.querySelector('[role="dialog"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => null);
-  t(`T-SRV-01 ${nom} : recherche de lieu : le service manque, coordonnées et épingle restent`, /Aucun lieu trouvé \(lieu inconnu, ou service injoignable\)/.test(await page.textContent('[role="dialog"]')) && await page.isVisible("text=Poser l'épingle sur la carte"));
+  t(`T-SRV-01 ${nom} : recherche de lieu : le service manque, coordonnées et épingle restent`, /Aucun lieu trouvé \(lieu inconnu, ou service injoignable\)/.test(await page.textContent('[role="dialog"]')) && await page.isVisible("text=Poser l'épingle ici"));
   t(`T-SRV-01 ${nom} : aucune erreur de programme`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
@@ -1478,6 +1478,29 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const lire = () => page.evaluate(() => { const h = document.querySelector(".top6")?.getBoundingClientRect(); return [...document.querySelectorAll(".mk6 .ring")].filter((e) => { const b = e.getBoundingClientRect(); return h && b.left > h.right + 8 && b.top < h.bottom; }).map((e) => ({ id: e.dataset.spot ?? e.dataset.groupe, nom: !!e.querySelector(".nm") })); });
   const meteo = await lire(); await aller(page, "carte", 1200); const carte = await lire();
   t(`CT-101 ordinateur, thème ${scheme === "light" ? "clair" : "foncé"} : chaque pastille à droite de l'en-tête a son nom, sur la Météo comme sur la Carte`, meteo.length > 0 && [...meteo, ...carte].every((x) => x.nom), JSON.stringify({ meteo, carte })); await ctx.close();
+}
+
+// Feuille de position comme le prototype validé (misc.jsx, PositionSheet ; Félix, 25 déc. 2026, capture de son téléphone : « l'écran n'est vraiment pas
+// bon ») : Automatique ou Manuelle, me géolocaliser, champ seul, petite carte avec « Poser l'épingle ici », « Utiliser cette position ». À 360 px et au
+// texte de son téléphone (18 px), deux thèmes : rien hors de l'écran, l'indication du champ entière, aucun bouton « Chercher ».
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const nomT = scheme === "light" ? "clair" : "foncé", { ctx, page, erreurs } = await ouvrir({ width: 360, height: 800 }, { scheme, geo: true });
+  await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 18, fixed: 15 } });
+  await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] .minimap-v3 .pinbtn'); await page.waitForTimeout(600);
+  const r = await page.evaluate(() => { const d = document.querySelector('[role="dialog"]'), i = d.querySelector(".searchf input"), c = getComputedStyle(i), x = document.createElement("canvas").getContext("2d"); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+    const libre = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+    return { mode: [...d.querySelectorAll(".seg2 button")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`), geo: /Me géolocaliser/.test(d.textContent) && /Position du téléphone · ±25 m/.test(d.textContent), epingle: !!d.querySelector(".minimap-v3 .pinbtn"),
+      utiliser: [...d.querySelectorAll("button.btn.primary")].some((b) => b.textContent === "Utiliser cette position"), chercher: [...d.querySelectorAll("button")].some((b) => /^Chercher$/.test(b.textContent.trim())),
+      dehors: [...d.querySelectorAll("button, input, .meta, b")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.left < -0.5 || b.right > innerWidth + 0.5); }).map((e) => e.textContent || e.tagName),
+      indication: { texte: Math.ceil(x.measureText(i.placeholder).width), libre: Math.floor(libre) } }; });
+  t(`C-21, prototype validé, 360 px, texte du téléphone de Félix, thème ${nomT} : Automatique ou Manuelle, me géolocaliser avec sa précision, petite carte et « Poser l'épingle ici », « Utiliser cette position », aucun « Chercher »`,
+    JSON.stringify(r.mode) === JSON.stringify(["Automatique:true", "Manuelle:false"]) && r.geo && r.epingle && r.utiliser && !r.chercher, JSON.stringify(r));
+  t(`C-21, 360 px, texte du téléphone de Félix, thème ${nomT} : rien hors de l'écran ; l'indication du champ se lit en entier`, r.dehors.length === 0 && r.indication.texte <= r.indication.libre, JSON.stringify({ dehors: r.dehors, indication: r.indication }));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `feuille-position-${scheme === "light" ? "clair" : "sombre"}-360.png`) });
+  // L'épingle de la petite carte : le champ prend ses coordonnées, « Utiliser cette position » la retient.
+  await page.click(".minimap-v3 .pinbtn"); const champ = await page.inputValue('[role="dialog"] .searchf input'); await page.click("text=Utiliser cette position"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  t(`C-21, thème ${nomT} : « Poser l'épingle ici » met ses coordonnées dans le champ ; « Utiliser cette position » la retient`, /^48,390 ; -4,486$/.test(champ) && /épingle|48,390/i.test(await page.textContent(".place6-f")), `${champ} → ${await page.textContent(".place6-f")}`);
+  t(`C-21, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).

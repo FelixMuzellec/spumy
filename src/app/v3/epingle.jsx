@@ -7,7 +7,7 @@ import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
 import { Icon } from "./icones.jsx";
 
 /** `aPlacer` : le départ n'est qu'une vue d'ensemble ; l'épingle se valide seulement une fois placée (aucune position inventée, POS-02). @param {{ depart: { lat: number, lon: number }, zoom?: number, enLigne: boolean, action: string, aPlacer?: boolean, valider: (p: { lat: number, lon: number }) => void }} p */
-export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer = false }) {
+export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer = false, compact = false }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   const [c, setC] = useState(depart), [bouge, setBouge] = useState(false), pret = !aPlacer || (bouge && (carte.current?.getZoom() ?? 0) >= 11);
   useEffect(() => {
@@ -26,10 +26,12 @@ export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer =
   return (
     <div className="epingle-v3">
       <div className="epingle-carte"><div className="leaflet-v3" ref={boite} role="application" aria-label="Déplace la carte sous l'épingle ; flèches du clavier, + et − pour zoomer" /><span className="epingle-pin" aria-hidden="true"><Icon name="pin" size={40} /></span>
-        <div className="ctlg epingle-ctl"><button type="button" aria-label="Zoomer sur l'épingle" onClick={() => carte.current?.zoomIn()}><Icon name="plus" size={24} /></button><button type="button" aria-label="Dézoomer" onClick={() => carte.current?.zoomOut()}><Icon name="minus" size={24} /></button></div></div>
+        <div className="ctlg epingle-ctl"><button type="button" aria-label="Zoomer sur l'épingle" onClick={() => carte.current?.zoomIn()}><Icon name="plus" size={24} /></button><button type="button" aria-label="Dézoomer" onClick={() => carte.current?.zoomOut()}><Icon name="minus" size={24} /></button></div>
+        {/* Petite carte de la feuille de position (prototype validé) : le bouton est posé sur la carte. */}
+        {compact && <button type="button" className="btn small pinbtn" disabled={!pret} onClick={() => valider({ lat: c.lat, lon: c.lon })}><Icon name="pin" size={18} />{action}</button>}</div>
       <p className="meta num" aria-live="polite">{A.nombre(c.lat, 4)} ; {A.nombre(c.lon, 4)}. {enLigne ? ATTRIBUTION : "Fond de carte indisponible hors ligne"}</p>
       {!pret && <p className="meta">Zoome et place l'épingle à l'endroit exact.</p>}
-      <button type="button" className="btn primary" disabled={!pret} onClick={() => valider({ lat: c.lat, lon: c.lon })}>{action}</button>
+      {!compact && <button type="button" className="btn primary" disabled={!pret} onClick={() => valider({ lat: c.lat, lon: c.lon })}>{action}</button>}
     </div>
   );
 }
