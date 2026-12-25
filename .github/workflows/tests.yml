@@ -120,7 +120,7 @@ jobs:
 
   parcours:
     runs-on: ubuntu-24.04   # Playwright 1.56 ne prend pas en charge Ubuntu 26.04
-    timeout-minutes: 30
+    timeout-minutes: 45   # bord-v3 seul dure environ 23 min ; à 30 min, la date fixée était coupée pendant perf-v3 (25 déc. 2026)
     strategy:
       fail-fast: false
       matrix:
