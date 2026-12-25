@@ -17,7 +17,7 @@
       "gardes": [
         ["tests/journee-v3.mjs", "Home : 5 cartes, les vérifiés d'abord puis les non vérifiés"],
         ["tests/journee-v3.mjs", "Home : aucune carte très proche → la 5ᵉ va au mieux noté des spots à 15 min ou moins"],
-        ["tests/bord-v3.mjs", "5 cartes « Non vérifié » avec leur raison"]
+        ["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"]
       ]
     },
     {
@@ -40,6 +40,16 @@
       "decision": "Portbail et Régnéville : créneaux raccourcis à la mi-marée, « Non recommandé » s'il n'en reste rien",
       "journal": "Félix, 17 déc. 2026, 21 h 13 (heure de lecture par Claude) : « Raccourci la durée des créneaux dans ce cas là. »",
       "gardes": [["tests/moteur-bord-v3.mjs", "aucun créneau gardé ne compte une minute plus proche de la pleine mer"], ["tests/bord-v3.mjs", "créneau raccourci dit, créneau d'avant pleine mer « Non recommandé »"]]
+    },
+    {
+      "decision": "Spot sans fenêtre de marée documentée (anse du Loc'h) : règles de sécurité communes lues sur la journée entière ; danger avéré → « Non recommandé » avec sa raison ; Favorabilité « Fenêtre non déterminable »",
+      "journal": "Félix, 24 déc. 2026, vers 10 h 40 (heure de lecture par Claude) : « Oui en fonction des règles de sécurité communes aux autres spots. »",
+      "gardes": [["tests/moteur-bord-v3.mjs", "anse du Loc'h sans fenêtre documentée : coup de vent d'une heure"], ["tests/moteur-bord-v3.mjs", "classé parmi les « Non recommandés », jamais proposé"], ["tests/bord-v3.mjs", "SEC-01 Home"], ["tests/bord-v3.mjs", "SEC-01 Carte"], ["tests/bord-v3.mjs", "SEC-01 fiche"]]
+    },
+    {
+      "decision": "Un seul mot, « À vérifier », pour la sécurité non établie, partout (Home compris) ; « Non vérifié » ne s'affiche plus",
+      "journal": "Félix, 25 déc. 2026, 11 h 10 (heure de lecture par Claude, à quelques minutes près) : « « À vérifier » partout (Recommandé) »",
+      "gardes": [["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"], ["tests/bord-v3.mjs", "phrase, premier spot et son libellé de sécurité visibles sans défiler"]]
     }
   ]
 }

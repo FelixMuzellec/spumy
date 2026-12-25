@@ -85,6 +85,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 ## Sources sans règle propre
 
 - V3-003 : acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite
+- 25 déc. 2026, 11 h 10 : deux réponses de Félix : reprendre la session tout de suite (organisation, rien à faire respecter ensuite) ; « À vérifier » partout, tenu par les tests d'écran (tests/bord-v3.mjs, T-AFF-07 et T-AFF-11 : aucun « Non vérifié » à l'écran) et par data/specifications-v3/decisions-testees.json
 
 ## Bilan
 
