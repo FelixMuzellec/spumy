@@ -1455,16 +1455,24 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`CT-107 Carte 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"} : bulle ouverte, l'étiquette du spot choisi n'est jamais coupée par la bulle`, vus >= 1 && coupes.length === 0, JSON.stringify({ vus, coupes })); await ctx.close();
 }
 
-// Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine (CT-97). Une pastille coupée par la barre
-// d'onglets reste ouverte (CT-101) : l'écarter du dessin cachait des spots en paysage (registre du 24 déc., CT-92).
+// Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille calée sous la barre
+// d'onglets (CT-97). Le paysage d'un téléphone garde la bande libre (CT-92, registre du 24 déc.).
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte", grand: true, ...FORT }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
   const r = await page.evaluate(() => { const box = (e) => e.getBoundingClientRect(), rings = [...document.querySelectorAll(".mk6 .ring")].filter((e) => box(e).width > 0), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight;
     const disque = (e) => { const b = e.querySelector("svg.arc")?.getBoundingClientRect() ?? box(e); return b; }, sur = (a, b) => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
     const couvre = []; for (const e of rings) for (const x of e.querySelectorAll(".bang, .more6")) for (const o of rings) if (o !== e && sur(box(x), disque(o))) couvre.push(`${(e.dataset.spot ?? e.dataset.groupe).slice(0, 20)} sur ${(o.dataset.spot ?? o.dataset.groupe).slice(0, 20)}`);
     return { n: rings.length, badges: document.querySelectorAll(".mk6 .more6, .mk6 .bang").length, couvre, sous: rings.filter((e) => disque(e).bottom > nav + 1).map((e) => (e.dataset.spot ?? e.dataset.groupe).slice(0, 20)) }; });
-  t(`CT-97 Carte 320 × 568, texte doublé, thème ${scheme === "light" ? "clair" : "foncé"} : aucun « +N » ni « ! » sur une pastille voisine`, r.n >= 2 && r.badges > 0 && r.couvre.length === 0, JSON.stringify(r));
+  t(`CT-97 Carte 320 × 568, texte doublé, thème ${scheme === "light" ? "clair" : "foncé"} : aucun « +N » ni « ! » sur une pastille voisine, aucune pastille sous la barre d'onglets`, r.n >= 2 && r.badges > 0 && r.couvre.length === 0 && r.sous.length === 0, JSON.stringify(r));
   if (CAP) await page.screenshot({ path: path.join(CAP, `ct97-carte-texte200-${scheme === "light" ? "clair" : "sombre"}-320.png`) }); await ctx.close();
+}
+
+// Ordinateur, Carte et Météo, deux thèmes : un spot posé à droite de l'en-tête garde son nom, comme sur l'autre onglet (CT-101 : Baie du Kernic sans nom sur la Météo).
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const { ctx, page } = await ouvrir({ width: 1280, height: 800 }, { geo: true, scheme, hash: "#meteo" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(1200);
+  const lire = () => page.evaluate(() => { const h = document.querySelector(".top6")?.getBoundingClientRect(); return [...document.querySelectorAll(".mk6 .ring")].filter((e) => { const b = e.getBoundingClientRect(); return h && b.left > h.right + 8 && b.top < h.bottom; }).map((e) => ({ id: e.dataset.spot ?? e.dataset.groupe, nom: !!e.querySelector(".nm") })); });
+  const meteo = await lire(); await aller(page, "carte", 1200); const carte = await lire();
+  t(`CT-101 ordinateur, thème ${scheme === "light" ? "clair" : "foncé"} : chaque pastille à droite de l'en-tête a son nom, sur la Météo comme sur la Carte`, meteo.length > 0 && [...meteo, ...carte].every((x) => x.nom), JSON.stringify({ meteo, carte })); await ctx.close();
 }
 
 // Texte doublé, fiche avec un coup de vent à venir : la mention sous la courbe reste lisible dans son cadre (AC-UX-11, CT-38).

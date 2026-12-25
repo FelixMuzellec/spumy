@@ -262,6 +262,12 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const unSeul = placerNoms([G("Île de Térénez", 200, 289, 13)], { ...serre2, prises: [...serre2.prises, ...scene.slice(1).map((x) => [x.x - 24, x.y - 24, x.x + 24, x.y + 24])] })["Île de Térénez"];
   t("MAP-03 : le mieux noté sans place sur une ligne : son nom passe sur deux lignes, dessous ou dessus (CT-73)", !!t2 && /bas|dessus/.test(t2.cote) && JSON.stringify(t2.lignes) === JSON.stringify(["Île de", "Térénez"]) && JSON.stringify(unSeul) === JSON.stringify(t2), JSON.stringify(np));
   t("MAP-03 : nom sans espace et sans place : caché, jamais posé sur une pastille", placerNoms([G("Kerlouan", 200, 289, 3)], { ...serre2, largeurNom: () => 400 }).Kerlouan === undefined);
+  // CT-101 (contrôle n° 5, 390 px) : « Pointe du Bendy » posé dessus sa pastille mais glissé contre une voisine marquée « ! » : on ne savait plus à quel spot
+  // il était. Désormais sa pastille est nettement la plus proche (6 px de plus au moins pour toute autre), le mieux noté mis à part (MAP-03).
+  const bendy = [G("Haut", 300, 120), G("Voisin", 150, 445, 2), G("Pointe du Bendy", 222, 460, 7)], ob = { largeur: 390, prises: [[264, 440, 390, 480], [0, 490, 390, 560]], largeurNom: (/** @type {string} */ n) => n.length * 8.3 + 14 };
+  const pb = placerNoms(bendy, ob)["Pointe du Bendy"], wb = 15 * 8.3 + 14, bx = pb ? 222 + pb.dx : 0, boite = pb?.cote === "dessus" ? [bx - wb / 2, 413, bx + wb / 2, 433] : pb?.cote === "bas" ? [bx - wb / 2, 493, bx + wb / 2, 513] : null;
+  const ec = (/** @type {number[]} */ b, /** @type {number} */ x, /** @type {number} */ y) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])) - 24;
+  t("MAP-03, CT-101 : un nom glissé le long de sa pastille n'est jamais plus près d'une voisine : sa pastille est nettement la plus proche", !!boite && ec(boite, 150, 445) >= ec(boite, 222, 460) + 6, JSON.stringify({ pb, ecVoisin: boite && ec(boite, 150, 445), ecSien: boite && ec(boite, 222, 460) }));
   let prio = true, net = true, vus = 0;
   for (let k = 0; k < 80; k++) {
     const l = grouper(Array.from({ length: 14 }, (_, i) => p(`n${i}`, 30 + al() * 330, 60 + al() * 400))).map((x) => ({ ...x, items: x.items.map((y) => ({ ...y, nom: y.id })) })), r = placerNoms(l, o), seul = placerNoms([l[0]], { ...o, prises: l.slice(1).map((x) => [x.x - 24, x.y - 24, x.x + 24, x.y + 24]) });

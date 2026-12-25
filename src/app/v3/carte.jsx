@@ -74,7 +74,10 @@ function largeurNom(nom) {
 /** Hauteur de la légende fermée et de l'attribution, selon la largeur de l'écran. @param {number} w @param {boolean} meteo */
 const basFerme = (w, meteo) => (meteo ? (w < 375 ? 134 : 110) : w < 375 ? 134 : w <= 480 ? 116 : 84); // Carte : source de la météo au pied, sur deux ou trois lignes (CT-79)
 /** Zones de la carte prises par l'en-tête, les boutons et la légende. @param {{ w: number, h: number }} t @param {HTMLElement | null} haut @param {number} basLegende @param {boolean} meteo @param {number} [sous] une pastille peut passer un peu sous le bord de l'en-tête quand on déplace la carte ; au cadrage, jamais (8) @returns {number[][]} */
-const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN) - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h]]; // `hc` : bas des boutons (CT-86)
+// `hc` : bas des boutons et de la partie vue (CT-86). Dessous, rien n'est calé quand il reste au moins 200 px de carte vue (CT-97 : une pastille coupée par
+// la barre d'onglets) ; en deçà (paysage d'un téléphone), la bande reste libre, sinon des spots ne tenaient plus (registre du 24 déc., CT-92).
+const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => { const bas = Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN);
+  return [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, bas - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h], ...(hc < h && hc - bas >= 200 ? [[0, hc, w, h]] : [])]; };
 
 const xy = (/** @type {{ x: number, y: number }} */ p) => ({ x: p.x, y: p.y });
 
@@ -419,7 +422,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") { setChoisi(null); setDeplie(null); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [setChoisi]);
   // Noms des spots (prototype validé, geomap.jsx ; disposition.js) : le spot choisi d'abord, puis les meilleures notes (MAP-03).
   const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
-  const prises = [[0, 0, taille.w, TOP - 8], [taille.w - 70, H(taille.h) - 290, taille.w, H(taille.h)], [0, taille.h - basLegende, 168, taille.h], ...(ref ? [[ref.x - 10, ref.y - 10, ref.x + 10, ref.y + 10]] : [])]; // en-tête, boutons, légende, ta position
+  // En-tête : sa largeur réelle (480 px au plus sur un ordinateur) ; à droite de lui, les noms ont leur place (contrôle n° 5, CT-101 : Baie du Kernic sans nom sur la Météo).
+  const prises = [[0, 0, haut.current && taille.w >= 1024 ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 8], [taille.w - 70, H(taille.h) - 290, taille.w, H(taille.h)], [0, taille.h - basLegende, 168, taille.h], ...(ref ? [[ref.x - 10, ref.y - 10, ref.x + 10, ref.y + 10]] : [])]; // en-tête, boutons, légende, ta position
   const cotes = taille.w ? placerNoms([...visibles].sort((a, b) => rang(b) - rang(a)), { largeur: taille.w, prises, largeurNom, k: grandNom() }) : {};
   const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", n.mine]]);
 

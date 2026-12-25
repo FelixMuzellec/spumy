@@ -32,7 +32,7 @@ export function zoomDuGroupe(items, zoom, tient, max, projeter) {
   return null;
 }
 
-const R = ZONE / 2, GLISSE = 12; // demi-pastille ; pas du glissement d'un nom le long de sa pastille
+const R = ZONE / 2, GLISSE = 12, NET = 6; // demi-pastille ; pas du glissement d'un nom le long de sa pastille
 /** @typedef {number[]} Boite [gauche, haut, droite, bas], en points d'écran */
 /** @typedef {{ cote: "left" | "right" | "bas" | "dessus", dx: number, lignes?: [string, string] }} Place côté du nom ; `dx` : glissement d'un nom posé dessous ou dessus ; `lignes` : nom coupé en deux lignes */
 /**
@@ -58,12 +58,18 @@ export function placerNoms(groupes, { largeur, prises, largeurNom, k = 1 }) {
   /** @type {Record<string, Place>} */
   const out = {}, boites = [...prises, ...groupes.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R])];
   const libre = (/** @type {{ b: Boite }} */ { b }) => !boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  // Nom sans équivoque (contrôle n° 5, CT-101) : sa pastille est nettement la plus proche ; une autre pastille à moins de 6 px de plus le ferait
+  // attribuer au mauvais spot (« Pointe du Bendy » posé entre deux « ! »). Faute de mieux, la première place libre, comme avant.
+  const ecart = (/** @type {Boite} */ b, /** @type {{ x: number, y: number }} */ g) => Math.hypot(Math.max(b[0] - g.x, 0, g.x - b[2]), Math.max(b[1] - g.y, 0, g.y - b[3])) - R;
+  const net = (/** @type {{ x: number, y: number }} */ G) => (/** @type {{ b: Boite }} */ { b }) => { const a = ecart(b, G); return groupes.every((o) => o === G || ecart(b, o) >= a + NET); };
+  // Le mieux noté garde la place qu'il aurait seul (MAP-03 ; Félix, 17 déc. 2026, 10 h 02) : la règle vaut pour les suivants.
+  const choisir = (/** @type {(Place & { b: Boite })[]} */ l, /** @type {{ x: number, y: number }} */ G) => (G === groupes[0] ? null : l.find((p) => libre(p) && net(G)(p))) ?? l.find(libre);
   for (const G of groupes) {
-    const nom = G.items[0].nom, p = placesDuNom(G, largeurNom(nom), k, largeur).find(libre);
+    const nom = G.items[0].nom, p = choisir(placesDuNom(G, largeurNom(nom), k, largeur), G);
     if (p) { out[G.items[0].id] = { cote: p.cote, dx: p.dx }; boites.push(p.b); continue; }
     // Sans place sur une ligne (petit écran, spots serrés), le nom coupé en deux lignes, dessous ou dessus (CT-73 : le mieux noté restait sans nom).
     const lignes = couper(nom); if (!lignes) continue;
-    const q = placesDuNom(G, Math.max(...lignes.map(largeurNom)), k, largeur, 2).find(libre);
+    const q = choisir(placesDuNom(G, Math.max(...lignes.map(largeurNom)), k, largeur, 2), G);
     if (q) { out[G.items[0].id] = { cote: q.cote, dx: q.dx, lignes }; boites.push(q.b); }
   }
   return out;
