@@ -73,7 +73,7 @@ function Semaine({ semaine, aller, choisirRang }) {
             {!d.journee ? <span className="meta">Prévision non disponible pour ce jour : aucune note.</span>
               : d.journee.finie ? <span>{d.journee.phrase}.</span>
               : v ? <span><a href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => { choisirRang(k); aller("spot", v.id); }}>{v.nom}</a> · <span className="num">{v.fenetre}</span> · {v.fav.texte}</span>
-                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>non vérifié</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => { choisirRang(k); aller("spot", c.id); }}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
+                : <span>Aucun spot vérifié{c ? <> · le mieux noté, <b>à vérifier</b> : <a href={`#spot=${encodeURIComponent(c.id)}`} onClick={() => { choisirRang(k); aller("spot", c.id); }}>{c.nom}</a> ({c.fav.texte}) — {c.raisons[0] ?? "vérifie sur place"}</> : ""}</span>}
           </li>
         );
       })}</ul>

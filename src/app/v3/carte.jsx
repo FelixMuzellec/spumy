@@ -76,8 +76,9 @@ const basFerme = (w, meteo) => (meteo ? (w < 375 ? 134 : 110) : w < 375 ? 134 : 
 /** Zones de la carte prises par l'en-tête, les boutons et la légende. @param {{ w: number, h: number }} t @param {HTMLElement | null} haut @param {number} basLegende @param {boolean} meteo @param {number} [sous] une pastille peut passer un peu sous le bord de l'en-tête quand on déplace la carte ; au cadrage, jamais (8) @returns {number[][]} */
 // `hc` : bas des boutons et de la partie vue (CT-86). Dessous, rien n'est calé quand il reste au moins 200 px de carte vue (CT-97 : une pastille coupée par
 // la barre d'onglets) ; en deçà (paysage d'un téléphone), la bande reste libre, sinon des spots ne tenaient plus (registre du 24 déc., CT-92).
-const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18) => { const bas = Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN);
-  return [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, bas - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h], ...(hc < h && hc - bas >= 200 ? [[0, hc, w, h]] : [])]; };
+// `bande` : seulement pour le cadrage ; le dessin garde les pastilles de la partie que la page fait défiler (relecture séparée : sinon un « ! » s'y perdait).
+const zonesPrises = ({ w, h, hc = h }, haut, basLegende, meteo, sous = 18, bande = false) => { const bas = Math.max(TOP_MIN, haut ? haut.offsetTop + haut.offsetHeight + 8 : TOP_MIN);
+  return [[0, 0, haut ? haut.offsetLeft + haut.offsetWidth : w, bas - sous], [w - 76, hc - (meteo ? 230 : 290), w, hc], [0, h - basLegende, 172, h], ...(bande && hc < h && hc - bas >= 200 ? [[0, hc, w, h]] : [])]; };
 
 const xy = (/** @type {{ x: number, y: number }} */ p) => ({ x: p.x, y: p.y });
 
@@ -222,12 +223,12 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const zoom = pts.length === 1 ? 11 : Math.min(13, m.getBoundsZoom(zone, false, hg.add(bd))), t = m.getSize();
     // Plus près, si chaque pastille y tient en entier dans la partie libre de la carte (petit téléphone : un cran de plus, moins de groupes).
     for (let q = Math.min(13, zoom + 2); pts.length > 1 && q > zoom; q--) {
-      const d = caler(pts.map((p) => m.project(/** @type {any} */ (p), q)), { w: t.x, h: t.y }, zonesPrises({ w: t.x, h: t.y, hc: H(t.y) }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8));
+      const d = caler(pts.map((p) => m.project(/** @type {any} */ (p), q)), { w: t.x, h: t.y }, zonesPrises({ w: t.x, h: t.y, hc: H(t.y) }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8, true));
       if (d) return { zone, hg, bd, zoom: q, centre: m.unproject([t.x / 2 - d.x, t.y / 2 - d.y], q) };
     }
     // En-tête haut (alerte de vent fort, hors ligne) sur un petit téléphone : tout ne tient pas à ce zoom. Un peu plus loin, les spots se regroupent :
     // le premier zoom où chaque groupe tient les montre tous, « +N » compris (MAP-01, CT-37). Sinon, les mieux notés d'abord : jamais une carte vide.
-    const z = Math.max(m.getMinZoom(), Number.isFinite(zoom) ? zoom : 0), libres = zonesPrises({ w: t.x, h: t.y, hc: H(t.y) }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8);
+    const z = Math.max(m.getMinZoom(), Number.isFinite(zoom) ? zoom : 0), libres = zonesPrises({ w: t.x, h: t.y, hc: H(t.y) }, haut.current, basFerme(t.x, !!meteo), !!meteo, 8, true);
     const aZ = pts.map((p) => m.project(/** @type {any} */ (p), z)), ici = cadres.length ? caler(aZ, { w: t.x, h: t.y }, libres) : null;
     if (ici && zoom === z) {
       // Tout tient à ce zoom. Le cadrage de Leaflet (marges fixes) peut pourtant poser un spot sous la légende ou les boutons quand l'en-tête est haut

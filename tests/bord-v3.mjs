@@ -1302,7 +1302,7 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
     await page.click(".days6 >> text=7 jours"); await page.waitForSelector(".semaine-v3 .jour-v3 a", { timeout: 20000 }); await page.waitForTimeout(300);
     const s = await page.evaluate(() => ({ un: document.querySelector(".un6 .badge")?.textContent ?? "", jours: [...document.querySelectorAll(".jour-v3")].filter((e) => e.querySelector("a")).map((e) => e.querySelector(".badge")?.textContent ?? ""), noms: [...document.querySelectorAll(".jour-t > b")].map((e) => [e.textContent, getComputedStyle(e).textTransform]), large: document.documentElement.scrollWidth <= innerWidth }));
     const bon = verifie ? /^(Prudence|Aucune alerte connue)/ : /^À vérifier/;
-    t(`AC-P1-08, C-04 ${nom} : « 7 jours » : l'état de sécurité dans le bandeau et sur la ligne de chaque jour (CT-36)`, bon.test(s.un) && s.jours.length > 1 && s.jours.every((x) => bon.test(x)) && s.large, JSON.stringify(s));
+    t(`AC-P1-08, C-04 ${nom} : « 7 jours » : l'état de sécurité dans le bandeau et sur la ligne de chaque jour (CT-36)`, bon.test(s.un) && s.jours.length > 1 && s.jours.every((x) => bon.test(x)) && s.large && !/non vérifié/i.test(await page.textContent(".semaine-v3")), JSON.stringify(s)); // « À vérifier » partout (Félix, 25 déc. 2026)
     t(`C-04 ${nom} : les jours écrits en français : « Dimanche 20 décembre » (CT-50)`, s.noms.length === 7 && s.noms.every(([x, y]) => y === "none" && /^(Aujourd'hui|Demain|[A-Z][a-z]+ \d+ [a-zéû]+)$/.test(x)), JSON.stringify(s.noms));
     if (CAP) await page.screenshot({ path: path.join(CAP, `7-jours-${scheme === "light" ? "clair" : "sombre"}-${vue.width}.png`), fullPage: true }); await ctx.close();
   }
