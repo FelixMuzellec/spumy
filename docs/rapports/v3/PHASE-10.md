@@ -6,7 +6,7 @@ Branche `claude/v3-phase-10-implementation-bord`. Jeton : « APPROVED — PROCEE
 
 **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-**Statut : soumise à Félix, non validée.** Rien n'est annoncé « clos » avant sa validation (CLAUDE.md, « Qualité de chaque phase »).
+**Statut : VALIDATED par Félix** (26 déc. 2026, 0 h 40 : « Je valide la phase 10 mais j'espère que l'audit final sera rigoureux »). La publication de la V3 (proposition n° 35) reste sa décision, à part.
 
 ## 1. Objectif et périmètre
 
@@ -253,7 +253,7 @@ Premiers travaux :
 
 ## 14. Arrêt
 
-La phase 10 est soumise à Félix le 25 déc. 2026. Statut : **soumise, non validée**.
+La phase 10 est soumise à Félix le 25 déc. 2026 et validée par lui le 26 déc. 2026 à 0 h 40. Statut : **VALIDATED**.
 
 Aucune phase 11 ne démarre sans son jeton. Aucune fusion dans `main` n'est faite sans l'accord de Félix.
 
