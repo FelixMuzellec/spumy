@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 1 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 82, 6 reportées par Félix ; 0 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
 Résultats des suites : exécutées le 2026-12-24 18:01 UTC sur l'arbre `c68373b8a4427471` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -20,7 +20,7 @@ Résultats des suites : exécutées le 2026-12-24 18:01 UTC sur l'arbre `c68373b
 | … nommés par aucun contrôle réussi | 27 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 1 |
+| Écarts d'écran ouverts | 0 |
 
 ## Exigences
 
@@ -350,4 +350,4 @@ Captures : `docs/rapports/v3/captures-phase-10`.
 | Carte et Météo, thème foncé | toutes | CT-57 ; WCAG 1.4.1 et 1.4.3 | signe « ! » de danger blanc sur #F3A79E : contraste 1,94 | `docs/rapports/v3/captures-phase-10/controle3-preuve-signe-danger-sombre-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Home, Aujourd'hui | toutes | CT-59 ; 04 § 1 et § 4 ; AC-P1-08 ; SEC-01 | coup de vent de force 9 l'après-midi absent du premier écran : « Prudence » sur le créneau calme du matin, frise sans marque | `docs/rapports/v3/captures-phase-10/controle3-preuve-home-coup-de-vent-clair-390.png` | corrige (`tests/bord-v3.mjs`) |
 | Carte, bulle en texte doublé | 320 | CT-67 ; CT-38 ; AC-UX-11 | « 0 sortie · 0 poisson » se lit à travers et autour du bouton « Fiche » collant | `docs/rapports/v3/captures-phase-10/controle3-preuve-bulle-texte-200-clair-320.png` | corrige (`tests/bord-v3.mjs`) |
-| Carte et Météo, noms des spots | 390 et 1280 | CT-101 ; C-20 ; MAP-02 | « Pointe du Bendy » posé entre deux « ! » (390 px) ; Baie du Kernic sans nom sur la Météo à 1 280 px alors qu'elle est nommée sur la Carte (contrôle n° 5, mineur) | `docs/rapports/v3/captures-phase-10/controle5-clair-carte-390.png` `docs/rapports/v3/captures-phase-10/controle5-sombre-meteo-1280.png` | ouvert |
+| Carte et Météo, noms des spots | 390 et 1280 | CT-101 ; C-20 ; MAP-02 | « Pointe du Bendy » posé entre deux « ! » (390 px) ; Baie du Kernic sans nom sur la Météo à 1 280 px alors qu'elle est nommée sur la Carte (contrôle n° 5, mineur) | `docs/rapports/v3/captures-phase-10/controle5-clair-carte-390.png` `docs/rapports/v3/captures-phase-10/controle5-sombre-meteo-1280.png` | corrige (`tests/bord-v3.mjs`) |

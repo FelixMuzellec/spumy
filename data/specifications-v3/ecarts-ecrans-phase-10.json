@@ -524,7 +524,11 @@
         "docs/rapports/v3/captures-phase-10/controle5-clair-carte-390.png",
         "docs/rapports/v3/captures-phase-10/controle5-sombre-meteo-1280.png"
       ],
-      "etat": "ouvert"
+      "etat": "corrige",
+      "test": [
+        "tests/bord-v3.mjs",
+        "chaque pastille à droite de l'en-tête a son nom, sur la Météo comme sur la Carte"
+      ]
     }
   ]
 }
