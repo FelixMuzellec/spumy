@@ -15,9 +15,13 @@ export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer =
     if (!boite.current) return undefined;
     const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: 6, maxZoom: 17 }).setView([depart.lat, depart.lon], zoom, { animate: false });
     carte.current = m;
-    m.on("move", () => { setBouge(true); const x = m.getCenter(); setC({ lat: x.lat, lon: x.lng }); bougee.current?.(); });
+    // Un geste de la personne (glisser, zoomer, touches), jamais un redimensionnement (rotation, clavier qui s'ouvre) : relecture séparée, 25 déc. 2026.
+    const geste = () => { setBouge(true); bougee.current?.(); };
+    m.on("move", () => { const x = m.getCenter(); setC({ lat: x.lat, lon: x.lng }); });
+    m.on("dragstart zoomstart", geste); const touches = (/** @type {KeyboardEvent} */ e) => { if (/^Arrow|^[+-]$/.test(e.key)) geste(); }; boite.current.addEventListener("keydown", touches);
     const ro = new ResizeObserver(() => m.invalidateSize(false)); ro.observe(boite.current);
-    return () => { ro.disconnect(); m.remove(); carte.current = null; };
+    const b = boite.current;
+    return () => { ro.disconnect(); b.removeEventListener("keydown", touches); m.remove(); carte.current = null; };
   }, [depart.lat, depart.lon, zoom]);
   useEffect(() => {
     const m = carte.current; if (!m || !enLigne) return undefined;

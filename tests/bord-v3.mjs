@@ -1500,6 +1500,9 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   // L'épingle de la petite carte : le champ prend ses coordonnées, « Utiliser cette position » la retient.
   // Sans déplacer la carte, l'épingle serait la position du téléphone : refusée (PRV-01, jamais gardée sous un autre nom) ; déplacée, elle est prise.
   const pin = '[role="dialog"] .minimap-v3 .pinbtn', desactive = await page.$eval(pin, (b) => b.disabled);
+  await page.click('[role="dialog"] .minimap-v3 [aria-label="Zoomer sur l\'épingle"]'); await page.waitForTimeout(400); await page.click(pin); await page.waitForTimeout(200);
+  const refus = /déplace la carte pour en choisir une autre/.test(await page.textContent('[role="dialog"]')) && await page.inputValue('[role="dialog"] .searchf input') === "Brest";
+  t(`C-21, PRV-01, thème ${nomT} : zoomée sans être déplacée, l'épingle reste sur la position du téléphone : refusée, dit pourquoi`, refus);
   const b = await page.locator('[role="dialog"] .minimap-v3 .epingle-carte').boundingBox(); await page.mouse.move(b.x + 160, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300);
   await page.click(pin); const champ = await page.inputValue('[role="dialog"] .searchf input'); await page.click("text=Utiliser cette position"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
   const gardees = await page.evaluate(() => JSON.parse(localStorage.getItem("spumy:v3:positions") ?? "[]"));
