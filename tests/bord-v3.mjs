@@ -1487,16 +1487,21 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const nomT = scheme === "light" ? "clair" : "foncé", { ctx, page, erreurs } = await ouvrir({ width: 360, height: 800 }, { scheme, geo: true });
   await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 18, fixed: 15 } });
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] .minimap-v3 .pinbtn'); await page.waitForTimeout(600);
-  const r = await page.evaluate(() => { const d = document.querySelector('[role="dialog"]'), i = d.querySelector(".searchf input"), c = getComputedStyle(i), x = document.createElement("canvas").getContext("2d"); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+  // L'indication ne se voit que champ vide (sans le bouton « Effacer ») : mesurée ainsi, avec la police de l'application chargée (la CI mesurait avec
+  // une police de repli, plus large : rouge sur 3be0488). La feuille est ensuite rouverte, le champ redevient « Brest ».
+  await page.click('[aria-label="Effacer le lieu"]'); await page.waitForTimeout(200);
+  const r = await page.evaluate(async () => { const d = document.querySelector('[role="dialog"]'), i = d.querySelector(".searchf input"), c = getComputedStyle(i), x = document.createElement("canvas").getContext("2d"); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+    await document.fonts.load(x.font, i.placeholder); await document.fonts.ready; x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
     const libre = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
     return { mode: [...d.querySelectorAll(".seg2 button")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`), geo: /Me géolocaliser/.test(d.textContent) && /Position du téléphone · ±25 m/.test(d.textContent), epingle: !!d.querySelector(".minimap-v3 .pinbtn"),
       utiliser: [...d.querySelectorAll("button.btn.primary")].some((b) => b.textContent === "Utiliser cette position"), chercher: [...d.querySelectorAll("button")].some((b) => /^Chercher$/.test(b.textContent.trim())),
       dehors: [...d.querySelectorAll("button, input, .meta, b")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.left < -0.5 || b.right > innerWidth + 0.5); }).map((e) => e.textContent || e.tagName),
-      indication: { texte: Math.ceil(x.measureText(i.placeholder).width), libre: Math.floor(libre) } }; });
+      indication: { texte: Math.ceil(x.measureText(i.placeholder).width), libre: Math.floor(libre), police: document.fonts.check(x.font, i.placeholder) } }; });
   t(`C-21, prototype validé, 360 px, texte du téléphone de Félix, thème ${nomT} : Automatique ou Manuelle, me géolocaliser avec sa précision, petite carte et « Poser l'épingle ici », « Utiliser cette position », aucun « Chercher »`,
     JSON.stringify(r.mode) === JSON.stringify(["Automatique:true", "Manuelle:false"]) && r.geo && r.epingle && r.utiliser && !r.chercher, JSON.stringify(r));
-  t(`C-21, 360 px, texte du téléphone de Félix, thème ${nomT} : rien hors de l'écran ; l'indication du champ se lit en entier`, r.dehors.length === 0 && r.indication.texte <= r.indication.libre, JSON.stringify({ dehors: r.dehors, indication: r.indication }));
+  t(`C-21, 360 px, texte du téléphone de Félix, thème ${nomT} : rien hors de l'écran ; l'indication du champ se lit en entier`, r.dehors.length === 0 && r.indication.police && r.indication.texte <= r.indication.libre, JSON.stringify({ dehors: r.dehors, indication: r.indication }));
   if (CAP) await page.screenshot({ path: path.join(CAP, `feuille-position-${scheme === "light" ? "clair" : "sombre"}-360.png`) });
+  await page.keyboard.press("Escape"); await page.waitForSelector('[role="dialog"]', { state: "detached" }); await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] .minimap-v3 .pinbtn'); await page.waitForTimeout(600);
   // L'épingle de la petite carte : le champ prend ses coordonnées, « Utiliser cette position » la retient.
   // Sans déplacer la carte, l'épingle serait la position du téléphone : refusée (PRV-01, jamais gardée sous un autre nom) ; déplacée, elle est prise.
   const pin = '[role="dialog"] .minimap-v3 .pinbtn', desactive = await page.$eval(pin, (b) => b.disabled);
