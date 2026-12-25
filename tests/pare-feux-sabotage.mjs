@@ -23,6 +23,8 @@ const lire = (p) => fs.readFileSync(f(p), "utf8");
 const ecrire = (p, x) => fs.writeFileSync(f(p), x);
 const remplacer = (p, de, vers) => { const x = lire(p); if (!(typeof de === "string" ? x.includes(de) : de.test(x))) throw new Error(`essai mal posé : motif absent de ${p}`); ecrire(p, x.replace(de, vers)); };
 const ajouter = (p, x) => fs.appendFileSync(f(p), x);
+/** Une suite du registre exécuté passe en échec : un écart réel, que le contrôle de clôture doit voir. */
+const suiteEnEchec = () => { const r = JSON.parse(lire("docs/rapports/v3/PHASE-10-RESULTATS.json")); const k = Object.keys(r.suites)[0]; r.suites[k].code = 1; ecrire("docs/rapports/v3/PHASE-10-RESULTATS.json", JSON.stringify(r)); };
 // Une phase n'est close que si son rapport existe ET que la continuité la dit validée (critère 13 de la phase 10).
 const clore = (n, texte = "# rapport\n") => { ecrire(`docs/rapports/v3/PHASE-${n}.md`, texte); ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n| ${n}. Essai de sabotage | VALIDATED (essai) | — |\n`); };
 
@@ -97,10 +99,11 @@ const ESSAIS = [
   ["état courant qui regonfle en lignes très longues", "état courant court (au plus 12 000 caractères)", () => ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n${"historique ".repeat(300)}\n`)],
   ["seuil fixé sans justification", "seuil et origine du seuil", () => remplacer("tests/pare-feux/kpis.mjs", /seuilSource: "fixé", justification: "[^"]*"/, "seuilSource: \"fixé\"")],
   // Contrôle de clôture renforcé (PF-46, PF-52 ; Félix, 11 déc. 2026) : chaque point a son essai.
-  ["phase 10 déclarée terminée malgré ses écarts", "clôture de la phase 10 refusée", () => ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**, en attente de la validation de Félix.\n")],
+  // Écart créé par l'essai lui-même (une suite en échec) : la phase peut n'en avoir plus aucun, l'essai garde sa portée (25 déc. 2026).
+  ["phase 10 déclarée terminée malgré ses écarts", "clôture de la phase 10 refusée", () => { suiteEnEchec(); ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**, en attente de la validation de Félix.\n"); }],
   ["critère nommé par aucun contrôle réussi (cité en commentaire seulement, CT-22)", "T-MOT-01 : cité dans", () => { ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**.\n");
     const r = JSON.parse(lire("docs/rapports/v3/PHASE-10-RESULTATS.json")); for (const x of Object.values(r.suites)) delete x.controles?.["T-MOT-01"]; ecrire("docs/rapports/v3/PHASE-10-RESULTATS.json", JSON.stringify(r)); }],
-  ["phase 10 dite validée dans la continuité malgré ses écarts", "clôture de la phase 10 refusée", () => remplacer("SPUMY_AUDIT_CONTINUITY.md", /^\| 10\. Implémentation BORD \| [^|]*\|/m, "| 10. Implémentation BORD | VALIDATED (essai) |")],
+  ["phase 10 dite validée dans la continuité malgré ses écarts", "clôture de la phase 10 refusée", () => { suiteEnEchec(); remplacer("SPUMY_AUDIT_CONTINUITY.md", /^\| 10\. Implémentation BORD \| [^|]*\|/m, "| 10. Implémentation BORD | VALIDATED (essai) |"); }],
   ["écart reporté sans décision de Félix au journal", "POS-01 : report invoqué sans ligne datée de Félix", () => { remplacer("data/specifications-v3/perimetre-phase-10.json", '"reports": {', '"reports": { "POS-01": "report écrit par la session",'); ajouter("docs/rapports/v3/PHASE-10.md", "\n**Statut proposé : phase 10 terminée**\n"); }],
   ["registre des écarts non régénéré", "registre des écarts de la phase 10 à jour", () => ajouter("docs/rapports/v3/PHASE-10-ECARTS.md", "\n| POS-99 | ajout à la main |\n")],
   ["décision de Félix dont le test a disparu", "décision de Félix « Home : 5 cartes", () => remplacer("tests/journee-v3.mjs", "Home : 5 cartes, les vérifiés d'abord", "Home : cartes, les vérifiés d'abord")],
