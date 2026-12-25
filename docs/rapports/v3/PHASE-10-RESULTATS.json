@@ -1,11 +1,11 @@
 {
-  "arbre": "c68373b8a4427471",
-  "date": "2026-12-24 18:01 UTC",
+  "arbre": "dc84256e1317c557",
+  "date": "2026-12-25 11:22 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 145,
+      "secondes": 137,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -25,8 +25,8 @@
     },
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
-      "code": 1,
-      "secondes": 1348,
+      "code": 0,
+      "secondes": 1357,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -102,7 +102,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 38,
+      "secondes": 45,
       "controles": {
         "T-KPI-01": 9
       }
@@ -233,7 +233,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 160,
+      "secondes": 166,
       "controles": {
         "T-KPI-01": 0
       }
@@ -335,7 +335,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 20,
+      "secondes": 21,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
