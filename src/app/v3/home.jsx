@@ -109,9 +109,9 @@ function Premier({ j, aller }) {
   const nv = !j.verifies.length;
   return <><a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span><EtatSpot v={v} nonVerifie={nv} /></a><DangerVenir v={v} /></>;
 }
-/** État de sécurité d'un spot proposé, le même partout à Home : son statut, ou « Non vérifié » quand rien n'est connu contre lui (04 § 4). */
+/** État de sécurité d'un spot proposé, le même partout à Home : son statut, ou « À vérifier » quand rien n'est connu contre lui (04 § 4 ; un seul mot partout, Félix, 25 déc. 2026, CT-100). */
 function EtatSpot({ v, nonVerifie }) {
-  return nonVerifie && !v.securite.alerte ? <span className="badge verify"><Icon name="help" size={16} dashed />Non vérifié</span> : <Statut s={v.securite} />;
+  return nonVerifie && !v.securite.alerte ? <span className="badge verify"><Icon name="help" size={16} dashed />À vérifier</span> : <Statut s={v.securite} />;
 }
 
 /** Une photo par carte, jamais la même sur deux cartes du même écran tant qu'il en reste (CT-29). @param {string[]} ids @param {string | null} hero @returns {Record<string, string | null>} */
@@ -123,9 +123,9 @@ export function photosDe(ids, hero) {
 
 function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
   const raison = raisonRang(v, autres), autre = autres.find((/** @type {any} */ x) => x.id !== v.id);
-  const rang = nonVerifie ? (v.placeReservee ? "Non vérifié · Le plus proche" : "Non vérifié") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
+  const rang = nonVerifie ? (v.placeReservee ? "À vérifier · Le plus proche" : "À vérifier") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
   return (
-    <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité non vérifiée` : `${v.rang}. ${v.nom}`}>
+    <article className={`rc${nonVerifie ? " nv" : ""}`} aria-label={nonVerifie ? `${v.nom}, sécurité à vérifier` : `${v.rang}. ${v.nom}`}>
       <div className="rc-media">
         {photo && <Photo id={photo} sizes={TAILLES_CARTE} lazy />}
         <div className="rc-tags"><span className={`rc-rank${v.placeReservee ? " near" : ""}`}>{rang}</span><span className="rc-illus">Illustration</span></div>
@@ -138,8 +138,8 @@ function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
         </div>
       </div>
       <div className="rc-body">
-        <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">Non vérifié</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
-        {nonVerifie ? <span className="rc-meta">Non vérifié : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
+        <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">À vérifier</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
+        {nonVerifie ? <span className="rc-meta">À vérifier : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
           : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
         <DangerVenir v={v} />
         {raison && <span className="rc-meta rc-raison">{raison}.</span>}
@@ -174,7 +174,7 @@ function Ou({ j, quand, images, aller, titre = "Où pêcher" }) {
       {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
       {j.candidats.length > 0 && (
         <>
-          <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité non vérifiée</h3>
+          <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité à vérifier</h3>
             <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
           <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={images[v.id]} aller={aller} autres={cartes} />)}</div>
         </>
@@ -186,7 +186,7 @@ function Ou({ j, quand, images, aller, titre = "Où pêcher" }) {
 /** Le prochain créneau, au premier écran, quand il n'en reste aucun aujourd'hui. */
 function Prochain({ suite }) {
   const p = prochainCreneau(suite);
-  return <p className="heroc6-sub prochain-v3">{p ? <>Prochain créneau : demain, <b className="num">{p.creneau}</b>, {p.v.nom}{p.verifie ? "" : " (sécurité non vérifiée)"}</> : "Aucun créneau recommandé demain : vois « 7 jours »"}</p>;
+  return <p className="heroc6-sub prochain-v3">{p ? <>Prochain créneau : demain, <b className="num">{p.creneau}</b>, {p.v.nom}{p.verifie ? "" : " (sécurité à vérifier)"}</> : "Aucun créneau recommandé demain : vois « 7 jours »"}</p>;
 }
 
 /** Plus aucun créneau aujourd'hui (Félix, 17 déc. 2026, 13 h 47) : Home le dit, donne le prochain (`Prochain`) et montre les cartes de demain ; ouvrir l'une d'elles passe à « Demain ». */

@@ -218,7 +218,7 @@ export function raisonRang(v, autres) {
 
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
 export function phrase(top, nAVerifier, quand = "aujourd'hui") {
-  // Phrase courte : elle doit tenir sans défiler à 320 px (T-AFF-11) ; les cartes « Sécurité non vérifiée » disent la suite.
+  // Phrase courte : elle doit tenir sans défiler à 320 px (T-AFF-11) ; les cartes « Sécurité à vérifier » disent la suite.
   if (!top.length) return `Aucun spot vérifié ${quand}`;
   const s = top[0];
   return `Meilleur créneau vérifié : ${s.nom}, ${s.fenetre} (${s.fav.texte})`;
