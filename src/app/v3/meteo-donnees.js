@@ -85,14 +85,14 @@ export function couleurVent(kn) {
 /** Dégradé de la légende : les mêmes teintes que la nappe, de 0 à 42 nœuds. */
 export const DEGRADE = `linear-gradient(90deg, ${TEINTES.map(([k, c]) => `rgb(${c.join(",")}) ${Math.round((k / 42) * 100)}%`).join(", ")})`;
 
-/** Avertissement écrit dès la force 6 (MET-03), sur le vent moyen ou les rafales, au point le plus venté de la vue ; sinon null.
- * @param {(number | null)[]} vents m/s @param {(number | null)[]} rafales m/s */
 /** Séries des nœuds de la grille qui entourent chaque lieu (à un pas au plus, en latitude et en longitude), sans doublon.
  * @param {any} g @param {Record<string, any>} parId @param {{ lat: number, lon: number }[]} lieux */
 export function autourDesSpots(g, parId, lieux) {
   if (!g || !lieux.length) return [];
   return g.points.filter((/** @type {{ id: string, lat: number, lon: number }} */ p) => parId[p.id] && lieux.some((l) => Math.abs(p.lat - l.lat) <= g.pas + 1e-9 && Math.abs(p.lon - l.lon) <= g.pas + 1e-9)).map((/** @type {{ id: string }} */ p) => parId[p.id]);
 }
+/** Avertissement écrit dès la force 6 (MET-03), sur le vent moyen ou les rafales, au point le plus venté autour des spots affichés ; sinon null.
+ * @param {(number | null)[]} vents m/s @param {(number | null)[]} rafales m/s */
 export function avertissement(vents, rafales) {
   const max = (/** @type {(number | null)[]} */ l) => Math.max(-1, .../** @type {number[]} */ (l.filter(fini)));
   const v = max(vents), r = max(rafales), f = Math.max(forceBeaufort(v) ?? 0, forceBeaufort(r) ?? 0);
