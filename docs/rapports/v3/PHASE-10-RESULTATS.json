@@ -1,11 +1,11 @@
 {
-  "arbre": "b8d41b08633c8635",
-  "date": "2026-12-26 04:46 UTC",
+  "arbre": "c722fd3be1ad95ad",
+  "date": "2026-12-26 05:54 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 145,
+      "secondes": 134,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -123,7 +123,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -293,7 +293,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 54,
+      "secondes": 53,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
