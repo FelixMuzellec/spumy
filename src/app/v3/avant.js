@@ -11,8 +11,10 @@
   setTimeout(() => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris" }).format(0), 0);
   const clair = soleil || r.theme === "clair" || (r.theme !== "sombre" && !matchMedia("(prefers-color-scheme: dark)").matches), h = location.hash;
   document.documentElement.setAttribute("data-theme", clair ? "light" : "dark");
-  // Écran de lancement (C-05) : sauté seulement sur demande explicite de la page (essais automatiques), jamais par un réglage gardé.
-  if (/** @type {any} */ (window).__NO_LAUNCH__ === true) document.documentElement.setAttribute("data-sans-lancement", "");
+  // Écran de lancement (C-05) : sauté seulement sur demande explicite de la page (essais automatiques), ou juste après une mise à jour.
+  // Rechargement qui applique une nouvelle version (hors-ligne.js) : l'écran de lancement vient d'être vu, il n'est pas remontré.
+  let maj = false; try { maj = sessionStorage.getItem("spumy:v3:maj") === "1"; if (maj) sessionStorage.removeItem("spumy:v3:maj"); } catch { /* écran montré */ }
+  if (maj || /** @type {any} */ (window).__NO_LAUNCH__ === true) document.documentElement.setAttribute("data-sans-lancement", "");
   if (soleil) document.documentElement.setAttribute("data-soleil", "");
   // Écran demandé : sa coquille (avant-coquille.js), ses morceaux et ses données partent avec l'application, pas après elle.
   const listes = /** @type {Record<string, string[]>} */ (JSON.parse(document.currentScript?.getAttribute("data-ecrans") ?? "{}")), m = /^#([a-z]+)(?:=([\w-]+))?/.exec(h);

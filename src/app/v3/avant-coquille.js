@@ -11,7 +11,7 @@
   for (const href of donnees) lien({ rel: "preload", as: "fetch", crossorigin: "", href });
   // Écran de lancement (C-05) : un appui le passe ; retiré de la page une fois effacé.
   const l = document.getElementById("lancement");
-  if (l) { const fin = () => l.remove(); l.addEventListener("click", fin, { once: true }); l.addEventListener("animationend", (e) => { if (e.animationName === "launch-out") fin(); }); }
+  if (l) { const fin = () => l.remove(); l.addEventListener("click", fin, { once: true }); l.addEventListener("animationend", (e) => { if (e.animationName === "launch-out" || e.animationName === "lancement-fin") fin(); }); }
   if (!app || !t) return;
   app.innerHTML = JSON.parse(t.textContent ?? '""'); // écrite par la construction, jamais par une donnée reçue
   const racine = app.firstElementChild;

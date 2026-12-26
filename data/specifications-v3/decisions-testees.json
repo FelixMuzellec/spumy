@@ -60,6 +60,11 @@
       "decision": "Ouverture de l'application : écran de lancement du prototype (logo complet sur le crème), position du téléphone lue à l'ouverture (demandée une seule fois), cartes montrées sans position (France entière, aucun spot)",
       "journal": "Félix, 26 déc. 2026, 3 h 23 (heure de lecture par Claude, à quelques minutes près)",
       "gardes": [["tests/bord-v3.mjs", "à l'ouverture, le logo complet d'origine sur son fond crème"], ["tests/bord-v3.mjs", "un appui le passe aussitôt"], ["tests/bord-v3.mjs", "à l'ouverture, la position du téléphone est lue sans aucun geste"], ["tests/bord-v3.mjs", "déjà demandée, "], ["tests/bord-v3.mjs", "sans position montre la France sur le fond de carte"], ["tests/bord-v3.mjs", "feuille de position sans position : la petite carte montre la France"], ["tests/recette-v3.mjs", "l'autorisation est demandée une fois à l'ouverture"]]
+    },
+    {
+      "decision": "Après une publication, la nouvelle version s'applique d'elle-même tant que rien ne peut se perdre (un toucher ne la retient plus) ; écran de lancement tenu jusqu'au premier rendu ; avertissement de vent fort seulement autour des spots affichés",
+      "journal": "Félix, 26 déc. 2026, 12 h 08 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "nouvelle version publiée, écran touché : appliquée d'elle-même"], ["tests/services-v3.mjs", "nouvelle version, rien à perdre (même après un toucher)"], ["tests/services-v3.mjs", "la saisie finie, la version annoncée s'applique d'elle-même"], ["tests/bord-v3.mjs", "téléchargement lent : l'écran de lancement reste entier"], ["tests/bord-v3.mjs", "Météo sans position, tempête sur la carte : aucun avertissement de vent"], ["tests/presentation-v3.mjs", "vent fort seulement loin des spots affichés : aucun avertissement"]]
     }
   ]
 }

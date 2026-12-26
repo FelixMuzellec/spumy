@@ -16,9 +16,12 @@ import { MAINTENANT, figer } from "./heure-v3.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
+let SW_SUITE = "";
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  // Nouvelle version simulée : le service worker servi change d'un octet (essai de la mise à jour, Félix, 26 déc. 2026).
+  if (SW_SUITE && p.endsWith(`${path.sep}bord-v3${path.sep}sw.js`)) { res.writeHead(200, { "content-type": "text/javascript" }); return res.end(fs.readFileSync(p, "utf8") + SW_SUITE); }
   res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(res);
 }).listen(0);
 const CAP = process.argv.includes("--captures") ? path.resolve(process.argv[process.argv.indexOf("--captures") + 1]) : null;
@@ -56,7 +59,7 @@ const FICHES = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/fiches.json")
 const SANS_ACCES = new Set(FICHES.filter((f) => { const a = f.access?.stationnement; return !(a && a.statut !== "INCONNU" && typeof a.valeur?.lat === "number"); }).map((f) => f.id));
 const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id]));
 const browser = await chromium.launch();
-/** @param {{ width: number, height: number }} vue @param {{ lancement?: boolean, geo?: boolean, geoOuverture?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ retardApp?: number, lancement?: boolean, geo?: boolean, geoOuverture?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: o.sw ? "allow" : "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
     ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo || o.geoOuverture ? { geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}), ...(o.geoOuverture ? { permissions: ["geolocation"] } : {}) });
@@ -65,6 +68,7 @@ async function ouvrir(vue, o = {}) {
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (o.fiches && u === `${ORIGINE}/bord-v3/fiches.json`) return route.fulfill({ json: o.fiches(FICHES) });
+    if (o.retardApp && u === `${ORIGINE}/bord-v3/app.js`) await new Promise((f) => setTimeout(f, o.retardApp)); // réseau lent : l'application arrive tard
     if (u.startsWith(ORIGINE)) return route.continue();
     if (/open-meteo\.com|geopf\.fr/.test(u)) { const k = /open-meteo/.test(u) ? "meteo" : /wmts/.test(u) ? "fond" : /geocodage/.test(u) ? "geocodage" : "route"; compte[k] = (compte[k] ?? 0) + 1;
       const p = typeof o.panne === "function" ? o.panne(k) : null; if (p) return p === "coupe" ? route.abort() : p === "forme" ? route.fulfill({ json: { surprise: true } }) : route.fulfill({ status: p, json: { error: true } }); }
@@ -86,7 +90,7 @@ async function ouvrir(vue, o = {}) {
   await page.addInitScript(() => { const w = /** @type {any} */ (window); w.__vues = []; new MutationObserver(() => { const v = document.querySelector(".map6")?.getAttribute("data-tuiles"); if (v && w.__vues.at(-1) !== v) w.__vues.push(v); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tuiles"] }); });
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
-  await page.goto(`${BASE}${o.hash ?? ""}`);
+  await page.goto(`${BASE}${o.hash ?? ""}`, o.retardApp ? { waitUntil: "commit" } : undefined); // application retardée : on regarde pendant qu'elle arrive
   // `geo` : position du téléphone autorisée après l'ouverture (la demande de l'ouverture est refusée, AC-P14-01), donc obtenue par « Me géolocaliser » ;
   // `geoOuverture` : autorisée d'avance, donc lue dès l'ouverture.
   if (o.geo) { await page.waitForFunction(() => localStorage.getItem("spumy:v3:position-demandee") === "1", null, { timeout: 5000 }).catch(() => null); await ctx.grantPermissions(["geolocation"]); }
@@ -141,6 +145,15 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     await page.waitForSelector("#lancement", { timeout: 5000 }).catch(() => null);
     const passe = await page.evaluate(() => { const e = document.getElementById("lancement"); if (!e) return false; e.click(); return !document.getElementById("lancement"); });
     t(`C-05 (${th}) : un appui le passe aussitôt`, passe);
+    await ctx.close();
+  }
+  // Téléchargement lent (Félix, 26 déc. 2026 : deux logos superposés) : l'écran de lancement reste entier jusqu'au premier rendu de l'application.
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true, retardApp: 3500 });
+    await page.waitForTimeout(2600);
+    const l = await page.evaluate(() => { const e = document.getElementById("lancement"); return e ? { op: getComputedStyle(e).opacity, vis: getComputedStyle(e).visibility } : null; });
+    await page.waitForFunction(() => !document.getElementById("lancement"), null, { timeout: 8000 }).catch(() => null);
+    t(`C-05 (${th}) : téléchargement lent : l'écran de lancement reste entier tant que l'application n'est pas rendue, puis s'efface`, !!l && l.op === "1" && l.vis === "visible" && !(await page.$("#lancement")), JSON.stringify(l));
     await ctx.close();
   }
   // Position du téléphone : autorisée, elle est lue dès l'ouverture, sans geste, sans feuille ouverte ; jamais écrite (POS-04).
@@ -200,6 +213,43 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     t(`AC-P14-02 (${th}) : sans position, l'épingle posée sur la petite carte devient la position`, !(await page.$(".modal")) && !!lieu.trim() && !/Choisir une position/.test(lieu), lieu);
     await ctx.close();
   }
+}
+
+// Avertissement de vent fort (Félix, 26 déc. 2026 : « l'indication concernant le vent doit disparaître si la zone de la carte / spots affichés
+// ne sont pas concernés ») : tempête partout, mais sans position aucun spot n'est affiché, donc aucun avertissement ; avec la position, il revient.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true, hash: "#meteo", fiches: completer(() => true), tempete: () => true });
+  await page.waitForFunction(() => /Vent : [^\n]*(il y a|aucune)/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => null); await page.waitForTimeout(800);
+  const sans = await page.$$(".alerte6");
+  await geolocaliser(page); const avec = await page.waitForSelector(".alerte6", { timeout: 20000 }).then(() => true, () => false);
+  t(`Félix, 26 déc. 2026 (${th}) : Météo sans position, tempête sur la carte : aucun avertissement de vent ; position choisie, spots concernés : avertissement`, sans.length === 0 && avec && /Vent fort sur les spots affichés/.test(await texte(page)), `${sans.length} ${avec}`);
+  await ctx.close();
+}
+
+// Mise à jour après une publication (Félix, 26 déc. 2026 : son téléphone gardait l'ancienne version, faute d'avoir touché « Recharger ») :
+// un toucher n'empêche plus la nouvelle version de s'appliquer ; l'onglet ouvert est gardé, l'écran de lancement n'est pas remontré.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, sw: true, lancement: true, hash: "#carte" });
+  const tenue = await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }).then(() => true, () => false);
+  await page.close(); SW_SUITE = `\n// version suivante (${th})\n`;
+  const p2 = await ctx.newPage(); let navs = 0; p2.on("framenavigated", (f) => { if (f === p2.mainFrame()) navs++; });
+  await p2.goto(`${BASE}#carte`); await p2.waitForSelector(".place6-f, .hbar6-place", { timeout: 15000 }); await p2.mouse.click(195, 500); // un toucher, tout de suite
+  for (let k = 0; k < 40 && navs < 2; k++) await p2.waitForTimeout(500); // rechargement par la nouvelle version
+  const recharge = navs >= 2;
+  await p2.waitForSelector(".place6-f, .hbar6-place", { timeout: 15000 }).catch(() => null);
+  const apres = await p2.evaluate(() => ({ ancre: location.hash, bandeau: !!document.querySelector(".maj6"), lancement: document.documentElement.hasAttribute("data-sans-lancement") && getComputedStyle(document.getElementById("lancement") ?? document.body).display === "none" })).catch(() => null);
+  SW_SUITE = "";
+  // Écran de formulaires (Journal) : la saisie vit dans la page ; la version attend, annoncée (relecture séparée, 26 déc. 2026).
+  SW_SUITE = `\n// version d'après (${th})\n`;
+  const p3 = await ctx.newPage(); let navs3 = 0; p3.on("framenavigated", (f) => { if (f === p3.mainFrame()) navs3++; });
+  await p3.goto(`${BASE}#journal`); await p3.waitForTimeout(800); await p3.mouse.click(195, 300).catch(() => null);
+  const annonce = await p3.waitForSelector(".maj6", { timeout: 20000 }).then(() => true, () => false); await p3.waitForTimeout(2500);
+  SW_SUITE = "";
+  t(`OFF-01 (${th}) : nouvelle version sur le Journal : annoncée, jamais rechargée d'office`, annonce && navs3 === 1, `${annonce} ${navs3}`);
+  t(`OFF-01 (${th}) : nouvelle version publiée, écran touché : appliquée d'elle-même, même onglet, sans bandeau ni second écran de lancement`, tenue && recharge && navs >= 2 && apres?.ancre === "#carte" && !apres.bandeau && apres.lancement, JSON.stringify({ tenue, recharge, navs, apres }));
+  await ctx.close();
 }
 
 // 1 bis. Application installable avec l'icône validée (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 :
@@ -849,7 +899,9 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   // Journal de l'application actuelle, inventé pour l'essai : repris sans y toucher.
   const V2 = JSON.stringify([{ id: 7, spotId: "porz-meur", date: "2026-07-14", heure: "06:30", duree: 2, fish: 2 }, { id: 8, spotId: "porz-meur", date: "2026-07-15", fish: null }]);
   await page.evaluate((v) => localStorage.setItem("bar:journal:logonna", v), V2);
-  await page.reload(); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.reload(); // autorisée : position relue à l'ouverture (AC-P14-01) ; « Me géolocaliser » seulement si elle n'arrive pas
+  if (!await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false)) await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
   t(`JRN-02 ${nom} : « Noter une sortie » est sur Home`, await page.isVisible(".noter-v3"));
   await page.click(".noter-v3"); await page.waitForSelector("h1:has-text('Journal')");
   t(`JRN-03 ${nom} : les sorties de l'application actuelle sont reprises, une sortie sans bilan reste « Résultat inconnu »`, /2 sorties de l'application actuelle reprises/.test(await texte(page)) && (await page.$$('.sortie-v3[data-issue="resultat_inconnu"]')).length === 1 && (await page.$$('.sortie-v3[data-issue="capture"]')).length === 1);
@@ -1319,7 +1371,9 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await page.waitForTimeout(500); coupe = true; await ctx.setOffline(true); server.closeAllConnections?.();
   await page.goto(BASE, { timeout: 15000 }).catch(() => null); const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
   t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position/.test(titre), titre); // position du téléphone autorisée : relue à l'ouverture (AC-P14-01)
-  await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
+  // Autorisée, la position est relue à l'ouverture (AC-P14-01) : pas de seconde lecture pendant que la première se calcule ; sinon, « Me géolocaliser ».
+  if (!await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false)) await geolocaliser(page).catch(() => null);
+  await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); await page.waitForFunction(() => document.querySelectorAll("article.rc").length === 5, null, { timeout: 10000 }).catch(() => null); const tx = await texte(page);
   t("OFF-01, OFF-03, AC-P13-01 : rouverte sans réseau : météo gardée sur l'appareil avec son âge et l'heure des données (CT-05)", /Hors ligne : données de \d{2}:\d{2}/.test(tx) && /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx) && (await page.$$("article.rc")).length === 5, tx.slice(0, 300));
   await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href")).catch(() => "#home")).slice(1), 900);
   t("T-OFF-01, AC-P13-02 : rouverte sans réseau : la fiche, sa marée et sa lumière calculées sur l'appareil (CT-05)", /pleine mer \d{2}:\d{2}/.test(await page.getAttribute(".courbe-maree", "aria-label").catch(() => "")) && /lever \d{2}:\d{2}, coucher/.test(await texte(page)));

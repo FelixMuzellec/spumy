@@ -82,6 +82,8 @@ function App() {
   const cache = useRef(CACHE_METEO ?? cacheAppareil());
   const [majPrete, setMajPrete] = useState(/** @type {(() => void) | null} */ (null));
   useEffect(() => { installerHorsLigne((f) => setMajPrete(() => f)); }, []);
+  // Écran de lancement (C-05) : effacé au premier rendu de l'application, jamais avant 1,2 s (puis 0,32 s de fondu : 1,5 s comme le prototype).
+  useEffect(() => { const l = document.getElementById("lancement"); if (!l) return undefined; const id = setTimeout(() => l.classList.add("fin"), Math.max(0, 1200 - performance.now())); return () => clearTimeout(id); }, []);
   const cacheVigilance = useRef(/** @type {import("../../core/meteo/vigilance.js").Cache} */ (new Map()));
   const [vigilance, setVigilance] = useState(/** @type {import("../../core/meteo/vigilance.js").Carte | null} */ (null));
   const [ordre, setOrdreEtat] = useState(lireOrdre);

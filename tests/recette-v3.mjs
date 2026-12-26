@@ -8,7 +8,7 @@ import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { contexte, geolocaliser, root, servir } from "./simulation-v3.mjs";
+import { contexte, geolocaliser, positionner, root, servir } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
@@ -44,19 +44,19 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
 {
   const etats = [];
   const voir = async (nom, o, re, avant = null) => {
-    const x = await ouvrir(o); if (avant) await avant(x); else { await geolocaliser(x.page); await pret(x.page); }
+    const x = await ouvrir(o); if (avant) await avant(x); else { await positionner(x.page); await pret(x.page); }
     const h = await texte(x.page); etats.push([nom, re.every((r) => r.test(h)), (h.match(/[^\n]*(approximatif|indisponible|connue|route d'ici|autorisation)[^\n]*/) ?? [h.slice(0, 200)])[0]]);
     await x.ctx.close();
   };
   await voir("imprécise", { position: { latitude: 48.3904, longitude: -4.4861, accuracy: 2500 } }, [/approximative/, /Temps de route approximatifs/, /précision faible/, /préciser avec l'épingle/]);
   await voir("aucun spot à 1 h", { position: { latitude: 46.2, longitude: 3.1, accuracy: 25 } }, [/Aucun spot BORD à moins d'1 h/, /position éloignée de la côte couverte/, /changer de position/], async (x) => { await geolocaliser(x.page); await x.page.waitForSelector("text=/Aucun spot BORD/", { timeout: 20000 }); });
-  await voir("hors réseau", {}, [/Recherche et nom du lieu indisponibles/, /pas de réseau/, /épingle sur la carte/], async (x) => { await geolocaliser(x.page); await pret(x.page); await x.ctx.setOffline(true); await x.page.waitForTimeout(400); });
+  await voir("hors réseau", {}, [/Recherche et nom du lieu indisponibles/, /pas de réseau/, /épingle sur la carte/], async (x) => { await positionner(x.page); await pret(x.page); await x.ctx.setOffline(true); await x.page.waitForTimeout(400); });
   await voir("aucune", { sansPermission: true }, [/Choisis ta position/, /Aucune position n'est devinée/, /Choisir une position/], async (x) => { await x.page.evaluate(() => localStorage.setItem("spumy:v3:position-demandee", "1")); await x.page.reload(); await x.page.waitForSelector("h1"); await x.page.waitForTimeout(400); }); // déjà demandée sur cet appareil : plus rien ne part
   await voir("première demande", {}, [/Demande d'autorisation du système/i, /accepter, ou toucher la puce/], async (x) => { await x.page.addInitScript(() => { localStorage.removeItem("spumy:v3:position-demandee"); navigator.permissions.query = async () => /** @type {any} */ ({ state: "prompt" }); navigator.geolocation.getCurrentPosition = () => {}; }); await x.page.reload(); await x.page.waitForSelector("h1"); await x.page.waitForTimeout(400); }); // premier lancement : la fenêtre du système attend une réponse
   await voir("indisponible", {}, [/Position indisponible/, /pas de signal/, /réessaie, ou saisis un lieu/], async (x) => { await x.page.evaluate(() => { navigator.geolocation.getCurrentPosition = (_, ko) => ko({ code: 2 }); }); await geolocaliser(x.page); await x.page.waitForTimeout(400); });
   await voir("recherche en échec", { panne: [/geocodage/] }, [/Aucun lieu trouvé/, /lieu inconnu, ou service injoignable/, /colle des coordonnées ou pose l'épingle/], async (x) => { await x.page.click(".place6-f"); await x.page.fill('[role="dialog"] input', "Brest"); await x.page.waitForSelector("text=Aucun lieu trouvé", { timeout: 20000 }); });
   await voir("ancienne", {}, [/il y a \d+ min|il y a 1 h/, /Dernière position connue/, /position ancienne/, /actualiser/], async (x) => { await x.page.reload(); // horloge déjà posée par contexte() (heure du passage fixée)
-     await geolocaliser(x.page); await pret(x.page); await x.page.clock.runFor(21 * 6e4); await x.page.waitForTimeout(400); });
+     await positionner(x.page); await pret(x.page); await x.page.clock.runFor(21 * 6e4); await x.page.waitForTimeout(400); });
   const ko = etats.filter((e) => !e[1]);
   t("AC-P2-01, CR-04 : avec « refusée », les 9 états de position sont rendus avec quoi, pourquoi, que faire", ko.length === 0 && etats.length === 8, ko.map((e) => `${e[0]} : ${e[2]}`).join(" || "));
 }
@@ -64,7 +64,7 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
 // ——— Home : vigilance et lien (AC-P1-07, SEC-03) ; fiche (AC-P3-04) ; marée sans réseau (AC-P13-02) ———
 {
   const { ctx, page, tiers, erreurs } = await ouvrir({});
-  await geolocaliser(page); await pret(page);
+  await positionner(page); await pret(page);
   const l = () => page.$eval('.vigilance-v3 a[href="https://vigilance.meteofrance.fr/"]', (a) => a.rel.includes("noopener") && a.getBoundingClientRect().height > 0).catch(() => false);
   t("AC-P1-07, SEC-03 : Home : « Vigilance non lue », avec le lien vers Météo-France ; jamais « aucune vigilance »", /Vigilance non lue/.test(await texte(page)) && await l() && !/aucune vigilance/i.test(await texte(page)));
   const src = lire("src/app/v3/main.jsx");
@@ -85,17 +85,17 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
 
 // ——— Pannes de services (CR-04) : dites, jamais remplacées par une valeur ———
 {
-  const a = await ouvrir({ panne: [/wmts/] }); await geolocaliser(a.page); await pret(a.page); await carte(a.page); await a.page.waitForTimeout(600);
+  const a = await ouvrir({ panne: [/wmts/] }); await positionner(a.page); await pret(a.page); await carte(a.page); await a.page.waitForTimeout(600);
   t("CR-04 : tuiles indisponibles : la Carte le dit, les spots restent", /Fond de carte indisponible pour l'instant/.test(await texte(a.page)) && (await a.page.$$(".mk6 .ring")).length > 0); await a.ctx.close();
-  const b = await ouvrir({ panne: [/open-meteo\.com/] }); await geolocaliser(b.page); await pret(b.page); const h = await texte(b.page);
+  const b = await ouvrir({ panne: [/open-meteo\.com/] }); await positionner(b.page); await pret(b.page); const h = await texte(b.page);
   t("CR-04, REC-08 : météo en panne : dite, sécurité « à vérifier », aucun nombre ni spot vérifié", /Météo : indisponible/.test(h) && !(await b.page.$("article.rc:not(.nv)")) && !/\b\d{1,3}\/100/.test(h), h.match(/Météo[^\n]*/)?.[0]); await b.ctx.close();
-  const c = await ouvrir({ panne: [/navigation/] }); await geolocaliser(c.page); await pret(c.page); const r = await texte(c.page);
+  const c = await ouvrir({ panne: [/navigation/] }); await positionner(c.page); await pret(c.page); const r = await texte(c.page);
   t("CR-04, AC-P13-02 : temps de route sans service : « estimation », jamais donné pour vérifié", /~\d+ min[^\n]*estimation/.test(r), r.match(/[^\n]*min[^\n]*/)?.[0]); await c.ctx.close();
 }
 
 // ——— Carte (CR-01, CR-02, CR-03, AC-P4-06) ———
 {
-  const { ctx, page, tuiles, demandes } = await ouvrir({}); await geolocaliser(page); await pret(page); for (let n = -1, calme = 0; calme < 4; ) { const x = demandes.length; calme = x === n ? calme + 1 : 0; n = x; await page.waitForTimeout(500); } await carte(page); // tous les temps de route reçus (plus aucune demande depuis 2 s) avant d'ouvrir la carte, quel que soit le nombre de spots
+  const { ctx, page, tuiles, demandes } = await ouvrir({}); await positionner(page); await pret(page); for (let n = -1, calme = 0; calme < 4; ) { const x = demandes.length; calme = x === n ? calme + 1 : 0; n = x; await page.waitForTimeout(500); } await carte(page); // tous les temps de route reçus (plus aucune demande depuis 2 s) avant d'ouvrir la carte, quel que soit le nombre de spots
   const ref = () => page.$eval(".ref6", (e) => { const b = e.getBoundingClientRect(); return { x: Math.round((b.left + b.right) / 2), y: Math.round((b.top + b.bottom) / 2) }; });
   const c0 = await ref(), zones = await page.evaluate(() => ({ dans: [...document.querySelectorAll(".mk6 .ring")].length, w: innerWidth, h: innerHeight }));
   t("CR-01 : fond Plan IGN réel demandé, marques et attribution présentes", demandes.some((u) => /wmts/.test(u)) && /Plan IGN/.test(await page.textContent(".attrib")) && !tuiles);
@@ -111,7 +111,7 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
   await ctx.close();
 }
 for (const [w, h] of [[320, 568], [320, 800], [390, 844]]) for (const scheme of ["light", "dark"]) {
-  const { ctx, page } = await ouvrir({ vue: { width: w, height: h }, scheme }); await geolocaliser(page); await pret(page); await carte(page);
+  const { ctx, page } = await ouvrir({ vue: { width: w, height: h }, scheme }); await positionner(page); await pret(page); await carte(page);
   const a = await page.$eval(".attrib", (e) => { e.style.pointerEvents = "auto"; const b = e.getBoundingClientRect(), m = getComputedStyle(e), q = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2); const L = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const f = L(m.color), g = L(m.backgroundColor); return { t: e.textContent, vu: !!q && (q === e || e.contains(q) || q.contains(e)), dans: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, taille: parseFloat(m.fontSize), c: (Math.max(f, g) + 0.05) / (Math.min(f, g) + 0.05), alpha: m.backgroundColor, libre: (() => { const l = document.querySelector('.legend6').getBoundingClientRect(); return l.right <= b.left || l.left >= b.right || l.bottom <= b.top + 1 || l.top >= b.bottom; })() }; });
   t(`AC-P4-06 ${w} px ${scheme} : attribution du fond affiché, visible et lisible (12 px, 4,5:1), jamais par-dessus la légende`, a.libre && /Plan IGN/.test(a.t) && a.vu && a.dans && a.taille >= 12 && a.c >= 4.5, JSON.stringify(a)); await ctx.close();
@@ -119,12 +119,12 @@ for (const [w, h] of [[320, 568], [320, 800], [390, 844]]) for (const scheme of 
 
 // ——— Météo (CR-12, CR-16) et Aide (CR-09) ———
 {
-  const { ctx, page } = await ouvrir({ vue: { width: 320, height: 568 }, reduit: true }); await geolocaliser(page); await pret(page); await page.evaluate(() => { location.hash = "meteo"; }); await page.waitForSelector(".wind-field", { state: "attached", timeout: 20000 }); await page.waitForTimeout(800);
+  const { ctx, page } = await ouvrir({ vue: { width: 320, height: 568 }, reduit: true }); await positionner(page); await pret(page); await page.evaluate(() => { location.hash = "meteo"; }); await page.waitForSelector(".wind-field", { state: "attached", timeout: 20000 }); await page.waitForTimeout(800);
   const m = await texte(page);
   t("CR-12 : Météo à 320 px : vent en nœuds, rafales écrites, aucun débordement", /nœuds/.test(m) && /rafales/i.test(m) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   const im = () => page.evaluate(() => { const c = document.querySelector(".wind-parts"); return c.toDataURL().length; }), i1 = await im(); await page.waitForTimeout(400);
   t("CR-16 : mouvement réduit : flèches fixes", i1 === await im()); await ctx.close();
-  const y = await ouvrir({}); await geolocaliser(y.page); await pret(y.page); await y.page.evaluate(() => { location.hash = "meteo"; }); await y.page.waitForSelector(".wind-parts", { state: "attached", timeout: 20000 }); await y.page.waitForTimeout(800);
+  const y = await ouvrir({}); await positionner(y.page); await pret(y.page); await y.page.evaluate(() => { location.hash = "meteo"; }); await y.page.waitForSelector(".wind-parts", { state: "attached", timeout: 20000 }); await y.page.waitForTimeout(800);
   const fps = await y.page.evaluate(() => new Promise((r) => { const t0 = performance.now(); let n = 0; const f = () => { n++; if (performance.now() - t0 > 1500) r(Math.round((1000 * n) / (performance.now() - t0))); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
   t("CR-16 : vent animé : au moins 30 images par seconde dans Chromium sans carte graphique (60 visées sur un téléphone moyen : CR-06)", fps >= 30, `${fps} i/s`);
   const arret = await y.page.evaluate(async () => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); await new Promise((r) => setTimeout(r, 200)); const c = document.querySelector(".wind-parts"), a = c.toDataURL(); await new Promise((r) => setTimeout(r, 400)); return a === c.toDataURL(); });
