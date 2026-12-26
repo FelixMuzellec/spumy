@@ -85,6 +85,8 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 ## Sources sans règle propre
 
 - V3-003 : acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite
+- 26 déc. 2026, 1 h 25 : jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite
+- 26 déc. 2026, 1 h 26 : demande reportée en phase 11 (espèces du mode BATEAU) : rien à faire respecter avant sa construction, où elle aura ses tests
 - 26 déc. 2026, 0 h 40 : validation de la phase 10 par Félix : état de la phase, contrôlé par le contrôle de clôture (scripts/ecarts.mjs --cloture, tests/pare-feux.mjs) ; l'audit final est une attente pour la suite, sans règle à faire respecter ici
 - 25 déc. 2026, 19 h 05 : remarque de Félix sur la V3 en ligne : défauts corrigés, tenus par les tests d'écran (tests/bord-v3.mjs, « C-21, prototype validé, 360 px, texte du téléphone de Félix » ; OFF-01, manifeste propre à la V3) et par data/specifications-v3/decisions-testees.json
 - 25 déc. 2026, 11 h 10 : deux réponses de Félix : reprendre la session tout de suite (organisation, rien à faire respecter ensuite) ; « À vérifier » partout, tenu par les tests d'écran (tests/bord-v3.mjs, T-AFF-07 et T-AFF-11 : aucun « Non vérifié » à l'écran) et par data/specifications-v3/decisions-testees.json
