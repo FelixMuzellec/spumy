@@ -56,10 +56,11 @@ const FICHES = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/fiches.json")
 const SANS_ACCES = new Set(FICHES.filter((f) => { const a = f.access?.stationnement; return !(a && a.statut !== "INCONNU" && typeof a.valeur?.lat === "number"); }).map((f) => f.id));
 const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id]));
 const browser = await chromium.launch();
-/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ lancement?: boolean, geo?: boolean, geoOuverture?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: o.sw ? "allow" : "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
-    ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo || o.geoOuverture ? { geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}), ...(o.geoOuverture ? { permissions: ["geolocation"] } : {}) });
+  if (!o.lancement) await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
   const tiers = [], erreurs = [], tuiles = [], geo = [], inverses = [], compte = /** @type {Record<string, number>} */ ({});
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
@@ -86,6 +87,9 @@ async function ouvrir(vue, o = {}) {
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}${o.hash ?? ""}`);
+  // `geo` : position du téléphone autorisée après l'ouverture (la demande de l'ouverture est refusée, AC-P14-01), donc obtenue par « Me géolocaliser » ;
+  // `geoOuverture` : autorisée d'avance, donc lue dès l'ouverture.
+  if (o.geo) { await page.waitForFunction(() => localStorage.getItem("spumy:v3:position-demandee") === "1", null, { timeout: 5000 }).catch(() => null); await ctx.grantPermissions(["geolocation"]); }
   return { ctx, page, tiers, erreurs, tuiles, geo, inverses, compte };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
@@ -113,6 +117,87 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU actuel, intact", await page.$eval('a.modecard6[href="../index.html"]', (e) => /Offshore/.test(e.textContent)));
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
+}
+
+// 1 ter. Ouverture de l'application (Félix, 26 déc. 2026 : « rien ne marche : se géolocaliser automatiquement, l'affichage des cartes sans
+// géolocalisation, le logo quand on ouvre pour la première fois l'application ») : écran de lancement du prototype (C-05), position du
+// téléphone demandée à l'ouverture une seule fois (AC-P14-01), cartes montrées sans position (AC-P14-02 : aucune position devinée). Deux thèmes.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true });
+    await page.waitForSelector("#lancement", { state: "attached", timeout: 5000 }).catch(() => null);
+    const l = await page.evaluate(() => { const e = document.getElementById("lancement"), i = e?.querySelector("img"); if (!e || !i) return null; const r = i.getBoundingClientRect(), s = getComputedStyle(e);
+      return { fond: s.backgroundColor, fixe: s.position === "fixed", src: i.getAttribute("src"), w: r.width, plein: e.getBoundingClientRect().height >= innerHeight - 1, dessus: document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("#lancement") === e }; });
+    t(`C-05 (${th}) : à l'ouverture, le logo complet d'origine sur son fond crème, plein écran, devant l'application`, !!l && l.fond === "rgb(233, 226, 210)" && l.fixe && l.plein && l.dessus && /spumy-logo-960\.webp$/.test(l.src ?? "") && l.w >= 200, JSON.stringify(l));
+    await page.waitForFunction(() => !document.getElementById("lancement"), null, { timeout: 4000 }).catch(() => null);
+    t(`C-05 (${th}) : il s'efface tout seul (1,5 s) et quitte la page ; l'application est alors utilisable`, !!l && !(await page.$("#lancement")) && !!(await page.$(".place6-f, .hbar6-place")));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true });
+    await page.waitForSelector("#lancement", { timeout: 5000 }).catch(() => null);
+    const passe = await page.evaluate(() => { const e = document.getElementById("lancement"); if (!e) return false; e.click(); return !document.getElementById("lancement"); });
+    t(`C-05 (${th}) : un appui le passe aussitôt`, passe);
+    await ctx.close();
+  }
+  // Position du téléphone : autorisée, elle est lue dès l'ouverture, sans geste, sans feuille ouverte ; jamais écrite (POS-04).
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geoOuverture: true });
+    const vu = await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
+    const st = await page.evaluate(() => ({ demande: localStorage.getItem("spumy:v3:position-demandee"), tout: JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) }));
+    t(`AC-P14-01 (${th}) : à l'ouverture, la position du téléphone est lue sans aucun geste, et aucune feuille ne s'ouvre`, vu && !(await page.$(".modal")), String(vu));
+    t(`AC-P14-01, POS-04 (${th}) : seul le fait de l'avoir demandée est gardé, jamais la position du téléphone`, st.demande === "1" && !/48\.39|-4\.48/.test(st.tout), st.tout.slice(0, 300));
+    await ctx.close();
+  }
+  // Refusée : rien ne s'ouvre, rien n'insiste ; la saisie reste au même écran (AC-P14-01, AC-P2-04).
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme });
+    await page.waitForFunction(() => localStorage.getItem("spumy:v3:position-demandee") === "1", null, { timeout: 5000 }).catch(() => null);
+    await page.waitForTimeout(400);
+    t(`AC-P14-01 (${th}) : position refusée à l'ouverture : aucune feuille ouverte d'office, le choix d'une position reste proposé`, !(await page.$(".modal")) && /Choisir une position/.test(await texte(page)));
+    await ctx.close();
+  }
+  // Déjà demandée sur cet appareil et pas autorisée : plus jamais redemandée ; autorisée : relue sans rien demander.
+  for (const autorise of [false, true]) {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, colorScheme: scheme, ...(autorise ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    // Autorisée : le téléphone tarde à répondre (intérieur) ; aucune fenêtre du système n'est ouverte, donc aucune « demande d'autorisation » n'est affichée.
+    await ctx.addInitScript((muet) => { const w = /** @type {any} */ (window); w.__NO_LAUNCH__ = true; localStorage.setItem("spumy:v3:position-demandee", "1"); w.__demandes = 0; const g = navigator.geolocation, f = g.getCurrentPosition.bind(g); g.getCurrentPosition = (...a) => { w.__demandes++; if (!muet) f(...a); }; }, autorise);
+    await ctx.route((u) => !u.href.startsWith(ORIGINE), (r) => r.abort());
+    await figer(ctx); const page = await ctx.newPage(); await page.goto(BASE); await page.waitForSelector(".place6-f, .hbar6-place"); await page.waitForTimeout(800);
+    const n = await page.evaluate(() => /** @type {any} */ (window).__demandes);
+    const dit = /Demande d'autorisation du système/i.test(await texte(page));
+    t(`AC-P14-01 (${th}) : déjà demandée, ${autorise ? "autorisée : relue une fois sans fenêtre, sans « demande d'autorisation » affichée" : "non autorisée : jamais redemandée"}`, n === (autorise ? 1 : 0) && !dit, `${n} ${dit}`);
+    await ctx.close();
+  }
+  // Cartes sans position : toute la France métropolitaine sur le fond Plan IGN, aucun spot ni aucune position (AC-P14-02).
+  for (const ecran of ["carte", "meteo"]) {
+    const { ctx, page, tuiles } = await ouvrir({ width: 390, height: 844 }, { scheme, hash: `#${ecran}` });
+    await page.waitForFunction(() => document.querySelector(".map6")?.getAttribute("data-zoom"), null, { timeout: 6000 }).catch(() => null);
+    await page.waitForTimeout(500);
+    const v = await page.evaluate(() => { const e = /** @type {HTMLElement} */ (document.querySelector(".map6")); return { z: Number(e?.dataset.zoom), tuiles: e?.dataset.tuiles ?? "", charge: document.querySelectorAll(".map6 .leaflet-tile-loaded").length, pastilles: document.querySelectorAll(".mk6 .ring").length }; });
+    // Tuiles de la vue (« z,xmin,xmax,ymin,ymax ») : de Brest à Strasbourg et de Dunkerque à Marseille, donc toute la France, pas une région.
+    const [tz, x0, x1, y0, y1] = v.tuiles.split(",").map(Number), lon = (x) => (x / 2 ** tz) * 360 - 180, lat = (y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** tz))) * 180) / Math.PI;
+    const toute = lon(x0) <= -4.5 && lon(x1 + 1) >= 7.8 && lat(y0) >= 51 && lat(y1 + 1) <= 43.3;
+    t(`AC-P14-02 (${th}) : ${ecran === "carte" ? "Carte" : "Météo"} sans position montre la France sur le fond de carte, sans aucun spot`, toute && v.z >= 5 && v.z <= 6 && v.charge > 0 && tuiles.length > 0 && v.pastilles === 0 && /Choisis une position/.test(await texte(page)), JSON.stringify(v));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, tuiles } = await ouvrir({ width: 390, height: 844 }, { scheme });
+    await page.click(".place6-f, .hbar6-place >> visible=true");
+    await page.waitForSelector(".minimap .leaflet-v3", { timeout: 5000 }).catch(() => null); await page.waitForTimeout(500);
+    const m = await page.evaluate(() => ({ carte: !!document.querySelector(".minimap .leaflet-v3"), charge: document.querySelectorAll(".minimap .leaflet-tile-loaded").length, vide: !!document.querySelector(".minimap-vide"), bouton: /** @type {HTMLButtonElement | null} */ (document.querySelector(".minimap .pinbtn"))?.disabled }));
+    t(`AC-P14-02 (${th}) : feuille de position sans position : la petite carte montre la France (fond chargé), l'épingle attend un geste`, m.carte && m.charge > 0 && tuiles.length > 0 && !m.vide && m.bouton === true, JSON.stringify(m));
+    // Glisser puis zoomer au niveau de la rue : l'épingle se pose et la position se choisit, comme avec une position.
+    const b = await page.$eval(".minimap .leaflet-v3", (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move(b.x + 30, b.y + 10, { steps: 4 }); await page.mouse.up();
+    for (let k = 0; k < 12 && await page.$eval(".minimap .pinbtn", (e) => e.disabled); k++) { await page.click('.minimap [aria-label="Zoomer sur l\'épingle"]'); await page.waitForTimeout(400); }
+    await page.click(".minimap .pinbtn"); await page.click("text=Utiliser cette position");
+    await page.waitForFunction(() => !document.querySelector(".modal"), null, { timeout: 4000 }).catch(() => null);
+    const lieu = await page.$eval(".place6-f, .hbar6-place", (e) => e.textContent ?? "").catch(() => "");
+    t(`AC-P14-02 (${th}) : sans position, l'épingle posée sur la petite carte devient la position`, !(await page.$(".modal")) && !!lieu.trim() && !/Choisir une position/.test(lieu), lieu);
+    await ctx.close();
+  }
 }
 
 // 1 bis. Application installable avec l'icône validée (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 :
@@ -226,7 +311,9 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   await page.click(".recentes-v3 .chip:nth-child(2)"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
   t("C-21 : une position récente se reprend en un geste", /48,300 ; -4,500/.test(await page.textContent(".place6-f")));
   await page.reload(); await page.waitForSelector(".place6-f");
-  t("PRV-03 : au rechargement, aucune position reprise d'office", /Choisir une position/.test(await page.textContent(".place6-f")));
+  // Téléphone autorisé : sa position est relue à l'ouverture (AC-P14-01 ; Félix, 26 déc. 2026) ; une position choisie à la main ne revient jamais d'office.
+  await page.waitForTimeout(600);
+  t("PRV-03 : au rechargement, aucune position choisie à la main reprise d'office (seule celle du téléphone, autorisé, est relue)", !/48,300/.test(await page.textContent(".place6-f") ?? "") && !/48,3/.test(await page.evaluate(() => JSON.stringify({ ...sessionStorage }))));
   await ouvrirFeuille(); await page.click('[aria-label="Effacer les positions récentes"]');
   t("PRV-04 : positions récentes effacées de l'appareil", (await gardees()).length === 0 && await page.$(".recentes-v3") === null);
   t("C-21 : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
@@ -935,6 +1022,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   t("T-PERF-07 : dérivés présents, aux dimensions écrites, SSIM au-dessus du seuil, AVIF seulement s'il est plus léger", ko.length === 0 && D.seuilSsim >= 0.97, ko.slice(0, 5).join(" ; "));
   const { ctx, page } = await (async () => {
     const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
     await ctx.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
       if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
       if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
@@ -1226,7 +1314,7 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   t("OFF-01 : service worker propre à la V3, versionné, à sa seule portée ; fiches et marées copiées (CT-05)", copie.portee === "/bord-v3/" && copie.controle && copie.n > 25 && copie.fiches, JSON.stringify(copie));
   await page.waitForTimeout(500); coupe = true; await ctx.setOffline(true); server.closeAllConnections?.();
   await page.goto(BASE, { timeout: 15000 }).catch(() => null); const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
-  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position/.test(titre), titre);
+  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position/.test(titre), titre); // position du téléphone autorisée : relue à l'ouverture (AC-P14-01)
   await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
   t("OFF-01, OFF-03, AC-P13-01 : rouverte sans réseau : météo gardée sur l'appareil avec son âge et l'heure des données (CT-05)", /Hors ligne : données de \d{2}:\d{2}/.test(tx) && /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx) && (await page.$$("article.rc")).length === 5, tx.slice(0, 300));
   await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href")).catch(() => "#home")).slice(1), 900);
@@ -1247,7 +1335,8 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await page.goto(`${BASE}#carte`); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
   t("T-NAV-02 : aller en Offshore puis revenir : position, jour et cadrage gardés", la === "/index.html" && /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV, `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
   t("T-NAV-02 : le mode Shore n'affiche ni ne change aucune donnée du mode Offshore", !vu && (await cles()).includes("Épave") && JSON.parse(await cles())["bar:reglages"] === JSON.parse(c0)["bar:reglages"]);
-  await page.reload(); await page.waitForSelector(".place6-f"); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite", /Choisir une position/.test(await page.textContent(".place6-f")));
+  await ctx.clearPermissions(); // sans autorisation, rien n'est relu à l'ouverture (AC-P14-01) : seule la visite pourrait rendre une position
+  await page.reload(); await page.waitForSelector(".place6-f"); await page.waitForTimeout(500); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite", /Choisir une position/.test(await page.textContent(".place6-f")));
   await ctx.close();
   const b = await ouvrir({ width: 1280, height: 800 }, { geo: true, hash: "#carte" }); await geolocaliser(b.page); await b.page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await b.page.waitForTimeout(900);
   const lu = () => b.page.evaluate(() => ({ n: Number(document.querySelector(".chip6 b").textContent), p: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied").textContent)?.[1]) })), depart = await lu(); await b.page.click('[aria-label="Dézoomer"]'); await b.page.waitForTimeout(700); const apres = await lu();

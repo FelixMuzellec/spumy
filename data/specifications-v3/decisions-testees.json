@@ -55,6 +55,11 @@
       "decision": "Feuille de position comme le prototype validé (Automatique ou Manuelle, champ seul, petite carte et « Poser l'épingle ici », « Utiliser cette position »), entière à 360 px au texte du téléphone de Félix",
       "journal": "Félix, 25 déc. 2026, 19 h 05 (heure de lecture par Claude, à quelques minutes près)",
       "gardes": [["tests/bord-v3.mjs", "C-21, prototype validé, 360 px, texte du téléphone de Félix"], ["tests/bord-v3.mjs", "rien hors de l'écran ; l'indication du champ se lit en entier"], ["tests/bord-v3.mjs", "OFF-01 : la page V3 déclare son manifeste"]]
+    },
+    {
+      "decision": "Ouverture de l'application : écran de lancement du prototype (logo complet sur le crème), position du téléphone lue à l'ouverture (demandée une seule fois), cartes montrées sans position (France entière, aucun spot)",
+      "journal": "Félix, 26 déc. 2026, 3 h 23 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "à l'ouverture, le logo complet d'origine sur son fond crème"], ["tests/bord-v3.mjs", "un appui le passe aussitôt"], ["tests/bord-v3.mjs", "à l'ouverture, la position du téléphone est lue sans aucun geste"], ["tests/bord-v3.mjs", "déjà demandée, "], ["tests/bord-v3.mjs", "sans position montre la France sur le fond de carte"], ["tests/bord-v3.mjs", "feuille de position sans position : la petite carte montre la France"], ["tests/recette-v3.mjs", "l'autorisation est demandée une fois à l'ouverture"]]
     }
   ]
 }
