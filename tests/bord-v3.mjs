@@ -271,6 +271,8 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   t("POS-03 : une commune se confirme ou se précise à l'épingle", /centre du lieu/.test(await page.textContent(".confirme-v3")) && /Partir du centre/.test(await page.textContent(".confirme-v3")));
   await page.click("text=Préciser à l'épingle"); await page.waitForSelector(".epingle-carte .leaflet-v3.leaflet-container"); await page.waitForTimeout(300);
   const lu = async () => (await page.textContent(".epingle-v3 .meta")).match(/-?\d+,\d+/g).map((x) => Number(x.replace(",", ".")));
+  // La feuille dit d'abord le refus de la demande faite à l'ouverture (AC-P14-01) : la carte peut être plus bas, on la fait venir à l'écran.
+  await page.locator(".epingle-carte").scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
   const p0 = await lu(); const b = await page.locator(".epingle-carte").boundingBox();
   await page.mouse.move(b.x + 150, b.y + 130); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 90, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
   const p1 = await lu(); await page.focus(".epingle-carte .leaflet-v3"); await page.keyboard.press("ArrowUp"); await page.waitForTimeout(500); const p2 = await lu();
