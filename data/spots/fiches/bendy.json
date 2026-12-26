@@ -121,6 +121,12 @@
    "origine": "v2",
    "texte": "Modéré. Courant de l'anse du Bendy + courant général rade. Plus marqué en vive-eau, quasi nul en morte-eau.",
    "verifie_le": null
+  },
+  "abri_houle": {
+   "statut": "DÉCIDÉ",
+   "valeur": true,
+   "decide_le": "2026-12-17",
+   "texte": "Poste de rade : abrité de la houle du large seulement (Félix, 17 déc. 2026, 10 h 14). Saison, eau, vent et sécurité restent ceux d'une côte ouverte."
   }
  },
  "tide_approaches": {

@@ -1,0 +1,523 @@
+{
+ "//": "Collecte d'accès du 2026-12-16 : données IGN seulement, Licence Ouverte ; résultats OpenStreetMap retirés.",
+ "date": "2026-12-16",
+ "passage": 49804629825,
+ "spots": [
+  {
+   "id": "arcouest",
+   "point": {
+    "lat": 48.820237,
+    "lon": -3.011723,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Pointe de l'Arcouest",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "lat": 48.818706,
+     "lon": -3.007805,
+     "ecart_m": 334
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.49043",
+     "lon": -3.013113081,
+     "lat": 48.820715859333326,
+     "ecart_m": 115,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.15235",
+     "lon": -3.0137423456250008,
+     "lat": 48.820133128124986,
+     "ecart_m": 148,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.182904",
+     "lon": -3.0132661321052634,
+     "lat": 48.821237235789475,
+     "ecart_m": 159,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.73319",
+     "lon": -3.0144848893023246,
+     "lat": 48.820773312093024,
+     "ecart_m": 211,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.49055",
+     "lon": -3.0199658343636355,
+     "lat": 48.82062188363636,
+     "ecart_m": 605,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.49045",
+     "lon": -3.0170656779166674,
+     "lat": 48.80871764958334,
+     "ecart_m": 1339,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.49043",
+     "resource": "bdtopo-pgr",
+     "minutes": 1.4,
+     "km": 0.09
+    },
+    {
+     "parking": "equipement_de_transport.15235",
+     "resource": "bdtopo-pgr",
+     "minutes": 3.1,
+     "km": 0.2
+    },
+    {
+     "parking": "equipement_de_transport.182904",
+     "resource": "bdtopo-pgr",
+     "minutes": 2.1,
+     "km": 0.14
+    }
+   ]
+  },
+  {
+   "id": "berchis",
+   "point": {
+    "lat": 47.582441,
+    "lon": -2.905749,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Pointe du Berchis",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "lat": 47.581929,
+     "lon": -2.90559,
+     "ecart_m": 58
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.178031",
+     "lon": -2.90404919,
+     "lat": 47.584379646,
+     "ecart_m": 250,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.50192",
+     "lon": -2.8952741504761903,
+     "lat": 47.582456620952385,
+     "ecart_m": 786,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.177699",
+     "lon": -2.8986943333333333,
+     "lat": 47.58832963333333,
+     "ecart_m": 842,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.178032",
+     "lon": -2.8999372085714286,
+     "lat": 47.59041758,
+     "ecart_m": 988,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.178030",
+     "lon": -2.902968147142857,
+     "lat": 47.59128017285714,
+     "ecart_m": 1005,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.178031",
+     "resource": "bdtopo-pgr",
+     "minutes": 4.8,
+     "km": 0.32
+    },
+    {
+     "parking": "equipement_de_transport.50192",
+     "resource": "bdtopo-pgr",
+     "minutes": 21.4,
+     "km": 1.42
+    },
+    {
+     "parking": "equipement_de_transport.177699",
+     "resource": "bdtopo-pgr",
+     "minutes": 16.2,
+     "km": 1.08
+    }
+   ]
+  },
+  {
+   "id": "callot",
+   "point": {
+    "lat": 48.687168,
+    "lon": -3.924373,
+    "precision_m": 1500
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Île Callot",
+     "categorie": "ile, élément topographique ou forestier, détail orographique",
+     "lat": 48.687168,
+     "lon": -3.924373,
+     "ecart_m": 0
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.79036",
+     "lon": -3.9234673040000003,
+     "lat": 48.685279254,
+     "ecart_m": 220,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.51390",
+     "lon": -3.92401936,
+     "lat": 48.681148734,
+     "ecart_m": 670,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.54641",
+     "lon": -3.922314960909091,
+     "lat": 48.67506165818182,
+     "ecart_m": 1355,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.79035",
+     "lon": -3.9109654840000005,
+     "lat": 48.66933383333334,
+     "ecart_m": 2214,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.54647",
+     "lon": -3.9134045888888895,
+     "lat": 48.668570295555554,
+     "ecart_m": 2219,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.66875",
+     "lon": -3.91370227875,
+     "lat": 48.66737053000001,
+     "ecart_m": 2337,
+     "nom": "Parking Général de Gaulle",
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.54642",
+     "lon": -3.9069138199999998,
+     "lat": 48.66921863818182,
+     "ecart_m": 2372,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.76951",
+     "lon": -3.9536920859999993,
+     "lat": 48.673458048,
+     "ecart_m": 2638,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.79036",
+     "resource": "bdtopo-pgr",
+     "minutes": 4.4,
+     "km": 0.29
+    },
+    {
+     "parking": "equipement_de_transport.51390",
+     "resource": "bdtopo-pgr",
+     "minutes": 12.6,
+     "km": 0.84
+    },
+    {
+     "parking": "equipement_de_transport.54641",
+     "resource": "bdtopo-pgr",
+     "minutes": 29.7,
+     "km": 1.98
+    }
+   ]
+  },
+  {
+   "id": "etel",
+   "point": {
+    "lat": 47.660117,
+    "lon": -3.213925,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Plan d'eau",
+     "categorie": "retenue-bassin portuaire, plan d'eau, hydrographie",
+     "lat": 47.659008,
+     "lon": -3.2072,
+     "ecart_m": 519
+    },
+    {
+     "source": "ign",
+     "nom": "Crossa d'Étel",
+     "categorie": "autre service déconcentré de l'etat, zone d'activité ou d'intérêt",
+     "lat": 47.661935,
+     "lon": -3.201998,
+     "ecart_m": 916
+    },
+    {
+     "source": "ign",
+     "nom": "Église Notre-Dame des Flots",
+     "categorie": "culte chrétien, zone d'activité ou d'intérêt",
+     "lat": 47.657208,
+     "lon": -3.200996,
+     "ecart_m": 1021
+    },
+    {
+     "source": "ign",
+     "nom": "Étel",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "lat": 47.65812,
+     "lon": -3.200017,
+     "ecart_m": 1065
+    },
+    {
+     "source": "ign",
+     "nom": "Étel",
+     "categorie": "administratif, commune",
+     "lat": 47.657533,
+     "lon": -3.198488,
+     "ecart_m": 1191
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.90133",
+     "lon": -3.2145210899999994,
+     "lat": 47.65947699000001,
+     "ecart_m": 84,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.90131",
+     "lon": -3.2117809480000004,
+     "lat": 47.659976882,
+     "ecart_m": 161,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.76822",
+     "lon": -3.2066678127272725,
+     "lat": 47.65951462909091,
+     "ecart_m": 548,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.83072",
+     "lon": -3.207166191428571,
+     "lat": 47.65664097714285,
+     "ecart_m": 637,
+     "nom": "Place des Thoniers",
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.179407",
+     "lon": -3.2045390019999997,
+     "lat": 47.657563429999996,
+     "ecart_m": 758,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.92970",
+     "lon": -3.2109812579999994,
+     "lat": 47.65301943200001,
+     "ecart_m": 819,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.83071",
+     "lon": -3.2053859975,
+     "lat": 47.654976924166675,
+     "ecart_m": 858,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.83073",
+     "lon": -3.204520077272727,
+     "lat": 47.65567225545454,
+     "ecart_m": 860,
+     "nom": "Place Saint-Louis",
+     "nature": "Parking",
+     "detail": null
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.90133",
+     "resource": "bdtopo-pgr",
+     "minutes": 1.8,
+     "km": 0.12
+    },
+    {
+     "parking": "equipement_de_transport.90131",
+     "resource": "bdtopo-pgr",
+     "minutes": 3.8,
+     "km": 0.25
+    },
+    {
+     "parking": "equipement_de_transport.76822",
+     "resource": "bdtopo-pgr",
+     "minutes": 16.8,
+     "km": 1.09
+    }
+   ]
+  },
+  {
+   "id": "penvins",
+   "point": {
+    "lat": 47.493584,
+    "lon": -2.681007,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Pointe de Penvins",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "lat": 47.491103,
+     "lon": -2.673089,
+     "ecart_m": 656
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.86845",
+     "lon": -2.681009156190476,
+     "lat": 47.494552077619055,
+     "ecart_m": 108,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.50187",
+     "lon": -2.687669054,
+     "lat": 47.498829388000004,
+     "ecart_m": 769,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.86845",
+     "resource": "bdtopo-pgr",
+     "minutes": 2,
+     "km": 0.13
+    },
+    {
+     "parking": "equipement_de_transport.50187",
+     "resource": "bdtopo-pgr",
+     "minutes": 13.1,
+     "km": 0.88
+    }
+   ]
+  }
+ ]
+}

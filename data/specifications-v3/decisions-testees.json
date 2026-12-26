@@ -1,0 +1,60 @@
+{
+  "//": "Décisions de Félix qui changent l'écran ou le moteur, et les tests qui les font respecter partout où elles s'appliquent (critère 13 de la phase 10 : « chaque décision de Félix testée partout où elle s'applique » ; Félix, 11 déc. 2026, 11 h 22). journal : texte exact d'une ligne de docs/DECISIONS_LOG.md ; gardes : [fichier de test lancé par la CI, marque présente dans ce fichier]. Contrôlé par tests/pare-feux.mjs et scripts/ecarts.mjs --cloture.",
+  "decisions": [
+    {
+      "decision": "Icône de l'application : symbole sans anneau crème sur le marine #172B3A ; manifeste propre à la V3",
+      "journal": "Félix, 11 déc. 2026, 10 h 21 : « Non ce n'est pas l'icône validé de l'application »",
+      "gardes": [
+        ["tests/brand.py", "symbole sans anneau crème sur #172B3A, poisson et disque intacts (Félix, 11 déc. 2026)"],
+        ["tests/brand.py", "contrôle négatif : l'ancienne icône sur fond crème est refusée"],
+        ["tests/bord-v3.mjs", "OFF-01 : chaque icône déclarée existe et vient de assets/brand/v3/"],
+        ["tests/bord-v3.mjs", "OFF-01 : identifiant du manifeste V3 distinct de celui de la V2"]
+      ]
+    },
+    {
+      "decision": "Home : 5 cartes, dont une très proche (15 min ou moins) s'il en existe ; vérifiées d'abord, non vérifiées à part",
+      "journal": "Félix, 11 déc. 2026, 1 h 40 (heure de lecture par Claude)",
+      "gardes": [
+        ["tests/journee-v3.mjs", "Home : 5 cartes, les vérifiés d'abord puis les non vérifiés"],
+        ["tests/journee-v3.mjs", "Home : aucune carte très proche → la 5ᵉ va au mieux noté des spots à 15 min ou moins"],
+        ["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"]
+      ]
+    },
+    {
+      "decision": "Carte : aucune information « à vérifier » ; « ! » seulement pour un danger avéré ; spots au-delà d'1 h en dézoomant",
+      "journal": "Félix, 11 déc. 2026, 1 h 08 (heure de lecture par Claude)",
+      "gardes": [
+        ["tests/bord-v3.mjs", "Carte : aucune mention « à vérifier », aucun ⚠ ; « ! » seulement sur un danger avéré"],
+        ["tests/bord-v3.mjs", "Carte : dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins"],
+        ["tests/bord-v3.mjs", "REC-07 : la fiche dit ce qui n'a pas pu être vérifié"]
+      ]
+    },
+    {
+      "decision": "Courant de l'aide au grammage saisi et affiché en nœuds",
+      "journal": "Félix, 10 déc. 2026, 14 h 00 : « le courant s'exprimera en nœud »",
+      "gardes": [
+        ["tests/grammage-v3.mjs", "nœud"]
+      ]
+    },
+    {
+      "decision": "Portbail et Régnéville : créneaux raccourcis à la mi-marée, « Non recommandé » s'il n'en reste rien",
+      "journal": "Félix, 17 déc. 2026, 21 h 13 (heure de lecture par Claude) : « Raccourci la durée des créneaux dans ce cas là. »",
+      "gardes": [["tests/moteur-bord-v3.mjs", "aucun créneau gardé ne compte une minute plus proche de la pleine mer"], ["tests/bord-v3.mjs", "créneau raccourci dit, créneau d'avant pleine mer « Non recommandé »"]]
+    },
+    {
+      "decision": "Spot sans fenêtre de marée documentée (anse du Loc'h) : règles de sécurité communes lues sur la journée entière ; danger avéré → « Non recommandé » avec sa raison ; Favorabilité « Fenêtre non déterminable »",
+      "journal": "Félix, 24 déc. 2026, vers 10 h 40 (heure de lecture par Claude) : « Oui en fonction des règles de sécurité communes aux autres spots. »",
+      "gardes": [["tests/moteur-bord-v3.mjs", "anse du Loc'h sans fenêtre documentée : coup de vent d'une heure"], ["tests/moteur-bord-v3.mjs", "classé parmi les « Non recommandés », jamais proposé"], ["tests/bord-v3.mjs", "SEC-01 Home"], ["tests/bord-v3.mjs", "SEC-01 Carte"], ["tests/bord-v3.mjs", "SEC-01 fiche"]]
+    },
+    {
+      "decision": "Un seul mot, « À vérifier », pour la sécurité non établie, partout (Home compris) ; « Non vérifié » ne s'affiche plus",
+      "journal": "Félix, 25 déc. 2026, 11 h 10 (heure de lecture par Claude, à quelques minutes près) : « « À vérifier » partout (Recommandé) »",
+      "gardes": [["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"], ["tests/bord-v3.mjs", "phrase, premier spot et son libellé de sécurité visibles sans défiler"]]
+    },
+    {
+      "decision": "Feuille de position comme le prototype validé (Automatique ou Manuelle, champ seul, petite carte et « Poser l'épingle ici », « Utiliser cette position »), entière à 360 px au texte du téléphone de Félix",
+      "journal": "Félix, 25 déc. 2026, 19 h 05 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "C-21, prototype validé, 360 px, texte du téléphone de Félix"], ["tests/bord-v3.mjs", "rien hors de l'écran ; l'indication du champ se lit en entier"], ["tests/bord-v3.mjs", "OFF-01 : la page V3 déclare son manifeste"]]
+    }
+  ]
+}

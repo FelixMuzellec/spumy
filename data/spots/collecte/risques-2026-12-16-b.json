@@ -1,0 +1,319 @@
+{
+ "//": "Collecte Géorisques (API v1 : /mvt à 500 m, /gaspar/risques de la commune), Licence Ouverte 2.0. Passage CI 49810225519. Seules les quatre fiches demandées sont gardées ici.",
+ "date": "2026-12-16",
+ "passage_ci": "49810225519",
+ "spots": [
+  {
+   "id": "kerners",
+   "nom": "Pointe de Kerners (golfe du Morbihan)",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 119,
+    "total": 1,
+    "evenements": [
+     {
+      "id": "10600036",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Hectomètre",
+      "lieu": "Bilouris",
+      "commentaire": "-Anatexites du Golfe du Morbihan: Paragneiss migmatitiques rubanés-métatexites- Carbonifère (322 +/- 5 Ma)\r\n-Leucogranites à biotite et muscovite du Golfe du Morbihan: Secteur de l'Ile aux Moines - Carbonifère?",
+      "commune": null,
+      "code_insee": "56005",
+      "lat": 47.56112,
+      "lon": -2.87697
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 128,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "56005",
+      "commune": "ARZON",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "penboch",
+   "nom": "Jetée de Penboc'h (Arradon)",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 118,
+    "total": 1,
+    "evenements": [
+     {
+      "id": "10602029",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "PENBOC'H fiche ptolémée n°165",
+      "commentaire": "Roches métamorphiques/anatexites",
+      "commune": null,
+      "code_insee": "56003",
+      "lat": 47.6182,
+      "lon": -2.80133
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 121,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "56003",
+      "commune": "ARRADON",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pontlorois",
+   "nom": "Pont-Lorois (ria d'Étel)",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 118,
+    "total": 3,
+    "evenements": [
+     {
+      "id": "10602124",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "PORH NISCOP fiche ptolémée n°280",
+      "commentaire": "Dépôts estuariens vaseux",
+      "commune": null,
+      "code_insee": "56013",
+      "lat": 47.6735,
+      "lon": -3.19742
+     },
+     {
+      "id": "10602130",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "PONT LOROIS fiche ptolémée n°286",
+      "commentaire": "Leucogranite",
+      "commune": null,
+      "code_insee": "56169",
+      "lat": 47.6758,
+      "lon": -3.20012
+     },
+     {
+      "id": "10602131",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "PONT LOROIS fiche ptolémée n°287",
+      "commentaire": "Dépôts estuariens vaseux",
+      "commune": null,
+      "code_insee": "56169",
+      "lat": 47.6758,
+      "lon": -3.20224
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 123,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "56013",
+      "commune": "BELZ",
+      "risques": [
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "16",
+        "libelle": "Feu de forêt"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "portblanc56",
+   "nom": "Port-Blanc (Baden)",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 116,
+    "total": 3,
+    "evenements": [
+     {
+      "id": "10602040",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "ANSE DE MOUSTRAN fiche ptolémée n°177",
+      "commentaire": "Roches métamorphiques/schiste",
+      "commune": null,
+      "code_insee": "56008",
+      "lat": 47.6039,
+      "lon": -2.86482
+     },
+     {
+      "id": "10602041",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "ANSE DE MOUSTRAN fiche ptolémée n°177",
+      "commentaire": "Roches métamorphiques/schiste",
+      "commune": null,
+      "code_insee": "56008",
+      "lat": 47.6046,
+      "lon": -2.86613
+     },
+     {
+      "id": "10602042",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "PORT BLANC . sud est fiche ptolémée n°178",
+      "commentaire": "Roches métamorphiques/schiste",
+      "commune": null,
+      "code_insee": "56008",
+      "lat": 47.6022,
+      "lon": -2.85884
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 121,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "56008",
+      "commune": "BADEN",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

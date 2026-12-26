@@ -1,10 +1,11 @@
 // Fiches de spots V3 (phase 5, 5.3) : schéma du § 7.4, aucune perte de spot V2, comparaison avant/après,
 // registre central à jour, qualité recalculée. Usage : node tests/spots-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { lireFiches, texteRegistre, F_REGISTRE } from "../scripts/registre-spots.mjs";
-import { CLASSEMENT, CLASSEMENT_V3 } from "../scripts/securite-maree.mjs";
+import { CLASSEMENT, CLASSEMENT_V3, COTE_BASSE_MER, PLUS_PRUDENT } from "../scripts/securite-maree.mjs";
 import { qualifier, sourcesParSpot } from "../scripts/qualifier-fiches.mjs";
 import { texteNommeLeSpot } from "../scripts/noms.mjs";
 import { PRIVE } from "../scripts/retirer-texte-prive.mjs";
@@ -14,7 +15,7 @@ import { construire, F_SOURCES } from "../scripts/sources-registre.mjs";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 let pass = 0, fail = 0;
-const t = (n, ok, info = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${n}${info ? " — " + info : ""}`); } };
+const t = (n, ok, info = "") => { noter(n, ok); if (ok) pass++; else { fail++; console.log(`✗ ${n}${info ? " — " + info : ""}`); } };
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictTypes: false, strictRequired: false });
 const valider = ajv.compile(read("data/schema/spot-v3.schema.json"));
@@ -83,6 +84,15 @@ for (const { fiche: f } of fiches) {
   if (am?.valeur?.length) t(`${f.id} : contrainte de marée, fenêtre de sécurité inconnue ou sourcée`, f.windows.securite.statut === "INCONNU" || (f.windows.securite.sources?.length && f.windows.securite.verifie_le));
   if (f.photos.statut !== "INCONNU") t(`${f.id} : chaque photo gardée a sa page, sa licence libre et sa distance`, Array.isArray(f.photos.valeur) && f.photos.valeur.length > 0 && f.photos.valeur.every((p) => /^https:\/\/commons\.wikimedia\.org\//.test(p.page) && /^(CC0|Public domain|CC BY(-SA)? [0-9.]+)$/.test(p.licence) && p.distance_m <= 400));
 }
+// Une consigne de la fiche n'est jamais plus stricte que la valeur lue par le moteur (Félix, 17 déc. 2026, 11 h 06).
+{
+  const de = (id) => fiches.find(({ fiche }) => fiche.id === id)?.fiche.safety, ecrites = fiches.filter(({ fiche: f }) => f.safety.engagement.decide_le || f.safety.coef_max.decide_le).map(({ fiche }) => fiche.id).sort();
+  t("SEC-04 : les quatre fiches durcies par Félix, et elles seules, portent la valeur, sa source, sa date et la valeur V2 d'avant", ecrites.join() === Object.keys(PLUS_PRUDENT).sort().join() && Object.entries(PLUS_PRUDENT).every(([id, d]) => { const r = de(id)[d.rubrique]; return r.valeur === d.valeur && r.avant_v2 === d.avant_v2 && r.decide_le === "2026-12-17" && /décidé par Félix/.test(r.source_texte); }), ecrites.join());
+  const courant = fiches.flatMap(({ fiche: f }) => f.safety.consignes.filter((c) => c.quand?.coefAbove && /courant/i.test(c.texte)).map((c) => [f.id, f.safety.coef_max.valeur, c.quand.coefAbove]));
+  t("SEC-04 : toute consigne de courant au-delà d'un coefficient est aussi la limite du moteur, ou une limite plus basse", courant.length >= 3 && courant.every(([, max, au]) => typeof max === "number" && max <= au), JSON.stringify(courant));
+  const meme = fiches.filter(({ fiche: f }) => f.safety.consignes.some((c) => /De nombreux secteurs sont dangereux/.test(c.texte)));
+  t("SEC-04 : le même avertissement donne le même engagement (3) partout où il est écrit", meme.length >= 3 && meme.every(({ fiche: f }) => f.safety.engagement.valeur === 3), meme.map(({ fiche: f }) => `${f.id} ${f.safety.engagement.valeur}`).join());
+}
 t("revue : le nom de la commune ne nomme pas le poste (« Saint-Vaast-la-Hougue » ne nomme pas « la Hougue »)", !texteNommeLeSpot("Saint-Vaast-la-Hougue : la Hougue", "Saint-Vaast-la-Hougue : « Tour Vauban près des parcs »") && texteNommeLeSpot("Saint-Vaast-la-Hougue : la Hougue", "Saint-Vaast-la-Hougue — digue de la Hougue"));
 t("revue : aucune présence du bar « VÉRIFIÉ » sans date ni source", fiches.every(({ fiche }) => fiche.species.every((e) => e.presence?.statut !== "VÉRIFIÉ" || e.presence.verifie_le || (e.presence.sources || []).length)));
 {
@@ -93,6 +103,10 @@ t("revue : aucune présence du bar « VÉRIFIÉ » sans date ni source", fiches.
   const cf = fiches.find(({ fiche }) => fiche.id === "capfrehel")?.fiche;
   t("cap Fréhel : la fermeture du bar du 1er mars au 31 mai (arrêté n° 116/2005) est sur la fiche, à vérifier au poste", !!cf && cf.regulations.some((r) => r.valeur?.reference === "arrêté n° 116/2005 du 3 mai 2005" && r.valeur.application_au_poste === "à vérifier") && cf.quality.criteres["QUAL-6"].ok === false);
 }
+// Contrôle n° 2 du 17 déc. 2026 (CT-44) : une fiche qui dit son île reliée à basse mer en tire la contrainte de marée. Décision du 17 déc., 21 h 13 (CT-39) :
+// écrite aussi dans le générateur, qu'un nouveau passage ne l'efface pas.
+t("SEC-02 : île reliée à la côte à basse mer : l'accès selon la marée est renseigné et une consigne le dit (CT-44)", fiches.filter(({ fiche: f }) => /reliée? à (?:la côte|terre).*basse mer/.test(JSON.stringify(f.environment))).map(({ fiche: f }) => f).every((f, _i, l) => l.some((x) => x.id === "tatihou") && f.safety.acces_maree.valeur?.includes("praticable_a_basse_mer_seulement") && f.safety.consignes.length > 0));
+t("SEC-04 : créneaux raccourcis à la mi-marée : la même liste dans les fiches et dans leur générateur (CT-39)", fiches.filter(({ fiche: f }) => f.safety.acces_maree.quand?.cote === "basse_mer").map(({ fiche: f }) => f.id).sort().join() === COTE_BASSE_MER.join());
 t("schéma : refuse un code de contrainte de marée inconnu", !variante((c) => { c.safety.acces_maree = { statut: "INFÉRÉ", origine: "v2", valeur: ["sans_danger"] }; }));
 // Qualification (5.9) : chaque statut se recalcule à l'identique ; les critères bloquent ce qu'ils doivent bloquer.
 const parSpot = sourcesParSpot(src);

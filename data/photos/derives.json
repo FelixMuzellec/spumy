@@ -1,0 +1,974 @@
+{
+ "description": "Dérivés des photos publiées (T-PERF-07) : largeur, hauteur, poids, SSIM face à la référence 1 600 px réduite (seuil écrit d'avance).",
+ "photos": {
+  "abbaye-crepuscule": {
+   "1200.webp": {
+    "h": 670,
+    "ko": 86.4,
+    "qualite": 84,
+    "ssim": 0.9806,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 95.6,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 27.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "bar-boudin": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 60.5,
+    "qualite": 72,
+    "ssim": 0.9904,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 63.8,
+    "qualite": 84,
+    "ssim": 0.9844,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 72.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 23.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "bar-eau-claire": {
+   "1600.webp": {
+    "h": 1200,
+    "ko": 90.8,
+    "qualite": null,
+    "ssim": null,
+    "w": 896
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 43.8,
+    "qualite": null,
+    "ssim": null,
+    "w": 538
+   }
+  },
+  "bar-roche": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 148.0,
+    "qualite": 72,
+    "ssim": 0.9907,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 174.5,
+    "qualite": 84,
+    "ssim": 0.9895,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 195.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 58.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "boite-leurres": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 114.0,
+    "qualite": 72,
+    "ssim": 0.991,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 132.5,
+    "qualite": 84,
+    "ssim": 0.9879,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 144.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 47.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "estuaire-averse": {
+   "1200.webp": {
+    "h": 670,
+    "ko": 62.3,
+    "qualite": 84,
+    "ssim": 0.9804,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 74.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 19.5,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "estuaire-pres-sales": {
+   "1200.webp": {
+    "h": 1200,
+    "ko": 80.7,
+    "qualite": 84,
+    "ssim": 0.9815,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 93.6,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 23.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "falaise-mer-formee": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 156.2,
+    "qualite": 72,
+    "ssim": 0.9881,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 171.7,
+    "qualite": 84,
+    "ssim": 0.9868,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 200.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 49.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "falaises-couchant": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 120.7,
+    "qualite": 72,
+    "ssim": 0.9885,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 129.0,
+    "qualite": 84,
+    "ssim": 0.9835,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 143.3,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 40.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "granit-crique": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 166.6,
+    "qualite": 72,
+    "ssim": 0.9884,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 185.9,
+    "qualite": 84,
+    "ssim": 0.9877,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 225.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 53.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "jigging-console-sondeur": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 64.6,
+    "qualite": 72,
+    "ssim": 0.9909,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 67.3,
+    "qualite": 84,
+    "ssim": 0.9855,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 768,
+    "ko": 62.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 1376
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 25.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "lancer-ressac": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 135.4,
+    "qualite": 72,
+    "ssim": 0.9897,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 150.5,
+    "qualite": 84,
+    "ssim": 0.9866,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 165.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 51.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "lieu-jaune-boudin": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 69.1,
+    "qualite": 72,
+    "ssim": 0.9897,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 70.3,
+    "qualite": 84,
+    "ssim": 0.9825,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 79.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 26.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "lieu-jaune-goemon": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 132.2,
+    "qualite": 72,
+    "ssim": 0.9911,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 152.4,
+    "qualite": 84,
+    "ssim": 0.9889,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 170.8,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 51.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "lieu-noir-boudin": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 87.9,
+    "qualite": 72,
+    "ssim": 0.9877,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 95.3,
+    "qualite": 84,
+    "ssim": 0.9806,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 109.7,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 32.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "lieu-noir-pont-jig": {
+   "1600.webp": {
+    "h": 1200,
+    "ko": 85.3,
+    "qualite": null,
+    "ssim": null,
+    "w": 896
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 35.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 538
+   }
+  },
+  "maquereau-banquette": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 92.3,
+    "qualite": 72,
+    "ssim": 0.9799,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 115.7,
+    "qualite": 88,
+    "ssim": 0.979,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 109.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 24.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "maquereau-roche": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 137.7,
+    "qualite": 72,
+    "ssim": 0.9908,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 160.9,
+    "qualite": 84,
+    "ssim": 0.9891,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 176.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 54.6,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "mesure-bar": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 126.1,
+    "qualite": 72,
+    "ssim": 0.9906,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 145.7,
+    "qualite": 84,
+    "ssim": 0.9882,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 167.5,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 48.8,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "nuit-frontale": {
+   "1200.webp": {
+    "h": 670,
+    "ko": 74.2,
+    "qualite": 84,
+    "ssim": 0.9822,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 88.3,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 24.5,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "nuit-lune": {
+   "1200.webp": {
+    "h": 1200,
+    "ko": 19.5,
+    "qualite": 84,
+    "ssim": 0.9868,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 23.6,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 6.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "phare-pointe-aube": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 124.4,
+    "qualite": 72,
+    "ssim": 0.9888,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 137.0,
+    "qualite": 84,
+    "ssim": 0.9848,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 157.8,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 43.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "phare-tempete": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 104.6,
+    "qualite": 72,
+    "ssim": 0.9881,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 109.9,
+    "qualite": 84,
+    "ssim": 0.9845,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 127.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 32.5,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "plage-averse": {
+   "1200.webp": {
+    "h": 670,
+    "ko": 61.7,
+    "qualite": 84,
+    "ssim": 0.9827,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 73.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 18.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "platier-aube-frontale": {
+   "1600.webp": {
+    "h": 1200,
+    "ko": 60.7,
+    "qualite": null,
+    "ssim": null,
+    "w": 896
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 26.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 538
+   }
+  },
+  "port-crepuscule": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 100.7,
+    "qualite": 72,
+    "ssim": 0.9879,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 104.0,
+    "qualite": 84,
+    "ssim": 0.9821,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 117.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 31.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "roche-ciel-bleu": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 115.8,
+    "qualite": 72,
+    "ssim": 0.9896,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 129.5,
+    "qualite": 84,
+    "ssim": 0.9881,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 154.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 36.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "roches-eau-turquoise": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 180.7,
+    "qualite": 72,
+    "ssim": 0.9886,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 204.2,
+    "qualite": 84,
+    "ssim": 0.9883,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 255.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 58.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "semi-rigide-aube-port": {
+   "1200.webp": {
+    "h": 1200,
+    "ko": 77.3,
+    "qualite": 84,
+    "ssim": 0.9789,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 89.6,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 24.7,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "semi-rigide-brume": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 68.5,
+    "qualite": 72,
+    "ssim": 0.9917,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 69.3,
+    "qualite": 84,
+    "ssim": 0.9874,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 78.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 21.2,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "semi-rigide-falaises": {
+   "1200.avif": {
+    "h": 670,
+    "ko": 139.2,
+    "qualite": 72,
+    "ssim": 0.9894,
+    "w": 1200
+   },
+   "1200.webp": {
+    "h": 670,
+    "ko": 158.7,
+    "qualite": 84,
+    "ssim": 0.9868,
+    "w": 1200
+   },
+   "1600.webp": {
+    "h": 893,
+    "ko": 182.5,
+    "qualite": null,
+    "ssim": null,
+    "w": 1600
+   },
+   "720.webp": {
+    "h": 402,
+    "ko": 49.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 720
+   }
+  },
+  "semi-rigide-gilets": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 41.0,
+    "qualite": 72,
+    "ssim": 0.9929,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 42.0,
+    "qualite": 84,
+    "ssim": 0.9878,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 48.4,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 14.1,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "semi-rigide-lieu": {
+   "1200.avif": {
+    "h": 1200,
+    "ko": 89.4,
+    "qualite": 72,
+    "ssim": 0.9887,
+    "w": 670
+   },
+   "1200.webp": {
+    "h": 1200,
+    "ko": 91.4,
+    "qualite": 84,
+    "ssim": 0.9833,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 107.7,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 28.7,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "silhouette-aube-rose": {
+   "1200.webp": {
+    "h": 1200,
+    "ko": 32.4,
+    "qualite": 84,
+    "ssim": 0.9829,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 37.5,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 10.3,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "silhouette-couchant": {
+   "1200.webp": {
+    "h": 1200,
+    "ko": 31.9,
+    "qualite": 84,
+    "ssim": 0.9825,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 37.9,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 10.3,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  },
+  "tempete-roches": {
+   "1200.webp": {
+    "h": 1200,
+    "ko": 83.4,
+    "qualite": 84,
+    "ssim": 0.9839,
+    "w": 670
+   },
+   "1600.webp": {
+    "h": 1600,
+    "ko": 97.6,
+    "qualite": null,
+    "ssim": null,
+    "w": 893
+   },
+   "720.webp": {
+    "h": 720,
+    "ko": 26.0,
+    "qualite": null,
+    "ssim": null,
+    "w": 402
+   }
+  }
+ },
+ "seuilSsim": 0.97
+}

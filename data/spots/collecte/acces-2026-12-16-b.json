@@ -1,0 +1,371 @@
+{
+ "//": "Collecte d'accès du 2026-12-16 : données IGN seulement, Licence Ouverte ; résultats OpenStreetMap retirés.",
+ "date": "2026-12-16",
+ "passage": 49810225519,
+ "spots": [
+  {
+   "id": "kerners",
+   "point": {
+    "lat": 47.563998,
+    "lon": -2.880434,
+    "precision_m": 300
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Pointe de Kerners",
+     "categorie": "cap, élément topographique ou forestier, détail orographique",
+     "lat": 47.563998,
+     "lon": -2.880434,
+     "ecart_m": 0
+    },
+    {
+     "source": "ign",
+     "nom": "Office de Tourisme Presqu'île de Rhuys-Golfe du Morbihan",
+     "categorie": "office de tourisme, zone d'activité ou d'intérêt",
+     "lat": 47.545822,
+     "lon": -2.89081,
+     "ecart_m": 2166
+    },
+    {
+     "source": "ign",
+     "nom": "Office de Tourisme Vannes-Golfe du Morbihan",
+     "categorie": "office de tourisme, zone d'activité ou d'intérêt",
+     "lat": 47.600809,
+     "lon": -2.852401,
+     "ecart_m": 4602
+    },
+    {
+     "source": "ign",
+     "nom": "Golfe du Morbihan",
+     "categorie": "baie, détail hydrographique, hydrographie",
+     "lat": 47.576042,
+     "lon": -2.799827,
+     "ecart_m": 6194
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.50177",
+     "lon": -2.878548478,
+     "lat": 47.56070654,
+     "ecart_m": 392,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.61563",
+     "lon": -2.88353028,
+     "lat": 47.556605174,
+     "ecart_m": 854,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.50177",
+     "resource": "bdtopo-pgr",
+     "minutes": 9,
+     "km": 0.6
+    },
+    {
+     "parking": "equipement_de_transport.61563",
+     "resource": "bdtopo-pgr",
+     "minutes": 17.7,
+     "km": 1.18
+    }
+   ]
+  },
+  {
+   "id": "penboch",
+   "point": {
+    "lat": 47.620715,
+    "lon": -2.801803,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Penboc'h",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "lat": 47.620715,
+     "lon": -2.801803,
+     "ecart_m": 0
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.63916",
+     "lon": -2.8217370125,
+     "lat": 47.62903023375001,
+     "ecart_m": 1757,
+     "nom": "Place du Lieutenant Jean Franco",
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.62669",
+     "lon": -2.8223108825000005,
+     "lat": 47.634713357272716,
+     "ecart_m": 2187,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.63916",
+     "resource": "bdtopo-pgr",
+     "minutes": 34.6,
+     "km": 2.31
+    },
+    {
+     "parking": "equipement_de_transport.62669",
+     "resource": "bdtopo-pgr",
+     "minutes": 43.6,
+     "km": 2.9
+    }
+   ]
+  },
+  {
+   "id": "pontlorois",
+   "point": {
+    "lat": 47.675723,
+    "lon": -3.19643,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Parc d'Activités de la Ria d'Étel",
+     "categorie": "zone industrielle, zone d'activité ou d'intérêt",
+     "lat": 47.669594,
+     "lon": -3.18439,
+     "ecart_m": 1130
+    },
+    {
+     "source": "ign",
+     "nom": "Résidence la Ria",
+     "categorie": "quartier, zone d'habitation",
+     "lat": 47.661165,
+     "lon": -3.20697,
+     "ecart_m": 1801
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.86821",
+     "lon": -3.195841144,
+     "lat": 47.676050542,
+     "ecart_m": 57,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.86822",
+     "lon": -3.197329364615385,
+     "lat": 47.673832559230775,
+     "ecart_m": 221,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.179394",
+     "lon": -3.2032891355000004,
+     "lat": 47.6770084105,
+     "ecart_m": 533,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.86826",
+     "lon": -3.2035584920000004,
+     "lat": 47.66931517,
+     "ecart_m": 890,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.76821",
+     "lon": -3.2086919020000004,
+     "lat": 47.671708619,
+     "ecart_m": 1021,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.76829",
+     "lon": -3.1819810830769226,
+     "lat": 47.67163630153846,
+     "ecart_m": 1173,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.83622",
+     "lon": -3.186708505714286,
+     "lat": 47.684004022857145,
+     "ecart_m": 1174,
+     "nom": "Place Dran er Lé",
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.144716",
+     "lon": -3.180889145714285,
+     "lat": 47.67205062428571,
+     "ecart_m": 1233,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.86821",
+     "resource": "bdtopo-pgr",
+     "minutes": 1,
+     "km": 0.06
+    },
+    {
+     "parking": "equipement_de_transport.86822",
+     "resource": "bdtopo-pgr",
+     "minutes": 4.9,
+     "km": 0.32
+    },
+    {
+     "parking": "equipement_de_transport.179394",
+     "resource": "bdtopo-pgr",
+     "minutes": 10.4,
+     "km": 0.69
+    }
+   ]
+  },
+  {
+   "id": "portblanc56",
+   "point": {
+    "lat": 47.602713,
+    "lon": -2.860331,
+    "precision_m": 1000
+   },
+   "toponymes": [
+    {
+     "source": "ign",
+     "nom": "Gare Maritime Port Blanc",
+     "categorie": "gare maritime, transport, équipement de transport",
+     "lat": 47.602416,
+     "lon": -2.860005,
+     "ecart_m": 41
+    },
+    {
+     "source": "ign",
+     "nom": "Port Blanc",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "lat": 47.602111,
+     "lon": -2.860121,
+     "ecart_m": 69
+    },
+    {
+     "source": "ign",
+     "nom": "Zone Artisanale Lann Tourlarec",
+     "categorie": "zone industrielle, zone d'activité ou d'intérêt",
+     "lat": 47.622044,
+     "lon": -2.905471,
+     "ecart_m": 4009
+    },
+    {
+     "source": "ign",
+     "nom": "Lann Vihan",
+     "categorie": "lieu-dit habité, zone d'habitation",
+     "lat": 47.613206,
+     "lon": -2.921009,
+     "ecart_m": 4696
+    }
+   ],
+   "parkings": [
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.89359",
+     "lon": -2.861474016666666,
+     "lat": 47.60185435484848,
+     "ecart_m": 128,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.50130",
+     "lon": -2.863436795,
+     "lat": 47.60109856611112,
+     "ecart_m": 294,
+     "nom": null,
+     "nature": "Parking",
+     "detail": "Parking touristique"
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.177418",
+     "lon": -2.866867938,
+     "lat": 47.60094027,
+     "ecart_m": 528,
+     "nom": null,
+     "nature": "Parking",
+     "detail": null
+    },
+    {
+     "source": "ign",
+     "ign": "equipement_de_transport.74468",
+     "lon": -2.873029686,
+     "lat": 47.60625576299999,
+     "ecart_m": 1030,
+     "nom": "Aire des Îles",
+     "nature": "Parking",
+     "detail": null
+    }
+   ],
+   "marche": [
+    {
+     "parking": "equipement_de_transport.89359",
+     "resource": "bdtopo-pgr",
+     "minutes": 2.2,
+     "km": 0.15
+    },
+    {
+     "parking": "equipement_de_transport.50130",
+     "resource": "bdtopo-pgr",
+     "minutes": 5.1,
+     "km": 0.34
+    },
+    {
+     "parking": "equipement_de_transport.177418",
+     "resource": "bdtopo-pgr",
+     "minutes": 9.4,
+     "km": 0.63
+    }
+   ]
+  }
+ ]
+}

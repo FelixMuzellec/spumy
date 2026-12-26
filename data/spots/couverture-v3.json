@@ -1,0 +1,1501 @@
+{
+ "//": "Registre de couverture du catalogue BORD (Félix, 11 déc. 2026, 10 h 28 : « je suis très surpris que tu n'aies pas réussi à identifier de spot sur les îles bretonnes, dans la ria d'Étel ou encore dans le golfe du Morbihan »). Chaque île, ria, golfe, rade ou estuaire du littoral couvert a ses fiches, ou une trace datée de la recherche faite (requêtes, pages lues, ce qui a été trouvé et pourquoi rien n'est entré). « a_rechercher » n'est admis qu'avant la clôture de la phase (tests/couverture-v3.mjs --cloture). Repères d'audit seulement : aucun secteur dans l'application.",
+ "maj": "2026-12-16",
+ "zones": [
+  {
+   "id": "ria-etel",
+   "nom": "Ria d'Étel",
+   "type": "ria",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "etel",
+    "pontlorois"
+   ],
+   "candidats": [
+    "etel",
+    "pontlorois"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "pêche du bar du bord ria d'Étel spots barre d'Étel Magouër leurre",
+      "carnet-de-peche.com Morbihan spot bar Étel Plouhinec pointe",
+      "« Pont-Lorois » ou « pont de Lorois » pêche du bar du bord leurre",
+      "« Lorois » ria d'Étel bar pêche pont Belz Plouhinec spot"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Étel : embouchure et barre",
+       "editeurs": [
+        "mieuxpecher.com",
+        "pecheaubar.com",
+        "carnet-de-peche.com (mulet)"
+       ],
+       "statut": "deux éditeurs : candidat « etel », position IGN redemandée (le géocodage du 23 nov. n'avait rien trouvé)"
+      },
+      {
+       "nom": "Pont-Lorois (Belz, Plouhinec)",
+       "editeurs": [
+        "peche.com"
+       ],
+       "statut": "un seul éditeur : pas de fiche (PF-18)"
+      }
+     ],
+     "conclusion": "Un poste à deux éditeurs (l'embouchure), perdu le 23 nov. faute de position IGN : récupéré. Le Pont-Lorois n'a qu'un éditeur. Le guide pratique de la ria (navix.fr) signale la barre et les forts courants du Pont-Lorois : à reprendre dans la sécurité de la fiche."
+    }
+   ]
+  },
+  {
+   "id": "golfe-morbihan",
+   "nom": "Golfe du Morbihan",
+   "type": "golfe",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "berchis",
+    "kerners",
+    "portblanc56",
+    "penboch"
+   ],
+   "candidats": [
+    "berchis",
+    "kerners",
+    "portblanc56",
+    "penboch",
+    "arzonsud"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "pêche bar du bord golfe du Morbihan pointe de Kerpenhir Port-Navalo leurre",
+      "carnet-de-peche.com spots Morbihan golfe bar pointe Locmariaquer Arzon",
+      "mieuxpecher.com Morbihan spots de pêche du bord Étel Kerpenhir Port Navalo",
+      "lechasseursousmarin.com zones golfe du Morbihan Kerpenhir Port-Navalo Étel",
+      "« pointe de Kerners » pêche bar",
+      "Kerpenhir Locmariaquer pêche du bar au leurre du bord courant",
+      "« Penboc'h » pêche bar jetée Arradon"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe du Berchis (Larmor-Baden)",
+       "editeurs": [
+        "mieuxpecher.com",
+        "carnet-de-peche.com"
+       ],
+       "statut": "deux éditeurs : candidat « berchis », position IGN redemandée (lieu-dit et adresse)"
+      },
+      {
+       "nom": "Port-Blanc et pointe de Kerners",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "un seul éditeur"
+      },
+      {
+       "nom": "Jetée de Penboc'h (Arradon)",
+       "editeurs": [
+        "aucoindepeche.fr"
+       ],
+       "statut": "un seul éditeur"
+      },
+      {
+       "nom": "Pointe sud d'Arzon (Port-Navalo)",
+       "editeurs": [
+        "aucoindepeche.fr"
+       ],
+       "statut": "un seul éditeur ; lieu peu précis"
+      },
+      {
+       "nom": "Pointe de Kerpenhir (Locmariaquer)",
+       "editeurs": [],
+       "statut": "aucun éditeur de pêche trouvé (pages de randonnée seulement)"
+      }
+     ],
+     "conclusion": "Un poste à deux éditeurs, perdu le 23 nov. faute de position : récupéré. Quatre postes nommés par un seul éditeur. Les guides professionnels du golfe pêchent surtout en bateau et ne nomment pas leurs postes."
+    }
+   ]
+  },
+  {
+   "id": "riviere-penerf",
+   "nom": "Rivière de Pénerf (Sarzeau, Damgan)",
+   "type": "estuaire",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "penvins"
+   ],
+   "candidats": [
+    "penvins"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "lechasseursousmarin.com zones … presqu'île de Rhuys (index des zones)"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de Penvins (Sarzeau)",
+       "editeurs": [
+        "mieuxpecher.com",
+        "lechasseursousmarin.com"
+       ],
+       "statut": "deux éditeurs : candidat « penvins », position IGN redemandée"
+      }
+     ],
+     "conclusion": "Poste à deux éditeurs perdu le 23 nov. faute de position : récupéré."
+    }
+   ]
+  },
+  {
+   "id": "presquile-rhuys",
+   "nom": "Presqu'île de Rhuys, côte océane",
+   "type": "presqu'île",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "saintjacques",
+    "grandrohu"
+   ],
+   "candidats": [
+    "saintjacques",
+    "grandrohu"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "lechasseursousmarin.com zones Belle-Île Groix Houat Hoëdic (index des zones)"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe du Grand Mont, Pointe de Saint-Jacques, Grand Rohu",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur (chasse sous-marine)"
+      }
+     ],
+     "conclusion": "Trois zones nommées par un seul éditeur : second éditeur à chercher."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "presqu'île de Rhuys Grand Mont, Grand Rohu, Saint-Jacques (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-de-saint-jacques/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/grand-rohu/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-du-grand-mont/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de Saint-Jacques",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (saintjacques)"
+      },
+      {
+       "nom": "Grand Rohu",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (grandrohu)"
+      },
+      {
+       "nom": "Pointe du Grand Mont",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur ; l'extrait public ne nomme pas le bar : pas de candidat"
+      }
+     ],
+     "conclusion": "Deux postes atteignables du bord."
+    }
+   ]
+  },
+  {
+   "id": "ile-groix",
+   "nom": "Île de Groix",
+   "type": "île",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "chatsgroix",
+    "croixgroix"
+   ],
+   "candidats": [
+    "saintnicolas",
+    "croixgroix"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "lechasseursousmarin.com zones Belle-Île Groix Houat Hoëdic",
+      "carnet-de-peche.com spots Belle-Île bar",
+      "Belle-Île pêche du bar du bord spot pointe leurre Kerdonis Talut Arzic",
+      "Groix « Pen Men » pêche du bar du bord",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de Pen Men, Pointe Saint-Nicolas, Pointe de la Croix",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur"
+      }
+     ],
+     "conclusion": "Une fiche (pointe des Chats). Trois autres pointes nommées par un seul éditeur ; l'office de tourisme dit seulement que « tous les coins sont bons »."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Groix Port Saint-Nicolas pointe de la Croix Pen Men (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-de-pen-men/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-saint-nicolas/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-de-la-croix/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Port Saint-Nicolas",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (saintnicolas) ; position IGN introuvable le 16 déc. 2026"
+      },
+      {
+       "nom": "Pointe de la Croix",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (croixgroix)"
+      },
+      {
+       "nom": "Pointe de Pen Men",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "« La zone n'est accessible qu'en bateau » : poste BATEAU, à reprendre avec le mode bateau"
+      }
+     ],
+     "conclusion": "Deux postes atteignables du bord, un poste bateau."
+    }
+   ]
+  },
+  {
+   "id": "belle-ile",
+   "nom": "Belle-Île-en-Mer",
+   "type": "île",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "poulains",
+    "talut",
+    "arzic",
+    "bangor"
+   ],
+   "candidats": [
+    "talut",
+    "arzic",
+    "bangor"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "lechasseursousmarin.com zones Belle-Île Groix Houat Hoëdic",
+      "carnet-de-peche.com spots Belle-Île bar",
+      "Belle-Île pêche du bar du bord spot pointe leurre Kerdonis Talut Arzic",
+      "Groix « Pen Men » pêche du bar du bord",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe du Talut, Pointe d'Arzic, Île de Bangor, Anse du Vazen",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur"
+      }
+     ],
+     "conclusion": "Une fiche (pointe des Poulains). Quatre zones nommées par un seul éditeur ; un guide de pêche du bord exerce sur l'île sans nommer ses postes."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Belle-Île pointe du Talut, pointe d'Arzic, île de Bangor, anse du Vazen (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-du-talut/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/pointe-darzic/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/ile-de-bangor/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/anse-de-vazen/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe du Talut",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (talut)"
+      },
+      {
+       "nom": "Pointe d'Arzic",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (arzic)"
+      },
+      {
+       "nom": "Île de Bangor",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (bangor)"
+      },
+      {
+       "nom": "Anse du Vazen",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur ; l'extrait public ne nomme pas le bar : pas de candidat"
+      }
+     ],
+     "conclusion": "Trois postes atteignables du bord."
+    }
+   ]
+  },
+  {
+   "id": "houat",
+   "nom": "Île de Houat",
+   "type": "île",
+   "departement": "56",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "lechasseursousmarin.com zones Belle-Île Groix Houat Hoëdic",
+      "carnet-de-peche.com spots Belle-Île bar",
+      "Belle-Île pêche du bar du bord spot pointe leurre Kerdonis Talut Arzic",
+      "Groix « Pen Men » pêche du bar du bord",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Houat (plages et pointes)",
+       "editeurs": [
+        "aucoindepeche.fr"
+       ],
+       "statut": "zone, pas un poste"
+      },
+      {
+       "nom": "Chaussée du Béniguet, passage des Sœurs",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "en bateau : hors BORD"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé."
+    }
+   ]
+  },
+  {
+   "id": "hoedic",
+   "nom": "Île de Hoëdic",
+   "type": "île",
+   "departement": "56",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "lechasseursousmarin.com zones Belle-Île Groix Houat Hoëdic",
+      "carnet-de-peche.com spots Belle-Île bar",
+      "Belle-Île pêche du bar du bord spot pointe leurre Kerdonis Talut Arzic",
+      "Groix « Pen Men » pêche du bar du bord",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Passage des Sœurs",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "en bateau : hors BORD"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé."
+    }
+   ]
+  },
+  {
+   "id": "ile-aux-moines",
+   "nom": "Île-aux-Moines",
+   "type": "île",
+   "departement": "56",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "pêche bar du bord golfe du Morbihan pointe de Kerpenhir Port-Navalo leurre",
+      "carnet-de-peche.com spots Morbihan golfe bar pointe Locmariaquer Arzon",
+      "mieuxpecher.com Morbihan spots de pêche du bord Étel Kerpenhir Port Navalo",
+      "lechasseursousmarin.com zones golfe du Morbihan Kerpenhir Port-Navalo Étel",
+      "« pointe de Kerners » pêche bar",
+      "Kerpenhir Locmariaquer pêche du bar au leurre du bord courant",
+      "« Penboc'h » pêche bar jetée Arradon"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "« Îles du Golfe »",
+       "editeurs": [
+        "aucoindepeche.fr"
+       ],
+       "statut": "zone, pas un poste"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé ; les guides pêchent autour des îles en bateau."
+    }
+   ]
+  },
+  {
+   "id": "ile-d-arz",
+   "nom": "Île d'Arz",
+   "type": "île",
+   "departement": "56",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "pêche bar du bord golfe du Morbihan pointe de Kerpenhir Port-Navalo leurre",
+      "carnet-de-peche.com spots Morbihan golfe bar pointe Locmariaquer Arzon",
+      "mieuxpecher.com Morbihan spots de pêche du bord Étel Kerpenhir Port Navalo",
+      "lechasseursousmarin.com zones golfe du Morbihan Kerpenhir Port-Navalo Étel",
+      "« pointe de Kerners » pêche bar",
+      "Kerpenhir Locmariaquer pêche du bar au leurre du bord courant",
+      "« Penboc'h » pêche bar jetée Arradon"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "« Îles du Golfe »",
+       "editeurs": [
+        "aucoindepeche.fr"
+       ],
+       "statut": "zone, pas un poste"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé."
+    }
+   ]
+  },
+  {
+   "id": "rade-lorient",
+   "nom": "Rade de Lorient, Blavet, Gâvres",
+   "type": "rade",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "toulhars"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "laita",
+   "nom": "Estuaire de la Laïta",
+   "type": "estuaire",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "laita"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "riviere-auray",
+   "nom": "Rivière d'Auray",
+   "type": "estuaire",
+   "departement": "56",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "pêche du bar du bord rivière d'Auray rivière de Crac'h La Trinité-sur-Mer spot leurre pointe"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/morbihan-spots-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Cale de Locmariaquer",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "une cale de mise à l'eau, pas un poste"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé dans la rivière d'Auray par les éditeurs lus."
+    }
+   ]
+  },
+  {
+   "id": "riviere-crach",
+   "nom": "Rivière de Crac'h (La Trinité-sur-Mer)",
+   "type": "estuaire",
+   "departement": "56",
+   "etat": "couverte",
+   "fiches": [
+    "kerbihan"
+   ],
+   "candidats": [
+    "kerbihan"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "pêche du bar du bord rivière d'Auray rivière de Crac'h La Trinité-sur-Mer spot leurre pointe"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/morbihan-spots-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de Kerbihan à La Trinité-sur-Mer",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (kerbihan)"
+      }
+     ],
+     "conclusion": "Un poste nommé, à un seul éditeur."
+    }
+   ]
+  },
+  {
+   "id": "vilaine",
+   "nom": "Estuaire de la Vilaine (Pénestin)",
+   "type": "estuaire",
+   "departement": "56",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "pêche du bar du bord estuaire de la Vilaine Pénestin pointe du Halguen barrage d'Arzal spot leurre"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/morbihan-spots-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "L'estuaire de la Vilaine",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur ; estuaire entier, aucun poste nommé : aucune position ne peut être choisie sans deviner"
+      }
+     ],
+     "conclusion": "L'estuaire est cité, sans poste."
+    }
+   ]
+  },
+  {
+   "id": "glenan",
+   "nom": "Archipel des Glénan",
+   "type": "île",
+   "departement": "29",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "Ouessant pêche du bar du bord spot pointe leurre",
+      "île de Batz ou Bréhat pêche du bar du bord spot pointe leurre",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Les Glénan",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "en bateau : hors BORD"
+      }
+     ],
+     "conclusion": "Accès en bateau seulement : hors du mode bord."
+    }
+   ]
+  },
+  {
+   "id": "ouessant",
+   "nom": "Île d'Ouessant",
+   "type": "île",
+   "departement": "29",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "Ouessant pêche du bar du bord spot pointe leurre",
+      "île de Batz ou Bréhat pêche du bar du bord spot pointe leurre",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "« les abords d'Ouessant »",
+       "editeurs": [
+        "Figaro Nautisme"
+       ],
+       "statut": "zone, pas un poste"
+      },
+      {
+       "nom": "Phare de la Jument",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "en bateau : hors BORD"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé."
+    }
+   ]
+  },
+  {
+   "id": "molene",
+   "nom": "Archipel de Molène",
+   "type": "île",
+   "departement": "29",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "Ouessant pêche du bar du bord spot pointe leurre",
+      "île de Batz ou Bréhat pêche du bar du bord spot pointe leurre",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucune page de pêche trouvée."
+    }
+   ]
+  },
+  {
+   "id": "sein",
+   "nom": "Île de Sein",
+   "type": "île",
+   "departement": "29",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "Ouessant pêche du bar du bord spot pointe leurre",
+      "île de Batz ou Bréhat pêche du bar du bord spot pointe leurre",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucune page de pêche trouvée."
+    }
+   ]
+  },
+  {
+   "id": "batz",
+   "nom": "Île de Batz",
+   "type": "île",
+   "departement": "29",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "Ouessant pêche du bar du bord spot pointe leurre",
+      "île de Batz ou Bréhat pêche du bar du bord spot pointe leurre",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Abords de l'île de Batz",
+       "editeurs": [
+        "peche.com"
+       ],
+       "statut": "en bateau : hors BORD"
+      }
+     ],
+     "conclusion": "Aucun poste du bord nommé."
+    }
+   ]
+  },
+  {
+   "id": "callot",
+   "nom": "Île Callot (Carantec)",
+   "type": "île",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "callot"
+   ],
+   "candidats": [
+    "callot"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "île Callot Carantec pêche du bar du bord leurre spot",
+      "lechasseursousmarin.com zones île Callot Carantec bars"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Île Callot",
+       "editeurs": [
+        "pecheaubar.com",
+        "lechasseursousmarin.com (texte non lu)"
+       ],
+       "statut": "second éditeur à lire : candidat « callot » sans fiche"
+      }
+     ],
+     "conclusion": "Un éditeur confirmé ; la zone du second éditeur est à lire avant toute fiche."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Île Callot Carantec chasse sous-marine parcours bars mise à l'eau (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/ile-callot/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Île Callot",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "départ à pied par la route submersible, « 2 à 3 h avant la basse mer » ; l'extrait public ne nomme pas le bar : ne compte pas comme second éditeur du bar"
+      }
+     ],
+     "conclusion": "La fiche reste à un seul éditeur."
+    }
+   ]
+  },
+  {
+   "id": "baie-morlaix",
+   "nom": "Baie de Morlaix, Penzé",
+   "type": "baie",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "penze",
+    "carantec",
+    "barnenez"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "abers",
+   "nom": "Abers (Wrac'h, Benoît, Ildut)",
+   "type": "estuaire",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "paluden",
+    "aberbenoit",
+    "aberildut"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "rade-brest",
+   "nom": "Rade de Brest",
+   "type": "rade",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "armorique",
+    "espagnols",
+    "lauberlach",
+    "camfrout",
+    "moulinmer",
+    "rostiviec",
+    "landevennec",
+    "terenez"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "odet",
+   "nom": "Estuaire de l'Odet",
+   "type": "estuaire",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "odet"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "aven-belon",
+   "nom": "Estuaires de l'Aven et du Bélon",
+   "type": "estuaire",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "portmanech",
+    "merrien"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "ile-percee",
+   "nom": "Île Percée (Moëlan-sur-Mer)",
+   "type": "île",
+   "departement": "29",
+   "etat": "couverte",
+   "fiches": [
+    "ilepercee"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "brehat",
+   "nom": "Île de Bréhat et l'Arcouest",
+   "type": "île",
+   "departement": "22",
+   "etat": "couverte",
+   "fiches": [
+    "arcouest"
+   ],
+   "candidats": [
+    "arcouest"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-11",
+     "par": "Claude (session du 11 déc. 2026, décision de Félix 10 h 3x : « Maintenant, ici »)",
+     "requetes": [
+      "Ouessant pêche du bar du bord spot pointe leurre",
+      "île de Batz ou Bréhat pêche du bar du bord spot pointe leurre",
+      "« marée du jour et spot de pêche » Belle-Île, Groix, Houat, Ouessant, Bréhat, Batz, Sein, Molène"
+     ],
+     "pages_lues": [
+      "https://pecheaubar.com/sortie-coin-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/qui-sommes-nous/ (lue : auteurs)",
+      "https://www.aucoindepeche.fr/2026/06/06/peche-au-bar-morbihan-du-bord-spots-techniques-et-leurres-pour-une-session-reussie/ (lue en entier)",
+      "https://fishera.app/blog/ou-pecher-morbihan-56 (lue : aucun spot de mer nommé)",
+      "https://www.lechasseursousmarin.com/zones/ (index lu en partie)",
+      "https://www.peche.com/article/41092/ou-pecher-le-bar-a-la-mouche-en-bretagne (extrait du moteur ; lecture refusée par le site)",
+      "https://www.carnet-de-peche.com/spots/pointe-du-berchis-larmor-baden (extrait du moteur ; lecture refusée par le site)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de l'Arcouest (Ploubazlanec, face à Bréhat)",
+       "editeurs": [
+        "pecheaubar.com",
+        "carnet-de-peche.com"
+       ],
+       "statut": "deux éditeurs : candidat « arcouest »"
+      },
+      {
+       "nom": "« les îles comme Bréhat »",
+       "editeurs": [
+        "peche.com"
+       ],
+       "statut": "zone, pas un poste"
+      }
+     ],
+     "conclusion": "Sur l'île, aucun poste nommé ; en face, l'Arcouest a deux éditeurs."
+    }
+   ]
+  },
+  {
+   "id": "trieux-jaudy",
+   "nom": "Estuaires du Trieux et du Jaudy",
+   "type": "estuaire",
+   "departement": "22",
+   "etat": "recherchee",
+   "fiches": [],
+   "candidats": [],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "pêche du bar du bord estuaire du Trieux Jaudy Lézardrieux Tréguier spot leurre"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/cotes-darmor-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Le Trieux",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur ; rivière entière, aucun poste nommé"
+      },
+      {
+       "nom": "Pointe de l'Arcouest",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "fiche arcouest, à l'embouchure du Trieux"
+      },
+      {
+       "nom": "La Pointe du Château à Plougrescant",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "fiche plougrescant, à l'ouest du Jaudy"
+      }
+     ],
+     "conclusion": "Le Trieux est cité, sans poste ; les deux pointes voisines ont leur fiche."
+    }
+   ]
+  },
+  {
+   "id": "leguer",
+   "nom": "Estuaire du Léguer",
+   "type": "estuaire",
+   "departement": "22",
+   "etat": "couverte",
+   "fiches": [
+    "servel"
+   ],
+   "candidats": [
+    "servel"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "pêche du bar du bord estuaire du Léguer Lannion Le Yaudet Beg Léguer spot"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/cotes-darmor-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Les Rochers de la pointe Servel à Lannion",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (servel)"
+      }
+     ],
+     "conclusion": "Un poste nommé, à un seul éditeur."
+    }
+   ],
+   "note": "le plus long trou du catalogue (Locquirec → Plougrescant), mesuré le 26 nov. 2026"
+  },
+  {
+   "id": "ile-grande",
+   "nom": "Île Grande, Île Milliau, Île Renote",
+   "type": "île",
+   "departement": "22",
+   "etat": "couverte",
+   "fiches": [
+    "renote",
+    "corbeau",
+    "landrellec"
+   ],
+   "candidats": [
+    "renote",
+    "corbeau",
+    "landrellec"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "lechasseursousmarin.com zone Île Grande Île Milliau Île Renote Trégastel chasse sous-marine bars"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)"
+     ],
+     "trouve": [],
+     "conclusion": "Aucun poste du bord nommé dans les résultats ni dans la page lue. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "Île Grande Île Milliau Île Renote Côtes-d'Armor zone parcours bars (lechasseursousmarin.com)",
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/ile-renote/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/ile-milliau/ (extrait public)",
+      "https://www.lechasseursousmarin.com/zones/ile-grande-le-corbeau/ (extrait public)",
+      "https://mieuxpecher.com/cotes-darmor-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Île Renote",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (renote)"
+      },
+      {
+       "nom": "Île Grande, Porz Gélen",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (corbeau)"
+      },
+      {
+       "nom": "Pointe de Landrellec",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (landrellec)"
+      },
+      {
+       "nom": "Île Milliau",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur ; départ à pied, mais l'extrait public ne nomme pas le bar : pas de candidat"
+      }
+     ],
+     "conclusion": "Trois postes nommés, chacun par un éditeur."
+    }
+   ],
+   "note": "zones de lechasseursousmarin.com ; pecheaubar.com cite Trébeurden et Ploumanac'h (zone)"
+  },
+  {
+   "id": "rance",
+   "nom": "Estuaire de la Rance",
+   "type": "estuaire",
+   "departement": "35",
+   "etat": "couverte",
+   "fiches": [
+    "passagere",
+    "vicomte",
+    "solidor"
+   ],
+   "candidats": [
+    "passagere",
+    "vicomte",
+    "solidor"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "pêche du bar du bord Rance barrage Saint-Suliac Dinard spot leurre estuaire"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2026-03-23/86935-les-spots-de-peche-en-mer-les-plus-reputes-de-bretagne (lue : aucune mention de la zone)",
+      "https://www.edf.fr/sites/groupe/files/2024-12/usine-maremotice-rance-securite.pdf (lue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Couronnement du barrage de la Rance",
+       "editeurs": [
+        "edf.fr"
+       ],
+       "statut": "« La pêche à la ligne est possible sur le barrage de la Rance », dans les zones fixées par un arrêté préfectoral ; le bar n'est pas cité ; forts courants de l'usine : aucun éditeur de pêche, pas de candidat"
+      }
+     ],
+     "conclusion": "Un lieu de pêche à la ligne autorisé (barrage), sans éditeur qui y nomme le bar. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "spots pêche bar du bord Morbihan Pénestin La Trinité-sur-Mer Auray Côtes-d'Armor Lannion Tréguier Rance (mieuxpecher, carnet-de-peche, pecheaubar, oupecher)",
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://mieuxpecher.com/ille-et-vilaine-coins-de-peche/ (lue en entier)",
+      "https://pecheaubar.com/sortie-coin-de-peche/ (relue en entier)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de la Passagère dans la Rance",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (passagere)"
+      },
+      {
+       "nom": "Pointe de la Vicomté",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (vicomte)"
+      },
+      {
+       "nom": "Cale sous la Tour Solidor",
+       "editeurs": [
+        "mieuxpecher.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (solidor)"
+      },
+      {
+       "nom": "Digues de la Rance",
+       "editeurs": [
+        "pecheaubar.com"
+       ],
+       "statut": "un seul éditeur ; lieu peu précis"
+      }
+     ],
+     "conclusion": "Trois postes nommés, chacun par un éditeur ; le barrage commande la marée en amont."
+    }
+   ]
+  },
+  {
+   "id": "tatihou",
+   "nom": "Île Tatihou",
+   "type": "île",
+   "departement": "50",
+   "etat": "couverte",
+   "fiches": [
+    "tatihou"
+   ],
+   "candidats": [],
+   "recherches": []
+  },
+  {
+   "id": "chausey",
+   "nom": "Îles Chausey",
+   "type": "île",
+   "departement": "50",
+   "etat": "couverte",
+   "fiches": [
+    "tourchausey"
+   ],
+   "candidats": [
+    "tourchausey"
+   ],
+   "recherches": [
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité)",
+     "requetes": [
+      "îles Chausey pêche du bar du bord Grande Île spot leurre réglementation"
+     ],
+     "pages_lues": [
+      "https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2025-06-12/78877-pecher-autour-des-iles-chausey-bar-courants-et-bons-coins (lue en entier)",
+      "https://www.dirm.memn.developpement-durable.gouv.fr/IMG/pdf/notice_peche_chausey.pdf (lue : filets remorqués seulement)"
+     ],
+     "trouve": [
+      {
+       "nom": "Cantonnement au nord et à l'est de Grande Île",
+       "editeurs": [
+        "figaronautisme.meteoconsult.fr"
+       ],
+       "statut": "zone interdite, sauf lignes tenues à la main : une règle, pas un poste"
+      }
+     ],
+     "conclusion": "Le bar est cité autour de l'archipel, sans poste nommé ni mode (bord ou bateau) précisé. Recherche incomplète : les pages de pecheaubar.com et de lechasseursousmarin.com, qui nomment des postes, n'ont pas pu être ouvertes ce jour-là (autorisation d'accès sans réponse). Complétée le même jour (recherche suivante)."
+    },
+    {
+     "date": "2026-12-16",
+     "par": "Claude (session du 16 déc. 2026, phase 10, reprise de conformité ; pages ouvertes dans un second temps)",
+     "requetes": [
+      "zone chasse sous-marine Chausey Rance Dinard Trieux Pénestin pointe du Halguen Lannion Beg Léguer (lechasseursousmarin.com)"
+     ],
+     "pages_lues": [
+      "https://www.lechasseursousmarin.com/zones/pointe-de-la-tour-grande-ile-de-chausey/ (extrait public)"
+     ],
+     "trouve": [
+      {
+       "nom": "Pointe de la Tour, Grande Île",
+       "editeurs": [
+        "lechasseursousmarin.com"
+       ],
+       "statut": "un seul éditeur : candidat, gardé par décision de Félix (tourchausey) ; départ d'une plage de l'île"
+      }
+     ],
+     "conclusion": "Un poste atteignable du bord, une fois sur l'île ; la traversée n'est jamais comptée comme de la route."
+    }
+   ],
+   "note": "accès en bateau : à classer bord ou bateau"
+  }
+ ]
+}

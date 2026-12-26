@@ -89,6 +89,7 @@
   "milieu": {
    "statut": "INFÉRÉ",
    "origine": "v2",
+   "valeur": "abri",
    "texte": "ANSE + SILLON — Cale de Port Maria + Sillon des Anglais",
    "verifie_le": null
   },
