@@ -899,7 +899,9 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   // Journal de l'application actuelle, inventé pour l'essai : repris sans y toucher.
   const V2 = JSON.stringify([{ id: 7, spotId: "porz-meur", date: "2026-07-14", heure: "06:30", duree: 2, fish: 2 }, { id: 8, spotId: "porz-meur", date: "2026-07-15", fish: null }]);
   await page.evaluate((v) => localStorage.setItem("bar:journal:logonna", v), V2);
-  await page.reload(); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.reload(); // autorisée : position relue à l'ouverture (AC-P14-01) ; « Me géolocaliser » seulement si elle n'arrive pas
+  if (!await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false)) await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
   t(`JRN-02 ${nom} : « Noter une sortie » est sur Home`, await page.isVisible(".noter-v3"));
   await page.click(".noter-v3"); await page.waitForSelector("h1:has-text('Journal')");
   t(`JRN-03 ${nom} : les sorties de l'application actuelle sont reprises, une sortie sans bilan reste « Résultat inconnu »`, /2 sorties de l'application actuelle reprises/.test(await texte(page)) && (await page.$$('.sortie-v3[data-issue="resultat_inconnu"]')).length === 1 && (await page.$$('.sortie-v3[data-issue="capture"]')).length === 1);
@@ -1369,7 +1371,9 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await page.waitForTimeout(500); coupe = true; await ctx.setOffline(true); server.closeAllConnections?.();
   await page.goto(BASE, { timeout: 15000 }).catch(() => null); const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
   t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position/.test(titre), titre); // position du téléphone autorisée : relue à l'ouverture (AC-P14-01)
-  await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
+  // Autorisée, la position est relue à l'ouverture (AC-P14-01) : pas de seconde lecture pendant que la première se calcule ; sinon, « Me géolocaliser ».
+  if (!await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false)) await geolocaliser(page).catch(() => null);
+  await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); await page.waitForFunction(() => document.querySelectorAll("article.rc").length === 5, null, { timeout: 10000 }).catch(() => null); const tx = await texte(page);
   t("OFF-01, OFF-03, AC-P13-01 : rouverte sans réseau : météo gardée sur l'appareil avec son âge et l'heure des données (CT-05)", /Hors ligne : données de \d{2}:\d{2}/.test(tx) && /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx) && (await page.$$("article.rc")).length === 5, tx.slice(0, 300));
   await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href")).catch(() => "#home")).slice(1), 900);
   t("T-OFF-01, AC-P13-02 : rouverte sans réseau : la fiche, sa marée et sa lumière calculées sur l'appareil (CT-05)", /pleine mer \d{2}:\d{2}/.test(await page.getAttribute(".courbe-maree", "aria-label").catch(() => "")) && /lever \d{2}:\d{2}, coucher/.test(await texte(page)));
