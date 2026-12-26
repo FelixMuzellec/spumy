@@ -1,11 +1,11 @@
 {
-  "arbre": "20a176db0489a068",
-  "date": "2026-12-26 13:04 UTC",
+  "arbre": "cc2b494265de5278",
+  "date": "2026-12-26 13:50 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 128,
+      "secondes": 134,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -26,7 +26,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 1428,
+      "secondes": 1437,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -103,7 +103,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 32,
+      "secondes": 34,
       "controles": {
         "T-KPI-01": 9
       }
@@ -111,7 +111,7 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 13,
+      "secondes": 17,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -201,7 +201,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 7,
+      "secondes": 8,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -234,7 +234,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 143,
+      "secondes": 152,
       "controles": {
         "T-KPI-01": 0
       }
@@ -248,7 +248,7 @@
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 101,
+      "secondes": 102,
       "controles": {
         "T-PERF-01": 6,
         "T-PERF-02": 5,
