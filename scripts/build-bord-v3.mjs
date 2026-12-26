@@ -29,7 +29,7 @@ const COMMUN = { bundle: true, minify: process.env.SANS_MINIF !== "1", jsx: "aut
 // Styles (une feuille) ; puis l'application en modules : le premier écran, et un morceau par écran chargé ensuite (T-PERF-05).
 await build({ ...COMMUN, stdin: { contents: ['import "@fontsource-variable/roboto";', 'import "@fontsource-variable/roboto-condensed";', 'import "@fontsource-variable/montserrat";',
     'import "leaflet/dist/leaflet.css";', 'import "./src/prototype-v3/styles.css";', 'import "./src/prototype-v3/v6.css";', 'import "./src/app/v3/app.css";'].join("\n"), resolveDir: root, loader: "js" },
-  format: "iife", outfile: path.join(OUT, "app.js"), loader: { ".woff2": "file", ".woff": "file", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]" });
+  format: "iife", outfile: path.join(OUT, "app.js"), external: ["../assets/*"], loader: { ".woff2": "file", ".woff": "file", ".png": "file", ".svg": "file" }, assetNames: "fonts/[name]-[hash]" });
 fs.rmSync(path.join(OUT, "app.js"));
 const meta = (await build({ ...COMMUN, entryPoints: { app: path.join(root, "src/app/v3/main.jsx") }, format: "esm", splitting: true, outdir: OUT, chunkNames: "ecrans/[name]-[hash]", loader: { ".json": "json" }, target: "es2022", metafile: true })).metafile;
 await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant.js"), "avant-coquille": path.join(root, "src/app/v3/avant-coquille.js") }, format: "iife", outdir: OUT });
@@ -112,7 +112,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low">`).join("\n")}
 </head>
 <body>
-<div id="lancement" class="launch" role="img" aria-label="SPUMY"><img src="../assets/brand/v3/spumy-logo-960.webp" alt="" width="960" height="802" decoding="sync"></div>
+<div id="lancement" class="launch lancement-v3" role="img" aria-label="SPUMY"></div>
 <div id="app"></div>
 <script type="application/json" id="coquille-home">${enTexte(COQUILLE)}</script>
 <script type="application/json" id="coquille-autre">${enTexte(AUTRE)}</script>
