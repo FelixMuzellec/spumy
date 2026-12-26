@@ -10,7 +10,7 @@ import { creneauxGardes, mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
 import { lireFiche, serieOpenMeteo } from "../../bord/v3/index.js";
 import { VALIDITE_MS, lireArchive } from "../../core/meteo/openmeteo.js";
 import { lireVigilance, vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
-import { etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
+import { cleCache, etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { journeeBord, vigilanceFigee } from "./journee.js";
 import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
@@ -60,6 +60,9 @@ const fusionner = (x, r) => (x ? { series: { ...x.series, ...r.series }, infos: 
 const aRelire = (i, ms) => !i || ms - Math.min(i.recupereLe, i.merVueLe ?? 0) >= VALIDITE_MS;
 /** Instant du dernier essai ; quota atteint (429) : aucun nouvel essai avant une heure (06 § 3). @param {{ erreurs?: { code?: string }[] }} r */
 const quotaJusqua = (r) => Date.now() + (r.erreurs?.some((e) => e.code === "SERVICE_QUOTA") ? 55 * 6e4 : 0);
+
+/** Fait que la position du téléphone a déjà été demandée sur cet appareil (AC-P14-01 : une seule fois). */
+const CLE_DEMANDE = "spumy:v3:position-demandee";
 
 // ——— Application ———
 
@@ -229,10 +232,14 @@ function App() {
 
   // Nom de la commune d'une position du téléphone ou d'une épingle (UX-V3 § 5, point 2) : change le libellé, jamais le calcul.
   const [commune, setCommune] = useState(/** @type {{ pos: any, nom: string } | null} */ (null));
+  const dernierNom = useRef(/** @type {{ cle: string, nom: string } | null} */ (null));
   useEffect(() => {
     if (!pos || !enLigne || !sansNom(pos)) return undefined;
+    // Même point à 100 m près (position relue à l'ouverture, puis « Me géolocaliser ») : le nom déjà reçu sert, rien ne repart vers l'IGN.
+    const cle = cleCache(pos), connu = dernierNom.current;
+    if (connu && connu.cle === cle) { setCommune({ pos, nom: connu.nom }); garderPosition({ ...pos, label: nommerPosition(pos, connu.nom) }); return undefined; }
     const ctrl = new AbortController();
-    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
+    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { dernierNom.current = { cle, nom }; setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
     return () => ctrl.abort();
   }, [pos, enLigne]);
   const posVue = useMemo(() => (pos && commune?.pos === pos ? { ...pos, label: nommerPosition(pos, commune.nom), cle: pos.label } : pos), [pos, commune]);
@@ -342,18 +349,32 @@ function App() {
       ? <>données de <span className="num">{A.heure(derniereDonnee)}</span>{maintenant - derniereDonnee > 12 * 3.6e6 ? " (plus de 12 h : sécurité « à vérifier »)" : ""}</>
       : "aucune donnée météo reçue"} ; carte et météo ont besoin du réseau.</span></p>);
 
-  const demanderAppareil = useCallback(() => {
+  // `ouverture` : demande faite par l'application à l'ouverture ; « relecture » : autorisation déjà donnée, aucune fenêtre du système, donc
+  // aucun état « demande d'autorisation » affiché. Dans les deux cas, un refus n'ouvre rien (aucune insistance, AC-P14-01) et une position
+  // choisie entre-temps à la main n'est jamais remplacée.
+  const demanderAppareil = useCallback((/** @type {unknown} */ ouverture) => {
     if (!("geolocation" in navigator)) { setPermission("unavailable"); return; }
-    setAttente(true);
+    const seul = ouverture === "ouverture" || ouverture === "relecture";
+    if (ouverture !== "relecture") setAttente(true);
     navigator.geolocation.getCurrentPosition((p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
-      setAttente(false); setPermission("granted"); if (P) setPos(P); setFeuille(false);
-    }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      setAttente(false); setPermission("granted"); if (P) setPos((x) => (seul && x ? x : P)); if (!seul) setFeuille(false);
+    }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); if (!seul) setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }, []);
-  // Position du téléphone active avant le passage en Offshore : relue sans rien redemander, jamais stockée (POS-04).
+  // Position du téléphone à l'ouverture (AC-P14-01 ; 06 § 5 ; Félix, 26 déc. 2026) : autorisation déjà donnée, relue sans rien demander ;
+  // jamais demandée sur cet appareil, demandée une seule fois ; refusée, plus rien n'est demandé. Jamais stockée (POS-04) : seul le fait
+  // de l'avoir demandée l'est. Une position choisie à la main et gardée par l'onglet (retour du mode Offshore) reste celle-là.
   useEffect(() => {
-    if (visite.position !== "appareil" || !navigator.permissions?.query) return;
-    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") demanderAppareil(); }).catch(() => {});
+    if (pos || !("geolocation" in navigator)) return;
+    let deja = false; try { deja = localStorage.getItem(CLE_DEMANDE) === "1"; } catch { /* stockage fermé : demandée comme la première fois */ }
+    const demander = (/** @type {string} */ etat) => {
+      if (etat === "denied") { setPermission("denied"); return; }
+      if (etat !== "granted" && deja) return;
+      try { localStorage.setItem(CLE_DEMANDE, "1"); } catch { /* rien */ }
+      demanderAppareil(etat === "granted" ? "relecture" : "ouverture");
+    };
+    if (!navigator.permissions?.query) { demander("prompt"); return; }
+    navigator.permissions.query({ name: "geolocation" }).then((p) => demander(p.state), () => demander("prompt"));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { garderPosition(P); setPos(P); setFeuille(false); } }, [permission]);
   const aller = useCallback((/** @type {string} */ page, /** @type {string | null} */ arg) => { location.hash = page === "spot" ? `spot=${encodeURIComponent(String(arg))}` : page; }, []);

@@ -9,6 +9,9 @@
   const lien = (/** @type {Record<string, string>} */ a) => { const l = document.createElement("link"); for (const k in a) l.setAttribute(k, a[k]); document.head.append(l); };
   for (const href of morceaux) lien({ rel: "modulepreload", href });
   for (const href of donnees) lien({ rel: "preload", as: "fetch", crossorigin: "", href });
+  // Écran de lancement (C-05) : un appui le passe ; retiré de la page une fois effacé.
+  const l = document.getElementById("lancement");
+  if (l) { const fin = () => l.remove(); l.addEventListener("click", fin, { once: true }); l.addEventListener("animationend", (e) => { if (e.animationName === "launch-out") fin(); }); }
   if (!app || !t) return;
   app.innerHTML = JSON.parse(t.textContent ?? '""'); // écrite par la construction, jamais par une donnée reçue
   const racine = app.firstElementChild;

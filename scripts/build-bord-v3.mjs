@@ -112,6 +112,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low">`).join("\n")}
 </head>
 <body>
+<div id="lancement" class="launch" role="img" aria-label="SPUMY"><img src="../assets/brand/v3/spumy-logo-960.webp" alt="" width="960" height="802" decoding="sync"></div>
 <div id="app"></div>
 <script type="application/json" id="coquille-home">${enTexte(COQUILLE)}</script>
 <script type="application/json" id="coquille-autre">${enTexte(AUTRE)}</script>

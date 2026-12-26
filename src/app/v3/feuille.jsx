@@ -6,6 +6,7 @@ import { lireCoordonnees } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { Epingle } from "./epingle.jsx";
 import { Icon } from "./icones.jsx";
+import { FRANCE_CENTRE } from "./carte.jsx";
 import { effacerPositions, lirePositions } from "./positions.js";
 import { chercherLieu } from "./services.js";
 
@@ -61,12 +62,11 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
             <div className="row"><button className="btn primary" onClick={() => choisir({ lat: aConfirmer.lat, lon: aConfirmer.lon, label: aConfirmer.label })}>Partir du centre</button><button className="btn" onClick={() => setCarte(true)}>Préciser à l'épingle</button></div></div>)
           : lieux.length > 0 && <div className="suggest" role="group" aria-label="Propositions">{lieux.map((l) => (
             <button key={`${l.label}|${l.detail}`} onClick={() => toucher(l)}><Icon name="pin" size={18} /><span><b>{l.label}</b>{l.detail && <><br /><span className="meta">{l.detail}</span></>}</span></button>))}</div>}
-        {carte ? <Epingle depart={aConfirmer ?? pos ?? { lat: 48.45, lon: -3.2 }} zoom={aConfirmer || pos ? 13 : 7} aPlacer={!aConfirmer && !pos} enLigne={enLigne} action="Partir d'ici" valider={(p) => choisir({ ...p, label: aConfirmer ? `${aConfirmer.label}, épingle` : "Épingle" })} />
-          : !aConfirmer && (pos ? <div className="minimap minimap-v3"><Epingle depart={pos} zoom={13} enLigne={enLigne} compact aPlacer surBouge={() => { if (epingle) { setEpingle(null); setQ(initial.current); setTape(false); } }} action={epingle ? "Épingle posée" : "Poser l'épingle ici"}
+        {carte ? <Epingle depart={aConfirmer ?? pos ?? FRANCE_CENTRE} zoom={aConfirmer || pos ? 13 : 5} aPlacer={!aConfirmer && !pos} enLigne={enLigne} action="Partir d'ici" valider={(p) => choisir({ ...p, label: aConfirmer ? `${aConfirmer.label}, épingle` : "Épingle" })} />
+          // Sans position (Félix, 26 déc. 2026) : la petite carte montre toute la France, aucune position devinée ; l'épingle ne se pose qu'après un geste, assez près (POS-02).
+          : !aConfirmer && <div className="minimap minimap-v3"><Epingle depart={pos ?? FRANCE_CENTRE} zoom={pos ? 13 : 5} enLigne={enLigne} compact aPlacer surBouge={() => { if (epingle) { setEpingle(null); setQ(initial.current); setTape(false); } }} action={epingle ? "Épingle posée" : "Poser l'épingle ici"}
             valider={(p) => { if (auto && Math.hypot(p.lat - pos.lat, (p.lon - pos.lon) * Math.cos((pos.lat * Math.PI) / 180)) * 111e3 < 100) { setMsg("L'épingle est sur la position du téléphone : déplace la carte pour en choisir une autre."); return; } // PRV-01 : jamais la position du téléphone gardée sous un autre nom
-              setEpingle(p); setQ(`${A.nombre(p.lat, 3)} ; ${A.nombre(p.lon, 3)}`); setTape(false); setLieux([]); setMsg(""); }} /></div>
-            // Sans position, aucune carte ne s'ouvre d'office : ni région par défaut ni demande de tuiles avant ton geste (POS-02, AC-P2-03).
-            : <div className="minimap minimap-v3 minimap-vide"><span className="meta">Aucune position : la carte s'ouvre quand tu poses l'épingle.</span><button type="button" className="btn small pinbtn" onClick={() => setCarte(true)}><Icon name="pin" size={18} />Poser l'épingle ici</button></div>)}
+              setEpingle(p); setQ(`${A.nombre(p.lat, 3)} ; ${A.nombre(p.lon, 3)}`); setTape(false); setLieux([]); setMsg(""); }} /></div>}
         {recentes.length > 0 && <div className="chips recentes-v3" role="group" aria-label="Positions récentes, sur cet appareil">
           {recentes.map((r) => <button type="button" key={r.label} className="chip" onClick={() => choisir(r)}>{r.label}</button>)}
           <button type="button" className="chip" aria-label="Effacer les positions récentes" onClick={() => { effacerPositions(); setRecentes([]); titre.current?.focus(); }}>Effacer</button></div>}
