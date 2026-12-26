@@ -151,7 +151,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   {
     const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true, retardApp: 3500 });
     await page.waitForTimeout(2600);
-    const l = await page.evaluate(() => { const e = document.getElementById("lancement"); return e ? { op: getComputedStyle(e).opacity, vis: getComputedStyle(e).visibility, app: !!document.querySelector(".nav a") && !!window.React } : null; });
+    const l = await page.evaluate(() => { const e = document.getElementById("lancement"); return e ? { op: getComputedStyle(e).opacity, vis: getComputedStyle(e).visibility } : null; });
     await page.waitForFunction(() => !document.getElementById("lancement"), null, { timeout: 8000 }).catch(() => null);
     t(`C-05 (${th}) : téléchargement lent : l'écran de lancement reste entier tant que l'application n'est pas rendue, puis s'efface`, !!l && l.op === "1" && l.vis === "visible" && !(await page.$("#lancement")), JSON.stringify(l));
     await ctx.close();
@@ -241,6 +241,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   await p2.waitForSelector(".place6-f, .hbar6-place", { timeout: 15000 }).catch(() => null);
   const apres = await p2.evaluate(() => ({ ancre: location.hash, bandeau: !!document.querySelector(".maj6"), lancement: document.documentElement.hasAttribute("data-sans-lancement") && getComputedStyle(document.getElementById("lancement") ?? document.body).display === "none" })).catch(() => null);
   SW_SUITE = "";
+  // Écran de formulaires (Journal) : la saisie vit dans la page ; la version attend, annoncée (relecture séparée, 26 déc. 2026).
+  SW_SUITE = `\n// version d'après (${th})\n`;
+  const p3 = await ctx.newPage(); let navs3 = 0; p3.on("framenavigated", (f) => { if (f === p3.mainFrame()) navs3++; });
+  await p3.goto(`${BASE}#journal`); await p3.waitForTimeout(800); await p3.mouse.click(195, 300).catch(() => null);
+  const annonce = await p3.waitForSelector(".maj6", { timeout: 20000 }).then(() => true, () => false); await p3.waitForTimeout(2500);
+  SW_SUITE = "";
+  t(`OFF-01 (${th}) : nouvelle version sur le Journal : annoncée, jamais rechargée d'office`, annonce && navs3 === 1, `${annonce} ${navs3}`);
   t(`OFF-01 (${th}) : nouvelle version publiée, écran touché : appliquée d'elle-même, même onglet, sans bandeau ni second écran de lancement`, tenue && recharge && navs >= 2 && apres?.ancre === "#carte" && !apres.bandeau && apres.lancement, JSON.stringify({ tenue, recharge, navs, apres }));
   await ctx.close();
 }

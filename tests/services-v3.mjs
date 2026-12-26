@@ -384,6 +384,9 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
   t("OFF-01 : page contrôlée par la copie de la V2 : la première installation de la V3 ne recharge jamais la page", [v2, v2neuf].every((x) => x.recharges === 0 && x.messages === 0 && x.annonces === 0));
   t("OFF-01 : nouvelle version, rien à perdre (même après un toucher) : appliquée et rechargée une seule fois, sans annonce ; première visite : aucun rechargement", [touche, neuf].every((x) => x.messages === 1 && x.recharges === 1 && x.annonces === 0) && premier.recharges === 0, JSON.stringify({ touche, neuf, premier }));
   t("OFF-01 : saisie en cours ou feuille ouverte : annoncée, rechargée seulement sur accord (aussi quand un autre onglet l'a appliquée)", [saisie, autre].every((x) => x.recharges === 0 && x.annonces >= 1 && x.apresAccord === 1), JSON.stringify({ saisie, autre }));
+  let n = 0; const devient = () => n++ === 0; // libre à la demande, occupé (feuille ouverte) quand la version change
+  const course = await page(V3, true, true, devient);
+  t("OFF-01 : feuille ouverte entre la demande et le changement de version : pas de rechargement, annonce, puis accord", course.recharges === 0 && course.annonces >= 1 && course.apresAccord === 1, JSON.stringify(course));
   t("OFF-01 : la saisie finie, la version annoncée s'applique d'elle-même", puis.recharges === 0 && puis.annonces >= 1 && puis.apresAccord === 1, JSON.stringify(puis));
 
   const M = new Map(), avantS = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
