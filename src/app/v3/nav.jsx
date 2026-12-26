@@ -44,8 +44,13 @@ export function lireAdresse(hash) {
   }
   if (h.startsWith("spot=")) return { page: "spot", arg: decodeURIComponent(h.slice(5)), guide: null };
   if (h.startsWith("carte=")) return { page: "carte", arg: decodeURIComponent(h.slice(6)), guide: null };
+  if (h === "ajouter") return { page: /** @type {any} */ ("ajouter"), arg: null, guide: null };
+  if (h.startsWith("comparer=")) return { page: /** @type {any} */ ("comparer"), arg: decodeURIComponent(h.slice(9)), guide: null };
   return { page: /** @type {Onglet} */ (ONGLETS.includes(/** @type {Onglet} */ (h)) ? h : "home"), arg: null, guide: null };
 }
+
+/** Amène un onglet dans la barre en ne faisant défiler qu'elle : `scrollIntoView` faisait aussi défiler la page, et Home s'ouvrait sans sa marque ni son slogan (CT-10). @param {HTMLElement} n @param {HTMLElement} a */
+const amener = (n, a) => { const g = a.offsetLeft, d = g + a.offsetWidth; if (g < n.scrollLeft) n.scrollLeft = g; else if (d > n.scrollLeft + n.clientWidth) n.scrollLeft = d - n.clientWidth; };
 
 /** Barre d'onglets (UX-05, UX-08) : 4 visibles, défilement par onglet entier, repère de suite, onglet actif toujours visible. */
 export function Barre({ ordre, page }) {
@@ -55,10 +60,9 @@ export function Barre({ ordre, page }) {
   const mesurer = useCallback(() => { const n = ref.current; if (n) setBord({ l: n.scrollLeft > 2, r: n.scrollLeft + n.clientWidth < n.scrollWidth - 2 }); }, []);
   useLayoutEffect(() => {
     const a = ref.current?.querySelector('[aria-current="page"]');
-    if (a && ref.current && ref.current.scrollWidth > ref.current.clientWidth) a.scrollIntoView({ inline: "nearest", block: "nearest" });
+    if (a && ref.current && ref.current.scrollWidth > ref.current.clientWidth) amener(ref.current, /** @type {HTMLElement} */ (a));
     mesurer();
   }, [page, ordre, mesurer]);
-  const pas = (/** @type {number} */ d) => { const n = ref.current; if (n) n.scrollBy({ left: (d * n.clientWidth) / 4, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   const down = (/** @type {React.PointerEvent} */ e) => { if (e.pointerType === "mouse" && ref.current) drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false }; };
   const move = (/** @type {React.PointerEvent} */ e) => { const d = drag.current, n = ref.current; if (!d || !n) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) { d.moved = true; n.classList.add("dragging"); } n.scrollLeft = d.left - dx; };
   const up = () => {
@@ -71,12 +75,14 @@ export function Barre({ ordre, page }) {
     <div className="navwrap" ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onWheel={molette}>
       <nav className="nav" ref={ref} onScroll={mesurer} aria-label="Onglets (faire glisser la barre pour voir les autres)">
         {ordre.map((t) => (
-          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" })}>
+          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => { if (ref.current) amener(ref.current, e.currentTarget); mesurer(); }}>
             <Icon name={ICONE[/** @type {Onglet} */ (t)]} size={22} />{LIBELLE[/** @type {Onglet} */ (t)]}</a>
         ))}
       </nav>
-      {bord.l && <button className="more l" tabIndex={-1} aria-hidden="true" onClick={() => pas(-1)}><Icon name="left" size={20} /></button>}
-      {bord.r && <button className="more r" tabIndex={-1} aria-hidden="true" onClick={() => pas(1)}><Icon name="right" size={20} /></button>}
+      {/* Chevrons : simple signe qu'il reste des onglets, jamais une cible (CT-68 : posés sur 26 px de l'onglet Profil, ils prenaient
+          ses touchers). La barre défile au doigt, à la souris (glisser, molette) et au clavier. */}
+      {bord.l && <span className="more l" aria-hidden="true"><Icon name="left" size={20} /></span>}
+      {bord.r && <span className="more r" aria-hidden="true"><Icon name="right" size={20} /></span>}
     </div>
   );
 }
@@ -85,7 +91,7 @@ export function Barre({ ordre, page }) {
 export function EnTete({ brandSrc }) {
   return (
     <header className="hdr6">
-      <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.png")} alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
+      <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
       <nav className="mode6" aria-label="Mode">
         <a className="mode6-l" href="#home" aria-current="page" lang="en">Shore</a>
         <a className="mode6-l" href="../index.html" lang="en">Offshore</a>

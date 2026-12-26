@@ -15,15 +15,13 @@
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (Félix, 2 déc. 2026, 10 h 57, sous condition d'architecture inchangée ; vérification par Claude, INFÉRÉ, soumise à Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
-| 10. Implémentation BORD | terminée, **soumise à Félix** (rapport du 10 déc. 2026, reprise de secours de 23 h 31) ; jeton « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03) ; branche `claude/v3-phase-10-implementation-bord` | `docs/rapports/v3/PHASE-10.md` |
+| 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 vers `main` en brouillon, non fusionnée (publication : décision à part) ; phase 11 sans jeton | `docs/rapports/v3/PHASE-10.md` |
 | 11 à 15 | NOT STARTED ; jamais de phase 11 sans son propre jeton | — |
 
 ## Checkpoint
 
-- Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition en brouillon vers la branche de la phase 8. Sous-tâches : voir « Prochaine action ».
-- Avancement phase 9 : décisions de Félix du 2 déc. 2026 consignées et reportées (02 § 0 bis, 03, 04, 06, SPEC BATEAU, FACTEURS-ET-POIDS.md) ; contrôle de cohérence indépendant fait ; rafales (2 déc.), AE-06 (2 déc.), lumière (3 déc., 15 points), houle et filtres BATEAU, D1 à D4 et prévisions archivées (3 déc.) décidés ; reste la validation d'ensemble ; `cross-spawn` 7.1.0 (3 déc., décision de 8 h 50).
+- Phase 9 : branche `claude/v3-phase-09-specifications-finales` (depuis la phase 8), proposition n° 30 en brouillon.
 - Phase 8 : branche `claude/v3-phase-08-validation-calibration` (depuis la phase 7), proposition n° 29 en brouillon vers la branche de la phase 7.
-- Phase 7 : branche `claude/v3-phase-07-enrichissement-halieutique` (depuis `claude/v3-phase-6`), proposition n° 28 en brouillon vers `claude/v3-phase-6`.
 - Branche de travail : `claude/v3-phase-6` (propositions en chaîne n° 16 à 20 jusqu'à `main`, toutes en brouillon ; rien n'est fusionné dans `main`, qui reste la V2 publiée, `v2-final` sur bb4f940). Les suivis du 24 et du 25 nov. (n° 21 à 26) y sont intégrés.
 - Contrôles : `npm run -s verifier` (toutes les suites, une ligne chacune) ; CI de chaque proposition (pare-feux, sabotage, bibliothèques, indicateurs).
 - Pare-feux : `docs/regles/PARE-FEUX.md` (50 règles), `docs/regles/EXIGENCES.md` (98 exigences), `docs/regles/KPI.md` (37 indicateurs, 10 sections). Crochets Git : `git config core.hooksPath .githooks` à chaque session.
@@ -38,22 +36,30 @@
 
 ## Phase 10 — avancement
 
-Statut : **terminée, soumise à Félix** (rapport `docs/rapports/v3/PHASE-10.md`, § 12 : questions une à une). Branche `claude/v3-phase-10-implementation-bord` (depuis `6e4246c`, phase 9), proposition n° 31 en brouillon vers la branche de la phase 9. Diff de travail : propre (tout est commité et envoyé).
-- **Ouverture** (10 déc. 2026, 8 h 02) : ligne d'ouverture au journal (source : jeton du 4 déc., 12 h 03, PF-14) ; exception `cross-spawn` échue retirée.
-- **Sous-tâches 1 à 6** (report des 21 points, moteur, contrats JSDoc, fiches, créneaux, météo) : faites ; détail dans `docs/continuite/HISTORIQUE-V3.md` (« Phase 10 — sous-tâches 1 à 6 »).
-- **Sous-tâches 7 à 9, restes 2 et 1 (première partie)** (position, routage, présentation, journée, Open-Meteo, Home et fiche) : faits ; détail et contrôles dans `docs/continuite/HISTORIQUE-V3.md`.
-- **Relance du 10 déc., 18 h 31** (session neuve) : reste 1 fait : Carte `src/app/v3/carte.jsx` (Plan IGN, pastilles de 48 px, groupes dépliés en liste, filtres et compteurs, bulle « jusqu'au poste »), barre et en-tête `nav.jsx` (UX-05, UX-08, OPS-04 : 7 pages de redirection dans `bord-v3/guides/`, V2 publiée intacte), `ecrans.jsx` (Météo, Journal, Profil, plein soleil : T-ACC-08 en partie) ; `tests/bord-v3.mjs` 79/79, commit `55bb48c`.
-- **Clôture** (reprise de secours du 10 déc., 23 h 31) : PF-23 posé (relais `scripts/relais-vigilance/`, lecture `src/core/meteo/vigilance.js`, déploiement : action de Félix) ; preuves des exigences reliées, 33 acceptées et 8 écarts écrits (POS-03, SPOT-05 : 11 ; REC-09, MAP-09, UX-09 : 12 ; SEC-05, SPOT-06, BAT-03 : 13) ; K-29 inscrit ; rapport en 14 parties ; contrôle de clôture des pare-feux 2 374/2 374.
-- **Décisions prises par Claude, à dire à Félix dans le rapport** (valeurs HYPOTHÈSE déléguées, aucune règle de sécurité assouplie) : Cotentin de mars à mai à 30 en « preuves des règles » ; points BATEAU redistribués au prorata ; novembre de l'abri à 0,925 ; convention de l'azimut de côte (D4) ; rafales connues en partie : la plus forte compte aussi ; application BORD à part dans `bord-v3/` (bascule : décision de Félix) ; météo des spots à 90 min estimées au plus.
-- **Ajouts de Félix (7 et 10 déc.)** : faits (`docs/phases/PHASE-10-AJOUTS-FELIX.md`, « Résultats ») : aide au grammage spécifiée (`09-AIDE-GRAMMAGE.md`, soumise à Félix) et mise en œuvre (BORD) ; Porte du Homet non intégré ; Pointe du Millier = `trenaouret` ; Pellay hors du dépôt.
-- **Questions à Félix** (une à la fois, rapport § 12) : validation de la phase ; déploiement du relais ; `09-AIDE-GRAMMAGE.md` ; Pellay (publier ou garder privé).
-- **Suite complète** (`npm run -s verifier`, sur `6bed409` plus le rapport) : 8/8 suites au vert, code 0 (npm test 678 s, accessibilité 0 violation, mise à jour 12/12, prototypes 244/244 et 227/227, marque 35/35, indicateurs sans recul) ; CI **verte** sur `d37e29d` (Tests, contrats IGN et Open-Meteo).
+Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 : « gros écarts entre la version 10 livrée et le cahier des charges ») : méthode et ordre : `docs/phases/PHASE-10-CONFORMITE.md`. Le rapport du 10 déc. est à refaire d'après le registre des écarts. Branche `claude/v3-phase-10-implementation-bord` (depuis `6e4246c`, phase 9), proposition n° 31 en brouillon vers la branche de la phase 9. Diff de travail : propre (tout est commité et envoyé).
+- **Avant le 16 déc.** (10 et 11 déc.) : détail dans `docs/continuite/HISTORIQUE-V3.md`.
+- **Sessions de fin n° 1 et n° 2 (construction, 16 déc.)** : construction terminée, 122 fiches ; détail dans `docs/continuite/HISTORIQUE-V3.md`.
+- **Du 16 déc. (contrôle n° 1) au 18 déc. vers 1 h (contrôle n° 2 et correction de CT-32 à CT-51, sessions de fin n° 3 et n° 4)** : détail dans `docs/continuite/HISTORIQUE-V3.md`.
+- **Sessions de fin n° 5 et n° 6 du 18 déc. 2026 (contrôle n° 3, correction de CT-54 à CT-74)** : détail dans `docs/continuite/HISTORIQUE-V3.md`.
+
+- **Session de fin n° 7 du 18 déc. 2026 (contrôle n° 4, 14 h 01)** : aucune source modifiée ; code audité `1d71595` ; **CI rouge depuis `9ed2c5f`** (plantage de `bord-v3` en CI, CT-75) ; suite complète (7 sur 8) et registre exécutés (31 exigences sur 82, 88 critères sur 195, chute due à deux preuves qui dépendent de l'heure, CT-76 et CT-77 ; 0 écart d'écran) ; captures `controle4-*` ; deux relectures séparées contre-vérifiées ; 0 bloquant, 7 majeurs (CT-75 à CT-81), 9 mineurs (CT-82 à CT-90), 1 point à soumettre à Félix (Carte l'après-midi avant un coup de vent). Rapport en tête de `docs/rapports/v3/PHASE-10-CONTROLE.md`.
+
+- **Session de correction du 24 déc. 2026 (8 h 01, reprise n° 1 sur 3)** : CT-75 à CT-90 traités, chacun avec un test (CT-86 en partie : boutons au premier écran, légende et pied en faisant défiler, mesuré) ; heure du passage fixée dans les suites d'écran (`tests/heure-v3.mjs`) ; trouvés et corrigés en route : bascule Shore / Offshore à 44 px, photo du haut de Home trop petite (T-PERF-07), fiche et journée trop bloquantes (T-PERF-04). Commits `b50760b` à `390f483` ; **CI verte sur `a02e4f6`** (5 sur 5) ; registre exécuté : 72 exigences sur 82, 168 critères sur 195, 0 écart d'écran (`contrat-ign` réseau, `upgrade` une fois lent, vert seul et en CI) ; `bord-v3` vert la nuit, le matin et le soir ; réponses et restes dans `PHASE-10-CONTROLE.md` (« Réponses (session de correction, 24 déc. 2026) »). Question du Loc'h reposée à Félix le 24 déc. vers 8 h 05.
+
+- **Publication** (Félix, 11 déc. 2026, « déverse la V3 dans main ») : proposition n° 32 fusionnée dans `main` (`d72ebde`), CI verte sur `222e2d9`, GitHub Pages déployé ; le site reste la V2 (reconstruite), la V3 BORD est à `/spumy/bord-v3/`. Retour arrière : `main` sur `v2-final`. Décisions du 11 déc. (1 h 08, 1 h 40) : Home à 5 cartes dont une très proche, non vérifiés à part ; carte sans « à vérifier », « ! » pour un danger avéré, dézoom au-delà d'1 h.
 
 ## Prochaine action
 
-Attendre la décision de Félix sur la phase 10 (rapport § 12). Rien de planifié. Jamais de phase 11 sans son jeton « APPROVED — PROCEED TO PHASE 11 » ; jamais de fusion dans `main`. Si Félix donne l'adresse du relais : l'écrire dans `RELAIS` (`src/core/meteo/vigilance.js`), vérifier la première vraie réponse, relancer les tests.
+Sessions du 24 déc., 18 h 01, et du 25 déc., 11 h 10 (reprise demandée par Félix). Toutes les corrections du contrôle n° 5 faites avec leur test (CT-100 : « À vérifier » partout, Félix, 25 déc.), relues par un agent séparé. Registre exécuté sur `3195f93` : 20 suites à 0, 76/82, 168/195, 0 écart ; `ecarts.mjs --cloture` : clôture possible. Rapport `PHASE-10.md` refait ; captures `soumission-*` ; proposition n° 35 vers `main`, en brouillon, jamais fusionnée sans Félix. Phase soumise, non validée.
+1. **Décision de Félix à construire en premier à 18 h 01** (24 déc. 2026, vers 10 h 40, journal) : règles de sécurité communes sur la journée entière pour un spot sans horaire de marée (anse du Loc'h), avec test et relecture par un agent séparé.
+2. **Questions à Félix, une à la fois** (non bloquantes) : chevrons de la barre d'onglets (CT-68) tranchée le 24 déc. vers 14 h 02 (repères, journal) ; prochaine, pas avant le 25 déc. : la Carte l'après-midi avant un coup de vent (contrôle n° 4, « À décider par Félix ») ; puis ouvrir la bulle d'un spot groupé en quatre touchers (AC-UX-10).
+3. Heure des suites d'écran : fixée par `tests/heure-v3.mjs` ; `SPUMY_HEURE=AAAA-MM-JJTHH:MM:SSZ` pour un autre instant ; `perf-v3` à l'heure réelle (l'horloge simulée efface la mesure du premier affichage). Suites lourdes une à la fois : lancées ensemble sur 2 cœurs, des tests de carte échouent au hasard.
+4. Après un changement de source ou de données : `node scripts/ecarts.mjs`, puis `--executer` dans le dépôt une fois tout commité (environ 22 min, machine au repos ; l'empreinte compte `data/`), jamais avec un `node_modules` en lien. `tests/contrat-ign.mjs` échoue ici : le réseau de la session refuse l'IGN ; la CI le mesure.
+Rien publié ; ni phase 11, ni fusion dans `main`.
 
-- **Environnement** : le Playwright du dépôt attend Chromium 1194. Faire pointer `/opt/pw-browsers/chromium-1194/chrome-linux` et `chromium_headless_shell-1194/chrome-linux` vers les versions 1243 installées (`cp -rs`, et le lien `headless_shell`). `npm run -s verifier` dure plus de 10 min : le lancer en arrière-plan.
+**Planification** : sessions du 24 déc. à 13 h 01 et 18 h 01 planifiées par Félix (18 déc. 2026, 23 h 01 : trois sessions, pas une de plus sans lui écrire).
+
+- **Environnement** : `npm run -s environnement` en tête de session (navigateur attendu relié et lancé, IGN, machine au repos ; `docs/phases/PHASE-10-SESSIONS.md`). `npm run -s verifier` dure plus de 10 min : en arrière-plan, jamais pendant qu'un relecteur utilise un navigateur.
 
 ## Phase 9 (close)
 

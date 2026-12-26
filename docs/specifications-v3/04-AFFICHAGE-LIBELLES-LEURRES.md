@@ -95,7 +95,7 @@ Libellés uniques des raisons (AP-11), repris tels quels partout :
 | Non recommandés | liste à part, repliée, avec la raison | non |
 | Exclus (plus de 60 min, temps inconnu, accès fermé) | non montrés au Top ; accessibles par « voir les spots au-delà d'1 h » | non |
 
-**Top vide** (cas de tous les jours avec les fiches actuelles, AP-09 (a) décidé le 2 déc. 2026) : Home écrit « Aucun spot documenté aujourd'hui · N spots à vérifier » ; la zone « À vérifier » s'ouvre d'elle-même ; la phrase de synthèse ne promet rien et ne cite aucune heure favorable d'un spot « à vérifier ». La bande de 24 h reste neutre (aucune heure coloriée sans spot documenté).
+**Top vide** (cas de tous les jours avec les fiches actuelles, AP-09 (a) décidé le 2 déc. 2026) : Home écrit « Aucun spot documenté aujourd'hui · N spots à vérifier » ; la zone « À vérifier » s'ouvre d'elle-même ; la phrase de synthèse ne promet rien et ne cite aucune heure favorable d'un spot « à vérifier ». Seule exception : quand il ne reste aucun créneau aujourd'hui, Home donne le prochain, avec « sécurité non vérifiée » s'il ne l'est pas (Félix, 17 déc. 2026, 13 h 47). La bande de 24 h reste neutre (aucune heure coloriée sans spot documenté).
 
 Raison du rang (une ligne par carte) : la composante qui la distingue le plus, au mot précis (« courant portant sur le platier à mi-marée montante ») ; l'égalité et la place réservée sont écrites.
 

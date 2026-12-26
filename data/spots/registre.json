@@ -1,18 +1,18 @@
 {
  "//": "Registre central des spots V3 (phase 5). Généré par scripts/registre-spots.mjs à partir de data/spots/fiches/ ; ne pas modifier à la main.",
  "totaux": {
-  "spots": 99,
+  "spots": 123,
   "parOrigine": {
    "v2_preserved": 66,
-   "v3_researched": 33
+   "v3_researched": 57
   },
   "parStatut": {
    "a_verifier": 63,
-   "candidate": 33,
+   "candidate": 57,
    "TOP_TIER": 2,
    "corroboree": 1
   },
-  "stationnementConnu": 91
+  "stationnementConnu": 100
  },
  "spots": [
   {
@@ -99,6 +99,26 @@
    "anomalies": 2
   },
   {
+   "id": "arcouest",
+   "name": "Pointe de l'Arcouest",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.820237,
+   "lon": -3.011723,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 10,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.29,
+   "inconnus": 24,
+   "anomalies": 2
+  },
+  {
    "id": "armorique",
    "name": "Pointe de l'Armorique",
    "origin": "v2_preserved",
@@ -118,6 +138,46 @@
    "inconnus": 12,
    "anomalies": 1,
    "guide_v2": "logonna"
+  },
+  {
+   "id": "arzic",
+   "name": "Pointe d'Arzic et Port Blanc (Belle-Île)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.287181,
+   "lon": -3.075031,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 1
+  },
+  {
+   "id": "bangor",
+   "name": "Île de Bangor (Belle-Île)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.292688,
+   "lon": -3.195463,
+   "precision_m": 800,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
+   "anomalies": 1
   },
   {
    "id": "barnenez",
@@ -243,6 +303,26 @@
    "guide_v2": "logonna"
   },
   {
+   "id": "berchis",
+   "name": "Pointe du Berchis",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.582441,
+   "lon": -2.905749,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 10,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.32,
+   "inconnus": 23,
+   "anomalies": 2
+  },
+  {
    "id": "bihit",
    "name": "Pointe de Bihit",
    "origin": "v3_researched",
@@ -323,6 +403,26 @@
    "inconnus": 9,
    "anomalies": 0,
    "guide_v2": "audierne"
+  },
+  {
+   "id": "callot",
+   "name": "Carantec : île Callot",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.687168,
+   "lon": -3.924373,
+   "precision_m": 1500,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 10,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.37,
+   "inconnus": 22,
+   "anomalies": 1
   },
   {
    "id": "camfrout",
@@ -489,6 +589,26 @@
    "anomalies": 1
   },
   {
+   "id": "corbeau",
+   "name": "Île Grande : Porz Gélen",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.806672,
+   "lon": -3.566141,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "corsen",
    "name": "Pointe de Corsen",
    "origin": "v2_preserved",
@@ -508,6 +628,26 @@
    "inconnus": 8,
    "anomalies": 0,
    "guide_v2": "plouguerneau"
+  },
+  {
+   "id": "croixgroix",
+   "name": "Pointe de la Croix (Groix)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.634284,
+   "lon": -3.416766,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 1
   },
   {
    "id": "decolle",
@@ -570,6 +710,26 @@
    "inconnus": 6,
    "anomalies": 0,
    "guide_v2": "logonna"
+  },
+  {
+   "id": "etel",
+   "name": "Étel : embouchure et estuaire",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.660117,
+   "lon": -3.213925,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 11,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.32,
+   "inconnus": 23,
+   "anomalies": 2
   },
   {
    "id": "feunteunaod",
@@ -716,6 +876,26 @@
    "anomalies": 1
   },
   {
+   "id": "grandrohu",
+   "name": "Grand Rohu (Saint-Gildas-de-Rhuys)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.517979,
+   "lon": -2.854232,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "granville",
    "name": "Granville",
    "origin": "v2_preserved",
@@ -774,6 +954,26 @@
    "derniere_verification": "2026-11-23",
    "completude": 0.32,
    "inconnus": 23,
+   "anomalies": 1
+  },
+  {
+   "id": "kerbihan",
+   "name": "Pointe de Kerbihan (La Trinité-sur-Mer)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.566872,
+   "lon": -3.018321,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
    "anomalies": 1
   },
   {
@@ -840,6 +1040,26 @@
    "guide_v2": "plouguerneau"
   },
   {
+   "id": "kerners",
+   "name": "Pointe de Kerners (golfe du Morbihan)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.563998,
+   "lon": -2.880434,
+   "precision_m": 300,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 9,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.32,
+   "inconnus": 23,
+   "anomalies": 1
+  },
+  {
    "id": "kernic",
    "name": "Baie du Kernic",
    "origin": "v2_preserved",
@@ -855,8 +1075,8 @@
    "sources": 12,
    "sources_v2": 3,
    "derniere_verification": "2026-11-23",
-   "completude": 0.8,
-   "inconnus": 9,
+   "completude": 0.82,
+   "inconnus": 8,
    "anomalies": 1,
    "guide_v2": "carantec"
   },
@@ -901,6 +1121,26 @@
    "inconnus": 8,
    "anomalies": 0,
    "guide_v2": "logonna"
+  },
+  {
+   "id": "landrellec",
+   "name": "Pointe de Landrellec (Pleumeur-Bodou)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.818322,
+   "lon": -3.53683,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
   },
   {
    "id": "latte",
@@ -1213,6 +1453,26 @@
    "guide_v2": "plouguerneau"
   },
   {
+   "id": "passagere",
+   "name": "Pointe de la Passagère (Rance)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.598274,
+   "lon": -2.010974,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "pelguent",
    "name": "Pointe de Roc'h Pelguent",
    "origin": "v2_preserved",
@@ -1232,6 +1492,26 @@
    "inconnus": 9,
    "anomalies": 0,
    "guide_v2": "plouguerneau"
+  },
+  {
+   "id": "penboch",
+   "name": "Jetée de Penboc'h (Arradon)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.620715,
+   "lon": -2.801803,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 9,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.32,
+   "inconnus": 23,
+   "anomalies": 2
   },
   {
    "id": "penhir",
@@ -1339,6 +1619,26 @@
    "guide_v2": "crozon"
   },
   {
+   "id": "penvins",
+   "name": "Pointe de Penvins",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.493584,
+   "lon": -2.681007,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 10,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.32,
+   "inconnus": 23,
+   "anomalies": 2
+  },
+  {
    "id": "penze",
    "name": "Embouchure de la Penzé",
    "origin": "v2_preserved",
@@ -1441,6 +1741,26 @@
    "anomalies": 1
   },
   {
+   "id": "pontlorois",
+   "name": "Pont-Lorois (ria d'Étel)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.675723,
+   "lon": -3.19643,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 9,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.3,
+   "inconnus": 23,
+   "anomalies": 2
+  },
+  {
    "id": "portbail",
    "name": "Portbail",
    "origin": "v2_preserved",
@@ -1460,6 +1780,26 @@
    "inconnus": 8,
    "anomalies": 0,
    "guide_v2": "pirou"
+  },
+  {
+   "id": "portblanc56",
+   "name": "Port-Blanc (Baden)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.602713,
+   "lon": -2.860331,
+   "precision_m": 1000,
+   "stationnement_connu": true,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 9,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.32,
+   "inconnus": 23,
+   "anomalies": 2
   },
   {
    "id": "portmanech",
@@ -1584,6 +1924,26 @@
    "inconnus": 9,
    "anomalies": 0,
    "guide_v2": "pirou"
+  },
+  {
+   "id": "renote",
+   "name": "Île Renote (Trégastel)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.836277,
+   "lon": -3.503902,
+   "precision_m": 800,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
+   "anomalies": 1
   },
   {
    "id": "rosaires",
@@ -1731,6 +2091,26 @@
    "guide_v2": "audierne"
   },
   {
+   "id": "saintjacques",
+   "name": "Pointe de Saint-Jacques (Sarzeau)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.487878,
+   "lon": -2.793365,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "saintjean",
    "name": "Saint-Jean-du-Doigt",
    "origin": "v2_preserved",
@@ -1834,6 +2214,46 @@
    "anomalies": 1
   },
   {
+   "id": "servel",
+   "name": "Pointe de Servel (Lannion)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.733854,
+   "lon": -3.550242,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.19,
+   "inconnus": 25,
+   "anomalies": 1
+  },
+  {
+   "id": "solidor",
+   "name": "Cale sous la tour Solidor (Saint-Malo)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.634028,
+   "lon": -2.026054,
+   "precision_m": 1000,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
+   "anomalies": 2
+  },
+  {
    "id": "surtainville",
    "name": "Surtainville",
    "origin": "v2_preserved",
@@ -1855,6 +2275,26 @@
    "guide_v2": "pirou"
   },
   {
+   "id": "talut",
+   "name": "Pointe du Talut (Belle-Île)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 47.29415,
+   "lon": -3.222071,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 5,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
+   "anomalies": 1
+  },
+  {
    "id": "tatihou",
    "name": "Saint-Vaast-la-Hougue : île Tatihou",
    "origin": "v3_researched",
@@ -1867,11 +2307,11 @@
     "meilleur": 1,
     "plus_faible": 4
    },
-   "sources": 13,
+   "sources": 16,
    "sources_v2": 0,
    "derniere_verification": "2026-11-23",
-   "completude": 0.34,
-   "inconnus": 23,
+   "completude": 0.42,
+   "inconnus": 21,
    "anomalies": 1
   },
   {
@@ -1935,6 +2375,26 @@
    "completude": 0.32,
    "inconnus": 23,
    "anomalies": 2
+  },
+  {
+   "id": "tourchausey",
+   "name": "Chausey : pointe de la Tour",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.871599,
+   "lon": -1.829029,
+   "precision_m": 1500,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 8,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.26,
+   "inconnus": 25,
+   "anomalies": 1
   },
   {
    "id": "trenaouret",
@@ -2059,6 +2519,26 @@
    "derniere_verification": "2026-11-23",
    "completude": 0.35,
    "inconnus": 22,
+   "anomalies": 1
+  },
+  {
+   "id": "vicomte",
+   "name": "Pointe de la Vicomté (Dinard)",
+   "origin": "v3_researched",
+   "statut": "candidate",
+   "lat": 48.626364,
+   "lon": -2.033397,
+   "precision_m": 300,
+   "stationnement_connu": false,
+   "niveau_preuve": {
+    "meilleur": 1,
+    "plus_faible": 4
+   },
+   "sources": 6,
+   "sources_v2": 0,
+   "derniere_verification": "2026-11-23",
+   "completude": 0.22,
+   "inconnus": 25,
    "anomalies": 1
   }
  ]

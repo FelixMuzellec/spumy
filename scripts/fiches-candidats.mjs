@@ -17,7 +17,6 @@ const LOISIRS = /camping/i;
 
 /** Ce que les pages lues affirment de chaque candidat (sources de data/sources/manuelles.json). */
 export const PREUVES = {
-  anseduloch: [["src-fishbrain-anse-du-loch", "« Anse du Loc'h […] is most popular for fishing Ballan wrasse » (une prise signalée, aucun bar)"]],
   percho: [["src-mieuxpecher-morbihan", "« Pointe du Percho ❤ » (liste des spots de pêche du bord du Morbihan)"], ["src-carnet-de-peche-guide-bretagne", "« Pointe du Percho (rochers profonds, lieu jaune et gros bars) »"]],
   conguel: [["src-mieuxpecher-morbihan", "« Pointe du Conguel » (presqu'île de Quiberon)"], ["src-carnet-de-peche-bar-surfcasting-morbihan", "« Pointe du Conguel POINTE ROCHEUSE · BAR · LIEU JAUNE · VIEILLE »"]],
   saintcolomban: [["src-mieuxpecher-morbihan", "« La pointe de Saint Colomban »"], ["src-carnet-de-peche-bar-surfcasting-morbihan", "« Pointe Saint-Colomban POINTE ROCHEUSE · BAR · DORADE ROYALE · SAR »"]],
@@ -55,8 +54,44 @@ export const PREUVES = {
   ilepercee: [["src-mieuxpecher-finistere-sud", "« Île Percée à Moëlan-sur-Mer »"], ["src-decathlon-chasse-cap-levi", "« On y croise de très gros bars à basse mer » (île Percée, chasse sous-marine)"]],
   grandbe: [["src-mieuxpecher-ille-et-vilaine", "« Le Petit Bé » (liste de Saint-Malo)"], ["src-oupecher-saint-malo-bar", "« La pêche du bar est assez prolifique depuis Grand Bé et Petit Bé »"]],
   rosaires: [["src-mieuxpecher-cotes-darmor", "« La pointe de Pordic au dessus de la Plage des Rosaires »"], ["src-carnet-de-peche-sillon-talbert", "« Plage des Rosaires · Bar »"]],
-  etel: [["src-mieuxpecher-morbihan", "« Embouchure de la rivière d'Etel »"], ["src-carnet-de-peche-mulet", "« Barre d'Étel — rive Plouhinec ESTUAIRE » (spots à mulet)"]],
+  etel: [["src-mieuxpecher-morbihan", "« Embouchure de la rivière d'Etel »"], ["src-pecheaubar-coins-de-peche", "« Étel : la barre et le chenal » : « un spot de choix pour le bar et la sole »"], ["src-carnet-de-peche-mulet", "« Barre d'Étel — rive Plouhinec ESTUAIRE » (spots à mulet)"]],
+  arcouest: [["src-pecheaubar-coins-de-peche", "« Paimpol : pointe de l'Arcouest » : « un des meilleurs postes du Trégor pour pêcher le bar au leurre souple »"], ["src-carnet-de-peche-sillon-talbert", "« Pointe de l'Arcouest · Bar »"]],
+  // Un seul éditeur : gardé pour le BORD par décision de Félix (11 déc. 2026, vers 10 h 51), statut « à vérifier » au mieux.
+  callot: [["src-pecheaubar-coins-de-peche", "« Baie de Morlaix : Carantec et l'île Callot » : « c'est le terrain de jeu du bar au leurre souple »"]],
+  pontlorois: [["src-peche-com-bar-mouche-bretagne", "« La Ria d'Etel est un coin exceptionnel notamment au Pont de Lorois pour la pêche du bord »"]],
+  kerners: [["src-pecheaubar-coins-de-peche", "« Golfe du Morbihan : Port-Blanc et la pointe de Kerners » : « avec des bars qui travaillent entre les mouillages »"]],
+  portblanc56: [["src-pecheaubar-coins-de-peche", "« Golfe du Morbihan : Port-Blanc et la pointe de Kerners » : « avec des bars qui travaillent entre les mouillages »"]],
+  penboch: [["src-aucoindepeche-morbihan", "« Jetée de Penboc'h » : « des bars postés près des blocs »"]],
+  renote: [["src-lcsm-ile-renote", "« les grandes algues japonaises qui peuvent cacher des bars de belle taille » ; départ : « marchez une dizaine de minutes jusqu'à la plage en pointe nord-est de l'île Renote »"]],
+  corbeau: [["src-lcsm-ile-grande-le-corbeau", "« une pêche de plats, bars et mulets » ; départ : « depuis la petite rampe de mise à l'eau au nord de la plage de Porz Gélen »"]],
+  talut: [["src-lcsm-pointe-du-talut", "« Mulets et bars de passage sont aussi possibles » ; départ : « descente franche mais non dangereuse par le sentier, côté nord de la pointe »"]],
+  arzic: [["src-lcsm-pointe-darzic", "« dorades grises et de bars face à la plage » ; départ : « sur la plage de Port Blanc »"]],
+  bangor: [["src-lcsm-ile-de-bangor", "« des bars et mulets de passage » ; départ : mise à l'eau au pied de la falaise, selon la légende de la photo"]],
+  saintnicolas: [["src-lcsm-pointe-saint-nicolas", "« gros bars à trou, mulets, balistes, sars » ; départ : « De la plage du port Saint-Nicolas »"]],
+  croixgroix: [["src-lcsm-pointe-de-la-croix", "« des bancs de petits bars (jusqu'à 1 kg) » ; départ : « depuis la petite plage au pied du village de vacances du VVF »"]],
+  saintjacques: [["src-lcsm-pointe-de-saint-jacques", "« une faune variée et abondante : bar, mulet, rouget, congre » ; départ : « Depuis la petite plage de sable à l'ouest de la pointe de Saint-Jacques »"]],
+  grandrohu: [["src-lcsm-grand-rohu", "« vous pourrez pêcher bars, mulets, plats, seiches et crustacés » ; départ : « Partez à l'étale de basse mer ou pendant la montante depuis la plage »"]],
+  tourchausey: [["src-lcsm-pointe-de-la-tour-grande-ile-de-chausey", "« Bars, mulets et grosses vieilles circulent aussi » ; départ : « en partant de l'une des plages de la Grande Île »"]],
+  kerbihan: [["src-mieuxpecher-morbihan", "« Pointe de Kerbihan à La Trinité-sur-Mer »"]],
+  servel: [["src-mieuxpecher-cotes-darmor", "« Les Rochers de la pointe Servel à Lannion »"]],
+  landrellec: [["src-mieuxpecher-cotes-darmor", "« Pointe de Landrellec à Pleumeur-Bodou »"]],
+  passagere: [["src-mieuxpecher-ille-et-vilaine", "« Pointe de la Passagère dans la Rance »"]],
+  vicomte: [["src-mieuxpecher-ille-et-vilaine", "« Pointe de la Vicomté » (liste de Dinard)"]],
+  solidor: [["src-mieuxpecher-ille-et-vilaine", "« La cale qui se trouve sous la Tour Solidor »"]],
+  anseduloch: [["src-fishbrain-anse-du-loch", "« Anse du Loc'h […] is most popular for fishing Ballan wrasse » (une prise signalée, aucun bar)"]],
   gattemare: [["src-mieuxpecher-normandie", "« Anse de Gattemare »"], ["src-pechemercotentin-gattemare", "« J'ai déjà pêché à Gattemare !!! C'est au coude à coude, là-bas !!! »"]],
+};
+
+/** Consignes de prudence lues dans les pages publiques (16 déc. 2026) : un danger signalé, jamais une autorisation. */
+export const CONSIGNES = {
+  renote: [["Courant « nul à violent » selon le coefficient ; l'éditeur conseille 80 au maximum pour sa pratique (chasse sous-marine).", "src-lcsm-ile-renote"]],
+  corbeau: [["Courant « moyen à fort » devant Porz Gélen.", "src-lcsm-ile-grande-le-corbeau"]],
+  talut: [["Côte exposée, accès par un sentier de falaise à « descente franche ».", "src-lcsm-pointe-du-talut"]],
+  bangor: [["Mise à l'eau au pied d'une falaise : accès du bord à juger sur place.", "src-lcsm-ile-de-bangor"]],
+  tourchausey: [["Courant « nul à violent » autour de la Grande Île.", "src-lcsm-pointe-de-la-tour-grande-ile-de-chausey"]],
+  passagere: [["Le plan d'eau de la Rance est réglé par l'usine marémotrice : les heures de marée de Saint-Malo n'y valent pas. Les courants de l'usine peuvent être très forts (EDF).", "src-edf-rance-securite"]],
+  vicomte: [["À l'aval du barrage de la Rance : l'usine marémotrice crée de très forts courants, qui peuvent surprendre du bord (EDF).", "src-edf-rance-securite"]],
+  solidor: [["À l'aval du barrage de la Rance : l'usine marémotrice crée de très forts courants, qui peuvent surprendre du bord (EDF).", "src-edf-rance-securite"]],
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -73,30 +108,32 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // Toponyme choisi à la main (candidats-v3.json : nom exact et commune) parmi les résultats de l'IGN.
     const topo = (r?.toponymes || []).find((t) => t.nom === c.toponyme && t.commune === c.commune && (!c.categorie || (t.categorie || "").startsWith(c.categorie)));
     if (!topo) { bilan.sansPosition.push(c.id); continue; }
+    const jour = c.date || JOUR; // date de la passe qui a trouvé le candidat (11 déc. 2026 pour les ajouts de Félix)
     const preuves = PREUVES[c.id] || [];
+    if (!preuves.length) { bilan.nonRetenus.push(`${c.id} (aucune page lue)`); continue; } // jamais de fiche sans éditeur qui nomme le poste
     const f = {
       id: c.id, name: c.nom, origin: "v3_researched",
-      coordinates: { lat: +topo.lat.toFixed(6), lon: +topo.lon.toFixed(6), precision_m: NATUREL.test(topo.categorie) ? 300 : 1000,
-        info: { statut: "VÉRIFIÉ", origine: "v3", sources: ["src-ign-geocodage-poi"], verifie_le: JOUR, niveau: 1,
+      coordinates: { lat: +topo.lat.toFixed(6), lon: +topo.lon.toFixed(6), precision_m: c.precision_m ?? (NATUREL.test(topo.categorie) ? 300 : 1000),
+        info: { statut: "VÉRIFIÉ", origine: "v3", sources: ["src-ign-geocodage-poi"], verifie_le: jour, niveau: 1,
           texte: `Position du toponyme officiel « ${topo.nom} » (${topo.categorie || "catégorie non donnée"}${topo.commune ? `, ${topo.commune}` : ""}). Le poste exact reste à confirmer sur place.` } },
       access: { stationnement: inconnu("À collecter (BD TOPO de l'IGN) après la création de la fiche."), approche: inconnu("Aucune source ne décrit l'approche du poste."),
         marche_min: inconnu("À calculer (itinéraire piéton de l'IGN)."), difficulte: inconnu("Aucune source ne décrit la difficulté de l'accès."), restrictions: inconnu("Restrictions d'accès non recherchées au-delà des règles de pêche.") },
-      environment: { milieu: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: JOUR, texte: c.milieu },
+      environment: { milieu: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: jour, texte: c.milieu },
         fond: inconnu("Nature du fond non décrite par les sources lues."), exposition: inconnu("Exposition non documentée."), profondeur: inconnu("Profondeur non documentée (aucune courbe inventée)."),
         structures: inconnu("Structures du poste non décrites par les sources lues."), courant: inconnu("Courant non documenté.") },
       tide_approaches: { basse: inconnu("Aucune source ne décrit la basse mer à ce poste."), montante: inconnu("Aucune source ne décrit la montante à ce poste."),
         haute: inconnu("Aucune source ne décrit la pleine mer à ce poste."), descendante: inconnu("Aucune source ne décrit la descendante à ce poste."), coefficients: inconnu("Aucun coefficient documenté pour ce poste.") },
       conditions: { favorables: inconnu("Conditions favorables non documentées."), defavorables: inconnu("Conditions défavorables non documentées."), dangereuses: inconnu("Conditions dangereuses non documentées : à rechercher avant tout affichage.") },
-      species: [{ espece: "bar", priorite: 1, presence: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: JOUR, niveau: 4,
-        texte: `Poste nommé par deux éditeurs indépendants : ${preuves.map(([, a]) => a).join(" ; ")}.` } }],
+      species: [{ espece: "bar", priorite: 1, presence: { statut: "INFÉRÉ", origine: "v3", sources: preuves.map(([s]) => s), verifie_le: jour, niveau: 4,
+        texte: `${preuves.length > 1 ? "Poste nommé par deux éditeurs indépendants" : "Poste nommé par un seul éditeur (gardé à la demande de Félix, 11 déc. 2026 ; à confirmer sur place)"} : ${preuves.map(([, a]) => a).join(" ; ")}.` } }],
       strategies: [], lure_guidance: [],
-      safety: { engagement: inconnu("Engagement de l'accès non documenté."), consignes: [], houle_max_m: inconnu("Houle maximale non documentée."), coef_max: inconnu("Coefficient maximal non documenté."),
+      safety: { engagement: inconnu("Engagement de l'accès non documenté."), consignes: (CONSIGNES[c.id] || []).map(([texte, src]) => ({ statut: "INFÉRÉ", origine: "v3", texte, sources: [src], verifie_le: jour })), houle_max_m: inconnu("Houle maximale non documentée."), coef_max: inconnu("Coefficient maximal non documenté."),
         acces_maree: inconnu("Aucune contrainte d'accès liée à la marée documentée : ce qui ne veut pas dire sans risque.") },
       regulations: [{ statut: "INCONNU", origine: "v3", raison: "Réglementation à appliquer par scripts/reglementation-fiches.mjs." }],
       windows: { habituelles: inconnu("Aucune fenêtre de fonctionnement documentée (§ 7.6)."), securite: inconnu("Aucune fenêtre d'accessibilité documentée (§ 7.6).") },
       photos: inconnu("Photos non inventoriées."),
-      provenance: { sources: [...new Set(["src-ign-geocodage-poi", ...preuves.map(([s]) => s)])].sort() },
-      quality: { statut: "candidate", derniere_verification: JOUR, completude: 0, inconnus: [], anomalies: ["Fiche créée par la passe exhaustive (5.12) : sécurité, accès et conditions à documenter avant tout affichage.",
+      provenance: { sources: [...new Set(["src-ign-geocodage-poi", ...preuves.map(([s]) => s), ...(CONSIGNES[c.id] || []).map(([, s]) => s)])].sort() },
+      quality: { statut: "candidate", derniere_verification: jour, completude: 0, inconnus: [], anomalies: [`Fiche créée par ${c.date ? `la recherche du ${c.date} (îles, ria d'Étel, golfe du Morbihan ; data/spots/couverture-v3.json)` : "la passe exhaustive (5.12)"} : sécurité, accès et conditions à documenter avant tout affichage.`,
         ...(HABITE.test(topo.categorie || "") ? [`Position d'un lieu habité (« ${topo.nom} »), pas du poste : à positionner sur le poste réel.`] : []),
         ...(LOISIRS.test(topo.categorie || "") ? [`Position d'un équipement de loisirs (« ${topo.nom} », ${topo.categorie}), pas du poste : à positionner sur le poste réel.`] : []),
         ...(!NATUREL.test(topo.categorie || "") && !HABITE.test(topo.categorie || "") && !LOISIRS.test(topo.categorie || "") ? [`Position repérée sur « ${topo.nom} » (${topo.categorie}), à proximité du poste : précision 1 km.`] : [])] },

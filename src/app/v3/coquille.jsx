@@ -1,0 +1,21 @@
+// V3, phase 10 — coquilles du premier affichage, rendues à la construction (scripts/build-bord-v3.mjs) par les mêmes composants que
+// l'application (T-PERF-01, T-PERF-02). Home sans position : la marque et la photo. Les autres écrans : la marque, la bascule et les onglets,
+// avec un emplacement gris, sans photo à télécharger. Aucune ne contient ni spot, ni score, ni statut (UX-07). L'application les remplace.
+import { renderToStaticMarkup } from "react-dom/server";
+import { etatPosition } from "../../core/position/position.js";
+import { brandSrc } from "./base.jsx";
+import { Home } from "./home.jsx";
+import { Barre, EnTete, ONGLETS } from "./nav.jsx";
+
+const rien = () => {};
+export const coquille = () => renderToStaticMarkup(
+  <div className="app page-v3-home">
+    <main id="contenu"><Home etat="" pos={null} vigilance={null} posEtat={etatPosition({ position: null, permission: "prompt", maintenantMs: 0 })} journee={null} semaine={null} jour="aujourdhui" setJour={rien} chargement={false} infoMeteo={null} ouvrirPosition={rien} aller={rien} photoChoisie={null} sortie={null} majA="" /></main>
+    <Barre ordre={[...ONGLETS]} page="home" />
+  </div>);
+export const coquilleAutre = () => renderToStaticMarkup(
+  <div className="app">
+    <EnTete brandSrc={brandSrc} />
+    <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
+    <Barre ordre={[...ONGLETS]} page={/** @type {any} */ ("")} />
+  </div>);

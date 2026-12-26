@@ -53,7 +53,7 @@ export const REGLES = [
         aCompleter: { phase: 12, quoi: "chaque chiffre de l'application intégrée porte sa source et son heure" } },
     } },
   { id: "PF-03", titre: "Du général au spécifique : la carte au premier écran, puis le spot et sa note, puis la justification, puis le détail sourcé",
-    sources: ["CLAUDE.md « L'information va toujours du général au spécifique »", "V3-029"], portee: "produit",
+    sources: ["CLAUDE.md « L'information va toujours du général au spécifique »", "V3-029", "24 déc. 2026, 14 h 45"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "Carte : vue d'ensemble en colonne le long de la côte"]],
@@ -92,7 +92,7 @@ export const REGLES = [
         aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
     } },
   { id: "PF-10", titre: "Logo BRAND : le dessin du poisson et l'orange #C76A31 ne changent jamais (ni recoloration, ni filtre, ni transparence)",
-    sources: ["CLAUDE.md « Logo BRAND »", "V3-002"], portee: "produit",
+    sources: ["CLAUDE.md « Logo BRAND »", "V3-002", "11 déc. 2026, 10 h 21"], portee: "produit",
     versions: {
       v2: { etat: "controle", gardes: [["tests/brand.py", "orange de l'aplat"], [PF, "icône de guide différente de l'icône SPUMY"]] },
       v3: { etat: "controle", gardes: [["tests/brand.py", "orange de l'aplat"], ["tests/design-v3.mjs", "brand-logo-orange = #C76A31"], ["tests/prototype-v3.mjs", "logo complet sur le fond crème d'origine"]] },
@@ -112,7 +112,7 @@ export const REGLES = [
     versions: { toutes: { etat: "controle", gardes: [[PF, "nom de branche hors modèle"], [".githooks/pre-push", "refusé : push sur main"], [".github/workflows/tests.yml", "scripts/pare-feux/branche.mjs"]],
       note: "la protection de main sur GitHub est posée par Félix (23 nov. 2026, 19 h 47) ; garder les branches et n'en fusionner aucune sans son accord restent des consignes" } } },
   { id: "PF-14", titre: "Aucune phase sans son jeton ; jetons conditionnels des phases 6 et 7 ; jamais de phase 8 sans son propre jeton",
-    sources: ["23 nov. 2026, 23 h 15", "23 nov. 2026, 13 h 50", "23 nov. 2026, 20 h 02", "23 nov. 2026, 22 h 33", "25 nov. 2026, 21 h 23", "26 nov. 2026, 23 h 48", "27 nov. 2026, 6 h 15", "28 nov. 2026, 12 h 33", "1er déc. 2026, 17 h 44", "2 déc. 2026, 10 h 57", "2 déc. 2026, 11 h 38", "2 déc. 2026, 11 h 45", "2 déc. 2026, 11 h 57", "2 déc. 2026, 18 h 41", "3 déc. 2026, 8 h 13", "3 déc. 2026, 8 h 20", "3 déc. 2026, 8 h 44", "3 déc. 2026, 19 h 29", "4 déc. 2026, 10 h 35", "4 déc. 2026, 11 h 01", "4 déc. 2026, 11 h 53", "4 déc. 2026, 12 h 01", "4 déc. 2026, 12 h 03", "4 déc. 2026, 19 h 00", "5 déc. 2026, 10 h 29", "5 déc. 2026, 14 h 47", "7 déc. 2026, 14 h 51", "10 déc. 2026, 13 h 50", "10 déc. 2026, 13 h 57", "10 déc. 2026, 14 h 00", "3 déc. 2026, 8 h 50", "3 déc. 2026, 13 h 31", "V3-001"], portee: "depot",
+    sources: ["23 nov. 2026, 23 h 15", "23 nov. 2026, 13 h 50", "23 nov. 2026, 20 h 02", "23 nov. 2026, 22 h 33", "25 nov. 2026, 21 h 23", "26 nov. 2026, 23 h 48", "27 nov. 2026, 6 h 15", "28 nov. 2026, 12 h 33", "1er déc. 2026, 17 h 44", "2 déc. 2026, 10 h 57", "2 déc. 2026, 11 h 38", "2 déc. 2026, 11 h 45", "2 déc. 2026, 11 h 57", "2 déc. 2026, 18 h 41", "3 déc. 2026, 8 h 13", "3 déc. 2026, 8 h 20", "3 déc. 2026, 8 h 44", "3 déc. 2026, 19 h 29", "4 déc. 2026, 10 h 35", "4 déc. 2026, 11 h 01", "4 déc. 2026, 11 h 53", "4 déc. 2026, 12 h 01", "4 déc. 2026, 12 h 03", "4 déc. 2026, 19 h 00", "5 déc. 2026, 10 h 29", "5 déc. 2026, 14 h 47", "7 déc. 2026, 14 h 51", "10 déc. 2026, 13 h 50", "10 déc. 2026, 13 h 57", "10 déc. 2026, 14 h 00", "11 déc. 2026, 9 h 52", "11 déc. 2026, 9 h 57", "11 déc. 2026, 10 h 01", "3 déc. 2026, 8 h 50", "3 déc. 2026, 13 h 31", "V3-001"], portee: "depot",
     versions: { toutes: { etat: "controle", gardes: [[PF, "phase non autorisée"], [".github/workflows/tests.yml", "scripts/pare-feux/branche.mjs"]],
       note: "les gates de chaque phase (tests sur clone neuf, passes de challenge) sont vérifiés par le rapport de phase en 14 parties" } } },
   { id: "PF-15", titre: "Commits atomiques ; chaque message de Claude se termine par les deux lignes d'attribution de la session",
@@ -129,7 +129,7 @@ export const REGLES = [
       v3: { etat: "controle", gardes: [["tests/spots-v3.mjs", "Texte privé (décision de Félix"]] },
     } },
   { id: "PF-18", titre: "Sources : pages publiques seulement (ni page de membre, ni connexion), deux éditeurs indépendants ; coordonnées de carnet-de-peche.com jamais reprises ; données OpenStreetMap jamais stockées",
-    sources: ["23 nov. 2026, 23 h 10"], portee: "produit",
+    sources: ["23 nov. 2026, 23 h 10", "11 déc. 2026, vers 10 h 51"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/spots-v3.mjs", "une source privée bloque"], [PF, "coordonnées tirées de carnet-de-peche.com ou d'OpenStreetMap"]] },
@@ -180,7 +180,7 @@ export const REGLES = [
       v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "ni Pertinence, ni note sur 10"]] },
     } },
   { id: "PF-27", titre: "Une place du Top 3 réservée à un spot admissible à 15 min ou moins, jamais un spot « à vérifier »",
-    sources: ["V3-016", "11 déc. 2026, 1 h 08", "11 déc. 2026, 1 h 40", "17 déc. 2026, 21 h 14"], portee: "produit",
+    sources: ["V3-016", "11 déc. 2026, 1 h 08", "11 déc. 2026, 1 h 40"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/etude-moteur-bord.mjs", "place réservée à un spot à"], ["tests/prototype-v3.mjs", "place réservée « Le plus proche » (V3-016)"], ["tests/journee-v3.mjs", "Home : aucune carte très proche → la 5ᵉ va au mieux noté"], ["tests/bord-v3.mjs", "Carte : dézoomer montre plus de spots"]],
@@ -253,7 +253,7 @@ export const REGLES = [
     versions: { toutes: { etat: "controle", gardes: [["tests/lint-regles.mjs", "Contrôle de la configuration ESLint 10"], ["tests/actions-epinglees.mjs", "épinglée par l'empreinte complète de son commit"], [PF, "Dependabot hors des actions GitHub"]],
       note: "les failles des bibliothèques npm sont surveillées par un contrôle, sans mise à jour automatique (PF-47, Félix, 25 nov. 2026, 8 h 13)" } } },
   { id: "PF-39", titre: "Zones tactiles invisibles de 48 px au moins (D-11) à l'intégration",
-    sources: ["23 nov. 2026, 19 h 07"], portee: "produit",
+    sources: ["23 nov. 2026, 19 h 07", "24 déc. 2026, 14 h 02"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "prevu", phase: 12, raison: "appliqué à l'intégration ; le prototype 6.2 reste à 44 px" },
@@ -305,6 +305,16 @@ export const REGLES = [
     sources: ["25 nov. 2026, 20 h 36"], portee: "depot",
     versions: { toutes: { etat: "controle", gardes: [[PF, "paquet de contexte incomplet"]],
       note: "le paquet contient, pour chaque phase de 7 à 15, chaque exigence, pare-feu, indicateur et décision qui la concernent ; l'historique de la continuité est gardé tel quel dans docs/continuite/HISTORIQUE-V3.md" } } },
+  { id: "PF-51", titre: "Couverture du catalogue BORD : chaque île, ria, golfe, rade ou estuaire du littoral couvert a ses spots, ou une trace datée de la recherche faite ; un poste nommé par deux éditeurs ne reste jamais en note",
+    sources: ["11 déc. 2026, 10 h 28"], portee: "produit",
+    versions: { v2: { etat: "sansObjet", raison: fige },
+      v3: { etat: "controle", gardes: [["tests/couverture-v3.mjs", "zone obligatoire retirée"], ["tests/couverture-v3.mjs", "poste à deux éditeurs laissé en note"], ["tests/couverture-v3.mjs", "à la clôture"]],
+        note: "registre data/spots/couverture-v3.json ; « a_rechercher » refusé par node tests/couverture-v3.mjs --cloture ; règle des deux éditeurs inchangée (PF-18)" } } },
+  { id: "PF-52", titre: "Qualité de chaque phase : construction, contrôle par une session séparée, correction ; critères de fin tirés du cahier des charges, chacun avec un test qui existe et passe ; écart seulement sur décision datée de Félix ; écrans comparés au prototype ; aucun reste à faire ouvert ; chaque décision de Félix testée partout où elle s'applique",
+    sources: ["CLAUDE.md « Qualité de chaque phase »", "11 déc. 2026, 11 h 21", "11 déc. 2026, 20 h 34", "11 déc. 2026, 20 h 40", "11 déc. 2026, 20 h 58", "16 déc. 2026, 12 h 02", "16 déc. 2026, 12 h 07", "16 déc. 2026, 23 h 46", "17 déc. 2026, 10 h 02", "17 déc. 2026, 10 h 10", "17 déc. 2026, 10 h 14", "17 déc. 2026, 10 h 30", "17 déc. 2026, 10 h 34", "17 déc. 2026, 11 h 06", "17 déc. 2026, 13 h 47", "17 déc. 2026, 13 h 50", "17 déc. 2026, 17 h 05", "17 déc. 2026, 17 h 29", "17 déc. 2026, 18 h 58", "17 déc. 2026, 21 h 05", "17 déc. 2026, 21 h 13", "17 déc. 2026, 21 h 14", "18 déc. 2026, 9 h 38", "18 déc. 2026, 23 h 01", "18 déc. 2026, 23 h 14", "21 déc. 2026, 17 h 55"], portee: "depot",
+    versions: { toutes: { etat: "controle", gardes: [["tests/couverture-v3.mjs", "à la clôture"]],
+      aCompleter: { phase: 11, quoi: "contrôle de clôture tiré du cahier des charges (identifiants T- et AC- présents dans les tests, tests cités existants et verts), refus de tout écart sans décision datée de Félix, rapport de contrôle indépendant PHASE-NN-CONTROLE.md exigé, captures d'écran comparées jointes, propagation de chaque décision de Félix testée ; avec un test de sabotage par point" },
+      note: "dû dès la phase 10 : critère 13 de la barre de sortie de docs/phases/PHASE-10-CONFORMITE.md ; l'échéance écrite ici est la phase 11 parce que ce registre lit une phase comme close dès que son rapport existe (docs/rapports/v3/PHASE-10.md existe depuis la clôture annoncée à tort le 10 déc.), défaut à corriger dans le même contrôle de clôture ; s'applique aux phases 10 à 15" } } },
   { id: "PF-42", titre: "Chaque consigne a son pare-feu, et les pare-feux s'adaptent à chaque version de l'application (ce registre)",
     sources: ["25 nov. 2026, 6 h 32"], portee: "depot",
     versions: { toutes: { etat: "controle", gardes: [[PF, "situé pour"], [PF, "une règle la fait respecter, ou SANS_REGLE dit pourquoi"], ["tests/pare-feux-sabotage.mjs", "violations arrêtées"]] } } },
@@ -337,4 +347,9 @@ export const RAPPORTS_DEPUIS = 7;
 // Sources sans règle propre, avec la raison.
 export const SANS_REGLE = {
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
+  "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
+  "26 déc. 2026, 1 h 26": "demande reportée en phase 11 (espèces du mode BATEAU) : rien à faire respecter avant sa construction, où elle aura ses tests",
+  "26 déc. 2026, 0 h 40": "validation de la phase 10 par Félix : état de la phase, contrôlé par le contrôle de clôture (scripts/ecarts.mjs --cloture, tests/pare-feux.mjs) ; l'audit final est une attente pour la suite, sans règle à faire respecter ici",
+  "25 déc. 2026, 19 h 05": "remarque de Félix sur la V3 en ligne : défauts corrigés, tenus par les tests d'écran (tests/bord-v3.mjs, « C-21, prototype validé, 360 px, texte du téléphone de Félix » ; OFF-01, manifeste propre à la V3) et par data/specifications-v3/decisions-testees.json",
+  "25 déc. 2026, 11 h 10": "deux réponses de Félix : reprendre la session tout de suite (organisation, rien à faire respecter ensuite) ; « À vérifier » partout, tenu par les tests d'écran (tests/bord-v3.mjs, T-AFF-07 et T-AFF-11 : aucun « Non vérifié » à l'écran) et par data/specifications-v3/decisions-testees.json",
 };

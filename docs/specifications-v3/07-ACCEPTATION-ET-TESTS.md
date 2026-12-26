@@ -101,7 +101,7 @@ Points sans test automatique : PT9-17 (nombre de personnes du test d'utilisation
 | T-AFF-06 | C | un seul chiffre par spot, sans libellé sur la carte, la pastille et la liste ; la part de tes sorties et le chiffre théorique dans le détail de la fiche seulement | AE-04 |
 | T-AFF-07 | E | Top vide : phrase, zone « À vérifier » ouverte, bande de 24 h neutre | AC-P1-06 |
 | T-AFF-08 | U | raisons « à vérifier » : libellés uniques du document 04 § 5 | REC-07 |
-| T-AFF-09 | E | carte, tous les spots, à plusieurs dates (au moins trois, dont un jour de recouvrement connu) et à chaque niveau de zoom de 9 à 15 : pour chaque spot, un point où `document.elementFromPoint` renvoie sa zone de toucher ou sa pastille de groupe ; au plus un toucher de plus (dépliage) pour l'atteindre ; zones de 48 px sans chevauchement ; le toucher ouvre la carte de ce spot et d'aucun autre | AC-UX-10, D-11 |
+| T-AFF-09 | E | carte, tous les spots, à plusieurs dates (au moins trois, dont un jour de recouvrement connu) et à chaque niveau de zoom de 9 à 15 : pour chaque spot, un point où `document.elementFromPoint` renvoie sa zone de toucher ou sa pastille de groupe ; au plus trois touchers par son groupe, qui zoome (Félix, 17 déc. 2026, 10 h 02) ; zones de 48 px sans chevauchement ; le toucher ouvre la carte de ce spot et d'aucun autre | AC-UX-10, D-11 |
 
 ## 4 bis. Accessibilité au-delà d'axe
 
@@ -126,7 +126,7 @@ Ajouté par l'optimisation du 4 déc. 2026 : les budgets de `ARCHITECTURE-V3.md`
 | T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 |
 | T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01, K-23 |
 | T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (seuil « bon » de Lighthouse ; PT9-20) | QA-01, K-22, PT9-18 |
-| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 400 Ko (PT9-20) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
+| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 800 Ko (PT9-20 ; relevé de 400 à 800 par Félix, 17 déc. 2026, 17 h 29) au premier affichage de l'onglet Carte, chargées après les pastilles | QA-01 |
 | T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01, PF-43 |
 
 ## 5. Leurres conseillés

@@ -54,7 +54,8 @@ export function grammage(e) {
   if (prof < 1 || prof > 30 || c < 0) return { etat: "aucun", reperes: [], explication: [general, prof < 1 ? "Sous 1 m de fond, la source ne donne aucun repère." : prof > 30 ? "Au-delà de 30 m de fond, la source ne donne aucun repère du bord." : "Vitesse de courant invalide."], remarques: [], manque: [] };
   if (c > COURANT.soutenuA) return { etat: "aucun", reperes: [], explication: [general, "Au-delà de 4 nœuds, la source ne donne aucun repère : SPUMY n'en invente pas."], remarques: [], manque: [] };
   const remarques = [];
-  if (e.vent === "vent") remarques.push("Avec du vent (dans le sens de la dérive, contraire ou en travers), prends une tête plus lourde pour continuer à sentir le fond : vise le haut de la plage.");
+  const plage = c < COURANT.soutenuDe && prof <= 4; // la source ne donne une plage que du bord, de 1 à 4 m, en courant faible (CT-30)
+  if (e.vent === "vent") remarques.push(`Avec du vent (dans le sens de la dérive, contraire ou en travers), prends une tête plus lourde pour continuer à sentir le fond${plage ? " : vise le haut de la plage, vers 10 g" : ". La source ne dit pas de combien"}.`);
   if (e.volume === "gros") remarques.push("Un gros leurre, un paddle rigide, ralentit la descente : il demande plus de plomb qu'un petit leurre très souple.");
   if (tech === "slug") remarques.push("Un slug est plus hydrodynamique qu'un shad : il demande moins de plomb.");
   remarques.push("Ce sont des bases de départ, pas une vérité : ajuste pendant la sortie, de la moitié au double.");

@@ -5,6 +5,7 @@
 //   3. Les jeux synthétiques et l'épreuve sur les journées archivées sont à jour, et leurs critères fixés d'avance tiennent.
 //   4. L'audit stratifié des fiches est à jour et ne trouve aucune contradiction grave hors sécurité.
 // Usage : node tests/calibration.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -13,7 +14,7 @@ import { brier, brierSkill, auc, penteFiabilite, verifier, trier, dansLeDepot, S
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 let pass = 0, fail = 0;
-const t = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
+const t = (name, ok, detail = "") => { noter(name, ok); if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
 const proche = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
 
 // ——— 1. Calculs sur des cas connus ———
@@ -119,7 +120,7 @@ t("épreuve : aucune session du journal dans les résultats (PF-17)", !/journal|
   t("audit stratifié des fiches à jour (scripts/audit-fiches-phase-8.mjs --verifier)", ok);
   const A = JSON.parse(fs.readFileSync(path.join(root, "data/spots/audit-phase-8.json"), "utf8"));
   t("audit : toutes les fiches TOP_TIER, corroborées, engagées, d'engagement inconnu, à contrainte de marée et à position douteuse sont tirées", ["1", "2", "2b", "3", "4"].every((k) => Object.entries(A.strates).filter(([s]) => s.startsWith(k)).every(([, v]) => v.fiches === v.tirees)));
-  t("audit : aucune contradiction, position hors zone, source hors registre ni statut incohérent, sur les 99 fiches", A.graveHorsSecuriteSurToutesLesFiches.length === 0, JSON.stringify(A.graveHorsSecuriteSurToutesLesFiches)); }
+  t("audit : aucune contradiction, position hors zone, source hors registre ni statut incohérent, sur les 123 fiches", A.graveHorsSecuriteSurToutesLesFiches.length === 0, JSON.stringify(A.graveHorsSecuriteSurToutesLesFiches)); }
 
 console.log(`[calibration et épreuve] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

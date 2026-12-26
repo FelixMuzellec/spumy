@@ -415,9 +415,12 @@
   "coef_max": {
    "statut": "INFÉRÉ",
    "origine": "v2",
-   "valeur": 108,
-   "texte": "Coefficient au-delà duquel la V2 ne propose plus le spot.",
-   "verifie_le": null
+   "valeur": 90,
+   "texte": "Non recommandé au-dessus du coefficient 90 : courant très fort. La V2 s'arrêtait à 108.",
+   "verifie_le": null,
+   "source_texte": "despoissonssigrands.com (sortie en bateau, spots du nord), appliqué à Carteret par extrapolation ; décidé par Félix, 17 déc. 2026, 11 h 06 (docs/DECISIONS_LOG.md)",
+   "decide_le": "2026-12-17",
+   "avant_v2": 108
   },
   "acces_maree": {
    "statut": "INCONNU",

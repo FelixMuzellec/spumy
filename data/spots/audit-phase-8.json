@@ -1,19 +1,19 @@
 {
  "//": "Audit stratifié de la phase 8 V3. Régénérer : node scripts/audit-fiches-phase-8.mjs. Lecture : docs/validation/AUDIT-FICHES-PHASE-8.md",
- "fiches": 99,
- "tirees": 86,
+ "fiches": 123,
+ "tirees": 111,
  "strates": {
   "1-top-tier-corroboree": {
    "fiches": 3,
    "tirees": 3
   },
   "2-poste-engage": {
-   "fiches": 15,
-   "tirees": 15
+   "fiches": 17,
+   "tirees": 17
   },
   "2b-engagement-inconnu": {
-   "fiches": 33,
-   "tirees": 33
+   "fiches": 57,
+   "tirees": 57
   },
   "3-contrainte-maree": {
    "fiches": 15,
@@ -24,28 +24,28 @@
    "tirees": 13
   },
   "6-v2-autres": {
-   "fiches": 20,
-   "tirees": 7
+   "fiches": 18,
+   "tirees": 6
   }
  },
  "constatsParCode": {
-  "P": 17,
-  "S": 43,
+  "P": 33,
+  "S": 62,
   "D": 0,
-  "M": 33,
-  "G": 86,
+  "M": 57,
+  "G": 111,
   "C": 0,
-  "I": 3,
+  "I": 2,
   "T": 0
  },
  "phasesNonDocumentees": {
-  "haute": 74,
-  "basse": 80,
-  "montante": 37,
-  "descendante": 46
+  "haute": 97,
+  "basse": 106,
+  "montante": 60,
+  "descendante": 72
  },
- "sourcesDistinctesCitees": 280,
- "sourcesDistinctesNonEvaluees": 174,
+ "sourcesDistinctesCitees": 300,
+ "sourcesDistinctesNonEvaluees": 173,
  "sitesIsolesSurToutesLesFiches": [
   "dinan",
   "feunteunaod",
@@ -90,6 +90,18 @@
   },
   {
    "id": "kermorvan",
+   "constats": [
+    "G : contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
+   ]
+  },
+  {
+   "id": "callot",
+   "constats": [
+    "G : contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
+   ]
+  },
+  {
+   "id": "tatihou",
    "constats": [
     "G : contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
    ]
@@ -618,6 +630,41 @@
    ]
   },
   {
+   "id": "leyde",
+   "nom": "Pointe de Leydé",
+   "origine": "v2_preserved",
+   "statut": "a_verifier",
+   "strate": "2-poste-engage",
+   "phasesDocumentees": [
+    "montante",
+    "descendante"
+   ],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse"
+   ],
+   "sources": 12,
+   "corroboree": false,
+   "sourcesNonEvaluees": 2,
+   "engagement": 3,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "lostmarch",
    "nom": "Pointe de Lostmarc'h",
    "origine": "v2_preserved",
@@ -753,6 +800,41 @@
    ]
   },
   {
+   "id": "trenaouret",
+   "nom": "Pointe de Trénaouret",
+   "origine": "v2_preserved",
+   "statut": "a_verifier",
+   "strate": "2-poste-engage",
+   "phasesDocumentees": [
+    "montante",
+    "descendante"
+   ],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse"
+   ],
+   "sources": 12,
+   "corroboree": false,
+   "sourcesNonEvaluees": 3,
+   "engagement": 3,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "van",
    "nom": "Pointe du Van",
    "origine": "v2_preserved",
@@ -818,6 +900,143 @@
      "code": "S",
      "grave": false,
      "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "arcouest",
+   "nom": "Pointe de l'Arcouest",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 10,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "arzic",
+   "nom": "Pointe d'Arzic et Port Blanc (Belle-Île)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "bangor",
+   "nom": "Île de Bangor (Belle-Île)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
     },
     {
      "code": "M",
@@ -959,6 +1178,45 @@
    ]
   },
   {
+   "id": "berchis",
+   "nom": "Pointe du Berchis",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 10,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "bihit",
    "nom": "Pointe de Bihit",
    "origine": "v3_researched",
@@ -1033,6 +1291,50 @@
      "code": "G",
      "grave": false,
      "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "callot",
+   "nom": "Carantec : île Callot",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 10,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": true,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:pecheaubar-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": true,
+     "texte": "contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
     }
    ]
   },
@@ -1198,8 +1500,145 @@
    ]
   },
   {
+   "id": "corbeau",
+   "nom": "Île Grande : Porz Gélen",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "croixgroix",
+   "nom": "Pointe de la Croix (Groix)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "decolle",
    "nom": "Pointe du Décollé",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 11,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "etel",
+   "nom": "Étel : embouchure et estuaire",
    "origine": "v3_researched",
    "statut": "candidate",
    "strate": "2b-engagement-inconnu",
@@ -1349,6 +1788,55 @@
    ]
   },
   {
+   "id": "grandrohu",
+   "nom": "Grand Rohu (Saint-Gildas-de-Rhuys)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "gwinzegal",
    "nom": "Plouha : Gwin Zégal",
    "origine": "v3_researched",
@@ -1409,6 +1897,148 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "kerbihan",
+   "nom": "Pointe de Kerbihan (La Trinité-sur-Mer)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "kerners",
+   "nom": "Pointe de Kerners (golfe du Morbihan)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 9,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:pecheaubar-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "landrellec",
+   "nom": "Pointe de Landrellec (Pleumeur-Bodou)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
     {
      "code": "M",
      "grave": false,
@@ -1627,6 +2257,138 @@
    ]
   },
   {
+   "id": "passagere",
+   "nom": "Pointe de la Passagère (Rance)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "penboch",
+   "nom": "Jetée de Penboc'h (Arradon)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 9,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "penvins",
+   "nom": "Pointe de Penvins",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 10,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "percho",
    "nom": "Pointe du Percho",
    "origine": "v3_researched",
@@ -1744,6 +2506,99 @@
    ]
   },
   {
+   "id": "pontlorois",
+   "nom": "Pont-Lorois (ria d'Étel)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 9,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : peche-com-bateaux-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "portblanc56",
+   "nom": "Port-Blanc (Baden)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 9,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "poulains",
    "nom": "Belle-Île : pointe des Poulains",
    "origine": "v3_researched",
@@ -1804,6 +2659,55 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "renote",
+   "nom": "Île Renote (Trégastel)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
     {
      "code": "M",
      "grave": false,
@@ -1900,6 +2804,55 @@
    ]
   },
   {
+   "id": "saintjacques",
+   "nom": "Pointe de Saint-Jacques (Sarzeau)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 0,
+   "consignesSourcees": 0,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "saire",
    "nom": "Pointe de Saire",
    "origine": "v3_researched",
@@ -1978,8 +2931,8 @@
    ]
   },
   {
-   "id": "tatihou",
-   "nom": "Saint-Vaast-la-Hougue : île Tatihou",
+   "id": "servel",
+   "nom": "Pointe de Servel (Lannion)",
    "origine": "v3_researched",
    "statut": "candidate",
    "strate": "2b-engagement-inconnu",
@@ -1990,8 +2943,8 @@
     "montante",
     "descendante"
    ],
-   "sources": 13,
-   "corroboree": true,
+   "sources": 5,
+   "corroboree": false,
    "sourcesNonEvaluees": 0,
    "engagement": null,
    "consignes": 0,
@@ -1999,6 +2952,16 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
     {
      "code": "M",
      "grave": false,
@@ -2013,6 +2976,143 @@
      "code": "G",
      "grave": false,
      "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "solidor",
+   "nom": "Cale sous la tour Solidor (Saint-Malo)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "talut",
+   "nom": "Pointe du Talut (Belle-Île)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 5,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "tatihou",
+   "nom": "Saint-Vaast-la-Hougue : île Tatihou",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 16,
+   "corroboree": true,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": true,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": true,
+     "texte": "contrainte de marée connue sans fenêtre de sécurité : jamais présenté comme praticable"
     }
    ]
   },
@@ -2056,6 +3156,55 @@
    ]
   },
   {
+   "id": "tourchausey",
+   "nom": "Chausey : pointe de la Tour",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 8,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:lechasseursousmarin-com"
+    },
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
    "id": "varde",
    "nom": "Pointe de la Varde",
    "origine": "v3_researched",
@@ -2077,6 +3226,55 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
+    {
+     "code": "M",
+     "grave": false,
+     "texte": "aucune phase de marée documentée"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "engagement inconnu"
+    },
+    {
+     "code": "G",
+     "grave": false,
+     "texte": "accès selon la marée inconnu"
+    }
+   ]
+  },
+  {
+   "id": "vicomte",
+   "nom": "Pointe de la Vicomté (Dinard)",
+   "origine": "v3_researched",
+   "statut": "candidate",
+   "strate": "2b-engagement-inconnu",
+   "phasesDocumentees": [],
+   "phasesNonDocumentees": [
+    "haute",
+    "basse",
+    "montante",
+    "descendante"
+   ],
+   "sources": 6,
+   "corroboree": false,
+   "sourcesNonEvaluees": 0,
+   "engagement": null,
+   "consignes": 1,
+   "consignesSourcees": 1,
+   "contrainteMaree": false,
+   "fenetreSecurite": false,
+   "constats": [
+    {
+     "code": "P",
+     "grave": false,
+     "texte": "position jamais contrôlée par l'IGN"
+    },
+    {
+     "code": "S",
+     "grave": false,
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
+    },
     {
      "code": "M",
      "grave": false,
@@ -3125,33 +4323,28 @@
    ]
   },
   {
-   "id": "minou",
-   "nom": "Pointe du Petit Minou",
+   "id": "morgat",
+   "nom": "Pointe de Morgat",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
    "phasesDocumentees": [
-    "basse",
-    "descendante"
-   ],
-   "phasesNonDocumentees": [
     "haute",
     "montante"
    ],
-   "sources": 12,
-   "corroboree": false,
-   "sourcesNonEvaluees": 2,
+   "phasesNonDocumentees": [
+    "basse",
+    "descendante"
+   ],
+   "sources": 15,
+   "corroboree": true,
+   "sourcesNonEvaluees": 3,
    "engagement": 2,
    "consignes": 1,
    "consignesSourcees": 1,
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "S",
-     "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
-    },
     {
      "code": "G",
      "grave": false,
@@ -3160,8 +4353,8 @@
    ]
   },
   {
-   "id": "trepasses",
-   "nom": "Baie des Trépassés",
+   "id": "trezbellec",
+   "nom": "Plage de Trez Bellec",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
@@ -3176,16 +4369,16 @@
    "sources": 13,
    "corroboree": false,
    "sourcesNonEvaluees": 4,
-   "engagement": 2,
-   "consignes": 1,
-   "consignesSourcees": 1,
+   "engagement": 1,
+   "consignes": 0,
+   "consignesSourcees": 0,
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
     {
      "code": "S",
      "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:peche-rando-bar"
+     "texte": "corroboration insuffisante : 0 groupe d'indépendance halieutique (famille 1 à 4)"
     },
     {
      "code": "G",
@@ -3230,8 +4423,8 @@
    ]
   },
   {
-   "id": "primel",
-   "nom": "Pointe de Primel",
+   "id": "rospico",
+   "nom": "Pointe de Rospico",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
@@ -3243,9 +4436,9 @@
     "basse",
     "descendante"
    ],
-   "sources": 14,
+   "sources": 10,
    "corroboree": false,
-   "sourcesNonEvaluees": 4,
+   "sourcesNonEvaluees": 1,
    "engagement": 2,
    "consignes": 1,
    "consignesSourcees": 1,
@@ -3265,21 +4458,21 @@
    ]
   },
   {
-   "id": "trenaouret",
-   "nom": "Pointe de Trénaouret",
+   "id": "trevignon",
+   "nom": "Pointe de Trévignon",
    "origine": "v2_preserved",
    "statut": "a_verifier",
    "strate": "6-v2-autres",
    "phasesDocumentees": [
-    "montante",
-    "descendante"
+    "haute",
+    "montante"
    ],
    "phasesNonDocumentees": [
-    "haute",
-    "basse"
+    "basse",
+    "descendante"
    ],
-   "sources": 12,
-   "corroboree": false,
+   "sources": 14,
+   "corroboree": true,
    "sourcesNonEvaluees": 3,
    "engagement": 2,
    "consignes": 1,
@@ -3287,11 +4480,6 @@
    "contrainteMaree": false,
    "fenetreSecurite": false,
    "constats": [
-    {
-     "code": "S",
-     "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
-    },
     {
      "code": "G",
      "grave": false,
@@ -3331,46 +4519,6 @@
      "code": "G",
      "grave": false,
      "texte": "accès selon la marée inconnu"
-    }
-   ]
-  },
-  {
-   "id": "feunteunaod",
-   "nom": "Feunteun Aod",
-   "origine": "v2_preserved",
-   "statut": "a_verifier",
-   "strate": "6-v2-autres",
-   "phasesDocumentees": [
-    "montante",
-    "descendante"
-   ],
-   "phasesNonDocumentees": [
-    "haute",
-    "basse"
-   ],
-   "sources": 12,
-   "corroboree": false,
-   "sourcesNonEvaluees": 2,
-   "engagement": 2,
-   "consignes": 1,
-   "consignesSourcees": 1,
-   "contrainteMaree": false,
-   "fenetreSecurite": false,
-   "constats": [
-    {
-     "code": "S",
-     "grave": false,
-     "texte": "corroboration insuffisante : 1 groupe d'indépendance halieutique (famille 1 à 4) : editeur:mieuxpecher-com"
-    },
-    {
-     "code": "G",
-     "grave": false,
-     "texte": "accès selon la marée inconnu"
-    },
-    {
-     "code": "I",
-     "grave": false,
-     "texte": "site isolé (secours plus lents) : attention accrue"
     }
    ]
   }

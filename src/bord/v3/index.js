@@ -9,14 +9,16 @@
 /** @typedef {import("./types.js").Declencheurs} Declencheurs */
 /** @typedef {{ id: string, positionControlee?: boolean, accesConnu?: boolean }} SpotFiche */
 import { confiance, dimAccord, dimCouverture, dimDonnees, dimPreuvesPoste, dimPreuvesRegles, publier } from "./confiance.js";
-import { creneauxDuJour } from "./creneaux.js";
+import { creneauxGardes } from "./creneaux.js";
 import { favorabilite, forceBeaufort } from "./favorabilite.js";
-import { entreesFiche } from "./fiche.js";
+import { accesFermeLe, entreesFiche } from "./fiche.js";
 import { meteoCreneau } from "./meteo.js";
 import { EAU_CHAUDE_C } from "./parametres.js";
-import { securite } from "./securite.js";
+import { regleFermeture, regleHoule, reglePrevision, regleVent, regleVigilance, securite } from "./securite.js";
+import { msAtLocal } from "../../core/maree.js";
 
 export * from "./parametres.js";
+export { securiteHeure } from "./heure.js";
 export { classer } from "./classement.js";
 export { confiance, publier } from "./confiance.js";
 export { favorabilite, forceBeaufort, presence } from "./favorabilite.js";
@@ -28,9 +30,11 @@ export { securite, ETATS, NON_EVALUES, REGLES } from "./securite.js";
 /** @type {(x: unknown) => x is number} */
 const fini = (x) => typeof x === "number" && Number.isFinite(x);
 
+/** Âge de la donnée lue la plus ancienne : prévision ou mer, chacune a le sien (CT-34). @param {Creneau} c */
+const agePire = (c) => { const a = c.prevision?.ageMin; return fini(a) && fini(c.ageMerMin) ? Math.max(a, c.ageMerMin) : a; };
 /** Déclencheurs liés aux données (âge de la prévision, nombre de modèles). @param {Creneau} c */
 const declencheursDonnees = (c) => {
-  const age = c.prevision?.ageMin;
+  const age = agePire(c);
   return { prevision6a12h: fini(age) && age >= 360 && age <= 720, unSeulModele: !fini(c.accord?.ecartBeaufort) };
 };
 /** Déclencheurs liés à l'eau (eau chaude, maille lointaine, plancher de l'abri). @param {Creneau} c @param {Favorabilite} f */
@@ -40,11 +44,13 @@ const declencheursEau = (c, f) => ({
   plancherAbri: f.presence?.plancherAbri === true,
   regimeDeduit: c.regimeDeduit === true,
 });
+/** Ciel « sans nuages » pour la lune visible (AP-08) : moins de 20 % de ciel couvert (INFÉRÉ, seuil « Ciel clair » de l'écran) ; nuages inconnus : la lune compte. */
+const CIEL_CLAIR_PCT = 20;
 /** Déclencheurs liés aux règles (plage inférée, nuit d'hiver, lune, nuages, Cotentin au printemps). @param {Creneau} c @param {Favorabilite} f */
 const declencheursRegles = (c, f) => ({
   plageCoefInferee: f.criteres.some((x) => x.cle === "coef" && x.plageInferee === true),
   bonusNuitHiver: f.criteres.some((x) => x.cle === "lumiere" && x.bonusNuitHiver === true),
-  luneVisible: c.lumiere === "nuit" && c.luneVisible === true,
+  luneVisible: c.lumiere === "nuit" && c.luneVisible === true && !(fini(c.nebulositePct) && c.nebulositePct >= CIEL_CLAIR_PCT),
   cielCouvert: c.lumiere === "jour" && fini(c.nebulositePct) && c.nebulositePct > 80,
   cotentinPrintemps: c.cotentin === true && (c.mois === 3 || c.mois === 4 || c.mois === 5),
 });
@@ -62,7 +68,7 @@ export function evaluerCreneau(c) {
   const s = securite(c), f = favorabilite(c);
   const couverture = f.criteres.reduce((a, x) => a + (fini(x.pts) ? x.max : 0), 0) / 100;
   const dims = {
-    donnees: dimDonnees({ ageMin: c.prevision?.ageMin, joursAvant: c.joursAvant }),
+    donnees: dimDonnees({ ageMin: agePire(c), joursAvant: c.joursAvant }),
     couverture: dimCouverture(couverture),
     accord: dimAccord(c.accord || {}),
     preuvesRegles: dimPreuvesRegles(f.criteres),
@@ -126,19 +132,49 @@ export function resumeSpot(spot, evalues, { trajetMin = null, trajetVerifie = fa
  * Sans créneau : le spot va dans « à vérifier » avec la raison (« Fenêtre non déterminable », REC-09).
  * @param {import("./fiche.js").SpotV3} spot @param {string} dateISO
  * @param {{ registre: import("./creneaux.js").RegistrePorts, serie: import("./meteo.js").Serie | null, maintenantMs: number, joursAvant?: number,
- *   vigilance?: Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean }} o
+ *   vigilance?: Creneau["vigilance"], vigilanceDe?: (c: { debutMs: number, finMs: number }) => Creneau["vigilance"], trajetMin?: number | null, trajetVerifie?: boolean, accesFerme?: boolean, depuisMs?: number | null }} o
+ * `vigilanceDe` : vigilance de chaque créneau, jour par jour (CT-42) ; sinon `vigilance` vaut pour tous. `depuisMs` : seulement les créneaux en cours ou à venir à cet instant (Home : Félix, 17 déc. 2026, 13 h 47) ; `termine` : il y en avait, tous passés.
  */
 export function evaluerJournee(spot, dateISO, o) {
-  const { creneaux, raison } = creneauxDuJour(spot, dateISO, o.registre);
+  const jour = creneauxGardes(spot, dateISO, o.registre), depuis = o.depuisMs ?? -Infinity;
+  const creneaux = jour.creneaux.filter((c) => c.finMs > depuis), termine = creneaux.length === 0 && jour.creneaux.length > 0, raison = termine ? "plus aucun créneau aujourd'hui" : jour.raison;
   const fixes = entreesFiche(spot);
   const evalues = creneaux.map((c) => {
     const meteo = o.serie ? meteoCreneau(o.serie, c.debutMs, c.finMs, o.maintenantMs, forceBeaufort) : { prevision: { ageMin: null, couvreCreneau: false } };
-    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit,
-      consignesActives: spot.consignes, vigilance: o.vigilance, joursAvant: o.joursAvant ?? 0 };
-    return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, ev: evaluerCreneau(entree) };
+    const entree = { ...fixes, ...meteo, mois: c.mois, fenetre: c.priorite, coef: c.coef, lumiere: c.lumiere, nuit: c.nuit, pleineMer: c.pleineMer, luneVisible: c.luneVisible,
+      consignesActives: spot.consignes, vigilance: o.vigilanceDe ? o.vigilanceDe(c) : o.vigilance, joursAvant: o.joursAvant ?? 0 };
+    return { creneau: `${fmt(c.debutDec)}–${fmt(c.finDec)}`, raccourci: c.raccourci, debutMs: c.debutMs, finMs: c.finMs, debutDec: c.debutDec, finDec: c.finDec, ev: evaluerCreneau(entree) };
   });
-  const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true });
-  return { creneaux: evalues, resume: evalues.length ? resume : { ...resume, lacunes: [`Fenêtre non déterminable : ${raison}`] }, raison };
+  const resume = resumeSpot(spot, evalues, { trajetMin: o.trajetMin ?? null, trajetVerifie: o.trajetVerifie === true, accesFerme: o.accesFerme === true || accesFermeLe(spot, dateISO) });
+  // Sans fenêtre documentée (pas « toutes passées ») : la sécurité commune sur la journée entière (Félix, 24 déc. 2026).
+  const journee = jour.creneaux.length ? null : dangerJournee(spot, dateISO, o);
+  if (evalues.length) return { creneaux: evalues, resume, raison, termine, journee };
+  const prudence = journee && journee.ev.securite.etat !== "DANGER" && journee.ev.securite.etat !== "BLOCKED" ? journee.ev.securite.raisons.filter((r) => r.etat === "CAUTION" && !r.inconnue).map((r) => r.texte) : [];
+  return { creneaux: evalues, resume: { ...resume, ...(journee ? { securite: journee.ev.securite.etat } : {}), lacunes: [`Fenêtre non déterminable : ${raison}`, ...prudence] }, raison, termine, journee };
+}
+
+/** Règles de sécurité communes à tous les spots, lisibles sans créneau : fermeture, vent et rafales, âge de la prévision, houle, vigilance. */
+const REGLES_JOURNEE = [regleFermeture, regleVent, reglePrevision, regleHoule, regleVigilance];
+
+/**
+ * Spot sans créneau (aucune fenêtre de marée documentée) : les règles de sécurité communes lues sur la journée entière, de minuit à minuit à
+ * Paris (Félix, 24 déc. 2026, vers 10 h 40). Un danger avéré rend le spot « Non recommandé », avec sa raison ; une condition de prudence (force 5,
+ * vigilance jaune) est dite parmi ses raisons « à vérifier ». Sa Favorabilité reste « Fenêtre non déterminable » ; aucune règle n'est assouplie.
+ * null : pas de météo, ou rien de connu contre lui sur la journée.
+ * @param {import("./fiche.js").SpotV3} spot @param {string} dateISO
+ * @param {{ serie: import("./meteo.js").Serie | null, maintenantMs: number, vigilance?: Creneau["vigilance"], vigilanceDe?: (c: { debutMs: number, finMs: number }) => Creneau["vigilance"] }} o
+ * @returns {CreneauEvalue | null}
+ */
+export function dangerJournee(spot, dateISO, o) {
+  if (!o.serie) return null;
+  const debutMs = msAtLocal(dateISO, 0), finMs = msAtLocal(dateISO, 24), jour = { debutMs, finMs };
+  const s = securite({ ...entreesFiche(spot), ...meteoCreneau(o.serie, debutMs, finMs, o.maintenantMs, forceBeaufort), vigilance: o.vigilanceDe ? o.vigilanceDe(jour) : o.vigilance }, REGLES_JOURNEE);
+  // Un danger avéré, ou une condition qui appelle la prudence (force 5, vigilance jaune : relecture séparée) : dite, jamais tue. Une donnée inconnue seule ne change rien.
+  const dit = s.etat === "DANGER" || s.etat === "BLOCKED" || s.raisons.some((r) => r.etat === "CAUTION" && !r.inconnue);
+  if (!dit) return null;
+  const etat = s.etat; // le pire l'emporte : une inconnue (INSUFFICIENT_DATA) reste au-dessus de la prudence (relecture séparée)
+  return /** @type {CreneauEvalue} */ (/** @type {unknown} */ ({ creneau: "journée", journee: true, debutMs, finMs, debutDec: 0, finDec: 24, raccourci: false,
+    ev: { securite: { ...s, etat }, favorabilite: null, confiance: null, affichage: etat === "DANGER" || etat === "BLOCKED" ? "non recommandé" : "aucune" } }));
 }
 
 /** Heure décimale en « HH:MM » (heure de Paris, au-delà de 24 h ramenée sur le jour suivant). @param {number} dec */

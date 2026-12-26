@@ -1,6 +1,7 @@
 // Phase 10 V3 — services communs : position (src/core/position) et routage IGN (src/core/routage). Tests du catalogue
 // docs/specifications-v3/07-ACCEPTATION-ET-TESTS.md § 6 (T-POS-01 à 03, T-RTE-01 à 04), sans réseau : le client IGN est
 // éprouvé avec un faux `fetch` (délais, nouvel essai, Retry-After, quota, annulation). Usage : node tests/services-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,13 +11,18 @@ import * as IGN from "../src/core/routage/ign.js";
 import * as OM from "../src/core/meteo/openmeteo.js";
 import * as VG from "../src/core/meteo/vigilance.js";
 import * as RELAIS from "../scripts/relais-vigilance/worker.mjs";
-import { securite, regleVigilance } from "../src/bord/v3/securite.js";
-import { vigilance as texteVigilance } from "../src/app/presentation/index.js";
-import { meteoCreneau, serieOpenMeteo, forceBeaufort } from "../src/bord/v3/index.js";
+import { reglePrevision, regleVigilance, securite } from "../src/bord/v3/securite.js";
+import { noeuds, vigilance as texteVigilance } from "../src/app/presentation/index.js";
+import { evaluerJournee, forceBeaufort, lireFiche, meteoCreneau, serieOpenMeteo } from "../src/bord/v3/index.js";
+import { dimDonnees } from "../src/bord/v3/confiance.js";
+import { creneauxDuJour } from "../src/bord/v3/creneaux.js";
+import { jourHeure } from "../src/app/v3/meteo-donnees.js";
+import * as PR from "../src/app/v3/positions.js";
+import { communeDe } from "../src/app/v3/services.js";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const N = Date.UTC(2026, 11, 10, 8);
 
 // ——— Position ———
@@ -151,6 +157,8 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("cache d'1 h : aucun appel avant l'heure", s2.appels.length === 0);
   await OM.lireMeteo(pts, { fetch: s2.f, maintenantMs: N + 61 * 6e4, cache: c, attendre: async () => {} });
   t("cache d'1 h : relu après l'heure", s2.appels.length === 6);
+  const s3 = faux(); await OM.lireMeteo(pts, { fetch: s3.f, maintenantMs: N + 61 * 6e4 + 52 * 6e4, cache: c, margeMs: 10 * 6e4, attendre: async () => {} });
+  t("OFF-03 : relecture avec une marge : ce qui serait périmé dans les 10 minutes est relu avec le reste, tous les spots gardent le même âge (CT-07)", s3.appels.length === 6);
   const deux = await OM.lireMeteo([{ id: "a", lat: 48.301, lon: -4.5 }, { id: "b", lat: 48.302, lon: -4.5 }], { fetch: faux().f, maintenantMs: N });
   t("points de la même maille (0,01°) : une seule demande", deux.appels === 2 && deux.parId.a && deux.parId.b);
   const s4 = faux([503]);
@@ -167,6 +175,36 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("PT9-01 : au-delà de 12 h, plus de météo (le moteur met la sécurité « à vérifier »)", r7.parId.s0 === null);
   const r8 = await OM.lireMeteo(pts.slice(0, 1), { fetch: faux([], { sansArome: true }).f, maintenantMs: N });
   t("AP-04 : AROME absent → ECMWF en principal, sans second, source écrite", r8.parId.s0?.secours === true && r8.parId.s0.second === null && r8.parId.s0.source === "Open-Meteo (ECMWF)" && r8.parId.s0.principal?.hourly.wind_speed_10m[0] === 6);
+  // CT-34 : chaque source garde son âge ; une panne de la seule houle n'efface pas la houle connue.
+  const mer = (h) => async (u) => ({ status: h === null && u.includes("/marine") ? 503 : 200, json: async () => { const la = coords(u, "latitude")[0], lo = coords(u, "longitude")[0]; if (!u.includes("/marine")) return point(la, lo); const r = mar(la, lo); r.hourly.wave_height = plat(h); return r; } });
+  const c9 = OM.cacheMemoire(), un = pts.slice(0, 1), lire9 = async (h, min) => { const vus = []; const f = mer(h), r = await OM.lireMeteo(un, { fetch: (u) => { vus.push(u); return f(u); }, maintenantMs: N + min * 6e4, cache: c9, attendre: async () => {} }); return { p: r.parId.s0, vus, erreurs: r.erreurs }; };
+  await lire9(3.5, 0); const p1 = await lire9(null, 61), p2 = await lire9(2, 66), p3 = await lire9(2, 70);
+  t("06 § 3, OFF-03 : houle en panne, prévision reçue : les 3,5 m lus une heure avant restent, avec leur propre heure (CT-34)", p1.p.marine?.hourly.wave_height[0] === 3.5 && p1.p.marineLe === N && p1.p.recupereLe === N + 61 * 6e4 && p1.erreurs.length === 1);
+  t("06 § 3 : houle revenue : redemandée seule à la lecture suivante, sans attendre l'heure, puis plus avant une heure (CT-34)", p2.vus.length === 1 && p2.vus[0].includes("/marine") && p2.p.marine.hourly.wave_height[0] === 2 && p2.p.marineLe === N + 66 * 6e4 && p3.vus.length === 0);
+  const p4 = await lire9(null, 66 + 700), p5 = await lire9(null, 66 + 721);
+  t("PT9-01 : une houle de plus de 12 h redevient inconnue, même avec une prévision fraîche (CT-34)", p4.p.marine !== null && p5.p !== null && p5.p.marine === null && p5.p.marineLe === null);
+  const serieMer = (marineLe) => meteoCreneau(serieOpenMeteo({ principal: p1.p.principal, second: p1.p.second, marine: p1.p.marine, poste: { lat: 47, lon: -4 }, recupereLe: N + 20 * 36e5, marineLe }), N + 21 * 36e5, N + 22 * 36e5, N + 20 * 36e5, forceBeaufort);
+  t("PT9-01 : l'écran resté ouvert : le moteur relit l'âge de la houle, pas seulement celui de la prévision (CT-34)", serieMer(N).houleConnue === false && serieMer(N + 10 * 36e5).houleConnue === true);
+  // Réponses partielles : la température de l'eau sans la houle, les nuages sans le vent, n'effacent pas un danger connu (CT-34).
+  const ca = OM.cacheMemoire(), part = async (o, min) => { const vus = [], r = await OM.lireMeteo(un, { maintenantMs: N + min * 6e4, cache: ca, attendre: async () => {}, fetch: async (u) => { vus.push(u); const la = coords(u, "latitude")[0], lo = coords(u, "longitude")[0], m = u.includes("/marine"), q = m ? mar(la, lo) : point(la, lo);
+    if (m) q.hourly.wave_height = o.houle === undefined ? plat(null) : plat(o.houle); else for (const k of Object.keys(q.hourly)) if (/wind/.test(k)) q.hourly[k] = /gusts/.test(k) && o.rafale ? plat(o.rafale) : o.rafale ? q.hourly[k] : plat(null); return { status: 200, json: async () => q }; } }); return { p: r.parId.s0, vus }; };
+  await part({ houle: 3.5, rafale: 20 }, 0); const q1 = await part({}, 61), q2 = await part({ houle: 1, rafale: 5 }, 66);
+  t("06 § 3, SEC-01 : réponse sans houle (eau seule) et sans vent (nuages seuls) : 3,5 m et 20 m/s restent, avec leur âge, et tout est redemandé ensuite (CT-34)", q1.p.marine.hourly.wave_height[0] === 3.5 && q1.p.marineLe === N && q1.p.marine.hourly.sea_surface_temperature[0] === 11.5 && q1.p.principal.hourly.wind_gusts_10m[0] === 20 && q1.p.recupereLe === N
+    && q2.vus.length === 2 && q2.p.marine.hourly.wave_height[0] === 1 && q2.p.marineLe === N + 66 * 6e4 && q2.p.principal.hourly.wind_gusts_10m[0] === 5);
+  // CT-58 : chaque réponse a une heure vide là où l'ancienne série avait une valeur : chaque heure garde son âge, la série reçue rajeunit, et au-delà de 12 h
+  // seule l'heure trop vieille redevient inconnue, jamais toute la houle.
+  const trou = async (/** @type {string} */ u) => ({ status: 200, json: async () => { const la = coords(u, "latitude")[0], lo = coords(u, "longitude")[0]; if (!u.includes("/marine")) return point(la, lo); const q = mar(la, lo); q.hourly.wave_height = plat(2).map((x, i) => (i === 30 ? null : x)); return q; } });
+  const ct = OM.cacheMemoire(); await OM.lireMeteo(un, { fetch: mer(3.5), maintenantMs: N, cache: ct }); const lus = {};
+  for (const min of [61, 180, 360, 540, 720, 780]) lus[min] = (await OM.lireMeteo(un, { fetch: trou, maintenantMs: N + min * 6e4, cache: ct, attendre: async () => {} })).parId.s0;
+  t("06 § 3, OFF-03 : houle à trous : l'heure comblée garde son âge (la plus vieille dite), les heures reçues sont les nouvelles (CT-58)", lus[61].marine?.hourly.wave_height[20] === 2 && lus[61].marine.hourly.wave_height[30] === 3.5 && lus[61].marineLe === N, JSON.stringify(lus[61]?.marineLe));
+  t("06 § 3, OFF-03, PT9-01 : houle à trous, 13 h plus tard : la houle reçue reste connue et rajeunit ; seule l'heure de plus de 12 h redevient inconnue (CT-58)", lus[780].marine !== null && lus[780].marine.hourly.wave_height[20] === 2 && lus[780].marine.hourly.wave_height[30] === null && lus[780].marineLe === N + 780 * 6e4, JSON.stringify([lus[780]?.marineLe, lus[780]?.marine?.hourly.wave_height[30]]));
+  const cv = OM.cacheMemoire(); await OM.lireMeteo(un, { fetch: mer(3.5), maintenantMs: N, cache: cv }); { const e = cv.get(OM.cle(un[0])); delete e.v.marineLe; delete e.v.marineVueLe; } let relues = 0;
+  for (const min of [61, 66]) await OM.lireMeteo(un, { fetch: (u) => { if (u.includes("/marine")) relues++; return mer(null)(u); }, maintenantMs: N + min * 6e4, cache: cv, attendre: async () => {} });
+  t("06 § 3 : cache d'une version d'avant : la houle en panne est redemandée à chaque lecture (CT-34)", relues === 4, String(relues));
+  const rv = await OM.lireVent(un, { fetch: async () => { const r = point(47, -4); for (const k of Object.keys(r.hourly)) if (/speed|direction/.test(k)) r.hourly[k] = plat(null); r.hourly.wind_gusts_10m_meteofrance_seamless = plat(20); return { status: 200, json: async () => r }; }, maintenantMs: N });
+  t("MET-03 : nappe de vent : aucune heure complète, une rafale de 20 m/s reçue : lue pour l'avertissement, aucune flèche inventée (CT-32)", rv.parId.s0.rafales[0] === 20 && rv.parId.s0.vent[0] === null && rv.parId.s0.dir[0] === null && rv.parId.s0.modele[0] === null);
+  const r10 = await OM.lireVent(un, { fetch: async (u) => { const r = point(47, -4); r.hourly.wind_gusts_10m_meteofrance_seamless = plat(20); r.hourly.wind_direction_10m_meteofrance_seamless = plat(null); return { status: 200, json: async () => r }; }, maintenantMs: N });
+  t("MET-03, SEC-01 : nappe de vent : la rafale d'AROME reste lue quand sa direction manque, les deux modèles nommés (CT-32)", r10.parId.s0.rafales[0] === 20 && r10.parId.s0.vent[0] === 6 && r10.parId.s0.modele[0] === "Open-Meteo (AROME et ECMWF)");
   const v = OM.validerPoint({ latitude: 48, longitude: -4, hourly: { time: [H0, H0 + 3600], wind_speed_10m: [5, 400], wave_height: [-1, 2] } }, ["wind_speed_10m", "wave_height"]);
   t("validation : valeur hors bornes → inconnue (null), jamais une valeur par défaut", v.hourly.wind_speed_10m.join() === "5," && v.hourly.wave_height.join() === ",2");
   t("validation : heures en désordre → réponse refusée", OM.validerPoint({ latitude: 48, longitude: -4, hourly: { time: [H0 + 3600, H0], wind_speed_10m: [1, 2] } }, ["wind_speed_10m"]) === null);
@@ -176,12 +214,21 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("DAT-02 : la sortie de l'adaptateur nourrit le moteur sans conversion (vent 5 m/s, houle 0,8 m, accord des modèles)", mc.ventMs === 5 && Array.isArray(mc.houleM) && mc.houleM[0] === 0.8 && mc.accord?.ecartBeaufort != null, JSON.stringify(mc).slice(0, 200));
 }
 
+// Contrôle n° 2 du 17 déc. 2026 : vigilance des jours que touche un créneau (CT-42).
+{
+  const carte = (jour, n) => ({ source: "Météo-France", produiteLe: new Date(N - 36e5).toISOString(), jour, departements: { 29: { vent: n, vagues: 1 } } }), sp = { lat: 48.4, lon: -4.5 }, H = (j, h) => Date.UTC(2026, 11, j, h);
+  const lu = (n, c) => VG.vigilanceCreneau(carte("2026-12-10", n), sp, N, c), soir = { debutMs: H(10, 21), finMs: H(11, 2) }, demain = { debutMs: H(11, 5), finMs: H(11, 8) }, jour = { debutMs: H(10, 10), finMs: H(10, 13) };
+  t("SEC-03, SEC-01 : créneau de demain qui commence ce soir : la vigilance orange de ce soir compte (CT-42)", lu(3, soir).couleur === "orange" && lu(3, soir).lue === true && lu(3, jour).couleur === "orange" && lu(3, demain).lue === false);
+  t("SEC-03 : vigilance jaune ce soir, celle de demain pas lue : la jaune compte et le rappel à consulter demeure (CT-42)", lu(2, soir).couleur === "jaune" && lu(2, soir).partielle === true && securite({ vigilance: lu(2, soir) }).rappelVigilance !== null && securite({ vigilance: lu(2, jour) }).rappelVigilance === null);
+  t("SEC-02, SEC-03 : vigilance verte ce soir, celle de demain pas encore lue : « non lue », jamais verte (CT-42)", lu(1, soir).lue === false && lu(1, jour).couleur === "verte" && VG.vigilanceCreneau(null, sp, N, jour).lue === false);
+}
+
 // PF-23, SEC-03, T-SEC-02, T-SRV-02 : vigilance Météo-France par le relais qui garde la clé.
 {
   const MF = (vent29, vagues29, vent22 = 1) => ({ product: { update_time: "2026-12-10T06:00:00Z", periods: [{ echeance: "J", timelaps: { domain_ids: [
     { domain_id: "29", phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: vent29 }, { phenomenon_id: "4", phenomenon_max_color_id: 4 }] },
     { domain_id: "2910", phenomenon_items: [{ phenomenon_id: "9", phenomenon_max_color_id: vagues29 }] },
-    ...["22", "35", "50", "56"].map((d) => ({ domain_id: d, phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: d === "22" ? vent22 : 1 }] })),
+    ...["22", "35", "50", "56"].map((d) => ({ domain_id: d, phenomenon_items: [{ phenomenon_id: "1", phenomenon_max_color_id: d === "22" ? vent22 : 1 }, { phenomenon_id: "9", phenomenon_max_color_id: 1 }] })),
   ] } }] } });
   const carte = VG.normaliserMeteoFrance(MF(2, 3), N);
   t("PF-23 : réponse de Météo-France réduite par département (vent violent, vagues-submersion de la bande côtière)", carte?.departements["29"]?.vent === 2 && carte.departements["29"].vagues === 3 && carte.departements["22"].vent === 1, JSON.stringify(carte));
@@ -201,6 +248,10 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("PF-23 : spot à la limite → la couleur la plus forte des deux départements", VG.vigilanceDe(c2, { lat: 48.69, lon: -3.647 }, N).couleur === "orange" && VG.vigilanceDe(c2, morgat, N).couleur === "verte");
   const partiel = { ...carte, departements: { "29": carte.departements["29"] } };
   t("T-SRV-02 : un département absent de la carte → « non lue », jamais « aucune vigilance »", VG.vigilanceDe(partiel, laita, N).lue === false && /non lue/.test(texteVigilance(VG.vigilanceDe(partiel, laita, N))));
+  const sansVagues = MF(2, 3); sansVagues.product.periods[0].timelaps.domain_ids.splice(1, 1);
+  t("T-SRV-02 : phénomène « vagues-submersion » absent de la réponse → « non lue », jamais compté vert (CT-21)", VG.vigilanceDe(VG.normaliserMeteoFrance(sansVagues, N), morgat, N).lue === false && VG.vigilanceDe(VG.normaliserMeteoFrance(sansVagues, N), { lat: 48.669, lon: -2.284 }, N).lue === true);
+  t("T-SRV-02 : la carte du jour ne vaut ni pour demain ni pour les 7 jours (CT-21)", VG.vigilanceDe(carte, morgat, N, "2026-12-10").lue === true && VG.vigilanceDe(carte, morgat, N, "2026-12-11").lue === false && VG.vigilanceDe(carte, morgat, N, "2026-12-15").lue === false);
+  t("T-SRV-02 : après minuit à Paris, la carte de la veille n'est plus lue", VG.vigilanceDe(carte, morgat, Date.parse("2026-12-10T23:30:00Z")).lue === false);
   t("T-SRV-02 : carte trop vieille → « non lue »", VG.vigilanceDe(carte, morgat, N + 25 * 36e5).lue === false);
   const sec = (v) => regleVigilance({ vigilance: v })[0]?.etat ?? "rien";
   t("T-SEC-02 : orange, rouge → DANGER ; jaune → CAUTION ; verte → rien ; non lue → rappel affiché", sec({ lue: true, couleur: "orange" }) === "DANGER" && sec({ lue: true, couleur: "rouge" }) === "DANGER"
@@ -214,7 +265,7 @@ const N = Date.UTC(2026, 11, 10, 8);
   const r1 = await VG.lireVigilance({ fetch: cpt, relais: "https://relais.example/vigilance", maintenantMs: N, cache: cacheV });
   const r2 = await VG.lireVigilance({ fetch: cpt, relais: "https://relais.example/vigilance", maintenantMs: N + 30 * 6e4, cache: cacheV });
   t("PF-23 : relais lu, réponse validée, cache d'1 h (un seul appel en 30 min)", r1.ok && r2.ok && appels === 1 && r1.value.departements["29"].vagues === 3);
-  const r3 = await VG.lireVigilance({ fetch: rep(200, { source: "Météo-France", produiteLe: "2026-12-10T06:00:00Z", departements: { "29": { vent: 7, vagues: 1 } } }), relais: "https://r.example/", maintenantMs: N });
+  const r3 = await VG.lireVigilance({ fetch: rep(200, { source: "Météo-France", produiteLe: "2026-12-10T06:00:00Z", jour: "2026-12-10", departements: { "29": { vent: 7, vagues: 1 } } }), relais: "https://r.example/", maintenantMs: N });
   t("T-SRV-02 : réponse du relais hors bornes → refusée", !r3.ok && r3.error.code === "SERVICE_REPONSE_INVALIDE");
   const r4 = await VG.lireVigilance({ fetch: rep(503, {}), relais: "https://r.example/", maintenantMs: N });
   const r5 = await VG.lireVigilance({ fetch: (_u, i) => new Promise((_r, rej) => i.signal.addEventListener("abort", () => rej(new Error("abort")))), relais: "https://r.example/", maintenantMs: N, delaiMs: 20 });
@@ -237,6 +288,106 @@ const N = Date.UTC(2026, 11, 10, 8);
   t("PF-23 : relais sans clé → 503, aucun appel", (await RELAIS.traiter(new Request("https://relais.example/vigilance"), {}, { fetch: fMF, cache: null })).status === 503);
   const src = fs.readFileSync(path.join(racine, "scripts/relais-vigilance/worker.mjs"), "utf8") + fs.readFileSync(path.join(racine, "src/core/meteo/vigilance.js"), "utf8");
   t("PF-23 : aucune clé de Météo-France écrite dans le code (secret du relais seulement)", !/apikey\s*[:=]\s*["'][A-Za-z0-9]/.test(src) && /env\.MF_API_KEY/.test(src));
+}
+
+// ——— Îles sans pont : la traversée n'est jamais comptée comme de la route (couverture des spots, point 4 ; RTE-01, RTE-02) ———
+{
+  const F = fs.readdirSync(path.join(racine, "data/spots/fiches")).map((f) => lireFiche(JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches", f), "utf8")))), surIle = F.filter((s) => R.ileDe(s)).map((s) => s.id).sort();
+  t("RTE-01 : spots sur une île sans pont : Groix, Belle-Île et Chausey seulement ; Callot, Tatihou, l'Arcouest et Port-Blanc sont joints à pied ou par la route", surIle.join() === "arzic,bangor,chatsgroix,croixgroix,poulains,talut,tourchausey", surIle.join());
+  const g = F.find((s) => s.id === "chatsgroix"), lorient = { lat: 47.7483, lon: -3.3702 }, port = { lat: 47.6436, lon: -3.4463 }, sp = { id: g.id, poste: { lat: g.lat, lon: g.lon } };
+  const loin = R.trajet(sp, lorient, { itineraireMin: 55 }), la = R.trajet(sp, port, { itineraireMin: 12 });
+  t("RTE-01, RTE-02 : Groix depuis Lorient : aucun temps de route, même si le service en donne un ; depuis l'île, le temps normal", loin.minutes === null && loin.statut === "inconnu" && /traversée vers ou depuis Groix, non comptée/.test(R.texteTrajet(loin)) && la.minutes === 12 && la.statut === "verifie");
+  t("RTE-01 : depuis l'île, un spot du continent n'a pas non plus de temps de route", R.trajet({ id: "x", poste: lorient }, port).minutes === null && R.traversee(lorient, { lat: 48.39, lon: -4.49 }) === null);
+}
+
+// ——— T-DON-01 : âge, heure de Paris, unités (06 § 2, 04 § 7) ———
+const FICHE_T = lireFiche(JSON.parse(fs.readFileSync(path.join(racine, "data/spots/fiches/aberbenoit.json"), "utf8")));
+const heuresT = Array.from({ length: 48 }, (_, i) => Date.UTC(2026, 11, 10, 0) / 1000 + i * 3600), platT = (/** @type {number} */ v) => heuresT.map(() => v);
+const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
+  principal: { latitude: FICHE_T.lat, longitude: FICHE_T.lon, hourly: { time: heuresT, wind_speed_10m: platT(5.4), wind_gusts_10m: platT(8), wind_direction_10m: platT(315), cloud_cover: platT(30) } },
+  second: { latitude: FICHE_T.lat, longitude: FICHE_T.lon, hourly: { time: heuresT, wind_speed_10m: platT(5.4), wind_gusts_10m: platT(8), wind_direction_10m: platT(315) } },
+  marine: { latitude: FICHE_T.lat, longitude: FICHE_T.lon, hourly: { time: heuresT, wave_height: platT(0.5), sea_surface_temperature: platT(11) } } });
+{
+  const d = Date.UTC(2026, 11, 10, 9), c = meteoCreneau(serieT, d, d + 36e5, N, forceBeaufort);
+  t("T-DON-01 : âge = maintenant − heure de récupération, en minutes", c.prevision.ageMin === 47);
+  const sansAge = meteoCreneau({ ...serieT, recupereLe: NaN }, d, d + 36e5, N, forceBeaufort);
+  t("T-DON-01 : âge inconnu → dimension « données » de la Confiance à 0, sécurité jamais sans alerte", dimDonnees({ ageMin: sansAge.prevision.ageMin, joursAvant: 0 }) === 0 && dimDonnees({ joursAvant: 0 }) === 0 && dimDonnees({ ageMin: 47, joursAvant: 0 }) === 100
+    && reglePrevision(sansAge).some((r) => r.etat === "INSUFFICIENT_DATA" || r.etat === "CAUTION") && securite(sansAge).etat !== "SAFE");
+  const nuit = Date.UTC(2026, 11, 31, 23, 30), ete = Date.UTC(2026, 6, 31, 22, 30);
+  t("T-DON-01 : journée et mois à l'heure de Paris : 23 h 30 UTC le 31 décembre = 1er janvier ; 22 h 30 UTC le 31 juillet = 1er août", jourHeure(nuit).jour === "2027-01-01" && jourHeure(ete).jour === "2026-08-01");
+  const reg = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8"));
+  const cj = creneauxDuJour(FICHE_T, jourHeure(nuit).jour, reg).creneaux, cj2 = creneauxDuJour(FICHE_T, jourHeure(ete).jour, reg).creneaux;
+  t("T-DON-01 : le moteur reçoit le mois de Paris (janvier, août), jamais celui d'UTC", cj.length > 0 && cj2.length > 0 && cj.every((x) => x.mois === 1) && cj2.every((x) => x.mois === 8));
+  t("T-DON-01 : vent comparé en m/s aux bornes de Beaufort (5,4 : force 3 ; 5,5 : force 4 ; 10,8 : force 6), nœuds à l'affichage seulement", forceBeaufort(5.4) === 3 && forceBeaufort(5.5) === 4 && forceBeaufort(10.7) === 5 && forceBeaufort(10.8) === 6
+    && noeuds(5.4) === 10 && !fs.readdirSync(path.join(racine, "src/bord/v3")).filter((f) => f.endsWith(".js")).some((f) => /1\.94\d*|0\.514/.test(fs.readFileSync(path.join(racine, "src/bord/v3", f), "utf8"))));
+}
+
+// ——— T-DON-02 (DAT-02) : un autre fournisseur au même contrat, sans toucher au moteur ———
+{
+  // Simulateur d'un fournisseur fictif : liste d'objets par heure, vent en km/h, vagues en cm ; son adaptateur rend le même contrat (Serie).
+  const brut = heuresT.map((s) => ({ quand: new Date(s * 1000).toISOString(), ventKmh: 5.4 * 3.6, rafalesKmh: 8 * 3.6, cap: 315, ciel: 0.3, vaguesCm: 50, eau: 11 }));
+  const r1 = (/** @type {number} */ x) => Math.round(x * 1e6) / 1e6, v = { vent: brut.map((b) => r1(b.ventKmh / 3.6)), rafales: brut.map((b) => r1(b.rafalesKmh / 3.6)), dir: brut.map((b) => b.cap) };
+  const adapte = { t: brut.map((b) => Date.parse(b.quand) / 1000), principal: { ...v, nuages: brut.map((b) => b.ciel * 100) }, second: v, vague: brut.map((b) => b.vaguesCm / 100), sst: brut.map((b) => b.eau), marineKm: 0, sstKm: 0, recupereLe: N - 47 * 6e4 };
+  const reg = JSON.parse(fs.readFileSync(path.join(racine, "data/maree/ports.json"), "utf8")), o = { registre: reg, maintenantMs: N, vigilance: { lue: false }, trajetMin: 20, trajetVerifie: true };
+  const a = evaluerJournee(FICHE_T, "2026-12-10", { ...o, serie: serieT }), b = evaluerJournee(FICHE_T, "2026-12-10", { ...o, serie: adapte });
+  t("T-DON-02 : un simulateur au même contrat donne exactement les mêmes notes, la même sécurité et la même Confiance", a.creneaux.length > 0 && a.creneaux.some((c) => c.ev.favorabilite.bas != null) && JSON.stringify(a) === JSON.stringify(b));
+  const moteur = fs.readdirSync(path.join(racine, "src/bord/v3")).filter((f) => f.endsWith(".js")).flatMap((f) => (fs.readFileSync(path.join(racine, "src/bord/v3", f), "utf8").match(/open-meteo\.com|geopf\.fr|meteofrance\.(?:fr|com)|\bfetch\b|XMLHttpRequest/g) ?? []).map((x) => `${f} ${x}`));
+  t("T-DON-02 : le moteur n'appelle aucun fournisseur (aucune adresse de service, aucun appel réseau)", moteur.length === 0, moteur.join(" ; "));
+  const fx = async (/** @type {string} */ u) => ({ status: 200, headers: { get: () => null }, json: async () => { const q = new URL(u).searchParams; return /marine/.test(u) ? { latitude: +q.get("latitude"), longitude: +q.get("longitude"), hourly: { time: heuresT, wave_height: platT(0.5), sea_surface_temperature: platT(11) } }
+    : { latitude: +q.get("latitude"), longitude: +q.get("longitude"), hourly: { time: heuresT, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 5], ["wind_gusts_10m", 8], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, x]) => [`${k}_${m}`, platT(/** @type {number} */ (x))]))) } }; } });
+  const lu = await OM.lireMeteo([{ id: "x", lat: FICHE_T.lat, lon: FICHE_T.lon }], { fetch: fx, maintenantMs: N });
+  t("T-DON-02 : chaque adaptateur nomme son fournisseur (Open-Meteo, IGN, Météo-France)", /Open-Meteo/.test(lu.parId.x?.source ?? "") && R.trajet({ id: "x", poste: FICHE_T }, { lat: 48.5, lon: -4.6 }, { itineraireMin: 12 }).fournisseur === "IGN"
+    && VG.validerCarte({ source: "Météo-France", produiteLe: new Date(N).toISOString(), jour: "2026-12-10", departements: { 29: { vent: 1, vagues: 1 } } })?.source === "Météo-France", JSON.stringify(lu.erreurs ?? lu));
+}
+
+// Nom du lieu et dernières positions manuelles (UX-V3 § 5, points 2 et 4 ; C-21 ; 06 § 4).
+{
+  const m = new Map(), s = { getItem: (/** @type {string} */ k) => m.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => void m.set(k, v), removeItem: (/** @type {string} */ k) => void m.delete(k) };
+  PR.garderPosition({ label: "Ma position", lat: 48.39041, lon: -4.48612, source: "DEVICE" }, s);
+  t("PRV-01, C-21 : une position du téléphone n'est jamais gardée", m.size === 0);
+  for (const [label, lat] of /** @type {[string, number][]} */ ([["A", 48.12345], ["B", 48.2], ["C", 48.3], ["D", 48.4], ["B", 48.2]])) PR.garderPosition({ label, lat, lon: -4.48612, source: "MANUAL" }, s);
+  const l = PR.lirePositions(s);
+  t("C-21 : trois positions manuelles au plus, la dernière d'abord, sans doublon, arrondies à 100 m", l.map((x) => x.label).join("") === "BDC" && l.every((x) => P.cleCache(x).split(",").every((v, i) => Math.abs(Number(v) - [x.lat, x.lon][i]) < 2e-4)) && !JSON.stringify(l).includes("4.48612"), JSON.stringify(l));
+  PR.garderPosition({ label: "Épingle", lat: 48.5, lon: -4.5, source: "MANUAL" }, s); PR.garderPosition({ label: "Landerneau, épingle", lat: 48.5, lon: -4.5, source: "MANUAL" }, s);
+  t("C-21 : une épingle nommée ensuite remplace l'épingle sans nom", PR.lirePositions(s).map((x) => x.label).join("|") === "Landerneau, épingle|B|D");
+  s.setItem(PR.CLE_POSITIONS, '[{"label":"X","lat":"48"},null,{"label":"Y","lat":48,"lon":-4}]'); t("C-21 : entrée illisible ignorée", PR.lirePositions(s).length === 1); s.setItem(PR.CLE_POSITIONS, "{"); t("C-21 : stockage illisible ou refusé : aucune position, aucune erreur", PR.lirePositions(s).length === 0 && PR.lirePositions(null).length === 0);
+  PR.effacerPositions(s); t("PRV-04, C-21 : effacement", m.size === 0);
+  const vu = /** @type {string[]} */ ([]), rep = (/** @type {number} */ status, /** @type {any} */ j) => async (/** @type {string} */ u) => { vu.push(u); return { status, headers: { get: () => null }, json: async () => j }; };
+  const nom = await communeDe({ lat: 48.39041, lon: -4.48612 }, { fetch: rep(200, { features: [{ properties: { city: "Brest" } }] }) });
+  t("C-21 : commune demandée à la Géoplateforme pour la position arrondie à 100 m seulement", nom === "Brest" && vu[0].startsWith("https://data.geopf.fr/geocodage/reverse?") && !/48\.39041|4\.48612/.test(vu[0]), vu[0]);
+  t("C-21 : sans commune ou service en échec, aucun nom inventé", await communeDe({ lat: 48, lon: -4 }, { fetch: rep(200, { features: [] }) }) === null && await communeDe({ lat: 48, lon: -4 }, { fetch: rep(404, {}) }) === null);
+}
+
+// ——— Relecture du 17 déc. 2026 : heures demandées, itinéraires manquants, mise à jour sans perte, position du téléphone jamais gardée ———
+{
+  const u = OM.url.prevision([{ lat: 48.5, lon: -4.5 }]), q = (/** @type {string} */ x) => new URL(x).searchParams;
+  t("AP-10, OFF-03 : la veille et le lendemain du 7e jour sont demandés (minuit à Paris est la veille en GMT)", [u, OM.url.vent([{ lat: 48.5, lon: -4.5 }]), OM.url.marine([{ lat: 48.5, lon: -4.5 }])].every((x) => q(x).get("past_days") === "1" && q(x).get("forecast_days") === "8"));
+
+  const { installerHorsLigne } = await import("../src/app/v3/hors-ligne.js");
+  /** Page simulée. @param {string | null} controleur @param {boolean} geste @param {(m: any) => void} [suite] */
+  const page = async (controleur, geste, enAttente = true) => {
+    const L = /** @type {Record<string, any>} */ ({}), W = /** @type {Record<string, any>} */ ({}), r = { recharges: 0, messages: 0, annonces: /** @type {any[]} */ ([]) }, sw = { postMessage: () => { r.messages++; } };
+    const avant = ["navigator", "location", "isSecureContext", "addEventListener"].map((k) => /** @type {const} */ ([k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+    const mettre = (/** @type {string} */ k, /** @type {any} */ value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+    mettre("navigator", { serviceWorker: { controller: controleur ? { scriptURL: controleur } : null, addEventListener: (/** @type {string} */ e, /** @type {any} */ f) => { L[e] = f; }, register: async () => ({ waiting: enAttente ? sw : null, addEventListener() {} }) } });
+    mettre("location", { href: "https://x.fr/spumy/bord-v3/index.html", reload: () => { r.recharges++; } }); mettre("isSecureContext", true); mettre("addEventListener", (/** @type {string} */ e, /** @type {any} */ f) => { W[e] = f; });
+    installerHorsLigne((f) => r.annonces.push(f)); if (geste) W.pointerdown(); await new Promise((f) => setTimeout(f, 0));
+    L.controllerchange(); const image = { ...r, annonces: r.annonces.length }; const derniere = r.annonces.at(-1); if (derniere) { derniere(); L.controllerchange(); }
+    for (const [k, d] of avant) if (d) Object.defineProperty(globalThis, k, d); else delete (/** @type {any} */ (globalThis))[k];
+    return { ...image, apresAccord: r.recharges };
+  };
+  const V3 = "https://x.fr/spumy/bord-v3/sw.js", v2 = await page("https://x.fr/spumy/sw.js", true), v2neuf = await page("https://x.fr/spumy/sw.js", false), autre = await page(V3, true, false), neuf = await page(V3, false), premier = await page(null, false);
+  t("OFF-01 : page contrôlée par la copie de la V2 : la première installation de la V3 ne recharge jamais la page", [v2, v2neuf].every((x) => x.recharges === 0 && x.messages === 0 && x.annonces === 0));
+  t("OFF-01 : mise à jour faite par un autre onglet, pendant l'usage : annoncée, rechargée seulement sur accord", autre.recharges === 0 && autre.annonces === 1 && autre.apresAccord === 1, JSON.stringify(autre));
+  t("OFF-01 : nouvelle version avant tout geste : appliquée une seule fois ; première visite : aucun rechargement", neuf.messages === 1 && neuf.recharges === 1 && premier.recharges === 0, JSON.stringify({ neuf, premier }));
+
+  const M = new Map(), avantS = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: { getItem: (/** @type {string} */ k) => M.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => M.set(k, v) } });
+  const { cleDeVue, garderVue, vueGardee } = await import("../src/app/v3/visite.js"), tel = { source: "GEOLOC", lat: 48.390417, lon: -4.486123 }, main = { ...tel, source: "MANUAL" };
+  garderVue("carte", { cle: cleDeVue(tel), lat: tel.lat, lon: tel.lon, zoom: 11 }, true); const ecrit = [...M.values()].join(" ");
+  t("PRV-01, T-POS-03 : cadrage gardé sans la position du téléphone, ni exacte ni à 100 m", !/48\.390|4\.486/.test(ecrit) && vueGardee("carte", "appareil")?.zoom === 11, ecrit);
+  t("T-POS-03 : position choisie à la main : arrondie à 100 m dans la clé du cadrage", !cleDeVue(main).includes("48.3904") && cleDeVue(main) !== "appareil", cleDeVue(main));
+  if (avantS) Object.defineProperty(globalThis, "sessionStorage", avantS); else delete (/** @type {any} */ (globalThis)).sessionStorage;
 }
 
 console.log(`[services-v3] ${pass}/${pass + fail}`);

@@ -119,6 +119,12 @@
    "origine": "v2",
    "texte": "Courant modéré sur le sillon extérieur, très faible dans l'anse. Bascule de courant selon la marée qui entre/sort de l'anse.",
    "verifie_le": null
+  },
+  "abri_houle": {
+   "statut": "DÉCIDÉ",
+   "valeur": true,
+   "decide_le": "2026-12-17",
+   "texte": "Poste de rade : abrité de la houle du large seulement (Félix, 17 déc. 2026, 10 h 14). Saison, eau, vent et sécurité restent ceux d'une côte ouverte."
   }
  },
  "tide_approaches": {

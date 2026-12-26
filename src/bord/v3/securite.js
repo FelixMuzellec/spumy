@@ -10,7 +10,9 @@
 /** @typedef {import("./types.js").Securite} Securite */
 /** @typedef {import("./types.js").Serie} Serie */
 import { AGE_MAX_MIN, HOULE_MARGE_M, VENT_SECURITE } from "./parametres.js";
+import { formateurDate } from "../../core/formateur.js";
 import { forceBeaufort } from "./favorabilite.js";
+const HEURE = formateurDate("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** Du moins au plus sévère (D6-09 (a) : INSUFFICIENT_DATA plus sévère que CAUTION ; les deux sont « à vérifier »). */
 /** @type {readonly Etat[]} */
@@ -40,6 +42,16 @@ export function deuxModeles(principal, autre) {
   const b = pire(autre);
   return b == null ? null : Math.max(a, b);
 }
+/**
+ * Plus fort vent moyen qui dépasse la rafale donnée à la même heure : il contredit cette rafale, qui vient d'un autre modèle ou est fausse. Il se lit
+ * alors comme sans rafale, en « vent moyen + 1 » : une rafale calme ne cache jamais un vent dangereux (SEC-01, CT-32). null : aucun.
+ * @param {Creneau} s @returns {number | null}
+ */
+function ventContredit(s) {
+  const liste = (/** @type {Serie | undefined} */ x) => (Array.isArray(x) ? x : [x]), m = /** @type {number[]} */ ([]);
+  for (const [raf, moy] of [[s.rafalesMs, s.ventHeuresMs], [s.rafalesMsAutre, s.ventMsAutre]]) { const R = liste(raf); liste(moy).forEach((x, i) => { if (valide(x) && valide(R[i]) && x > /** @type {number} */ (R[i])) m.push(x); }); }
+  return m.length ? Math.max(...m) : null;
+}
 /** @param {Etat} etat @param {string} regle @param {string} texte @param {string} source @param {boolean} [inconnue] @returns {Raison} */
 const raison = (etat, regle, texte, source, inconnue = false) => ({ etat, regle, texte, source, inconnue });
 const V3 = "contrat V3 (§ 9.5)";
@@ -55,13 +67,16 @@ export function regleFermeture(s) {
 
 /**
  * Force retenue pour la sécurité (AP-10) : plus forte rafale du créneau (deux modèles) en Beaufort ; rafales inconnues :
- * force du vent moyen + 1. { force, lue: "rafales" | "vent moyen + 1" } ou null.
- * @param {Creneau} s @returns {{ force: number, lue: "rafales" | "vent moyen + 1" } | null}
+ * force du vent moyen + 1 ; rafale plus faible que le vent de la même heure : vent moyen + 1, et c'est dit (CT-60). { force, lue } ou null.
+ * @param {Creneau} s @returns {{ force: number, lue: "rafales" | "vent moyen + 1" | "vent moyen + 1, rafale contredite" } | null}
  */
 export function forceSecurite(s) {
   const raf = deuxModeles(s.rafalesMs, s.rafalesMsAutre);
-  if (raf != null) return { force: /** @type {number} */ (forceBeaufort(raf)), lue: "rafales" };
-  const moy = deuxModeles(s.ventMs, s.ventMsAutre);
+  if (raf != null) {
+    const f = /** @type {number} */ (forceBeaufort(raf)), contre = ventContredit(s), g = contre == null ? 0 : /** @type {number} */ (forceBeaufort(contre)) + 1;
+    return g > f ? { force: g, lue: "vent moyen + 1, rafale contredite" } : { force: f, lue: "rafales" };
+  }
+  const moy = deuxModeles(s.ventHeuresMs ?? s.ventMs, s.ventMsAutre);
   if (moy == null) return null;
   // Rafales connues pour une partie des heures seulement : la plus forte compte aussi (jamais moins prudent).
   const partielles = [s.rafalesMs, s.rafalesMsAutre].flat().filter(valide);
@@ -69,13 +84,34 @@ export function forceSecurite(s) {
   return { force: f, lue: "vent moyen + 1" };
 }
 
+/** Valeur qui a compté et son heure, que la présentation met en clair (04 § 5) ; vide si elles manquent. @param {Creneau} s @param {string} lue */
+function pireMoment(s, lue) {
+  const series = lue === "rafales" ? [s.rafalesMs, s.rafalesMsAutre] : [s.ventHeuresMs ?? s.ventMs, s.ventMsAutre, s.rafalesMs, s.rafalesMsAutre];
+  let max = -1, i = -1;
+  for (const l of series) (Array.isArray(l) ? l : [l]).forEach((x, k) => { if (valide(x) && x > max) { max = x; i = k; } });
+  return max < 0 ? "" : ` [${max.toFixed(1)} m/s${s.heures?.[i] ? `, ${s.heures[i]}` : ""}]`;
+}
+
+/** Force au moins atteinte sur les heures connues, quand une autre heure manque : un danger établi ne s'efface jamais derrière une heure
+ * inconnue. Vent moyen + 1 aux heures sans rafale. 0 : rien de connu. @param {Creneau} s @returns {number} */
+export function forceConnue(s) {
+  const liste = (/** @type {Serie | undefined} */ x) => (Array.isArray(x) ? x : [x]);
+  const de = (/** @type {Serie | undefined} */ raf, /** @type {Serie | undefined} */ moy) => { const R = liste(raf), M = liste(moy);
+    return [...R.map((x) => (valide(x) ? /** @type {number} */ (forceBeaufort(x)) : 0)), ...M.map((x, i) => (valide(x) && !(valide(R[i]) && /** @type {number} */ (R[i]) >= x) ? /** @type {number} */ (forceBeaufort(x)) + 1 : 0))]; };
+  return Math.max(0, ...de(s.rafalesMs, s.ventHeuresMs ?? s.ventMs), ...de(s.rafalesMsAutre, s.ventMsAutre));
+}
+
 /** Vent BORD V3 : « à vérifier » à force 5, « non recommandé » dès force 6 ; direction inconnue par vent établi : à vérifier. */
 /** @type {Regle} */
 export function regleVent(s) {
   const F = forceSecurite(s), src = "Félix, 2 déc. 2026 (rafales en Beaufort)";
-  if (F == null) return [raison("INSUFFICIENT_DATA", "vent", "vent inconnu", src, true)];
+  if (F == null) {
+    const f = forceConnue(s), manque = raison("INSUFFICIENT_DATA", "vent", f ? "vent inconnu sur une partie du créneau" : "vent inconnu", src, true);
+    if (f < VENT_SECURITE.aVerifier) return [manque];
+    return [raison(f >= VENT_SECURITE.nonRecommande ? "DANGER" : "CAUTION", "vent", `force ${f} (heures connues)${pireMoment(s, "heures connues")}`, src), manque];
+  }
   const r = [];
-  const txt = `force ${F.force} (${F.lue})`;
+  const txt = `force ${F.force} (${F.lue})${pireMoment(s, F.lue)}`;
   if (F.force >= VENT_SECURITE.nonRecommande) r.push(raison("DANGER", "vent", txt, src));
   else if (F.force >= VENT_SECURITE.aVerifier) r.push(raison("CAUTION", "vent", txt, src));
   if (tri(s.directionConnue) !== true && F.force >= 2) r.push(raison("INSUFFICIENT_DATA", "direction", "direction du vent inconnue", "règle V2", true));
@@ -100,19 +136,27 @@ export function regleEngagement(s) {
   return engagementDe(s) == null ? [raison("INSUFFICIENT_DATA", "engagement", "niveau d'engagement du poste inconnu", V3, true)] : [];
 }
 
+/** Houle au-dessus du maximum du poste. @param {number} h @param {number} hmax @param {boolean | null} engage @param {string} src @returns {Raison[]} */
+function depassement(h, hmax, engage, src) {
+  if (engage === true || h > hmax + HOULE_MARGE_M) return [raison("DANGER", "houle", `houle ${h} m > maximum ${hmax} m${engage === true ? " (poste engagé)" : ` + ${HOULE_MARGE_M} m`}`, src)];
+  return [raison(engage === null ? "INSUFFICIENT_DATA" : "CAUTION", "houle", `houle ${h} m au-dessus du maximum ${hmax} m`, src, engage === null)];
+}
+
 /** Houle (règle V2) : côte ouverte sauf rade connue ; maximum du poste + 0,5 m, ou poste engagé au-delà du maximum. */
 /** @type {Regle} */
 export function regleHoule(s) {
   const n = engagementDe(s), engage = n == null ? null : n >= 3;
   if (tri(s.rade) === true) return [];
   const h = pire(s.houleM), hmax = unique(s.houleMaxM), src = "fiche du poste, règle V2";
+  const vues = (Array.isArray(s.houleM) ? s.houleM : []).filter(valide), connue = vues.length ? Math.max(...vues) : null;
   if (tri(s.houleConnue) !== true || h == null) {
+    // Une heure de houle manque : un dépassement établi aux autres heures compte quand même.
+    if (connue != null && hmax != null && connue > hmax) return [...depassement(connue, hmax, engage, src), raison("INSUFFICIENT_DATA", "houle", "houle inconnue sur une partie du créneau", "règle V2", true)];
     return [engage === true ? raison("DANGER", "houle", "houle inconnue sur un poste engagé", "règle V2", true) : raison("INSUFFICIENT_DATA", "houle", "houle inconnue en côte ouverte", "règle V2", true)];
   }
   if (hmax == null) return [raison("INSUFFICIENT_DATA", "houle", "houle maximale du poste inconnue", V3, true)];
   if (h <= hmax) return [];
-  if (engage === true || h > hmax + HOULE_MARGE_M) return [raison("DANGER", "houle", `houle ${h} m > maximum ${hmax} m${engage === true ? " (poste engagé)" : ` + ${HOULE_MARGE_M} m`}`, src)];
-  return [raison(engage === null ? "INSUFFICIENT_DATA" : "CAUTION", "houle", `houle ${h} m au-dessus du maximum ${hmax} m`, src, engage === null)];
+  return depassement(h, hmax, engage, src);
 }
 
 /** Courant : coefficient au-delà de la limite documentée du poste. */
@@ -128,9 +172,10 @@ export function regleCourant(s) {
 /** Isolement par la marée (D6-21) : le flot coupe le retour → non recommandé ; accès ou fenêtre inconnus → à vérifier. */
 /** @type {Regle} */
 export function regleIsolement(s) {
-  const i = tri(s.isolement);
+  const i = tri(s.isolement), pm = s.pleineMer;
+  if (pm) return [raison("DANGER", "isolement", `pleine mer à ${HEURE.format(pm.ms)}${pm.coef != null ? ` (coefficient ${pm.coef})` : ""}${pm.proche ? ", plus proche que la basse mer" : " pendant le créneau"} : ${pm.texte}`, "fiche du poste (accès selon la marée) ; pleine mer calculée au port du poste ; Félix, 17 déc. 2026")];
   if (i === true) return [raison("DANGER", "isolement", "le flot coupe le retour pendant le créneau", "fiche du poste (accès selon la marée)")];
-  if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", "accès selon la marée inconnu, ou contrainte de marée que rien ne situe par rapport au créneau", V3, true)];
+  if (i === null) return [raison("INSUFFICIENT_DATA", "isolement", s.contrainteMaree === true ? "contrainte de marée que rien ne situe par rapport au créneau" : "accès selon la marée inconnu", V3, true)];
   return [];
 }
 
@@ -189,7 +234,7 @@ export function securite(entree, regles = REGLES) {
   const raisons = regles.flatMap((r) => r(s));
   const pr = prudences(s), etat = pireEtat(raisons);
   const signe = raisons.some((r) => (r.etat === "DANGER" || r.etat === "CAUTION") && !r.inconnue && CONDITIONS_SIGNE.has(r.regle));
-  const lue = s.vigilance?.lue === true;
+  const lue = s.vigilance?.lue === true && s.vigilance.partielle !== true;
   return { etat, libelle: libelle(etat, pr.length), signe, raisons, prudences: pr, nonEvalues: NON_EVALUES,
     rappelVigilance: lue ? null : "Vigilance Météo-France non lue par SPUMY : consulte-la avant de partir." };
 }

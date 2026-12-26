@@ -6,11 +6,12 @@
 // découpage, jamais un filtre. Tout échec, toute réponse illisible, tout spot sans département connu donnent
 // « vigilance non lue » (le rappel reste affiché) : jamais « aucune vigilance » (T-SRV-02).
 // Envoyé au relais : rien (aucune position, aucun paramètre, PRV-03).
+import { formateurDate } from "../formateur.js";
 import { SpumyError, fail, ok } from "../errors.js";
 
 /** @typedef {"verte" | "jaune" | "orange" | "rouge"} Couleur */
-/** @typedef {{ lue: boolean, couleur: Couleur | null, at: string | null }} Vigilance */
-/** @typedef {{ source: "Météo-France", produiteLe: string, departements: Record<string, { vent: number, vagues: number }> }} Carte */
+/** @typedef {{ lue: boolean, couleur: Couleur | null, at: string | null, partielle?: boolean }} Vigilance */
+/** `jour` : jour de Paris que la carte couvre. @typedef {{ source: "Météo-France", produiteLe: string, jour: string, departements: Record<string, { vent: number, vagues: number }> }} Carte */
 /** @typedef {(url: string, init?: { signal?: AbortSignal }) => Promise<{ status: number, json: () => Promise<any> }>} Fetch */
 
 /**
@@ -60,13 +61,16 @@ export function departementsDe(p) {
   return [...out].sort();
 }
 
+/** Jour « AAAA-MM-JJ » à Paris. @param {number} ms */
+const JOUR_PARIS = formateurDate("en-CA", { timeZone: "Europe/Paris" }), jourParis = (ms) => JOUR_PARIS.format(new Date(ms));
+
 /** @param {unknown} x @returns {number | null} */
 const niveau = (x) => { const n = typeof x === "string" ? Number(x) : x; return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 4 ? n : null; };
 
 /**
  * Réponse brute de Météo-France (carte de vigilance en cours, API DPVigilance) → carte courte du relais. Lit la première
  * période (aujourd'hui), le département et sa bande côtière (« 2910 » pour le Finistère) ; garde le maximum de chaque
- * phénomène. Réponse de forme inattendue : null (le relais répond alors en erreur, jamais « vert »).
+ * phénomène. Un des deux phénomènes absent : le département n'est pas rendu, donc « non lue » (CT-21). Réponse de forme inattendue : null (le relais répond alors en erreur, jamais « vert »).
  * @param {any} brut @param {number} maintenantMs @returns {Carte | null}
  */
 export function normaliserMeteoFrance(brut, maintenantMs) {
@@ -89,11 +93,12 @@ export function normaliserMeteoFrance(brut, maintenantMs) {
         if (ph?.phenomenon_id === PHENOMENES.vagues) { if (n == null) illisible = true; else vagues = Math.max(vagues, n); }
       }
     }
-    if (!illisible && vent > 0) departements[d] = { vent, vagues: vagues || 1 };
+    if (!illisible && vent > 0 && vagues > 0) departements[d] = { vent, vagues };
   }
   const produite = Date.parse(brut?.product?.update_time ?? p?.begin_validity_time ?? "");
   if (!Number.isFinite(produite) || produite > maintenantMs + 3600e3) return null;
-  return { source: "Météo-France", produiteLe: new Date(produite).toISOString(), departements };
+  const debut = Date.parse(p?.begin_validity_time ?? "");
+  return { source: "Météo-France", produiteLe: new Date(produite).toISOString(), jour: jourParis(Number.isFinite(debut) ? debut : produite), departements };
 }
 
 /**
@@ -102,6 +107,7 @@ export function normaliserMeteoFrance(brut, maintenantMs) {
  */
 export function validerCarte(r) {
   if (!r || r.source !== "Météo-France" || typeof r.produiteLe !== "string" || !Number.isFinite(Date.parse(r.produiteLe))) return null;
+  if (typeof r.jour !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.jour)) return null;
   if (!r.departements || typeof r.departements !== "object" || Array.isArray(r.departements)) return null;
   /** @type {Carte["departements"]} */
   const departements = {};
@@ -111,7 +117,7 @@ export function validerCarte(r) {
     if (vent == null || vagues == null) return null;
     departements[d] = { vent, vagues };
   }
-  return { source: "Météo-France", produiteLe: r.produiteLe, departements };
+  return { source: "Météo-France", produiteLe: r.produiteLe, jour: r.jour, departements };
 }
 
 /** Non lue : le rappel reste affiché. @type {Vigilance} */
@@ -119,16 +125,29 @@ export const NON_LUE = Object.freeze({ lue: false, couleur: null, at: null });
 
 /**
  * Vigilance d'un spot : couleur la plus forte (vent, vagues-submersion) de ses départements. Un seul département absent de
- * la carte, ou une carte trop vieille, suffit à rendre « non lue » : jamais une couleur devinée.
- * @param {Carte | null} carte @param {{ lat: number, lon: number }} spot @param {number} maintenantMs @returns {Vigilance}
+ * la carte, ou une carte trop vieille, suffit à rendre « non lue » : jamais une couleur devinée. Une carte ne vaut que pour son jour :
+ * celle d'aujourd'hui ne dit rien de demain ni des 7 jours (CT-21).
+ * @param {Carte | null} carte @param {{ lat: number, lon: number }} spot @param {number} maintenantMs @param {string} [dateISO] jour demandé (Paris) ; par défaut, aujourd'hui @returns {Vigilance}
  */
-export function vigilanceDe(carte, spot, maintenantMs) {
-  if (!carte) return NON_LUE;
+export function vigilanceDe(carte, spot, maintenantMs, dateISO = jourParis(maintenantMs)) {
+  if (!carte || carte.jour !== dateISO) return NON_LUE;
   if (maintenantMs - Date.parse(carte.produiteLe) > AGE_MAX_MS) return NON_LUE;
   const deps = departementsDe(spot);
   if (!deps.length || deps.some((d) => !carte.departements[d])) return NON_LUE;
   const n = Math.max(...deps.map((d) => Math.max(carte.departements[d].vent, carte.departements[d].vagues)));
   return { lue: true, couleur: COULEURS[n - 1], at: carte.produiteLe };
+}
+
+/**
+ * Vigilance d'un créneau : lue pour chaque jour de Paris qu'il touche (un créneau de demain peut commencer ce soir, CT-42). Une alerte connue
+ * l'un de ces jours compte ; sans alerte, un seul jour non lu suffit à rendre « non lue » : jamais une vigilance verte devinée.
+ * @param {Carte | null} carte @param {{ lat: number, lon: number }} spot @param {number} maintenantMs @param {{ debutMs: number, finMs: number }} c @returns {Vigilance}
+ */
+export function vigilanceCreneau(carte, spot, maintenantMs, c) {
+  const l = [...new Set([jourParis(c.debutMs), jourParis(Math.max(c.debutMs, c.finMs - 1))])].map((j) => vigilanceDe(carte, spot, maintenantMs, j));
+  const lues = l.filter((v) => v.lue).sort((a, b) => COULEURS.indexOf(/** @type {any} */ (b.couleur)) - COULEURS.indexOf(/** @type {any} */ (a.couleur)));
+  if (lues.length && lues.length === l.length) return lues[0];
+  return lues.length && lues[0].couleur !== COULEURS[0] ? { ...lues[0], partielle: true } : NON_LUE; // `partielle` : un jour reste à consulter, le rappel demeure
 }
 
 /** @typedef {{ get: (cle: string) => { v: Carte, at: number } | undefined, set: (cle: string, e: { v: Carte, at: number }) => void }} Cache */

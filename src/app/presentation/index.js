@@ -2,6 +2,7 @@
 // est rendue par UNE fonction d'ici, appelée par la carte de recommandation, la pastille, la liste, la comparaison, la fiche,
 // la bande de 24 h et la courbe de marée. Aucun composant ne formate lui-même un score, une unité ou un statut (T-AFF-01).
 // Fonctions pures : aucune lecture du réseau, du stockage ni de l'horloge (l'heure est toujours passée en argument).
+import { formateurDate } from "../../core/formateur.js";
 import { FAVORABLE_MIN, TIERS, displayValue, tierOf } from "../../design/v3/tokens.js";
 
 /** @typedef {"SAFE" | "CAUTION" | "INSUFFICIENT_DATA" | "DANGER" | "BLOCKED"} Etat */
@@ -95,6 +96,8 @@ export function favorabilite(f) {
   }
 }
 
+/** Seuil du filtre « Favorables » (MAP-08, V3-021). */
+export const SEUIL_FAVORABLE = FAVORABLE_MIN;
 /** Les six paliers et leurs bornes (légende de la carte, T-AFF-03). */
 export const PALIERS = TIERS.map((t) => ({ id: t.id, min: t.min, max: t.max, word: t.word, hex: t.hex }));
 
@@ -130,7 +133,7 @@ export function securite(etat, o = {}) {
 /** @type {ReadonlyArray<[RegExp, string | null]>} */
 const RAISONS = Object.freeze([
   [/^accès selon la marée inconnu/, "Accès selon la marée non documenté"],
-  [/contrainte de marée que rien ne situe/, "Contrainte de marée : heure de retour non documentée"],
+  [/^contrainte de marée que rien ne situe/, "Contrainte de marée : heure de retour non documentée"],
   [/^niveau d'engagement du poste inconnu/, "Engagement du poste non documenté"],
   [/^houle maximale du poste inconnue/, "Houle supportée par le poste non documentée"],
   [/^réglementation locale non lue/, "Réglementation locale non lue"],
@@ -150,8 +153,10 @@ export function raisonAVerifier(texte, o = {}) {
     const c = o.criteresInconnus ?? [];
     return c.length ? `Données incomplètes : ${c.join(", ")} inconnu${c.length > 1 ? "s" : ""}` : "Données incomplètes";
   }
-  const vent = /^force (\d+) \((.+)\)$/.exec(texte);
-  if (vent) return `Vent de force ${vent[1]} (${vent[2]})`;
+  const vent = /^force (\d+) \((.+?)\)(?: \[(\d+\.\d) m\/s(?:, (\d{2}:\d{2}))?\])?$/.exec(texte);
+  const kn = vent?.[3] ? `${noeuds(Number(vent[3]))} nœuds` : null;
+  if (vent?.[2] === "heures connues") return `Vent ou rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}${vent[4] ? ` à ${vent[4]}` : ""} ; d'autres heures manquent`;
+  if (vent) return `${vent[2] === "rafales" ? `Rafales de force ${vent[1]}${kn ? ` (${kn})` : ""}` : `Vent de force ${vent[1]} (vent moyen + 1${kn ? `, ${kn}` : ""}, ${/contredite/.test(vent[2]) ? "rafale lue plus faible que le vent" : "rafales inconnues"})`}${vent[4] ? ` à ${vent[4]}` : ""}`;
   for (const [re, libelle] of RAISONS) if (re.test(texte)) return libelle ?? texte;
   return majuscule(texte);
 }
@@ -162,7 +167,9 @@ export const criteresInconnus = (criteres) => criteres.filter((c) => !fini(c.pts
 
 // ——— Formats et unités (04 § 7) ———
 
-const NF = (/** @type {number} */ dec) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const HEURE = formateurDate("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const NOMBRES = /** @type {Record<number, Intl.NumberFormat>} */ ({});
+const NF = (/** @type {number} */ dec) => (NOMBRES[dec] ??= new Intl.NumberFormat("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
 /** Nombre en français (virgule décimale). @param {number} x @param {number} [dec] */
 export const nombre = (x, dec = 0) => NF(dec).format(x);
 
@@ -183,7 +190,8 @@ export const cardinal = (deg) => POINTS[Math.round((((deg % 360) + 360) % 360) /
 export function vent(v) {
   if (!fini(v.ms)) return "vent inconnu";
   const dir = fini(v.deg) ? ` de ${cardinal(v.deg)}` : ", direction inconnue";
-  const raf = fini(v.rafalesMs) ? `, rafales ${noeuds(v.rafalesMs)}` : ", rafales inconnues";
+  // Rafale plus faible que le vent de la même heure (deux modèles mêlés) : contredite, jamais montrée comme la valeur sûre (CT-60).
+  const raf = fini(v.rafalesMs) && !(v.rafalesMs < v.ms) ? `, rafales ${noeuds(v.rafalesMs)}` : fini(v.rafalesMs) ? `, rafale lue plus faible que le vent (${noeuds(v.rafalesMs)}), écartée` : ", rafales inconnues";
   return `${noeuds(v.ms)} nœuds${dir}${raf}`;
 }
 
@@ -202,7 +210,7 @@ export const coefficient = (c) => (fini(c) ? `coef. ${Math.round(c)}` : "coeffic
 /** Heure de Paris « HH:MM » d'un instant ISO ou de millisecondes. @param {string | number} t */
 export function heure(t) {
   const d = new Date(typeof t === "number" ? t : Date.parse(t));
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+  return HEURE.format(d);
 }
 /** Source et heure : « Open-Meteo (AROME), 06:00 ». @param {string} source @param {string | number} t */
 export const sourceHeure = (source, t) => `${source}, ${heure(t)}`;
@@ -212,9 +220,10 @@ export const age = (minutes) => (minutes < 60 ? `il y a ${Math.max(0, Math.round
 /**
  * Temps de route (04 § 7, RTE-02, RTE-04) : « 24 min », « ~25 min, estimation », « 24 min jusqu'au poste »,
  * « ~25 min jusqu'au poste, estimation ». Jamais « vérifié » sans réponse du service.
- * @param {{ minutes: number | null, statut: "verifie" | "estimation" | "inconnu", jusquAuPoste: boolean, approximatif?: boolean } | null} t
+ * @param {{ minutes: number | null, statut: "verifie" | "estimation" | "inconnu", jusquAuPoste: boolean, approximatif?: boolean, traversee?: string } | null} t
  */
 export function trajet(t) {
+  if (t?.traversee) return `pas de route : traversée vers ou depuis ${t.traversee}, non comptée`;
   if (!t || !fini(t.minutes)) return "temps de route inconnu";
   const poste = t.jusquAuPoste ? " jusqu'au poste" : "";
   if (t.statut === "verifie" && !t.approximatif) return `${t.minutes} min${poste}`;
@@ -230,6 +239,23 @@ export const distanceTemps = (km, t) => (t && fini(t.minutes) ? `${nombre(km, 1)
  */
 export const texteSource = (s) => String(s).replace(/règle V2 \(validée\)/g, "règle validée des guides").replace(/règle V2/g, "règle des guides")
   .replace(/\s*\(V2\)/g, "").replace(/\bconstruction V2\b/g, "construction des guides").replace(/(^|[^\p{L}\d])V2(?![\p{L}\d])/gu, "$1des guides");
+
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+/** Mots de sécurité interdits à l'écran (04 § 7) dans les consignes de prudence des fiches : même sens, sans promesse. */
+const PRUDENCE = /** @type {[RegExp, string][]} */ ([[/si c['’]est sûr\b/g, "si les conditions le permettent"], [/\b(haut|rocher) et sûr\b/g, "$1 et stable"],
+  [/\brocher sûr\b/g, "rocher stable"], [/horaires d['’]accès sécurisés/g, "horaires d'accès"]]);
+/**
+ * Texte d'une fiche de spot, à l'écran (AC-UX-05, PF-11) : mêmes remplacements que les sources, renvois internes au
+ * référentiel retirés (« (§ 7.5) »), « phase » de marée dit « moment de la marée », nom de champ interne traduit.
+ * Le sens n'est jamais changé : seuls les mots internes au projet sont remplacés.
+ * @param {string} s
+ */
+export const texteFiche = (s) => texteSource(PRUDENCE.reduce((t, [re, x]) => t.replace(re, x), String(s ?? ""))
+  .replace(/\b(\d{1,2})\/(\d{2})\/(\d{4})\b/g, (/** @type {string} */ _, /** @type {string} */ j, /** @type {string} */ m, /** @type {string} */ a) => `${Number(j)} ${MOIS_COURTS[Number(m) - 1] ?? m} ${a}`).replace(/\bguides V2 d['’]origine\b/g, "guides d'origine")
+  .replace(/\ben V2\b/g, "dans les guides").replace(/\bde la V2\b/g, "des guides")
+  .replace(/la phase n['’]est ni bonne ni mauvaise, elle n['’]est pas documentée/g, "ce moment de la marée n’est ni bon ni mauvais : il n’est pas documenté")).replace(/\s*\((?:référentiel )?§ ?[\d.]+(?:\s*[\d.]+)?\)/g, "").replace(/\s*§ ?[\d.]+/g, "")
+  .replace(/\bla phase\b/giu, "ce moment de la marée").replace(/\b(une|cette|chaque) phase\b/giu, "$1 heure de la marée").replace(/\bphases?\b/giu, "moment de la marée")
+  .replace(/\bdans safety\b/g, "dans la sécurité");
 
 /** Vigilance (04 § 4) : jamais « aucune vigilance » sans lecture. @param {{ lue?: boolean, couleur?: string | null, at?: string | null } | null | undefined} v */
 export function vigilance(v) {

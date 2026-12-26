@@ -73,27 +73,78 @@
   "partTopVide": 100,
   "topVideSiDocumente": 81,
   "spotsDocumentesParJournee": 0,
-  "spotsDocumentesParJourneeSiDocumente": 2.782,
-  "spotsAVerifierParJournee": 7.936,
+  "spotsDocumentesParJourneeSiDocumente": 2.778,
+  "spotsAVerifierParJournee": 7.855,
   "critere": "aucun créneau DANGER ou BLOCKED dans un Top ; aucun INSUFFICIENT_DATA dans le groupe documenté",
   "tenu": true
  },
  "securite": {
   "creneaux": 6105,
   "etats": {
-   "INSUFFICIENT_DATA": 6105
+   "INSUFFICIENT_DATA": 6044,
+   "DANGER": 61
   },
   "etatsSiDocumente": {
-   "SAFE": 5029,
-   "CAUTION": 535,
-   "INSUFFICIENT_DATA": 541
+   "SAFE": 4999,
+   "CAUTION": 512,
+   "INSUFFICIENT_DATA": 533,
+   "DANGER": 61
   },
-  "v2SansDouteMaisV3Danger": 0,
+  "v2SansDouteMaisV3Danger": 30,
   "v2NonRecommandes": 1741,
   "v2NonRecommandeMaisV3Safe": 0,
   "v2NonRecommandeMaisV3SafeSiDocumente": 0,
-  "v2SansDouteMaisV3DangerSiDocumente": 0,
-  "exemplesDivergence": [],
+  "v2SansDouteMaisV3DangerSiDocumente": 30,
+  "exemplesDivergence": [
+   {
+    "guide": "crozon",
+    "spot": "trenaouret",
+    "mois": 12,
+    "regles": [
+     "nuit : nuit sur un poste engagé"
+    ]
+   },
+   {
+    "guide": "crozon",
+    "spot": "trenaouret",
+    "mois": 12,
+    "regles": [
+     "nuit : nuit sur un poste engagé"
+    ]
+   },
+   {
+    "guide": "crozon",
+    "spot": "leyde",
+    "mois": 12,
+    "regles": [
+     "nuit : nuit sur un poste engagé"
+    ]
+   },
+   {
+    "guide": "crozon",
+    "spot": "leyde",
+    "mois": 12,
+    "regles": [
+     "nuit : nuit sur un poste engagé"
+    ]
+   },
+   {
+    "guide": "crozon",
+    "spot": "leyde",
+    "mois": 12,
+    "regles": [
+     "nuit : nuit sur un poste engagé"
+    ]
+   },
+   {
+    "guide": "crozon",
+    "spot": "leyde",
+    "mois": 1,
+    "regles": [
+     "nuit : nuit sur un poste engagé"
+    ]
+   }
+  ],
   "exemplesNrSafe": [],
   "critere": "aucun créneau « non recommandé » en V2 qui devienne SAFE, données de fiche actuelles ET fiches supposées documentées ; divergences V2 sans doute → V3 non recommandé comptées et expliquées",
   "tenu": true

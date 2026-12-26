@@ -19,15 +19,19 @@
  * @property {Regime} [regime]
  * @property {boolean} [regimeDeduit]
  * @property {NombreOuInconnu} [eauC]
+ * @property {NombreOuInconnu} [ageMerMin] âge de la houle et de l'eau, si elles n'ont pas celui de la prévision (CT-34)
  * @property {NombreOuInconnu} [eauMailleKm]
  * @property {"prime" | "bon" | null} [fenetre]
  * @property {NombreOuInconnu} [coef]
  * @property {{ statut?: StatutPlage, valeur?: number[] }} [plageCoef]
  * @property {Bande | null} [lumiere]
  * @property {NombreOuInconnu} [ventMs] vent moyen, modèle principal
+ * @property {Serie} [ventHeuresMs] vent moyen heure par heure, heures qui encadrent le créneau : lu par la sécurité (CT-03)
+ * @property {(string | null)[]} [heures] heure de Paris de chaque valeur lue par la sécurité
  * @property {NombreOuInconnu} [directionDeg] d'où vient le vent
  * @property {boolean | null} [houleConnue]
  * @property {boolean | null} [rade]
+ * @property {boolean} [abriHoule] abrité de la houle du large : critère vent et mer seulement, jamais la sécurité
  * @property {NombreOuInconnu} [azimutCoteDeg] direction du large vue du poste (D4), sourcée
  * @property {number[]} [exposes]
  * @property {number[]} [abrites]
@@ -41,10 +45,12 @@
  * @property {number | null} [engagement] 1 à 3
  * @property {NombreOuInconnu} [coefMaxDur]
  * @property {boolean | null} [isolement]
+ * @property {{ ms: number, coef: number | null, texte: string, proche?: boolean } | null} [pleineMer] pleine mer du créneau sur un poste qu'elle recouvre (Félix, 17 déc. 2026, 10 h 30)
+ * @property {boolean} [contrainteMaree] la fiche connaît une contrainte de marée, sans que rien ne la situe (04 § 5)
  * @property {boolean | null} [nuit]
  * @property {string[] | string} [consignesActives]
  * @property {{ ageMin?: NombreOuInconnu, couvreCreneau?: boolean }} [prevision]
- * @property {{ lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }} [vigilance]
+ * @property {{ lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null, partielle?: boolean }} [vigilance]
  * @property {NombreOuInconnu} [joursAvant]
  * @property {Accord} [accord]
  * @property {{ statut?: string, positionControlee?: boolean }} [fiche]
@@ -103,7 +109,7 @@
 /** @typedef {Partial<Record<string, boolean>>} Declencheurs */
 
 /** @typedef {{ securite: Securite, favorabilite: Favorabilite, confiance: Confiance, affichage: string }} Evaluation */
-/** @typedef {{ creneau: string, ev: Evaluation }} CreneauEvalue */
+/** `debutDec`, `finDec` : heures de Paris du jour noté, négatives ou au-delà de 24 quand le créneau passe minuit. @typedef {{ creneau: string, ev: Evaluation, raccourci?: boolean, debutMs?: number, finMs?: number, debutDec?: number, finDec?: number }} CreneauEvalue */
 
 /**
  * Spot prêt pour le classement (résumé d'un spot).

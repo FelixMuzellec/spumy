@@ -78,6 +78,8 @@ jobs:
         run: npm run -s test:spots-v2
       - name: Fiches de spots V3 (schéma § 7.4, aucune perte V2, registre central)
         run: npm run -s test:spots-v3
+      - name: Couverture du catalogue BORD (îles, rias, golfes, estuaires ; PF-51)
+        run: npm run -s test:couverture-v3
       - name: Étude du moteur BORD (phase 6 V3, identités ZINB, Gamma–Poisson, classement proposé, résultats reproductibles)
         run: npm run -s test:etude-moteur
       - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
@@ -86,8 +88,10 @@ jobs:
         run: npm run -s test:services-v3
       - name: Présentation unique V3 (phase 10, src/app/presentation, libellés, unités, niveaux de publication)
         run: npm run -s test:presentation-v3
-      - name: Journée BORD V3 pour les écrans (phase 10, 98 fiches, classement, vues, compteurs, sans réseau)
+      - name: Journée BORD V3 pour les écrans (phase 10, 122 fiches, classement, vues, compteurs, sans réseau)
         run: npm run -s test:journee-v3
+      - name: Journal BORD et note ajustée V3 (phase 10, JRN-01 à JRN-06, T-AJ-01 à T-AJ-13, sorties inventées)
+        run: npm run -s test:journal-v3
       - name: Aide au grammage V3 (phase 10, AG-01 à AG-09)
         run: npm run -s test:grammage-v3
       - name: Calibration et épreuve du moteur BORD (phase 8 V3, outil K-01 à K-03, jeux synthétiques, journées archivées)
@@ -116,7 +120,7 @@ jobs:
 
   parcours:
     runs-on: ubuntu-24.04   # Playwright 1.56 ne prend pas en charge Ubuntu 26.04
-    timeout-minutes: 30
+    timeout-minutes: 45   # bord-v3 seul dure environ 23 min ; à 30 min, la date fixée était coupée pendant perf-v3 (25 déc. 2026)
     strategy:
       fail-fast: false
       matrix:
@@ -153,6 +157,15 @@ jobs:
         run: npm run -s test:e2e
       - name: Application BORD V3 (phase 10, Home, fiche, position, services simulés, axe)
         run: npm run -s test:bord-v3
+      - name: Recette de l'application BORD V3 (phase 10, CR-01 à CR-16, états de position, pannes de services)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:recette-v3
+      - name: Accessibilité et rendu de l'application BORD V3 (phase 10, WCAG 2.2 AA, 4 largeurs, 2 thèmes, clavier)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:acces-v3
+      - name: Vitesse de l'application BORD V3 (phase 10, T-PERF-01 à T-PERF-06)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:perf-v3
       - name: Mise à jour d'un téléphone (version publiée → cette version)
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main

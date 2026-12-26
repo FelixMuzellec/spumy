@@ -209,7 +209,7 @@ Validation : registre validé par le jeton de la phase 3 (20 nov. 2026, 4 h 25).
 | Marée calculée sur l'appareil | **conservée** ; ports en catalogue commun | V3-008 |
 | Sept guides, départements, zones, `isLocal`, `distMin` | **retirés des parcours** ; gardés comme données de provenance | V3-007 |
 | Journal, spots personnels, sauvegarde GitHub, transfert | **conservés**, migrés | V3-013 |
-| Analyse de photos (clé de l'utilisateur) | **conservée** | utile, déjà sûre |
+| Analyse de photos (clé de l'utilisateur) | **gardée pour la V4** (Félix, 17 déc. 2026, 13 h 50) ; code V2 et historique conservés | utile, déjà sûre ; hors du périmètre V3 |
 | Mode BATEAU en ligne | **conservé** | Gate A |
 | Note sur 10 (BORD v1, BATEAU) | **retirée** ; modèle BATEAU gardé comme information | V3-015 |
 | Thème Plein soleil, mode terrain | **conservés**, refaits avec la nouvelle palette | § 6.10 |

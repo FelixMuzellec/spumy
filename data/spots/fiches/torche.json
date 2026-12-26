@@ -89,6 +89,7 @@
   "milieu": {
    "statut": "INFÉRÉ",
    "origine": "v2",
+   "valeur": "plage",
    "texte": "POINTE ROCHEUSE ENTRE DEUX PLAGES — Plomeur, sud de la baie d'Audierne",
    "verifie_le": null
   },

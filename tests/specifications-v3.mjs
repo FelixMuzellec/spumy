@@ -6,6 +6,7 @@
 //   3. Points d'approbation : AP-01 à AP-13 (02) et AE-01 à AE-06 (03) présents ; aucun n'est marqué approuvé sans Félix.
 //   4. Étude de la note ajustée : à jour, même posterior que la phase 6, seuil d'activation et bornes tenus.
 // Usage : node tests/specifications-v3.mjs
+import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +17,7 @@ import { calculer as calculerRafales, force, nouvelle, ancienne } from "../scrip
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
-const t = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
+const t = (name, ok, detail = "") => { noter(name, ok); if (ok) pass++; else { fail++; console.log(`✗ ${name}${detail ? ` — ${detail}` : ""}`); } };
 
 const M = JSON.parse(lire("data/specifications-v3/tracabilite.json"));
 const docs = Object.fromEntries(Object.entries(M.documents).map(([k, f]) => [k, fs.existsSync(path.join(root, f)) ? lire(f) : null]));
@@ -216,6 +217,21 @@ for (const k of ["01", "03", "04", "05", "07"]) t(`${k} : aucun libellé théori
     for (const o of obligatoires) t(`T-PRO-01 : ${nom} contient « ${o} »`, txt.includes(o) || (o === "SPUMY_AUDIT_CONTINUITY.md" && nom === "SPUMY_AUDIT_CONTINUITY.md" && /ce fichier/.test(txt)));
   }
   for (const nom of ["CLAUDE.md", "SPUMY_AUDIT_CONTINUITY.md"]) t(`T-PRO-01 : ${nom} fait reprendre par le paquet de contexte et l'état Git (PT9-21)`, /npm run -s contexte/.test(copies[nom]) && /état Git/.test(copies[nom]) && /PT9-21/.test(copies[nom]));
+}
+
+// CT-96 (contrôle n° 5) : aucune preuve d'écran ne dépend de la date du passage : chaque contexte de navigateur des suites d'écran pose son
+// horloge (figer, ou clock.setFixedTime) avant d'ouvrir sa page. perf-v3 garde l'heure réelle, voulue (mesure du premier affichage) ; prototype-v3
+// éprouve la maquette validée, aux données écrites en dur (Date.now n'y sert qu'à nommer un élément).
+{
+  const sans = /** @type {string[]} */ ([]);
+  for (const f of fs.readdirSync(path.join(root, "tests")).filter((x) => x.endsWith(".mjs") && /-v3\.mjs$/.test(x) && !["perf-v3.mjs", "prototype-v3.mjs"].includes(x))) {
+    const code = lire(`tests/${f}`);
+    for (const m of code.matchAll(/\.newContext\(/g)) {
+      const suite = code.slice(m.index), fin = suite.search(/\.newPage\(/), bloc = fin < 0 ? suite : suite.slice(0, fin);
+      if (!/\bfiger\(|clock\.(install|setFixedTime)\(/.test(bloc)) sans.push(`${f}:${code.slice(0, m.index).split("\n").length}`);
+    }
+  }
+  t("CT-96 : chaque contexte de navigateur des suites d'écran V3 (hors perf-v3) a son horloge posée avant sa page", sans.length === 0, sans.join(", "));
 }
 
 console.log(`[specifications-v3] ${pass}/${pass + fail}`);

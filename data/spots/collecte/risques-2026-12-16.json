@@ -1,0 +1,406 @@
+{
+ "//": "Collecte Géorisques (API v1 : /mvt à 500 m, /gaspar/risques de la commune), Licence Ouverte 2.0. Passage CI 49804629825. Seules les fiches créées le 16 déc. 2026 sont gardées ici.",
+ "date": "2026-12-16",
+ "passage_ci": "49804629825",
+ "spots": [
+  {
+   "id": "arcouest",
+   "nom": "Pointe de l'Arcouest",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 95,
+    "total": 0,
+    "evenements": []
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 98,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "22210",
+      "commune": "PLOUBAZLANEC",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "121",
+        "libelle": "Affaissements et effondrements d'origine anthropique (anciennes carrières souterraines, hors mines)"
+       },
+       {
+        "num": "123",
+        "libelle": "Eboulement ou chutes de pierres et de blocs"
+       },
+       {
+        "num": "124",
+        "libelle": "Glissement de terrain"
+       },
+       {
+        "num": "126",
+        "libelle": "Recul du trait de côte et de falaises"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       },
+       {
+        "num": "18",
+        "libelle": "Radon"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "berchis",
+   "nom": "Pointe du Berchis",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 96,
+    "total": 3,
+    "evenements": [
+     {
+      "id": "10602073",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "POINTE DE BERCHIS fiche ptolémée n°212",
+      "commentaire": "Dépôts estuariens vaseux",
+      "commune": null,
+      "code_insee": "56106",
+      "lat": 47.5829,
+      "lon": -2.90617
+     },
+     {
+      "id": "10602074",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "POINTE DE BERCHIS fiche ptolémée n°212",
+      "commentaire": "Leucogranite ",
+      "commune": null,
+      "code_insee": "56106",
+      "lat": 47.582,
+      "lon": -2.90544
+     },
+     {
+      "id": "10602077",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "LE PALUDO à LOCMIQUEL fiche ptolémée n°213",
+      "commentaire": "Leucogranite ",
+      "commune": null,
+      "code_insee": "56106",
+      "lat": 47.5859,
+      "lon": -2.90433
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 98,
+    "rayon_m": 1000,
+    "communes": [
+     {
+      "code_insee": "56008",
+      "commune": "BADEN",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     },
+     {
+      "code_insee": "56106",
+      "commune": "LARMOR-BADEN",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "callot",
+   "nom": "Carantec : île Callot",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 94,
+    "total": 0,
+    "evenements": []
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 100,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "29023",
+      "commune": "CARANTEC",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "121",
+        "libelle": "Affaissements et effondrements d'origine anthropique (anciennes carrières souterraines, hors mines)"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "18",
+        "libelle": "Radon"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "etel",
+   "nom": "Étel : embouchure et estuaire",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 105,
+    "total": 2,
+    "evenements": [
+     {
+      "id": "10602134",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "LE MAGOUER . nord fiche ptolémée n°290",
+      "commentaire": "Leucogranite",
+      "commune": null,
+      "code_insee": "56169",
+      "lat": 47.6616,
+      "lon": -3.21183
+     },
+     {
+      "id": "10602135",
+      "type": "Erosion de berges",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Mètre",
+      "lieu": "LE MAGOUER fiche ptolémée n°291",
+      "commentaire": "Leucogranite ",
+      "commune": null,
+      "code_insee": "56169",
+      "lat": 47.6593,
+      "lon": -3.21399
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 96,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "56169",
+      "commune": "PLOUHINEC",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "16",
+        "libelle": "Feu de forêt"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "penvins",
+   "nom": "Pointe de Penvins",
+   "rayon_m": 500,
+   "mvt": {
+    "erreur": null,
+    "ms": 94,
+    "total": 1,
+    "evenements": [
+     {
+      "id": "10600099",
+      "type": "Effondrement / Affaissement",
+      "date": "1111-01-01",
+      "fiabilite": "Fort",
+      "precision": "Décamètre",
+      "lieu": "La Grée Penvins",
+      "commentaire": "-Dunes, Sables dunaires \"flandriens\" (formations éoliennes littorales) - Holocène\r\n-Groupe de l'estuaire de la Vilaine: Schistes clairs quartzitiques à muscovite et métaquartzites - Briovérien?",
+      "commune": null,
+      "code_insee": "56240",
+      "lat": 47.49529,
+      "lon": -2.68226
+     }
+    ]
+   },
+   "gaspar": {
+    "erreur": null,
+    "ms": 99,
+    "rayon_m": 1,
+    "communes": [
+     {
+      "code_insee": "56240",
+      "commune": "SARZEAU",
+      "risques": [
+       {
+        "num": "11",
+        "libelle": "Inondation"
+       },
+       {
+        "num": "117",
+        "libelle": "Par submersion marine"
+       },
+       {
+        "num": "12",
+        "libelle": "Mouvement de terrain"
+       },
+       {
+        "num": "127",
+        "libelle": "Tassements différentiels"
+       },
+       {
+        "num": "13",
+        "libelle": "Séisme"
+       },
+       {
+        "num": "16",
+        "libelle": "Feu de forêt"
+       },
+       {
+        "num": "17",
+        "libelle": "Phénomène lié à l'atmosphère"
+       },
+       {
+        "num": "172",
+        "libelle": "Tempête et grains (vent)"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

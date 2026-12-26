@@ -19,6 +19,8 @@ export const DETOUR = 1.4, VITESSE_DEGRADEE_KMH = 60;   // HYPOTHÈSES du mode d
  * @property {string | null} at
  * @property {boolean} jusquAuPoste point d'accès absent : temps jusqu'à la position du poste (RTE-04)
  * @property {boolean} approximatif position de départ imprécise (> 1 km)
+ * @property {number | null} [km] kilomètres de route, seulement quand l'IGN les donne
+ * @property {string} [traversee] île sans pont entre le départ et le spot : la traversée n'est jamais comptée comme de la route
  */
 
 /** Distance en km (haversine). @param {Point} a @param {Point} b */
@@ -41,6 +43,22 @@ export function distanceAuBord(p, zone) {
   return best;
 }
 
+/**
+ * Îles sans pont ni chaussée de la côte couverte : boîtes [sud, nord, ouest, est] (INFÉRÉ, lues sur les cartes publiques, sans
+ * terre du continent). Aucune route n'y mène : d'un bord à l'autre, le temps de route est inconnu (couverture des spots, point 4).
+ * @type {Readonly<Record<string, readonly [number, number, number, number]>>}
+ */
+export const ILES = Object.freeze({
+  Groix: [47.61, 47.66, -3.52, -3.40], "Belle-Île": [47.27, 47.40, -3.27, -3.05], Houat: [47.37, 47.41, -3.01, -2.92], "Hoëdic": [47.32, 47.36, -2.91, -2.83],
+  "l'Île-aux-Moines": [47.573, 47.612, -2.857, -2.83], "l'île d'Arz": [47.575, 47.605, -2.82, -2.785], "les Glénan": [47.70, 47.735, -4.04, -3.95],
+  Ouessant: [48.42, 48.49, -5.16, -5.02], "Molène": [48.38, 48.41, -4.98, -4.92], Sein: [48.02, 48.06, -4.89, -4.82], "l'île de Batz": [48.736, 48.758, -4.05, -3.98],
+  "Bréhat": [48.83, 48.875, -3.02, -2.97], Chausey: [48.86, 48.91, -1.87, -1.76],
+});
+/** Île sans pont où se trouve un point, sinon null. @param {Point} p @returns {string | null} */
+export const ileDe = (p) => Object.entries(ILES).find(([, [s, n, o, e]]) => p.lat >= s && p.lat <= n && p.lon >= o && p.lon <= e)?.[0] ?? null;
+/** Île à traverser entre deux points (« Groix »), ou null s'ils sont sur la même terre. @param {Point} a @param {Point} b */
+export const traversee = (a, b) => { const x = ileDe(a), y = ileDe(b); return x === y ? null : y ?? x; };
+
 /** Point visé pour un spot : son accès (stationnement) s'il est connu, sinon la position du poste (RTE-04). @param {{ acces?: Point | null, poste: Point }} s */
 export const cible = (s) => (s.acces ? { point: s.acces, jusquAuPoste: false } : { point: s.poste, jusquAuPoste: true });
 
@@ -59,18 +77,20 @@ export const estimationMin = (depart, arrivee) => Math.round((km(depart, arrivee
 /**
  * Trajet d'un spot. `itineraireMin` : réponse validée de l'itinéraire (null si absente ou refusée).
  * @param {{ id: string, acces?: Point | null, poste: Point }} spot @param {Point} depart
- * @param {{ itineraireMin?: number | null, at?: string | null, precisionM?: number | null }} [o] @returns {Trajet}
+ * @param {{ itineraireMin?: number | null, itineraireKm?: number | null, at?: string | null, precisionM?: number | null }} [o] @returns {Trajet}
  */
-export function trajet(spot, depart, { itineraireMin = null, at = null, precisionM = null } = {}) {
-  const c = cible(spot), approximatif = typeof precisionM === "number" && precisionM > 1000;
+export function trajet(spot, depart, { itineraireMin = null, itineraireKm = null, at = null, precisionM = null } = {}) {
+  const c = cible(spot), approximatif = typeof precisionM === "number" && precisionM > 1000, ile = traversee(depart, spot.poste);
+  if (ile) return { spotId: spot.id, minutes: null, statut: "inconnu", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif, traversee: ile, km: null };
   if (typeof itineraireMin === "number" && Number.isFinite(itineraireMin) && itineraireMin >= 0) {
-    return { spotId: spot.id, minutes: Math.round(itineraireMin), statut: "verifie", fournisseur: "IGN", at, jusquAuPoste: c.jusquAuPoste, approximatif };
+    return { spotId: spot.id, minutes: Math.round(itineraireMin), statut: "verifie", fournisseur: "IGN", at, jusquAuPoste: c.jusquAuPoste, approximatif, km: typeof itineraireKm === "number" && Number.isFinite(itineraireKm) ? itineraireKm : null };
   }
-  return { spotId: spot.id, minutes: estimationMin(depart, c.point), statut: "estimation", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif };
+  return { spotId: spot.id, minutes: estimationMin(depart, c.point), statut: "estimation", fournisseur: null, at: null, jusquAuPoste: c.jusquAuPoste, approximatif, km: null };
 }
 
 /** Texte du temps (04 § 7) : « 24 min », « ~25 min, estimation », mention « jusqu'au poste ». @param {Trajet} t */
 export function texteTrajet(t) {
+  if (t.traversee) return `pas de route : traversée vers ou depuis ${t.traversee}, non comptée`;
   if (t.minutes == null) return "temps de route inconnu";
   const poste = t.jusquAuPoste ? " jusqu'au poste" : "";
   if (t.statut === "verifie" && !t.approximatif) return `${t.minutes} min${poste}`;
