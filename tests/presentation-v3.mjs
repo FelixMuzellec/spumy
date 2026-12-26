@@ -268,6 +268,11 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const pb = placerNoms(bendy, ob)["Pointe du Bendy"], wb = 15 * 8.3 + 14, bx = pb ? 222 + pb.dx : 0, boite = pb?.cote === "dessus" ? [bx - wb / 2, 413, bx + wb / 2, 433] : pb?.cote === "bas" ? [bx - wb / 2, 493, bx + wb / 2, 513] : null;
   const ec = (/** @type {number[]} */ b, /** @type {number} */ x, /** @type {number} */ y) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])) - 24;
   t("MAP-03, CT-101 : un nom glissé le long de sa pastille n'est jamais plus près d'une voisine : sa pastille est nettement la plus proche", !!boite && ec(boite, 150, 445) >= ec(boite, 222, 460) + 6, JSON.stringify({ pb, ecVoisin: boite && ec(boite, 150, 445), ecSien: boite && ec(boite, 222, 460) }));
+  // CI du 26 déc. 2026 (date du jour) : le mieux noté, serré entre deux pastilles, sous ta position, restait sans nom. En dernier recours, son nom
+  // passe sur le repère de ta position, jamais sur une pastille ; un autre spot n'a jamais ce droit.
+  const serre3 = [G("Pointe de l'Armorique", 178, 454, 5), G("A", 121, 449, 2), G("B", 247, 472, 5), G("C", 137, 506, 3)], o3 = { largeur: 390, prises: [], largeurNom: (/** @type {string} */ n) => n.length * 8.3 + 6, repere: [158, 380, 198, 434] };
+  const n3 = placerNoms(serre3, o3), n3b = placerNoms([G("Haut", 300, 120), ...serre3], o3);
+  t("MAP-03 : en dernier recours, le nom du mieux noté passe sur le repère de ta position ; celui d'un autre spot, jamais", !!n3["Pointe de l'Armorique"] && !n3b["Pointe de l'Armorique"], JSON.stringify({ n3, n3b }));
   let prio = true, net = true, vus = 0;
   for (let k = 0; k < 80; k++) {
     const l = grouper(Array.from({ length: 14 }, (_, i) => p(`n${i}`, 30 + al() * 330, 60 + al() * 400))).map((x) => ({ ...x, items: x.items.map((y) => ({ ...y, nom: y.id })) })), r = placerNoms(l, o), seul = placerNoms([l[0]], { ...o, prises: l.slice(1).map((x) => [x.x - 24, x.y - 24, x.x + 24, x.y + 24]) });

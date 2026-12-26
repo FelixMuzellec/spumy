@@ -424,8 +424,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Noms des spots (prototype validé, geomap.jsx ; disposition.js) : le spot choisi d'abord, puis les meilleures notes (MAP-03).
   const rang = (/** @type {any} */ G) => (G.items[0].id === choisi ? 1000 : note(G.items[0]));
   // En-tête : sa largeur réelle (480 px au plus sur un ordinateur) ; à droite de lui, les noms ont leur place (contrôle n° 5, CT-101 : Baie du Kernic sans nom sur la Météo).
-  const prises = [[0, 0, haut.current && taille.w >= 1024 ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 8], [taille.w - 70, H(taille.h) - 290, taille.w, H(taille.h)], [0, taille.h - basLegende, 168, taille.h], ...(ref ? [[ref.x - 10, ref.y - 10, ref.x + 10, ref.y + 10]] : [])]; // en-tête, boutons, légende, ta position
-  const cotes = taille.w ? placerNoms([...visibles].sort((a, b) => rang(b) - rang(a)), { largeur: taille.w, prises, largeurNom, k: grandNom() }) : {};
+  const prises = [[0, 0, haut.current && taille.w >= 1024 ? haut.current.offsetLeft + haut.current.offsetWidth : taille.w, TOP - 8], [taille.w - 70, H(taille.h) - 290, taille.w, H(taille.h)], [0, taille.h - basLegende, 168, taille.h]]; // en-tête, boutons, légende ; ta position à part (repere)
+  const cotes = taille.w ? placerNoms([...visibles].sort((a, b) => rang(b) - rang(a)), { largeur: taille.w, prises, largeurNom, k: grandNom(), repere: ref ? [ref.x - 10, ref.y - 10, ref.x + 10, ref.y + 10] : null }) : {};
   const chips = /** @type {const} */ ([["tous", "Tous", n.tous], ["favorables", "Favorables", n.favorables], ["mine", "Mes spots", n.mine]]);
 
   return (

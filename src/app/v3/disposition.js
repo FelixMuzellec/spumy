@@ -51,12 +51,12 @@ function placesDuNom(G, w, k, largeur, lignes = 1) {
 /**
  * Noms des spots à côté de leur pastille (MAP-03 ; Félix, 17 déc. 2026, 10 h 02 : les mieux notés d'abord). Un nom ne couvre jamais une pastille,
  * un autre nom ni une zone prise (en-tête, boutons, légende, ta position) ; sans place sur une ligne, il passe sur deux, dessous ou dessus ; sans place du tout, il reste caché. Pur, testé avec des points d'écran.
- * @param {{ x: number, y: number, items: any[] }[]} groupes du plus au moins prioritaire @param {{ largeur: number, prises: Boite[], largeurNom: (nom: string) => number, k?: number }} o `k` : taille du texte choisie par la personne
+ * @param {{ x: number, y: number, items: any[] }[]} groupes du plus au moins prioritaire @param {{ largeur: number, prises: Boite[], largeurNom: (nom: string) => number, k?: number, repere?: Boite | null }} o `k` : taille du texte choisie par la personne ; `repere` : ta position, que seul le nom du mieux noté peut couvrir, en dernier recours
  * @returns {Record<string, Place>} place du nom, par identifiant du spot de tête
  */
-export function placerNoms(groupes, { largeur, prises, largeurNom, k = 1 }) {
+export function placerNoms(groupes, { largeur, prises, largeurNom, k = 1, repere = null }) {
   /** @type {Record<string, Place>} */
-  const out = {}, boites = [...prises, ...groupes.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R])];
+  const out = {}, boites = [...prises, ...(repere ? [repere] : []), ...groupes.map((G) => [G.x - R, G.y - R, G.x + R, G.y + R])];
   const libre = (/** @type {{ b: Boite }} */ { b }) => !boites.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   // Nom sans équivoque (contrôle n° 5, CT-101) : sa pastille est nettement la plus proche ; une autre pastille à moins de 6 px de plus le ferait
   // attribuer au mauvais spot (« Pointe du Bendy » posé entre deux « ! »). Faute de mieux, la première place libre, comme avant.
@@ -70,7 +70,13 @@ export function placerNoms(groupes, { largeur, prises, largeurNom, k = 1 }) {
     // Sans place sur une ligne (petit écran, spots serrés), le nom coupé en deux lignes, dessous ou dessus (CT-73 : le mieux noté restait sans nom).
     const lignes = couper(nom); if (!lignes) continue;
     const q = choisir(placesDuNom(G, Math.max(...lignes.map(largeurNom)), k, largeur, 2), G);
-    if (q) { out[G.items[0].id] = { cote: q.cote, dx: q.dx, lignes }; boites.push(q.b); }
+    if (q) { out[G.items[0].id] = { cote: q.cote, dx: q.dx, lignes }; boites.push(q.b); continue; }
+    // Dernier recours, pour le mieux noté seul (MAP-03 ; CI du 26 déc. 2026 : le 62 serré entre deux pastilles et ta position restait sans nom) :
+    // son nom peut passer sur le repère de ta position, jamais sur une pastille, un autre nom ni une zone prise.
+    if (G !== groupes[0] || !repere) continue;
+    const sansRepere = (/** @type {{ b: Boite }} */ { b }) => !boites.some((o) => o !== repere && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const r1 = placesDuNom(G, largeurNom(nom), k, largeur).find(sansRepere), r = r1 ?? placesDuNom(G, Math.max(...lignes.map(largeurNom)), k, largeur, 2).find(sansRepere);
+    if (r) { out[G.items[0].id] = { cote: r.cote, dx: r.dx, ...(r1 ? {} : { lignes }) }; boites.push(r.b); }
   }
   return out;
 }
