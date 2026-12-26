@@ -130,7 +130,7 @@ La V2 reste à l'adresse habituelle. Pour revenir en arrière, il faut annuler l
 
 ## 7. Preuves
 
-Registre exécuté le 26 déc. 2026 à 00 h 14 UTC, sur le commit `8323a9f` (après la validation de Félix, sans changement de code) (`node scripts/ecarts.mjs --executer`, code 0). Les 20 suites sortent avec le code 0.
+Registre exécuté le 26 déc. 2026 à 01 h 01 UTC, sur le commit `3195f93` (après la validation de Félix ; dernière correction : un nom sur la carte, trouvé par la CI à la date du jour) (`node scripts/ecarts.mjs --executer`, code 0). Les 20 suites sortent avec le code 0.
 
 Il a été repassé plusieurs fois : chaque changement de test périme le registre. Trois corrections ont été trouvées par la CI :
 - le sabotage de la clôture ;

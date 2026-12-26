@@ -15,7 +15,7 @@
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (Félix, 2 déc. 2026, 10 h 57, sous condition d'architecture inchangée ; vérification par Claude, INFÉRÉ, soumise à Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
-| 10. Implémentation BORD | **Validée par Félix** (26 déc. 2026, 0 h 40 ; statut VALIDATED réécrit après la dernière exécution du registre) ; proposition n° 35 vers `main` en brouillon, non fusionnée (publication : décision à part) ; phase 11 sans jeton | `docs/rapports/v3/PHASE-10.md` |
+| 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 vers `main` en brouillon, non fusionnée (publication : décision à part) ; phase 11 sans jeton | `docs/rapports/v3/PHASE-10.md` |
 | 11 à 15 | NOT STARTED ; jamais de phase 11 sans son propre jeton | — |
 
 ## Checkpoint
@@ -50,7 +50,7 @@ Statut : **IN PROGRESS, reprise de conformité** (Félix, 11 déc. 2026, 9 h 52 
 
 ## Prochaine action
 
-Sessions du 24 déc., 18 h 01, et du 25 déc., 11 h 10 (reprise demandée par Félix). Toutes les corrections du contrôle n° 5 faites avec leur test (CT-100 : « À vérifier » partout, Félix, 25 déc.), relues par un agent séparé. Registre exécuté sur `8323a9f` : 20 suites à 0, 76/82, 168/195, 0 écart ; `ecarts.mjs --cloture` : clôture possible. Rapport `PHASE-10.md` refait ; captures `soumission-*` ; proposition n° 35 vers `main`, en brouillon, jamais fusionnée sans Félix. Phase soumise, non validée.
+Sessions du 24 déc., 18 h 01, et du 25 déc., 11 h 10 (reprise demandée par Félix). Toutes les corrections du contrôle n° 5 faites avec leur test (CT-100 : « À vérifier » partout, Félix, 25 déc.), relues par un agent séparé. Registre exécuté sur `3195f93` : 20 suites à 0, 76/82, 168/195, 0 écart ; `ecarts.mjs --cloture` : clôture possible. Rapport `PHASE-10.md` refait ; captures `soumission-*` ; proposition n° 35 vers `main`, en brouillon, jamais fusionnée sans Félix. Phase soumise, non validée.
 1. **Décision de Félix à construire en premier à 18 h 01** (24 déc. 2026, vers 10 h 40, journal) : règles de sécurité communes sur la journée entière pour un spot sans horaire de marée (anse du Loc'h), avec test et relecture par un agent séparé.
 2. **Questions à Félix, une à la fois** (non bloquantes) : chevrons de la barre d'onglets (CT-68) tranchée le 24 déc. vers 14 h 02 (repères, journal) ; prochaine, pas avant le 25 déc. : la Carte l'après-midi avant un coup de vent (contrôle n° 4, « À décider par Félix ») ; puis ouvrir la bulle d'un spot groupé en quatre touchers (AC-UX-10).
 3. Heure des suites d'écran : fixée par `tests/heure-v3.mjs` ; `SPUMY_HEURE=AAAA-MM-JJTHH:MM:SSZ` pour un autre instant ; `perf-v3` à l'heure réelle (l'horloge simulée efface la mesure du premier affichage). Suites lourdes une à la fois : lancées ensemble sur 2 cœurs, des tests de carte échouent au hasard.
