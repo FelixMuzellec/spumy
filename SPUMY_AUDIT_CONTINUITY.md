@@ -15,7 +15,7 @@
 | 7. Deuxième passe de recherche et enrichissement halieutique | VALIDATED (Félix, 2 déc. 2026, 10 h 57, sous condition d'architecture inchangée ; vérification par Claude, INFÉRÉ, soumise à Félix) ; close le 26 nov. 2026 | `docs/rapports/v3/PHASE-7.md` |
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
-| 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 vers `main` en brouillon, non fusionnée (publication : décision à part) ; phase 11 sans jeton | `docs/rapports/v3/PHASE-10.md` |
+| 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; publiée (n° 35 fusionnée, 2 h 38) ; écarts de l'ouverture signalés à 3 h 23 corrigés hors phase (branche `claude/v3-suivi-premier-lancement`, registre réexécuté : 20 suites à 0, clôture possible), à republier avec l'accord de Félix ; phase 11 : jeton du 26 déc. 1 h 25, session planifiée le 31 déc. 8 h 01 |
 | 11 à 15 | NOT STARTED ; jamais de phase 11 sans son propre jeton | — |
 
 ## Checkpoint

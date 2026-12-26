@@ -4,7 +4,7 @@ Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main 
 
 **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2026-12-26 01:01 UTC sur l'arbre `b1188b5213750b0c` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2026-12-26 05:54 UTC sur l'arbre `c722fd3be1ad95ad` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -168,7 +168,7 @@ Résultats des suites : exécutées le 2026-12-26 01:01 UTC sur l'arbre `b1188b5
 | AC-P13-02 | AC | Marée et lumière calculées sur place ; temps de route « estimation » ; carte et météo disent qu'elles ont besoin du réseau | MAP-05 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-P13-03 | AC | Une sortie notée hors ligne est enregistrée sur l'appareil et marquée « à sauvegarder » | OFF-02 | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | AC-P13-04 | AC | **Hors ligne signalé en permanence (PT9-14)** : un signal visible sur chaque écran tant que l'appareil est hors ligne, avec l'heure des dernières données ; au-delà de 12 h, la sécurité passe « à vérifier » (PT9-01) (test | OFF-03 | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) | POS-02 | BORD | `tests/recette-v3.mjs` (verte) | vert |
+| AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) | POS-02 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-P14-02 | AC | Sans position : phrase d'aide, aucune recommandation, aucune position inventée | POS-02 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-UX-01 | AC | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et des proches volontaires ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; **nombre de personnes (PT9-17, | UX-04 | HUMAIN | absent | reporté par Félix |
 | AC-UX-02 | AC | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) \| tests automatiques | MAP-07, UX-02, UX-06 | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |

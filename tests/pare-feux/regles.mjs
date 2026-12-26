@@ -348,6 +348,8 @@ export const RAPPORTS_DEPUIS = 7;
 export const SANS_REGLE = {
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
   "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
+  "26 déc. 2026, 2 h 38": "accord de publication (fusion de la proposition n° 35) : un acte, rien à faire respecter",
+  "26 déc. 2026, 3 h 23": "écarts de la version publiée corrigés : tenus par les tests d'écran (tests/bord-v3.mjs, « 1 ter », C-05, AC-P14-01, AC-P14-02, deux thèmes ; tests/recette-v3.mjs) et par data/specifications-v3/decisions-testees.json",
   "26 déc. 2026, 1 h 26": "demande reportée en phase 11 (espèces du mode BATEAU) : rien à faire respecter avant sa construction, où elle aura ses tests",
   "26 déc. 2026, 0 h 40": "validation de la phase 10 par Félix : état de la phase, contrôlé par le contrôle de clôture (scripts/ecarts.mjs --cloture, tests/pare-feux.mjs) ; l'audit final est une attente pour la suite, sans règle à faire respecter ici",
   "25 déc. 2026, 19 h 05": "remarque de Félix sur la V3 en ligne : défauts corrigés, tenus par les tests d'écran (tests/bord-v3.mjs, « C-21, prototype validé, 360 px, texte du téléphone de Félix » ; OFF-01, manifeste propre à la V3) et par data/specifications-v3/decisions-testees.json",

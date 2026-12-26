@@ -381,3 +381,10 @@ li.lrow .btn.small { min-width: 48px; }
 .minimap-v3 .epingle-carte .pinbtn { position: absolute; top: auto; bottom: 12px; z-index: 5; }
 .minimap-vide { height: 180px; display: grid; place-items: center; align-content: start; padding: var(--sp-3) var(--sp-3) 0; text-align: center; background: var(--surface-sunken); border: 1px solid var(--border-strong); }
 .minimap-vide .pinbtn { position: absolute; top: auto; bottom: 12px; }
+/* Écran de lancement (C-05 ; Félix, 26 déc. 2026) : celui du prototype (logo complet sur le crème, 1,5 s, un appui le passe), posé dans la page
+   même pour qu'il soit là pendant le téléchargement ; sauté seulement à la demande des essais automatiques. */
+[data-sans-lancement] .launch { display: none; }
+/* Logo en fond, pas en balise d'image : aucune image lisible d'avance dans la page (CT-52), et rien de téléchargé quand l'écran est sauté.
+   Chemin relatif à bord-v3/app.css (laissé tel quel par la construction). */
+.lancement-v3::before { content: ""; width: min(72vw, 360px); aspect-ratio: 960 / 802; background: url("../assets/brand/v3/spumy-logo-960.webp") center / contain no-repeat; animation: launch-in 700ms var(--ease); }
+@media (prefers-reduced-motion: reduce) { .lancement-v3::before { animation: none; } }

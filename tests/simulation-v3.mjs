@@ -47,10 +47,17 @@ export async function contexte(browser, origine, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest", type: "municipality" } }] } });
     tiers.push(u); return route.abort();
   });
+  if (!o.lancement) await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
   if (o.horloge !== false) await figer(ctx);
   const page = await ctx.newPage(); if (o.grand) await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // texte doublé par le réglage du navigateur
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   return { ctx, page, tiers, erreurs, demandes };
+}
+/** Position du téléphone autorisée : lue à l'ouverture (AC-P14-01) ; sinon (refusée, lente), demandée par « Me géolocaliser ». Évite une seconde
+ * lecture pendant que la première se calcule. */
+export async function positionner(page) {
+  const lu = await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!lu) await geolocaliser(page);
 }
 export async function geolocaliser(page) { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.click("text=Me géolocaliser"); }

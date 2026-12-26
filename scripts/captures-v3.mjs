@@ -35,6 +35,7 @@ const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
 const browser = await chromium.launch();
 async function ouvrir(url, vue) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, ...(COULEURS ? { colorScheme: COULEURS } : {}), permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+  await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();
