@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import { noter } from "./controles.mjs";
 import { chromium } from "playwright";
-import { contexte, geolocaliser, servir, TUILE } from "./simulation-v3.mjs";
+import { contexte, geolocaliser, positionner, servir, TUILE } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
@@ -87,7 +87,7 @@ for (const [nom, hash] of [["Carte", "#carte"], ["Météo", "#meteo"], ["Fiche",
 {
   // Photo d'en-tête (T-PERF-06) : taille choisie par srcset, deux fois la largeur affichée, priorité haute pour elle seule.
   for (const [nom, vue, dpr] of [["téléphone", { width: 390, height: 844 }, 2], ["petit téléphone", { width: 320, height: 568 }, 2], ["ordinateur", { width: 1280, height: 800 }, 1]]) {
-    const x = await contexte(browser, origine, { vue, dpr, horloge: false }); await x.page.goto(`${origine}/bord-v3/index.html`); await geolocaliser(x.page); await x.page.waitForSelector("article.rc img", { timeout: 20000 }); await x.page.waitForTimeout(500);
+    const x = await contexte(browser, origine, { vue, dpr, horloge: false }); await x.page.goto(`${origine}/bord-v3/index.html`); await positionner(x.page); await x.page.waitForSelector("article.rc img", { timeout: 20000 }); await x.page.waitForTimeout(500);
     const h = await x.page.evaluate(() => { const i = document.querySelector(".heroc6 img"), b = i.getBoundingClientRect(); return { srcset: !!i.srcset, src: i.currentSrc.split("/").pop(), nat: Number(/-(\d+)\.(?:avif|webp)/.exec(i.currentSrc)?.[1]), l: b.width, dim: i.hasAttribute("width") && i.hasAttribute("height"), prio: i.getAttribute("fetchpriority"), autres: [...document.querySelectorAll("img")].filter((y) => y !== i && y.getAttribute("fetchpriority") === "high").length, paresse: i.loading }; });
     t(`T-PERF-06 ${nom} : photo d'en-tête choisie par srcset, au moins ${dpr === 1 ? "la largeur affichée, dans la limite du plus grand fichier" : "2 fois la largeur affichée"}`, h.srcset && h.nat >= Math.min(1600, h.l * dpr), JSON.stringify(h));
     t(`T-PERF-06 ${nom} : dimensions écrites ; priorité haute pour l'image principale seule, jamais paresseuse`, h.dim && h.prio === "high" && h.autres === 0 && h.paresse !== "lazy", JSON.stringify(h));

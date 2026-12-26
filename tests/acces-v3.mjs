@@ -5,14 +5,14 @@ import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { contexte, geolocaliser, root, servir } from "./simulation-v3.mjs";
+import { contexte, geolocaliser, positionner, root, servir } from "./simulation-v3.mjs";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const { s, origine } = servir(), browser = await chromium.launch(), AXE = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
 const BASE = `${origine}/bord-v3/index.html`, LARGEURS = [[320, 568], [375, 812], [390, 844], [1280, 800]];
 const aller = async (page, h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForFunction(() => !document.querySelector('main > [aria-busy="true"]'), null, { timeout: 20000 }); await page.waitForTimeout(250); if (/carte|meteo/.test(h)) await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); };
-const ouvrir = async (o) => { const x = await contexte(browser, origine, o); await x.page.goto(BASE); await geolocaliser(x.page); await x.page.waitForSelector("article.rc", { timeout: 20000 }); const href = await x.page.$eval("article.rc .rc-name a", (a) => a.getAttribute("href")); return { ...x, fiche: href }; };
+const ouvrir = async (o) => { const x = await contexte(browser, origine, o); await x.page.goto(BASE); await positionner(x.page); await x.page.waitForSelector("article.rc", { timeout: 20000 }); const href = await x.page.$eval("article.rc .rc-name a", (a) => a.getAttribute("href")); return { ...x, fiche: href }; };
 const ecrans = (fiche) => ["#home", "#carte", "#meteo", "#profil", "#journal", "#grammage", "#ajouter", fiche];
 
 // CT-90 : la série de captures (scripts/captures-v3.mjs, chaque écran en clair et en foncé) couvre chaque écran éprouvé ici.

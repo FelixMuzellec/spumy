@@ -54,4 +54,10 @@ export async function contexte(browser, origine, o = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   return { ctx, page, tiers, erreurs, demandes };
 }
+/** Position du téléphone autorisée : lue à l'ouverture (AC-P14-01) ; sinon (refusée, lente), demandée par « Me géolocaliser ». Évite une seconde
+ * lecture pendant que la première se calcule. */
+export async function positionner(page) {
+  const lu = await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!lu) await geolocaliser(page);
+}
 export async function geolocaliser(page) { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.click("text=Me géolocaliser"); }
