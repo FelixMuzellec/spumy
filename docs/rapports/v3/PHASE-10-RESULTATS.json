@@ -1,11 +1,11 @@
 {
-  "arbre": "b1188b5213750b0c",
-  "date": "2026-12-26 01:01 UTC",
+  "arbre": "b8d41b08633c8635",
+  "date": "2026-12-26 04:46 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 138,
+      "secondes": 145,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -26,7 +26,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 1361,
+      "secondes": 1408,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -57,7 +57,8 @@
         "AC-P13-02": 2,
         "AC-P13-03": 2,
         "AC-P13-04": 11,
-        "AC-P14-02": 3,
+        "AC-P14-01": 10,
+        "AC-P14-02": 11,
         "AC-UX-02": 2,
         "AC-UX-05": 14,
         "AC-UX-06": 1,
@@ -233,7 +234,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 161,
+      "secondes": 159,
       "controles": {
         "T-KPI-01": 0
       }
@@ -247,7 +248,7 @@
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 102,
+      "secondes": 101,
       "controles": {
         "T-PERF-01": 6,
         "T-PERF-02": 5,
@@ -292,7 +293,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 53,
+      "secondes": 54,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -354,7 +355,7 @@
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 6,
+      "secondes": 9,
       "controles": {}
     }
   }
