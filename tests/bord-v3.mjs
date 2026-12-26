@@ -127,9 +127,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   {
     const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true });
     await page.waitForSelector("#lancement", { state: "attached", timeout: 5000 }).catch(() => null);
-    const l = await page.evaluate(() => { const e = document.getElementById("lancement"), i = e?.querySelector("img"); if (!e || !i) return null; const r = i.getBoundingClientRect(), s = getComputedStyle(e);
-      return { fond: s.backgroundColor, fixe: s.position === "fixed", src: i.getAttribute("src"), w: r.width, plein: e.getBoundingClientRect().height >= innerHeight - 1, dessus: document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("#lancement") === e }; });
-    t(`C-05 (${th}) : à l'ouverture, le logo complet d'origine sur son fond crème, plein écran, devant l'application`, !!l && l.fond === "rgb(233, 226, 210)" && l.fixe && l.plein && l.dessus && /spumy-logo-960\.webp$/.test(l.src ?? "") && l.w >= 200, JSON.stringify(l));
+    // Logo en fond du pseudo-élément (aucune balise d'image dans la page, CT-52) ; téléchargé et dessiné.
+    const l = await page.evaluate(() => { const e = document.getElementById("lancement"); if (!e) return null; const s = getComputedStyle(e), b = getComputedStyle(e, "::before");
+      return { fond: s.backgroundColor, fixe: s.position === "fixed", src: (/url\("?([^")]+)"?\)/.exec(b.backgroundImage) ?? [])[1] ?? "", w: parseFloat(b.width),  plein: e.getBoundingClientRect().height >= innerHeight - 1, dessus: document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("#lancement") === e }; });
+    t(`C-05 (${th}) : à l'ouverture, le logo complet d'origine sur son fond crème, plein écran, devant l'application`, !!l && l.fond === "rgb(233, 226, 210)" && l.fixe && l.plein && l.dessus && /\/assets\/brand\/v3\/spumy-logo-960\.webp$/.test(l.src) && l.w >= 200
+      && await page.evaluate((u) => { const i = new Image(); i.src = u; return i.decode().then(() => i.naturalWidth === 960, () => false); }, l.src), JSON.stringify(l));
     await page.waitForFunction(() => !document.getElementById("lancement"), null, { timeout: 4000 }).catch(() => null);
     t(`C-05 (${th}) : il s'efface tout seul (1,5 s) et quitte la page ; l'application est alors utilisable`, !!l && !(await page.$("#lancement")) && !!(await page.$(".place6-f, .hbar6-place")));
     await ctx.close();
