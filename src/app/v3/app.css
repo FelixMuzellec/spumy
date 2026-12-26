@@ -388,3 +388,7 @@ li.lrow .btn.small { min-width: 48px; }
    Chemin relatif à bord-v3/app.css (laissé tel quel par la construction). */
 .lancement-v3::before { content: ""; width: min(72vw, 360px); aspect-ratio: 960 / 802; background: url("../assets/brand/v3/spumy-logo-960.webp") center / contain no-repeat; animation: launch-in 700ms var(--ease); }
 @media (prefers-reduced-motion: reduce) { .lancement-v3::before { animation: none; } }
+/* Il reste jusqu'au premier rendu de l'application (C-05 : « disparaît au premier rendu utile »), 1,5 s au moins : pendant le téléchargement,
+   rien d'autre ne paraît dessous (Félix, 26 déc. 2026 : deux logos superposés). Sans application (fichier introuvable), il s'efface après 8 s. */
+.launch.lancement-v3 { animation: launch-out 320ms ease 8s forwards; }
+.launch.lancement-v3.fin { animation: launch-out 320ms ease forwards; }
