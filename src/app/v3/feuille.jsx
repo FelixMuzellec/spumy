@@ -10,13 +10,13 @@ import { FRANCE_CENTRE } from "./carte.jsx";
 import { effacerPositions, lirePositions } from "./positions.js";
 import { chercherLieu } from "./services.js";
 
-export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, pos, permission, attente = false }) {
+export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, pos, permission, attente = false, mode = null, passerEnManuel = () => {} }) {
   // Le champ montre le lieu actuel, ou ses coordonnées si le nom manque ; les propositions attendent la frappe (UX-V3 § 5, point 2).
   const [q, setQ] = useState(() => (!pos ? "" : /^Ma position|^Épingle$/.test(pos.label) ? `${A.nombre(pos.lat, 3)} ; ${A.nombre(pos.lon, 3)}` : pos.label)), [tape, setTape] = useState(false), [recentes, setRecentes] = useState(() => lirePositions()), champ = useRef(/** @type {HTMLInputElement | null} */ (null));
   const [lieux, setLieux] = useState(/** @type {{ label: string, detail: string, lat: number, lon: number, precis: boolean }[]} */ ([]));
   const [aConfirmer, setAConfirmer] = useState(/** @type {{ label: string, lat: number, lon: number } | null} */ (null)), [carte, setCarte] = useState(false), demande = useRef(0);
   // Épingle posée sur la petite carte : le champ montre ses coordonnées, « Utiliser cette position » la prend (prototype validé).
-  const [epingle, setEpingle] = useState(/** @type {{ lat: number, lon: number } | null} */ (null)), auto = pos?.source === "DEVICE", manuel = !!pos && !auto; // sans position, ni l'un ni l'autre n'est enfoncé
+  const [epingle, setEpingle] = useState(/** @type {{ lat: number, lon: number } | null} */ (null)), auto = pos?.source === "DEVICE"; // position affichée venue du téléphone (le mode, lui, vient de `mode` : Félix, 27 déc. 2026)
   const initial = useRef(q);
   const utiliser = () => { if (epingle) { choisir({ ...epingle, label: "Épingle" }); return; } if (!q.trim() || (!tape && q === initial.current)) { fermer(); return; } chercher(false); };
   const [msg, setMsg] = useState("");
@@ -43,7 +43,7 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="t-pos">
         <span className="grip" aria-hidden="true" />
         <div className="row between" style={{ flexWrap: "nowrap" }}><h2 id="t-pos" tabIndex={-1} ref={titre}>Position</h2><button className="iconbtn" aria-label="Fermer" onClick={fermer}><Icon name="x" size={20} /></button></div>
-        <div className="seg2" role="group" aria-label="Mode de la position"><button type="button" aria-pressed={auto} onClick={demanderAppareil}>Automatique</button><button type="button" aria-pressed={manuel} onClick={() => champ.current?.focus()}>Manuelle</button></div>
+        <div className="seg2" role="group" aria-label="Mode de la position"><button type="button" aria-pressed={mode === "auto"} onClick={demanderAppareil}>Automatique</button><button type="button" aria-pressed={mode === "manuel"} onClick={() => { passerEnManuel(); champ.current?.focus(); }}>Manuelle</button></div>
         <button className="optrow" onClick={demanderAppareil}>
           <span className="optic"><Icon name="locate" size={20} /></span>
           <span className="grow"><b>Me géolocaliser</b><br /><span className="meta">{auto ? `Position du téléphone${typeof pos?.precisionM === "number" ? ` · ±${A.nombre(Math.round(pos.precisionM), 0)} m` : ""}` : "Repasser en automatique"}</span></span><Icon name="right" size={18} />
