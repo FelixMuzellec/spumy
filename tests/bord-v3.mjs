@@ -203,6 +203,9 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true });
     const feuille = async () => { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2'); };
     const presse = () => page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => x.getAttribute("aria-pressed")).join(","));
+    // « Manuelle » touché pour regarder, puis feuille fermée sans lieu choisi : rien ne change, l'automatique reste (relecture séparée).
+    await feuille(); await page.click('[role="dialog"] .seg2 button:has-text("Manuelle")'); const vu = await presse(); await page.keyboard.press("Escape"); await page.waitForSelector('[role="dialog"]', { state: "detached" }).catch(() => null);
+    t(`Mode de la position (${th}) : « Manuelle » touché sans choisir de lieu : bouton enfoncé, mais aucun mode gardé`, vu === "false,true" && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === null, vu);
     await feuille(); await page.fill('[role="dialog"] .searchf input', "48.20, -4.40"); await page.press('[role="dialog"] .searchf input', "Enter");
     await page.waitForFunction(() => /48,200/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => null);
     const apresManuel = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position"));
