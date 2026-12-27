@@ -393,3 +393,6 @@ li.lrow .btn.small { min-width: 48px; }
 .launch.lancement-v3 { animation: launch-out 320ms ease 8s forwards; }
 .launch.lancement-v3.fin { animation: lancement-fin 320ms ease forwards; } /* autre nom : le fondu repart de zéro au lieu de sauter à sa fin */
 @keyframes lancement-fin { to { opacity: 0; visibility: hidden; } }
+/* Couche de vent (Félix, 27 déc. 2026, fluidité des cartes) : nappe déjà floutée dans sa toile, aucun flou refait à chaque image ; le flou de
+   la feuille de styles ne sert qu'au navigateur qui ne sait pas flouter une toile. */
+.wind-field:not(.flou-css) { filter: none; }

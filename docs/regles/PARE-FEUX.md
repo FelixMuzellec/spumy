@@ -88,6 +88,9 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 - 26 déc. 2026, 1 h 25 : jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite
 - 26 déc. 2026, 11 h 26 : accord de publication (fusion de la proposition n° 36) : un acte, rien à faire respecter
 - 26 déc. 2026, 12 h 08 : écarts vus sur le téléphone de Félix corrigés : tenus par les tests (tests/bord-v3.mjs, mise à jour appliquée après un toucher, écran de lancement pendant un téléchargement lent, avertissement de vent ; tests/services-v3.mjs ; tests/presentation-v3.mjs) et par data/specifications-v3/decisions-testees.json
+- 27 déc. 2026, 2 h 32 : fluidité de la couche de vent : tenue par le test d'écran (tests/bord-v3.mjs, « Fluidité Météo », deux thèmes) et par data/specifications-v3/decisions-testees.json
+- 27 déc. 2026, 1 h 09 : mode de la position et lecture en deux temps : tenus par les tests d'écran (tests/bord-v3.mjs, « Mode de la position », deux thèmes) et unitaires (tests/services-v3.mjs, POS-01), et par data/specifications-v3/decisions-testees.json
+- 26 déc. 2026, 20 h 38 : accord de publication (fusion de la proposition n° 37) : un acte, rien à faire respecter
 - 26 déc. 2026, 2 h 38 : accord de publication (fusion de la proposition n° 35) : un acte, rien à faire respecter
 - 26 déc. 2026, 3 h 23 : écarts de la version publiée corrigés : tenus par les tests d'écran (tests/bord-v3.mjs, « 1 ter », C-05, AC-P14-01, AC-P14-02, deux thèmes ; tests/recette-v3.mjs) et par data/specifications-v3/decisions-testees.json
 - 26 déc. 2026, 1 h 26 : demande reportée en phase 11 (espèces du mode BATEAU) : rien à faire respecter avant sa construction, où elle aura ses tests

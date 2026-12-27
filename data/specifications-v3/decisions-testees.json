@@ -65,6 +65,16 @@
       "decision": "Après une publication, la nouvelle version s'applique d'elle-même tant que rien ne peut se perdre (un toucher ne la retient plus) ; écran de lancement tenu jusqu'au premier rendu ; avertissement de vent fort seulement autour des spots affichés",
       "journal": "Félix, 26 déc. 2026, 12 h 08 (heure de lecture par Claude, à quelques minutes près)",
       "gardes": [["tests/bord-v3.mjs", "nouvelle version publiée, écran touché : appliquée d'elle-même"], ["tests/services-v3.mjs", "nouvelle version, rien à perdre (même après un toucher)"], ["tests/services-v3.mjs", "la saisie finie, la version annoncée s'applique d'elle-même"], ["tests/bord-v3.mjs", "téléchargement lent : l'écran de lancement reste entier"], ["tests/bord-v3.mjs", "Météo sans position, tempête sur la carte : aucun avertissement de vent"], ["tests/presentation-v3.mjs", "vent fort seulement loin des spots affichés : aucun avertissement"]]
+        },
+    {
+      "decision": "Mode de la position dissocié de la position : « Automatique » relit le téléphone à chaque ouverture, « Manuelle » ne le lit jamais d'office ; lecture en deux temps (réseau, puis GPS)",
+      "journal": "Félix, 27 déc. 2026, 1 h 09 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "Mode de la position ("], ["tests/bord-v3.mjs", "un lieu choisi passe en « Manuelle »"], ["tests/services-v3.mjs", "réseau trop lent (intérieur) : le GPS prend le relais"], ["tests/services-v3.mjs", "montrée tout de suite, puis affinée par le GPS"]]
+        },
+    {
+      "decision": "Fluidité des cartes : la couche de vent de Météo n'est ni recalculée ni animée pendant le déplacement, elle glisse avec la carte ; nappe floutée une fois dans sa toile",
+      "journal": "Félix, 27 déc. 2026, 2 h 32 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "Fluidité Météo ("]]
     }
   ]
 }

@@ -398,5 +398,24 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
   if (avantS) Object.defineProperty(globalThis, "sessionStorage", avantS); else delete (/** @type {any} */ (globalThis)).sessionStorage;
 }
 
+// ——— Position du téléphone en deux temps (Félix, 27 déc. 2026 : la position automatique n'arrivait pas) ———
+{
+  /** Téléphone simulé : chaque demande reçoit la réponse prévue pour sa précision (« réseau » ou « gps »). @param {Record<string, any>} r */
+  const tel = (r) => { const vu = []; return { vu, g: { getCurrentPosition: (ok, ko, o) => { const k = o.enableHighAccuracy ? "gps" : "reseau"; vu.push(k); const x = r[k]; if (x?.code) ko(x); else if (x) ok({ coords: { latitude: 48.39, longitude: -4.49, accuracy: x } }); } } }; };
+  const lire = (r) => { const t = tel(r), recu = { ok: [], mieux: [], ko: [] }; PR.lirePositionAppareil(/** @type {any} */ (t.g), (p) => recu.ok.push(p.coords.accuracy), (p) => recu.mieux.push(p.coords.accuracy), (e) => recu.ko.push(e.code)); return { ...recu, vu: t.vu }; };
+  let r = lire({ reseau: 30 });
+  t("POS-01 : position précise reçue du réseau : prise tout de suite, sans GPS", r.ok.join() === "30" && r.vu.join() === "reseau" && r.ko.length === 0);
+  r = lire({ reseau: { code: 3 }, gps: 12 });
+  t("POS-01 : réseau trop lent (intérieur) : le GPS prend le relais", r.ok.join() === "12" && r.vu.join() === "reseau,gps" && r.ko.length === 0);
+  r = lire({ reseau: { code: 2 }, gps: { code: 3 } });
+  t("POS-01 : ni réseau ni GPS : une seule erreur, « indisponible »", r.ok.length === 0 && r.ko.join() === "3");
+  r = lire({ reseau: { code: 1 } });
+  t("POS-01, AC-P14-01 : refus du téléphone : aucune seconde demande", r.ko.join() === "1" && r.vu.join() === "reseau");
+  r = lire({ reseau: 1500, gps: 20 });
+  t("POS-01 : position imprécise (1,5 km) : montrée tout de suite, puis affinée par le GPS", r.ok.join() === "1500" && r.mieux.join() === "20");
+  r = lire({ reseau: 1500, gps: 1200 });
+  t("POS-01 : GPS pas nettement meilleur : la première position reste", r.ok.join() === "1500" && r.mieux.length === 0);
+}
+
 console.log(`[services-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

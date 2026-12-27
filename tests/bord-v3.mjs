@@ -185,6 +185,39 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     t(`AC-P14-01 (${th}) : déjà demandée, ${autorise ? "autorisée : relue une fois sans fenêtre, sans « demande d'autorisation » affichée" : "non autorisée : jamais redemandée"}`, n === (autorise ? 1 : 0) && !dit, `${n} ${dit}`);
     await ctx.close();
   }
+  // Mode de la position dissocié de la position (Félix, 27 déc. 2026) : « Manuelle » gardé, rien n'est lu d'office ; « Automatique » gardé,
+  // le téléphone est redemandé à chaque ouverture, même sans autorisation durable ; le mode se lit sur les deux boutons de la feuille.
+  for (const [mode, autorise, attendu] of /** @type {const} */ ([["manuel", true, 0], ["auto", false, 1]])) {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, colorScheme: scheme, ...(autorise ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    await ctx.addInitScript((m) => { const w = /** @type {any} */ (window); w.__NO_LAUNCH__ = true; localStorage.setItem("spumy:v3:position-demandee", "1"); localStorage.setItem("spumy:v3:mode-position", m); w.__demandes = 0; const g = navigator.geolocation, f = g.getCurrentPosition.bind(g); g.getCurrentPosition = (...a) => { w.__demandes++; return f(...a); }; }, mode);
+    await ctx.route((u) => !u.href.startsWith(ORIGINE), (r) => r.abort());
+    await figer(ctx); const page = await ctx.newPage(); await page.goto(BASE); await page.waitForSelector(".place6-f, .hbar6-place"); await page.waitForTimeout(800);
+    const n = await page.evaluate(() => /** @type {any} */ (window).__demandes);
+    await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2');
+    const presse = await page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => `${x.textContent}:${x.getAttribute("aria-pressed")}`).join(" "));
+    t(`Mode de la position (${th}) : « ${mode === "auto" ? "Automatique" : "Manuelle"} » gardé : ${mode === "auto" ? "le téléphone est redemandé à l'ouverture" : "rien n'est lu d'office, même autorisé"}, et le bouton du mode est enfoncé`,
+      n === attendu && presse === (mode === "auto" ? "Automatique:true Manuelle:false" : "Automatique:false Manuelle:true"), `${n} ${presse}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true });
+    const feuille = async () => { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2'); };
+    const presse = () => page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => x.getAttribute("aria-pressed")).join(","));
+    // « Manuelle » touché pour regarder, puis feuille fermée sans lieu choisi : rien ne change, l'automatique reste (relecture séparée).
+    await feuille(); await page.click('[role="dialog"] .seg2 button:has-text("Manuelle")'); const vu = await presse(); await page.keyboard.press("Escape"); await page.waitForSelector('[role="dialog"]', { state: "detached" }).catch(() => null);
+    t(`Mode de la position (${th}) : « Manuelle » touché sans choisir de lieu : bouton enfoncé, mais aucun mode gardé`, vu === "false,true" && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === null, vu);
+    await feuille(); await page.fill('[role="dialog"] .searchf input', "48.20, -4.40"); await page.press('[role="dialog"] .searchf input', "Enter");
+    await page.waitForFunction(() => /48,200/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => null);
+    const apresManuel = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position"));
+    await feuille(); const p1 = await presse();
+    await page.click('[role="dialog"] .seg2 button:has-text("Automatique")');
+    await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => null);
+    const apresAuto = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")), lieu = await page.textContent(".place6-f, .hbar6-place");
+    await feuille(); const p2 = await presse();
+    t(`Mode de la position (${th}) : un lieu choisi passe en « Manuelle » ; « Automatique » touché relit le téléphone et le garde, sans coordonnée stockée`,
+      apresManuel === "manuel" && p1 === "false,true" && apresAuto === "auto" && /Brest|Ma position/.test(lieu ?? "") && p2 === "true,false" && !/48\.39|-4\.48/.test(await page.evaluate(() => JSON.stringify({ ...localStorage }))), `${apresManuel} ${p1} ${apresAuto} ${lieu} ${p2}`);
+    await ctx.close();
+  }
   // Cartes sans position : toute la France métropolitaine sur le fond Plan IGN, aucun spot ni aucune position (AC-P14-02).
   for (const ecran of ["carte", "meteo"]) {
     const { ctx, page, tuiles } = await ouvrir({ width: 390, height: 844 }, { scheme, hash: `#${ecran}` });
@@ -249,6 +282,28 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   SW_SUITE = "";
   t(`OFF-01 (${th}) : nouvelle version sur le Journal : annoncée, jamais rechargée d'office`, annonce && navs3 === 1, `${annonce} ${navs3}`);
   t(`OFF-01 (${th}) : nouvelle version publiée, écran touché : appliquée d'elle-même, même onglet, sans bandeau ni second écran de lancement`, tenue && recharge && navs >= 2 && apres?.ancre === "#carte" && !apres.bandeau && apres.lancement, JSON.stringify({ tenue, recharge, navs, apres }));
+  await ctx.close();
+}
+
+// Fluidité des cartes (Félix, 27 déc. 2026, « vérifie la fluidité des différentes cartes ») : en déplaçant la carte Météo, le champ de vent
+// n'est ni recalculé ni animé à chaque image ; ses couches glissent avec la carte et se recalculent une fois, à l'arrêt ; la nappe n'a plus
+// de flou refait à chaque image. Deux thèmes.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true, hash: "#meteo" });
+  await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForFunction(() => Number(document.querySelector(".wind-field")?.dataset.calculs) > 0, null, { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1200);
+  const avant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), flou: getComputedStyle(document.querySelector(".wind-field")).filter }));
+  // Départ du glisser sur la carte même, jamais sur une pastille, un bandeau ou un bouton posé dessus (selon la météo du jour, CI « aujourdhui »).
+  const { cx, cy } = await page.evaluate(() => { const r = document.querySelector(".map6").getBoundingClientRect();
+    for (let fy = 0.4; fy < 0.9; fy += 0.05) for (let fx = 0.2; fx < 0.8; fx += 0.1) { const x = r.left + r.width * fx, y = r.top + r.height * fy, e = document.elementFromPoint(x, y), e2 = document.elementFromPoint(x - 90, y - 40);
+      if (e?.closest(".map6") && e2?.closest(".map6")) return { cx: x, cy: y }; }
+    return { cx: r.left + r.width / 2, cy: r.top + r.height * 0.62 }; });
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 90, cy - 40, { steps: 25 });
+  const pendant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
+  await page.mouse.up(); await page.waitForTimeout(900);
+  const apres = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
+  t(`Fluidité Météo (${th}) : pendant le glisser, aucun calcul du vent, les couches suivent la carte ; recalcul à l'arrêt (et à l'arrivée du vent de la nouvelle vue) ; aucun flou refait à chaque image`,
+    avant.n > 0 && avant.flou === "none" && pendant.n === avant.n && /translate\(-?\d+px, -?\d+px\)/.test(pendant.glisse) && apres.n >= avant.n + 1 && apres.n <= avant.n + 2 && apres.glisse === "", JSON.stringify({ avant, pendant, apres }));
   await ctx.close();
 }
 

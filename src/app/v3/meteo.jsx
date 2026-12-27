@@ -247,7 +247,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
     return { ids, raisons, heure: `${deux(h)}:00` }; }, [vues, spots, registre, meteo, ms, jourISO, h, maintenant]); // eslint-disable-line react-hooks/exhaustive-deps
   const pres = useMemo(() => { if (!pos || !vues.length) return null; let b = null; for (const v of vues) { if (!meteo?.series?.[v.id]) continue; const d = km(pos, v); if (!b || d < b.d) b = { v, d }; } return b; }, [pos, vues, meteo]);
   const versPourquoi = () => { const e = document.getElementById("h-meteo"); e?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); e?.focus({ preventScroll: true }); };
-  const couche = (/** @type {any} */ p) => <CoucheVent m={p.m} w={p.w} h={p.h} cle={p.vue} champ={f} />;
+  const couche = (/** @type {any} */ p) => <CoucheVent m={p.m} w={p.w} h={p.h} cle={p.vue} ox={p.ox} oy={p.oy} champ={f} />;
   const entete = (
     <>
       <div className="chips6" role="group" aria-label="Jour">{JOURS.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}</div>

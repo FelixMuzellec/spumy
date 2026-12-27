@@ -34,3 +34,12 @@ export function effacerPositions(s = stockage()) { try { s?.removeItem(CLE_POSIT
 export const nommer = (p, commune) => (p.source === "MANUAL" ? `${commune}, épingle` : /approximative/.test(p.label) ? `${commune} (approximative)` : commune);
 /** Une position du téléphone ou une épingle seule n'a pas de nom de lieu ; un lieu cherché ou des coordonnées collées, si. @param {{ source: string, label: string }} p */
 export const sansNom = (p) => p.source === "DEVICE" || p.label === "Épingle";
+
+/** Position du téléphone en deux temps : d'abord rapide (réseau, réponse récente admise), qui marche à l'intérieur ; à défaut (délai, pas
+ * de signal), par le GPS. Imprécise (plus de 200 m), elle est ensuite affinée par le GPS, sans attendre.
+ * @param {Geolocation} g @param {PositionCallback} ok @param {PositionCallback} mieux @param {PositionErrorCallback} ko */
+export function lirePositionAppareil(g, ok, mieux, ko) {
+  const gps = { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 };
+  g.getCurrentPosition((p) => { ok(p); if (p.coords.accuracy > 200) g.getCurrentPosition((q) => { if (q.coords.accuracy < p.coords.accuracy / 2) mieux(q); }, () => { /* la première reste */ }, gps); },
+    (e) => { if (e.code === 1) ko(e); else g.getCurrentPosition(ok, ko, gps); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+}
