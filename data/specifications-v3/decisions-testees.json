@@ -70,6 +70,11 @@
       "decision": "Mode de la position dissocié de la position : « Automatique » relit le téléphone à chaque ouverture, « Manuelle » ne le lit jamais d'office ; lecture en deux temps (réseau, puis GPS)",
       "journal": "Félix, 27 déc. 2026, 1 h 09 (heure de lecture par Claude, à quelques minutes près)",
       "gardes": [["tests/bord-v3.mjs", "Mode de la position ("], ["tests/bord-v3.mjs", "un lieu choisi passe en « Manuelle »"], ["tests/services-v3.mjs", "réseau trop lent (intérieur) : le GPS prend le relais"], ["tests/services-v3.mjs", "montrée tout de suite, puis affinée par le GPS"]]
+        },
+    {
+      "decision": "Fluidité des cartes : la couche de vent de Météo n'est ni recalculée ni animée pendant le déplacement, elle glisse avec la carte ; nappe floutée une fois dans sa toile",
+      "journal": "Félix, 27 déc. 2026, 2 h 32 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [["tests/bord-v3.mjs", "Fluidité Météo ("]]
     }
   ]
 }

@@ -285,6 +285,24 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   await ctx.close();
 }
 
+// Fluidité des cartes (Félix, 27 déc. 2026, « vérifie la fluidité des différentes cartes ») : en déplaçant la carte Météo, le champ de vent
+// n'est ni recalculé ni animé à chaque image ; ses couches glissent avec la carte et se recalculent une fois, à l'arrêt ; la nappe n'a plus
+// de flou refait à chaque image. Deux thèmes.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true, hash: "#meteo" });
+  await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForFunction(() => Number(document.querySelector(".wind-field")?.dataset.calculs) > 0, null, { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1200);
+  const avant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), flou: getComputedStyle(document.querySelector(".wind-field")).filter }));
+  const b = await page.locator(".map6").boundingBox(), cx = b.x + b.width / 2, cy = b.y + b.height * 0.62;
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 90, cy - 40, { steps: 25 });
+  const pendant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
+  await page.mouse.up(); await page.waitForTimeout(900);
+  const apres = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
+  t(`Fluidité Météo (${th}) : pendant le glisser, aucun calcul du vent, les couches suivent la carte ; recalcul à l'arrêt (et à l'arrivée du vent de la nouvelle vue) ; aucun flou refait à chaque image`,
+    avant.n > 0 && avant.flou === "none" && pendant.n === avant.n && /translate\(-?\d+px, -?\d+px\)/.test(pendant.glisse) && apres.n >= avant.n + 1 && apres.n <= avant.n + 2 && apres.glisse === "", JSON.stringify({ avant, pendant, apres }));
+  await ctx.close();
+}
+
 // 1 bis. Application installable avec l'icône validée (critère 11 de la phase 10 ; Félix, 11 déc. 2026, 10 h 24 :
 // « symbole sur marine ») : manifeste propre à la V3, icônes de assets/brand/v3/, identifiant distinct de la V2.
 {
