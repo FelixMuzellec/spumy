@@ -1,11 +1,11 @@
 {
-  "arbre": "83701b53999113ba",
-  "date": "2026-12-26 16:01 UTC",
+  "arbre": "81cd5b5f4260ef90",
+  "date": "2026-12-27 00:53 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 133,
+      "secondes": 137,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -103,15 +103,15 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 35,
+      "secondes": 39,
       "controles": {
         "T-KPI-01": 9
       }
     },
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
-      "code": 0,
-      "secondes": 16,
+      "code": 1,
+      "secondes": 14,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -123,7 +123,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -201,7 +201,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 8,
+      "secondes": 9,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -234,7 +234,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 157,
+      "secondes": 163,
       "controles": {
         "T-KPI-01": 0
       }
@@ -248,7 +248,7 @@
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 102,
+      "secondes": 101,
       "controles": {
         "T-PERF-01": 6,
         "T-PERF-02": 5,
@@ -314,6 +314,7 @@
       "code": 0,
       "secondes": 8,
       "controles": {
+        "AC-P14-01": 1,
         "T-DON-01": 5,
         "T-DON-02": 3,
         "T-POS-01": 2,
@@ -336,7 +337,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 18,
+      "secondes": 20,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
