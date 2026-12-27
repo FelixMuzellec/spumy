@@ -32,7 +32,7 @@ export function CoucheVent({ m, w, h, cle, ox = 0, oy = 0, champ }) {
   }, [m]);
   // Pendant le déplacement : les couches suivent la carte par une simple translation depuis leur dernier calcul.
   useLayoutEffect(() => {
-    const d = dessine.current, t = d.cle === cle ? `translate(${Math.round(d.x - ox)}px, ${Math.round(d.y - oy)}px)` : "";
+    const d = dessine.current, dx = Math.round(d.x - ox), dy = Math.round(d.y - oy), t = d.cle === cle && (dx || dy) ? `translate(${dx}px, ${dy}px)` : "";
     if (traits.current) traits.current.style.transform = t;
     if (nappe.current) nappe.current.style.translate = t ? t.replace(/translate\(|\)|,/g, "") : "";
   });
