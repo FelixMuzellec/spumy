@@ -293,7 +293,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true, hash: "#meteo" });
   await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForFunction(() => Number(document.querySelector(".wind-field")?.dataset.calculs) > 0, null, { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1200);
   const avant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), flou: getComputedStyle(document.querySelector(".wind-field")).filter }));
-  const b = await page.locator(".map6").boundingBox(), cx = b.x + b.width / 2, cy = b.y + b.height * 0.62;
+  // Départ du glisser sur la carte même, jamais sur une pastille, un bandeau ou un bouton posé dessus (selon la météo du jour, CI « aujourdhui »).
+  const { cx, cy } = await page.evaluate(() => { const r = document.querySelector(".map6").getBoundingClientRect();
+    for (let fy = 0.4; fy < 0.9; fy += 0.05) for (let fx = 0.2; fx < 0.8; fx += 0.1) { const x = r.left + r.width * fx, y = r.top + r.height * fy, e = document.elementFromPoint(x, y), e2 = document.elementFromPoint(x - 90, y - 40);
+      if (e?.closest(".map6") && e2?.closest(".map6")) return { cx: x, cy: y }; }
+    return { cx: r.left + r.width / 2, cy: r.top + r.height * 0.62 }; });
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 90, cy - 40, { steps: 25 });
   const pendant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
   await page.mouse.up(); await page.waitForTimeout(900);
