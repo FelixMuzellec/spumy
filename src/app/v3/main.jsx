@@ -360,6 +360,7 @@ function App() {
   // Mode de la position, dissocié de la position elle-même (Félix, 27 déc. 2026 : « les parties manuelles et automatiques ne sont pas
   // dissociées ») : « Automatique » relit le téléphone à chaque ouverture ; « Manuelle » ne le lit jamais d'office. Gardé sur l'appareil.
   const [modePos, setModePosEtat] = useState(lireModePosition);
+  const lecture = useRef(0);
   const setModePos = useCallback((/** @type {"auto" | "manuel"} */ m) => { setModePosEtat(m); ecrireModePosition(m); }, []);
   // `ouverture` : demande faite par l'application à l'ouverture ; « relecture » : autorisation déjà donnée, aucune fenêtre du système, donc
   // aucun état « demande d'autorisation » affiché. Dans les deux cas, un refus n'ouvre rien (aucune insistance, AC-P14-01) et une position
@@ -369,12 +370,13 @@ function App() {
     const seul = ouverture === "ouverture" || ouverture === "relecture";
     if (!seul) setModePos("auto");
     if (ouverture !== "relecture") setAttente(true);
+    const n = ++lecture.current; // une lecture plus récente l'emporte : l'affinage d'une ancienne ne la remplace jamais
     lirePositionAppareil(navigator.geolocation, (p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
       setAttente(false); setPermission("granted"); if (P) setPos((x) => (seul && x ? x : P)); if (!seul) setFeuille(false);
     }, (p) => { // position plus précise reçue ensuite : remplace seulement une position du téléphone encore affichée
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
-      if (P) setPos((x) => (x && x.source === "DEVICE" ? P : x));
+      if (P && n === lecture.current) setPos((x) => (x && x.source === "DEVICE" ? P : x));
     }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); if (!seul) setFeuille(true); });
   }, [setModePos]);
   // Position du téléphone à l'ouverture (AC-P14-01 ; 06 § 5 ; Félix, 26 et 27 déc. 2026) : mode manuel, jamais lue d'office ; autorisation
@@ -470,7 +472,7 @@ function App() {
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
       <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
-      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} passerEnManuel={() => setModePos("manuel")} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
+      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>
   );
