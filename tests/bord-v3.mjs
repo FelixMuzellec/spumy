@@ -185,6 +185,36 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     t(`AC-P14-01 (${th}) : déjà demandée, ${autorise ? "autorisée : relue une fois sans fenêtre, sans « demande d'autorisation » affichée" : "non autorisée : jamais redemandée"}`, n === (autorise ? 1 : 0) && !dit, `${n} ${dit}`);
     await ctx.close();
   }
+  // Mode de la position dissocié de la position (Félix, 27 déc. 2026) : « Manuelle » gardé, rien n'est lu d'office ; « Automatique » gardé,
+  // le téléphone est redemandé à chaque ouverture, même sans autorisation durable ; le mode se lit sur les deux boutons de la feuille.
+  for (const [mode, autorise, attendu] of /** @type {const} */ ([["manuel", true, 0], ["auto", false, 1]])) {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, colorScheme: scheme, ...(autorise ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    await ctx.addInitScript((m) => { const w = /** @type {any} */ (window); w.__NO_LAUNCH__ = true; localStorage.setItem("spumy:v3:position-demandee", "1"); localStorage.setItem("spumy:v3:mode-position", m); w.__demandes = 0; const g = navigator.geolocation, f = g.getCurrentPosition.bind(g); g.getCurrentPosition = (...a) => { w.__demandes++; return f(...a); }; }, mode);
+    await ctx.route((u) => !u.href.startsWith(ORIGINE), (r) => r.abort());
+    await figer(ctx); const page = await ctx.newPage(); await page.goto(BASE); await page.waitForSelector(".place6-f, .hbar6-place"); await page.waitForTimeout(800);
+    const n = await page.evaluate(() => /** @type {any} */ (window).__demandes);
+    await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2');
+    const presse = await page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => `${x.textContent}:${x.getAttribute("aria-pressed")}`).join(" "));
+    t(`Mode de la position (${th}) : « ${mode === "auto" ? "Automatique" : "Manuelle"} » gardé : ${mode === "auto" ? "le téléphone est redemandé à l'ouverture" : "rien n'est lu d'office, même autorisé"}, et le bouton du mode est enfoncé`,
+      n === attendu && presse === (mode === "auto" ? "Automatique:true Manuelle:false" : "Automatique:false Manuelle:true"), `${n} ${presse}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true });
+    const feuille = async () => { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2'); };
+    const presse = () => page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => x.getAttribute("aria-pressed")).join(","));
+    await feuille(); await page.fill('[role="dialog"] .searchf input', "48.20, -4.40"); await page.press('[role="dialog"] .searchf input', "Enter");
+    await page.waitForFunction(() => /48,200/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => null);
+    const apresManuel = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position"));
+    await feuille(); const p1 = await presse();
+    await page.click('[role="dialog"] .seg2 button:has-text("Automatique")');
+    await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => null);
+    const apresAuto = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")), lieu = await page.textContent(".place6-f, .hbar6-place");
+    await feuille(); const p2 = await presse();
+    t(`Mode de la position (${th}) : un lieu choisi passe en « Manuelle » ; « Automatique » touché relit le téléphone et le garde, sans coordonnée stockée`,
+      apresManuel === "manuel" && p1 === "false,true" && apresAuto === "auto" && /Brest|Ma position/.test(lieu ?? "") && p2 === "true,false" && !/48\.39|-4\.48/.test(await page.evaluate(() => JSON.stringify({ ...localStorage }))), `${apresManuel} ${p1} ${apresAuto} ${lieu} ${p2}`);
+    await ctx.close();
+  }
   // Cartes sans position : toute la France métropolitaine sur le fond Plan IGN, aucun spot ni aucune position (AC-P14-02).
   for (const ecran of ["carte", "meteo"]) {
     const { ctx, page, tuiles } = await ouvrir({ width: 390, height: 844 }, { scheme, hash: `#${ecran}` });
