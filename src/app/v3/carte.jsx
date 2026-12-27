@@ -455,7 +455,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
       <div className="mapwrap6">
         <h1 className="vh">{meteo ? "Météo : le vent et les conditions de chaque spot" : "Carte des spots autour de ta position"}</h1>
         <div className="map6 leaflet-v3" ref={boite} data-zoom={m ? m.getZoom() : ""} data-tuiles={m ? tuilesVue(m) : ""} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
-        {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
+        {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: String(z), ox: origine.x, oy: origine.y })}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}
         <div className="mk6">
           {visibles.map((G) => { const mal = G.items.filter(enMal).length, unMal = mal > 0; /* un danger avéré dans le groupe se voit toujours, quelle que soit la tête (légende : sans « ! », aucun danger connu ; CT-11, CT-53, CT-54) */ return G.items.length === 1 ? null : (
