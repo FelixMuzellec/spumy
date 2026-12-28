@@ -39,7 +39,24 @@ Colonnes : identifiant du point ; ce qui est dû ; identifiants T- et AC- du cah
 | P11-POS | **Position automatique à l'ouverture** (Félix, 26 déc. 2026, 12 h 00 ; journal) : mode Automatique, permission accordée pour toujours → position prise sans rien demander ; accordée une fois ou jamais demandée → question de l'application (« Partir de ta position ? » : « Utiliser ta position » ou « Choisir une position »), puis demande du système sur ce toucher ; refusée → feuille ouverte, avec la marche à suivre dans les réglages du téléphone ; indisponible → feuille ouverte ; mode Manuelle → la dernière position choisie à la main est reprise, aucune question. Seul le mode est gardé (`spumy:v3:mode-position`) ; position du téléphone jamais stockée ; aucune localisation par IP | T-POS-01, T-POS-02, T-POS-03, AC-P1-08, AC-P2-03, AC-P2-04, AC-P14-01, AC-P14-02 | `tests/position-v3.mjs` (91 contrôles : règle seule, puis 5 cas × 2 thèmes × téléphone et ordinateur) ; captures `position-*` | **BORD construit** (session 1) ; échoue sans la construction (essai fait) ; partie BATEAU : voir P11-BAT-POS |
 | P11-BAT-POS | La même règle au mode BATEAU. INFÉRÉ : le mode BATEAU en ligne (V2, `src/bateau/`) n'a ni position de référence à l'ouverture ni feuille de position ; il ne demande la position qu'au toucher « ma position » d'un spot bateau. La règle s'y appliquera quand le mode BATEAU V3 sera construit, en phase 12 | T-BAT-07 | à écrire en phase 12 | rattaché à la phase 12 (écart BATEAU n° 1) ; à confirmer par Félix |
 
+Observations de la construction de P11-POS, à trancher en session 2 et à relire par le contrôle :
+- **P11-POS-a** : sans aucun geste, les écrans (Carte, Météo…) ne sont lus d'avance qu'après 5 s de repos (`main.jsx`) ; la position étant désormais prise sans toucher, un réseau coupé dans ces 5 s laisserait ces écrans sans leur code. Piste : les lire dès que Home est affichée avec sa position, sans dégrader T-PERF-01 à T-PERF-05 ; test : `tests/bord-v3.mjs` (hors ligne sans geste).
+- **P11-POS-b** : la question de l'application est posée sur Home ; une ouverture directe sur un autre onglet (`#carte`, `#meteo`) montre l'aide « sans position » existante (AC-P14-02) et la puce. À confirmer par le contrôle (CLAUDE.md : général au spécifique, Home d'abord).
+
 La demande d'espèces du mode BATEAU (calamar, dorade, dorade royale ; Félix, 26 déc. 2026, 1 h 26) est rattachée à la phase 12 avec le mode BATEAU (journal, correction du 28 déc. 2026) : écart BATEAU n° 2.
+
+### Vitesse avec la position prise à l'ouverture (P11-PERF-POS)
+
+Trouvé le 28 déc. 2026 (session 1) par `tests/perf-v3.mjs` après P11-POS (laboratoire : téléphone moyen en 4G lente, médiane de 3 passages) : quand la permission est accordée pour toujours, la position est prise à l'ouverture et Home charge aussitôt le catalogue (`fiches.json`, 230 Ko) et les photos des spots ; Carte et Météo chargent aussitôt le fond de carte.
+
+| Mesure | Sans position (question posée) | Position prise à l'ouverture | Objectif |
+| --- | --- | --- | --- |
+| Home, plus grand affichage (T-PERF-01) | tenu (phase 10) | 3,96 s (une photo) | ≤ 2,5 s |
+| Home, poids du premier écran (T-PERF-05) | tenu (phase 10) | 948 Ko | ≤ 500 Ko |
+| Carte, plus grand affichage | tenu (phase 10) | 4,36 s (tuile du fond de carte) | ≤ 2,5 s |
+| Météo, plus grand affichage | tenu (phase 10) | 4,33 s (tuile du fond de carte) | ≤ 2,5 s |
+
+Causes repérées (INFÉRÉ, à mesurer) : la photo du haut de Home change avec la position (`pickPhoto(…, cle: position)`), d'où une seconde grande photo ; les photos des cartes partent tout de suite ; le catalogue entier est lu pour Home. **Bloquant pour la clôture** (T-PERF-01, T-PERF-05) : question posée à Félix le 28 déc. 2026 (une seule) sur la façon d'appliquer les objectifs ; rien n'est changé dans les tests de vitesse sans sa réponse.
 
 ### Puces du référentiel (§ PHASE 11)
 
