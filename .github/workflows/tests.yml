@@ -157,6 +157,9 @@ jobs:
         run: npm run -s test:e2e
       - name: Application BORD V3 (phase 10, Home, fiche, position, services simulés, axe)
         run: npm run -s test:bord-v3
+      - name: Position à l'ouverture (phase 11, P11-POS, accordée, une fois, refusée, indisponible, manuelle, deux thèmes)
+        if: matrix.date == 'fixe'
+        run: npm run -s test:position-v3
       - name: Recette de l'application BORD V3 (phase 10, CR-01 à CR-16, états de position, pannes de services)
         if: matrix.date == 'fixe'
         run: npm run -s test:recette-v3

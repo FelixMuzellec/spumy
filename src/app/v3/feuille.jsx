@@ -49,7 +49,9 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
         </button>
         {attente && <p className="meta" role="status">Le téléphone te demande l'autorisation : accepte, ou saisis un lieu ci-dessous.</p>}
         {!attente && permission === "unavailable" && <p className="meta" role="status">Position indisponible (pas de signal, ou fonction absente) : réessaie, ou saisis un lieu ci-dessous.</p>}
-        {!attente && permission === "denied" && <p className="meta">Position refusée par le téléphone : saisis un lieu ou pose l'épingle. Pour l'autoriser : réglages du navigateur, autorisations du site, Position.</p>}
+        {!attente && permission === "denied" && <div className="meta retablir-v3" role="status"><p>Position refusée par le téléphone : saisis un lieu ou pose l'épingle.</p>
+          {/* Marche à suivre pour rétablir la permission (P11-POS ; Félix, 26 déc. 2026, 12 h 00). */}
+          <p>Pour la rétablir : sur iPhone, Réglages › Confidentialité et sécurité › Service de localisation › Sites web Safari ; sur Android, Paramètres › Applications › Chrome › Autorisations › Position. Puis, dans le navigateur, autorise la position pour ce site et touche « Me géolocaliser ».</p></div>}
         <form onSubmit={(e) => { e.preventDefault(); chercher(false); }}>
           <label className="searchf"><Icon name="search" size={20} /><span className="vh">Ville, adresse, code postal ou coordonnées</span>
             <input ref={champ} value={q} enterKeyHint="search" onFocus={(e) => { if (!tape) e.target.select(); }} onChange={(e) => { setQ(e.target.value); setTape(true); setAConfirmer(null); setEpingle(null); }} placeholder="Ville, adresse, code postal…" autoComplete="off" />
