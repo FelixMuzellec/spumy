@@ -5,7 +5,7 @@
 // une exigence non acceptée sans report daté de Félix lui-même ; un test cité absent, non lancé ou non vert ; un écart
 // d'écran ouvert ; l'absence du rapport de contrôle indépendant et des captures ; un rapport dont les chiffres ne sont
 // pas ceux du registre ; une décision de Félix non testée partout où elle s'applique.
-// Données de la phase 10 : data/specifications-v3/perimetre-phase-10.json, data/specifications-v3/ecarts-ecrans-phase-10.json,
+// Données de la phase 10 : data/specifications-v3/perimetre-phase-10.json (phase 11 : data/specifications-v3/perimetre-phase-11.json), data/specifications-v3/ecarts-ecrans-phase-10.json,
 // data/specifications-v3/decisions-testees.json.
 // Usage : node scripts/ecarts.mjs [--phase 10] [--executer] [--verifier] [--cloture]
 //   (sans option : écrit docs/rapports/v3/PHASE-NN-ECARTS.md ; --executer lance d'abord chaque suite citée et garde
