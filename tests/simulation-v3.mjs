@@ -53,4 +53,12 @@ export async function contexte(browser, origine, o = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   return { ctx, page, tiers, erreurs, demandes };
 }
-export async function geolocaliser(page) { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.click("text=Me géolocaliser"); }
+export async function geolocaliser(page) {
+  // Permission accordée : la position est prise à l'ouverture, sans rien toucher (P11-POS, Félix, 26 déc. 2026, 12 h 00) ; « Me géolocaliser » seulement à défaut.
+  // La puce est tout de même touchée, puis la feuille refermée : ce premier geste lit les écrans d'avance (main.jsx), comme le toucher d'avant.
+  if (await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 5000 }).then(() => true, () => false)) {
+    await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"]'); await page.click('[role="dialog"] [aria-label="Fermer"]'); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+    return;
+  }
+  await page.click(".place6-f, .hbar6-place >> visible=true"); await page.click("text=Me géolocaliser");
+}
