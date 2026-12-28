@@ -88,7 +88,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 - 26 déc. 2026, 1 h 25 : jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite
 - 28 déc. 2026, 18 h 34 : calendrier de la phase 11 (quatre sessions dans la nuit du 28 au 29 déc.) : organisation, rien à faire respecter dans l'application
 - 26 déc. 2026, 12 h 19 : nombre de sessions de la phase 11 : organisation, rien à faire respecter dans l'application
-- 26 déc. 2026, 12 h 00 : position automatique à l'ouverture : reportée en phase 11, où elle a ses tests (docs/phases/PHASE-11-PERIMETRE.md, P11-POS) ; la règle de produit est posée avec sa construction
+- 26 déc. 2026, 12 h 00 : position automatique à l'ouverture (P11-POS, docs/phases/PHASE-11-PERIMETRE.md) : tenue par les tests d'écran (tests/position-v3.mjs, cinq cas, deux thèmes, téléphone et ordinateur) et par data/specifications-v3/decisions-testees.json ; partie BATEAU en phase 12
 - 26 déc. 2026, 1 h 26 : demande reportée en phase 12 avec le mode BATEAU (espèces du mode BATEAU ; Félix, 11 déc. 2026, 20 h 34) : rien à faire respecter avant sa construction, où elle aura ses tests
 - 26 déc. 2026, 0 h 40 : validation de la phase 10 par Félix : état de la phase, contrôlé par le contrôle de clôture (scripts/ecarts.mjs --cloture, tests/pare-feux.mjs) ; l'audit final est une attente pour la suite, sans règle à faire respecter ici
 - 25 déc. 2026, 19 h 05 : remarque de Félix sur la V3 en ligne : défauts corrigés, tenus par les tests d'écran (tests/bord-v3.mjs, « C-21, prototype validé, 360 px, texte du téléphone de Félix » ; OFF-01, manifeste propre à la V3) et par data/specifications-v3/decisions-testees.json
