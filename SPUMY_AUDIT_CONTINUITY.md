@@ -45,7 +45,8 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 Session de 23 h 51 (construction), dans l'ordre :
 1. Vérifier `bord-v3`, `recette-v3`, `acces-v3`, `position-v3`, `perf-v3` sur le dernier commit (liste allégée) ; corriger ce qui casse.
-2. **Blocage de la Météo** ouverte avec la position (309 à 481 ms, objectif 200 ms) : profiler (construction non minifiée), découper le calcul ; marge de Home (2,48 s) à surveiller.
+2. **Blocage de la Météo** ouverte avec la position (332 ms au dernier passage, objectif 200 ms ; seul échec de `perf-v3`, 50/51). Profil fait (`SANS_MINIF=1 node scripts/build-bord-v3.mjs`, profileur CDP, processeur ralenti 4 fois) : marées (`dh`, `extremes`, déjà en tranches de 12 ms), puis, propres à la Météo, `danger` de `meteo.jsx` (sécurité à l'heure de tous les spots d'un bloc) et le champ de vent. Piste : calculer `danger` par tranches après le premier affichage, sans rien changer à la règle ; test : `perf-v3`. Reconstruire ensuite en minifié (la construction est déterministe). Marge de Home (2,48 s) à surveiller.
+   Suites vertes sur `597e050` (liste allégée) : `bord-v3` 551/551, `recette-v3` 44/44, `acces-v3` 127/127, `position-v3` 91/91, `moteur-bord-v3` 218/218.
 3. Puis le périmètre : P11-R4 et P11-SEC (sabotage de la règle « journée entière »), P11-R3, P11-R1, P11-R2, P11-FIX, P11-MC, P11-RT (couverture, mutation), P11-L2 ; P11-POS-a et P11-POS-b ; registres des phases 10 et 11 exécutés ; push.
 Questions à Félix, une à la fois, non bloquantes : P11-BAT-POS ; puis P11-Q1 à P11-Q3.
 
