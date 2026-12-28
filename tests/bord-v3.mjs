@@ -159,7 +159,8 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   for (const ecran of ["#home", "#carte"]) {
     const { ctx, page } = await ouvrir(vue, { geo: true, hash: ecran });
     await page.waitForSelector(".place6-f"); // les écrans autres que Home arrivent par morceaux
-    const puce = await page.$eval(".place6-f", (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && /Choisir une position/.test(e.textContent); });
+    // Permission accordée pour toujours : la position est prise à l'ouverture (P11-POS, Félix, 26 déc. 2026, 12 h 00) ; la puce montre son libellé, ou « Choisir une position » tant qu'elle arrive.
+    const puce = await page.$eval(".place6-f", (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && /Choisir une position|Ma position|Brest/.test(e.textContent); });
     await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] input');
     const deux = await page.evaluate(() => { const v = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; };
       return v([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))) && v(document.querySelector('[role="dialog"] input')); });
@@ -226,7 +227,8 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   await page.click(".recentes-v3 .chip:nth-child(2)"); await page.waitForSelector('[role="dialog"]', { state: "detached" });
   t("C-21 : une position récente se reprend en un geste", /48,300 ; -4,500/.test(await page.textContent(".place6-f")));
   await page.reload(); await page.waitForSelector(".place6-f");
-  t("PRV-03 : au rechargement, aucune position reprise d'office", /Choisir une position/.test(await page.textContent(".place6-f")));
+  // Mode Manuelle respecté à l'ouverture (P11-POS, Félix, 26 déc. 2026, 12 h 00) : la dernière position choisie à la main revient, jamais celle du téléphone.
+  t("PRV-01, P11-POS : au rechargement, seule la dernière position choisie à la main revient (mode Manuelle), jamais celle du téléphone", /48,300 ; -4,500/.test(await page.textContent(".place6-f")) && !/Brest/.test(await page.textContent(".place6-f")));
   await ouvrirFeuille(); await page.click('[aria-label="Effacer les positions récentes"]');
   t("PRV-04 : positions récentes effacées de l'appareil", (await gardees()).length === 0 && await page.$(".recentes-v3") === null);
   t("C-21 : aucune erreur", erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
@@ -335,6 +337,13 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["390 × 
 
 /** Position de l'appareil (Brest), puis l'onglet demandé. */
 async function geolocaliser(page) {
+  // Permission accordée : la position est prise à l'ouverture, sans rien toucher (P11-POS, Félix, 26 déc. 2026, 12 h 00) ; « Me géolocaliser » seulement à défaut.
+  // (Le chemin du toucher reste éprouvé à part : POS-01, POS-05 et tests/position-v3.mjs.) La puce est tout de même touchée, puis la feuille refermée :
+  // ce premier geste lit les écrans d'avance (main.jsx), comme le faisait le toucher de « Me géolocaliser » ; l'horloge du passage n'est pas avancée.
+  if (await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 5000 }).then(() => true, () => false)) {
+    await page.click(".place6-f"); await page.waitForSelector('[role="dialog"]'); await page.click('[role="dialog"] [aria-label="Fermer"]'); await page.waitForSelector('[role="dialog"]', { state: "detached" });
+    return;
+  }
   await page.click(".place6-f");
   await page.click("text=Me géolocaliser");
 }
@@ -1174,7 +1183,11 @@ for (const [nom, vue, scheme] of [["390 × 844", { width: 390, height: 844 }, "l
 for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(23, 43, 58)", "rgb(243, 241, 235)"], ["dark", "rgb(233, 220, 198)", "rgb(240, 120, 36)", "rgb(19, 32, 45)"]]) {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme }), ORANGE = "rgb(240, 120, 36)", faux = [];
   const lire = async (nom, attendu, sel, prop, pseudo) => { const v = await page.evaluate(([q, c, ps]) => { const e = document.querySelector(q); return e ? getComputedStyle(e, ps || undefined)[c] : "absent"; }, [sel, prop, pseudo]); if (v !== attendu) faux.push(`${nom} ${v}`); };
-  await lire("slogan", encre, ".slogan6 .o", "color"); await lire("bouton principal", btn, ".btn.primary", "backgroundColor"); await lire("texte du bouton", encreBtn, ".btn.primary", "color"); await lire("onglet actif", ORANGE, '.nav a[aria-current="page"]', "backgroundColor", "::before"); await lire("mode choisi", ORANGE, 'a.modecard6[aria-current="page"]', "borderTopColor");
+  // Permission accordée : la position est prise à l'ouverture (P11-POS) ; le bouton principal se lit dans la feuille de position.
+  await page.waitForFunction(() => !/aucune/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? "aucune"), null, { timeout: 15000 }).catch(() => null);
+  await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] .btn.primary');
+  await lire("slogan", encre, ".slogan6 .o", "color"); await lire("bouton principal", btn, '[role="dialog"] .btn.primary', "backgroundColor"); await lire("texte du bouton", encreBtn, '[role="dialog"] .btn.primary', "color");
+  await page.keyboard.press("Escape"); await page.waitForSelector('[role="dialog"]', { state: "detached" }); await lire("onglet actif", ORANGE, '.nav a[aria-current="page"]', "backgroundColor", "::before"); await lire("mode choisi", ORANGE, 'a.modecard6[aria-current="page"]', "borderTopColor");
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
   await aller(page, "meteo", 1200); await lire("bouton de position", encre, ".place6-loc", "color"); await lire("repère de position", ORANGE, ".ref6", "backgroundColor"); await lire("curseur d'heure", ORANGE, ".heure6 input", "accentColor"); await lire("surtitre", encre, ".eyebrow6", "color");
   await aller(page, "journal", 700); await lire("bouton du Journal", btn, ".btn.primary", "backgroundColor");
@@ -1226,7 +1239,8 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   t("OFF-01 : service worker propre à la V3, versionné, à sa seule portée ; fiches et marées copiées (CT-05)", copie.portee === "/bord-v3/" && copie.controle && copie.n > 25 && copie.fiches, JSON.stringify(copie));
   await page.waitForTimeout(500); coupe = true; await ctx.setOffline(true); server.closeAllConnections?.();
   await page.goto(BASE, { timeout: 15000 }).catch(() => null); const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
-  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position/.test(titre), titre);
+  // Permission accordée : la position du téléphone est reprise à l'ouverture (P11-POS) ; sinon, la V3 la demande.
+  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position|spot/i.test(titre), titre);
   await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
   t("OFF-01, OFF-03, AC-P13-01 : rouverte sans réseau : météo gardée sur l'appareil avec son âge et l'heure des données (CT-05)", /Hors ligne : données de \d{2}:\d{2}/.test(tx) && /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx) && (await page.$$("article.rc")).length === 5, tx.slice(0, 300));
   await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href")).catch(() => "#home")).slice(1), 900);
@@ -1247,7 +1261,7 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await page.goto(`${BASE}#carte`); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
   t("T-NAV-02 : aller en Offshore puis revenir : position, jour et cadrage gardés", la === "/index.html" && /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV, `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
   t("T-NAV-02 : le mode Shore n'affiche ni ne change aucune donnée du mode Offshore", !vu && (await cles()).includes("Épave") && JSON.parse(await cles())["bar:reglages"] === JSON.parse(c0)["bar:reglages"]);
-  await page.reload(); await page.waitForSelector(".place6-f"); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite", /Choisir une position/.test(await page.textContent(".place6-f")));
+  await page.reload(); await page.waitForSelector(".place6-f"); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite (la position du téléphone est reprise par la règle d'ouverture, P11-POS, jamais lue du stockage)", await page.evaluate(() => JSON.parse(sessionStorage.getItem("spumy:v3:visite") ?? "{}").position ?? null) === null);
   await ctx.close();
   const b = await ouvrir({ width: 1280, height: 800 }, { geo: true, hash: "#carte" }); await geolocaliser(b.page); await b.page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await b.page.waitForTimeout(900);
   const lu = () => b.page.evaluate(() => ({ n: Number(document.querySelector(".chip6 b").textContent), p: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied").textContent)?.[1]) })), depart = await lu(); await b.page.click('[aria-label="Dézoomer"]'); await b.page.waitForTimeout(700); const apres = await lu();

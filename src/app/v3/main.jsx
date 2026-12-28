@@ -10,7 +10,7 @@ import { creneauxGardes, mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
 import { lireFiche, serieOpenMeteo } from "../../bord/v3/index.js";
 import { VALIDITE_MS, lireArchive } from "../../core/meteo/openmeteo.js";
 import { lireVigilance, vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
-import { etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
+import { cleCache, etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { journeeBord, vigilanceFigee } from "./journee.js";
 import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
@@ -237,13 +237,22 @@ function App() {
 
   // Nom de la commune d'une position du téléphone ou d'une épingle (UX-V3 § 5, point 2) : change le libellé, jamais le calcul.
   const [commune, setCommune] = useState(/** @type {{ pos: any, nom: string } | null} */ (null));
+  // Un nom déjà trouvé pour la même position arrondie à 100 m est repris sans redemander (position prise à l'ouverture, puis « Me géolocaliser »).
+  const nomsConnus = useRef(/** @type {Map<string, string>} */ (new Map()));
   useEffect(() => {
-    if (!pos || !enLigne || !sansNom(pos)) return undefined;
+    if (!pos || !sansNom(pos)) return undefined;
+    const k = `${pos.source}:${cleCache(pos)}`, connu = nomsConnus.current.get(k);
+    if (connu) { setCommune({ pos, nom: connu }); return undefined; }
+    if (!enLigne) return undefined;
     const ctrl = new AbortController();
-    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
+    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { nomsConnus.current.set(k, nom); setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
     return () => ctrl.abort();
   }, [pos, enLigne]);
-  const posVue = useMemo(() => (pos && commune?.pos === pos ? { ...pos, label: nommerPosition(pos, commune.nom), cle: pos.label } : pos), [pos, commune]);
+  // Nom déjà connu pour la même position arrondie : montré tout de suite, sans repasser par « Ma position » (aucun clignement).
+  const posVue = useMemo(() => {
+    const nom = pos && commune?.pos === pos ? commune.nom : pos && sansNom(pos) ? nomsConnus.current.get(`${pos.source}:${cleCache(pos)}`) : null;
+    return pos && nom ? { ...pos, label: nommerPosition(pos, nom), cle: pos.label } : pos;
+  }, [pos, commune]);
 
   // Vigilance Météo-France (PF-23) : relais lu au plus une fois par heure ; sans relais ou en échec, « non lue » partout.
   useEffect(() => {

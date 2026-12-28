@@ -26,11 +26,11 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
   await x.page.goto(BASE); await x.page.waitForSelector("h1"); await x.page.waitForTimeout(600);
   const n = () => x.page.evaluate(() => window.__demandes);
   const tx = await texte(x.page);
-  t("AC-P1-08 : sans position : Home la demande ; ni spot n° 1, ni phrase de pêche, ni note", await n() === 0 && /Choisis ta position/.test(tx) && !(await x.page.$("article.rc")) && !/créneau|\/100/.test(tx) && await x.page.isVisible("text=Choisir une position"));
+  t("AC-P1-08 : sans position : Home la demande ; ni spot n° 1, ni phrase de pêche, ni note", await n() === 0 && /Partir de ta position \?/.test(tx) && !(await x.page.$("article.rc")) && !/créneau|\/100/.test(tx) && await x.page.isVisible("text=Choisir une position"));
   t("AC-P1-08 : le mode (Shore ou Offshore) est visible et choisi d'un toucher", (await x.page.$$(".modecard6")).length === 2 && await x.page.isVisible('a.modecard6[aria-current="page"]'));
   t("AC-P2-03 : aucune position par l'adresse IP ni région par défaut : avant le choix, aucune demande ne part", x.demandes.length === 0 && /ni adresse IP, ni région par défaut/.test(tx), x.demandes.join());
   await x.page.click(".place6-f"); await x.page.click("text=Me géolocaliser"); await x.page.waitForSelector("text=Position refusée par le téléphone");
-  t("AC-P2-04 : permission refusée : la saisie, l'épingle et la marche à suivre sont sur le même écran", await x.page.isVisible('[role="dialog"] input') && await x.page.isVisible("text=Poser l'épingle ici") && /Pour l'autoriser : réglages/.test(await texte(x.page)));
+  t("AC-P2-04 : permission refusée : la saisie, l'épingle et la marche à suivre sont sur le même écran", await x.page.isVisible('[role="dialog"] input') && await x.page.isVisible("text=Poser l'épingle ici") && /Pour la rétablir : sur iPhone, Réglages/.test(await texte(x.page)));
   await x.page.keyboard.press("Escape");
   for (const h of ["carte", "meteo", "profil", "home"]) { await x.page.evaluate((v) => { location.hash = v; }, h); await x.page.waitForTimeout(250); }
   t("AC-P14-01 : l'autorisation n'est demandée qu'au toucher, une fois ; après un refus, plus aucune demande", await n() === 1);
@@ -50,8 +50,10 @@ const carte = async (p) => { await p.evaluate(() => { location.hash = "carte"; }
   await voir("imprécise", { position: { latitude: 48.3904, longitude: -4.4861, accuracy: 2500 } }, [/approximative/, /Temps de route approximatifs/, /précision faible/, /préciser avec l'épingle/]);
   await voir("aucun spot à 1 h", { position: { latitude: 46.2, longitude: 3.1, accuracy: 25 } }, [/Aucun spot BORD à moins d'1 h/, /position éloignée de la côte couverte/, /changer de position/], async (x) => { await geolocaliser(x.page); await x.page.waitForSelector("text=/Aucun spot BORD/", { timeout: 20000 }); });
   await voir("hors réseau", {}, [/Recherche et nom du lieu indisponibles/, /pas de réseau/, /épingle sur la carte/], async (x) => { await geolocaliser(x.page); await pret(x.page); await x.ctx.setOffline(true); await x.page.waitForTimeout(400); });
-  await voir("aucune", {}, [/Choisis ta position/, /Aucune position n'est devinée/, /Choisir une position/], async () => {});
-  await voir("première demande", {}, [/Demande d'autorisation du système/i, /accepter, ou toucher la puce/], async (x) => { await x.page.evaluate(() => { navigator.geolocation.getCurrentPosition = () => {}; }); await geolocaliser(x.page); await x.page.waitForTimeout(400); });
+  // « Aucune » : mode Manuelle sans position gardée (P11-POS : en mode Automatique, la position est prise, ou la question est posée).
+  await voir("aucune", {}, [/Choisis ta position/, /Aucune position n'est devinée/, /Choisir une position/], async (x) => { await x.page.evaluate(() => localStorage.setItem("spumy:v3:mode-position", "manuelle")); await x.page.reload(); await x.page.waitForSelector("h1"); await x.page.waitForTimeout(400); });
+  // Première demande : permission jamais donnée (« prompt ») ; la demande du système part du toucher « Utiliser ta position » (P11-POS) et reste sans réponse.
+  await voir("première demande", { sansPermission: true }, [/Demande d'autorisation du système/i, /accepter, ou toucher la puce/], async (x) => { await x.page.evaluate(() => { navigator.geolocation.getCurrentPosition = () => {}; }); await x.page.click('.question-pos-v3 button:has-text("Utiliser ta position")', { timeout: 8000 }); await x.page.waitForTimeout(400); });
   await voir("indisponible", {}, [/Position indisponible/, /pas de signal/, /réessaie, ou saisis un lieu/], async (x) => { await x.page.evaluate(() => { navigator.geolocation.getCurrentPosition = (_, ko) => ko({ code: 2 }); }); await geolocaliser(x.page); await x.page.waitForTimeout(400); });
   await voir("recherche en échec", { panne: [/geocodage/] }, [/Aucun lieu trouvé/, /lieu inconnu, ou service injoignable/, /colle des coordonnées ou pose l'épingle/], async (x) => { await x.page.click(".place6-f"); await x.page.fill('[role="dialog"] input', "Brest"); await x.page.waitForSelector("text=Aucun lieu trouvé", { timeout: 20000 }); });
   await voir("ancienne", {}, [/il y a \d+ min|il y a 1 h/, /Dernière position connue/, /position ancienne/, /actualiser/], async (x) => { await x.page.reload(); // horloge déjà posée par contexte() (heure du passage fixée)
