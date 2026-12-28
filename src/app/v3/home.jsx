@@ -199,7 +199,9 @@ function Suite({ suite, images, aller, setJour }) {
 }
 
 export function Home({ etat, question = false, utiliserPosition = () => {}, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
-  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.cle ?? pos?.label ?? "" })?.id ?? null, [pos?.cle ?? pos?.label]);
+  // Photo du haut stable (Félix, 28 déc. 2026, 21 h 28, P11-PERF-POS) : celle de la coquille, lue d'avance par la page (avant.js) ; elle ne change plus
+  // avec la position, qui arrive désormais dès l'ouverture : aucune seconde grande photo à télécharger (T-PERF-01, T-PERF-05).
+  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: "" })?.id ?? null, []);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
   const quand = jour === "demain" ? "demain" : "aujourd'hui";

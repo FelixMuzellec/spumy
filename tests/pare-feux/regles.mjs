@@ -348,6 +348,7 @@ export const RAPPORTS_DEPUIS = 7;
 export const SANS_REGLE = {
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
   "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
+  "28 déc. 2026, 21 h 28": "objectifs de vitesse gardés avec la position prise à l'ouverture : tenus par tests/perf-v3.mjs (T-PERF-01 à T-PERF-05, seuils inchangés)",
   "28 déc. 2026, 18 h 34": "calendrier de la phase 11 (quatre sessions dans la nuit du 28 au 29 déc.) : organisation, rien à faire respecter dans l'application",
   "26 déc. 2026, 12 h 19": "nombre de sessions de la phase 11 : organisation, rien à faire respecter dans l'application",
   "26 déc. 2026, 12 h 00": "position automatique à l'ouverture (P11-POS, docs/phases/PHASE-11-PERIMETRE.md) : tenue par les tests d'écran (tests/position-v3.mjs, cinq cas, deux thèmes, téléphone et ordinateur) et par data/specifications-v3/decisions-testees.json ; partie BATEAU en phase 12",

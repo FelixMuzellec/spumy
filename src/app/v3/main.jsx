@@ -47,6 +47,11 @@ const signer = (e, nom) => ({ ...e, nomDemande: true, ...(nom ? { pecheur: { ...
 /** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
 const lireAncre = () => lireAdresse(location.hash);
 
+/** Photo du haut de Home reçue, ou 1,2 s au plus (P11-PERF-POS). @returns {Promise<null>} */
+const apresPhotoTete = () => new Promise((f) => {
+  const i = /** @type {HTMLImageElement | null} */ (document.querySelector(".heroc6 img")); if (!i || i.complete) { f(null); return; }
+  const fin = () => f(null); i.addEventListener("load", fin, { once: true }); i.addEventListener("error", fin, { once: true }); setTimeout(fin, 1200);
+});
 /** Rend la main à l'écran entre deux tranches de calcul. */
 const souffle = () => new Promise((f) => setTimeout(f, 0));
 /** Liste JSON écrite un élément par ligne : lue par tranches, l'écran répond entre deux (T-PERF-04) ; autre mise en forme : lue d'un bloc. @param {string} x @returns {Promise<any[]>} */
@@ -114,7 +119,7 @@ function App() {
   const donnees = useMemo(() => {
     if (!catalogue) return null;
     const connus = catalogue.spots.map((x) => x.spot);
-    return { ...catalogue, spots: [...catalogue.spots, ...(persos ?? []).map((s) => { const f = ficheDe(s, connus, catalogue.registre); return { spot: lireFiche(f), fiche: f, acces: null }; })] };
+    return { ...catalogue, spots: [...catalogue.spots, ...(persos ?? []).map((s) => { const f = ficheDe(s, connus, catalogue.registre); return { spot: lireFiche(f), fiche: f, acces: null, perso: true }; })] };
   }, [catalogue, clePersos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { const f = () => setNav(lireAncre()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
@@ -172,12 +177,35 @@ function App() {
   useEffect(() => {
     if (!besoin || lues.current) return;
     lues.current = true;
-    Promise.all([fetch("fiches.json").then((r) => r.text()).then((x) => lireTranches(x)), fetch("ports.json").then((r) => r.json()), fetch("sources.json").then((r) => r.json()).catch(() => null)]).then(async ([fiches, registre, sources]) => {
+    // Liste allégée (P11-PERF-POS) : les parties lues par le moteur ; la fiche complète vient à part (`completes`), jamais confondue avec elle.
+    // Sur Home, la photo du haut passe d'abord (1,2 s au plus) : la liste ne lui dispute pas le réseau au premier affichage (T-PERF-01, P11-PERF-POS).
+    (nav.page === "home" ? apresPhotoTete() : Promise.resolve(null)).then(() => Promise.all([fetch("fiches-moteur.json").then((r) => r.text()).then((x) => lireTranches(x)), fetch("ports.json").then((r) => r.json())])).then(async ([fiches, registre]) => {
       const spots = /** @type {{ spot: any, fiche: any, acces: any }[]} */ ([]); // par tranches : l'écran répond pendant la lecture (T-PERF-04)
-      for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: lireFiche(f), fiche: f, acces: accesDe(f) }); }
-      setCatalogue({ spots, registre, sources });
+      for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: lireFiche(f), fiche: null, acces: accesDe(f) }); }
+      setCatalogue({ spots, registre, sources: null }); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
     }).catch(() => { lues.current = false; setAnnonce("Fiches des spots indisponibles : recharge la page."); });
   }, [besoin]);
+
+  // Fiches complètes (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : celle d'un spot montré est lue seule (fiches/<id>.json) ; toutes, une fois
+  // la page au repos (copiées pour le hors-ligne), ou pour le Grammage. Sans réseau, la liste entière gardée par l'appareil prend le relais.
+  const [completes, setCompletes] = useState(/** @type {Record<string, any>} */ ({})), demandees = useRef(new Set()), toutesLues = useRef(false);
+  const lireToutes = useCallback(() => {
+    if (toutesLues.current) return; toutesLues.current = true;
+    fetch("fiches.json").then((r) => r.text()).then((x) => lireTranches(x)).then((l) => setCompletes((c) => ({ ...Object.fromEntries(l.map((f) => [f.id, f])), ...c }))).catch(() => { toutesLues.current = false; });
+  }, []);
+  const vouloirFiche = useCallback((/** @type {string | null | undefined} */ id) => {
+    if (!id || demandees.current.has(id)) return; demandees.current.add(id);
+    fetch(`fiches/${encodeURIComponent(id)}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((f) => setCompletes((c) => (c[id] ? c : { ...c, [id]: f }))).catch(() => { demandees.current.delete(id); lireToutes(); });
+  }, [lireToutes]);
+  useEffect(() => { if (repos) lireToutes(); }, [repos, lireToutes]);
+  // Textes des sources (fiche, terrain) : jamais cités par Home ; lus pour un autre écran, ou une fois la page au repos (P11-PERF-POS).
+  const [sourcesLues, setSourcesLues] = useState(/** @type {Record<string, { texte: string, url: string | null }> | null} */ (null)), sourcesDemandees = useRef(false);
+  useEffect(() => {
+    if (sourcesDemandees.current || (nav.page === "home" && !repos)) return;
+    sourcesDemandees.current = true; fetch("sources.json").then((r) => r.json()).then(setSourcesLues).catch(() => { sourcesDemandees.current = false; });
+  }, [nav.page, repos]);
+  /** Fiche complète d'un spot : lue à part, ou celle d'un spot ajouté par la personne ; null tant qu'elle n'est pas là. @param {string | null | undefined} id */
+  const ficheComplete = useCallback((id) => (!id ? null : completes[id] ?? donnees?.spots.find((x) => x.spot.id === id && x.perso)?.fiche ?? (avance?.id === id ? avance.spots[0]?.fiche : null) ?? null), [completes, donnees, avance]);
 
   // Connaissances sourcées (MET-05, MAP-09) : lues à l'ouverture de la Météo ou de la Carte seulement.
   useEffect(() => {
@@ -426,7 +454,10 @@ function App() {
   const vue = nav.page === "spot" ? (journee ? tous : journeeSeule ? [...journeeSeule.aVerifier, ...journeeSeule.nonRecommandes, ...journeeSeule.exclus, ...journeeSeule.top] : []).find((v) => v.id === nav.arg) ?? null : null;
   const inconnuSpot = nav.page === "spot" && !!donnees && !donnees.spots.some((x) => x.spot.id === nav.arg);
   const meteoVue = journee ? meteo : seul && seul.id === idSeul ? seul.meteo : null;
-  const fiche = nav.page === "spot" ? deFiche?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
+  const fiche = nav.page === "spot" ? ficheComplete(nav.arg) : null;
+  // Écrans qui montrent une fiche : celle-ci est demandée (spot, comparaison, spot choisi sur la Carte) ; le Grammage les lit toutes.
+  const aComparer = page === "comparer" ? String(nav.arg ?? "").split(",") : [];
+  useEffect(() => { if (page === "spot") vouloirFiche(nav.arg); else if (page === "carte") vouloirFiche(choisi); else if (page === "grammage") lireToutes(); for (const id of aComparer) vouloirFiche(id); }, [page, nav.arg, choisi, aComparer.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   // Alternatives (02 § 6) : les deux premiers spots vérifiés autres que celui-ci, sinon les deux mieux notés à vérifier.
   const alternatives = vue && journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier].filter((x) => x.id !== vue.id).slice(0, 2) : [];
 
@@ -436,19 +467,20 @@ function App() {
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
   const nommer = (/** @type {string} */ nom) => { if (nom) setReglage("pecheur", nom); agir((e) => signer(e, nom), nom ? "Nom enregistré." : ""); };
   let corps;
-  if (page === "spot") corps = <Fiche v={vue} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={deFiche?.sources ?? null} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={fiche ? vue : null} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={sourcesLues} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "comparer") {
     const [ia, ib] = String(nav.arg ?? "").split(",");
     const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];
-    corps = <Comparaison quand={quand} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={(/** @type {string} */ id) => donnees?.spots.find((x) => x.spot.id === id)?.fiche ?? null} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
+    // Réglementation et accès lus dans les fiches complètes : rien n'est montré avant elles (jamais « inconnue » le temps du chargement).
+    corps = ![ia, ib].filter(Boolean).every((id) => ficheComplete(id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de la comparaison…</p><div className="skel" style={{ height: 320 }} /></div> : <Comparaison quand={quand} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={ficheComplete} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
       choisirAutre={(id) => history.replaceState(null, "", `#comparer=${encodeURIComponent(`${ia},${id}`)}`) || setNav(lireAncre())} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   }
-  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} sourceNotes={infoMeteo} vise={nav.arg} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && <Terrain6 v={v} fiche={donnees?.spots.find((x) => x.spot.id === v.id)?.fiche} K={connaissances} sources={donnees?.sources ?? null} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
+  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} sourceNotes={infoMeteo} vise={nav.arg} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && ficheComplete(v.id) && <Terrain6 v={v} fiche={ficheComplete(v.id)} K={connaissances} sources={sourcesLues} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
   else if (page === "meteo") corps = <Meteo journee={journee} meteo={meteo} pos={pos} enLigne={enLigne} maintenant={maintenant} jour={jour} setJour={setJour} rang={rang} setRang={setRang} heure={heure} setHeure={setHeure}
     aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant, jourNote)} />;
   else if (page === "journal") corps = <Journal etat={journal} erreur={journalErreur} dit={journalDit} agir={agir} spots={lieux} demarrer={demarrerSortie} passee={sortiePassee} enLigne={enLigne} nommer={nommer} reprises={reprise.reprises} illisibles={reprise.illisibles} ecartees={reprise.ecartees} recharger={rechargerJournal} />;
   else if (page === "ajouter") corps = <AjoutSpot pos={pos} enLigne={enLigne} garder={(/** @type {any} */ s) => agir((e) => ({ ...e, spots: [...e.spots, s] }), "").then((ok) => { if (ok) { setAnnonce(`${s.nom} : spot enregistré sur cet appareil.`); location.hash = pos ? `carte=${encodeURIComponent(s.id)}` : "profil"; } return ok; })} retour={() => (history.length > 1 ? history.back() : aller("profil", null))} />;
-  else if (page === "grammage") corps = <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.fiche]))} />;
+  else if (page === "grammage") corps = (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []).some((v) => !ficheComplete(v.id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement du grammage…</p><div className="skel" style={{ height: 320 }} /></div> : <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, ficheComplete(x.spot.id)]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;

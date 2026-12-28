@@ -1,6 +1,6 @@
 // V3, phase 10 — composants de base de l'application BORD (Design System § 7, classes du prototype validé) : photo, statut,
 // disque de score, jauge. Partagés par Home (premier écran) et la fiche (chargée à part).
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import catalogue from "../../../data/photos/catalogue.json";
 import derives from "../../../data/photos/derives.json";
 import { TIER_INK } from "../../design/v3/tokens.js";
@@ -36,6 +36,15 @@ export function Photo({ id, sizes: tailles, lazy = false, tete = false }) {
   const media = d["1600.avif"] ? undefined : `(max-width: ${Math.floor(w12 / 2)}px)${large ? ` and (max-resolution: ${Math.floor((w12 / large) * 100) / 100}dppx)` : ""}`;
   const liste = (/** @type {string} */ ext) => [720, 1200, 1600].filter((t) => d[`${t}.${ext}`]).map((t) => `${photoSrc(id, t).replace(/\.webp$/, `.${ext}`)} ${d[`${t}.${ext}`].w}w`).join(", ");
   const avif = liste("avif"), webp = liste("webp");
+  // Photo « lazy » (cartes, fiche) : demandée seulement quand elle approche de l'écran (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) ; le chargement
+  // différé du navigateur, lui, la demande dès qu'elle est à moins d'un ou deux écrans, donc pendant le premier affichage. Son cadre garde sa taille.
+  const [proche, setProche] = useState(!lazy || typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (proche || !ref.current) return undefined;
+    const io = new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) { setProche(true); io.disconnect(); } }, { rootMargin: "0px 0px 200px 0px" });
+    io.observe(ref.current); return () => io.disconnect();
+  }, [proche]);
+  if (!proche) return <picture><img ref={ref} alt="" width={d["1600.webp"]?.w} height={d["1600.webp"]?.h} data-attente="" /></picture>;
   return (
     <picture>
       {avif && <source type="image/avif" srcSet={avif} sizes={sizes} media={media} />}

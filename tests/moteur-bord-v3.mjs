@@ -584,5 +584,18 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("SEC-01 : journée entière : seules les règles communes (fermeture, vent, prévision, houle, vigilance)", tempete.journee?.ev.securite.raisons.every((r) => ["fermeture", "vent", "direction", "prevision", "houle", "vigilance"].includes(r.regle)), tempete.journee?.ev.securite.raisons.map((r) => r.regle).join());
 }
 
+// ——— Liste allégée de Home (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : le moteur et le point d'accès lisent exactement la même chose ———
+{
+  const { ficheMoteur, CLES_MOTEUR } = await import("../src/app/v3/fiche-moteur.js");
+  const { accesDe } = await import("../src/app/v3/services.js");
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/spots/fiches");
+  const toutes = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+  const ecarts = toutes.filter((f) => JSON.stringify(lireFiche(f)) !== JSON.stringify(lireFiche(ficheMoteur(f))) || JSON.stringify(accesDe(f)) !== JSON.stringify(accesDe(ficheMoteur(f)))).map((f) => f.id);
+  t("T-PERF-05, T-MOT-09 : liste allégée de Home : lireFiche et accesDe identiques sur chaque fiche (mêmes notes, même sécurité)", toutes.length >= 123 && ecarts.length === 0, ecarts.join());
+  // Contrôle négatif : retirer une partie lue par le moteur change sa lecture (la comparaison n'est pas vide de sens).
+  const sansSecurite = toutes.filter((f) => JSON.stringify(lireFiche(f)) !== JSON.stringify(lireFiche({ ...ficheMoteur(f), safety: undefined }))).length;
+  t("T-PERF-05 : contrôle négatif : sans la sécurité, la lecture du moteur change", sansSecurite > 50 && CLES_MOTEUR.includes("safety"), String(sansSecurite));
+}
+
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
