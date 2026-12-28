@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { termesInterdits } from "../src/app/presentation/index.js";
 import { MAINTENANT, figer } from "./heure-v3.mjs";
+import { ficheMoteur } from "../src/app/v3/fiche-moteur.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
@@ -64,6 +65,9 @@ async function ouvrir(vue, o = {}) {
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (o.fiches && u === `${ORIGINE}/bord-v3/fiches.json`) return route.fulfill({ json: o.fiches(FICHES) });
+    // Fiches d'essai : la liste allégée de Home et les fiches seules en sont tirées de la même façon que par la construction (P11-PERF-POS).
+    if (o.fiches && u === `${ORIGINE}/bord-v3/fiches-moteur.json`) return route.fulfill({ json: o.fiches(FICHES).map(ficheMoteur) });
+    if (o.fiches && u.startsWith(`${ORIGINE}/bord-v3/fiches/`)) { const id = decodeURIComponent(u.split("/").pop().replace(/\.json$/, "")), f = o.fiches(FICHES).find((x) => x.id === id); return f ? route.fulfill({ json: f }) : route.continue(); }
     if (u.startsWith(ORIGINE)) return route.continue();
     if (/open-meteo\.com|geopf\.fr/.test(u)) { const k = /open-meteo/.test(u) ? "meteo" : /wmts/.test(u) ? "fond" : /geocodage/.test(u) ? "geocodage" : "route"; compte[k] = (compte[k] ?? 0) + 1;
       const p = typeof o.panne === "function" ? o.panne(k) : null; if (p) return p === "coupe" ? route.abort() : p === "forme" ? route.fulfill({ json: { surprise: true } }) : route.fulfill({ status: p, json: { error: true } }); }
@@ -1220,7 +1224,8 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
 // Adresse partagée d'une fiche (CT-15, CT-23) : elle s'ouvre avec sa seule fiche, sans attendre les 123 autres ni télécharger la photo de Home ; puis tout arrive.
 {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true }); const vus = []; page.on("request", (r) => vus.push(r.url())); let bloque = true, lache = () => {};
-  await ctx.route(`${ORIGINE}/bord-v3/fiches.json`, async (r) => { if (bloque) await new Promise((f) => { lache = () => { f(null); }; }); return r.fulfill({ json: FICHES }); });
+  // Liste complète et liste allégée de Home (P11-PERF-POS) retenues toutes deux : la fiche s'ouvre avec son seul fichier.
+  await ctx.route(/\/bord-v3\/fiches(?:-moteur)?\.json$/, async (r) => { if (bloque) await new Promise((f) => { const avant = lache; lache = () => { avant(); f(null); }; }); return r.fulfill({ json: /-moteur/.test(r.request().url()) ? FICHES.map(ficheMoteur) : FICHES }); });
   await page.goto("about:blank"); vus.length = 0; await page.goto(`${BASE}#spot=goury`); await page.waitForSelector(".fiche-v3 .courbe-maree", { timeout: 15000 }).catch(() => null);
   const tx = await texte(page), hero = await page.evaluate(() => document.querySelectorAll(".heroc6").length);
   t("T-PERF-01, AC-P3-01 : fiche d'une adresse partagée ouverte avec son seul fichier ; photo de Home jamais demandée", /Goury/.test(tx) && /Consignes de sécurité du poste/.test(tx) && vus.some((u) => u.endsWith("/fiches/goury.json")) && hero === 0 && !vus.some((u) => /granit-crique/.test(u)), `${vus.filter((u) => /fiches|photos/.test(u)).join()} ${tx.slice(0, 150)}`);

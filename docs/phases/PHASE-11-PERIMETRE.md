@@ -58,6 +58,11 @@ Trouvé le 28 déc. 2026 (session 1) par `tests/perf-v3.mjs` après P11-POS (lab
 
 Causes repérées (INFÉRÉ, à mesurer) : la photo du haut de Home change avec la position (`pickPhoto(…, cle: position)`), d'où une seconde grande photo ; les photos des cartes partent tout de suite ; le catalogue entier est lu pour Home. **Bloquant pour la clôture** (T-PERF-01, T-PERF-05) : question posée à Félix le 28 déc. 2026 (une seule) sur la façon d'appliquer les objectifs ; rien n'est changé dans les tests de vitesse sans sa réponse.
 
+**Réponses de Félix et suite (28 déc. 2026)** :
+- 21 h 28, « Fais ce qui est recommandé » : objectifs gardés, application allégée. Fait : photo du haut stable (celle de la coquille) ; photos des cartes demandées à l'approche de l'écran ; liste allégée pour Home (`bord-v3/fiches-moteur.json`, 62 Ko au lieu de 230 ; `src/app/v3/fiche-moteur.js`), avec contrôle que le moteur et le point d'accès lisent exactement la même chose sur chaque fiche (`tests/moteur-bord-v3.mjs`) ; fiches complètes et sources lues à part, pour l'écran qui les montre (fiche, comparaison, spot choisi de la Carte, Grammage), ou au repos ; liste demandée après la photo du haut. Mesure : Home 2,48 s, 487 Ko, blocage 76 ms (objectifs tenus).
+- 21 h 47, « Objectif à 4 s » : Carte et Météo ouvertes avec la position prise, 4 s pour le plus grand affichage (mesuré 3,4 à 3,6 s) ; 2,5 s sans position (`tests/perf-v3.mjs`).
+- **Reste ouvert** (session 2) : blocage de la Météo ouverte avec la position (309 à 481 ms selon les passages, objectif 200 ms) ; marge de Home faible (2,48 s pour 2,5 s), à surveiller en CI.
+
 ### Puces du référentiel (§ PHASE 11)
 
 | Point | Puce | T- et AC- | Test | État |

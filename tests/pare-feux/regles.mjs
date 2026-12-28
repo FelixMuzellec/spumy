@@ -348,6 +348,7 @@ export const RAPPORTS_DEPUIS = 7;
 export const SANS_REGLE = {
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
   "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
+  "28 déc. 2026, 21 h 47": "objectif de 4 s pour la Carte et la Météo ouvertes avec la position prise : tenu par tests/perf-v3.mjs (LCP_MAX), 2,5 s sans position",
   "28 déc. 2026, 21 h 28": "objectifs de vitesse gardés avec la position prise à l'ouverture : tenus par tests/perf-v3.mjs (T-PERF-01 à T-PERF-05, seuils inchangés)",
   "28 déc. 2026, 18 h 34": "calendrier de la phase 11 (quatre sessions dans la nuit du 28 au 29 déc.) : organisation, rien à faire respecter dans l'application",
   "26 déc. 2026, 12 h 19": "nombre de sessions de la phase 11 : organisation, rien à faire respecter dans l'application",
