@@ -26,7 +26,10 @@ const ajouter = (p, x) => fs.appendFileSync(f(p), x);
 /** Une suite du registre exécuté passe en échec : un écart réel, que le contrôle de clôture doit voir. */
 const suiteEnEchec = () => { const r = JSON.parse(lire("docs/rapports/v3/PHASE-10-RESULTATS.json")); const k = Object.keys(r.suites)[0]; r.suites[k].code = 1; ecrire("docs/rapports/v3/PHASE-10-RESULTATS.json", JSON.stringify(r)); };
 // Une phase n'est close que si son rapport existe ET que la continuité la dit validée (critère 13 de la phase 10).
-const clore = (n, texte = "# rapport\n") => { ecrire(`docs/rapports/v3/PHASE-${n}.md`, texte); ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n| ${n}. Essai de sabotage | VALIDATED (essai) | — |\n`); };
+// La ligne de la phase, si elle existe (phase en cours, 28 déc. 2026), est dite validée à sa place : le contrôle lit la première ligne de la phase
+// (contrôle séparé de la phase 11 : la ligne ajoutée en fin de tableau n'était pas lue, l'essai ne fermait plus la phase).
+const clore = (n, texte = "# rapport\n") => { ecrire(`docs/rapports/v3/PHASE-${n}.md`, texte); const c = lire("SPUMY_AUDIT_CONTINUITY.md"), ligne = new RegExp(`^\\| ${n}\\. ([^|]*)\\|[^|]*\\|`, "m");
+  if (ligne.test(c)) ecrire("SPUMY_AUDIT_CONTINUITY.md", c.replace(ligne, `| ${n}. $1| VALIDATED (essai) |`)); else ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n| ${n}. Essai de sabotage | VALIDATED (essai) | — |\n`); };
 
 const rapports = new Set(fs.readdirSync(path.join(RACINE, "docs/rapports/v3")).map((x) => /^PHASE-(\d+)\.md$/.exec(x)?.[1]).filter(Boolean).map(Number));
 const phasePrevue = Math.min(...REGLES.flatMap((r) => Object.values(r.versions)).filter((e) => e.etat === "prevu" && !rapports.has(e.phase)).map((e) => e.phase));
