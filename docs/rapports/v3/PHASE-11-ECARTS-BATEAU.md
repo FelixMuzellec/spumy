@@ -8,7 +8,7 @@ Le mode BATEAU en ligne est celui de la V2 (`src/bateau/`, `index.html` ; lien �
 
 | N° | Écart | Identifiants | Source | Phase |
 | --- | --- | --- | --- | --- |
-| 1 | Position automatique à l'ouverture, partie BATEAU (P11-BAT-POS). INFÉRÉ : le mode BATEAU en ligne n'a ni position de référence à l'ouverture ni feuille de position ; la règle de Félix s'y appliquera avec le mode BATEAU V3 | T-BAT-07 | Félix, 26 déc. 2026, 12 h 00 ; rattachement à confirmer par Félix | 12 |
+| 1 | Position automatique à l'ouverture, partie BATEAU (P11-BAT-POS). INFÉRÉ : le mode BATEAU en ligne n'a ni position de référence à l'ouverture ni feuille de position ; la règle de Félix s'y appliquera avec le mode BATEAU V3 ; rattachement confirmé par Félix le 29 déc. 2026, 3 h 18 (« Oui phase 12 ») | T-BAT-07 | Félix, 26 déc. 2026, 12 h 00 ; rattachement à confirmer par Félix | 12 |
 | 2 | Espèces BATEAU : calamar, dorade (grise, *Spondyliosoma cantharus*, INFÉRÉ, à préciser) et dorade royale (*Sparus aurata*) | BAT-05, T-BAT-11 | Félix, 26 déc. 2026, 1 h 26 ; rattachée à la phase 12 le 28 déc. 2026 | 12 |
 | 3 | Seuils de vent BATEAU (force 4 « à vérifier », force 5 « non recommandé », rafales) | T-BAT-01 | report du 11 déc. 2026 | 12 |
 | 4 | Houle BATEAU (seuils B, C, D, facteur 1,25, cambrure) | T-BAT-02 | idem | 12 |
