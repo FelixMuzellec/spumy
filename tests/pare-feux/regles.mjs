@@ -353,7 +353,7 @@ export const SANS_REGLE = {
   "28 déc. 2026, 21 h 28": "objectifs de vitesse gardés avec la position prise à l'ouverture : tenus par tests/perf-v3.mjs (T-PERF-01 à T-PERF-05, seuils inchangés)",
   "28 déc. 2026, 18 h 34": "calendrier de la phase 11 (quatre sessions dans la nuit du 28 au 29 déc.) : organisation, rien à faire respecter dans l'application",
   "26 déc. 2026, 12 h 19": "nombre de sessions de la phase 11 : organisation, rien à faire respecter dans l'application",
-  "29 déc. 2026, 11 h 03": "position redemandée à chaque ouverture après une permission donnée une fois (CT-114) : à construire à la reprise de la phase 11, avec son test dans tests/position-v3.mjs (cas « une fois », deux thèmes, téléphone et ordinateur) ; d'ici là, la clôture de la phase 11 reste refusée par son registre",
+  "29 déc. 2026, 11 h 03": "position redemandée à chaque ouverture après une permission donnée une fois (CT-114) : tenue par tests/position-v3.mjs (cas « une fois » et « refusée à l'ouverture », deux thèmes, téléphone et ordinateur)",
   "29 déc. 2026, 3 h 18": "demande reportée en phase 12 avec le mode BATEAU (position automatique au mode BATEAU) : rien à faire respecter avant sa construction, où elle aura ses tests",
   "29 déc. 2026, 2 h 00": "version publiée de la position à l'ouverture gardée dans la phase 11 : tenue par tests/position-v3.mjs (cinq cas, deux thèmes, téléphone et ordinateur) et data/specifications-v3/decisions-testees.json",
   "26 déc. 2026, 12 h 00": "position automatique à l'ouverture (P11-POS), version publiée gardée le 29 déc. 2026 : tenue par tests/position-v3.mjs (cinq cas, deux thèmes, téléphone et ordinateur)",

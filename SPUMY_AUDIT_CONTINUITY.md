@@ -49,10 +49,10 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 ## Prochaine action
 
-Phase 11 **non prête** à la fin de la session 4 (les quatre sessions prévues sont faites) : message à Félix (29 déc. 2026) avec ce qui reste et la question de la reprise. Rien n'est planifié. À la reprise : CT-109 (cause nommée ci-dessus ; corriger, puis `perf-v3` vert en CI), CT-120, CT-114 selon Félix, CT-117 (décision de Félix ou contrôle) ; puis, une seule fois, machine au repos : `node scripts/ecarts.mjs --phase 10 --executer`, puis `--phase 11 --executer` ; CI verte sur le dernier commit ; captures à heure fixée (`scripts/captures-v3.mjs --theme clair` et `--theme sombre`) envoyées à Félix ; rapport en 14 parties ; proposition en brouillon.
-Questions à Félix, une à la fois : CT-114 tranchée : « Redemander à chaque ouverture » (Félix, 29 déc. 2026, 11 h 03 ; journal), à construire à la reprise avec son test ; puis P11-Q1 à P11-Q3, non bloquantes.
+Phase 11 **non prête** à la fin de la session 4 (les quatre sessions prévues sont faites) : message à Félix (29 déc. 2026) avec ce qui reste et la question de la reprise. Rien n'est planifié. Session 5 (29 déc. 2026, vers 11 h 45, à la demande de Félix, « Oui ») : CT-114 construit. Félix (29 déc. 2026, vers 12 h) : « Donc planifie en 2 » : deux sessions planifiées pour la suite. À la reprise : CT-109 (cause nommée ci-dessus ; corriger, puis `perf-v3` vert en CI), CT-120, CT-117 (décision de Félix ou contrôle) ; puis, une seule fois, machine au repos : `node scripts/ecarts.mjs --phase 10 --executer`, puis `--phase 11 --executer` ; CI verte sur le dernier commit ; captures à heure fixée (`scripts/captures-v3.mjs --theme clair` et `--theme sombre`) envoyées à Félix ; rapport en 14 parties ; proposition en brouillon.
+Questions à Félix, une à la fois : CT-114 tranchée (Félix, 29 déc. 2026, 11 h 03, « Redemander à chaque ouverture ») et construite (session 5, `position-v3` 72/72) ; puis P11-Q1 à P11-Q3, non bloquantes.
 
-**Sessions restantes** : aucune planifiée ; 2 nécessaires (estimation), soumises à l'accord de Félix.
+**Sessions restantes** : 2 planifiées à la demande de Félix (29 déc. 2026, « Donc planifie en 2 ») : voir les tâches planifiées ; pas une de plus sans lui écrire.
 
 - **Environnement** : `npm run -s environnement` en tête de session. Suites lourdes une à la fois (2 cœurs). `tests/contrat-ign.mjs` échoue ici (réseau) ; la CI le mesure.
 
