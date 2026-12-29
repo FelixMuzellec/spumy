@@ -298,7 +298,7 @@ export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCH
  * degrés-minutes(-secondes) et « N48.123 W004.65 ». Jamais un poids ou une mesure (CT-45, CT-61, CT-62, CT-81, CT-93). @param {any} x @returns {any} */
 export const sansPositions = (x) => {
   if (Array.isArray(x)) { const n = x.map(jeton); return paires(n, Infinity).size ? RETIREE : x.map((v) => sansPositions(v)); } // un tableau qui contient une position (altitude comprise) part entier, ses deux nombres voisins ou non (P11-R3)
-  if (typeof x === "string") { const t = decode(x); return sansPrecises(sansCouples(t.replace(NMEA, RETIREE).replace(NMEA_COLLE, RETIREE).replace(DMS, RETIREE).replace(DM_PREFIXE, RETIREE).replace(DM_SANS_SIGNE, RETIREE))); }
+  if (typeof x === "string") { const t = decode(x); return sansPrecises(sansCouples(t.replace(NMEA, RETIREE).replace(NMEA_COLLE, RETIREE).replace(DMS, RETIREE).replace(DM_PREFIXE, RETIREE).replace(DM_SANS_SIGNE, RETIREE))).replace(MOITIE, RETIREE); }
   if (!x || typeof x !== "object") return x;
   const xy = "x" in x && "y" in x; // `x` et `y` ensemble : un point ; seuls, un autre sens (CT-61)
   // Nombres d'un objet sous des noms neutres (`{ p, q }`, `{ a, b, c }`), en nombre ou en texte : deux d'entre eux qui font une position partent (CT-81, CT-93).
@@ -341,6 +341,9 @@ const NMEA = /(?<![\d.])\d{4}(?:[.,]\d+)?\s*,\s*[NS]\s*,\s*\d{3,5}(?:[.,]\d+)?\s
 const NMEA_COLLE = /(?<![\d.])\d{4}[.,]\d+\s?[NS](?![A-Za-zÀ-ÿ])[\s,;/|-]*\d{5}[.,]\d+\s?[EOW](?![A-Za-zÀ-ÿ])/g;
 /** Hémisphère collé devant des degrés-minutes (CT-113) : « N48 07.407 », « W004 39.259 » : chacun part, la latitude comme la longitude. */
 const DM_PREFIXE = /(?<![A-Za-zÀ-ÿ\d])[NSEOW]\d{1,3}(?:\s*°\s*|\s+)\d{1,2}[.,]\d+/g;
+/** Seconde moitié d'une position dont la première vient de partir (CT-113, relecture) : « N (position retirée) 004 39.259 », « W 004°39 » collés à
+ * « (position retirée) » ; la longitude ne reste jamais seule. */
+const MOITIE = /\(position retirée\)\s?[,;/]?\s?[NSEOW]?\s?\d{1,3}(?:\s*°\s*|\s+)\d{1,2}(?:[.,]\d+)?(?:\s*['′])?(?:\s?[NSEOW](?![A-Za-zÀ-ÿ]))?/g;
 /** Degrés, minutes et secondes : « 48°07'24"N », « 4° 39′ W » ; sans l'apostrophe, seulement avec un hémisphère en capitale, « 48°07.4 N » (CT-93) :
  * « 315° 12 nœuds » reste une direction et une vitesse. */
 const DMS = /\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*['′](?:\s*\d{1,2}(?:[.,]\d+)?\s*["″])?\s*[NSEOW]?|\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*[NSEOW](?![A-Za-zÀ-ÿ])/g;
@@ -371,12 +374,13 @@ const sansCouples = (texte) => {
 };
 
 /**
- * Précision d'une position (CT-113) : deux nombres d'au moins quatre décimales chacun (environ 10 m), qui tiennent dans une latitude et une
- * longitude, à 30 signes l'un de l'autre au plus, partent, quels que soient les mots entre eux (« 48.12345 (spot) -4.65432 », « position GPS
- * 48.123456 sur -4.654321 », « 48.1234 − 4.5678 »). Un poids, une heure ou un cap n'ont jamais quatre décimales. @param {string} texte
+ * Précision d'une position (CT-113) : deux nombres d'au moins quatre décimales chacun (environ 10 m), sans unité après eux, qui tiennent dans une
+ * latitude et une longitude, à 30 signes l'un de l'autre au plus, partent, quels que soient les mots entre eux (« 48.12345 (spot) -4.65432 »,
+ * « position GPS 48.123456 sur -4.654321 », « 48.1234 − 4.5678 »). Un poids (« 2.3456 kg »), une épaisseur (« 0.2800 mm ») ou une heure restent.
+ * À trois décimales séparées par des mots (« 48.123 sur le spot à -4.654 »), la règle prendrait des listes de poids : reste écrit (CT-117). @param {string} texte
  */
 const sansPrecises = (texte) => {
-  const n = [...texte.matchAll(NOMBRE)].map((m) => ({ s: /** @type {number} */ (m.index), e: /** @type {number} */ (m.index) + m[0].length, ...lu(m[0]) })).filter((x) => x.dec >= 4);
+  const n = [...texte.matchAll(NOMBRE)].map((m) => ({ s: /** @type {number} */ (m.index), e: /** @type {number} */ (m.index) + m[0].length, ...lu(m[0]) })).filter((x) => x.dec >= 4 && !UNITE.test(texte.slice(x.e)));
   /** @type {[number, number][]} */ const retirer = [];
   for (let k = 0; k + 1 < n.length; ) { const a = n[k], b = n[k + 1];
     if (b.s - a.e <= 30 && !/\n/.test(texte.slice(a.e, b.s)) && paire(a, b)) { retirer.push([a.s, b.e]); k += 2; } else k++; }
