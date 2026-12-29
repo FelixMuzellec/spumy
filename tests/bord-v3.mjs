@@ -1669,7 +1669,14 @@ for (const [grand, scheme] of /** @type {const} */ ([[true, "light"], [true, "da
 
 // 320 px, deux thèmes : bulle ouverte, l'étiquette du spot choisi n'est jamais coupée par la bulle : visible en entier, ou effacée (son nom est le titre de la bulle) (CT-107).
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
-  const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(600);
+  const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForTimeout(600);
+  // Au cadrage automatique d'un 320 px, tous les spots peuvent être groupés (date du jour en CI, 29 déc. 2026 : deux groupes de 21 et 19, aucune
+  // pastille seule ; contrôle de la phase 11) : on zoome alors sur un groupe jusqu'à une pastille seule, sans dépendre de la date du passage.
+  if (!await page.$(".mk6 .ring[data-spot]")) for (const g of await page.$$eval(".mk6 .ring.cluster", (l) => l.map((e) => e.dataset.groupe.split("+")[0]))) {
+    if (await atteindre(page, g) >= 0 && !await page.$(".liste-v3") && await page.$(".mk6 .ring[data-spot]")) break;
+    await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  }
+  await page.waitForSelector(".mk6 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(600);
   const ids = await page.$$eval(".mk6 .ring[data-spot]", (l) => l.map((e) => e.dataset.spot).slice(0, 6)), coupes = [];
   let vus = 0;
   for (const id of ids) {
