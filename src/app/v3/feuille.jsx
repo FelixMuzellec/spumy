@@ -6,16 +6,19 @@ import { lireCoordonnees } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { Epingle } from "./epingle.jsx";
 import { Icon } from "./icones.jsx";
+import { FRANCE_CENTRE } from "./carte.jsx";
 import { effacerPositions, lirePositions } from "./positions.js";
 import { chercherLieu } from "./services.js";
 
-export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, pos, permission, attente = false }) {
+export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, pos, permission, attente = false, mode = null }) {
+  // Mode montré : « Manuelle » touché s'enfonce et donne le champ, mais rien ne change tant qu'aucun lieu n'est choisi (relecture séparée, 27 déc. 2026).
+  const [modeVu, setModeVu] = useState(/** @type {"auto" | "manuel" | null} */ (mode));
   // Le champ montre le lieu actuel, ou ses coordonnées si le nom manque ; les propositions attendent la frappe (UX-V3 § 5, point 2).
   const [q, setQ] = useState(() => (!pos ? "" : /^Ma position|^Épingle$/.test(pos.label) ? `${A.nombre(pos.lat, 3)} ; ${A.nombre(pos.lon, 3)}` : pos.label)), [tape, setTape] = useState(false), [recentes, setRecentes] = useState(() => lirePositions()), champ = useRef(/** @type {HTMLInputElement | null} */ (null));
   const [lieux, setLieux] = useState(/** @type {{ label: string, detail: string, lat: number, lon: number, precis: boolean }[]} */ ([]));
   const [aConfirmer, setAConfirmer] = useState(/** @type {{ label: string, lat: number, lon: number } | null} */ (null)), [carte, setCarte] = useState(false), demande = useRef(0);
   // Épingle posée sur la petite carte : le champ montre ses coordonnées, « Utiliser cette position » la prend (prototype validé).
-  const [epingle, setEpingle] = useState(/** @type {{ lat: number, lon: number } | null} */ (null)), auto = pos?.source === "DEVICE", manuel = !!pos && !auto; // sans position, ni l'un ni l'autre n'est enfoncé
+  const [epingle, setEpingle] = useState(/** @type {{ lat: number, lon: number } | null} */ (null)), auto = pos?.source === "DEVICE"; // position affichée venue du téléphone (le mode, lui, vient de `mode` : Félix, 27 déc. 2026)
   const initial = useRef(q);
   const utiliser = () => { if (epingle) { choisir({ ...epingle, label: "Épingle" }); return; } if (!q.trim() || (!tape && q === initial.current)) { fermer(); return; } chercher(false); };
   const [msg, setMsg] = useState("");
@@ -42,12 +45,12 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="t-pos">
         <span className="grip" aria-hidden="true" />
         <div className="row between" style={{ flexWrap: "nowrap" }}><h2 id="t-pos" tabIndex={-1} ref={titre}>Position</h2><button className="iconbtn" aria-label="Fermer" onClick={fermer}><Icon name="x" size={20} /></button></div>
-        <div className="seg2" role="group" aria-label="Mode de la position"><button type="button" aria-pressed={auto} onClick={demanderAppareil}>Automatique</button><button type="button" aria-pressed={manuel} onClick={() => champ.current?.focus()}>Manuelle</button></div>
+        <div className="seg2" role="group" aria-label="Mode de la position"><button type="button" aria-pressed={modeVu === "auto"} onClick={() => { setModeVu("auto"); demanderAppareil(); }}>Automatique</button><button type="button" aria-pressed={modeVu === "manuel"} onClick={() => { setModeVu("manuel"); champ.current?.focus(); }}>Manuelle</button></div>
         <button className="optrow" onClick={demanderAppareil}>
           <span className="optic"><Icon name="locate" size={20} /></span>
           <span className="grow"><b>Me géolocaliser</b><br /><span className="meta">{auto ? `Position du téléphone${typeof pos?.precisionM === "number" ? ` · ±${A.nombre(Math.round(pos.precisionM), 0)} m` : ""}` : "Repasser en automatique"}</span></span><Icon name="right" size={18} />
         </button>
-        {attente && <p className="meta" role="status">Le téléphone te demande l'autorisation : accepte, ou saisis un lieu ci-dessous.</p>}
+        {attente && <p className="meta" role="status">Lecture de la position du téléphone (jusqu'à 30 s à l'intérieur) : accepte sa demande s'il en affiche une, ou saisis un lieu ci-dessous.</p>}
         {!attente && permission === "unavailable" && <p className="meta" role="status">Position indisponible (pas de signal, ou fonction absente) : réessaie, ou saisis un lieu ci-dessous.</p>}
         {!attente && permission === "denied" && <div className="meta retablir-v3" role="status"><p>Position refusée par le téléphone : saisis un lieu ou pose l'épingle.</p>
           {/* Marche à suivre pour rétablir la permission (P11-POS ; Félix, 26 déc. 2026, 12 h 00). */}
@@ -63,12 +66,11 @@ export function FeuillePosition({ fermer, choisir, demanderAppareil, enLigne, po
             <div className="row"><button className="btn primary" onClick={() => choisir({ lat: aConfirmer.lat, lon: aConfirmer.lon, label: aConfirmer.label })}>Partir du centre</button><button className="btn" onClick={() => setCarte(true)}>Préciser à l'épingle</button></div></div>)
           : lieux.length > 0 && <div className="suggest" role="group" aria-label="Propositions">{lieux.map((l) => (
             <button key={`${l.label}|${l.detail}`} onClick={() => toucher(l)}><Icon name="pin" size={18} /><span><b>{l.label}</b>{l.detail && <><br /><span className="meta">{l.detail}</span></>}</span></button>))}</div>}
-        {carte ? <Epingle depart={aConfirmer ?? pos ?? { lat: 48.45, lon: -3.2 }} zoom={aConfirmer || pos ? 13 : 7} aPlacer={!aConfirmer && !pos} enLigne={enLigne} action="Partir d'ici" valider={(p) => choisir({ ...p, label: aConfirmer ? `${aConfirmer.label}, épingle` : "Épingle" })} />
-          : !aConfirmer && (pos ? <div className="minimap minimap-v3"><Epingle depart={pos} zoom={13} enLigne={enLigne} compact aPlacer surBouge={() => { if (epingle) { setEpingle(null); setQ(initial.current); setTape(false); } }} action={epingle ? "Épingle posée" : "Poser l'épingle ici"}
+        {carte ? <Epingle depart={aConfirmer ?? pos ?? FRANCE_CENTRE} zoom={aConfirmer || pos ? 13 : 5} aPlacer={!aConfirmer && !pos} enLigne={enLigne} action="Partir d'ici" valider={(p) => choisir({ ...p, label: aConfirmer ? `${aConfirmer.label}, épingle` : "Épingle" })} />
+          // Sans position (Félix, 26 déc. 2026) : la petite carte montre toute la France, aucune position devinée ; l'épingle ne se pose qu'après un geste, assez près (POS-02).
+          : !aConfirmer && <div className="minimap minimap-v3"><Epingle depart={pos ?? FRANCE_CENTRE} zoom={pos ? 13 : 5} enLigne={enLigne} compact aPlacer surBouge={() => { if (epingle) { setEpingle(null); setQ(initial.current); setTape(false); } }} action={epingle ? "Épingle posée" : "Poser l'épingle ici"}
             valider={(p) => { if (auto && Math.hypot(p.lat - pos.lat, (p.lon - pos.lon) * Math.cos((pos.lat * Math.PI) / 180)) * 111e3 < 100) { setMsg("L'épingle est sur la position du téléphone : déplace la carte pour en choisir une autre."); return; } // PRV-01 : jamais la position du téléphone gardée sous un autre nom
-              setEpingle(p); setQ(`${A.nombre(p.lat, 3)} ; ${A.nombre(p.lon, 3)}`); setTape(false); setLieux([]); setMsg(""); }} /></div>
-            // Sans position, aucune carte ne s'ouvre d'office : ni région par défaut ni demande de tuiles avant ton geste (POS-02, AC-P2-03).
-            : <div className="minimap minimap-v3 minimap-vide"><span className="meta">Aucune position : la carte s'ouvre quand tu poses l'épingle.</span><button type="button" className="btn small pinbtn" onClick={() => setCarte(true)}><Icon name="pin" size={18} />Poser l'épingle ici</button></div>)}
+              setEpingle(p); setQ(`${A.nombre(p.lat, 3)} ; ${A.nombre(p.lon, 3)}`); setTape(false); setLieux([]); setMsg(""); }} /></div>}
         {recentes.length > 0 && <div className="chips recentes-v3" role="group" aria-label="Positions récentes, sur cet appareil">
           {recentes.map((r) => <button type="button" key={r.label} className="chip" onClick={() => choisir(r)}>{r.label}</button>)}
           <button type="button" className="chip" aria-label="Effacer les positions récentes" onClick={() => { effacerPositions(); setRecentes([]); titre.current?.focus(); }}>Effacer</button></div>}

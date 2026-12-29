@@ -190,6 +190,13 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const sec = 1765886400, pt = (ms, deg) => ({ t: [sec, sec + 3600], vent: [ms, ms], dir: [deg, deg], rafales: [ms, ms], modele: ["x", "x"] });
   const f = M.champ(g, Object.fromEntries(g.points.map((p) => [p.id, pt(10, 315)])), sec * 1000), x = f(48.39, -4.49);
   t("MET-01 : vent de nord-ouest : les traits vont vers le sud-est, à la force reçue", x && x.u > 6.9 && x.v < -6.9 && Math.abs(x.ms - 10) < 1e-6, JSON.stringify(x));
+  // Avertissement de vent fort (Félix, 26 déc. 2026) : seulement les nœuds autour des spots affichés ; tempête au large, spots au calme : rien.
+  {
+    const parId = Object.fromEntries(g.points.map((p) => [p.id, pt(p.lon < -5 ? 25 : 4, 270)])), lu = (l) => { const s2 = M.autourDesSpots(g, parId, l); return M.avertissement(s2.map((x) => x.vent[0]), s2.map((x) => x.rafales[0])); };
+    t("Félix, 26 déc. 2026 : vent fort seulement loin des spots affichés : aucun avertissement", lu([{ lat: 48.39, lon: -4.49 }]) === null);
+    t("Félix, 26 déc. 2026 : vent fort autour d'un spot affiché : avertissement « sur les spots affichés »", /^Vent fort sur les spots affichés : force \d+/.test(lu([{ lat: 48.4, lon: -5.2 }]) ?? ""), String(lu([{ lat: 48.4, lon: -5.2 }])));
+    t("Félix, 26 déc. 2026 : aucun spot affiché (sans position, ou hors de la vue) : aucun avertissement", lu([]) === null && M.autourDesSpots(g, parId, []).length === 0);
+  }
   const trou = M.champ(g, {}, sec * 1000);
   t("MET-01 : hors de la grille ou sans donnée : aucune valeur, rien n'est prolongé", trou(48.39, -4.49) === null && f(40, 0) === null && M.champ(g, Object.fromEntries(g.points.map((p) => [p.id, pt(10, 315)])), (sec + 7200) * 1000)(48.39, -4.49) === null);
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), ecart = Math.min(...Array.from({ length: 61 }, (_, kn) => M.couleurVent(kn)).flatMap((c) => TIERS.map((T) => Math.hypot(...rgb(T.hex).map((v, i) => v - c[i])))));

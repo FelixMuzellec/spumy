@@ -1,9 +1,10 @@
-// Phase 11 V3 — position à l'ouverture (P11-POS ; Félix, 26 déc. 2026, 12 h 00, journal ; docs/phases/PHASE-11-PERIMETRE.md).
-// Chaque cas, en thème clair et en thème foncé, au téléphone (390 × 844) et à l'ordinateur (1 280 × 800) :
-//   accordée pour toujours → position prise sans rien demander ; accordée une fois ou jamais demandée (« prompt ») → question
-//   de l'application d'abord, demande du système seulement sur son toucher ; refusée → feuille ouverte avec la marche à suivre ;
-//   indisponible → feuille ouverte ; mode Manuelle → position reprise, aucune question. Jamais de position du téléphone stockée
-//   (POS-04, T-POS-03), aucun service de localisation par l'adresse IP (T-POS-02, AC-P2-03). Heure du passage fixée (heure-v3.mjs).
+// Phase 11 V3 — position à l'ouverture (P11-POS ; Félix, 26 déc. 2026, 12 h 00 et 27 déc. 2026, 1 h 09 ; 29 déc. 2026 : version publiée gardée ; journal).
+// Version publiée (#38) fusionnée dans la phase 11, avec les ajouts compatibles de la phase 11. Chaque cas, en thème clair et en thème foncé, au
+// téléphone (390 × 844) et à l'ordinateur (1 280 × 800) : accordée pour toujours → position prise sans rien demander ; jamais demandée → demande du
+// système à l'ouverture, une seule fois sur l'appareil ; mode Automatique choisi → demandée à chaque ouverture ; refusée → rien n'est ouvert ni
+// redemandé (AC-P14-01), la feuille ouverte à la main donne la marche à suivre dans les réglages ; indisponible → rien d'ouvert, la feuille le dit ;
+// mode Manuelle → la dernière position choisie à la main est reprise, rien n'est demandé. Jamais de position du téléphone stockée (POS-04, T-POS-03),
+// aucune localisation par l'adresse IP (T-POS-02, AC-P2-03). Heure du passage fixée (heure-v3.mjs).
 // Usage : node scripts/build-bord-v3.mjs && node tests/position-v3.mjs [--captures <dossier>]
 import { noter } from "./controles.mjs";
 import http from "node:http";
@@ -11,7 +12,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { ouverture } from "../src/app/v3/mode-position.js";
 import { figer } from "./heure-v3.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,15 +27,6 @@ if (CAP) fs.mkdirSync(CAP, { recursive: true });
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
-
-// 1. Règle seule (sans navigateur) : chaque mode et chaque permission.
-t("T-POS-01, AC-P14-01 : mode Automatique, permission accordée pour toujours → position prise sans question", ouverture({ mode: "automatique", permission: "granted", geolocalisation: true, manuelle: false }) === "prendre");
-t("T-POS-01, AC-P14-01 : mode Automatique, permission « prompt » (une fois, ou jamais demandée) → question de l'application d'abord", ouverture({ mode: "automatique", permission: "prompt", geolocalisation: true, manuelle: false }) === "question");
-t("T-POS-01 : état de permission illisible (navigateur ancien) → question, jamais une demande d'office", ouverture({ mode: "automatique", permission: "inconnue", geolocalisation: true, manuelle: false }) === "question");
-t("T-POS-01, AC-P2-04 : permission refusée → feuille de position", ouverture({ mode: "automatique", permission: "denied", geolocalisation: true, manuelle: false }) === "feuille");
-t("T-POS-01 : géolocalisation absente → feuille de position", ouverture({ mode: "automatique", permission: "granted", geolocalisation: false, manuelle: false }) === "feuille");
-t("T-POS-01 : mode Manuelle → position reprise, aucune question, quelle que soit la permission", ["granted", "prompt", "denied", "inconnue"].every((p) => ouverture({ mode: "manuelle", permission: /** @type {any} */ (p), geolocalisation: true, manuelle: true }) === "reprendre"));
-t("T-POS-01 : mode Manuelle sans position gardée → Home la demande, sans la question du mode Automatique", ouverture({ mode: "manuelle", permission: "prompt", geolocalisation: true, manuelle: false }) === "aucune");
 
 // 2. Application construite (bord-v3/), dans Chromium.
 const browser = await chromium.launch();
@@ -91,71 +82,66 @@ for (const [nomVue, vue] of VUES) for (const scheme of /** @type {const} */ (["l
     const tx = await page.evaluate(() => document.body.innerText);
     t(`T-POS-01, AC-P14-01 : accordée pour toujours, position prise sans question (${cas})`, /automatique/.test(await etiquette(page)) && !/Partir de ta position/.test(tx) && !(await page.$('[role="dialog"]')), await etiquette(page));
     t(`T-POS-01 : accordée, une seule demande au téléphone, sans toucher (${cas})`, await demandes(page) === 1, String(await demandes(page)));
-    t(`T-POS-03 : position du téléphone jamais stockée, seul le mode l'est (${cas})`, sansPositionTelephone(await stockes(page)) && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === "automatique", await stockes(page));
+    t(`T-POS-03 : position du téléphone jamais stockée, seul le mode l'est (${cas})`, sansPositionTelephone(await stockes(page)) && [null, "auto"].includes(await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position"))), await stockes(page));
     t(`T-POS-02, AC-P2-03 : aucune requête hors météo et IGN, aucune erreur (${cas})`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
     t(`thème suivi (${cas})`, await theme(page) === (scheme === "light" ? "light" : "dark"));
     await capture(page, `position-accordee-${suffixe}`);
     await ctx.close();
   }
 
-  // b. Jamais demandée, puis accordée une seule fois : question d'abord, demande du système sur son toucher ; à l'ouverture suivante, de nouveau la question.
+  // b. Jamais demandée : demande du système à l'ouverture, sans toucher ni question de l'application ; une seule fois sur l'appareil.
   {
-    const { ctx, page, tiers, erreurs } = await ouvrir(vue, { scheme });
-    await page.waitForSelector(".question-pos-v3", { timeout: 8000 }).catch(() => null);
-    const q = await page.$(".question-pos-v3");
-    t(`T-POS-01, AC-P14-01, AC-P1-08 : jamais demandée, l'application pose sa question avant le système (${cas})`, !!q && /Partir de ta position/.test(await q.innerText()) && !!(await page.$('.question-pos-v3 button:has-text("Utiliser ta position")')) && !!(await page.$('.question-pos-v3 button:has-text("Choisir une position")')));
-    t(`AC-P14-01, POS-02 : aucune demande au système avant le toucher (${cas})`, await demandes(page) === 0, String(await demandes(page)));
-    t(`AC-P14-02 : pendant la question, aucun spot ni recommandation (${cas})`, !(await page.$("article.rc")));
-    await capture(page, `position-question-${suffixe}`);
-    await ctx.grantPermissions(["geolocation"], { origin: ORIGINE }); // la personne accepte dans la demande du système
-    await page.click('.question-pos-v3 button:has-text("Utiliser ta position")', { timeout: 4000 }).catch(() => null);
+    const { ctx, page, tiers, erreurs } = await ouvrir(vue, { scheme, simule: { etat: "prompt" } });
     await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 8000 }).catch(() => null);
-    t(`T-POS-01 : « Utiliser ta position » fait la demande, une seule, et prend la position (${cas})`, await demandes(page) === 1 && /automatique/.test(await etiquette(page)) && !(await page.$(".question-pos-v3")), `${await demandes(page)} · ${await etiquette(page)}`);
-    await ctx.clearPermissions(); // accordée une seule fois : à l'ouverture suivante, le navigateur redit « prompt »
+    t(`T-POS-01, AC-P14-01 : jamais demandée, le système est interrogé à l'ouverture, sans toucher, et la position est prise (${cas})`, await demandes(page) === 1 && /automatique/.test(await etiquette(page)) && !(await page.$(".question-pos-v3")), `${await demandes(page)} · ${await etiquette(page)}`);
+    await capture(page, `position-premiere-${suffixe}`);
+    await page.reload(); await page.waitForSelector("h1"); await page.waitForTimeout(500);
+    t(`AC-P14-01 : demandée une seule fois sur l'appareil : à l'ouverture suivante, rien n'est redemandé d'office (${cas})`, await demandes(page) === 0 && /aucune/.test(await etiquette(page)) && !(await page.$('[role="dialog"]')), `${await demandes(page)} · ${await etiquette(page)}`);
+    t(`T-POS-03 : aucune position du téléphone stockée (${cas})`, sansPositionTelephone(await stockes(page)), await stockes(page));
+    // « Me géolocaliser » touché : mode Automatique, relu à chaque ouverture.
+    await page.click(".place6-f"); await page.click("text=Me géolocaliser", { timeout: 4000 }).catch(() => null);
+    await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 8000 }).catch(() => null);
     await page.reload(); await page.waitForSelector("h1");
-    await page.waitForSelector(".question-pos-v3", { timeout: 8000 }).catch(() => null);
-    t(`T-POS-01, AC-P14-01 : accordée une seule fois, la question revient à l'ouverture suivante, sans demande d'office (${cas})`, !!(await page.$(".question-pos-v3")) && await demandes(page) === 0);
-    t(`T-POS-03 : après la prise, aucune position du téléphone stockée (${cas})`, sansPositionTelephone(await stockes(page)), await stockes(page));
-    // « Choisir une position » ouvre la feuille ; un lieu choisi passe en mode Manuelle, respecté à l'ouverture suivante.
-    await page.click('.question-pos-v3 button:has-text("Choisir une position")', { timeout: 4000 }).catch(() => null);
-    t(`T-POS-01 : « Choisir une position » ouvre la feuille de position (${cas})`, !!(await page.waitForSelector('[role="dialog"]', { timeout: 4000 }).catch(() => null)));
+    await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 8000 }).catch(() => null);
+    t(`T-POS-01 : mode Automatique choisi, la position est redemandée à chaque ouverture (${cas})`, await demandes(page) === 1 && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === "auto" && /automatique/.test(await etiquette(page)), `${await demandes(page)} · ${await etiquette(page)}`);
+    // Un lieu choisi à la main passe en mode Manuelle, respecté à l'ouverture suivante.
+    await page.click(".place6-f"); await page.waitForSelector('[role="dialog"]');
     await page.fill('[role="dialog"] input', "48.30, -4.50", { timeout: 4000 }).catch(() => null); await page.click('[role="dialog"] button:has-text("Utiliser cette position")', { timeout: 4000 }).catch(() => null);
     await page.waitForFunction(() => /manuelle/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 4000 }).catch(() => null);
     await page.reload(); await page.waitForSelector("h1"); await page.waitForTimeout(400);
-    t(`T-POS-01 : mode Manuelle respecté à l'ouverture suivante, sans question ni demande (${cas})`, /manuelle/.test(await etiquette(page)) && !(await page.$(".question-pos-v3")) && await demandes(page) === 0 && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === "manuelle", await etiquette(page));
-    t(`T-POS-02 : aucune requête hors météo et IGN, aucune erreur (question, ${cas})`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+    t(`T-POS-01 : mode Manuelle respecté à l'ouverture suivante, position reprise sans demande (${cas})`, /48,300 ; -4,500, manuelle|manuelle/.test(await etiquette(page)) && await demandes(page) === 0 && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === "manuel", await etiquette(page));
+    t(`T-POS-02 : aucune requête hors météo et IGN, aucune erreur (${cas})`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
     await ctx.close();
   }
 
-  // c. Refusée : feuille ouverte, marche à suivre dans les réglages du téléphone, aucune demande d'office (refus sans insistance).
+  // c. Refusée : rien n'est ouvert ni redemandé (aucune insistance) ; la feuille, ouverte à la main, donne la marche à suivre dans les réglages.
   {
     const { ctx, page, erreurs } = await ouvrir(vue, { scheme, simule: { etat: "denied", erreur: 1 } });
-    const d = await page.waitForSelector('[role="dialog"]', { timeout: 8000 }).catch(() => null);
-    const tx = d ? await d.innerText() : "";
-    t(`T-POS-01, AC-P2-04 : refusée, la feuille s'ouvre avec la saisie manuelle (${cas})`, !!d && !!(await page.$('[role="dialog"] input')) && /Position refusée/.test(tx), tx.slice(0, 200));
-    t(`T-POS-01 : refusée, la marche à suivre dans les réglages du téléphone est donnée (${cas})`, /Réglages › Confidentialité et sécurité › Service de localisation/.test(tx) && /Paramètres › Applications › Chrome › Autorisations › Position/.test(tx));
-    t(`AC-P14-01 : refusée, refus sans insistance : aucune demande au système à l'ouverture (${cas})`, await demandes(page) === 0 && erreurs.length === 0, String(await demandes(page)));
+    await page.waitForTimeout(800);
+    t(`AC-P14-01 : refusée, rien n'est ouvert ni demandé à l'ouverture (${cas})`, await demandes(page) === 0 && !(await page.$('[role="dialog"]')) && erreurs.length === 0, String(await demandes(page)));
     t(`POS-02 : refusée, aucune position ni région inventée (${cas})`, /aucune/.test(await etiquette(page)));
+    await page.click(".place6-f"); const d = await page.waitForSelector('[role="dialog"]', { timeout: 4000 }).catch(() => null); const tx = d ? await d.innerText() : "";
+    t(`T-POS-01, AC-P2-04 : refusée, la feuille ouverte à la main a la saisie manuelle et la marche à suivre dans les réglages du téléphone (${cas})`, !!d && !!(await page.$('[role="dialog"] input')) && /Position refusée/.test(tx) && /Réglages › Confidentialité et sécurité › Service de localisation/.test(tx) && /Paramètres › Applications › Chrome › Autorisations › Position/.test(tx), tx.slice(0, 300));
     await capture(page, `position-refusee-${suffixe}`);
     await ctx.close();
   }
 
-  // d. Indisponible (permission accordée, pas de signal) : feuille ouverte.
+  // d. Indisponible (permission accordée, pas de signal) : rien d'ouvert d'office ; la feuille le dit.
   {
     const { ctx, page, erreurs } = await ouvrir(vue, { scheme, simule: { etat: "granted", erreur: 2 } });
-    const d = await page.waitForSelector('[role="dialog"]', { timeout: 8000 }).catch(() => null);
-    const tx = d ? await d.innerText() : "";
-    t(`T-POS-01 : position indisponible, la feuille s'ouvre avec la saisie manuelle (${cas})`, !!d && /Position indisponible/.test(tx) && await demandes(page) === 1 && erreurs.length === 0, tx.slice(0, 200));
-    t(`POS-02 : indisponible, aucune position inventée (${cas})`, /aucune/.test(await etiquette(page)));
+    await page.waitForTimeout(800);
+    t(`T-POS-01 : position indisponible, aucune position inventée, rien d'ouvert d'office (${cas})`, /aucune/.test(await etiquette(page)) && !(await page.$('[role="dialog"]')) && await demandes(page) >= 1 && erreurs.length === 0, `${await demandes(page)} · ${await etiquette(page)}`);
+    await page.click(".place6-f"); const d = await page.waitForSelector('[role="dialog"]', { timeout: 4000 }).catch(() => null); const tx = d ? await d.innerText() : "";
+    t(`T-POS-01 : position indisponible, la feuille le dit avec la saisie manuelle (${cas})`, !!d && /Position indisponible/.test(tx), tx.slice(0, 200));
     await capture(page, `position-indisponible-${suffixe}`);
     await ctx.close();
   }
 
-  // e. Mode Manuelle gardé : position reprise, aucune question, aucune demande, même avec la permission accordée.
+  // e. Mode Manuelle gardé : position reprise, aucune demande, même avec la permission accordée.
   {
-    const { ctx, page, erreurs } = await ouvrir(vue, { scheme, accordee: true, stock: { "spumy:v3:mode-position": "manuelle", "spumy:v3:positions": JSON.stringify([{ label: "Crozon", lat: 48.2459, lon: -4.4896 }]) } });
+    const { ctx, page, erreurs } = await ouvrir(vue, { scheme, accordee: true, stock: { "spumy:v3:mode-position": "manuel", "spumy:v3:positions": JSON.stringify([{ label: "Crozon", lat: 48.2459, lon: -4.4896 }]) } });
     await page.waitForTimeout(500);
-    t(`T-POS-01 : mode Manuelle, la position choisie est reprise sans question ni demande (${cas})`, /Crozon, manuelle/.test(await etiquette(page)) && !(await page.$(".question-pos-v3")) && !(await page.$('[role="dialog"]')) && await demandes(page) === 0 && erreurs.length === 0, await etiquette(page));
+    t(`T-POS-01 : mode Manuelle, la position choisie est reprise sans demande (${cas})`, /Crozon, manuelle/.test(await etiquette(page)) && !(await page.$('[role="dialog"]')) && await demandes(page) === 0 && erreurs.length === 0, await etiquette(page));
     await capture(page, `position-manuelle-${suffixe}`);
     await ctx.close();
   }

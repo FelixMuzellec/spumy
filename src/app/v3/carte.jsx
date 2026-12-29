@@ -44,6 +44,10 @@ export const filtrer = (vues, f) => vues.filter((v) => (f === "favorables" ? v.f
 
 
 /** Tuiles 256 px couvertes par la vue au zoom affiché, « z,xmin,xmax,ymin,ymax » (contrôle de MAP-05 : aucune tuile hors de la vue). @param {L.Map} m */
+/** France métropolitaine, Corse comprise : la vue d'une carte sans position (aucune région privilégiée). */
+export const FRANCE = /** @type {[[number, number], [number, number]]} */ ([[41.3, -5.2], [51.1, 9.6]]);
+/** Centre de la France métropolitaine (petites cartes sans position, zoom 5). */
+export const FRANCE_CENTRE = { lat: 46.5, lon: 1.9 };
 const tuilesVue = (m) => { const b = m.getPixelBounds(), z = m.getZoom(); return [z, Math.floor(b.min.x / 256), Math.floor((b.max.x - 1) / 256), Math.floor(b.min.y / 256), Math.floor((b.max.y - 1) / 256)].join(","); };
 
 /** Largeur d'un nom (16 px, police du texte), mesurée au canevas ; estimation sinon. @type {Map<string, number>} */
@@ -202,7 +206,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // Carte Leaflet créée une fois ; fond Plan IGN seulement en ligne (aucune tuile demandée hors ligne).
   useLayoutEffect(() => {
     if (!boite.current) return;
-    const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: 6, maxZoom: 17, zoomSnap: 1 }); // aucune vue avant la position : jamais de région par défaut (POS-02)
+    const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: 6, maxZoom: 17, zoomSnap: 1 }); // sans position : toute la France, jamais une région par défaut (POS-02)
     carte.current = m;
     const f = () => setTic((t) => t + 1);
     m.on("move zoom resize viewreset", f);
@@ -251,6 +255,24 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     }
     return { zone, hg, bd, zoom, centre: null };
   }, [pos, cadres]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Sans position (Félix, 26 déc. 2026 : la carte s'affiche sans géolocalisation) : toute la France métropolitaine, aucun spot noté ni aucune
+  // position devinée (AC-P14-02) ; recadrée quand la carte change de taille tant que la personne n'y a pas touché ; la position choisie
+  // remplace cette vue par le cadrage de ses spots.
+  const france = useRef({ touchee: false, pose: false });
+  useEffect(() => {
+    const m = carte.current; if (!m) return undefined;
+    const f = () => { if (!france.current.pose) france.current.touchee = true; };
+    m.on("dragstart zoomstart", f); return () => { m.off("dragstart zoomstart", f); };
+  }, []);
+  useEffect(() => {
+    const m = carte.current; if (!m) return;
+    // Zoom ramené à 6 sans animation : une animation en cours finirait après le cadrage sur les spots et le défairait.
+    if (pos) { france.current.pose = true; if (/** @type {any} */ (m)._loaded && m.getZoom() < 6) m.setZoom(6, { animate: false }); m.setMinZoom(6); france.current = { touchee: false, pose: false }; return; }
+    if (!taille.w || france.current.touchee) return;
+    france.current.pose = true; m.setMinZoom(5);
+    m.setView([FRANCE_CENTRE.lat, FRANCE_CENTRE.lon], Math.max(5, Math.min(7, m.getBoundsZoom(FRANCE, false, L.point(32, 32)))), { animate: false });
+    france.current.pose = false;
+  }, [pos, taille.w, taille.h]);
   const cadrant = useRef(false); // vue posée par l'application, pas par la personne
   const cadrer = useCallback(() => {
     const m = carte.current; if (!m || !pos) return;
@@ -449,7 +471,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
       <div className="mapwrap6">
         <h1 className="vh">{meteo ? "Météo : le vent et les conditions de chaque spot" : "Carte des spots autour de ta position"}</h1>
         <div className="map6 leaflet-v3" ref={boite} data-zoom={m ? m.getZoom() : ""} data-tuiles={m ? tuilesVue(m) : ""} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
-        {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: `${z}:${Math.round(origine.x)}:${Math.round(origine.y)}` })}
+        {meteo && m && taille.w > 0 && meteo.couche({ m, w: taille.w, h: taille.h, vue: String(z), ox: origine.x, oy: origine.y })}
         {ref && <span className="ref6" style={{ left: ref.x, top: ref.y }} aria-hidden="true" />}
         <div className="mk6">
           {visibles.map((G) => { const mal = G.items.filter(enMal).length, unMal = mal > 0; /* un danger avéré dans le groupe se voit toujours, quelle que soit la tête (légende : sans « ! », aucun danger connu ; CT-11, CT-53, CT-54) */ return G.items.length === 1 ? null : (

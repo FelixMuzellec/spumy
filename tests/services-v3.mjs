@@ -365,21 +365,29 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
 
   const { installerHorsLigne } = await import("../src/app/v3/hors-ligne.js");
   /** Page simulée. @param {string | null} controleur @param {boolean} geste @param {(m: any) => void} [suite] */
-  const page = async (controleur, geste, enAttente = true) => {
+  const page = async (controleur, geste, enAttente = true, libre = () => true) => {
     const L = /** @type {Record<string, any>} */ ({}), W = /** @type {Record<string, any>} */ ({}), r = { recharges: 0, messages: 0, annonces: /** @type {any[]} */ ([]) }, sw = { postMessage: () => { r.messages++; } };
     const avant = ["navigator", "location", "isSecureContext", "addEventListener"].map((k) => /** @type {const} */ ([k, Object.getOwnPropertyDescriptor(globalThis, k)]));
     const mettre = (/** @type {string} */ k, /** @type {any} */ value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
     mettre("navigator", { serviceWorker: { controller: controleur ? { scriptURL: controleur } : null, addEventListener: (/** @type {string} */ e, /** @type {any} */ f) => { L[e] = f; }, register: async () => ({ waiting: enAttente ? sw : null, addEventListener() {} }) } });
     mettre("location", { href: "https://x.fr/spumy/bord-v3/index.html", reload: () => { r.recharges++; } }); mettre("isSecureContext", true); mettre("addEventListener", (/** @type {string} */ e, /** @type {any} */ f) => { W[e] = f; });
-    installerHorsLigne((f) => r.annonces.push(f)); if (geste) W.pointerdown(); await new Promise((f) => setTimeout(f, 0));
-    L.controllerchange(); const image = { ...r, annonces: r.annonces.length }; const derniere = r.annonces.at(-1); if (derniere) { derniere(); L.controllerchange(); }
+    installerHorsLigne((f) => r.annonces.push(f), { libre, attente: 5 }); if (geste) W.pointerdown?.(); await new Promise((f) => setTimeout(f, 0));
+    L.controllerchange(); const image = { ...r, annonces: r.annonces.length }; const derniere = r.annonces.at(-1); if (derniere && !libre.ouvrir) { derniere(); L.controllerchange(); }
+    if (r.recharges === 0 && typeof libre.ouvrir === "function") { libre.ouvrir(); await new Promise((f) => setTimeout(f, 30)); L.controllerchange(); } // plus rien à perdre : appliquée d'elle-même
     for (const [k, d] of avant) if (d) Object.defineProperty(globalThis, k, d); else delete (/** @type {any} */ (globalThis))[k];
     return { ...image, apresAccord: r.recharges };
   };
-  const V3 = "https://x.fr/spumy/bord-v3/sw.js", v2 = await page("https://x.fr/spumy/sw.js", true), v2neuf = await page("https://x.fr/spumy/sw.js", false), autre = await page(V3, true, false), neuf = await page(V3, false), premier = await page(null, false);
+  // Mise à jour (Félix, 26 déc. 2026) : un toucher ne la retient plus ; seule une saisie en cours ou une feuille ouverte la fait attendre.
+  const occupe = () => false, libere = Object.assign(() => libere.etat, { etat: false, ouvrir: () => { libere.etat = true; } });
+  const V3 = "https://x.fr/spumy/bord-v3/sw.js", v2 = await page("https://x.fr/spumy/sw.js", true), v2neuf = await page("https://x.fr/spumy/sw.js", false), touche = await page(V3, true), neuf = await page(V3, false), premier = await page(null, false);
+  const saisie = await page(V3, true, true, occupe), autre = await page(V3, true, false, occupe), puis = await page(V3, true, true, libere);
   t("OFF-01 : page contrôlée par la copie de la V2 : la première installation de la V3 ne recharge jamais la page", [v2, v2neuf].every((x) => x.recharges === 0 && x.messages === 0 && x.annonces === 0));
-  t("OFF-01 : mise à jour faite par un autre onglet, pendant l'usage : annoncée, rechargée seulement sur accord", autre.recharges === 0 && autre.annonces === 1 && autre.apresAccord === 1, JSON.stringify(autre));
-  t("OFF-01 : nouvelle version avant tout geste : appliquée une seule fois ; première visite : aucun rechargement", neuf.messages === 1 && neuf.recharges === 1 && premier.recharges === 0, JSON.stringify({ neuf, premier }));
+  t("OFF-01 : nouvelle version, rien à perdre (même après un toucher) : appliquée et rechargée une seule fois, sans annonce ; première visite : aucun rechargement", [touche, neuf].every((x) => x.messages === 1 && x.recharges === 1 && x.annonces === 0) && premier.recharges === 0, JSON.stringify({ touche, neuf, premier }));
+  t("OFF-01 : saisie en cours ou feuille ouverte : annoncée, rechargée seulement sur accord (aussi quand un autre onglet l'a appliquée)", [saisie, autre].every((x) => x.recharges === 0 && x.annonces >= 1 && x.apresAccord === 1), JSON.stringify({ saisie, autre }));
+  let n = 0; const devient = () => n++ === 0; // libre à la demande, occupé (feuille ouverte) quand la version change
+  const course = await page(V3, true, true, devient);
+  t("OFF-01 : feuille ouverte entre la demande et le changement de version : pas de rechargement, annonce, puis accord", course.recharges === 0 && course.annonces >= 1 && course.apresAccord === 1, JSON.stringify(course));
+  t("OFF-01 : la saisie finie, la version annoncée s'applique d'elle-même", puis.recharges === 0 && puis.annonces >= 1 && puis.apresAccord === 1, JSON.stringify(puis));
 
   const M = new Map(), avantS = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
   Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: { getItem: (/** @type {string} */ k) => M.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => M.set(k, v) } });
@@ -388,6 +396,25 @@ const serieT = serieOpenMeteo({ poste: FICHE_T, recupereLe: N - 47 * 6e4,
   t("PRV-01, T-POS-03 : cadrage gardé sans la position du téléphone, ni exacte ni à 100 m", !/48\.390|4\.486/.test(ecrit) && vueGardee("carte", "appareil")?.zoom === 11, ecrit);
   t("T-POS-03 : position choisie à la main : arrondie à 100 m dans la clé du cadrage", !cleDeVue(main).includes("48.3904") && cleDeVue(main) !== "appareil", cleDeVue(main));
   if (avantS) Object.defineProperty(globalThis, "sessionStorage", avantS); else delete (/** @type {any} */ (globalThis)).sessionStorage;
+}
+
+// ——— Position du téléphone en deux temps (Félix, 27 déc. 2026 : la position automatique n'arrivait pas) ———
+{
+  /** Téléphone simulé : chaque demande reçoit la réponse prévue pour sa précision (« réseau » ou « gps »). @param {Record<string, any>} r */
+  const tel = (r) => { const vu = []; return { vu, g: { getCurrentPosition: (ok, ko, o) => { const k = o.enableHighAccuracy ? "gps" : "reseau"; vu.push(k); const x = r[k]; if (x?.code) ko(x); else if (x) ok({ coords: { latitude: 48.39, longitude: -4.49, accuracy: x } }); } } }; };
+  const lire = (r) => { const t = tel(r), recu = { ok: [], mieux: [], ko: [] }; PR.lirePositionAppareil(/** @type {any} */ (t.g), (p) => recu.ok.push(p.coords.accuracy), (p) => recu.mieux.push(p.coords.accuracy), (e) => recu.ko.push(e.code)); return { ...recu, vu: t.vu }; };
+  let r = lire({ reseau: 30 });
+  t("POS-01 : position précise reçue du réseau : prise tout de suite, sans GPS", r.ok.join() === "30" && r.vu.join() === "reseau" && r.ko.length === 0);
+  r = lire({ reseau: { code: 3 }, gps: 12 });
+  t("POS-01 : réseau trop lent (intérieur) : le GPS prend le relais", r.ok.join() === "12" && r.vu.join() === "reseau,gps" && r.ko.length === 0);
+  r = lire({ reseau: { code: 2 }, gps: { code: 3 } });
+  t("POS-01 : ni réseau ni GPS : une seule erreur, « indisponible »", r.ok.length === 0 && r.ko.join() === "3");
+  r = lire({ reseau: { code: 1 } });
+  t("POS-01, AC-P14-01 : refus du téléphone : aucune seconde demande", r.ko.join() === "1" && r.vu.join() === "reseau");
+  r = lire({ reseau: 1500, gps: 20 });
+  t("POS-01 : position imprécise (1,5 km) : montrée tout de suite, puis affinée par le GPS", r.ok.join() === "1500" && r.mieux.join() === "20");
+  r = lire({ reseau: 1500, gps: 1200 });
+  t("POS-01 : GPS pas nettement meilleur : la première position reste", r.ok.join() === "1500" && r.mieux.length === 0);
 }
 
 console.log(`[services-v3] ${pass}/${pass + fail}`);

@@ -16,7 +16,7 @@ import { mareeDuJour } from "./fiche-donnees.js";
 import { securiteHeure } from "../../bord/v3/index.js";
 import { Icon } from "./icones.jsx";
 import { jourPlus, midi } from "./jours.js";
-import { avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, sansEffet } from "./meteo-donnees.js";
+import { autourDesSpots, avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, sansEffet } from "./meteo-donnees.js";
 import { CoucheVent } from "./vent.jsx";
 import { Effet, Niveau, Regle } from "./regle.jsx";
 
@@ -224,7 +224,10 @@ function securiteGardee(spot, o) {
  * heure : heure de Paris choisie (null : l'heure en cours), gardée d'un jour et d'un onglet à l'autre (MET-01).
  */
 export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour, rang, setRang, heure, setHeure, aller, ouvrirPosition, cibleDe, Champ, surVue, spots, registre, connaissances: K, vigilancePour }) {
-  const { vent, surCadre } = useVent({ enLigne, maintenant });
+  const { vent, surCadre: demanderVent } = useVent({ enLigne, maintenant });
+  // Zone affichée, pour l'avertissement de vent fort (Félix, 26 déc. 2026 : il disparaît quand la zone et les spots affichés ne sont pas concernés).
+  const [cadreVu, setCadreVu] = useState(/** @type {{ sud: number, nord: number, ouest: number, est: number } | null} */ (null));
+  const surCadre = useCallback((/** @type {any} */ b) => { setCadreVu(b); demanderVent(b); }, [demanderVent]);
   const [choisi, setChoisi] = useState(/** @type {string | null} */ (null));
   const decal = jour === "demain" ? 1 : jour === "semaine" ? rang : 0;
   const jourISO = jourPlus(jourHeure(maintenant).jour, decal);
@@ -233,7 +236,11 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const ms = heures.find((t) => jourHeure(t).h === h) ?? heures[0];
   const f = useMemo(() => (vent ? champ(vent.g, vent.parId, ms) : null), [vent, ms]);
   const points = vent ? Object.values(vent.parId).filter(Boolean) : [];
-  const auVent = (/** @type {"vent" | "rafales"} */ k) => points.map((p) => { const i = p.t.indexOf(ms / 1000); return i >= 0 ? p[k][i] : null; });
+  // Avertissement de vent fort : lu seulement aux nœuds de la grille qui entourent les spots montrés dans la zone affichée (ceux à 1 h de
+  // route ou moins, « Non recommandés » compris) ; sans position, ou sans spot dans la vue, aucun avertissement. La sécurité de chaque spot reste dite par sa pastille (« ! »).
+  const proches0 = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []; // ceux que la carte montre d'office
+  const concernes = vent && cadreVu ? autourDesSpots(vent.g, vent.parId, proches0.filter((v) => v.lat >= cadreVu.sud && v.lat <= cadreVu.nord && v.lon >= cadreVu.ouest && v.lon <= cadreVu.est)) : [];
+  const auVent = (/** @type {"vent" | "rafales"} */ k) => concernes.map((p) => { const i = p.t.indexOf(ms / 1000); return i >= 0 ? p[k][i] : null; });
   const alerte = avertissement(auVent("vent"), auVent("rafales"));
   const modeles = [...new Set(points.map((p) => p.modele[p.t.indexOf(ms / 1000)]).filter(Boolean))];
   const recu = points.length ? Math.max(...points.map((p) => p.recupereLe)) : null;
@@ -255,7 +262,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
     return { ids, raisons, heure: `${deux(h)}:00` }; }, [vues, spots, registre, meteo, ms, jourISO, h, maintenant]); // eslint-disable-line react-hooks/exhaustive-deps
   const pres = useMemo(() => { if (!pos || !vues.length) return null; let b = null; for (const v of vues) { if (!meteo?.series?.[v.id]) continue; const d = km(pos, v); if (!b || d < b.d) b = { v, d }; } return b; }, [pos, vues, meteo]);
   const versPourquoi = () => { const e = document.getElementById("h-meteo"); e?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); e?.focus({ preventScroll: true }); };
-  const couche = (/** @type {any} */ p) => <CoucheVent m={p.m} w={p.w} h={p.h} cle={p.vue} champ={f} />;
+  const couche = (/** @type {any} */ p) => <CoucheVent m={p.m} w={p.w} h={p.h} cle={p.vue} ox={p.ox} oy={p.oy} champ={f} />;
   const entete = (
     <>
       <div className="chips6" role="group" aria-label="Jour">{JOURS.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}</div>

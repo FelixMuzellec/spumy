@@ -13,7 +13,7 @@ export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer =
   const [c, setC] = useState(depart), [bouge, setBouge] = useState(false), pret = !aPlacer || (bouge && (carte.current?.getZoom() ?? 0) >= 11);
   useEffect(() => {
     if (!boite.current) return undefined;
-    const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: 6, maxZoom: 17 }).setView([depart.lat, depart.lon], zoom, { animate: false });
+    const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: Math.min(6, zoom), maxZoom: 17 }).setView([depart.lat, depart.lon], zoom, { animate: false });
     carte.current = m;
     // Un geste de la personne (glisser, zoomer, touches), jamais un redimensionnement (rotation, clavier qui s'ouvre) : relecture séparée, 25 déc. 2026.
     const geste = () => { setBouge(true); bougee.current?.(); };

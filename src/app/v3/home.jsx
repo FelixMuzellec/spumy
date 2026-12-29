@@ -198,7 +198,7 @@ function Suite({ suite, images, aller, setJour }) {
   );
 }
 
-export function Home({ etat, question = false, utiliserPosition = () => {}, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
+export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
   // Photo du haut stable (Félix, 28 déc. 2026, 21 h 28, P11-PERF-POS) : celle de la coquille, lue d'avance par la page (avant.js) ; elle ne change plus
   // avec la position, qui arrive désormais dès l'ouverture : aucune seconde grande photo à télécharger (T-PERF-01, T-PERF-05).
   const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: "" })?.id ?? null, []);
@@ -209,12 +209,8 @@ export function Home({ etat, question = false, utiliserPosition = () => {}, pos,
     return (
       <div className="screen flush home6">{top}
         <section className="heroc6" aria-label="Synthèse du jour">{hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
-          {/* Question de l'application avant la demande du système (P11-POS ; Félix, 26 déc. 2026, 12 h 00) : mode Automatique, permission non accordée pour toujours. */}
-          {question ? <div className="heroc6-in question-pos-v3" role="group" aria-labelledby="h-question-pos"><h1 id="h-question-pos">Partir de ta position ?</h1>
-            <p className="heroc6-sub">SPUMY cherche les spots à moins d'1 h de route d'ici. Le téléphone te demandera son autorisation ; sinon, choisis un lieu.</p><p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
-            <div className="row"><button className="btn primary" onClick={utiliserPosition}><Icon name="locate" size={18} />Utiliser ta position</button><button className="btn" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div></div>
-          : <div className="heroc6-in"><h1>{phraseCap(posEtat.quoi)}</h1>{posEtat.cle !== "aucune" && <p className="heroc6-sub" role="status">{phraseCap(posEtat.pourquoi)} : {posEtat.queFaire}.</p>}<p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
-            <button className="btn primary" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div>}
+          <div className="heroc6-in"><h1>{phraseCap(posEtat.quoi)}</h1>{posEtat.cle !== "aucune" && <p className="heroc6-sub" role="status">{phraseCap(posEtat.pourquoi)} : {posEtat.queFaire}.</p>}<p className="heroc6-sub">Aucune position n'est devinée : ni adresse IP, ni région par défaut.</p>
+            <button className="btn primary" onClick={ouvrirPosition}><Icon name="pin" size={18} />Choisir une position</button></div>
         </section>
       </div>
     );

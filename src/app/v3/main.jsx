@@ -20,8 +20,7 @@ import { Icon } from "./icones.jsx";
 import { Barriere } from "./barriere.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
-import { garderPosition, lirePositions, nommer as nommerPosition, sansNom } from "./positions.js";
-import { garderModePosition, lireModePosition, lirePermission, ouverture } from "./mode-position.js";
+import { garderPosition, lirePositionAppareil, lirePositions, nommer as nommerPosition, sansNom } from "./positions.js";
 import { mareeDuJour } from "./fiche-donnees.js";
 import * as J from "./journal.js";
 import { charger, modifier } from "./journal-stock.js";
@@ -69,6 +68,15 @@ const aRelire = (i, ms) => !i || ms - Math.min(i.recupereLe, i.merVueLe ?? 0) >=
 /** Instant du dernier essai ; quota atteint (429) : aucun nouvel essai avant une heure (06 § 3). @param {{ erreurs?: { code?: string }[] }} r */
 const quotaJusqua = (r) => Date.now() + (r.erreurs?.some((e) => e.code === "SERVICE_QUOTA") ? 55 * 6e4 : 0);
 
+/** Fait que la position du téléphone a déjà été demandée sur cet appareil (AC-P14-01 : une seule fois). */
+const CLE_DEMANDE = "spumy:v3:position-demandee";
+/** Mode de la position choisi dans la feuille : « auto » (le téléphone, relu à chaque ouverture) ou « manuel » ; jamais une coordonnée. */
+const CLE_MODE = "spumy:v3:mode-position";
+/** @returns {"auto" | "manuel" | null} */
+const lireModePosition = () => { try { const m = localStorage.getItem(CLE_MODE); return m === "auto" || m === "manuel" ? m : null; } catch { return null; } };
+const ecrireModePosition = (/** @type {"auto" | "manuel"} */ m) => { try { localStorage.setItem(CLE_MODE, m); } catch { /* mode de la visite */ } };
+
+
 // ——— Application ———
 
 function App() {
@@ -79,10 +87,9 @@ function App() {
   // Manuelle, la dernière choisie à la main (arrondie à 100 m), sans aucune question ; en mode Automatique, voir l'effet plus bas.
   const [pos, setPos] = useState(() => {
     if (visite.position && visite.position !== "appareil") return positionManuelle(visite.position, Date.now(), "prompt");
-    const r = visite.position !== "appareil" && lireModePosition() === "manuelle" ? lirePositions()[0] : null;
+    const r = visite.position !== "appareil" && lireModePosition() === "manuel" ? lirePositions()[0] : null;
     return r ? positionManuelle(r, Date.now(), "prompt") : /** @type {any} */ (null);
   });
-  const [question, setQuestion] = useState(false); // question de l'application avant la demande du système (permission « prompt »)
   const [permission, setPermission] = useState(/** @type {"granted" | "denied" | "prompt" | "unavailable"} */ ("prompt"));
   const [attente, setAttente] = useState(false); // demande d'autorisation du système en cours (état « premier », POS-07)
   const [feuille, setFeuille] = useState(false);
@@ -94,6 +101,8 @@ function App() {
   const cache = useRef(CACHE_METEO ?? cacheAppareil());
   const [majPrete, setMajPrete] = useState(/** @type {(() => void) | null} */ (null));
   useEffect(() => { installerHorsLigne((f) => setMajPrete(() => f)); }, []);
+  // Écran de lancement (C-05) : effacé au premier rendu de l'application, jamais avant 1,2 s (puis 0,32 s de fondu : 1,5 s comme le prototype).
+  useEffect(() => { const l = document.getElementById("lancement"); if (!l) return undefined; const id = setTimeout(() => l.classList.add("fin"), Math.max(0, 1200 - performance.now())); return () => clearTimeout(id); }, []);
   const cacheVigilance = useRef(/** @type {import("../../core/meteo/vigilance.js").Cache} */ (new Map()));
   const [vigilance, setVigilance] = useState(/** @type {import("../../core/meteo/vigilance.js").Carte | null} */ (null));
   const [ordre, setOrdreEtat] = useState(lireOrdre);
@@ -415,32 +424,45 @@ function App() {
       ? <>données de <span className="num">{A.heure(derniereDonnee)}</span>{maintenant - derniereDonnee > 12 * 3.6e6 ? " (plus de 12 h : sécurité « à vérifier »)" : ""}</>
       : "aucune donnée météo reçue"} ; carte et météo ont besoin du réseau.</span></p>);
 
-  const demanderAppareil = useCallback(() => {
-    garderModePosition("automatique"); setQuestion(false);
-    if (!("geolocation" in navigator)) { setPermission("unavailable"); setFeuille(true); return; }
-    setAttente(true);
-    navigator.geolocation.getCurrentPosition((p) => {
+  // Mode de la position, dissocié de la position elle-même (Félix, 27 déc. 2026 : « les parties manuelles et automatiques ne sont pas
+  // dissociées ») : « Automatique » relit le téléphone à chaque ouverture ; « Manuelle » ne le lit jamais d'office. Gardé sur l'appareil.
+  const [modePos, setModePosEtat] = useState(lireModePosition);
+  const lecture = useRef(0);
+  const setModePos = useCallback((/** @type {"auto" | "manuel"} */ m) => { setModePosEtat(m); ecrireModePosition(m); }, []);
+  // `ouverture` : demande faite par l'application à l'ouverture ; « relecture » : autorisation déjà donnée, aucune fenêtre du système, donc
+  // aucun état « demande d'autorisation » affiché. Dans les deux cas, un refus n'ouvre rien (aucune insistance, AC-P14-01) et une position
+  // choisie entre-temps à la main n'est jamais remplacée. Un toucher (« Automatique », « Me géolocaliser ») passe en mode automatique.
+  const demanderAppareil = useCallback((/** @type {unknown} */ ouverture) => {
+    if (!("geolocation" in navigator)) { setPermission("unavailable"); return; }
+    const seul = ouverture === "ouverture" || ouverture === "relecture";
+    if (!seul) setModePos("auto");
+    if (ouverture !== "relecture") setAttente(true);
+    const n = ++lecture.current; // une lecture plus récente l'emporte : l'affinage d'une ancienne ne la remplace jamais
+    lirePositionAppareil(navigator.geolocation, (p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
-      setAttente(false); setPermission("granted"); if (P) setPos(P); setFeuille(false);
-    }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); setFeuille(true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-  }, []);
-  // Ouverture en mode Automatique (P11-POS ; Félix, 26 déc. 2026, 12 h 00) : permission accordée pour toujours, la position est
-  // prise sans rien demander ; accordée une seule fois ou jamais demandée, l'application pose d'abord sa question, et le système
-  // ne demande que sur le toucher qui y répond ; refusée ou géolocalisation absente, la feuille de position s'ouvre avec la marche
-  // à suivre. Une position venue de la visite, d'une ancienne adresse de guide ou du mode Manuelle est respectée. Rien n'est stocké.
+      setAttente(false); setPermission("granted"); if (P) setPos((x) => (seul && x ? x : P)); if (!seul) setFeuille(false);
+    }, (p) => { // position plus précise reçue ensuite : remplace seulement une position du téléphone encore affichée
+      const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
+      if (P && n === lecture.current) setPos((x) => (x && x.source === "DEVICE" ? P : x));
+    }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); if (!seul) setFeuille(true); });
+  }, [setModePos]);
+  // Position du téléphone à l'ouverture (AC-P14-01 ; 06 § 5 ; Félix, 26 et 27 déc. 2026) : mode manuel, jamais lue d'office ; autorisation
+  // déjà donnée, relue sans rien demander ; mode automatique choisi, demandée à chaque ouverture ; mode jamais choisi, demandée une seule
+  // fois sur l'appareil ; refusée, plus rien n'est demandé. Jamais stockée (POS-04) : seuls le mode et le fait de l'avoir demandée le sont.
+  // Une position choisie à la main et gardée par l'onglet (retour du mode Offshore) reste celle-là.
   useEffect(() => {
-    if (pos || nav.guide) return;
-    let fini = false;
-    lirePermission().then((permissionSysteme) => {
-      if (fini) return;
-      const a = ouverture({ mode: visite.position === "appareil" ? "automatique" : lireModePosition(), permission: permissionSysteme, geolocalisation: "geolocation" in navigator, manuelle: false });
-      if (a === "prendre") demanderAppareil();
-      else if (a === "question") setQuestion(true);
-      else if (a === "feuille") { setPermission("geolocation" in navigator ? "denied" : "unavailable"); setFeuille(true); }
-    });
-    return () => { fini = true; };
+    if (pos || !("geolocation" in navigator) || modePos === "manuel") return;
+    let deja = false; try { deja = localStorage.getItem(CLE_DEMANDE) === "1"; } catch { /* stockage fermé : demandée comme la première fois */ }
+    const demander = (/** @type {string} */ etat) => {
+      if (etat === "denied") { setPermission("denied"); return; }
+      if (etat !== "granted" && deja && modePos !== "auto") return;
+      try { localStorage.setItem(CLE_DEMANDE, "1"); } catch { /* rien */ }
+      demanderAppareil(etat === "granted" ? "relecture" : "ouverture");
+    };
+    if (!navigator.permissions?.query) { demander("prompt"); return; }
+    navigator.permissions.query({ name: "geolocation" }).then((p) => demander(p.state), () => demander("prompt"));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { garderPosition(P); garderModePosition("manuelle"); setQuestion(false); setPos(P); setFeuille(false); } }, [permission]);
+  const choisir = useCallback((/** @type {{ lat: number, lon: number, label: string }} */ l) => { const P = positionManuelle(l, Date.now(), permission); if (P) { setModePos("manuel"); garderPosition(P); setPos(P); setFeuille(false); } }, [permission, setModePos]);
   const aller = useCallback((/** @type {string} */ page, /** @type {string | null} */ arg) => { location.hash = page === "spot" ? `spot=${encodeURIComponent(String(arg))}` : page; }, []);
   // Spot choisi sur la carte : gardé dans l'adresse (#carte=<id>) pour le retour depuis la fiche.
   const setChoisi = useCallback((/** @type {string | null} */ id) => { setChoisiEtat(id); history.replaceState(null, "", id ? `#carte=${encodeURIComponent(id)}` : "#carte"); }, []);
@@ -516,7 +538,7 @@ function App() {
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
-  else corps = <Home etat={annonce} question={question && !pos && !attente} utiliserPosition={demanderAppareil} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
+  else corps = <Home etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
 
   return (
     <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
@@ -525,7 +547,7 @@ function App() {
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
       <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
-      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
+      {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>
   );

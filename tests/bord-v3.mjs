@@ -17,9 +17,12 @@ import { ficheMoteur } from "../src/app/v3/fiche-moteur.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
+let SW_SUITE = "";
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  // Nouvelle version simulée : le service worker servi change d'un octet (essai de la mise à jour, Félix, 26 déc. 2026).
+  if (SW_SUITE && p.endsWith(`${path.sep}bord-v3${path.sep}sw.js`)) { res.writeHead(200, { "content-type": "text/javascript" }); return res.end(fs.readFileSync(p, "utf8") + SW_SUITE); }
   res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(res);
 }).listen(0);
 const CAP = process.argv.includes("--captures") ? path.resolve(process.argv[process.argv.indexOf("--captures") + 1]) : null;
@@ -57,10 +60,11 @@ const FICHES = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/fiches.json")
 const SANS_ACCES = new Set(FICHES.filter((f) => { const a = f.access?.stationnement; return !(a && a.statut !== "INCONNU" && typeof a.valeur?.lat === "number"); }).map((f) => f.id));
 const NOMS = Object.fromEntries(FICHES.map((f) => [f.id, f.nom ?? f.name ?? f.id]));
 const browser = await chromium.launch();
-/** @param {{ width: number, height: number }} vue @param {{ geo?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ retardApp?: number, lancement?: boolean, geo?: boolean, geoOuverture?: boolean, scheme?: "light" | "dark", hash?: string, csp?: boolean, horloge?: boolean, reduit?: boolean }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: o.sw ? "allow" : "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false,
-    ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.geo || o.geoOuverture ? { geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}), ...(o.geoOuverture ? { permissions: ["geolocation"] } : {}) });
+  if (!o.lancement) await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
   const tiers = [], erreurs = [], tuiles = [], geo = [], inverses = [], compte = /** @type {Record<string, number>} */ ({});
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
@@ -68,6 +72,7 @@ async function ouvrir(vue, o = {}) {
     // Fiches d'essai : la liste allégée de Home et les fiches seules en sont tirées de la même façon que par la construction (P11-PERF-POS).
     if (o.fiches && u === `${ORIGINE}/bord-v3/fiches-moteur.json`) return route.fulfill({ json: o.fiches(FICHES).map(ficheMoteur) });
     if (o.fiches && u.startsWith(`${ORIGINE}/bord-v3/fiches/`)) { const id = decodeURIComponent(u.split("/").pop().replace(/\.json$/, "")), f = o.fiches(FICHES).find((x) => x.id === id); return f ? route.fulfill({ json: f }) : route.continue(); }
+    if (o.retardApp && u === `${ORIGINE}/bord-v3/app.js`) await new Promise((f) => setTimeout(f, o.retardApp)); // réseau lent : l'application arrive tard
     if (u.startsWith(ORIGINE)) return route.continue();
     if (/open-meteo\.com|geopf\.fr/.test(u)) { const k = /open-meteo/.test(u) ? "meteo" : /wmts/.test(u) ? "fond" : /geocodage/.test(u) ? "geocodage" : "route"; compte[k] = (compte[k] ?? 0) + 1;
       const p = typeof o.panne === "function" ? o.panne(k) : null; if (p) return p === "coupe" ? route.abort() : p === "forme" ? route.fulfill({ json: { surprise: true } }) : route.fulfill({ status: p, json: { error: true } }); }
@@ -89,7 +94,10 @@ async function ouvrir(vue, o = {}) {
   await page.addInitScript(() => { const w = /** @type {any} */ (window); w.__vues = []; new MutationObserver(() => { const v = document.querySelector(".map6")?.getAttribute("data-tuiles"); if (v && w.__vues.at(-1) !== v) w.__vues.push(v); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tuiles"] }); });
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
-  await page.goto(`${BASE}${o.hash ?? ""}`);
+  await page.goto(`${BASE}${o.hash ?? ""}`, o.retardApp ? { waitUntil: "commit" } : undefined); // application retardée : on regarde pendant qu'elle arrive
+  // `geo` : position du téléphone autorisée après l'ouverture (la demande de l'ouverture est refusée, AC-P14-01), donc obtenue par « Me géolocaliser » ;
+  // `geoOuverture` : autorisée d'avance, donc lue dès l'ouverture.
+  if (o.geo) { await page.waitForFunction(() => localStorage.getItem("spumy:v3:position-demandee") === "1", null, { timeout: 5000 }).catch(() => null); await ctx.grantPermissions(["geolocation"]); }
   return { ctx, page, tiers, erreurs, tuiles, geo, inverses, compte };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
@@ -116,6 +124,190 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   t("AC-UX-06 : un seul slogan, en tête de Home, balisé en anglais", (tx.match(/Read the sea\./g) || []).length === 1 && await page.$eval(".slogan6", (e) => e.getAttribute("lang")) === "en");
   t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU actuel, intact", await page.$eval('a.modecard6[href="../index.html"]', (e) => /Offshore/.test(e.textContent)));
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await ctx.close();
+}
+
+// 1 ter. Ouverture de l'application (Félix, 26 déc. 2026 : « rien ne marche : se géolocaliser automatiquement, l'affichage des cartes sans
+// géolocalisation, le logo quand on ouvre pour la première fois l'application ») : écran de lancement du prototype (C-05), position du
+// téléphone demandée à l'ouverture une seule fois (AC-P14-01), cartes montrées sans position (AC-P14-02 : aucune position devinée). Deux thèmes.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true });
+    await page.waitForSelector("#lancement", { state: "attached", timeout: 5000 }).catch(() => null);
+    // Logo en fond du pseudo-élément (aucune balise d'image dans la page, CT-52) ; téléchargé et dessiné.
+    const l = await page.evaluate(() => { const e = document.getElementById("lancement"); if (!e) return null; const s = getComputedStyle(e), b = getComputedStyle(e, "::before");
+      return { fond: s.backgroundColor, fixe: s.position === "fixed", src: (/url\("?([^")]+)"?\)/.exec(b.backgroundImage) ?? [])[1] ?? "", w: parseFloat(b.width),  plein: e.getBoundingClientRect().height >= innerHeight - 1, dessus: document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("#lancement") === e }; });
+    t(`C-05 (${th}) : à l'ouverture, le logo complet d'origine sur son fond crème, plein écran, devant l'application`, !!l && l.fond === "rgb(233, 226, 210)" && l.fixe && l.plein && l.dessus && /\/assets\/brand\/v3\/spumy-logo-960\.webp$/.test(l.src) && l.w >= 200
+      && await page.evaluate((u) => { const i = new Image(); i.src = u; return i.decode().then(() => i.naturalWidth === 960, () => false); }, l.src), JSON.stringify(l));
+    await page.waitForFunction(() => !document.getElementById("lancement"), null, { timeout: 4000 }).catch(() => null);
+    t(`C-05 (${th}) : il s'efface tout seul (1,5 s) et quitte la page ; l'application est alors utilisable`, !!l && !(await page.$("#lancement")) && !!(await page.$(".place6-f, .hbar6-place")));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true });
+    await page.waitForSelector("#lancement", { timeout: 5000 }).catch(() => null);
+    const passe = await page.evaluate(() => { const e = document.getElementById("lancement"); if (!e) return false; e.click(); return !document.getElementById("lancement"); });
+    t(`C-05 (${th}) : un appui le passe aussitôt`, passe);
+    await ctx.close();
+  }
+  // Téléchargement lent (Félix, 26 déc. 2026 : deux logos superposés) : l'écran de lancement reste entier jusqu'au premier rendu de l'application.
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, lancement: true, retardApp: 3500 });
+    await page.waitForTimeout(2600);
+    const l = await page.evaluate(() => { const e = document.getElementById("lancement"); return e ? { op: getComputedStyle(e).opacity, vis: getComputedStyle(e).visibility } : null; });
+    await page.waitForFunction(() => !document.getElementById("lancement"), null, { timeout: 8000 }).catch(() => null);
+    t(`C-05 (${th}) : téléchargement lent : l'écran de lancement reste entier tant que l'application n'est pas rendue, puis s'efface`, !!l && l.op === "1" && l.vis === "visible" && !(await page.$("#lancement")), JSON.stringify(l));
+    await ctx.close();
+  }
+  // Position du téléphone : autorisée, elle est lue dès l'ouverture, sans geste, sans feuille ouverte ; jamais écrite (POS-04).
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geoOuverture: true });
+    const vu = await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
+    const st = await page.evaluate(() => ({ demande: localStorage.getItem("spumy:v3:position-demandee"), tout: JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) }));
+    t(`AC-P14-01 (${th}) : à l'ouverture, la position du téléphone est lue sans aucun geste, et aucune feuille ne s'ouvre`, vu && !(await page.$(".modal")), String(vu));
+    t(`AC-P14-01, POS-04 (${th}) : seul le fait de l'avoir demandée est gardé, jamais la position du téléphone`, st.demande === "1" && !/48\.39|-4\.48/.test(st.tout), st.tout.slice(0, 300));
+    await ctx.close();
+  }
+  // Refusée : rien ne s'ouvre, rien n'insiste ; la saisie reste au même écran (AC-P14-01, AC-P2-04).
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme });
+    await page.waitForFunction(() => localStorage.getItem("spumy:v3:position-demandee") === "1", null, { timeout: 5000 }).catch(() => null);
+    await page.waitForTimeout(400);
+    t(`AC-P14-01 (${th}) : position refusée à l'ouverture : aucune feuille ouverte d'office, le choix d'une position reste proposé`, !(await page.$(".modal")) && /Choisir une position/.test(await texte(page)));
+    await ctx.close();
+  }
+  // Déjà demandée sur cet appareil et pas autorisée : plus jamais redemandée ; autorisée : relue sans rien demander.
+  for (const autorise of [false, true]) {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, colorScheme: scheme, ...(autorise ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    // Autorisée : le téléphone tarde à répondre (intérieur) ; aucune fenêtre du système n'est ouverte, donc aucune « demande d'autorisation » n'est affichée.
+    await ctx.addInitScript((muet) => { const w = /** @type {any} */ (window); w.__NO_LAUNCH__ = true; localStorage.setItem("spumy:v3:position-demandee", "1"); w.__demandes = 0; const g = navigator.geolocation, f = g.getCurrentPosition.bind(g); g.getCurrentPosition = (...a) => { w.__demandes++; if (!muet) f(...a); }; }, autorise);
+    await ctx.route((u) => !u.href.startsWith(ORIGINE), (r) => r.abort());
+    await figer(ctx); const page = await ctx.newPage(); await page.goto(BASE); await page.waitForSelector(".place6-f, .hbar6-place"); await page.waitForTimeout(800);
+    const n = await page.evaluate(() => /** @type {any} */ (window).__demandes);
+    const dit = /Demande d'autorisation du système/i.test(await texte(page));
+    t(`AC-P14-01 (${th}) : déjà demandée, ${autorise ? "autorisée : relue une fois sans fenêtre, sans « demande d'autorisation » affichée" : "non autorisée : jamais redemandée"}`, n === (autorise ? 1 : 0) && !dit, `${n} ${dit}`);
+    await ctx.close();
+  }
+  // Mode de la position dissocié de la position (Félix, 27 déc. 2026) : « Manuelle » gardé, rien n'est lu d'office ; « Automatique » gardé,
+  // le téléphone est redemandé à chaque ouverture, même sans autorisation durable ; le mode se lit sur les deux boutons de la feuille.
+  for (const [mode, autorise, attendu] of /** @type {const} */ ([["manuel", true, 0], ["auto", false, 1]])) {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, colorScheme: scheme, ...(autorise ? { permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } } : {}) });
+    await ctx.addInitScript((m) => { const w = /** @type {any} */ (window); w.__NO_LAUNCH__ = true; localStorage.setItem("spumy:v3:position-demandee", "1"); localStorage.setItem("spumy:v3:mode-position", m); w.__demandes = 0; const g = navigator.geolocation, f = g.getCurrentPosition.bind(g); g.getCurrentPosition = (...a) => { w.__demandes++; return f(...a); }; }, mode);
+    await ctx.route((u) => !u.href.startsWith(ORIGINE), (r) => r.abort());
+    await figer(ctx); const page = await ctx.newPage(); await page.goto(BASE); await page.waitForSelector(".place6-f, .hbar6-place"); await page.waitForTimeout(800);
+    const n = await page.evaluate(() => /** @type {any} */ (window).__demandes);
+    await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2');
+    const presse = await page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => `${x.textContent}:${x.getAttribute("aria-pressed")}`).join(" "));
+    t(`Mode de la position (${th}) : « ${mode === "auto" ? "Automatique" : "Manuelle"} » gardé : ${mode === "auto" ? "le téléphone est redemandé à l'ouverture" : "rien n'est lu d'office, même autorisé"}, et le bouton du mode est enfoncé`,
+      n === attendu && presse === (mode === "auto" ? "Automatique:true Manuelle:false" : "Automatique:false Manuelle:true"), `${n} ${presse}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true });
+    const feuille = async () => { await page.click(".place6-f, .hbar6-place >> visible=true"); await page.waitForSelector('[role="dialog"] .seg2'); };
+    const presse = () => page.$$eval('[role="dialog"] .seg2 button', (b) => b.map((x) => x.getAttribute("aria-pressed")).join(","));
+    // « Manuelle » touché pour regarder, puis feuille fermée sans lieu choisi : rien ne change, l'automatique reste (relecture séparée).
+    await feuille(); await page.click('[role="dialog"] .seg2 button:has-text("Manuelle")'); const vu = await presse(); await page.keyboard.press("Escape"); await page.waitForSelector('[role="dialog"]', { state: "detached" }).catch(() => null);
+    t(`Mode de la position (${th}) : « Manuelle » touché sans choisir de lieu : bouton enfoncé, mais aucun mode gardé`, vu === "false,true" && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === null, vu);
+    await feuille(); await page.fill('[role="dialog"] .searchf input', "48.20, -4.40"); await page.press('[role="dialog"] .searchf input', "Enter");
+    await page.waitForFunction(() => /48,200/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => null);
+    const apresManuel = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position"));
+    await feuille(); const p1 = await presse();
+    await page.click('[role="dialog"] .seg2 button:has-text("Automatique")');
+    await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => null);
+    const apresAuto = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")), lieu = await page.textContent(".place6-f, .hbar6-place");
+    await feuille(); const p2 = await presse();
+    t(`Mode de la position (${th}) : un lieu choisi passe en « Manuelle » ; « Automatique » touché relit le téléphone et le garde, sans coordonnée stockée`,
+      apresManuel === "manuel" && p1 === "false,true" && apresAuto === "auto" && /Brest|Ma position/.test(lieu ?? "") && p2 === "true,false" && !/48\.39|-4\.48/.test(await page.evaluate(() => JSON.stringify({ ...localStorage }))), `${apresManuel} ${p1} ${apresAuto} ${lieu} ${p2}`);
+    await ctx.close();
+  }
+  // Cartes sans position : toute la France métropolitaine sur le fond Plan IGN, aucun spot ni aucune position (AC-P14-02).
+  for (const ecran of ["carte", "meteo"]) {
+    const { ctx, page, tuiles } = await ouvrir({ width: 390, height: 844 }, { scheme, hash: `#${ecran}` });
+    await page.waitForFunction(() => document.querySelector(".map6")?.getAttribute("data-zoom"), null, { timeout: 6000 }).catch(() => null);
+    await page.waitForTimeout(500);
+    const v = await page.evaluate(() => { const e = /** @type {HTMLElement} */ (document.querySelector(".map6")); return { z: Number(e?.dataset.zoom), tuiles: e?.dataset.tuiles ?? "", charge: document.querySelectorAll(".map6 .leaflet-tile-loaded").length, pastilles: document.querySelectorAll(".mk6 .ring").length }; });
+    // Tuiles de la vue (« z,xmin,xmax,ymin,ymax ») : de Brest à Strasbourg et de Dunkerque à Marseille, donc toute la France, pas une région.
+    const [tz, x0, x1, y0, y1] = v.tuiles.split(",").map(Number), lon = (x) => (x / 2 ** tz) * 360 - 180, lat = (y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** tz))) * 180) / Math.PI;
+    const toute = lon(x0) <= -4.5 && lon(x1 + 1) >= 7.8 && lat(y0) >= 51 && lat(y1 + 1) <= 43.3;
+    t(`AC-P14-02 (${th}) : ${ecran === "carte" ? "Carte" : "Météo"} sans position montre la France sur le fond de carte, sans aucun spot`, toute && v.z >= 5 && v.z <= 6 && v.charge > 0 && tuiles.length > 0 && v.pastilles === 0 && /Choisis une position/.test(await texte(page)), JSON.stringify(v));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, tuiles } = await ouvrir({ width: 390, height: 844 }, { scheme });
+    await page.click(".place6-f, .hbar6-place >> visible=true");
+    await page.waitForSelector(".minimap .leaflet-v3", { timeout: 5000 }).catch(() => null); await page.waitForTimeout(500);
+    const m = await page.evaluate(() => ({ carte: !!document.querySelector(".minimap .leaflet-v3"), charge: document.querySelectorAll(".minimap .leaflet-tile-loaded").length, vide: !!document.querySelector(".minimap-vide"), bouton: /** @type {HTMLButtonElement | null} */ (document.querySelector(".minimap .pinbtn"))?.disabled }));
+    t(`AC-P14-02 (${th}) : feuille de position sans position : la petite carte montre la France (fond chargé), l'épingle attend un geste`, m.carte && m.charge > 0 && tuiles.length > 0 && !m.vide && m.bouton === true, JSON.stringify(m));
+    // Glisser puis zoomer au niveau de la rue : l'épingle se pose et la position se choisit, comme avec une position.
+    const b = await page.$eval(".minimap .leaflet-v3", (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move(b.x + 30, b.y + 10, { steps: 4 }); await page.mouse.up();
+    for (let k = 0; k < 12 && await page.$eval(".minimap .pinbtn", (e) => e.disabled); k++) { await page.click('.minimap [aria-label="Zoomer sur l\'épingle"]'); await page.waitForTimeout(400); }
+    await page.click(".minimap .pinbtn"); await page.click("text=Utiliser cette position");
+    await page.waitForFunction(() => !document.querySelector(".modal"), null, { timeout: 4000 }).catch(() => null);
+    const lieu = await page.$eval(".place6-f, .hbar6-place", (e) => e.textContent ?? "").catch(() => "");
+    t(`AC-P14-02 (${th}) : sans position, l'épingle posée sur la petite carte devient la position`, !(await page.$(".modal")) && !!lieu.trim() && !/Choisir une position/.test(lieu), lieu);
+    await ctx.close();
+  }
+}
+
+// Avertissement de vent fort (Félix, 26 déc. 2026 : « l'indication concernant le vent doit disparaître si la zone de la carte / spots affichés
+// ne sont pas concernés ») : tempête partout, mais sans position aucun spot n'est affiché, donc aucun avertissement ; avec la position, il revient.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true, hash: "#meteo", fiches: completer(() => true), tempete: () => true });
+  await page.waitForFunction(() => /Vent : [^\n]*(il y a|aucune)/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => null); await page.waitForTimeout(800);
+  const sans = await page.$$(".alerte6");
+  await geolocaliser(page); const avec = await page.waitForSelector(".alerte6", { timeout: 20000 }).then(() => true, () => false);
+  t(`Félix, 26 déc. 2026 (${th}) : Météo sans position, tempête sur la carte : aucun avertissement de vent ; position choisie, spots concernés : avertissement`, sans.length === 0 && avec && /Vent fort sur les spots affichés/.test(await texte(page)), `${sans.length} ${avec}`);
+  await ctx.close();
+}
+
+// Mise à jour après une publication (Félix, 26 déc. 2026 : son téléphone gardait l'ancienne version, faute d'avoir touché « Recharger ») :
+// un toucher n'empêche plus la nouvelle version de s'appliquer ; l'onglet ouvert est gardé, l'écran de lancement n'est pas remontré.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, sw: true, lancement: true, hash: "#carte" });
+  const tenue = await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }).then(() => true, () => false);
+  await page.close(); SW_SUITE = `\n// version suivante (${th})\n`;
+  const p2 = await ctx.newPage(); let navs = 0; p2.on("framenavigated", (f) => { if (f === p2.mainFrame()) navs++; });
+  await p2.goto(`${BASE}#carte`); await p2.waitForSelector(".place6-f, .hbar6-place", { timeout: 15000 }); await p2.mouse.click(195, 500); // un toucher, tout de suite
+  for (let k = 0; k < 40 && navs < 2; k++) await p2.waitForTimeout(500); // rechargement par la nouvelle version
+  const recharge = navs >= 2;
+  await p2.waitForSelector(".place6-f, .hbar6-place", { timeout: 15000 }).catch(() => null);
+  const apres = await p2.evaluate(() => ({ ancre: location.hash, bandeau: !!document.querySelector(".maj6"), lancement: document.documentElement.hasAttribute("data-sans-lancement") && getComputedStyle(document.getElementById("lancement") ?? document.body).display === "none" })).catch(() => null);
+  SW_SUITE = "";
+  // Écran de formulaires (Journal) : la saisie vit dans la page ; la version attend, annoncée (relecture séparée, 26 déc. 2026).
+  SW_SUITE = `\n// version d'après (${th})\n`;
+  const p3 = await ctx.newPage(); let navs3 = 0; p3.on("framenavigated", (f) => { if (f === p3.mainFrame()) navs3++; });
+  await p3.goto(`${BASE}#journal`); await p3.waitForTimeout(800); await p3.mouse.click(195, 300).catch(() => null);
+  const annonce = await p3.waitForSelector(".maj6", { timeout: 20000 }).then(() => true, () => false); await p3.waitForTimeout(2500);
+  SW_SUITE = "";
+  t(`OFF-01 (${th}) : nouvelle version sur le Journal : annoncée, jamais rechargée d'office`, annonce && navs3 === 1, `${annonce} ${navs3}`);
+  t(`OFF-01 (${th}) : nouvelle version publiée, écran touché : appliquée d'elle-même, même onglet, sans bandeau ni second écran de lancement`, tenue && recharge && navs >= 2 && apres?.ancre === "#carte" && !apres.bandeau && apres.lancement, JSON.stringify({ tenue, recharge, navs, apres }));
+  await ctx.close();
+}
+
+// Fluidité des cartes (Félix, 27 déc. 2026, « vérifie la fluidité des différentes cartes ») : en déplaçant la carte Météo, le champ de vent
+// n'est ni recalculé ni animé à chaque image ; ses couches glissent avec la carte et se recalculent une fois, à l'arrêt ; la nappe n'a plus
+// de flou refait à chaque image. Deux thèmes.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+  const th = scheme === "light" ? "clair" : "sombre";
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { scheme, geo: true, hash: "#meteo" });
+  await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForFunction(() => Number(document.querySelector(".wind-field")?.dataset.calculs) > 0, null, { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1200);
+  const avant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), flou: getComputedStyle(document.querySelector(".wind-field")).filter }));
+  // Départ du glisser sur la carte même, jamais sur une pastille, un bandeau ou un bouton posé dessus (selon la météo du jour, CI « aujourdhui »).
+  const { cx, cy } = await page.evaluate(() => { const r = document.querySelector(".map6").getBoundingClientRect();
+    for (let fy = 0.4; fy < 0.9; fy += 0.05) for (let fx = 0.2; fx < 0.8; fx += 0.1) { const x = r.left + r.width * fx, y = r.top + r.height * fy, e = document.elementFromPoint(x, y), e2 = document.elementFromPoint(x - 90, y - 40);
+      if (e?.closest(".map6") && e2?.closest(".map6")) return { cx: x, cy: y }; }
+    return { cx: r.left + r.width / 2, cy: r.top + r.height * 0.62 }; });
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 90, cy - 40, { steps: 25 });
+  const pendant = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
+  await page.mouse.up(); await page.waitForTimeout(900);
+  const apres = await page.evaluate(() => ({ n: Number(document.querySelector(".wind-field")?.dataset.calculs), glisse: document.querySelector(".wind-parts")?.style.transform ?? "" }));
+  t(`Fluidité Météo (${th}) : pendant le glisser, aucun calcul du vent, les couches suivent la carte ; recalcul à l'arrêt (et à l'arrivée du vent de la nouvelle vue) ; aucun flou refait à chaque image`,
+    avant.n > 0 && avant.flou === "none" && pendant.n === avant.n && /translate\(-?\d+px, -?\d+px\)/.test(pendant.glisse) && apres.n >= avant.n + 1 && apres.n <= avant.n + 2 && apres.glisse === "", JSON.stringify({ avant, pendant, apres }));
   await ctx.close();
 }
 
@@ -189,6 +381,8 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
   t("POS-03 : une commune se confirme ou se précise à l'épingle", /centre du lieu/.test(await page.textContent(".confirme-v3")) && /Partir du centre/.test(await page.textContent(".confirme-v3")));
   await page.click("text=Préciser à l'épingle"); await page.waitForSelector(".epingle-carte .leaflet-v3.leaflet-container"); await page.waitForTimeout(300);
   const lu = async () => (await page.textContent(".epingle-v3 .meta")).match(/-?\d+,\d+/g).map((x) => Number(x.replace(",", ".")));
+  // La feuille dit d'abord le refus de la demande faite à l'ouverture (AC-P14-01) : la carte peut être plus bas, on la fait venir à l'écran.
+  await page.locator(".epingle-carte").scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
   const p0 = await lu(); const b = await page.locator(".epingle-carte").boundingBox();
   await page.mouse.move(b.x + 150, b.y + 130); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 90, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
   const p1 = await lu(); await page.focus(".epingle-carte .leaflet-v3"); await page.keyboard.press("ArrowUp"); await page.waitForTimeout(500); const p2 = await lu();
@@ -771,7 +965,9 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   // Journal de l'application actuelle, inventé pour l'essai : repris sans y toucher.
   const V2 = JSON.stringify([{ id: 7, spotId: "porz-meur", date: "2026-07-14", heure: "06:30", duree: 2, fish: 2 }, { id: 8, spotId: "porz-meur", date: "2026-07-15", fish: null }]);
   await page.evaluate((v) => localStorage.setItem("bar:journal:logonna", v), V2);
-  await page.reload(); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+  await page.reload(); // autorisée : position relue à l'ouverture (AC-P14-01) ; « Me géolocaliser » seulement si elle n'arrive pas
+  if (!await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false)) await geolocaliser(page);
+  await page.waitForSelector("article.rc", { timeout: 20000 });
   t(`JRN-02 ${nom} : « Noter une sortie » est sur Home`, await page.isVisible(".noter-v3"));
   await page.click(".noter-v3"); await page.waitForSelector("h1:has-text('Journal')");
   t(`JRN-03 ${nom} : les sorties de l'application actuelle sont reprises, une sortie sans bilan reste « Résultat inconnu »`, /2 sorties de l'application actuelle reprises/.test(await texte(page)) && (await page.$$('.sortie-v3[data-issue="resultat_inconnu"]')).length === 1 && (await page.$$('.sortie-v3[data-issue="capture"]')).length === 1);
@@ -948,6 +1144,7 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   t("T-PERF-07 : dérivés présents, aux dimensions écrites, SSIM au-dessus du seuil, AVIF seulement s'il est plus léger", ko.length === 0 && D.seuilSsim >= 0.97, ko.slice(0, 5).join(" ; "));
   const { ctx, page } = await (async () => {
     const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
     await ctx.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
       if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
       if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
@@ -1248,9 +1445,10 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   // Titre attendu, pas le premier titre venu : la position reprise et la journée, préparée par tranches (phase 11), suivent de quelques instants.
   await page.goto(BASE, { timeout: 15000 }).catch(() => null); await page.waitForFunction(() => /Choisis ta position|autour de ta position|spot/i.test(document.querySelector("h1")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => null);
   const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
-  // Permission accordée : la position du téléphone est reprise à l'ouverture (P11-POS) ; sinon, la V3 la demande.
-  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position|spot/i.test(titre), titre);
-  await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
+  t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position|spot/i.test(titre), titre); // position du téléphone autorisée : relue à l'ouverture (AC-P14-01)
+  // Autorisée, la position est relue à l'ouverture (AC-P14-01) : pas de seconde lecture pendant que la première se calcule ; sinon, « Me géolocaliser ».
+  if (!await page.waitForFunction(() => /Brest|Ma position/.test(document.querySelector(".place6-f, .hbar6-place")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false)) await geolocaliser(page).catch(() => null);
+  await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); await page.waitForFunction(() => document.querySelectorAll("article.rc").length === 5, null, { timeout: 10000 }).catch(() => null); const tx = await texte(page);
   t("OFF-01, OFF-03, AC-P13-01 : rouverte sans réseau : météo gardée sur l'appareil avec son âge et l'heure des données (CT-05)", /Hors ligne : données de \d{2}:\d{2}/.test(tx) && /Météo : Open-Meteo \(AROME\), il y a \d+ min/.test(tx) && (await page.$$("article.rc")).length === 5, tx.slice(0, 300));
   await aller(page, (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href")).catch(() => "#home")).slice(1), 900);
   t("T-OFF-01, AC-P13-02 : rouverte sans réseau : la fiche, sa marée et sa lumière calculées sur l'appareil (CT-05)", /pleine mer \d{2}:\d{2}/.test(await page.getAttribute(".courbe-maree", "aria-label").catch(() => "")) && /lever \d{2}:\d{2}, coucher/.test(await texte(page)));

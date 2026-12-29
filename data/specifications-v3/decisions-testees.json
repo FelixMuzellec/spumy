@@ -142,7 +142,103 @@
       ]
     },
     {
-      "decision": "Position à l’ouverture (P11-POS) : mode Automatique, accordée pour toujours → prise sans question ; une fois ou jamais demandée → question de l’application, puis demande du système sur ce toucher ; refusée ou indisponible → feuille de position et marche à suivre ; mode Manuelle respecté ; position du téléphone jamais stockée. Partie BATEAU : phase 12 (P11-BAT-POS)",
+      "decision": "Ouverture de l'application : écran de lancement du prototype (logo complet sur le crème), position du téléphone lue à l'ouverture (demandée une seule fois), cartes montrées sans position (France entière, aucun spot)",
+      "journal": "Félix, 26 déc. 2026, 3 h 23 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "à l'ouverture, le logo complet d'origine sur son fond crème"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "un appui le passe aussitôt"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "à l'ouverture, la position du téléphone est lue sans aucun geste"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "déjà demandée, "
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "sans position montre la France sur le fond de carte"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "feuille de position sans position : la petite carte montre la France"
+        ],
+        [
+          "tests/recette-v3.mjs",
+          "l'autorisation est demandée une fois à l'ouverture"
+        ]
+      ]
+    },
+    {
+      "decision": "Après une publication, la nouvelle version s'applique d'elle-même tant que rien ne peut se perdre (un toucher ne la retient plus) ; écran de lancement tenu jusqu'au premier rendu ; avertissement de vent fort seulement autour des spots affichés",
+      "journal": "Félix, 26 déc. 2026, 12 h 08 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "nouvelle version publiée, écran touché : appliquée d'elle-même"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "nouvelle version, rien à perdre (même après un toucher)"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "la saisie finie, la version annoncée s'applique d'elle-même"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "téléchargement lent : l'écran de lancement reste entier"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "Météo sans position, tempête sur la carte : aucun avertissement de vent"
+        ],
+        [
+          "tests/presentation-v3.mjs",
+          "vent fort seulement loin des spots affichés : aucun avertissement"
+        ]
+      ]
+    },
+    {
+      "decision": "Mode de la position dissocié de la position : « Automatique » relit le téléphone à chaque ouverture, « Manuelle » ne le lit jamais d'office ; lecture en deux temps (réseau, puis GPS)",
+      "journal": "Félix, 27 déc. 2026, 1 h 09 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "Mode de la position ("
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "un lieu choisi passe en « Manuelle »"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "réseau trop lent (intérieur) : le GPS prend le relais"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "montrée tout de suite, puis affinée par le GPS"
+        ]
+      ]
+    },
+    {
+      "decision": "Fluidité des cartes : la couche de vent de Météo n'est ni recalculée ni animée pendant le déplacement, elle glisse avec la carte ; nappe floutée une fois dans sa toile",
+      "journal": "Félix, 27 déc. 2026, 2 h 32 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "Fluidité Météo ("
+        ]
+      ]
+    },
+    {
+      "decision": "Position à l’ouverture (P11-POS ; version publiée gardée, Félix, 29 déc. 2026 : « La version top tier ») : accordée pour toujours → prise sans rien demander ; jamais demandée → demande du système à l’ouverture, une seule fois sur l’appareil ; mode Automatique → à chaque ouverture ; refusée → rien d’ouvert ni redemandé, la feuille ouverte à la main donne la marche à suivre ; mode Manuelle → dernière position choisie à la main reprise ; position du téléphone jamais stockée",
       "journal": "Félix, 26 déc. 2026, 12 h 00 (heure transmise par la session planifiée)",
       "gardes": [
         [
@@ -151,23 +247,31 @@
         ],
         [
           "tests/position-v3.mjs",
-          "jamais demandée, l'application pose sa question avant le système"
+          "jamais demandée, le système est interrogé à l'ouverture"
         ],
         [
           "tests/position-v3.mjs",
-          "accordée une seule fois, la question revient à l'ouverture suivante"
+          "demandée une seule fois sur l'appareil"
         ],
         [
           "tests/position-v3.mjs",
-          "refusée, la marche à suivre dans les réglages du téléphone est donnée"
+          "mode Automatique choisi, la position est redemandée à chaque ouverture"
         ],
         [
           "tests/position-v3.mjs",
-          "position indisponible, la feuille s'ouvre"
+          "refusée, rien n'est ouvert ni demandé à l'ouverture"
         ],
         [
           "tests/position-v3.mjs",
-          "mode Manuelle, la position choisie est reprise sans question ni demande"
+          "la marche à suivre dans les réglages du téléphone"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "position indisponible, la feuille le dit"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "mode Manuelle, la position choisie est reprise sans demande"
         ],
         [
           "tests/position-v3.mjs",
