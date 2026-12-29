@@ -238,7 +238,7 @@
       ]
     },
     {
-      "decision": "Position à l’ouverture (P11-POS ; version publiée gardée, Félix, 29 déc. 2026 : « La version top tier ») : accordée pour toujours → prise sans rien demander ; jamais demandée → demande du système à l’ouverture, une seule fois sur l’appareil ; mode Automatique → à chaque ouverture ; refusée → rien d’ouvert ni redemandé, la feuille ouverte à la main donne la marche à suivre ; mode Manuelle → dernière position choisie à la main reprise ; position du téléphone jamais stockée",
+      "decision": "Position à l’ouverture (P11-POS ; version publiée gardée, Félix, 29 déc. 2026 : « La version top tier ») : accordée pour toujours → prise sans rien demander ; jamais demandée → demande du système à l’ouverture ; accordée, même une seule fois → mode Automatique, redemandée à chaque ouverture (Félix, 29 déc. 2026, 11 h 03, CT-114) ; refusée à l’ouverture → plus redemandée ; mode Automatique → à chaque ouverture ; refusée → rien d’ouvert ni redemandé, la feuille ouverte à la main donne la marche à suivre ; mode Manuelle → dernière position choisie à la main reprise ; position du téléphone jamais stockée",
       "journal": "Félix, 26 déc. 2026, 12 h 00 (heure transmise par la session planifiée)",
       "gardes": [
         [
@@ -251,7 +251,11 @@
         ],
         [
           "tests/position-v3.mjs",
-          "demandée une seule fois sur l'appareil"
+          "accordée une seule fois : à l'ouverture suivante, mode Automatique"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "refusée à la demande de l'ouverture : à l'ouverture suivante, rien n'est redemandé"
         ],
         [
           "tests/position-v3.mjs",
