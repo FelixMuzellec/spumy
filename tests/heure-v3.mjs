@@ -25,3 +25,14 @@ function choisir() {
 export const MAINTENANT = choisir();
 /** Pose l'horloge du navigateur à `ms` ; le temps s'écoule ensuite normalement (ou à la main, par `clock.runFor`). */
 export const figer = (ctx, ms = MAINTENANT) => ctx.clock.install({ time: new Date(ms) });
+/**
+ * Heure fixée pour les mesures de vitesse (CT-110) : seul `Date` est décalé, par un script d'initialisation, sans faux minuteurs ni
+ * `performance.now` touché. L'horloge simulée de Playwright efface les mesures d'affichage du navigateur (FCP, LCP) ; celle-ci les laisse
+ * intactes, et la page montre la même journée à chaque passage, quelle que soit l'heure réelle. Le temps s'écoule ensuite normalement.
+ */
+export const decalerDate = (ctx, ms = MAINTENANT) => ctx.addInitScript((cible) => {
+  const D = Date, ecart = cible - D.now();
+  class F extends D { constructor(...a) { if (a.length === 0) super(D.now() + ecart); else super(...a); } static now() { return D.now() + ecart; } }
+  Object.defineProperty(F, "name", { value: "Date" });
+  /** @type {any} */ (globalThis).Date = F;
+}, ms);
