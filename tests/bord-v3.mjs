@@ -1783,14 +1783,17 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   await ctx.close();
 }
 
-// P11-POS-a : position prise à l'ouverture, aucun geste. Home affichée avec sa journée, les autres écrans sont lus d'avance une seconde plus tard (main.jsx),
-// sans attendre 5 s de repos : le réseau coupé 1,4 s après, la Carte et la Météo s'ouvrent quand même (T-OFF-01, AC-P13-02). Téléphone et ordinateur, deux thèmes.
+// P11-POS-a : position prise à l'ouverture, aucun geste. Les écrans restent lus d'avance au premier geste ou après 5 s de repos (main.jsx) : les lire plus tôt
+// faisait passer le premier écran de Home au-dessus de 500 Ko (527 Ko, T-PERF-05). La copie hors ligne (service worker) les garde déjà tous : une fois
+// installée, sans aucun geste, réseau coupé, la Carte et la Météo s'ouvrent (T-OFF-01, AC-P13-02). Téléphone et ordinateur, deux thèmes.
 for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
-  const { ctx, page } = await ouvrir(vue, { geo: true, scheme }); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(1400);
+  const { ctx, page } = await ouvrir(vue, { geo: true, scheme, sw: true }); await page.waitForSelector("article.rc", { timeout: 20000 });
+  const copie = await page.evaluate(async () => { const r = await Promise.race([navigator.serviceWorker.ready, new Promise((f) => setTimeout(() => f(null), 15000))]); for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((f) => setTimeout(f, 100));
+    const c = (await caches.keys()).find((k) => /^spumy-v3-(?!photos)/.test(k)), l = c ? (await (await caches.open(c)).keys()).map((q) => q.url) : []; return { pret: !!r, controle: !!navigator.serviceWorker.controller, carte: l.some((u) => /ecrans\/carte-/.test(u)), meteo: l.some((u) => /ecrans\/meteo-/.test(u)) }; });
   await ctx.setOffline(true); await page.waitForTimeout(200);
   const vu = {};
-  for (const [h, sel] of [["carte", ".carte-v3 .map6"], ["meteo", ".carte-v3 .map6"]]) { await page.evaluate((x) => { location.hash = x; }, h); vu[h] = await page.waitForSelector(sel, { timeout: 4000 }).then(() => true, () => false); await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(200); }
-  t(`P11-POS-a, T-OFF-01, AC-P13-02 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : position prise à l'ouverture, sans geste, réseau coupé 1,4 s après la journée : Carte et Météo s'ouvrent`, vu.carte && vu.meteo, JSON.stringify(vu));
+  for (const h of ["carte", "meteo"]) { await page.evaluate((x) => { location.hash = x; }, h); vu[h] = await page.waitForSelector(".carte-v3 .map6", { timeout: 4000 }).then(() => true, () => false); await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(200); }
+  t(`P11-POS-a, T-OFF-01, AC-P13-02 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : position prise à l'ouverture, sans geste : la copie hors ligne garde la Carte et la Météo ; réseau coupé, elles s'ouvrent`, copie.controle && copie.carte && copie.meteo && vu.carte && vu.meteo, JSON.stringify({ copie, vu }));
   if (CAP) await page.screenshot({ path: path.join(CAP, `pos-a-${vue.width}-${scheme}.png`) });
   await ctx.close();
 }

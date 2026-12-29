@@ -168,11 +168,9 @@ function App() {
     return () => clearTimeout(i);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const deFiche = donnees ?? (avance?.spots.length && nav.page === "spot" && nav.arg === avance.id ? avance : null);
-  const lireEcrans = useRef(() => {}), ecransLus = useRef(false); // écrans lus d'avance une seule fois
   useEffect(() => {
     let i = /** @type {any} */ (0);
-    const f = () => { clearTimeout(i); removeEventListener("pointerdown", f); removeEventListener("keydown", f); if (ecransLus.current) return; ecransLus.current = true; setRepos(true); for (const m of Object.values(MODULES)) m().catch(() => null); };
-    lireEcrans.current = f;
+    const f = () => { clearTimeout(i); removeEventListener("pointerdown", f); removeEventListener("keydown", f); setRepos(true); for (const m of Object.values(MODULES)) m().catch(() => null); };
     const attendre = () => { i = setTimeout(f, 5000); };
     addEventListener("pointerdown", f); addEventListener("keydown", f);
     if (document.readyState === "complete") attendre(); else addEventListener("load", attendre, { once: true });
@@ -375,10 +373,6 @@ function App() {
   }, [entrees]); // eslint-disable-line react-hooks/exhaustive-deps -- `pos` va avec les entrées
   const journee = !entrees || !preparee ? null : preparee.e === entrees || (preparee.e.dateISO === entrees.dateISO && preparee.e.joursAvant === entrees.joursAvant && (preparee.e.depuisMs == null) === (entrees.depuisMs == null) && preparee.e.registre === entrees.registre && preparee.pos === pos) ? preparee.j : null;
   useEffect(() => { setFinie(journee?.finie === true); }, [journee]);
-  // Home affichée avec sa journée (position prise à l'ouverture, sans geste) : les autres écrans sont lus d'avance une seconde plus tard, sans attendre
-  // 5 s de repos ; un réseau coupé ensuite les trouve déjà là (P11-POS-a, T-OFF-01, AC-P13-02).
-  const homePrete = !!journee && page === "home"; // journée affichée : un nouveau temps de route reçu ne relance pas le délai
-  useEffect(() => { if (!homePrete) return undefined; const i = setTimeout(() => lireEcrans.current(), 1000); return () => clearTimeout(i); }, [homePrete]);
   // À la fin d'un créneau, Home est refaite tout de suite, sans attendre le rafraîchissement des 5 minutes.
   useEffect(() => { const d = (journee?.finSuivanteMs ?? Infinity) - Date.now(); if (!(d < 5 * 6e4)) return undefined; const id = setTimeout(() => setMaintenant(Date.now()), Math.max(500, d + 500)); return () => clearTimeout(id); }, [journee]);
   const jourSuivant = jourPlus(aujourdhui, 1), suite = useMemo(() => {
