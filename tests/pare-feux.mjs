@@ -320,6 +320,7 @@ for (const d of decisionsATester(RACINE)) {
       const m = mesures[k.cle];
       t(`${nom} : valeur mesurée enregistrée (${k.cle})`, !!m && typeof m.valeur === "number");
       if (m && k.objectif) t(`${nom} : objectif compté en nombre de fiches`, typeof m.compte === "number");
+      if (m && !k.objectif && k.ecart && kpiAtteint(k, m.valeur)) t(`${nom} : seuil atteint (${m.valeur}) : son écart est sans objet, à retirer (CT-122)`, false);
       if (m && !k.objectif && !kpiAtteint(k, m.valeur)) { t(`${nom} : seuil non atteint (${m.valeur}) : écart écrit, avec sa phase`, !!k.ecart?.raison && Number.isInteger(k.ecart?.phase));
         if (k.ecart?.phase) t(`${nom} : la phase ${k.ecart.phase} n'est pas close sans que le seuil soit atteint`, !rapportsClos.has(k.ecart.phase)); }
     }
