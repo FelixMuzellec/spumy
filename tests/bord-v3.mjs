@@ -1695,7 +1695,11 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
   const { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 });
   await page.waitForFunction(() => /^\d+ spots à 1 h/.test(document.querySelector(".carte-pied")?.textContent ?? ""), null, { timeout: 20000 }); await page.waitForTimeout(2500);
   const r = await page.evaluate(() => ({ tous: Number(document.querySelector(".chip6 b")?.textContent), proches: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied")?.textContent ?? "")?.[1]) }));
-  t(`CT-120 Carte au départ ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : « Tous » compte chaque spot à 1 h de route ou moins`, r.proches > 0 && r.tous === r.proches, JSON.stringify(r)); await ctx.close();
+  t(`CT-120 Carte au départ ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : « Tous » compte chaque spot à 1 h de route ou moins`, r.proches > 0 && r.tous === r.proches, JSON.stringify(r));
+  // Relecture : un nouveau calcul de la journée (retour en ligne ; CT-111 la retire pendant ce temps) ne recadre jamais la carte sur la seule position.
+  const z0 = await page.getAttribute(".map6", "data-zoom"); await page.evaluate(() => window.dispatchEvent(new Event("online"))); await page.waitForTimeout(4000);
+  const r2 = await page.evaluate(() => ({ tous: Number(document.querySelector(".chip6 b")?.textContent) })), z1 = await page.getAttribute(".map6", "data-zoom");
+  t(`CT-120 (relecture) Carte ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : après un nouveau calcul de la journée, carte non touchée : même cadrage, « Tous » inchangé`, r2.tous === r.tous && z1 === z0, JSON.stringify({ r, r2, z0, z1 })); await ctx.close();
 }
 
 // Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille calée sous la barre

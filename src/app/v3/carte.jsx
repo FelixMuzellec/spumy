@@ -305,9 +305,10 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   // vue, elle se recadre sur tous, pour que « Tous » compte au départ chaque spot à 1 h de route ou moins (CT-120 ; CT-28).
   const ids = useMemo(() => cadres.map((v) => v.id).sort().join(","), [cadres]), idsVus = useRef("");
   useEffect(() => {
-    if (idsVus.current === ids) return; const avant = idsVus.current; idsVus.current = ids;
+    // Journée en cours de calcul (CT-111 : retirée à chaque nouveau calcul) : rien n'est recadré ni retenu ; la vue reste celle d'avant (relecture).
+    if (!journee || !ids || idsVus.current === ids) return; const avant = idsVus.current; idsVus.current = ids;
     if (avant && carte.current && cadre.current && zoomCadre.current?.auto && !choisi && !deplie) cadrer();
-  }, [ids, cadrer, choisi, deplie]);
+  }, [ids, cadrer, choisi, deplie, journee]);
   useEffect(() => { const mm = carte.current; if (!mm) return undefined; const f = () => { if (zoomCadre.current && !cadrant.current) zoomCadre.current.auto = false; }; mm.on("dragstart zoomstart keydown", f); return () => { mm.off("dragstart zoomstart keydown", f); }; }, []);
   // Cadrage gardé d'un onglet à l'autre, au rechargement et au retour du mode Offshore (01 § 3).
   useEffect(() => {
