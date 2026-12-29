@@ -523,7 +523,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         </div>
         <Legende vent={!!meteo} cachee={!!vChoisi || !!gDeplie} surOuvrir={() => { setChoisi(null); setDeplie(null); }} hautMax={Math.max(120, Math.min(taille.h, innerHeight - 92) - TOP - basFerme(taille.w, !!meteo) - 8)} />
         {/* Carte : la source et l'âge de la météo des notes, au pied comme sur la Météo (CLAUDE.md : chaque chiffre a sa source et son heure ; CT-79). */}
-        <span className="attrib">{journee?.miseAJour && <span className="maj-pill-v3" role="status">Mise à jour… · </span>}{meteo?.attribution ? `${meteo.attribution} · ` : sourceNotes ? `Notes : météo ${sourceNotes} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <span className="attrib">{meteo?.attribution ? `${meteo.attribution} · ` : sourceNotes ? `Notes : météo ${sourceNotes} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
         <div className="top6" ref={haut}>
           {Champ}
           {meteo ? meteo.entete : <div className="chips6" role="group" aria-label="Filtres">
@@ -536,6 +536,9 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           {/* Météo : le bandeau et l'attribution le disent déjà ; un message de plus ne laissait aucune place aux spots à 320 px (CT-37). */}
           {!enLigne && !meteo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
           {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les spots et leurs notes restent justes. Déplace la carte pour réessayer.</p>}
+          {/* Nouveau calcul où seule l'heure avance (Félix, 29 déc. 2026, 15 h 10) : la mention en tête, sous les filtres, jamais dans la source du pied, qu'elle
+              faisait passer sur deux lignes jusque sur la légende et la barre (fin de phase 11) ; Carte et Météo. */}
+          {journee?.miseAJour && <p className="maj-pill-v3" role="status">Mise à jour…</p>}
           {jourDit && <p className="rule6 jour6" role="status">{jourDit}</p>}
           {filtre !== "tous" && <p className="rule6" role="status">{REGLE[filtre]}</p>}
           {filtre === "mine" && <p className="rule6 empty">{vues.some((v) => estPerso(v.id)) ? "" : "Aucun spot ajouté sur cet appareil pour l'instant. "}<a href="#ajouter">Ajouter un spot</a></p>}

@@ -402,4 +402,4 @@ li.lrow .btn.small { min-width: 48px; }
    « Illustration ») et en tête de la source au pied de la Carte et de la Météo : jamais sur la marque, le slogan, les alertes ni les boutons (relecture). */
 .app[data-mise-a-jour] :is(.cards2, .list, .mk6) { opacity: .55; transition: opacity .2s; }
 .heroc6 > .maj-pill-v3 { position: absolute; z-index: 1; top: 12px; right: 12px; padding: 4px 9px; border-radius: 7px; background: #101a2699; color: #f2eee6; font: 600 0.875rem/1.2 var(--font-text); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.attrib > .maj-pill-v3 { font-weight: 600; }
+.top6 > .maj-pill-v3 { position: absolute; top: calc(100% + 6px); left: max(16px, env(safe-area-inset-left, 0px)); margin: 0; padding: 4px 10px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink); font: 600 0.875rem/1.3 var(--font-text); }   /* Carte et Météo : sous l'en-tête, hors de son flux (sa hauteur, que la carte lit, ne bouge pas ; fin de phase 11) */

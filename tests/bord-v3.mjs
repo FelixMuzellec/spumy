@@ -1707,14 +1707,17 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
 
 // Décision de Félix (29 déc. 2026, vers 15 h 10, « Ce que tu recommandes ») : au nouveau calcul de la journée où seule l'heure a avancé (retour dans
 // l'application), Home et la Carte gardent leur liste, grisée, avec « Mise à jour… » ; puis la journée neuve la remplace. Deux thèmes.
-for (const [scheme, ecran] of /** @type {[string, string][]} */ ([["light", "home"], ["dark", "home"], ["light", "carte"], ["dark", "carte"]])) {
-  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: `#${ecran}` }); await geolocaliser(page);
+// Fin de phase 11 : en CI, la mention mise au pied de la carte (dans la source) passait sur deux lignes et couvrait le bouton de la légende ;
+// 320 px et la Météo (même pied) le rendent visible sur toute machine. La mention va en tête de la carte, sous les filtres, la source reste entière.
+for (const [scheme, ecran, largeur, grand] of /** @type {[string, string, number, boolean][]} */ ([["light", "home", 390, false], ["dark", "home", 390, false], ["light", "carte", 390, false], ["dark", "carte", 390, false],
+  ["light", "carte", 320, true], ["dark", "carte", 320, true], ["light", "meteo", 320, true], ["dark", "meteo", 320, true]])) {
+  const { ctx, page } = await ouvrir({ width: largeur, height: largeur === 320 ? 568 : 844 }, { geo: true, scheme, hash: `#${ecran}`, grand }); await geolocaliser(page);
   const sel = ecran === "home" ? "article.rc" : ".mk6 .ring"; await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(2500);
   const r = await page.evaluate(async (sel) => { let min = Infinity, pilule = false, grise = false; const couvre = new Set(); const vu = () => { min = Math.min(min, document.querySelectorAll(sel).length); const pl = document.querySelector(".maj-pill-v3"); if (pl) { pilule = true; const b = pl.getBoundingClientRect(); for (const e of document.querySelectorAll(".hbrand6, .slogan6, .alerte6, .rule6, .horsligne6, .maj6, .navwrap, .lg-btn, .carte-pied, [aria-label=Zoomer], [aria-label=Dézoomer], .place6-f, .noter-v3, .encours-v3")) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) couvre.add(e.className || e.getAttribute("aria-label")); } } if (document.querySelector(".app[data-mise-a-jour]")) grise = true; };
     const o = new MutationObserver(vu); o.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-mise-a-jour"] });
     const t0 = Date.now(); window.__t0 = t0; document.dispatchEvent(new Event("visibilitychange"));
     await new Promise((f) => setTimeout(f, 5000)); o.disconnect(); vu(); return { min, pilule, grise, couvre: [...couvre], apres: !!document.querySelector(".maj-pill-v3, .app[data-mise-a-jour]"), n: document.querySelectorAll(sel).length }; }, sel);
-  t(`Décision du 29 déc. 2026 : ${ecran === "home" ? "Home" : "Carte"}, thème ${scheme === "light" ? "clair" : "foncé"} : au nouveau calcul (seule l'heure avance), liste gardée, grisée, « Mise à jour… » (sans couvrir marque, slogan, alertes ni boutons), puis remplacée`, r.min > 0 && r.pilule && r.grise && r.couvre.length === 0 && !r.apres && r.n > 0, JSON.stringify(r)); await ctx.close();
+  t(`Décision du 29 déc. 2026 : ${ecran === "home" ? "Home" : ecran === "carte" ? "Carte" : "Météo"} ${largeur} px${grand ? ", texte doublé" : ""}, thème ${scheme === "light" ? "clair" : "foncé"} : au nouveau calcul (seule l'heure avance), liste gardée, grisée, « Mise à jour… » (sans couvrir marque, slogan, alertes ni boutons), puis remplacée`, r.min > 0 && r.pilule && r.grise && r.couvre.length === 0 && !r.apres && r.n > 0, JSON.stringify(r)); await ctx.close();
 }
 
 // Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille calée sous la barre
