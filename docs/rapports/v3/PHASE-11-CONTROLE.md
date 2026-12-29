@@ -139,7 +139,13 @@ Relecture séparée (session 6, sous-agent qui n'a rien produit) : 0 bloquant, 2
 - Majeur, CT-120 : la carte se recadrait sur la seule position à chaque nouveau calcul de la journée. **Corrigé** : essai au retour en ligne, 8/8, 4/8 sans la correction.
 - Majeur, CT-117 : l'entrée V2 BATEAU reprise (`origineV2`) sortait vide de l'export partagé. **Corrigé** : `journal-v3` 84/84, 83/84 sans la correction ; tailles en cm gardées.
 - Mineur, CT-114 : un lieu choisi à la main pendant la demande du système passait en Automatique. **Corrigé** : `position-v3` 76/76, 72/76 sans la correction.
-- Mineur, conséquence de CT-111 : Home retire la liste environ 5 s à chaque nouveau calcul (toutes les 5 min). Rien de faux n'est montré. **Question posée à Félix** (29 déc. 2026, vers 14 h 40) : garder la liste grisée, « Mise à jour… », quand seule l'heure a avancé (recommandé), ou laisser comme aujourd'hui.
+- Mineur, conséquence de CT-111 : Home retirait la liste environ 5 s à chaque nouveau calcul (toutes les 5 min). Rien de faux n'était montré. Question posée à Félix le 29 déc. 2026 vers 14 h 40. **Décidé** par Félix (15 h 10, « Ce que tu recommandes ») et **construit** (`journeeAffichable`) : quand seule l'heure a avancé de 5 min au plus, la journée reste, grisée, avec « Mise à jour… ». Tests : `journee-v3` 75/75 (74/75 sans la correction) ; Home et Carte en deux thèmes, 4/4 (0/4 sans la correction).
+
+Seconde relecture (même relecteur, sur la suite) : 0 bloquant, 1 majeur, 3 mineurs, tous corrigés.
+- Majeur : l'essai CT-120 ne passait plus par le chemin corrigé. Il avance maintenant aussi l'horloge de 6 min.
+- Mineur : la pilule « Mise à jour… » couvrait la marque et le slogan. Elle est maintenant sur la photo de Home et dans la source au pied de la Carte et de la Météo ; un essai contrôle qu'elle ne couvre ni la marque, ni le slogan, ni les alertes, ni les boutons, 12/12.
+- Mineur : la police de la pilule n'était pas valide. Corrigée.
+- Mineur : une position pouvait être rangée dans l'entrée V2 sous un nom de météo. Elle est maintenant retirée ; `journal-v3` 85/85 (84/85 sans la correction).
 
 ### Annexe : passages lancés en fin de contrôle
 
