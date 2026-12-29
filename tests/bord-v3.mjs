@@ -358,11 +358,12 @@ for (const [nom, vue] of [["320 × 568", { width: 320, height: 568 }], ["bureau"
     // Permission accordée pour toujours : la position est prise à l'ouverture (P11-POS, Félix, 26 déc. 2026, 12 h 00) ; la puce montre son libellé, ou « Choisir une position » tant qu'elle arrive.
     const puce = await page.$eval(".place6-f", (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && /Choisir une position|Ma position|Brest/.test(e.textContent); });
     await page.click(".place6-f"); await page.waitForSelector('[role="dialog"] input');
-    const deux = await page.evaluate(() => { const v = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight; };
-      return v([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))) && v(document.querySelector('[role="dialog"] input')); });
+    const geo = await page.evaluate(() => { const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), Math.round(b.width)]; };
+      return { me: r([...document.querySelectorAll('[role="dialog"] .optrow')].find((x) => /Me géolocaliser/.test(x.textContent))), champ: r(document.querySelector('[role="dialog"] input')), haut: innerHeight, puce: document.querySelector(".place6-f")?.textContent ?? "" }; });
+    const vu = (b) => !!b && b[2] > 0 && b[0] >= 0 && b[1] <= geo.haut, deux = vu(geo.me) && vu(geo.champ); // détail écrit en cas d'échec (CI, phase 11)
     await page.click("text=Me géolocaliser");
     await page.waitForFunction(() => /Brest/.test(document.querySelector(".place6-f")?.textContent ?? ""), null, { timeout: 15000 });
-    t(`POS-01 ${nom} ${ecran} : « Me géolocaliser » et « Saisir une position » visibles ensemble, en un geste depuis la puce`, puce && deux);
+    t(`POS-01 ${nom} ${ecran} : « Me géolocaliser » et « Saisir une position » visibles ensemble, en un geste depuis la puce`, puce && deux, JSON.stringify({ puce, ...geo }));
     t(`POS-05 ${nom} ${ecran} : libellé de la position active visible, changé en 2 gestes`, /Brest/.test(await page.textContent(".place6-f")));
     await ctx.close();
   }

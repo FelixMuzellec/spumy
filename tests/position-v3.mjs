@@ -120,8 +120,8 @@ for (const [nomVue, vue] of VUES) for (const scheme of /** @type {const} */ (["l
     await page.waitForTimeout(800);
     t(`AC-P14-01 : refusée, rien n'est ouvert ni demandé à l'ouverture (${cas})`, await demandes(page) === 0 && !(await page.$('[role="dialog"]')) && erreurs.length === 0, String(await demandes(page)));
     t(`POS-02 : refusée, aucune position ni région inventée (${cas})`, /aucune/.test(await etiquette(page)));
-    await page.click(".place6-f"); const d = await page.waitForSelector('[role="dialog"]', { timeout: 4000 }).catch(() => null); const tx = d ? await d.innerText() : "";
-    t(`T-POS-01, AC-P2-04 : refusée, la feuille ouverte à la main a la saisie manuelle et la marche à suivre dans les réglages du téléphone (${cas})`, !!d && !!(await page.$('[role="dialog"] input')) && /Position refusée/.test(tx) && /Réglages › Confidentialité et sécurité › Service de localisation/.test(tx) && /Paramètres › Applications › Chrome › Autorisations › Position/.test(tx), tx.slice(0, 300));
+    await page.click(".place6-f"); const d = await page.waitForSelector('[role="dialog"]', { timeout: 4000 }).catch(() => null); await page.click('[role="dialog"] summary:has-text("Comment la rétablir")', { timeout: 4000 }).catch(() => null); const tx = d ? await d.innerText() : "";
+    t(`T-POS-01, AC-P2-04 : refusée, la feuille ouverte à la main a la saisie manuelle et la marche à suivre dans les réglages du téléphone, repliée sous « Comment la rétablir » (${cas})`, !!d && !!(await page.$('[role="dialog"] input')) && /Position refusée/.test(tx) && /Réglages › Confidentialité et sécurité › Service de localisation/.test(tx) && /Paramètres › Applications › Chrome › Autorisations › Position/.test(tx), tx.slice(0, 300));
     await capture(page, `position-refusee-${suffixe}`);
     await ctx.close();
   }
