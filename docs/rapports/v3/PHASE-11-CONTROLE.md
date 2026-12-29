@@ -1,6 +1,6 @@
 # Phase 11 : contrôle séparé (session 3 sur 4)
 
-## Contrôle du 29 déc. 2026, 4 h 51 à 7 h environ
+## Contrôle du 29 déc. 2026, 4 h 51 à 7 h 40 environ
 
 **Verdict : la phase 11 n'est pas prête à être soumise.**
 
@@ -16,8 +16,9 @@ Ce qui ne tient pas :
 - La journée préparée par tranches peut montrer, pendant quelques instants, une sécurité calculée avec l'ancienne vigilance ou l'ancienne prévision (CT-111).
 - L'export « sans coordonnées » laisse encore passer des positions écrites en texte libre (CT-113).
 - Le cas « accordée une fois » de la position automatique reste à confirmer par Félix (CT-114).
+- Deux essais de sabotage des pare-feux étaient périmés depuis l'ouverture de la phase 11 (CT-122) : la CI ne les avait jamais lancés, puisqu'elle s'arrête aux registres.
 
-**Bilan : 0 bloquant, 6 majeurs, 8 mineurs.** Trois mineurs sont corrigés ici, chacun avec son test.
+**Bilan : 0 bloquant, 7 majeurs, 8 mineurs.** Trois mineurs et la moitié d'un majeur (CT-122) sont corrigés ici, chacun avec son test.
 
 Conditions du contrôle :
 - La session n'a rien construit en phase 11. Code audité : `3d0e28e` ; corrections du contrôle : `b7166a8` à `1c35cc7`.
@@ -39,7 +40,7 @@ Conditions du contrôle :
 | `node scripts/mutation-moteur.mjs` | 0 | score 100 % (40/40) ; aucune règle de sécurité ne survit (275 s) |
 | `node tests/perf-v3.mjs` (ici, 5 h du matin) | 0 | 51/51. Home : 2 460 ms et 486 Ko, soit 40 ms et 14 Ko de marge (CT-109) |
 | `node tests/bord-v3.mjs` (date fixée, avec les corrections du contrôle) | 0 | 601/601 (2 165 s) |
-| `E2E_DATE=aujourdhui node tests/bord-v3.mjs` (29 déc. 2026, avec CT-107 corrigé) | voir l'annexe | voir l'annexe |
+| `E2E_DATE=aujourdhui node tests/bord-v3.mjs` (29 déc. 2026, avec CT-107 corrigé) | 0 | 601/601 |
 | Bloc CT-107 seul, à plusieurs instants (`SPUMY_HEURE`) | — | **rouge le 29 déc.** à 11 h 23 comme à 21 h 40 ; vert le 23 et le 28 déc. ; vert le 29 déc. après correction (CT-107 bis) |
 | Essais de sabotage refaits par le contrôle | — | P11-R1/R2 : bloc rejoué avec la remontée retirée de `carte.jsx` : 0/4, puis 4/4 une fois rétablie. P11-R3 : portée remise à 3, puis NMEA retiré : 76/77 dans les deux cas. P11-R4 : M-R4-01 à M-R4-04 repérées (mutation). Export des noms (CT-115) : 77/78 sans la correction |
 | P11-POS-a avec la permission accordée d'avance et la copie hors ligne active (script hors du dépôt) | — | position prise à l'ouverture (« Brest, automatique »), au premier lancement comme au rechargement |
@@ -56,6 +57,7 @@ Conditions du contrôle :
 | CT-112 | **Erreur du moteur pendant la préparation relancée dans un `setTimeout`** (`main.jsx`, `tranche`). Elle n'atteint plus la barrière d'erreur (`barriere.jsx`) : la journée précédente reste affichée sans limite (même jour, même position), avec son ancienne sécurité. Avant la phase 11, l'écran d'erreur s'affichait. Aucune entrée réelle qui fasse lever le moteur n'est connue (INFÉRÉ) | PF-07, T-SEC-03 | erreur rendue à la barrière, ou journée retirée ; test : moteur qui lève (entrée forgée), l'écran ne garde pas l'ancienne journée |
 | CT-113 | **Export « sans coordonnées » : positions écrites en texte libre qui passent encore** (`journal.js`, `sansCouples`, liste `ENTRE`). Preuves rejouées, toutes sorties intactes : « 48.12345 nord -4.65432 ouest », « 48.12345 nord, 4.65432 ouest », « Lat 48.12345 Long. -4.65432 », « position GPS 48.123456 sur -4.654321 », « 48.12345 (spot) -4.65432 », « 48.12345 x -4.65432 », « 48.12345 * -4.65432 », « 48.1234 − 4.5678 » (signe moins U+2212), « 4812.345N 00439.259W ». « N48 07.407 W004 39.259 » garde sa longitude | T-EXP-01, AC-P9-02, PF-16 | ces dix formes retirées ; heures, poids, caps et séries gardés (contrôle des faux positifs de CT-93) |
 | CT-114 | **Position automatique, cas « accordée une fois » : décision à confirmer.** Félix (26 déc. 2026, 12 h 00) : « si on n'a pas autorisé l'application à le faire à chaque fois, l'application doit nous poser la question ». Version gardée (#38, « La version top tier », 29 déc., lu comme la recommandation, INFÉRÉ) : après une autorisation donnée une seule fois à la première ouverture, l'ouverture suivante ne demande rien et n'a pas de position (`tests/position-v3.mjs`, l. 99 : « rien n'est redemandé d'office », puce « aucune »). Le mode n'est pas passé en « Automatique » (l. 85 : mode gardé `null` ou `auto`), alors que la décision du 27 déc. veut qu'« Automatique » relise le téléphone à chaque ouverture | décisions du 26 et du 27 déc. 2026, T-POS-01, AC-P14-01 | réponse de Félix (question en file, n° 1) ; test du cas tranché, deux thèmes, téléphone et ordinateur |
+| CT-122 | **Deux essais de sabotage périmés** (`tests/pare-feux-sabotage.mjs`, 61/63 au registre). Premier essai, « rapport de la phase 11 sans solutions comparées » : la ligne de la phase 11, ajoutée à la continuité en session 1, était lue avant la ligne d'essai. **Corrigé** (`a1c0ccd`) : 62/63. Second essai, « seuil non atteint sans écart écrit » : il retire l'écart de K-04 et attend un échec, mais K-04 vaut maintenant 92,12 % (≥ 90 %, session 2). L'écart de K-04 (« phase 11 ») est donc sans objet, et l'essai ne prouve plus rien. Ni la CI ni la construction ne l'avaient vu : `statique` s'arrête aux registres. Aussi : K-04 se mesure sur `scripts/etude-moteur-bord` (`data/kpi/mesures.json`), le périmètre parle de `src/bord/v3` (92,15 %) | PF-42, PF-49, PF-52, QA-03 | écart de K-04 retiré ou justifié ; essai visant un indicateur réellement sous son seuil ; `pare-feux-sabotage` 63/63 |
 
 ### Défauts mineurs
 
@@ -81,8 +83,8 @@ Conditions du contrôle :
 | P11-POS-b | ouverture directe sur `#carte` : la question de l'application n'existe plus ; demande du système à l'ouverture, ou aide « sans position » (AC-P14-02) | tient |
 | P11-BAT-POS | rattaché à la phase 12 (Félix, 29 déc. 2026, 3 h 18) | hors phase, écrit |
 | P11-PERF-POS | ici, 51/51 ; en CI, Home rouge | **ne tient pas** (CT-109, CT-110) |
-| P11-E2E | `bord-v3` 601/601 ; `recette-v3` et `acces-v3` verts en CI (run 52435767379) ; `e2e` : voir l'annexe | à confirmer par le registre et la CI |
-| P11-FIC, P11-HAL, P11-INV, P11-MEME, P11-RTE, P11-V2 | suites rejouées ici en partie (moteur, journée, journal, services) ; le reste attend le registre | à confirmer par le registre |
+| P11-E2E | `bord-v3` 601/601 (date fixée et date du jour) ; `recette-v3`, `acces-v3`, `position-v3` verts au registre ; `e2e` 847/847 | tient ; CI à remettre au vert (CT-109, CT-122) |
+| P11-FIC, P11-HAL, P11-INV, P11-MEME, P11-RTE, P11-V2 | registre : 168 critères verts sur 195, 27 reportés par Félix ; `e2e` 847/847, `upgrade` 12/12 | tiennent ; à reconfirmer au registre de la session 4 |
 | P11-MC | 5/5, graine fixe, jour fixé ; aucune dépendance à l'heure | tient |
 | P11-FIX | 5/5 ; échoue si un rang est écrit (essai de la construction, non refait) | tient |
 | P11-RT | mutation 100 % ; red-team faite (CT-111 à CT-113, CT-115, CT-117 à CT-119) ; K-04 à remesurer dans le registre | en cours |
@@ -111,7 +113,7 @@ Services réels, téléphones réels, Safari et Firefox (phase 12), lecteur d'é
 
 ### Ordre de correction proposé (session de 9 h 51)
 
-1. CT-111 et CT-112 (sécurité affichée), chacun avec son test.
+1. CT-111 et CT-112 (sécurité affichée), chacun avec son test ; CT-122 (court, rend la CI lisible).
 2. CT-109 et CT-110 (vitesse en CI, heure fixée).
 3. CT-113 (export).
 4. CT-114 selon la réponse de Félix.
@@ -122,4 +124,13 @@ Estimation : ces corrections et la clôture ne tiennent pas dans une seule sessi
 
 ### Annexe : passages lancés en fin de contrôle
 
-(complétée ci-dessous)
+| Commande | Code | Résultat |
+| --- | --- | --- |
+| `E2E_DATE=aujourdhui node tests/bord-v3.mjs` (29 déc. 2026, CT-107 corrigé) | 0 | 601/601 (2 280 s) |
+| `node scripts/ecarts.mjs --phase 11 --executer` (6 h 26 à 7 h 12, machine au repos, une seule fois ; commit `3be487d`) | 0 | 14 suites à 0 : `bord-v3` (2 172 s), `position-v3`, `recette-v3`, `acces-v3`, `perf-v3`, `contrat-ign`, `calibration`, `specifications-v3`, `presentation-v3`, `services-v3`, moteur, journal, journée, fixture. 2 suites à 1 : `pare-feux` (seul le registre de la phase 10, non réexécuté, comme prévu) et `pare-feux-sabotage` (CT-122). **1 exigence acceptée sur 1 ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écart d'écran ouvert** |
+| `node tests/pare-feux-sabotage.mjs` après le premier correctif de CT-122 | 1 | 62/63 (reste K-04) |
+| `node tests/e2e.mjs` (parcours V2, dont le mode BATEAU, section « 0 ter ») | 0 | 847/847 (275 s) |
+| `node tests/upgrade.mjs` (mise à jour d'un téléphone, données gardées) | 0 | 12/12 |
+| `node tests/monte-carlo-v3.mjs` (hors registre, rejoué à part) | 0 | 5/5 |
+
+Le registre est à réexécuter une fois en session 4, après les corrections, avec celui de la phase 10.
