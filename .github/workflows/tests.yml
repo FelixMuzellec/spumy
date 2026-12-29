@@ -84,10 +84,16 @@ jobs:
         run: npm run -s test:etude-moteur
       - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
         run: npm run -s test:moteur-v3
+      - name: Sensibilité et Monte Carlo du moteur BORD V3 (phase 11, P11-MC, graines fixes)
+        run: npm run -s test:monte-carlo-v3
+      - name: Essais de mutation du moteur BORD V3 (phase 11, PF-45, K-06, T-SEC-03 ; chaque règle cassée doit être repérée)
+        run: npm run -s test:mutation-moteur
       - name: Services communs V3 (phase 10, position et routage IGN, sans réseau)
         run: npm run -s test:services-v3
       - name: Présentation unique V3 (phase 10, src/app/presentation, libellés, unités, niveaux de publication)
         run: npm run -s test:presentation-v3
+      - name: Fixture UX 53 / 69 rendue par l'application V3 (phase 11, P11-FIX, sans rang déduit)
+        run: npm run -s test:fixture-v3
       - name: Journée BORD V3 pour les écrans (phase 10, 122 fiches, classement, vues, compteurs, sans réseau)
         run: npm run -s test:journee-v3
       - name: Journal BORD et note ajustée V3 (phase 10, JRN-01 à JRN-06, T-AJ-01 à T-AJ-13, sorties inventées)
