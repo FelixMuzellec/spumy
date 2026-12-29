@@ -285,7 +285,6 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const cas = /** @type {[string, any, any, boolean][]} */ ([
     ["mêmes entrées", prep, e0, true],
     ["temps de route reçu (nouvel objet), rien d'autre", prep, ent({ trajets: { ...trajets } }), true],
-    ["heure suivante (rafraîchissement des 5 minutes : l'âge des données en dépend)", prep, ent({ maintenantMs: N + 5 * 6e4 }), false],
     ["météo d'un spot qui n'en avait pas", prepSans, ent({ series: { ...sans, [spots[0].id]: calme[spots[0].id] } }), true],
     ["vigilance orange reçue", prep, ent({ vig: { lue: true, couleur: "orange" } }), false],
     ["vigilance relue (nouvel objet, même couleur)", prep, ent({ vig: { lue: true, couleur: "verte" } }), false],
@@ -303,6 +302,14 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   }
   t("CT-111, PF-07, T-SEC-01 : pendant la préparation, l'ancienne journée n'est gardée que si la sécurité de chaque spot montré est celle du calcul neuf ; vigilance reçue ou prévision remplacée : retirée (« calcul en cours »)", faux.length === 0, faux.slice(0, 4).join(" ; "));
   t("CT-111 : autre position : l'ancienne journée est retirée", journeeAffichable(prep, ent({ trajets: { ...trajets } }), { ...POS }) === null && journeeAffichable(null, e0, POS) === null && journeeAffichable(prep, null, POS) === null);
+  // Félix (29 déc. 2026, vers 15 h 10, « Ce que tu recommandes ») : seule l'heure a avancé, de 5 min au plus, même prévision et même vigilance : la journée
+  // reste, marquée « mise à jour » ; plus de 5 min, une vigilance, une prévision ou une série nouvelles, un autre jour ou une autre position : retirée.
+  const maj = (/** @type {any} */ x) => journeeAffichable(prep, x, POS);
+  const m5 = maj(ent({ maintenantMs: N + 5 * 6e4 })), m3 = maj(ent({ maintenantMs: N + 3 * 6e4 }));
+  t("Décision du 29 déc. 2026 (mise à jour) : heure avancée de 5 min au plus, rien d'autre : journée gardée, marquée « mise à jour », une seule copie", !!m5?.miseAJour && m5.top === prep.j.top && maj(ent({ maintenantMs: N + 5 * 6e4 })) === m5 && !!m3?.miseAJour && !journeeAffichable(prep, e0, POS)?.miseAJour);
+  t("Décision du 29 déc. 2026 (mise à jour) : plus de 5 min, heure reculée, vigilance reçue, prévision remplacée, série nouvelle, autre jour, autre registre ou autre position : retirée",
+    [ent({ maintenantMs: N + 5 * 6e4 + 1 }), ent({ maintenantMs: N - 6e4 }), ent({ maintenantMs: N + 6e4, vig: { lue: true, couleur: "orange" } }), ent({ maintenantMs: N + 6e4, series: tempete }), ent({ maintenantMs: N + 6e4, series: { ...calme } }), ent({ maintenantMs: N + 6e4, dateISO: "2026-12-11", joursAvant: 1 }), ent({ maintenantMs: N + 6e4, registre: { ...registre } })].every((x) => maj(x) === null)
+    && journeeAffichable(prep, ent({ maintenantMs: N + 6e4 }), { ...POS }) === null && journeeAffichable(prepSans, ent({ maintenantMs: N + 6e4, series: { ...sans, [spots[0].id]: calme[spots[0].id] } }), POS) === null);
   const tempeteJ = journeeBord(ent({ series: tempete })), vieux = etats(prep.j), neuf = etats(tempeteJ);
   t("CT-111 : l'essai est probant : le coup de vent change bien la sécurité de spots que l'ancienne journée montrait", [...neuf].some(([id, x]) => vieux.has(id) && vieux.get(id) !== x));
 }

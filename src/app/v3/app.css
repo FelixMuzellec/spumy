@@ -397,3 +397,7 @@ li.lrow .btn.small { min-width: 48px; }
 /* Couche de vent (Félix, 27 déc. 2026, fluidité des cartes) : nappe déjà floutée dans sa toile, aucun flou refait à chaque image ; le flou de
    la feuille de styles ne sert qu'au navigateur qui ne sait pas flouter une toile. */
 .wind-field:not(.flou-css) { filter: none; }
+
+/* Journée en mise à jour (Félix, 29 déc. 2026) : liste, fiches courtes et pastilles grisées, pilule « Mise à jour… » au-dessus de tout écran. */
+.app[data-mise-a-jour] :is(.cards2, .list, .mk6, .heroc6-in) { opacity: .55; transition: opacity .2s; }
+.maj-pill-v3 { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); z-index: 1200; margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--v6-card-on, #fff); color: var(--v6-ink, #111); font: 600 14px/1.2 inherit; box-shadow: 0 2px 8px rgb(0 0 0 / .25); pointer-events: none; }

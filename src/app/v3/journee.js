@@ -184,6 +184,11 @@ export function journeeBord(o) {
     phrase: finie ? `Plus aucun créneau ${reste ? "recommandé " : ""}aujourd'hui` : phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
 }
 
+/** Avance de l'heure au plus, pendant laquelle une journée reste montrée « en mise à jour » (décision de Félix du 29 déc. 2026). */
+export const MISE_A_JOUR_MAX_MS = 5 * 6e4;
+const marquees = /** @type {WeakMap<object, any>} */ (new WeakMap());
+/** Même journée, marquée `miseAJour` (une seule copie par journée : les écrans ne se refont pas pour rien). @template {object} T @param {T} j @returns {T & { miseAJour: true }} */
+const marquee = (j) => { let m = marquees.get(j); if (!m) { m = { ...j, miseAJour: true }; marquees.set(j, m); } return m; };
 /**
  * Journée que les écrans peuvent montrer pendant qu'une autre se prépare (CT-111, PF-07, PF-02). La journée préparée avec des entrées plus
  * anciennes ne reste à l'écran que si rien de ce qui touche la sécurité ou l'âge des chiffres n'a changé : même jour, même heure de calcul (l'âge
@@ -198,6 +203,11 @@ export function journeeAffichable(preparee, entrees, pos) {
   if (!entrees || !preparee) return null;
   const a = preparee.e;
   if (a === entrees) return preparee.j;
+  // Seule l'heure a avancé, de 5 min au plus (rafraîchissement, retour dans l'application), même prévision et même vigilance : la journée reste, marquée
+  // « mise à jour » (Félix, 29 déc. 2026, vers 15 h 10 : « Ce que tu recommandes »). Une prévision ou une vigilance nouvelle la retire toujours.
+  const avance = entrees.maintenantMs - a.maintenantMs;
+  if (avance > 0 && avance <= MISE_A_JOUR_MAX_MS && a.series === entrees.series && preparee.pos === pos && a.dateISO === entrees.dateISO && a.joursAvant === entrees.joursAvant
+    && (a.depuisMs == null) === (entrees.depuisMs == null) && a.registre === entrees.registre && a.garde && entrees.garde && a.garde.vigilance === entrees.garde.vigilance) return marquee(preparee.j);
   if (preparee.pos !== pos || a.maintenantMs !== entrees.maintenantMs || a.dateISO !== entrees.dateISO || a.joursAvant !== entrees.joursAvant || (a.depuisMs == null) !== (entrees.depuisMs == null) || a.registre !== entrees.registre) return null;
   if (!a.garde || !entrees.garde || a.garde.vigilance !== entrees.garde.vigilance) return null;
   if (a.series !== entrees.series) for (const id of Object.keys(a.series ?? {})) if ((a.series[id] ?? null) !== (entrees.series?.[id] ?? null)) return null;

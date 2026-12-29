@@ -1702,6 +1702,18 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
   t(`CT-120 (relecture) Carte ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : après un nouveau calcul de la journée, carte non touchée : même cadrage, « Tous » inchangé`, r2.tous === r.tous && z1 === z0, JSON.stringify({ r, r2, z0, z1 })); await ctx.close();
 }
 
+// Décision de Félix (29 déc. 2026, vers 15 h 10, « Ce que tu recommandes ») : au nouveau calcul de la journée où seule l'heure a avancé (retour dans
+// l'application), Home et la Carte gardent leur liste, grisée, avec « Mise à jour… » ; puis la journée neuve la remplace. Deux thèmes.
+for (const [scheme, ecran] of /** @type {[string, string][]} */ ([["light", "home"], ["dark", "home"], ["light", "carte"], ["dark", "carte"]])) {
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: `#${ecran}` }); await geolocaliser(page);
+  const sel = ecran === "home" ? "article.rc" : ".mk6 .ring"; await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(2500);
+  const r = await page.evaluate(async (sel) => { let min = Infinity, pilule = false, grise = false; const vu = () => { min = Math.min(min, document.querySelectorAll(sel).length); if (document.querySelector(".maj-pill-v3")) pilule = true; if (document.querySelector(".app[data-mise-a-jour]")) grise = true; };
+    const o = new MutationObserver(vu); o.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-mise-a-jour"] });
+    const t0 = Date.now(); window.__t0 = t0; document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((f) => setTimeout(f, 5000)); o.disconnect(); vu(); return { min, pilule, grise, apres: !!document.querySelector(".maj-pill-v3, .app[data-mise-a-jour]"), n: document.querySelectorAll(sel).length }; }, sel);
+  t(`Décision du 29 déc. 2026 : ${ecran === "home" ? "Home" : "Carte"}, thème ${scheme === "light" ? "clair" : "foncé"} : au nouveau calcul (seule l'heure avance), liste gardée, grisée, « Mise à jour… », puis remplacée`, r.min > 0 && r.pilule && r.grise && !r.apres && r.n > 0, JSON.stringify(r)); await ctx.close();
+}
+
 // Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille calée sous la barre
 // d'onglets (CT-97). Le paysage d'un téléphone garde la bande libre (CT-92, registre du 24 déc.).
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
