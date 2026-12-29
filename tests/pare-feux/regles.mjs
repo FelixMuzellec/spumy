@@ -284,7 +284,8 @@ export const REGLES = [
     sources: ["25 nov. 2026, 7 h 25"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
-      v3: { etat: "prevu", phase: 11, raison: "stabilisation et validation du moteur BORD : couverture mesurée (seuil validé par Félix) et essais de sabotage du moteur" },
+      v3: { etat: "controle", gardes: [["scripts/mutation-moteur.mjs", "règles de sécurité qui survivent"], ["tests/moteur-bord-v3.mjs", "Trous trouvés par les essais de mutation"], ["scripts/kpi/mesurer.mjs", "couverture.moteur.branches"]],
+        note: "phase 11 : essais de mutation du moteur V3 (src/bord/v3, 40 règles cassées une à une, score ≥ 80 % et aucune règle de sécurité qui survit, en CI) ; couverture des branches mesurée (K-04, seuil de la norme ≥ 90 %, KPI.md)" },
     } },
   { id: "PF-46", titre: "Chaque exigence du cahier des charges (docs/REQUIREMENTS.md) a sa preuve, ou son écart écrit, avant la clôture de sa phase",
     sources: ["25 nov. 2026, 7 h 25"], portee: "depot",

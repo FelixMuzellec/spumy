@@ -1,7 +1,7 @@
 {
   "//": "Cliquet des KPI : meilleure valeur atteinte ; un recul n'est accepté qu'avec sa raison (--accepter).",
   "valeurs": {
-    "couverture.moteur.branches": 89.73,
+    "couverture.moteur.branches": 92.12,
     "couverture.moteur.instructions": 98.53,
     "donnees.securite_documentee": 22,
     "donnees.credibilite": 52,
@@ -244,6 +244,16 @@
         "donnees.completude": [
           69.33,
           69.41
+        ]
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "raison": "progrès ou première mesure",
+      "changements": {
+        "couverture.moteur.branches": [
+          89.73,
+          92.12
         ]
       }
     }

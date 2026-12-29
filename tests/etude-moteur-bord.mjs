@@ -152,6 +152,15 @@ t("Confiance : âge ou échéance inconnus → 0 ; un seul modèle → 40 (sans 
   && dimDomaine({ eauUtilisee: true }) === 60 && dimDomaine({ eauUtilisee: true, eauMailleKm: 8 }) === 100);
 t("Confiance : seules « haute » et « moyenne » gardent le nombre ; elle n'élève jamais la publication",
   publier("nombre", "faible") === "qualitatif" && publier("nombre", undefined) === "qualitatif" && publier("nombre", "Faible") === "qualitatif" && publier("fourchette", "haute") === "fourchette" && publier("nombre", "haute") === "nombre");
+// Cas limites des dimensions (phase 11, K-04 : branches de l'étude non éprouvées), valeurs tirées de la règle écrite de chaque dimension.
+t("Confiance (phase 11, K-04) : fraîcheur 100 / 50 / 0 (moins de 6 h, moins de 24 h, au-delà), échéance 100 / 50 (jour même, 3 jours et plus), la plus basse des deux",
+  dimDonnees({ ageHeures: 1, joursAvant: 0 }) === 100 && dimDonnees({ ageHeures: 12, joursAvant: 0 }) === 50 && dimDonnees({ ageHeures: 30, joursAvant: 0 }) === 0 && dimDonnees({ ageHeures: 1, joursAvant: 4 }) === 50 && dimDonnees({ ageHeures: -1, joursAvant: 0 }) === 0);
+t("Confiance (phase 11, K-04) : accord des modèles : même force et même secteur 100, une force d'écart 75, deux 50 ; vent faible : direction sans effet ; deux et trois secteurs d'écart",
+  dimAccord({ ecartBeaufort: 0, ecartSecteurs: 0, force: 3 }) === 100 && dimAccord({ ecartBeaufort: 1, ecartSecteurs: 1, force: 3 }) === 75 && dimAccord({ ecartBeaufort: 2, ecartSecteurs: 1, force: 3 }) === 50
+  && dimAccord({ ecartBeaufort: 0, ecartSecteurs: 4, force: 1 }) === 100 && dimAccord({ ecartBeaufort: 0, ecartSecteurs: 2, force: 3 }) === 75 && dimAccord({ ecartBeaufort: 0, ecartSecteurs: 3, force: 3 }) === 50 && dimAccord({ ecartBeaufort: 0, force: 3 }) === 50);
+t("Confiance (phase 11, K-04) : poste : statut inconnu 30, position non contrôlée 40 au plus ; domaine : plancher de l'abri 60, régime déduit 80, eau hors domaine 60 ; preuves sans critère 20",
+  dimPreuvesPoste({ statut: "inconnu", positionControlee: true }) === 30 && dimPreuvesPoste({ statut: "TOP_TIER", positionControlee: false }) === 40 && dimDomaine({ plancherAbriUtilise: true }) === 60
+  && dimDomaine({ regimeDeduit: true }) === 80 && dimDomaine({ eauHorsDomaine: true }) === 60 && dimDomaine({}) === 100 && dimPreuvesRegles([], 1) === 20 && dimPreuvesRegles([{ max: 10, niveau: 9 }], 1) === 20);
 const jette = (d) => { try { confiance(d); return false; } catch { return true; } };
 t("Confiance : exactement les six dimensions nommées, chacune de 0 à 100 (aucune ne manque ni ne se cache derrière une clé en trop)",
   jette({ donnees: 1 }) && jette({ a: 90, b: 90, c: 90, d: 90, e: 90, f: 90 }) && jette({ ...dims, extra: 0 }) && jette({ ...dims, accord: 120 }) && !jette(dims));

@@ -2,8 +2,8 @@
   "//": "Valeurs mesurées par scripts/kpi/mesurer.mjs (KPI de tests/pare-feux/kpis.mjs).",
   "valeurs": {
     "couverture.moteur.branches": {
-      "valeur": 89.73,
-      "detail": "577/643 branches de scripts/etude-moteur-bord (c8, tests/etude-moteur-bord.mjs)"
+      "valeur": 92.12,
+      "detail": "608/660 branches de scripts/etude-moteur-bord (c8, tests/etude-moteur-bord.mjs)"
     },
     "couverture.moteur.instructions": {
       "valeur": 98.53,
