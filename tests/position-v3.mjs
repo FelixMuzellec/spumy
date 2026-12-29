@@ -96,7 +96,9 @@ for (const [nomVue, vue] of VUES) for (const scheme of /** @type {const} */ (["l
     t(`T-POS-01, AC-P14-01 : jamais demandée, le système est interrogé à l'ouverture, sans toucher, et la position est prise (${cas})`, await demandes(page) === 1 && /automatique/.test(await etiquette(page)) && !(await page.$(".question-pos-v3")), `${await demandes(page)} · ${await etiquette(page)}`);
     await capture(page, `position-premiere-${suffixe}`);
     await page.reload(); await page.waitForSelector("h1"); await page.waitForTimeout(500);
-    t(`AC-P14-01 : demandée une seule fois sur l'appareil : à l'ouverture suivante, rien n'est redemandé d'office (${cas})`, await demandes(page) === 0 && /aucune/.test(await etiquette(page)) && !(await page.$('[role="dialog"]')), `${await demandes(page)} · ${await etiquette(page)}`);
+    // Accordée « une seule fois » (l'état reste « prompt ») : mode Automatique, redemandée à chaque ouverture (Félix, 29 déc. 2026, 11 h 03, CT-114).
+    await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 8000 }).catch(() => null);
+    t(`T-POS-01, CT-114 : accordée une seule fois : à l'ouverture suivante, mode Automatique, la position est redemandée et prise, sans toucher (${cas})`, await demandes(page) === 1 && /automatique/.test(await etiquette(page)) && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === "auto" && !(await page.$('[role="dialog"]')), `${await demandes(page)} · ${await etiquette(page)}`);
     t(`T-POS-03 : aucune position du téléphone stockée (${cas})`, sansPositionTelephone(await stockes(page)), await stockes(page));
     // « Me géolocaliser » touché : mode Automatique, relu à chaque ouverture.
     await page.click(".place6-f"); await page.click("text=Me géolocaliser", { timeout: 4000 }).catch(() => null);
@@ -123,6 +125,15 @@ for (const [nomVue, vue] of VUES) for (const scheme of /** @type {const} */ (["l
     await page.click(".place6-f"); const d = await page.waitForSelector('[role="dialog"]', { timeout: 4000 }).catch(() => null); await page.click('[role="dialog"] summary:has-text("Comment la rétablir")', { timeout: 4000 }).catch(() => null); const tx = d ? await d.innerText() : "";
     t(`T-POS-01, AC-P2-04 : refusée, la feuille ouverte à la main a la saisie manuelle et la marche à suivre dans les réglages du téléphone, repliée sous « Comment la rétablir » (${cas})`, !!d && !!(await page.$('[role="dialog"] input')) && /Position refusée/.test(tx) && /Réglages › Confidentialité et sécurité › Service de localisation/.test(tx) && /Paramètres › Applications › Chrome › Autorisations › Position/.test(tx), tx.slice(0, 300));
     await capture(page, `position-refusee-${suffixe}`);
+    await ctx.close();
+  }
+
+  // b bis. Jamais demandée, refusée à la demande de l'ouverture (l'état peut rester « prompt ») : rien n'est redemandé d'office ensuite (AC-P14-01, CT-114).
+  {
+    const { ctx, page, erreurs } = await ouvrir(vue, { scheme, simule: { etat: "prompt", erreur: 1 } });
+    await page.waitForTimeout(800); const n1 = await demandes(page);
+    await page.reload(); await page.waitForSelector("h1"); await page.waitForTimeout(800);
+    t(`AC-P14-01, CT-114 : refusée à la demande de l'ouverture : à l'ouverture suivante, rien n'est redemandé, mode jamais Automatique (${cas})`, n1 === 1 && await demandes(page) === 0 && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === null && /aucune/.test(await etiquette(page)) && erreurs.length === 0, `${n1} · ${await demandes(page)} · ${await etiquette(page)}`);
     await ctx.close();
   }
 

@@ -433,6 +433,8 @@ function App() {
     const n = ++lecture.current; // une lecture plus récente l'emporte : l'affinage d'une ancienne ne la remplace jamais
     lirePositionAppareil(navigator.geolocation, (p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
+      // Accordée à la demande de l'ouverture, même « une seule fois » : mode Automatique, redemandée à chaque ouverture (Félix, 29 déc. 2026, 11 h 03, CT-114).
+      if (ouverture === "ouverture") setModePos("auto");
       setAttente(false); setPermission("granted"); if (P) setPos((x) => (seul && x ? x : P)); if (!seul) setFeuille(false);
     }, (p) => { // position plus précise reçue ensuite : remplace seulement une position du téléphone encore affichée
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
@@ -440,8 +442,8 @@ function App() {
     }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); if (!seul) setFeuille(true); });
   }, [setModePos]);
   // Position du téléphone à l'ouverture (AC-P14-01 ; 06 § 5 ; Félix, 26 et 27 déc. 2026) : mode manuel, jamais lue d'office ; autorisation
-  // déjà donnée, relue sans rien demander ; mode automatique choisi, demandée à chaque ouverture ; mode jamais choisi, demandée une seule
-  // fois sur l'appareil ; refusée, plus rien n'est demandé. Jamais stockée (POS-04) : seuls le mode et le fait de l'avoir demandée le sont.
+  // déjà donnée, relue sans rien demander ; mode automatique choisi, ou accordée à la demande de l'ouverture (même
+  // « une seule fois », CT-114), demandée à chaque ouverture ; mode jamais choisi et jamais accordée, demandée une seule fois sur l'appareil ; refusée, plus rien n'est demandé. Jamais stockée (POS-04) : seuls le mode et le fait de l'avoir demandée le sont.
   // Une position choisie à la main et gardée par l'onglet (retour du mode Offshore) reste celle-là.
   useEffect(() => {
     if (pos || !("geolocation" in navigator) || modePos === "manuel") return;
