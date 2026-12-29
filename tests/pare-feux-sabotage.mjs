@@ -119,7 +119,8 @@ try {
   for (const [nom, attendu, saboter, commande = ["tests/pare-feux.mjs"]] of ESSAIS) {
     git("reset", "-q", "--hard", "HEAD"); git("clean", "-q", "-fd", "-e", "node_modules");
     saboter();
-    const r = spawnSync(process.execPath, commande, { cwd: COPIE, encoding: "utf8" });
+    // Chaque essai juge tout, registres et clôtures compris, même lancé pendant le passage d'un registre (scripts/ecarts.mjs).
+    const r = spawnSync(process.execPath, commande, { cwd: COPIE, encoding: "utf8", env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "SPUMY_REGISTRE_EN_COURS")) });
     if (r.status !== 0 && r.stdout.includes(attendu)) arretees++;
     else trous.push(`${nom} (code ${r.status}, attendu « ${attendu} »)`);
   }

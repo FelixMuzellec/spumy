@@ -193,7 +193,8 @@ export function rendre(reg) {
   return L.join("\n");
 }
 
-/** Lance chaque suite citée et garde son code de sortie. */
+/** Lance chaque suite citée et garde son code de sortie. `SPUMY_REGISTRE_EN_COURS` : tests/pare-feux.mjs ne juge pas, pendant ce passage, les registres
+ * et les clôtures qu'il est en train de refaire (sinon une exigence qu'il garde, UX-03, restait rouge en boucle : session 6 de la phase 11). */
 function executer(reg, racine) {
   const pkg = JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8"));
   const citees = new Set([...reg.exigences.flatMap((x) => x.gardes.map((g) => g.fichier)), ...reg.criteres.flatMap((c) => [...c.fichiers, ...c.cites])].filter((f) => reg.suitesLancees.includes(f)));
@@ -202,7 +203,7 @@ function executer(reg, racine) {
     const s = Object.entries(pkg.scripts).filter(([, c]) => c.includes(f) && !/^npm run/.test(c)).sort((a, b) => a[1].length - b[1].length)[0];
     const cmd = s ? `npm run -s ${s[0]}` : f.endsWith(".py") ? `python3 -I ${f}` : `node ${f}`;
     const trace = path.join(os.tmpdir(), `spumy-controles-${process.pid}.txt`); fs.writeFileSync(trace, "");
-    const t0 = Date.now(), r = spawnSync("bash", ["-c", cmd], { cwd: racine, encoding: "utf8", maxBuffer: 512e6, env: { ...process.env, SPUMY_CONTROLES: trace } });
+    const t0 = Date.now(), r = spawnSync("bash", ["-c", cmd], { cwd: racine, encoding: "utf8", maxBuffer: 512e6, env: { ...process.env, SPUMY_CONTROLES: trace, SPUMY_REGISTRE_EN_COURS: String(reg.phase) } });
     suites[f] = { commande: cmd, code: r.status, secondes: Math.round((Date.now() - t0) / 1000), controles: lireTrace(fs.readFileSync(trace, "utf8")) };
     fs.rmSync(trace, { force: true });
     console.log(`${r.status === 0 ? "✓" : "✗"} ${f} (${cmd}, ${suites[f].secondes} s, code ${r.status})`);
