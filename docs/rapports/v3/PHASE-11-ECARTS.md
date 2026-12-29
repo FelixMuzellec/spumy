@@ -4,7 +4,7 @@ Généré par `node scripts/ecarts.mjs --phase 11` ; ne pas modifier à la main 
 
 **Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2026-12-29 06:12 UTC sur l'arbre `7f8c8e78157ca6be` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2026-12-29 16:09 UTC sur l'arbre `e0dfb37985c69058` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -215,7 +215,7 @@ Résultats des suites : exécutées le 2026-12-29 06:12 UTC sur l'arbre `7f8c8e7
 | T-RTE-04 | C | fiche sans point d'accès : temps calculé jusqu'à la position du poste, écrit « jusqu'au poste » sur la carte de Home, la bulle et la fiche ; fiche avec point d'accès : temps jusqu'à l'accès, sans cette mention |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | T-SEC-01 | C | signe « ! » : présent avec son mot quand « Non recommandé » ou « À vérifier » vient du vent, de la houle ou de la marée ; absent quand seule une donnée manque ; jamais seul ni couleur seule |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-SEC-02 | C | vigilance Météo-France, une fois le relais en place et si D6-20 (a) est retenue : orange ou rouge → DANGER, jaune → CAUTION ; avant le relais, rappel toujours affiché, jamais « aucune vigilance » |  | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
-| T-SEC-03 | S | sabotage de chaque règle de sécurité (BORD et SEC_* du BATEAU) : la règle retirée fait échouer au moins un test |  | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
+| T-SEC-03 | S | sabotage de chaque règle de sécurité (BORD et SEC_* du BATEAU) : la règle retirée fait échouer au moins un test |  | BORD | `tests/journee-v3.mjs` (verte)<br>`tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-SEC-04 | C | hébergement en fin de projet (après les essais de la carte et du hors-ligne) : en-têtes de sécurité servis (CSP avec `frame-ancestors 'none'`, HSTS, Permissions-Policy, Trusted Types) par le fichier d'en-têtes de l'héber |  | HEBERGEMENT | absent | reporté par Félix |
 | T-SPOT-01 | E | ajout manuel d'un spot : privé par défaut, rattaché à aucun guide, classé depuis la position active comme les autres (temps de route, filtre de 60 min, rang) |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-SRV-01 | C | chaque erreur de service donne l'état d'écran du tableau 06 § 3, jamais un écran bloqué |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
