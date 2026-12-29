@@ -119,7 +119,7 @@ try {
   for (const [nom, attendu, saboter, commande = ["tests/pare-feux.mjs"]] of ESSAIS) {
     git("reset", "-q", "--hard", "HEAD"); git("clean", "-q", "-fd", "-e", "node_modules");
     saboter();
-    // Chaque essai juge tout, registres et clôtures compris, même lancé pendant le passage d'un registre (scripts/ecarts.mjs) ; sortie lue en entière
+    // Chaque essai juge tout, registres et clôtures compris, même lancé pendant le passage d'un registre (scripts/ecarts.mjs) ; sortie lue en entier
     // (au-delà de 1 Mo, le message attendu était coupé quand les registres sont périmés : essai K-01, 29 déc. 2026).
     const r = spawnSync(process.execPath, commande, { cwd: COPIE, encoding: "utf8", maxBuffer: 512e6, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "SPUMY_REGISTRE_EN_COURS")) });
     if (r.status !== 0 && r.stdout.includes(attendu)) arretees++;

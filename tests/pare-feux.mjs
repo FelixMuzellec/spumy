@@ -434,4 +434,5 @@ t(`${DOC} à jour (node tests/pare-feux.mjs --ecrire)`, existe(DOC) && lire(DOC)
 t(`${DOC_EX} à jour (node tests/pare-feux.mjs --ecrire)`, existe(DOC_EX) && lire(DOC_EX) === docEx);
 
 console.log(`[pare-feux] ${REGLES.length} règles, ${vs.length} versions, ${exigences.length} exigences : ${ok}/${ok + ko}`);
-process.exit(ko ? 1 : 0);
+// Code de sortie posé sans `process.exit` : dans un tube, la sortie était coupée vers 20 Ko quand les échecs sont nombreux (essai K-01 du sabotage, 29 déc. 2026).
+process.exitCode = ko ? 1 : 0;
