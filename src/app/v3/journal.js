@@ -291,14 +291,43 @@ export function reprendreV2(etat, textes) {
 // ——— Export, import, effacement (P9, P12) ———
 
 /** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort, où qu'elle soit dans une sortie (CT-45), ni dans le nom d'un spot personnel ou du pêcheur (contrôle de la phase 11). @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
-export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: sansCoordonnees ? sansPositions(etat.pecheur) : etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sansPositions(s) : s)),
-  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: sansPositions(s.nom) } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansPositions(etat.illisibles) : etat.illisibles } : {}) });
+export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: sansCoordonnees ? sansPositions(etat.pecheur) : etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sortiePartagee(s) : s)),
+  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: sansPositions(s.nom) } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansLibre(sansPositions(etat.illisibles)) : etat.illisibles } : {}) });
+/** Sortie partagée (CT-117) : `sansPositions`, puis la règle des parties libres (`sansLibre`) partout, sauf dans les nombres que l'application calcule
+ * elle-même (`instantane`, `conditions.prevues`) ; l'ordre des champs est gardé. @param {any} s */
+const CONDITIONS = "\u0000conditions"; // clé de travail, jamais celle d'un champ
+const sortiePartagee = (s) => {
+  const p = sansPositions(s); if (!p || typeof p !== "object" || Array.isArray(p)) return p;
+  // Les conditions (hors prévision) sont jugées avec le reste de la sortie : une position dont une moitié est dans les observations et l'autre ailleurs part.
+  const { instantane, conditions, ...reste } = p, avecC = conditions && typeof conditions === "object" && !Array.isArray(conditions), { prevues, ...obs } = avecC ? conditions : {};
+  const { [CONDITIONS]: cl, ...libre } = sansLibre({ ...reste, [CONDITIONS]: avecC ? obs : conditions });
+  const c = avecC ? { ...("prevues" in conditions ? { prevues } : {}), ...(cl ?? {}) } : cl;
+  const tout = { ...libre, ...("instantane" in p ? { instantane } : {}), ...("conditions" in p ? { conditions: c } : {}) };
+  return Object.fromEntries(Object.keys(p).filter((k) => k in tout).map((k) => [k, tout[k]]));
+};
+/** Nombres de tout un sous-arbre ; sous un nom de mesure, seulement à la précision d'une position (trois décimales ou plus). @param {any} x @param {boolean} mesure @param {Jeton[]} [l] @returns {Jeton[]} */
+const feuilles = (x, mesure, l = []) => {
+  if (Array.isArray(x)) for (const v of x) feuilles(v, mesure, l);
+  else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) feuilles(v, mesure || MESURE.test(k), l);
+  else { const j = jeton(x); if (j && (!mesure || j.dec >= 3)) l.push(j); }
+  return l;
+};
+/** Parties libres (observations, champs inconnus, entrées illisibles ; CT-117) : deux nombres qui font une position partent, même rangés dans deux objets ou
+ * deux tableaux imbriqués différents (`[[48.12345], [-4.65432]]`), ou sous des noms de mesure à la précision d'une position (`poidsA`, `poidsB`).
+ * L'enfant qui les porte part (un tableau, entier). Les séries de mesures à deux décimales (« [52.25, 61.75] ») restent. @param {any} x @param {boolean} [mesure] @returns {any} */
+const sansLibre = (x, mesure = false) => {
+  if (!x || typeof x !== "object") return x;
+  const enfants = /** @type {[string | number, any][]} */ (Array.isArray(x) ? x.map((v, i) => [i, v]) : Object.entries(x)), sous = (/** @type {string | number} */ k) => mesure || (typeof k === "string" && MESURE.test(k));
+  const l = enfants.flatMap(([k, v]) => feuilles(v, sous(k)).map((j) => ({ k, j }))), pris = new Set([...paires(l.map((e) => e.j), Infinity)].map((i) => l[i].k));
+  if (Array.isArray(x)) return pris.size ? RETIREE : x.map((v) => sansLibre(v, mesure));
+  return Object.fromEntries(enfants.filter(([k]) => !pris.has(k)).map(([k, v]) => [k, sansLibre(v, sous(k))]));
+};
 /** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur : par le nom du champ, et par une seule règle de valeurs pour le texte,
  * les tableaux et les objets (`paire`) : deux nombres qui tiennent dans une latitude et une longitude, à la précision d'une position ; plus les
  * degrés-minutes(-secondes) et « N48.123 W004.65 ». Jamais un poids ou une mesure (CT-45, CT-61, CT-62, CT-81, CT-93). @param {any} x @returns {any} */
 export const sansPositions = (x) => {
   if (Array.isArray(x)) { const n = x.map(jeton); return paires(n, Infinity).size ? RETIREE : x.map((v) => sansPositions(v)); } // un tableau qui contient une position (altitude comprise) part entier, ses deux nombres voisins ou non (P11-R3)
-  if (typeof x === "string") { const t = decode(x); return sansPrecises(sansCouples(t.replace(NMEA, RETIREE).replace(NMEA_COLLE, RETIREE).replace(DMS, RETIREE).replace(DM_PREFIXE, RETIREE).replace(DM_SANS_SIGNE, RETIREE))).replace(MOITIE, RETIREE); }
+  if (typeof x === "string") { const t = decode(x); return sansPrecises(sansCouples(sansCodes(t).replace(NMEA, RETIREE).replace(NMEA_COLLE, RETIREE).replace(DMS, RETIREE).replace(DM_PREFIXE, RETIREE).replace(DM_SANS_SIGNE, RETIREE))).replace(MOITIE, RETIREE); }
   if (!x || typeof x !== "object") return x;
   const xy = "x" in x && "y" in x; // `x` et `y` ensemble : un point ; seuls, un autre sens (CT-61)
   // Nombres d'un objet sous des noms neutres (`{ p, q }`, `{ a, b, c }`), en nombre ou en texte : deux d'entre eux qui font une position partent (CT-81, CT-93).
@@ -377,15 +406,30 @@ const sansCouples = (texte) => {
  * Précision d'une position (CT-113) : deux nombres d'au moins quatre décimales chacun (environ 10 m), sans unité après eux, qui tiennent dans une
  * latitude et une longitude, à 30 signes l'un de l'autre au plus, partent, quels que soient les mots entre eux (« 48.12345 (spot) -4.65432 »,
  * « position GPS 48.123456 sur -4.654321 », « 48.1234 − 4.5678 »). Un poids (« 2.3456 kg »), une épaisseur (« 0.2800 mm ») ou une heure restent.
- * À trois décimales séparées par des mots (« 48.123 sur le spot à -4.654 »), la règle prendrait des listes de poids : reste écrit (CT-117). @param {string} texte
+ * À trois décimales, quand l'un dépasse 10 (« 48.123 sur le spot à -4.654 », CT-117) : une liste de poids sans unité reste sous 10 kg (« 1.250 puis 2.500 »). @param {string} texte
  */
 const sansPrecises = (texte) => {
-  const n = [...texte.matchAll(NOMBRE)].map((m) => ({ s: /** @type {number} */ (m.index), e: /** @type {number} */ (m.index) + m[0].length, ...lu(m[0]) })).filter((x) => x.dec >= 4 && !UNITE.test(texte.slice(x.e)));
+  const n = [...texte.matchAll(NOMBRE)].map((m) => ({ s: /** @type {number} */ (m.index), e: /** @type {number} */ (m.index) + m[0].length, ...lu(m[0]) })).filter((x) => x.dec >= 3 && !UNITE.test(texte.slice(x.e)));
   /** @type {[number, number][]} */ const retirer = [];
   for (let k = 0; k + 1 < n.length; ) { const a = n[k], b = n[k + 1];
-    if (b.s - a.e <= 30 && !/\n/.test(texte.slice(a.e, b.s)) && paire(a, b)) { retirer.push([a.s, b.e]); k += 2; } else k++; }
+    if (b.s - a.e <= 30 && !/\n/.test(texte.slice(a.e, b.s)) && (Math.min(a.dec, b.dec) >= 4 || Math.max(Math.abs(a.v), Math.abs(b.v)) >= 10) && paire(a, b)) { retirer.push([a.s, b.e]); k += 2; } else k++; }
   return retirer.reverse().reduce((t, [s, e]) => t.slice(0, s) + RETIREE + t.slice(e), texte);
 };
+
+/** Code Plus de Google Maps (« 8CVV7GXH+2V », « 7GXH+2V Brest ») : quatre à huit signes de son alphabet, « + », puis deux ou trois ; au moins un chiffre (CT-117). */
+const PLUS_CODE = /(?<![A-Za-z0-9+])(?=[A-Z0-9+]*\d)[2-9CFGHJMPQRVWX]{4,8}\+[2-9CFGHJMPQRVWX]{2,3}(?![A-Za-z0-9])/gi;
+/** Geohash de la France métropolitaine et de ses côtes (préfixes gb, gc, u0, u1, ez, sp), précis à 1 km ou mieux (six signes et plus), avec au moins un
+ * chiffre : jamais un mot (« spectre ») ni un identifiant de l'application, qui commence par « s- » et un « m » (CT-117). */
+const GEOHASH = /(?<![A-Za-z0-9])(?:gb|gc|u0|u1|ez|sp)(?=[0-9b-hjkmnp-z]*\d)[0-9b-hjkmnp-z]{4,10}(?![A-Za-z0-9])/g;
+/** UTM (« 30U 412345 5364321 ») et Lambert (93 : « X 145678 Y 6845321 » ; II étendu) : un nombre de six chiffres (100 000 à 1 300 000) et un de sept
+ * (1 600 000 à 7 200 000), à 20 signes l'un de l'autre au plus, séparés par des signes, des espaces ou les lettres X, Y, E, N (CT-117). */
+const METRES = /(?<![\d.,])(\d{6,7})(?:[.,]\d+)?(\s*m)?((?:[\s,;/:=|()]|(?<![A-Za-zÀ-ÿ])[XYENO](?![A-Za-zÀ-ÿ])){1,20})(\d{6,7})(?:[.,]\d+)?(?![\d.,])/g;
+/** Poids ou longueur suivi d'un nombre sans unité, à trois décimales, dont l'un dépasse 10 : « 48.123 kg, -4.654 » (CT-117). « 1.250 kg, 0.800 kg » reste. */
+const APRES_UNITE = /(?<![\d.,])([-+]?\d{1,3}[.,]\d{3,})\s*(?:kg|g|cm|mm|km|m)(?![A-Za-zÀ-ÿ])\s*[,;/]?\s*([-+−]?\s?\d{1,3}[.,]\d{3,})(?![\d.,])(?!\s*(?:kg|g|cm|mm|km|m|°C|%)(?![A-Za-zÀ-ÿ]))/g;
+/** @param {string} t */
+const sansCodes = (t) => t.replace(PLUS_CODE, RETIREE).replace(GEOHASH, RETIREE)
+  .replace(METRES, (m, a, _u, _s, b) => { const [x, y] = [Number(a), Number(b)].sort((p, q) => p - q); return x >= 1e5 && x <= 1.3e6 && y >= 1.6e6 && y <= 7.2e6 && String(Math.trunc(x)).length === 6 && String(Math.trunc(y)).length === 7 ? RETIREE : m; })
+  .replace(APRES_UNITE, (m, a, b) => { const p = lu(a), q = lu(b.replace(/\s/g, "").replace("−", "-")); return Math.max(Math.abs(p.v), Math.abs(q.v)) >= 10 && paire(p, q) ? RETIREE : m; });
 
 /** Lecture d'un fichier d'export ; erreur en clair. @param {string} texte */
 export function lireExport(texte) {
