@@ -293,8 +293,6 @@ export function reprendreV2(etat, textes) {
 /** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort, où qu'elle soit dans une sortie (CT-45), ni dans le nom d'un spot personnel ou du pêcheur (contrôle de la phase 11). @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
 export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: sansCoordonnees ? sansPositions(etat.pecheur) : etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sortiePartagee(s) : s)),
   versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: sansPositions(s.nom) } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansLibre(sansPositions(etat.illisibles)) : etat.illisibles } : {}) });
-/** Sortie partagée (CT-117) : `sansPositions`, puis la règle des parties libres (`sansLibre`) partout, sauf dans les nombres que l'application calcule
- * elle-même (`instantane`, `conditions.prevues`, et les moyennes de l'entrée V2 reprise, `origineV2` ; relecture) ; l'ordre des champs est gardé. @param {any} s */
 /** Moyennes météo d'une sortie V2 BATEAU (`cond`), calculées par la V2 (même liste que `COND_KEYS` de src/bateau/offshore.js, recopiée : le bord n'importe
  * jamais le bateau, PF-20). */
 const COND_V2 = new Set(["wind", "gust", "dir", "wave", "waveDir", "period", "swell", "swellPeriod", "sst", "pressure", "dp24", "cloud", "coef", "tideH", "hour", "doy"]);
@@ -303,6 +301,8 @@ const COND_V2 = new Set(["wind", "gust", "dir", "wave", "waveDir", "period", "sw
 const tropPres = (k, c) => { const j = jeton(c[k]); if (!j || j.dec < 4) return false;
   return Object.entries(c).some(([q, v]) => { const i = q !== k && COND_V2.has(q) ? jeton(v) : null; if (!i || i.dec < 4) return false; const [a, b] = [j.v, i.v]; return (a >= 41 && a <= 52 && b >= -6 && b <= 10) || (b >= 41 && b <= 52 && a >= -6 && a <= 10); }); };
 const CONDITIONS = "\u0000conditions"; // clé de travail, jamais celle d'un champ
+/** Sortie partagée (CT-117) : `sansPositions`, puis la règle des parties libres (`sansLibre`) partout, sauf dans les nombres que l'application calcule
+ * elle-même (`instantane`, `conditions.prevues`, et les moyennes de l'entrée V2 reprise, `origineV2` ; relecture) ; l'ordre des champs est gardé. @param {any} s */
 const sortiePartagee = (s) => {
   const p = sansPositions(s); if (!p || typeof p !== "object" || Array.isArray(p)) return p;
   // Les conditions (hors prévision) sont jugées avec le reste de la sortie : une position dont une moitié est dans les observations et l'autre ailleurs part.
