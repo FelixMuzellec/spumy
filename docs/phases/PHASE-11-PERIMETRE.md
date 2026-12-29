@@ -102,7 +102,7 @@ Causes repérées (INFÉRÉ, à mesurer) : la photo du haut de Home change avec 
 | Point | Livrable | Fichier | État |
 | --- | --- | --- | --- |
 | P11-L1 | Rapport de validation BORD | `docs/rapports/v3/PHASE-11.md` (rapport en 14 parties, § 16 ; parties 4 et 10 selon PF-48) | session 4 |
-| P11-L2 | Rapport de non-régression BATEAU | `docs/rapports/v3/PHASE-11-NON-REGRESSION-BATEAU.md` : parcours V2 du mode BATEAU (`tests/e2e.mjs`), couches (`tests/layers.mjs`, le bord et le bateau ne s'importent jamais), aucun appel IGN en BATEAU (T-RTE-03), bascule Shore / Offshore (T-NAV-02), BAT-01 | session 2 |
+| P11-L2 | Rapport de non-régression BATEAU | `docs/rapports/v3/PHASE-11-NON-REGRESSION-BATEAU.md` : parcours V2 du mode BATEAU (`tests/e2e.mjs`), couches (`tests/layers.mjs`, le bord et le bateau ne s'importent jamais), aucun appel IGN en BATEAU (T-RTE-03), bascule Shore / Offshore (T-NAV-02), BAT-01 | **écrit** (session 2, 29 déc. 2026) |
 | P11-L3 | Liste des écarts BATEAU restant à traiter | `docs/rapports/v3/PHASE-11-ECARTS-BATEAU.md` : T-BAT-01 à T-BAT-12, AC-P11-01 à AC-P11-04, T-MET-01, BAT-06 à BAT-09, MET-02 (reportés en phase 12), P11-BAT-POS, espèces BATEAU | session 2 |
 
 ## Hors périmètre (décisions datées de Félix, journal)
