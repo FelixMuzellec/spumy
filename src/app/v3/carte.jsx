@@ -368,7 +368,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     const cadreC = boite.current?.parentElement, anneau = cadreC?.querySelector(`.ring[data-spot="${CSS.escape(choisi ?? "")}"]`), boiteR = boite.current?.getBoundingClientRect();
     let coupe = 0;
     if (anneau && boiteR) { const r = anneau.getBoundingClientRect(), nm = anneau.querySelector(".nm")?.getBoundingClientRect(), pied = cadreC?.querySelector(".attrib")?.getBoundingClientRect().height ?? 24;
-      coupe = Math.max(0, Math.ceil(Math.max(r.bottom, nm?.bottom ?? 0) - boiteR.top - (H(taille.h) - pied - 6))); }
+      // Jamais plus haut que sous l'en-tête : sur un écran bas (paysage, texte agrandi), la pastille ne passe pas d'un bord à l'autre (CT-92).
+      coupe = Math.max(0, Math.min(Math.ceil(Math.max(r.bottom, nm?.bottom ?? 0) - boiteR.top - (H(taille.h) - pied - 6)), Math.floor(r.top - boiteR.top - TOP))); }
     // Bulle de la Carte : sans place d'un côté ni de l'autre, la carte glisse ; la bulle ne couvre jamais le spot choisi (C-25, CT-46).
     if (!meteo && pChoisi && m && !grandTexte()) {
       const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x;
