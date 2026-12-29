@@ -195,6 +195,12 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
     !/4807|00439|48\.12|4\.65/.test(tx7) && ex7.sorties.slice(0, notes7.length).every((x) => x.notes.includes("(position retirée)")) && ex7.sorties.slice(notes7.length, notes7.length + 2).every((x) => x.conditions.observees.l === "(position retirée)") && JSON.stringify(ex7.sorties[notes7.length + 2].conditions.observees) === JSON.stringify({ q: 1, r: 2, s: 3, u: 4 }), tx7.slice(0, 1600));
   const garder7 = ["Départ 08.15, retour 11.40 ; 1.250 kg et 0.800 kg", "Cap 270, 12 nœuds, houle 1.20 m"], ex7b = J.exporter({ ...base, sorties: [...garder7.map((n, i) => ({ ...base.sorties[0], id: `g7-${i}`, notes: n })), { ...base.sorties[0], id: "g7-o", notes: "", conditions: { prevues: null, observees: { l: [3, "vent", 12, 1.2, 4] } } }] }, { sansCoordonnees: true }, T0);
   t("T-EXP-01 (P11-R3) : export partagé : heures, poids, cap et vitesse, petits nombres d'un tableau restent entiers", ex7b.sorties.slice(0, 2).every((x, i) => x.notes === garder7[i]) && JSON.stringify(ex7b.sorties[2].conditions.observees) === JSON.stringify({ l: [3, "vent", 12, 1.2, 4] }), JSON.stringify(ex7b.sorties.map((x) => [x.notes, x.conditions])));
+  // Contrôle séparé de la phase 11 (29 déc. 2026) : une coordonnée écrite dans le nom d'un spot personnel ou du pêcheur ne sort pas non plus ;
+  // l'export complet (case décochée) garde les noms tels quels.
+  const nomme = { ...base, pecheur: { ...base.pecheur, nom: "Yann 48.12345 -4.65432" }, spots: [{ id: "perso-n", nom: "Roche 48.12345 -4.65432", lat: 48.12345, lon: -4.65432 }] };
+  const ex8 = J.exporter(nomme, {}, T0), tx8 = JSON.stringify({ p: ex8.pecheur, s: ex8.spotsPersonnels }), ex8c = J.exporter(nomme, { sansCoordonnees: false }, T0);
+  t("T-EXP-01, AC-P9-02, PF-16 (contrôle de la phase 11) : export partagé : coordonnée dans le nom d'un spot personnel ou du pêcheur retirée ; export complet inchangé",
+    !/48\.12|4\.65/.test(tx8) && /^Roche /.test(ex8.spotsPersonnels[0].nom) && ex8.pecheur.id === base.pecheur.id && ex8c.spotsPersonnels[0].nom === "Roche 48.12345 -4.65432" && ex8c.pecheur.nom === "Yann 48.12345 -4.65432", tx8);
 }
 // ——— Migrations de schéma (OFF-04) ———
 {

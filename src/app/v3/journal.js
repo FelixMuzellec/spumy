@@ -290,9 +290,9 @@ export function reprendreV2(etat, textes) {
 
 // ——— Export, import, effacement (P9, P12) ———
 
-/** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort, où qu'elle soit dans une sortie (CT-45). @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
-export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sansPositions(s) : s)),
-  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: s.nom } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansPositions(etat.illisibles) : etat.illisibles } : {}) });
+/** Contenu exporté (06 § 7). `sansCoordonnees` (coché par défaut) : aucune coordonnée d'un spot personnel ne sort, où qu'elle soit dans une sortie (CT-45), ni dans le nom d'un spot personnel ou du pêcheur (contrôle de la phase 11). @param {Etat} etat @param {{ sansCoordonnees?: boolean }} o @param {number} ms */
+export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: sansCoordonnees ? sansPositions(etat.pecheur) : etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sansPositions(s) : s)),
+  versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: sansPositions(s.nom) } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansPositions(etat.illisibles) : etat.illisibles } : {}) });
 /** Copie sans aucune position (lat, lon, gps, coordonnées), à toute profondeur : par le nom du champ, et par une seule règle de valeurs pour le texte,
  * les tableaux et les objets (`paire`) : deux nombres qui tiennent dans une latitude et une longitude, à la précision d'une position ; plus les
  * degrés-minutes(-secondes) et « N48.123 W004.65 ». Jamais un poids ou une mesure (CT-45, CT-61, CT-62, CT-81, CT-93). @param {any} x @returns {any} */
