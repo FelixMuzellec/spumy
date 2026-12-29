@@ -219,6 +219,8 @@ const riche = journal([3, 2, 4, 0, 3, 2], [0, 1, 0, 0, 1, 0]);
   const v2b = { date: "2026-08-01", start: "06:00", end: "09:00", catches: [{ sp: "bar", n: 2 }], note: "deux bars", cond: { period: 8.583333333333334, swellPeriod: 11.416666666666666, sst: 18.233333333333334, tideH: 3.4166666666666665, swell: 1.2833333333333334 } };
   const ex10d = J.exporter({ ...base, sorties: [{ ...base.sorties[0], id: "v2b", mode: "BATEAU", notes: "taille 45.125 cm, 38.500", origineV2: v2b }] }, { sansCoordonnees: true }, T0).sorties[0];
   t("T-EXP-01, BAT-01 (relecture de CT-117) : export partagé : l'entrée V2 BATEAU reprise et ses conditions restent entières ; « 45.125 cm, 38.500 » reste", JSON.stringify(ex10d.origineV2) === JSON.stringify(v2b) && ex10d.notes === "taille 45.125 cm, 38.500", JSON.stringify(ex10d));
+  const v2p = J.exporter({ ...base, sorties: [{ ...base.sorties[0], id: "v2p", mode: "BATEAU", origineV2: { cond: { tideH: 48.12345, period: -4.65432, sst: 18.25 }, spot: { heureA: 48.1234, heureB: -4.6543 } } }] }, { sansCoordonnees: true }, T0).sorties[0];
+  t("T-EXP-01, PF-16 (relecture de CT-117) : export partagé : une position rangée dans l'entrée V2 reprise, sous des noms de météo ou d'heure, est retirée ; la vraie moyenne reste", !/48\.12|4\.65/.test(JSON.stringify(v2p)) && v2p.origineV2?.cond?.sst === 18.25, JSON.stringify(v2p.origineV2));
   // Contrôle séparé de la phase 11 (29 déc. 2026) : une coordonnée écrite dans le nom d'un spot personnel ou du pêcheur ne sort pas non plus ;
   // l'export complet (case décochée) garde les noms tels quels.
   const nomme = { ...base, pecheur: { ...base.pecheur, nom: "Yann 48.12345 -4.65432" }, spots: [{ id: "perso-n", nom: "Roche 48.12345 -4.65432", lat: 48.12345, lon: -4.65432 }] };

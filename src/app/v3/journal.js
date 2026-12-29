@@ -295,6 +295,13 @@ export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCH
   versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: sansPositions(s.nom) } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansLibre(sansPositions(etat.illisibles)) : etat.illisibles } : {}) });
 /** Sortie partagée (CT-117) : `sansPositions`, puis la règle des parties libres (`sansLibre`) partout, sauf dans les nombres que l'application calcule
  * elle-même (`instantane`, `conditions.prevues`, et les moyennes de l'entrée V2 reprise, `origineV2` ; relecture) ; l'ordre des champs est gardé. @param {any} s */
+/** Moyennes météo d'une sortie V2 BATEAU (`cond`), calculées par la V2 (même liste que `COND_KEYS` de src/bateau/offshore.js, recopiée : le bord n'importe
+ * jamais le bateau, PF-20). */
+const COND_V2 = new Set(["wind", "gust", "dir", "wave", "waveDir", "period", "swell", "swellPeriod", "sst", "pressure", "dp24", "cloud", "coef", "tideH", "hour", "doy"]);
+/** Deux moyennes V2 qui ressemblent à une position de la côte (latitude 41 à 52, longitude -6 à 10, quatre décimales ou plus) partent quand même : une
+ * vraie moyenne y perd au pire deux valeurs dans l'export partagé, jamais une position. @param {string} k @param {Record<string, any>} c */
+const tropPres = (k, c) => { const j = jeton(c[k]); if (!j || j.dec < 4) return false;
+  return Object.entries(c).some(([q, v]) => { const i = q !== k && COND_V2.has(q) ? jeton(v) : null; if (!i || i.dec < 4) return false; const [a, b] = [j.v, i.v]; return (a >= 41 && a <= 52 && b >= -6 && b <= 10) || (b >= 41 && b <= 52 && a >= -6 && a <= 10); }); };
 const CONDITIONS = "\u0000conditions"; // clé de travail, jamais celle d'un champ
 const sortiePartagee = (s) => {
   const p = sansPositions(s); if (!p || typeof p !== "object" || Array.isArray(p)) return p;
@@ -302,7 +309,12 @@ const sortiePartagee = (s) => {
   const { instantane, origineV2, conditions, ...reste } = p, avecC = conditions && typeof conditions === "object" && !Array.isArray(conditions), { prevues, ...obs } = avecC ? conditions : {};
   const { [CONDITIONS]: cl, ...libre } = sansLibre({ ...reste, [CONDITIONS]: avecC ? obs : conditions });
   const c = avecC ? { ...("prevues" in conditions ? { prevues } : {}), ...(cl ?? {}) } : cl;
-  const tout = { ...libre, ...("instantane" in p ? { instantane } : {}), ...("origineV2" in p ? { origineV2 } : {}), ...("conditions" in p ? { conditions: c } : {}) };
+  // Entrée V2 reprise : seules les moyennes météo que la V2 calcule elle-même (`cond`, clés connues) restent telles quelles ; le reste passe par la règle des
+  // parties libres (relecture de CT-117 : une position rangée sous `tideH` ou `heureA` ne sort pas).
+  const o2 = origineV2 && typeof origineV2 === "object" && !Array.isArray(origineV2) ? (() => { const { cond, ...r } = origineV2, connues = cond && typeof cond === "object" && !Array.isArray(cond) ? Object.fromEntries(Object.entries(cond).filter(([k, v]) => COND_V2.has(k) && typeof v === "number" && !tropPres(k, cond))) : null;
+    const autres = cond && typeof cond === "object" && !Array.isArray(cond) ? Object.fromEntries(Object.entries(cond).filter(([k]) => !(connues && k in connues))) : cond, l = sansLibre({ ...r, ...(cond !== undefined ? { [CONDITIONS]: autres } : {}) }), { [CONDITIONS]: ca, ...rr } = l;
+    return { ...rr, ...(cond !== undefined ? { cond: connues ? { ...connues, ...(ca && typeof ca === "object" ? ca : {}) } : ca } : {}) }; })() : sansLibre(origineV2);
+  const tout = { ...libre, ...("instantane" in p ? { instantane } : {}), ...("origineV2" in p ? { origineV2: o2 } : {}), ...("conditions" in p ? { conditions: c } : {}) };
   return Object.fromEntries(Object.keys(p).filter((k) => k in tout).map((k) => [k, tout[k]]));
 };
 /** Nombres de tout un sous-arbre ; sous un nom de mesure, seulement à la précision d'une position (trois décimales ou plus). @param {any} x @param {boolean} mesure @param {Jeton[]} [l] @returns {Jeton[]} */
