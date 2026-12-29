@@ -1993,13 +1993,16 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
 // faisait passer le premier écran de Home au-dessus de 500 Ko (527 Ko, T-PERF-05). La copie hors ligne (service worker) les garde déjà tous : une fois
 // installée, sans aucun geste, réseau coupé, la Carte et la Météo s'ouvrent (T-OFF-01, AC-P13-02). Téléphone et ordinateur, deux thèmes.
 for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
-  const { ctx, page } = await ouvrir(vue, { geo: true, scheme, sw: true }); await page.waitForSelector("h1", { timeout: 20000 });
+  // Permission accordée d'avance (`geoOuverture`) : la position est prise à l'ouverture, sans geste, comme le dit le point (contrôle de la phase 11 :
+  // `geo` simulait une demande refusée à l'ouverture, d'où « Refus du système » et aucune position).
+  const { ctx, page } = await ouvrir(vue, { geoOuverture: true, scheme, sw: true }); await page.waitForSelector("h1", { timeout: 20000 });
+  const auto = await page.waitForFunction(() => /automatique/.test(document.querySelector(".place6-f")?.getAttribute("aria-label") ?? ""), null, { timeout: 10000 }).then(() => true, () => false);
   const copie = await page.evaluate(async () => { const r = await Promise.race([navigator.serviceWorker.ready, new Promise((f) => setTimeout(() => f(null), 15000))]); for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((f) => setTimeout(f, 100));
     const c = (await caches.keys()).find((k) => /^spumy-v3-(?!photos)/.test(k)), l = c ? (await (await caches.open(c)).keys()).map((q) => q.url) : []; return { pret: !!r, controle: !!navigator.serviceWorker.controller, carte: l.some((u) => /ecrans\/carte-/.test(u)), meteo: l.some((u) => /ecrans\/meteo-/.test(u)) }; });
   await ctx.setOffline(true); await page.waitForTimeout(200);
   const vu = {};
   for (const h of ["carte", "meteo"]) { await page.evaluate((x) => { location.hash = x; }, h); vu[h] = await page.waitForSelector(".carte-v3 .map6", { timeout: 4000 }).then(() => true, () => false); await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(200); }
-  t(`P11-POS-a, T-OFF-01, AC-P13-02 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : ouverture sans aucun geste : la copie hors ligne garde la Carte et la Météo ; réseau coupé, elles s'ouvrent`, copie.controle && copie.carte && copie.meteo && vu.carte && vu.meteo, JSON.stringify({ copie, vu }));
+  t(`P11-POS-a, T-OFF-01, AC-P13-02 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : ouverture sans aucun geste : la copie hors ligne garde la Carte et la Météo ; réseau coupé, elles s'ouvrent`, auto && copie.controle && copie.carte && copie.meteo && vu.carte && vu.meteo, JSON.stringify({ auto, copie, vu }));
   if (CAP) await page.screenshot({ path: path.join(CAP, `pos-a-${vue.width}-${scheme}.png`) });
   await ctx.close();
 }
