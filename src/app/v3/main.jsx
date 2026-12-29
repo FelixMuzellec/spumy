@@ -14,7 +14,7 @@ import { cleCache, etatPosition, positionAppareil, positionManuelle } from "../.
 import * as A from "../presentation/index.js";
 import { journeeAffichable, journeeBord, preparerParTranches, vigilanceFigee } from "./journee.js";
 import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
-import { PHOTOS, brandSrc } from "./base.jsx";
+import { PHOTOS, brandSrc, garderPhotoCoquille } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barriere } from "./barriere.jsx";
@@ -550,4 +550,5 @@ function App() {
 }
 
 const el = document.getElementById("app");
+garderPhotoCoquille(el); // CT-109 : la photo du haut de la coquille n'est jamais redemandée
 if (el) createRoot(el).render(<Barriere cle="app" revenir={() => { history.replaceState(null, "", "#home"); location.reload(); }}><App /></Barriere>);
