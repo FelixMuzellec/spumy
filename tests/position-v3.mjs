@@ -33,7 +33,7 @@ const browser = await chromium.launch();
 const LAT = 48.3904, LON = -4.4861;
 /**
  * @param {{ width: number, height: number }} vue
- * @param {{ scheme: "light" | "dark", reelle?: boolean, accordee?: boolean, simule?: { etat: string, erreur?: number } | null, stock?: Record<string, string> }} o
+ * @param {{ scheme: "light" | "dark", reelle?: boolean, accordee?: boolean, simule?: { etat: string, erreur?: number, delai?: number } | null, stock?: Record<string, string> }} o
  */
 async function ouvrir(vue, o) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme, ...(o.accordee ? { permissions: ["geolocation"] } : {}), geolocation: { latitude: LAT, longitude: LON, accuracy: 25 } });
@@ -53,7 +53,7 @@ async function ouvrir(vue, o) {
     g.getCurrentPosition = (ok, ko, opt) => {
       w.__demandes++;
       if (!simule) return vrai(ok, ko, opt);
-      setTimeout(() => (simule.erreur ? ko?.({ code: simule.erreur, message: "simulé" }) : ok({ coords: { latitude: LAT, longitude: LON, accuracy: 25 }, timestamp: Date.now() })), 50);
+      setTimeout(() => (simule.erreur ? ko?.({ code: simule.erreur, message: "simulé" }) : ok({ coords: { latitude: LAT, longitude: LON, accuracy: 25 }, timestamp: Date.now() })), simule.delai ?? 50);
     };
     if (simule) navigator.permissions.query = async () => /** @type {any} */ ({ state: simule.etat, onchange: null, addEventListener() {}, removeEventListener() {} });
   }, { simule: o.simule ?? null, stock: o.stock ?? null, LAT, LON });
@@ -113,6 +113,18 @@ for (const [nomVue, vue] of VUES) for (const scheme of /** @type {const} */ (["l
     await page.reload(); await page.waitForSelector("h1"); await page.waitForTimeout(400);
     t(`T-POS-01 : mode Manuelle respecté à l'ouverture suivante, position reprise sans demande (${cas})`, /48,300 ; -4,500, manuelle|manuelle/.test(await etiquette(page)) && await demandes(page) === 0 && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")) === "manuel", await etiquette(page));
     t(`T-POS-02 : aucune requête hors météo et IGN, aucune erreur (${cas})`, tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+    await ctx.close();
+  }
+  // b bis. Relecture de CT-114 : un lieu choisi à la main pendant que la fenêtre du système est ouverte reste en mode Manuelle quand la permission
+  // est accordée ensuite (décision du 27 déc. 2026 : « Manuelle » ne lit jamais le téléphone d'office).
+  {
+    const { ctx, page, erreurs } = await ouvrir(vue, { scheme, simule: { etat: "prompt", delai: 4000 } });
+    await page.click(".place6-f"); await page.waitForSelector('[role="dialog"]');
+    await page.fill('[role="dialog"] input', "48.30, -4.50", { timeout: 4000 }).catch(() => null); await page.click('[role="dialog"] button:has-text("Utiliser cette position")', { timeout: 4000 }).catch(() => null);
+    await page.waitForFunction(() => /** @type {any} */ (window).__demandes >= 1, null, { timeout: 4000 }).catch(() => null); await page.waitForTimeout(4500);
+    const avant = await page.evaluate(() => localStorage.getItem("spumy:v3:mode-position")), lu = await etiquette(page);
+    await page.reload(); await page.waitForSelector("h1"); await page.waitForTimeout(600);
+    t(`T-POS-01, CT-114 (relecture) : lieu choisi à la main pendant la demande du système, puis accordée : mode Manuelle gardé, rien redemandé à l'ouverture suivante (${cas})`, avant === "manuel" && /manuelle/.test(lu) && /manuelle/.test(await etiquette(page)) && await demandes(page) === 0 && erreurs.length === 0, `${avant} · ${lu} · ${await etiquette(page)} · ${await demandes(page)} · ${erreurs.join(" | ")}`);
     await ctx.close();
   }
 

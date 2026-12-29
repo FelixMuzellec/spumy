@@ -434,7 +434,8 @@ function App() {
     lirePositionAppareil(navigator.geolocation, (p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
       // Accordée à la demande de l'ouverture, même « une seule fois » : mode Automatique, redemandée à chaque ouverture (Félix, 29 déc. 2026, 11 h 03, CT-114).
-      if (ouverture === "ouverture") setModePos("auto");
+      // Sauf si « Manuelle » a été choisi pendant que la fenêtre du système était ouverte : ce choix reste (décision du 27 déc. ; relecture de CT-114).
+      if (ouverture === "ouverture" && lireModePosition() !== "manuel") setModePos("auto");
       setAttente(false); setPermission("granted"); if (P) setPos((x) => (seul && x ? x : P)); if (!seul) setFeuille(false);
     }, (p) => { // position plus précise reçue ensuite : remplace seulement une position du téléphone encore affichée
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
