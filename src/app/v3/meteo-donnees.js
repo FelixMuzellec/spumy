@@ -85,6 +85,16 @@ export function couleurVent(kn) {
 /** Dégradé de la légende : les mêmes teintes que la nappe, de 0 à 42 nœuds. */
 export const DEGRADE = `linear-gradient(90deg, ${TEINTES.map(([k, c]) => `rgb(${c.join(",")}) ${Math.round((k / 42) * 100)}%`).join(", ")})`;
 
+/**
+ * Spots autour desquels l'avertissement de vent fort est lu : ceux que la carte montre d'office (1 h de route ou moins, « Non recommandés »
+ * compris). Pendant la préparation de la journée (`journee` nul, position connue), tous les spots du catalogue : l'avertissement n'attend pas le
+ * calcul, il peut en dire plus, jamais moins (CT-118). Sans position, aucun.
+ * @param {any} journee @param {any} pos @param {{ spot: any }[]} spots @returns {{ lat: number, lon: number }[]}
+ */
+export function lieuxDuVent(journee, pos, spots) {
+  if (journee) return [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes];
+  return pos ? spots.map((s) => s.spot).filter((x) => typeof x?.lat === "number" && typeof x?.lon === "number") : [];
+}
 /** Séries des nœuds de la grille qui entourent chaque lieu (à un pas au plus, en latitude et en longitude), sans doublon.
  * @param {any} g @param {Record<string, any>} parId @param {{ lat: number, lon: number }[]} lieux */
 export function autourDesSpots(g, parId, lieux) {

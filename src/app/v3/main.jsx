@@ -508,7 +508,7 @@ function App() {
   // Météo : l'élément est gardé tant que rien de ce qu'il lit ne change ; un temps de route reçu (la journée affichée restant celle préparée) ne la fait
   // pas refaire (T-PERF-04). Liste complète de ce qu'il lit : ci-dessous.
   const ecranMeteo = useMemo(() => (page !== "meteo" ? null : <Meteo journee={journee} meteo={meteo} pos={pos} enLigne={enLigne} maintenant={maintenant} jour={jour} setJour={setJour} rang={rang} setRang={setRang} heure={heure} setHeure={setHeure}
-    aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={<Champ pos={posVue} ouvrirPosition={() => setFeuille(true)} />} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant, jourNote)} />),
+    aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={<Champ pos={posVue} ouvrirPosition={() => setFeuille(true)} />} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant, jourNote)} vigilance={vigilance} />),
     [page, journee, meteo, pos, enLigne, maintenant, jour, rang, heure, aller, cibleDe, posVue, surVue, donnees, connaissances, vigilance, jourNote]); // eslint-disable-line react-hooks/exhaustive-deps -- les autres sont des fonctions d'état, stables
   // Lieux proposés au Journal : les spots proches dans l'ordre du classement, puis les autres par nom.
   const proposes = tous.filter((v) => v.groupe !== "exclu"), dedans = new Set(proposes.map((v) => v.id));

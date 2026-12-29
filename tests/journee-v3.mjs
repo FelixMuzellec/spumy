@@ -13,6 +13,7 @@ import * as A from "../src/app/presentation/index.js";
 import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeAffichable, journeeBord, phrase, preparerParTranches, ligneDangerGroupe, prochainCreneau, raisonRang, vigilanceFigee } from "../src/app/v3/journee.js";
 import { raisonAVerifier } from "../src/app/presentation/index.js";
 import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
+import { lieuxDuVent } from "../src/app/v3/meteo-donnees.js";
 import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
 import { entreesFiche } from "../src/bord/v3/fiche.js";
 import { securite } from "../src/bord/v3/securite.js";
@@ -321,6 +322,15 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   t("CT-112 : sans erreur, la journée préparée par tranches est celle du moteur, publiée une fois", bon.erreurs.length === 0 && bon.publie.length === 1 && bon.finis === 1 && JSON.stringify(bon.publie[0].top.map((/** @type {any} */ v) => v.id)) === JSON.stringify(journeeBord(e).top.map((v) => v.id)));
   const main = fs.readFileSync(path.join(racine, "src/app/v3/main.jsx"), "utf8");
   t("CT-111, CT-112 : l'application s'en sert (journée affichée par journeeAffichable ; préparation par preparerParTranches, erreur rendue à la barrière)", /const journee = journeeAffichable\(preparee, entrees, pos\)/.test(main) && /preparerParTranches\(\{/.test(main) && /if \(echecMoteur\) throw echecMoteur\.e/.test(main) && !/catch \(e\) \{ prepEnCours\.current = false; throw e; \}/.test(main));
+}
+
+// CT-118 : sur la Météo, pendant la préparation de la journée, l'avertissement de vent fort est lu autour de tous les spots (jamais aucun) ;
+// CT-119 : une vigilance reçue refait le calcul du danger à l'heure affichée.
+{
+  const liste = spots.map((spot) => ({ spot })), prets = lieuxDuVent(J, BREST, liste), enCours = lieuxDuVent(null, BREST, liste);
+  t("CT-118, MET-03 : Météo, journée en préparation : l'avertissement de vent fort est lu autour de chaque spot du catalogue ; sans position, aucun ; journée prête : les spots qu'elle montre", enCours.length === spots.length && lieuxDuVent(null, null, liste).length === 0 && prets.length === J.top.length + J.documentes.length + J.aVerifier.length + J.nonRecommandes.length && prets.length > 0);
+  const meteoJsx = fs.readFileSync(path.join(racine, "src/app/v3/meteo.jsx"), "utf8"), mainJsx = fs.readFileSync(path.join(racine, "src/app/v3/main.jsx"), "utf8");
+  t("CT-118, CT-119 : la Météo s'en sert, et le danger à l'heure affichée dépend de la vigilance reçue", /const proches0 = lieuxDuVent\(journee, pos, spots\)/.test(meteoJsx) && /\[vues, spots, registre, meteo, ms, jourISO, h, maintenant, vigilance\]\)/.test(meteoJsx) && mainJsx.includes("vigilanceDe(vigilance, v, maintenant, jourNote)} vigilance={vigilance}"));
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);

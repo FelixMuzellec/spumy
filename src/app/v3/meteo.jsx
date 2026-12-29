@@ -16,7 +16,7 @@ import { mareeDuJour } from "./fiche-donnees.js";
 import { securiteHeure } from "../../bord/v3/index.js";
 import { Icon } from "./icones.jsx";
 import { jourPlus, midi } from "./jours.js";
-import { autourDesSpots, avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, sansEffet } from "./meteo-donnees.js";
+import { autourDesSpots, lieuxDuVent, avertissement, champ, ciel, conditions, couvre, explication, grille, heuresDuJour, jourHeure, mareeA, sansEffet } from "./meteo-donnees.js";
 import { CoucheVent } from "./vent.jsx";
 import { Effet, Niveau, Regle } from "./regle.jsx";
 
@@ -223,7 +223,7 @@ function securiteGardee(spot, o) {
  * Onglet Météo. @param {any} p jour : « aujourdhui », « demain » ou « semaine » ; rang : jour de la semaine choisi (0 à 6) ;
  * heure : heure de Paris choisie (null : l'heure en cours), gardée d'un jour et d'un onglet à l'autre (MET-01).
  */
-export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour, rang, setRang, heure, setHeure, aller, ouvrirPosition, cibleDe, Champ, surVue, spots, registre, connaissances: K, vigilancePour }) {
+export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour, rang, setRang, heure, setHeure, aller, ouvrirPosition, cibleDe, Champ, surVue, spots, registre, connaissances: K, vigilancePour, vigilance = null }) {
   const { vent, surCadre: demanderVent } = useVent({ enLigne, maintenant });
   // Zone affichée, pour l'avertissement de vent fort (Félix, 26 déc. 2026 : il disparaît quand la zone et les spots affichés ne sont pas concernés).
   const [cadreVu, setCadreVu] = useState(/** @type {{ sud: number, nord: number, ouest: number, est: number } | null} */ (null));
@@ -238,7 +238,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   const points = vent ? Object.values(vent.parId).filter(Boolean) : [];
   // Avertissement de vent fort : lu seulement aux nœuds de la grille qui entourent les spots montrés dans la zone affichée (ceux à 1 h de
   // route ou moins, « Non recommandés » compris) ; sans position, ou sans spot dans la vue, aucun avertissement. La sécurité de chaque spot reste dite par sa pastille (« ! »).
-  const proches0 = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []; // ceux que la carte montre d'office
+  const proches0 = lieuxDuVent(journee, pos, spots); // ceux que la carte montre d'office ; pendant la préparation, tout le catalogue (CT-118)
   const concernes = vent && cadreVu ? autourDesSpots(vent.g, vent.parId, proches0.filter((v) => v.lat >= cadreVu.sud && v.lat <= cadreVu.nord && v.lon >= cadreVu.ouest && v.lon <= cadreVu.est)) : [];
   const auVent = (/** @type {"vent" | "rafales"} */ k) => concernes.map((p) => { const i = p.t.indexOf(ms / 1000); return i >= 0 ? p[k][i] : null; });
   const alerte = avertissement(auVent("vent"), auVent("rafales"));
@@ -259,7 +259,7 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
   // Danger à l'heure affichée (vent, houle, marée) : la pastille le dit par « ! », sa note reste celle du meilleur créneau (CT-51).
   const danger = useMemo(() => { const ids = new Set(), raisons = /** @type {Map<string, string>} */ (new Map()), lus = new Map(spots.map((/** @type {any} */ s) => [s.spot.id, s.spot]));
     for (const v of registre ? vues : []) { const serie = meteo?.series?.[v.id], spot = lus.get(v.id); if (!serie || !spot) continue; const S = securiteGardee(spot, { ms, dateISO: jourISO, heure: h, registre, serie, maintenantMs: maintenant, vigilance: vigilancePour(v) }); if (S.signe && (S.etat === "DANGER" || S.etat === "BLOCKED")) { ids.add(v.id); const r = S.raisons.find((/** @type {any} */ x) => x.etat === S.etat); if (r) raisons.set(v.id, A.raisonAVerifier(r.texte)); } }
-    return { ids, raisons, heure: `${deux(h)}:00` }; }, [vues, spots, registre, meteo, ms, jourISO, h, maintenant]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { ids, raisons, heure: `${deux(h)}:00` }; }, [vues, spots, registre, meteo, ms, jourISO, h, maintenant, vigilance]); // eslint-disable-line react-hooks/exhaustive-deps -- `vigilancePour` change à chaque affichage ; `vigilance` (l'objet reçu) le remplace : une vigilance reçue refait le calcul (CT-119)
   const pres = useMemo(() => { if (!pos || !vues.length) return null; let b = null; for (const v of vues) { if (!meteo?.series?.[v.id]) continue; const d = km(pos, v); if (!b || d < b.d) b = { v, d }; } return b; }, [pos, vues, meteo]);
   const versPourquoi = () => { const e = document.getElementById("h-meteo"); e?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); e?.focus({ preventScroll: true }); };
   const couche = (/** @type {any} */ p) => <CoucheVent m={p.m} w={p.w} h={p.h} cle={p.vue} ox={p.ox} oy={p.oy} champ={f} />;
