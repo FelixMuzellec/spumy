@@ -1689,6 +1689,15 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   t(`CT-107 Carte 320 × 568, thème ${scheme === "light" ? "clair" : "foncé"} : bulle ouverte, l'étiquette du spot choisi n'est jamais coupée par la bulle`, vus >= 1 && coupes.length === 0, JSON.stringify({ vus, coupes })); await ctx.close();
 }
 
+// Carte au départ, téléphone (390 et 320 px), deux thèmes : « Tous » compte chaque spot à 1 h de route ou moins, même ceux arrivés après le premier
+// cadrage (journée préparée par tranches, temps de route reçus ensuite) ; aucun n'est laissé sous les boutons (CT-120 ; CT-28).
+for (const [scheme, vue] of /** @type {[string, { width: number, height: number }][]} */ ([["light", { width: 390, height: 844 }], ["dark", { width: 390, height: 844 }], ["light", { width: 320, height: 568 }], ["dark", { width: 320, height: 568 }]])) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 });
+  await page.waitForFunction(() => /^\d+ spots à 1 h/.test(document.querySelector(".carte-pied")?.textContent ?? ""), null, { timeout: 20000 }); await page.waitForTimeout(2500);
+  const r = await page.evaluate(() => ({ tous: Number(document.querySelector(".chip6 b")?.textContent), proches: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied")?.textContent ?? "")?.[1]) }));
+  t(`CT-120 Carte au départ ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : « Tous » compte chaque spot à 1 h de route ou moins`, r.proches > 0 && r.tous === r.proches, JSON.stringify(r)); await ctx.close();
+}
+
 // Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille calée sous la barre
 // d'onglets (CT-97). Le paysage d'un téléphone garde la bande libre (CT-92, registre du 24 déc.).
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
