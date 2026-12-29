@@ -16,7 +16,7 @@
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
 | 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 fusionnée dans `main` le 26 déc. 2026 (publication de la V3 de la phase 10) | `docs/rapports/v3/PHASE-10.md` |
-| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **Étape : clôture, registres à refaire** (session 7 du 29 déc. 2026 : non prête ; session de clôture bis le 29 déc. à 23 h 51)) | `docs/phases/PHASE-11-PERIMETRE.md` |
+| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **Étape : clôture arrêtée, Home trop lente ici** (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/phases/PHASE-11-PERIMETRE.md` |
 | 12 à 15 | NOT STARTED ; jamais de phase 12 sans son propre jeton | — |
 
 ## Checkpoint
@@ -51,12 +51,14 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 - **Session 7 (29 déc. 2026, 18 h 51, clôture, non prête)** : « Mise à jour… » de la Carte et de la Météo sous l'en-tête (`1d9316a`), puis toucher laissé aux pastilles et 16 px en plein soleil (relecture séparée, `d31ecea`), essais 10/10, 2/10 sans. Registres exécutés une fois (`d7b1005`), **rouges ici** : `perf-v3` Home 2 512 ms (2 532 ms aussi sur `fcf4cdf`, avant toute correction : machine plus lente) et T-AFF-09 (vert seul, 25/25). CI sur `d7b1005` (run 52603523051) : `bord-v3` 619/619 aux deux dates, `perf-v3` 56/56 (Home 2 452 ms), `position` 76/76, `recette` 44/44, `acces` 127/127 ; seul `statique` rouge (registres). Brouillon du rapport : `docs/rapports/v3/PHASE-11-BROUILLON.md` (veille du 29 déc. faite). Détail : historique (« Phase 11, session 7 »).
 
+- **Session de clôture bis (29 déc. 2026, 23 h 51, arrêtée à l'étape 1)** : `npm run -s environnement` prêt (machine au repos, démarrée depuis moins d'une minute) ; `node tests/perf-v3.mjs` seul sur `10d8df6` : **rouge, 54/56**, code de sortie 1 : T-PERF-01 Home LCP 2 540 ms (objectif 2 500, élément IMG) et T-PERF-04 blocage au premier écran 227 ms (objectif 200) ; autres écrans verts (Carte 3 720 ms, Météo 3 836 ms, sous l'objectif de 4 s ; Fiche 1 936 ms ; Journal 1 956 ms). Seuils non touchés. Registres, CI, captures, rapport et proposition **non faits** (consigne : s'arrêter). Félix interrogé (message court), rien de planifié.
+
 ## Prochaine action
 
-Session de clôture bis (29 déc. 2026, 23 h 51, planifiée à la demande de Félix) : 1) `npm run -s environnement`, puis `node tests/perf-v3.mjs` seul, machine au repos : si Home dépasse encore 2,5 s ici, s'arrêter et écrire à Félix (seuil jamais relâché sans lui) ; 2) une seule fois : `node scripts/ecarts.mjs --phase 10 --executer`, puis `--phase 11 --executer` (40 min chacun ; attendu 76 sur 82 et 1 sur 1, 168 critères verts) ; `node tests/pare-feux.mjs` seul vert ; 3) CI sur le dernier commit ; 4) captures à heure fixée, clair et foncé, envoyées à Félix ; 5) `PHASE-11-BROUILLON.md` complété et renommé `PHASE-11.md` ; 6) proposition en brouillon vers `main` ; 7) message court à Félix.
+Attendre la réponse de Félix au message du 29 déc. 2026 (session de clôture bis, arrêtée à l'étape 1 : Home 2 540 ms et blocage 227 ms ici). Selon son choix : alléger le premier écran de Home (image du haut et travail au démarrage) dans une session de construction, puis refaire la clôture (étapes 1 à 7 de la session bis) ; ou toute autre voie qu'il nommera. Jamais de seuil relâché sans sa décision.
 Questions à Félix, une à la fois : CT-114 tranchée et construite ; Home vide pendant le calcul tranchée (29 déc. 2026, 15 h 10) et construite ; puis P11-Q1 à P11-Q3, non bloquantes.
 
-**Sessions restantes** : 1, planifiée le 29 déc. 2026 à 23 h 51 (Félix, vers 22 h : « Oui », à la proposition d'une session cette nuit à 23 h 51) ; pas une de plus sans lui écrire.
+**Sessions restantes** : 0 (la session de clôture bis du 29 déc. 2026, 23 h 51, a eu lieu, arrêtée à l'étape 1) ; aucune planifiée ; pas une de plus sans lui écrire.
 
 - **Environnement** : `npm run -s environnement` en tête de session. Suites lourdes une à la fois (2 cœurs). `tests/contrat-ign.mjs` échoue ici (réseau) ; la CI le mesure.
 
