@@ -186,10 +186,11 @@ export function journeeBord(o) {
 
 /**
  * Journée que les écrans peuvent montrer pendant qu'une autre se prépare (CT-111, PF-07, PF-02). La journée préparée avec des entrées plus
- * anciennes ne reste à l'écran que si rien de ce qui touche la sécurité ou l'âge des chiffres n'a changé : même jour, même registre, même
- * position, même vigilance reçue, et aucune série météo remplacée (une série nouvelle, pour un spot qui n'en avait pas, est permise : ce spot
- * était « météo non arrivée », jamais au vert). Le temps de route, l'heure et les ajustements peuvent changer : seul le rang en dépend, et la
- * préparation le remet à jour. Sinon : `null`, l'écran dit « calcul en cours ».
+ * anciennes ne reste à l'écran que si rien de ce qui touche la sécurité ou l'âge des chiffres n'a changé : même jour, même heure de calcul (l'âge
+ * de la prévision, de la mer et de la vigilance en dépend : relecture de CT-111), même registre, même position, même vigilance reçue, et aucune
+ * série météo remplacée (une série nouvelle, pour un spot qui n'en avait pas, est permise : ce spot était « météo non arrivée », jamais au vert).
+ * Le temps de route et les ajustements peuvent changer : seul le rang en dépend, et la préparation le remet à jour. Sinon : `null`, l'écran dit
+ * « calcul en cours ».
  * @param {{ e: Parameters<typeof journeeBord>[0], pos: any, j: ReturnType<typeof journeeBord> } | null} preparee
  * @param {Parameters<typeof journeeBord>[0] | null} entrees @param {any} pos
  */
@@ -197,7 +198,7 @@ export function journeeAffichable(preparee, entrees, pos) {
   if (!entrees || !preparee) return null;
   const a = preparee.e;
   if (a === entrees) return preparee.j;
-  if (preparee.pos !== pos || a.dateISO !== entrees.dateISO || a.joursAvant !== entrees.joursAvant || (a.depuisMs == null) !== (entrees.depuisMs == null) || a.registre !== entrees.registre) return null;
+  if (preparee.pos !== pos || a.maintenantMs !== entrees.maintenantMs || a.dateISO !== entrees.dateISO || a.joursAvant !== entrees.joursAvant || (a.depuisMs == null) !== (entrees.depuisMs == null) || a.registre !== entrees.registre) return null;
   if (!a.garde || !entrees.garde || a.garde.vigilance !== entrees.garde.vigilance) return null;
   if (a.series !== entrees.series) for (const id of Object.keys(a.series ?? {})) if ((a.series[id] ?? null) !== (entrees.series?.[id] ?? null)) return null;
   return preparee.j;

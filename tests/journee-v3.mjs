@@ -277,7 +277,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const trajets = Object.fromEntries(spots.map((s) => [s.id, trajetDe({ id: s.id, poste: { lat: s.lat, lon: s.lon } }, BREST)]));
   const calme = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s)])), vigVerte = { lue: true, couleur: "verte" };
   const ent = (/** @type {any} */ o = {}) => { const v = o.vig ?? vigVerte; return /** @type {any} */ ({ spots, dateISO: DATE, joursAvant: 0, registre, series: calme, trajets, maintenantMs: N, vigilance: v, depuisMs: null, garde: { vigilance: v }, ...o }); };
-  const etats = (/** @type {any} */ j) => new Map([...j.top, ...j.documentes, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus].map((v) => [v.id, `${v.groupe}|${v.securite.libelle}|${v.securite.alerte}`]));
+  const etats = (/** @type {any} */ j) => new Map([...j.top, ...j.documentes, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus].map((v) => [v.id, JSON.stringify([v.groupe, v.securite, v.raisons, v.rappelVigilance ?? null, v.creneaux.map((/** @type {any} */ c) => [c.ev.securite.etat, c.ev.securite.raisons])])]));
   const POS = { lat: BREST.lat, lon: BREST.lon }, e0 = ent(), prep = { e: e0, pos: POS, j: journeeBord(e0) };
   const tempete = { ...calme }; for (const s of spots.slice(0, 40)) tempete[s.id] = serieCalme(s, 18, 26, 3.5);
   const sans = { ...calme }; for (const s of spots.slice(0, 10)) delete sans[s.id];
@@ -285,7 +285,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const cas = /** @type {[string, any, any, boolean][]} */ ([
     ["mêmes entrées", prep, e0, true],
     ["temps de route reçu (nouvel objet), rien d'autre", prep, ent({ trajets: { ...trajets } }), true],
-    ["heure suivante (rafraîchissement des 5 minutes)", prep, ent({ maintenantMs: N + 5 * 6e4 }), true],
+    ["heure suivante (rafraîchissement des 5 minutes : l'âge des données en dépend)", prep, ent({ maintenantMs: N + 5 * 6e4 }), false],
     ["météo d'un spot qui n'en avait pas", prepSans, ent({ series: { ...sans, [spots[0].id]: calme[spots[0].id] } }), true],
     ["vigilance orange reçue", prep, ent({ vig: { lue: true, couleur: "orange" } }), false],
     ["vigilance relue (nouvel objet, même couleur)", prep, ent({ vig: { lue: true, couleur: "verte" } }), false],
