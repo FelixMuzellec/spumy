@@ -1091,6 +1091,8 @@ for (const px of [40, 80]) {
 {
   let coupe = true; const { ctx, page, compte } = await ouvrir({ width: 390, height: 844 }, { geo: true, panne: (k) => (coupe && k !== "fond" ? "coupe" : null) });
   await geolocaliser(page); await page.waitForFunction(() => /Météo : indisponible/.test(document.body?.innerText ?? ""), null, { timeout: 25000 });
+  // La journée est préparée par tranches, hors de l'affichage (T-PERF-04, phase 11) : ses cartes suivent l'état de la météo de quelques millisecondes.
+  await page.waitForSelector("article.rc", { timeout: 10000 });
   const avant = await texte(page); coupe = false; await ctx.setOffline(true); await page.waitForTimeout(200); await ctx.setOffline(false);
   const ok = await page.waitForFunction(() => /Météo : Open-Meteo \(AROME\)/.test(document.body?.innerText ?? "") && /(^|[^~\d])20 min jusqu'au poste|(^|[^~\d])20 min(?! jusqu)/m.test(document.querySelector("article.rc")?.innerText ?? ""), null, { timeout: 15000 }).then(() => true).catch(() => false);
   t("AC-P13-01, AC-P13-02 : au retour du réseau, la météo et les temps de route sont relus (CT-08)", /estimation/.test(avant) && ok, `${JSON.stringify(compte)} ${(await texte(page)).match(/Météo :[^\n]*/)?.[0]}`);
@@ -1243,7 +1245,9 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   const copie = await page.evaluate(async () => { const r = await Promise.race([navigator.serviceWorker.ready, new Promise((f) => setTimeout(() => f(null), 15000))]); if (!r) return { portee: "jamais installé", controle: false, n: 0, fiches: false }; for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((f) => setTimeout(f, 100)); const k = (await caches.keys()).find((x) => x.startsWith("spumy-v3-") && x !== "spumy-v3-photos"), l = k ? (await (await caches.open(k)).keys()).map((q) => new URL(q.url).pathname) : []; return { portee: new URL(r.scope).pathname, controle: !!navigator.serviceWorker.controller, k, n: l.length, fiches: l.some((x) => x.endsWith("/fiches.json")) }; });
   t("OFF-01 : service worker propre à la V3, versionné, à sa seule portée ; fiches et marées copiées (CT-05)", copie.portee === "/bord-v3/" && copie.controle && copie.n > 25 && copie.fiches, JSON.stringify(copie));
   await page.waitForTimeout(500); coupe = true; await ctx.setOffline(true); server.closeAllConnections?.();
-  await page.goto(BASE, { timeout: 15000 }).catch(() => null); const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
+  // Titre attendu, pas le premier titre venu : la position reprise et la journée, préparée par tranches (phase 11), suivent de quelques instants.
+  await page.goto(BASE, { timeout: 15000 }).catch(() => null); await page.waitForFunction(() => /Choisis ta position|autour de ta position|spot/i.test(document.querySelector("h1")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => null);
+  const titre = await page.waitForSelector("h1", { timeout: 8000 }).then((e) => e.textContent()).catch(() => "");
   // Permission accordée : la position du téléphone est reprise à l'ouverture (P11-POS) ; sinon, la V3 la demande.
   t("OFF-01 : rechargée sans réseau, la V3 s'ouvre (CT-05)", /Choisis ta position|autour de ta position|spot/i.test(titre), titre);
   await geolocaliser(page).catch(() => null); await page.waitForSelector("article.rc", { timeout: 20000 }).catch(() => null); const tx = await texte(page);
@@ -1757,6 +1761,18 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
     t(`CT-95, CT-92 390 × 844, thème ${th} : bandeau de vent fort en haut de la Météo, bulle complète par temps calme (inchangés sur un écran assez grand)`, meteo.haut && !meteo.bas && !!bulle && bulle.km && bulle.sortie && !bulle.courte && !erreurs.length, JSON.stringify({ meteo, bulle }) + erreurs.join());
     await x.ctx.close();
   }
+}
+
+// P11-POS-a : position prise à l'ouverture, aucun geste. Home affichée avec sa journée, les autres écrans sont lus d'avance une seconde plus tard (main.jsx),
+// sans attendre 5 s de repos : le réseau coupé 1,4 s après, la Carte et la Météo s'ouvrent quand même (T-OFF-01, AC-P13-02). Téléphone et ordinateur, deux thèmes.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, scheme }); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(1400);
+  await ctx.setOffline(true); await page.waitForTimeout(200);
+  const vu = {};
+  for (const [h, sel] of [["carte", ".carte-v3 .map6"], ["meteo", ".carte-v3 .map6"]]) { await page.evaluate((x) => { location.hash = x; }, h); vu[h] = await page.waitForSelector(sel, { timeout: 4000 }).then(() => true, () => false); await page.evaluate(() => { location.hash = "home"; }); await page.waitForTimeout(200); }
+  t(`P11-POS-a, T-OFF-01, AC-P13-02 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : position prise à l'ouverture, sans geste, réseau coupé 1,4 s après la journée : Carte et Météo s'ouvrent`, vu.carte && vu.meteo, JSON.stringify(vu));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `pos-a-${vue.width}-${scheme}.png`) });
+  await ctx.close();
 }
 
 await browser.close();
