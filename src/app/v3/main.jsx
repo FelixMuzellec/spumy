@@ -12,7 +12,7 @@ import { VALIDITE_MS, lireArchive } from "../../core/meteo/openmeteo.js";
 import { lireVigilance, vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
 import { cleCache, etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
-import { evaluerSpot, journeeBord, vigilanceFigee } from "./journee.js";
+import { journeeAffichable, journeeBord, preparerParTranches, vigilanceFigee } from "./journee.js";
 import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
 import { PHOTOS, brandSrc } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
@@ -363,24 +363,17 @@ function App() {
   // Une seule préparation à la fois : des entrées nouvelles (un temps de route reçu) la font reprendre au début, sans l'abandonner ; les spots déjà
   // évalués avec les mêmes entrées sont repris de la mémoire (evaluerSpot), seuls les autres sont recalculés.
   const cible = useRef(/** @type {{ e: Parameters<typeof journeeBord>[0], pos: any } | null} */ (null)), prepEnCours = useRef(false);
+  // Erreur du moteur pendant la préparation : la journée est retirée et l'erreur rendue à la barrière (CT-112), jamais perdue dans un minuteur.
+  const [echecMoteur, setEchecMoteur] = useState(/** @type {{ e: unknown } | null} */ (null));
   useEffect(() => {
     cible.current = entrees ? { e: entrees, pos } : null;
     if (!entrees || prepEnCours.current) return;
     prepEnCours.current = true;
-    let c = /** @type {{ e: Parameters<typeof journeeBord>[0], pos: any }} */ (cible.current), i = 0;
-    const tranche = () => {
-      if (cible.current !== c) { if (!cible.current) { prepEnCours.current = false; return; } c = cible.current; i = 0; }
-      const fin = performance.now() + 12; try { while (i < c.e.spots.length && performance.now() < fin) { evaluerSpot(c.e.spots[i], c.e); i++; } } catch (e) { prepEnCours.current = false; throw e; }
-      if (i < c.e.spots.length) { setTimeout(tranche, 0); return; }
-      setTimeout(() => { // la journée, puis son affichage, chacun dans sa tâche
-        if (cible.current !== c) { tranche(); return; }
-        const fait = c; let j; try { j = journeeBord(fait.e); } catch (e) { prepEnCours.current = false; throw e; }
-        setTimeout(() => { startTransition(() => setPreparee({ ...fait, j })); if (cible.current === fait) prepEnCours.current = false; else tranche(); }, 0);
-      }, 0);
-    };
-    setTimeout(tranche, 0);
+    preparerParTranches({ cible: () => cible.current, publier: (fait, j) => startTransition(() => setPreparee({ ...fait, j })), finir: () => { prepEnCours.current = false; },
+      echouer: (e) => { setPreparee(null); setEchecMoteur({ e }); } });
   }, [entrees]); // eslint-disable-line react-hooks/exhaustive-deps -- `pos` va avec les entrées
-  const journee = !entrees || !preparee ? null : preparee.e === entrees || (preparee.e.dateISO === entrees.dateISO && preparee.e.joursAvant === entrees.joursAvant && (preparee.e.depuisMs == null) === (entrees.depuisMs == null) && preparee.e.registre === entrees.registre && preparee.pos === pos) ? preparee.j : null;
+  // Pendant la préparation, l'ancienne journée ne reste que si la sécurité n'a pas pu changer (même vigilance, aucune prévision remplacée : CT-111).
+  const journee = journeeAffichable(preparee, entrees, pos);
   useEffect(() => { setFinie(journee?.finie === true); }, [journee]);
   // À la fin d'un créneau, Home est refaite tout de suite, sans attendre le rafraîchissement des 5 minutes.
   useEffect(() => { const d = (journee?.finSuivanteMs ?? Infinity) - Date.now(); if (!(d < 5 * 6e4)) return undefined; const id = setTimeout(() => setMaintenant(Date.now()), Math.max(500, d + 500)); return () => clearTimeout(id); }, [journee]);
@@ -540,6 +533,7 @@ function App() {
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
   else corps = <Home etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
 
+  if (echecMoteur) throw echecMoteur.e; // barrière d'erreur de l'application (CT-112)
   return (
     <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
       {horsLigne}

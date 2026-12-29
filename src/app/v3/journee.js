@@ -185,6 +185,52 @@ export function journeeBord(o) {
 }
 
 /**
+ * Journée que les écrans peuvent montrer pendant qu'une autre se prépare (CT-111, PF-07, PF-02). La journée préparée avec des entrées plus
+ * anciennes ne reste à l'écran que si rien de ce qui touche la sécurité ou l'âge des chiffres n'a changé : même jour, même registre, même
+ * position, même vigilance reçue, et aucune série météo remplacée (une série nouvelle, pour un spot qui n'en avait pas, est permise : ce spot
+ * était « météo non arrivée », jamais au vert). Le temps de route, l'heure et les ajustements peuvent changer : seul le rang en dépend, et la
+ * préparation le remet à jour. Sinon : `null`, l'écran dit « calcul en cours ».
+ * @param {{ e: Parameters<typeof journeeBord>[0], pos: any, j: ReturnType<typeof journeeBord> } | null} preparee
+ * @param {Parameters<typeof journeeBord>[0] | null} entrees @param {any} pos
+ */
+export function journeeAffichable(preparee, entrees, pos) {
+  if (!entrees || !preparee) return null;
+  const a = preparee.e;
+  if (a === entrees) return preparee.j;
+  if (preparee.pos !== pos || a.dateISO !== entrees.dateISO || a.joursAvant !== entrees.joursAvant || (a.depuisMs == null) !== (entrees.depuisMs == null) || a.registre !== entrees.registre) return null;
+  if (!a.garde || !entrees.garde || a.garde.vigilance !== entrees.garde.vigilance) return null;
+  if (a.series !== entrees.series) for (const id of Object.keys(a.series ?? {})) if ((a.series[id] ?? null) !== (entrees.series?.[id] ?? null)) return null;
+  return preparee.j;
+}
+
+/**
+ * Préparation de la journée par tranches (T-PERF-04), une seule à la fois. `cible()` donne les entrées voulues à l'instant ; si elles changent,
+ * la préparation reprend au début (les spots déjà évalués avec les mêmes entrées viennent de la mémoire d'`evaluerSpot`). Une erreur du moteur
+ * n'est jamais perdue dans un minuteur (CT-112) : `echouer` la reçoit, `publier` n'est plus appelé, et l'écran la rend à sa barrière d'erreur.
+ * @template C @param {{ cible: () => (C & { e: Parameters<typeof journeeBord>[0] }) | null, evaluer?: typeof evaluerSpot, faire?: typeof journeeBord,
+ *   planifier?: (f: () => void) => void, horloge?: () => number, publier: (c: C, j: ReturnType<typeof journeeBord>) => void, finir: () => void, echouer: (e: unknown) => void }} o
+ */
+export function preparerParTranches(o) {
+  const evaluer = o.evaluer ?? evaluerSpot, faire = o.faire ?? journeeBord, planifier = o.planifier ?? ((f) => { setTimeout(f, 0); }), horloge = o.horloge ?? (() => performance.now());
+  let c = o.cible(), i = 0;
+  if (!c) { o.finir(); return; }
+  const garde = (/** @type {() => void} */ f) => () => { try { f(); } catch (e) { o.finir(); o.echouer(e); } };
+  const tranche = garde(() => {
+    const n = o.cible();
+    if (n !== c) { if (!n) { o.finir(); return; } c = n; i = 0; }
+    const cc = /** @type {NonNullable<typeof c>} */ (c), fin = horloge() + 12;
+    while (i < cc.e.spots.length && horloge() < fin) { evaluer(cc.e.spots[i], cc.e); i++; }
+    if (i < cc.e.spots.length) { planifier(tranche); return; }
+    planifier(garde(() => { // la journée, puis son affichage, chacun dans sa tâche
+      if (o.cible() !== cc) { tranche(); return; }
+      const j = faire(cc.e);
+      planifier(garde(() => { o.publier(cc, j); if (o.cible() === cc) o.finir(); else tranche(); }));
+    }));
+  });
+  planifier(tranche);
+}
+
+/**
  * Prochain créneau d'une journée à venir, à 1 h de route ou moins : le premier à commencer. « Vérifié » se juge sur ce créneau, jamais sur le spot : un
  * spot vérifié le soir peut être « à vérifier » le matin. Un créneau vérifié passe d'abord ; un créneau non recommandé n'est jamais donné.
  * @param {{ top: VueSpot[], documentes: VueSpot[], aVerifier: VueSpot[] }} j @returns {{ v: VueSpot, creneau: string, debutMs: number, verifie: boolean } | null}
