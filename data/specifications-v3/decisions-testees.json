@@ -282,6 +282,24 @@
           "position du téléphone jamais stockée, seul le mode l'est"
         ]
       ]
+    },
+    {
+      "decision": "Journée gardée pendant son nouveau calcul quand seule l’heure a avancé de 5 min au plus (même prévision, vigilance, jour, registre et position) : grisée, « Mise à jour… » ; retirée sinon (CT-111)",
+      "journal": "Félix, 29 déc. 2026, 15 h 10 (heure de lecture par Claude, à dix minutes près)",
+      "gardes": [
+        [
+          "tests/journee-v3.mjs",
+          "Décision du 29 déc. 2026 (mise à jour) : heure avancée de 5 min au plus"
+        ],
+        [
+          "tests/journee-v3.mjs",
+          "Décision du 29 déc. 2026 (mise à jour) : plus de 5 min"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "Décision du 29 déc. 2026 : "
+        ]
+      ]
     }
   ]
 }
