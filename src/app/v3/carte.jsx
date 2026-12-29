@@ -341,14 +341,22 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (!choisi) posees.current = "";
     if (!pChoisi || !m) return;
     const cle = `${choisi}:${z}:${posee}`; if (posees.current === cle) return; posees.current = cle;
+    // Pastille amenée à la main contre la barre d'onglets, ou son nom posé dessous (P11-R1, P11-R2) : touchée, elle remonte au-dessus de la source du pied
+    // et de la barre, en entier, nom compris ; la carte glisse juste ce qu'il faut. Mesure faite une fois par choix, jamais à chaque rendu.
+    const cadreC = boite.current?.parentElement, anneau = cadreC?.querySelector(`.ring[data-spot="${CSS.escape(choisi ?? "")}"]`), boiteR = boite.current?.getBoundingClientRect();
+    let coupe = 0;
+    if (anneau && boiteR) { const r = anneau.getBoundingClientRect(), nm = anneau.querySelector(".nm")?.getBoundingClientRect(), pied = cadreC?.querySelector(".attrib")?.getBoundingClientRect().height ?? 24;
+      coupe = Math.max(0, Math.ceil(Math.max(r.bottom, nm?.bottom ?? 0) - boiteR.top - (H(taille.h) - pied - 6))); }
     // Bulle de la Carte : sans place d'un côté ni de l'autre, la carte glisse ; la bulle ne couvre jamais le spot choisi (C-25, CT-46).
     if (!meteo && pChoisi && m && !grandTexte()) {
-      const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x; if (x <= aDroite || x - 30 - BW >= 12) return;
+      const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x;
+      if (x <= aDroite || x - 30 - BW >= 12) { if (coupe) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([0, coupe], { animate: false }); } return; }
       if (zoomCadre.current) zoomCadre.current.auto = false;
-      const dx = Math.ceil(x - aDroite) + 1, dy = aDroite < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0; m.panBy([dx, dy], { animate: false }); return;
+      const dx = Math.ceil(x - aDroite) + 1, dy = Math.max(coupe, aDroite < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0); m.panBy([dx, dy], { animate: false }); return;
     }
+    if (!meteo && coupe && m) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([0, coupe], { animate: false }); return; }
     if (!meteo || !pChoisi || !m) return;
-    const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0;
+    const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = Math.max(coupe, pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0);
     if (dx || dy) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([dx, dy], { animate: false }); }
   }, [choisi, !!pChoisi, z, posee]); // eslint-disable-line react-hooks/exhaustive-deps
   // Adresse « #carte=<spot> » (« Sur la carte ») : la carte se cadre sur le spot, et son groupe se déplie s'il n'est pas seul ; un

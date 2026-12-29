@@ -1763,6 +1763,26 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   }
 }
 
+// P11-R1, P11-R2 (risques mineurs du § 10 de la phase 10) : une pastille amenée à la main contre la barre d'onglets (ou contre la source du pied),
+// son nom posé dessous, est coupée ; touchée, elle remonte en entier au-dessus de la source et de la barre, nom compris (AC-UX-10, T-VIS-01).
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const { ctx, page } = await ouvrir(vue, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(1200);
+  const mesure = (id) => page.evaluate((x) => { const e = document.querySelector(`.carte-v3 .ring[data-spot="${x}"]`), b = e?.getBoundingClientRect(), n = e?.querySelector(".nm")?.getBoundingClientRect(),
+    nav = [...document.querySelectorAll("nav")].map((q) => q.getBoundingClientRect()).filter((q) => q.top > innerHeight / 2).map((q) => q.top), pied = document.querySelector(".carte-v3 .attrib")?.getBoundingClientRect().top ?? innerHeight, carte = document.querySelector(".map6").getBoundingClientRect();
+    return b ? { haut: b.top, bas: Math.max(b.bottom, n?.bottom ?? 0), nom: !!n, limite: Math.min(pied, carte.bottom, ...nav), x: b.left + b.width / 2 } : null; }, id);
+  const [id, y0] = await page.$$eval(".carte-v3 .ring[data-spot]", (l) => { const e = l.map((q) => [q.dataset.spot, q.getBoundingClientRect().top + 24]).sort((a, b) => a[1] - b[1])[0]; return e; });
+  const avant = await mesure(id), libre = await page.evaluate((y) => { for (let yy = y; yy < y + 160; yy += 8) for (let xx = 30; xx < innerWidth - 30; xx += 8) { const e = document.elementFromPoint(xx, yy); if (e?.closest(".leaflet-container") && !e.closest(".ring, .mk6, .ctl6, .legend6, .top6, button, a, .pop6")) return [xx, yy]; } return null; }, Math.max(150, y0 - 60));
+  const dy = avant && libre ? avant.limite - 18 - (avant.haut + 24) : 0; // centre de la pastille amené 18 px au-dessus de la limite : son bas et son nom sont coupés
+  if (libre) { await page.mouse.move(libre[0], libre[1]); await page.mouse.down(); await page.mouse.move(libre[0], libre[1] + dy, { steps: 40 }); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(900); }
+  const coupee = await mesure(id);
+  if (coupee) { await page.mouse.click(coupee.x, coupee.haut + 8); await page.waitForTimeout(900); }
+  const vue2 = await mesure(id), bulle = await page.$(".pop6");
+  t(`P11-R1, P11-R2, AC-UX-10 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : pastille amenée contre la barre, nom dessous, coupée ; touchée, elle est vue en entier, nom compris, sa bulle ouverte`,
+    !!coupee && coupee.bas > coupee.limite && !!vue2 && vue2.bas <= vue2.limite && !!bulle, JSON.stringify({ id, avant, coupee, vue2, libre }));
+  if (CAP) await page.screenshot({ path: path.join(CAP, `r1-r2-${vue.width}-${scheme}.png`) });
+  await ctx.close();
+}
+
 // P11-POS-a : position prise à l'ouverture, aucun geste. Home affichée avec sa journée, les autres écrans sont lus d'avance une seconde plus tard (main.jsx),
 // sans attendre 5 s de repos : le réseau coupé 1,4 s après, la Carte et la Météo s'ouvrent quand même (T-OFF-01, AC-P13-02). Téléphone et ordinateur, deux thèmes.
 for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
