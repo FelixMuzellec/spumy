@@ -294,15 +294,15 @@ export function reprendreV2(etat, textes) {
 export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCHEMA, version: VERSION, exporteLe: iso(ms), pecheur: sansCoordonnees ? sansPositions(etat.pecheur) : etat.pecheur, sorties: etat.sorties.map((s) => (sansCoordonnees ? sortiePartagee(s) : s)),
   versionsAjustement: etat.versionsAjustement, remises: etat.remises, spotsPersonnels: etat.spots.map((s) => (sansCoordonnees ? { id: s.id, nom: sansPositions(s.nom) } : s)), ...(etat.illisibles?.length ? { illisibles: sansCoordonnees ? sansLibre(sansPositions(etat.illisibles)) : etat.illisibles } : {}) });
 /** Sortie partagée (CT-117) : `sansPositions`, puis la règle des parties libres (`sansLibre`) partout, sauf dans les nombres que l'application calcule
- * elle-même (`instantane`, `conditions.prevues`) ; l'ordre des champs est gardé. @param {any} s */
+ * elle-même (`instantane`, `conditions.prevues`, et les moyennes de l'entrée V2 reprise, `origineV2` ; relecture) ; l'ordre des champs est gardé. @param {any} s */
 const CONDITIONS = "\u0000conditions"; // clé de travail, jamais celle d'un champ
 const sortiePartagee = (s) => {
   const p = sansPositions(s); if (!p || typeof p !== "object" || Array.isArray(p)) return p;
   // Les conditions (hors prévision) sont jugées avec le reste de la sortie : une position dont une moitié est dans les observations et l'autre ailleurs part.
-  const { instantane, conditions, ...reste } = p, avecC = conditions && typeof conditions === "object" && !Array.isArray(conditions), { prevues, ...obs } = avecC ? conditions : {};
+  const { instantane, origineV2, conditions, ...reste } = p, avecC = conditions && typeof conditions === "object" && !Array.isArray(conditions), { prevues, ...obs } = avecC ? conditions : {};
   const { [CONDITIONS]: cl, ...libre } = sansLibre({ ...reste, [CONDITIONS]: avecC ? obs : conditions });
   const c = avecC ? { ...("prevues" in conditions ? { prevues } : {}), ...(cl ?? {}) } : cl;
-  const tout = { ...libre, ...("instantane" in p ? { instantane } : {}), ...("conditions" in p ? { conditions: c } : {}) };
+  const tout = { ...libre, ...("instantane" in p ? { instantane } : {}), ...("origineV2" in p ? { origineV2 } : {}), ...("conditions" in p ? { conditions: c } : {}) };
   return Object.fromEntries(Object.keys(p).filter((k) => k in tout).map((k) => [k, tout[k]]));
 };
 /** Nombres de tout un sous-arbre ; sous un nom de mesure, seulement à la précision d'une position (trois décimales ou plus). @param {any} x @param {boolean} mesure @param {Jeton[]} [l] @returns {Jeton[]} */
@@ -341,7 +341,7 @@ const decode = (t) => { if (!/:\/\/|%C2%B0|%22|%2C/i.test(t)) return t; try { re
 const RETIREE = "(position retirée)";
 const MOTS_POSITION = new Set(["lat", "lon", "lng", "latitude", "longitude", "latlng", "latlon", "gps", "geo", "geojson", "geohash", "geometry", "coord", "coords", "coordinates", "coordonnees", "coordonnées", "position", "pos", "location", "loc", "bbox", "centre", "center", "point"]);
 /** Nom d'une mesure : jamais une position. */
-const MESURE = /poids|weight|taille|size|longueur|length|kg|cm|mm|effort|vent|wind|rafale|gust|houle|wave|coef|temp|eau|air|pression|pressure|nombre|count|duree|durée|minute|note|multipl|prix|price|direction|nuage|cloud|pct/i;
+const MESURE = /poids|weight|taille|size|longueur|length|kg|cm|mm|effort|vent|wind|rafale|gust|houle|wave|coef|temp|eau|air|pression|pressure|nombre|count|duree|durée|minute|note|multipl|prix|price|direction|nuage|cloud|pct|period|période|periode|sst|tide|marée|maree|swell|hour|heure|doy/i; // conditions V2 BATEAU (`cond`) comprises (relecture de CT-117)
 /** Nom de champ qui porte une position, seul ou composé (`start_lat`, `latDeg`). @param {string} k */
 const dePosition = (k) => k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-zàâéèêîôûç]+/).some((m) => MOTS_POSITION.has(m));
 const dansLeMonde = (/** @type {number} */ a, /** @type {number} */ b) => (Math.abs(a) <= 90 && Math.abs(b) <= 180) || (Math.abs(b) <= 90 && Math.abs(a) <= 180);
@@ -424,8 +424,9 @@ const GEOHASH = /(?<![A-Za-z0-9])(?:gb|gc|u0|u1|ez|sp)(?=[0-9b-hjkmnp-z]*\d)[0-9
 /** UTM (« 30U 412345 5364321 ») et Lambert (93 : « X 145678 Y 6845321 » ; II étendu) : un nombre de six chiffres (100 000 à 1 300 000) et un de sept
  * (1 600 000 à 7 200 000), à 20 signes l'un de l'autre au plus, séparés par des signes, des espaces ou les lettres X, Y, E, N (CT-117). */
 const METRES = /(?<![\d.,])(\d{6,7})(?:[.,]\d+)?(\s*m)?((?:[\s,;/:=|()]|(?<![A-Za-zÀ-ÿ])[XYENO](?![A-Za-zÀ-ÿ])){1,20})(\d{6,7})(?:[.,]\d+)?(?![\d.,])/g;
-/** Poids ou longueur suivi d'un nombre sans unité, à trois décimales, dont l'un dépasse 10 : « 48.123 kg, -4.654 » (CT-117). « 1.250 kg, 0.800 kg » reste. */
-const APRES_UNITE = /(?<![\d.,])([-+]?\d{1,3}[.,]\d{3,})\s*(?:kg|g|cm|mm|km|m)(?![A-Za-zÀ-ÿ])\s*[,;/]?\s*([-+−]?\s?\d{1,3}[.,]\d{3,})(?![\d.,])(?!\s*(?:kg|g|cm|mm|km|m|°C|%)(?![A-Za-zÀ-ÿ]))/g;
+/** Poids ou distance suivi d'un nombre sans unité, à trois décimales, dont l'un dépasse 10 : « 48.123 kg, -4.654 » (CT-117). « 1.250 kg, 0.800 kg » et
+ * les tailles en cm (« 45.125 cm, 38.500 », relecture) restent. */
+const APRES_UNITE = /(?<![\d.,])([-+]?\d{1,3}[.,]\d{3,})\s*(?:kg|g|km|m)(?![A-Za-zÀ-ÿ])\s*[,;/]?\s*([-+−]?\s?\d{1,3}[.,]\d{3,})(?![\d.,])(?!\s*(?:kg|g|cm|mm|km|m|°C|%)(?![A-Za-zÀ-ÿ]))/g;
 /** @param {string} t */
 const sansCodes = (t) => t.replace(PLUS_CODE, RETIREE).replace(GEOHASH, RETIREE)
   .replace(METRES, (m, a, _u, _s, b) => { const [x, y] = [Number(a), Number(b)].sort((p, q) => p - q); return x >= 1e5 && x <= 1.3e6 && y >= 1.6e6 && y <= 7.2e6 && String(Math.trunc(x)).length === 6 && String(Math.trunc(y)).length === 7 ? RETIREE : m; })
