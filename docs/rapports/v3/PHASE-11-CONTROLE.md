@@ -18,7 +18,7 @@ Ce qui ne tient pas :
 - Le cas « accordée une fois » de la position automatique reste à confirmer par Félix (CT-114).
 - Deux essais de sabotage des pare-feux étaient périmés depuis l'ouverture de la phase 11 (CT-122) : la CI ne les avait jamais lancés, puisqu'elle s'arrête aux registres.
 
-**Bilan : 0 bloquant, 7 majeurs, 8 mineurs.** Trois mineurs et la moitié d'un majeur (CT-122) sont corrigés ici, chacun avec son test.
+**Bilan : 0 bloquant, 8 majeurs, 8 mineurs.** Trois mineurs et la moitié d'un majeur (CT-122) sont corrigés ici, chacun avec son test.
 
 Conditions du contrôle :
 - La session n'a rien construit en phase 11. Code audité : `3d0e28e` ; corrections du contrôle : `b7166a8` à `1c35cc7`.
@@ -58,6 +58,7 @@ Conditions du contrôle :
 | CT-113 | **Export « sans coordonnées » : positions écrites en texte libre qui passent encore** (`journal.js`, `sansCouples`, liste `ENTRE`). Preuves rejouées, toutes sorties intactes : « 48.12345 nord -4.65432 ouest », « 48.12345 nord, 4.65432 ouest », « Lat 48.12345 Long. -4.65432 », « position GPS 48.123456 sur -4.654321 », « 48.12345 (spot) -4.65432 », « 48.12345 x -4.65432 », « 48.12345 * -4.65432 », « 48.1234 − 4.5678 » (signe moins U+2212), « 4812.345N 00439.259W ». « N48 07.407 W004 39.259 » garde sa longitude | T-EXP-01, AC-P9-02, PF-16 | ces dix formes retirées ; heures, poids, caps et séries gardés (contrôle des faux positifs de CT-93) |
 | CT-114 | **Position automatique, cas « accordée une fois » : décision à confirmer.** Félix (26 déc. 2026, 12 h 00) : « si on n'a pas autorisé l'application à le faire à chaque fois, l'application doit nous poser la question ». Version gardée (#38, « La version top tier », 29 déc., lu comme la recommandation, INFÉRÉ) : après une autorisation donnée une seule fois à la première ouverture, l'ouverture suivante ne demande rien et n'a pas de position (`tests/position-v3.mjs`, l. 99 : « rien n'est redemandé d'office », puce « aucune »). Le mode n'est pas passé en « Automatique » (l. 85 : mode gardé `null` ou `auto`), alors que la décision du 27 déc. veut qu'« Automatique » relise le téléphone à chaque ouverture | décisions du 26 et du 27 déc. 2026, T-POS-01, AC-P14-01 | réponse de Félix (question en file, n° 1) ; test du cas tranché, deux thèmes, téléphone et ordinateur |
 | CT-122 | **Deux essais de sabotage périmés** (`tests/pare-feux-sabotage.mjs`, 61/63 au registre). Premier essai, « rapport de la phase 11 sans solutions comparées » : la ligne de la phase 11, ajoutée à la continuité en session 1, était lue avant la ligne d'essai. **Corrigé** (`a1c0ccd`) : 62/63. Second essai, « seuil non atteint sans écart écrit » : il retire l'écart de K-04 et attend un échec, mais K-04 vaut maintenant 92,12 % (≥ 90 %, session 2). L'écart de K-04 (« phase 11 ») est donc sans objet, et l'essai ne prouve plus rien. Ni la CI ni la construction ne l'avaient vu : `statique` s'arrête aux registres. Aussi : K-04 se mesure sur `scripts/etude-moteur-bord` (`data/kpi/mesures.json`), le périmètre parle de `src/bord/v3` (92,15 %) | PF-42, PF-49, PF-52, QA-03 | écart de K-04 retiré ou justifié ; essai visant un indicateur réellement sous son seuil ; `pare-feux-sabotage` 63/63 |
+| CT-123 | **Job `parcours (fixe)` coupé à 45 min en CI** (run 52464363833 : début 6 h 26 UTC, annulé à 7 h 11 min 49 s, pendant `perf-v3`). `bord-v3` dure maintenant environ 35 min en CI ; à la suite viennent `position-v3`, `recette-v3`, `acces-v3`, `perf-v3` puis `upgrade`. Même si CT-109 était corrigé, le job n'irait pas au bout | QA-03 | durée du job mesurée ; limite relevée ou suites réparties sur deux jobs, sans contrôle retiré ; `parcours (fixe)` vert |
 
 ### Défauts mineurs
 
@@ -114,7 +115,7 @@ Services réels, téléphones réels, Safari et Firefox (phase 12), lecteur d'é
 ### Ordre de correction proposé (session de 9 h 51)
 
 1. CT-111 et CT-112 (sécurité affichée), chacun avec son test ; CT-122 (court, rend la CI lisible).
-2. CT-109 et CT-110 (vitesse en CI, heure fixée).
+2. CT-109, CT-110 et CT-123 (vitesse en CI, heure fixée, durée du job).
 3. CT-113 (export).
 4. CT-114 selon la réponse de Félix.
 5. Mineurs CT-117 à CT-121 s'il reste du temps, sinon reportés en clair au rapport.
@@ -132,5 +133,6 @@ Estimation : ces corrections et la clôture ne tiennent pas dans une seule sessi
 | `node tests/e2e.mjs` (parcours V2, dont le mode BATEAU, section « 0 ter ») | 0 | 847/847 (275 s) |
 | `node tests/upgrade.mjs` (mise à jour d'un téléphone, données gardées) | 0 | 12/12 |
 | `node tests/monte-carlo-v3.mjs` (hors registre, rejoué à part) | 0 | 5/5 |
+| CI sur `9a12577` (run 52464363833, lancée par ce contrôle) | **rouge** | `parcours (aujourdhui)` **vert** (CT-107 bis tenu en CI) ; `ecrans` vert ; `statique` : registres des phases 10 et 11 (celui de la phase 11 est périmé par la correction de `tests/pare-feux-sabotage.mjs`, faite après son exécution) ; `parcours (fixe)` : `e2e`, `bord-v3`, `position-v3`, `recette-v3`, `acces-v3` verts, **`perf-v3` rouge à nouveau** (Home : 4 196 ms, 592 Ko, photo téléchargée deux fois : CT-109 reproduit), puis job coupé à 45 min (CT-123) |
 
 Le registre est à réexécuter une fois en session 4, après les corrections, avec celui de la phase 10.
