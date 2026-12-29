@@ -297,12 +297,12 @@ export const exporter = (etat, { sansCoordonnees = true }, ms) => ({ schema: SCH
  * les tableaux et les objets (`paire`) : deux nombres qui tiennent dans une latitude et une longitude, à la précision d'une position ; plus les
  * degrés-minutes(-secondes) et « N48.123 W004.65 ». Jamais un poids ou une mesure (CT-45, CT-61, CT-62, CT-81, CT-93). @param {any} x @returns {any} */
 export const sansPositions = (x) => {
-  if (Array.isArray(x)) { const n = x.map(jeton); return paires(n).size ? RETIREE : x.map((v) => sansPositions(v)); } // un tableau qui contient une position (altitude comprise) part entier
-  if (typeof x === "string") { const t = decode(x); return sansCouples(t.replace(DMS, RETIREE).replace(DM_SANS_SIGNE, RETIREE)); }
+  if (Array.isArray(x)) { const n = x.map(jeton); return paires(n, Infinity).size ? RETIREE : x.map((v) => sansPositions(v)); } // un tableau qui contient une position (altitude comprise) part entier, ses deux nombres voisins ou non (P11-R3)
+  if (typeof x === "string") { const t = decode(x); return sansCouples(t.replace(NMEA, RETIREE).replace(DMS, RETIREE).replace(DM_SANS_SIGNE, RETIREE)); }
   if (!x || typeof x !== "object") return x;
   const xy = "x" in x && "y" in x; // `x` et `y` ensemble : un point ; seuls, un autre sens (CT-61)
   // Nombres d'un objet sous des noms neutres (`{ p, q }`, `{ a, b, c }`), en nombre ou en texte : deux d'entre eux qui font une position partent (CT-81, CT-93).
-  const neutres = Object.entries(x).filter(([k]) => !MESURE.test(k)), pris = new Set([...paires(neutres.map(([, v]) => jeton(v)))].map((i) => neutres[i][0]));
+  const neutres = Object.entries(x).filter(([k]) => !MESURE.test(k)), pris = new Set([...paires(neutres.map(([, v]) => jeton(v)), Infinity)].map((i) => neutres[i][0]));
   return Object.fromEntries(Object.entries(x).filter(([k]) => !dePosition(k) && !(xy && (k === "x" || k === "y")) && !pris.has(k)).map(([k, v]) => [k, MESURE.test(k) && Array.isArray(v) ? mesures(v) : sansPositions(v)]));
 };
 /** Série d'une mesure (`tailles`, `vent`) : seule la précision d'une position (trois décimales ou plus) la fait retirer ; « [52.25, 61.75] » reste (relecture séparée). @param {any[]} l */
@@ -329,10 +329,14 @@ const heures = (a, b) => [a, b].every((x) => x.dec === 2 && !x.signe && x.v < 24
  * ou deux (environ 1 km) dès que l'un dépasse 10 ; jamais deux heures. @param {Jeton} a @param {Jeton} b
  */
 const paire = (a, b) => a.dec >= 2 && b.dec >= 2 && (Math.min(a.dec, b.dec) >= 3 || Math.max(Math.abs(a.v), Math.abs(b.v)) >= 10) && dansLeMonde(a.v, b.v) && !heures(a, b);
-/** Indices des valeurs qui font une position, deux à deux, dans une liste (tableau ou objet). @param {(Jeton | null)[]} l @returns {Set<number>} */
-const paires = (l) => { const pris = /** @type {Set<number>} */ (new Set());
-  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length && j <= i + 3; j++) { const a = l[i], b = l[j]; if (a && b && !pris.has(i) && !pris.has(j) && paire(a, b)) { pris.add(i); pris.add(j); } }
+/** Indices des valeurs qui font une position, deux à deux, dans une liste (tableau ou objet). `portee` : écart maximal entre les deux ; un tableau ou un
+ * objet n'en a pas, une position y est retirée même si d'autres valeurs séparent ses deux nombres (P11-R3). @param {(Jeton | null)[]} l @param {number} [portee] @returns {Set<number>} */
+const paires = (l, portee = 3) => { const pris = /** @type {Set<number>} */ (new Set());
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length && j <= i + portee; j++) { const a = l[i], b = l[j]; if (a && b && !pris.has(i) && !pris.has(j) && paire(a, b)) { pris.add(i); pris.add(j); } }
   return pris; };
+/** Phrase NMEA d'un GPS (« $GPGGA,…,4807.038,N,00439.259,W,… », « $GPRMC », « GPGLL ») : latitude en ddmm.mmm et longitude en dddmm.mmm, chacune suivie de son
+ * hémisphère (P11-R3). */
+const NMEA = /(?<![\d.])\d{4}(?:[.,]\d+)?\s*,\s*[NS]\s*,\s*\d{3,5}(?:[.,]\d+)?\s*,\s*[EW](?![A-Za-zÀ-ÿ])/g;
 /** Degrés, minutes et secondes : « 48°07'24"N », « 4° 39′ W » ; sans l'apostrophe, seulement avec un hémisphère en capitale, « 48°07.4 N » (CT-93) :
  * « 315° 12 nœuds » reste une direction et une vitesse. */
 const DMS = /\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*['′](?:\s*\d{1,2}(?:[.,]\d+)?\s*["″])?\s*[NSEOW]?|\d{1,3}\s*°\s*\d{1,2}(?:[.,]\d+)?\s*[NSEOW](?![A-Za-zÀ-ÿ])/g;
