@@ -123,6 +123,24 @@ Services réels, téléphones réels, Safari et Firefox (phase 12), lecteur d'é
 
 Estimation : ces corrections et la clôture ne tiennent pas dans une seule session. Il en faut une de plus (écrit à Félix le 29 déc. 2026).
 
+### Suite des corrections (sessions 4 à 6, 29 déc. 2026)
+
+Chaque correction a un test qui échoue sans elle (essai fait). Les écrans sont éprouvés en clair et en foncé, sans dépendre de l'heure du passage.
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| CT-109 | **Corrigé** (session 6, `d423cc8`, `fa8b833`). Cause : React créait un second élément d'image, puis réécrivait ses tailles, et le Chromium de la CI redemandait le fichier chaque fois. Correction : la photo de la coquille est gardée telle quelle (`garderPhotoCoquille`, `base.jsx`) ; ses tailles ne sont réécrites que si le fichier reçu ne couvre pas la largeur mesurée × la densité (PF-43) | `perf-v3` 56/56 en CI (run 52529338709, `7fb41c3`) : Home LCP 2 428 ms (marge 72 ms), 490 Ko (marge 10 Ko), photo demandée une fois. 52/56, puis 0/4 sur le contrôle des attributs, sans la correction |
+| CT-110, CT-111, CT-112, CT-113, CT-118, CT-119, CT-121, CT-122, CT-123 | Corrigés en session 4 | continuité, session 4 |
+| CT-114 | Construit en session 5 (décision de Félix, 29 déc. 2026, 11 h 03) | `position-v3` 72/72 |
+| CT-117 | **Corrigé** (session 6, `4224f90`, relu `b881596`). Retirés de l'export partagé : positions rangées dans des objets ou tableaux imbriqués différents, sous des noms de mesure, entre les observations et un autre champ, après une unité (« 48.123 kg, -4.654 »), à trois décimales séparées par des mots quand l'un dépasse 10, et en code (Plus Code, geohash de la France, UTM, Lambert). Gardés : poids, heures, mots, téléphone, prix, identifiants, séries de mesures, nombres calculés par l'application | `journal-v3` 84/84 ; 81/83 sans la correction |
+| CT-120 | **Corrigé** (session 6, `3157db6`, relu `ac4f930`). La Carte se recadre sur les spots arrivés après le premier cadrage, tant que la vue n'a pas été touchée | bloc 4/4, 2/4 sans la correction |
+
+Relecture séparée (session 6, sous-agent qui n'a rien produit) : 0 bloquant, 2 majeurs, 2 mineurs, tous traités.
+- Majeur, CT-120 : la carte se recadrait sur la seule position à chaque nouveau calcul de la journée. **Corrigé** : essai au retour en ligne, 8/8, 4/8 sans la correction.
+- Majeur, CT-117 : l'entrée V2 BATEAU reprise (`origineV2`) sortait vide de l'export partagé. **Corrigé** : `journal-v3` 84/84, 83/84 sans la correction ; tailles en cm gardées.
+- Mineur, CT-114 : un lieu choisi à la main pendant la demande du système passait en Automatique. **Corrigé** : `position-v3` 76/76, 72/76 sans la correction.
+- Mineur, conséquence de CT-111 : Home retire la liste environ 5 s à chaque nouveau calcul (toutes les 5 min). Rien de faux n'est montré. **Question posée à Félix** (29 déc. 2026, vers 14 h 40) : garder la liste grisée, « Mise à jour… », quand seule l'heure a avancé (recommandé), ou laisser comme aujourd'hui.
+
 ### Annexe : passages lancés en fin de contrôle
 
 | Commande | Code | Résultat |
