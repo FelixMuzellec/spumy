@@ -67,7 +67,10 @@ export async function meteoDesSpots(spots, o) {
   const infos = {};
   /** Affichage seulement (air, pression, pluie), hors du moteur. @type {Record<string, { t: number[], air: (number | null)[], pression: (number | null)[], pluie: (number | null)[] } | null>} */
   const details = {};
+  let fin = Date.now() + 12;
   for (const s of spots) {
+    // Par tranches de 12 ms : l'écran répond pendant la mise en forme des séries (T-PERF-04). Même résultat.
+    if (Date.now() > fin) { await new Promise((ok) => setTimeout(ok, 0)); fin = Date.now() + 12; }
     const m = r.parId[s.id];
     series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe, marineLe: m.marineLe }) : null;
     const h = m?.principal?.hourly, q = m?.second?.hourly; // ECMWF prend le relais, heure par heure, là où AROME s'arrête

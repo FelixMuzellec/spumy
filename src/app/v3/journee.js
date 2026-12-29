@@ -107,6 +107,27 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs
   };
 }
 
+/** @type {WeakMap<SpotV3, Map<string, { serie: Serie | null, registre: any, vigilance: any, j: ReturnType<typeof evaluerJournee> }>>} */
+const EVALUES = new WeakMap();
+/**
+ * Évaluation d'un spot pour la journée : le moteur, tel quel. Avec `o.garde` (l'objet de vigilance reçu, même s'il est nul), le résultat est gardé
+ * pour les mêmes entrées exactes (même spot, même série, même registre, même vigilance, mêmes jour, heure, temps de route) : un temps de route reçu
+ * pour un spot ne fait pas recalculer les autres, et les écrans peuvent préparer la journée par tranches (T-PERF-04). Aucune règle n'est changée.
+ * @param {SpotV3} spot @param {Parameters<typeof journeeBord>[0]} o
+ */
+export function evaluerSpot(spot, o) {
+  const t = o.trajets[spot.id] ?? null, serie = o.series[spot.id] ?? null, trajetMin = t?.minutes ?? null, trajetVerifie = t?.statut === "verifie" && !t.approximatif;
+  const calculer = () => evaluerJournee(spot, o.dateISO, { registre: o.registre, serie, maintenantMs: o.maintenantMs, depuisMs: o.depuisMs ?? null,
+    joursAvant: o.joursAvant ?? 0, vigilance: o.vigilance, ...(o.vigilanceDe ? { vigilanceDe: (/** @type {{ debutMs: number, finMs: number }} */ c) => o.vigilanceDe?.(spot, c) } : {}), trajetMin, trajetVerifie });
+  if (!o.garde) return calculer();
+  const cle = `${o.dateISO}|${o.maintenantMs}|${o.depuisMs ?? ""}|${o.joursAvant ?? 0}|${trajetMin}|${trajetVerifie}|${o.vigilance ? JSON.stringify(o.vigilance) : ""}`;
+  let m = EVALUES.get(spot); if (!m) { m = new Map(); EVALUES.set(spot, m); }
+  const g = m.get(cle);
+  if (g && g.serie === serie && g.registre === o.registre && g.vigilance === o.garde.vigilance) return g.j;
+  const j = calculer(); if (m.size >= 24) m.delete(/** @type {string} */ (m.keys().next().value)); m.set(cle, { serie, registre: o.registre, vigilance: o.garde.vigilance, j });
+  return j;
+}
+
 /**
  * Journée BORD complète depuis une position : un résumé par spot, le classement (REC-04, REC-05, V3-016), les vues.
  * `series` et `trajets` sont indexés par identifiant de spot ; un spot sans trajet a un temps inconnu (exclu, jamais deviné).
@@ -114,7 +135,7 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
  *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
  *   vigilanceDe?: (spot: SpotV3, c: { debutMs: number, finMs: number }) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string,
- *   ajustements?: Record<string, any>, depuisMs?: number | null }} o
+ *   ajustements?: Record<string, any>, depuisMs?: number | null, garde?: { vigilance: any } }} o
  * `depuisMs` (Home, aujourd'hui) : seulement les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; un spot dont tout est passé va dans `termines`.
  * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot, pour les jours que touche le créneau ; sinon `vigilance` vaut pour tous.
  */
@@ -125,12 +146,12 @@ export function journeeBord(o) {
   const termines = [];
   const resumes = o.spots.flatMap((spot) => {
     const t = o.trajets[spot.id] ?? null;
-    const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs, depuisMs: o.depuisMs ?? null,
-      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilance, ...(o.vigilanceDe ? { vigilanceDe: (/** @type {{ debutMs: number, finMs: number }} */ c) => o.vigilanceDe?.(spot, c) } : {}), trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+    let j = evaluerSpot(spot, o);
     if (j.termine) { if (typeof t?.minutes === "number" && t.minutes <= TRAJET_MAX_MIN) termines.push(spot.id); return []; }
-    // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète.
+    // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète. Copie : le
+    // résultat du moteur, gardé en mémoire, n'est jamais modifié.
     const aj = o.ajustements?.[spot.id];
-    if (aj && aj.etat !== "theorique" && j.resume.favLargeur === 0 && j.resume.fav != null) j.resume.fav = noteAjustee(j.resume.fav, aj.multiplicateur);
+    if (aj && aj.etat !== "theorique" && j.resume.favLargeur === 0 && j.resume.fav != null) j = { ...j, resume: { ...j.resume, fav: noteAjustee(j.resume.fav, aj.multiplicateur) } };
     parId[spot.id] = { spot, j, trajet: t };
     return [j.resume];
   });

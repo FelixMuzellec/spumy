@@ -204,6 +204,21 @@ function Resume({ v, dist, serie, c, jour, ms, vigilance }) {
   );
 }
 
+/** @type {WeakMap<object, Map<string, { serie: any, registre: any, S: any }>>} */
+const SECURITES = new WeakMap();
+/**
+ * Sécurité d'un spot à l'heure affichée : le moteur tel quel (securiteHeure), gardé pour les mêmes entrées exactes (même spot, même série, même registre,
+ * même heure, même vigilance) : un temps de route reçu ne fait pas tout recalculer (T-PERF-04). Aucune règle n'est changée.
+ * @param {any} spot @param {Parameters<typeof securiteHeure>[1]} o
+ */
+function securiteGardee(spot, o) {
+  const cle = `${o.ms}|${o.dateISO}|${o.heure}|${o.maintenantMs}|${JSON.stringify(o.vigilance ?? null)}`;
+  let m = SECURITES.get(spot); if (!m) { m = new Map(); SECURITES.set(spot, m); }
+  const g = m.get(cle); if (g && g.serie === o.serie && g.registre === o.registre) return g.S;
+  const S = securiteHeure(spot, o); if (m.size >= 48) m.delete(/** @type {string} */ (m.keys().next().value)); m.set(cle, { serie: o.serie, registre: o.registre, S });
+  return S;
+}
+
 /**
  * Onglet Météo. @param {any} p jour : « aujourdhui », « demain » ou « semaine » ; rang : jour de la semaine choisi (0 à 6) ;
  * heure : heure de Paris choisie (null : l'heure en cours), gardée d'un jour et d'un onglet à l'autre (MET-01).
@@ -230,13 +245,13 @@ export function Meteo({ journee, meteo, pos, enLigne, maintenant, jour, setJour,
     const c = conditions({ serie: meteo?.series?.[v.id] ?? null, detail: meteo?.details?.[v.id] ?? null, info: meteo?.infos?.[v.id] ?? null, ms });
     const spot = spots.find((/** @type {any} */ s) => s.spot.id === v.id)?.spot;
     const m = spot && registre ? mareeDuJour({ spot, registre, jour: jourISO, creneaux: [] }) : null;
-    const S = spot && registre ? securiteHeure(spot, { ms, dateISO: jourISO, heure: h, registre, serie: meteo?.series?.[v.id] ?? null, maintenantMs: maintenant, vigilance: vigilancePour(v) }) : null;
+    const S = spot && registre ? securiteGardee(spot, { ms, dateISO: jourISO, heure: h, registre, serie: meteo?.series?.[v.id] ?? null, maintenantMs: maintenant, vigilance: vigilancePour(v) }) : null;
     return { c, S, maree: m ? mareeA(m, h + 0.001) : null, nuit: m?.lever != null && m?.coucher != null ? h < m.lever || h > m.coucher : false };
   };
   const X = foyer ? explication(foyer, K) : null;
   // Danger à l'heure affichée (vent, houle, marée) : la pastille le dit par « ! », sa note reste celle du meilleur créneau (CT-51).
   const danger = useMemo(() => { const ids = new Set(), raisons = /** @type {Map<string, string>} */ (new Map()), lus = new Map(spots.map((/** @type {any} */ s) => [s.spot.id, s.spot]));
-    for (const v of registre ? vues : []) { const serie = meteo?.series?.[v.id], spot = lus.get(v.id); if (!serie || !spot) continue; const S = securiteHeure(spot, { ms, dateISO: jourISO, heure: h, registre, serie, maintenantMs: maintenant, vigilance: vigilancePour(v) }); if (S.signe && (S.etat === "DANGER" || S.etat === "BLOCKED")) { ids.add(v.id); const r = S.raisons.find((/** @type {any} */ x) => x.etat === S.etat); if (r) raisons.set(v.id, A.raisonAVerifier(r.texte)); } }
+    for (const v of registre ? vues : []) { const serie = meteo?.series?.[v.id], spot = lus.get(v.id); if (!serie || !spot) continue; const S = securiteGardee(spot, { ms, dateISO: jourISO, heure: h, registre, serie, maintenantMs: maintenant, vigilance: vigilancePour(v) }); if (S.signe && (S.etat === "DANGER" || S.etat === "BLOCKED")) { ids.add(v.id); const r = S.raisons.find((/** @type {any} */ x) => x.etat === S.etat); if (r) raisons.set(v.id, A.raisonAVerifier(r.texte)); } }
     return { ids, raisons, heure: `${deux(h)}:00` }; }, [vues, spots, registre, meteo, ms, jourISO, h, maintenant]); // eslint-disable-line react-hooks/exhaustive-deps
   const pres = useMemo(() => { if (!pos || !vues.length) return null; let b = null; for (const v of vues) { if (!meteo?.series?.[v.id]) continue; const d = km(pos, v); if (!b || d < b.d) b = { v, d }; } return b; }, [pos, vues, meteo]);
   const versPourquoi = () => { const e = document.getElementById("h-meteo"); e?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); e?.focus({ preventScroll: true }); };

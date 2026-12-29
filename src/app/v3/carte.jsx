@@ -8,6 +8,7 @@
 // (src/app/v3/journee.js) : même texte, même couleur, même statut (REC-07). Aucune couche de terrain sans données
 // réelles (MAP-09) : le bouton « Couches » le dit. Hors ligne : « carte indisponible hors ligne », aucune tuile demandée.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import L from "leaflet";
 import { TIERS } from "../../design/v3/tokens.js";
 import { km } from "../../core/routage/routage.js";
@@ -176,10 +177,15 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     cacheBas.current = cb; boite.current?.parentElement?.style.setProperty("--cache-bas", `${cb}px`);
   };
   const haut = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const TOP = Math.max(TOP_MIN, haut.current ? haut.current.offsetTop + haut.current.offsetHeight + 8 : TOP_MIN);
-  // L'en-tête change de hauteur dans ce rendu (alerte de vent fort, bandeau) : TOP a été lu avant ; un second rendu, avant l'affichage, le relit. Sans
-  // cela, un groupe en danger restait jusqu'à une seconde sous l'alerte, le temps que la carte se recadre (CT-87).
-  useLayoutEffect(() => { const t = Math.max(TOP_MIN, haut.current ? haut.current.offsetTop + haut.current.offsetHeight + 8 : TOP_MIN); if (t !== TOP) setTic((x) => x + 1); });
+  // L'en-tête change de hauteur (alerte de vent fort, bandeau) : sa nouvelle hauteur est lue par un ResizeObserver, après la mise en page et avant
+  // l'affichage, et la carte est rendue de nouveau tout de suite (flushSync) : jamais une image où un groupe en danger reste sous l'alerte (CT-87).
+  // Aucune mise en page forcée à chaque rendu (T-PERF-04 : 60 ms sur un téléphone moyen à l'arrivée des pastilles).
+  const [TOP, setTOP] = useState(TOP_MIN);
+  useLayoutEffect(() => {
+    const e = haut.current; if (!e) return undefined;
+    const ro = new ResizeObserver(() => { const t = Math.max(TOP_MIN, e.offsetTop + e.offsetHeight + 8); flushSync(() => setTOP(t)); });
+    ro.observe(e); return () => ro.disconnect();
+  }, []);
   const [filtre, setFiltre] = useState("tous");
   const [deplie, setDeplie] = useState(/** @type {string | null} */ (null));
   const [message, setMessage] = useState(""), [voix, setVoix] = useState(""); // `voix` : dit aux lecteurs d'écran seulement
@@ -396,6 +402,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const [sousPanneau, setSousPanneau] = useState(/** @type {string[]} */ ([]));
   useLayoutEffect(() => {
     const cadreC = boite.current?.parentElement; if (!cadreC) return;
+    // Rien d'ouvert (ni bulle, ni panneau, ni liste d'un groupe) : rien n'est couvert ; aucune mesure, donc aucune mise en page forcée (T-PERF-04).
+    if (!vChoisi && !gDeplie) { for (const e of cadreC.querySelectorAll("[data-sous-bulle]")) e.removeAttribute("data-sous-bulle"); if (sousPanneau.length) setSousPanneau([]); return; }
     // Place de la bulle ou du panneau sans leur animation d'entrée (glissement, CT-78) : celle où ils se posent.
     const c = cadreC.getBoundingClientRect(), pose = (/** @type {HTMLElement | null} */ x) => (x ? /** @type {DOMRect} */ (/** @type {unknown} */ ({ left: c.left + x.offsetLeft, top: c.top + x.offsetTop, right: c.left + x.offsetLeft + x.offsetWidth, bottom: c.top + x.offsetTop + x.offsetHeight, width: x.offsetWidth })) : undefined);
     const b = pose(cadreC.querySelector(".pop6")); // bulle ou liste d'un groupe (CT-71)
