@@ -1699,7 +1699,10 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
   // Relecture : un nouveau calcul de la journée (retour en ligne ; CT-111 la retire pendant ce temps) ne recadre jamais la carte sur la seule position.
   const z0 = await page.getAttribute(".map6", "data-zoom"); await page.evaluate(() => window.dispatchEvent(new Event("online"))); await page.waitForTimeout(4000);
   const r2 = await page.evaluate(() => ({ tous: Number(document.querySelector(".chip6 b")?.textContent) })), z1 = await page.getAttribute(".map6", "data-zoom");
-  t(`CT-120 (relecture) Carte ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : après un nouveau calcul de la journée, carte non touchée : même cadrage, « Tous » inchangé`, r2.tous === r.tous && z1 === z0, JSON.stringify({ r, r2, z0, z1 })); await ctx.close();
+  // Plus de 5 min plus tard (rafraîchissement) : la journée est retirée pendant son calcul (décision du 29 déc. 2026) ; la carte ne se recadre pas pour autant.
+  await page.clock.fastForward(6 * 6e4); await page.waitForTimeout(5000);
+  const r3 = await page.evaluate(() => ({ tous: Number(document.querySelector(".chip6 b")?.textContent) })), z2 = await page.getAttribute(".map6", "data-zoom");
+  t(`CT-120 (relecture) Carte ${vue.width} × ${vue.height}, thème ${scheme === "light" ? "clair" : "foncé"} : après un nouveau calcul de la journée (retour en ligne, puis 6 min plus tard), carte non touchée : même cadrage, « Tous » inchangé`, r2.tous === r.tous && z1 === z0 && r3.tous === r.tous && z2 === z0, JSON.stringify({ r, r2, r3, z0, z1, z2 })); await ctx.close();
 }
 
 // Décision de Félix (29 déc. 2026, vers 15 h 10, « Ce que tu recommandes ») : au nouveau calcul de la journée où seule l'heure a avancé (retour dans
@@ -1707,11 +1710,11 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
 for (const [scheme, ecran] of /** @type {[string, string][]} */ ([["light", "home"], ["dark", "home"], ["light", "carte"], ["dark", "carte"]])) {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: `#${ecran}` }); await geolocaliser(page);
   const sel = ecran === "home" ? "article.rc" : ".mk6 .ring"; await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(2500);
-  const r = await page.evaluate(async (sel) => { let min = Infinity, pilule = false, grise = false; const vu = () => { min = Math.min(min, document.querySelectorAll(sel).length); if (document.querySelector(".maj-pill-v3")) pilule = true; if (document.querySelector(".app[data-mise-a-jour]")) grise = true; };
+  const r = await page.evaluate(async (sel) => { let min = Infinity, pilule = false, grise = false; const couvre = new Set(); const vu = () => { min = Math.min(min, document.querySelectorAll(sel).length); const pl = document.querySelector(".maj-pill-v3"); if (pl) { pilule = true; const b = pl.getBoundingClientRect(); for (const e of document.querySelectorAll(".hbrand6, .slogan6, .alerte6, .rule6, .horsligne6, .maj6, .navwrap, .lg-btn, .carte-pied, [aria-label=Zoomer], [aria-label=Dézoomer], .place6-f, .noter-v3, .encours-v3")) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) couvre.add(e.className || e.getAttribute("aria-label")); } } if (document.querySelector(".app[data-mise-a-jour]")) grise = true; };
     const o = new MutationObserver(vu); o.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-mise-a-jour"] });
     const t0 = Date.now(); window.__t0 = t0; document.dispatchEvent(new Event("visibilitychange"));
-    await new Promise((f) => setTimeout(f, 5000)); o.disconnect(); vu(); return { min, pilule, grise, apres: !!document.querySelector(".maj-pill-v3, .app[data-mise-a-jour]"), n: document.querySelectorAll(sel).length }; }, sel);
-  t(`Décision du 29 déc. 2026 : ${ecran === "home" ? "Home" : "Carte"}, thème ${scheme === "light" ? "clair" : "foncé"} : au nouveau calcul (seule l'heure avance), liste gardée, grisée, « Mise à jour… », puis remplacée`, r.min > 0 && r.pilule && r.grise && !r.apres && r.n > 0, JSON.stringify(r)); await ctx.close();
+    await new Promise((f) => setTimeout(f, 5000)); o.disconnect(); vu(); return { min, pilule, grise, couvre: [...couvre], apres: !!document.querySelector(".maj-pill-v3, .app[data-mise-a-jour]"), n: document.querySelectorAll(sel).length }; }, sel);
+  t(`Décision du 29 déc. 2026 : ${ecran === "home" ? "Home" : "Carte"}, thème ${scheme === "light" ? "clair" : "foncé"} : au nouveau calcul (seule l'heure avance), liste gardée, grisée, « Mise à jour… » (sans couvrir marque, slogan, alertes ni boutons), puis remplacée`, r.min > 0 && r.pilule && r.grise && r.couvre.length === 0 && !r.apres && r.n > 0, JSON.stringify(r)); await ctx.close();
 }
 
 // Carte, texte doublé, 320 px, deux thèmes : aucun « +N » ni « ! » d'une pastille ne couvre une pastille voisine ; aucune pastille calée sous la barre

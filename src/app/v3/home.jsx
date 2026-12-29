@@ -223,6 +223,8 @@ export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, sem
       {top}
       <section className="heroc6" aria-label="Synthèse du jour">
         {hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
+        {/* Journée gardée pendant son nouveau calcul, seule l'heure ayant avancé (Félix, 29 déc. 2026, 15 h 10) : grisée, « Mise à jour… » sur la photo. */}
+        {j?.miseAJour && <span className="maj-pill-v3" role="status">Mise à jour…</span>}
         <div className="heroc6-in">
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
           {j?.finie && suite && jour !== "semaine" && <Prochain suite={suite} />}

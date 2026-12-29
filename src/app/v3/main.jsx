@@ -540,8 +540,6 @@ function App() {
   return (
     <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
       {horsLigne}
-      {/* Journée gardée pendant son nouveau calcul, seule l'heure ayant avancé (Félix, 29 déc. 2026) : grisée et dite « Mise à jour… » sur chaque écran. */}
-      {journee?.miseAJour && <p className="maj-pill-v3" role="status">Mise à jour…</p>}
       {page !== "home" && <EnTete brandSrc={brandSrc} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
       <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>

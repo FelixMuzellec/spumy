@@ -523,7 +523,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         </div>
         <Legende vent={!!meteo} cachee={!!vChoisi || !!gDeplie} surOuvrir={() => { setChoisi(null); setDeplie(null); }} hautMax={Math.max(120, Math.min(taille.h, innerHeight - 92) - TOP - basFerme(taille.w, !!meteo) - 8)} />
         {/* Carte : la source et l'âge de la météo des notes, au pied comme sur la Météo (CLAUDE.md : chaque chiffre a sa source et son heure ; CT-79). */}
-        <span className="attrib">{meteo?.attribution ? `${meteo.attribution} · ` : sourceNotes ? `Notes : météo ${sourceNotes} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <span className="attrib">{journee?.miseAJour && <span className="maj-pill-v3" role="status">Mise à jour… · </span>}{meteo?.attribution ? `${meteo.attribution} · ` : sourceNotes ? `Notes : météo ${sourceNotes} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
         <div className="top6" ref={haut}>
           {Champ}
           {meteo ? meteo.entete : <div className="chips6" role="group" aria-label="Filtres">
