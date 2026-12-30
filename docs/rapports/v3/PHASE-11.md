@@ -79,6 +79,15 @@ Session de clôture bis (29 déc., 23 h 51, puis avec Félix le 30 déc.) :
   - Un premier passage, le 30 déc., a été faussé par deux défauts de documents, de mon fait : l'heure de la décision n'avait pas le format du journal, et la continuité dépassait 12 000 caractères. Le contrôle des pare-feux était rouge (75 exigences sur 82).
   - Les deux défauts sont corrigés et les deux registres refaits en entier. Ils étaient conformes : 76 sur 82 et 1 sur 1. Mais la clôture a ensuite refusé l'absence du dossier des captures comparées, que la phase 11 ne déclarait pas.
   - Ce dossier est maintenant déclaré (`data/specifications-v3/ecarts-ecrans-phase-11.json`). Les captures ont été refaites et comparées au prototype : aucun écart nouveau. Comme ce fichier fait partie des sources jugées, les deux registres ont été refaits une troisième fois (§ 7).
+- **CI rouge sur `e088d43` : deux défauts qui existaient avant la phase, révélés par la date du 30 déc. 2026, et corrigés** :
+  - **Tests unitaires de la V2** (`tests/unit.mjs`). Les scénarios datés du 10 oct. 2026 ont plus de 80 jours depuis le 30 déc. L'application passe alors, comme prévu, à l'archive météo : 427 sur 437, rouge aussi sur `main` et sur la version d'hier. L'horloge du test est maintenant décalée au 12 oct. 2026, sans figer l'heure. Rien n'est changé dans l'application V2 ni dans le mode BATEAU. Les 7 guides et le fuseau d'Auckland sont verts.
+  - **Danger du n° 1 sur petit téléphone** (CT-59, 320 × 568, contrôle à la date du jour). Avec les cinq créneaux « non recommandé » du 30 déc., la ligne finissait à 507 px pour une limite de 508 ici, même géométrie sur la version d'hier. Elle passait dessous en CI (617 sur 619).
+    - Correction, dans la mise en page compacte des petits écrans seulement : 8 px sous les boutons Shore et Offshore au lieu de 10, marges intérieures du bandeau photo à 10 px, et titre du bandeau à 20 px au lieu de 22 sous 600 px de haut. Aucun texte ni aucune règle ne changent. La ligne finit maintenant à 462 px au lieu de 507, soit 44 px au-dessus de la barre d'onglets (424 px à la date fixée).
+    - Un premier essai resserrait aussi l'espace au-dessus des boutons. Le registre l'a refusé : la barre du haut couvrait 3,5 px de leur zone de toucher de 48 px (AC-UX-03). Cet espace est rétabli.
+    - Test durci : il juge maintenant au haut réel de la barre d'onglets, avec 12 px de marge pour le rendu des polices. Sans la correction, il échoue ici (6 sur 8) ; avec elle, il passe aux deux dates (8 sur 8).
+  - Les registres ont donc été refaits sur ces corrections :
+    - phase 10, toutes les suites vertes ;
+    - phase 11, d'abord rouge par la vitesse : la machine de session avait ralenti d'un bloc, y compris sur le Journal et la Fiche, que rien n'a touchés. La vitesse, repassée seule, était verte (58 sur 58), et le registre de la phase 11 a été refait seul, vert.
 
 ### Défauts du contrôle, repassés un par un
 
@@ -183,21 +192,23 @@ Commandes exécutées le 30 déc. 2026 sur cette machine (2 cœurs), machine au 
 | --- | --- | --- |
 | `npm run -s environnement` | prêt, machine au repos | 0 |
 | `node tests/perf-v3.mjs` (29 déc., 23 h 52, avant la correction) | 54/56 : Home 2 540 ms, blocage 227 ms | 1 |
-| `node tests/perf-v3.mjs` (après la correction) | 58/58 : Home 2 344 ms, blocage 26 ms, 493 Ko | 0 |
-| `node scripts/ecarts.mjs --phase 10 --executer` (14 h 04 à 14 h 55) | 22 suites, toutes vertes (`bord-v3` 2 394 s) ; 76 exigences sur 82, 168 critères verts sur 195 | 0 |
-| `node scripts/ecarts.mjs --phase 11 --executer` (14 h 56 à 15 h 47) | 16 suites, 15 vertes ; `contrat-ign` rouge (voir ci-dessous) ; 1 exigence sur 1, 168 critères verts sur 195 | 0 |
-| `node tests/pare-feux.mjs` seul | 2 654/2 654 | 0 |
+| `node tests/perf-v3.mjs` (après la correction) | 58/58 : Home 2 344 ms, blocage 26 ms, 493 Ko ; à 20 h 36, machine plus lente : 58/58, Home 2 392 ms | 0 |
+| `node scripts/ecarts.mjs --phase 10 --executer` (18 h 00 à 18 h 52) | 22 suites, toutes vertes ; 76 exigences sur 82, 168 critères verts sur 195 | 0 |
+| `node scripts/ecarts.mjs --phase 11 --executer` (20 h 38 à 21 h 29) | 16 suites, 15 vertes ; `contrat-ign` rouge (voir ci-dessous) ; 1 exigence sur 1, 168 critères verts sur 195 | 0 |
+| `npm run -s test:unit` (7 guides et fuseau d'Auckland) | tous verts, dont Logonna 437/437 | 0 |
+| `E2E_DATE=aujourdhui node tests/bord-v3.mjs` | 619/619 à la date du jour | 0 |
+| `node tests/pare-feux.mjs` seul | 2 655/2 655 | 0 |
 | `node scripts/ecarts.mjs --phase 11 --cloture` | sans écart | 0 |
-| `node tests/contrat-ign.mjs` seul, deux fois | 23/24 : une tuile du Plan IGN (Brest, zoom 11) sans réponse pendant la suite | 1 |
+| `node tests/contrat-ign.mjs` seul, à 21 h 30 | 24/24 | 0 |
 
-`tests/contrat-ign.mjs` juge le service réel de l'IGN. Il était vert dans le registre de la phase 10, à 14 h 50. Il est rouge dans celui de la phase 11, puis rouge seul deux fois : une tuile sur 16, au zoom 11 autour de Brest, ne répond pas pendant la suite. Demandées à part, les 16 tuiles répondent toutes (HTTP 200), une par une comme ensemble. Aucune modification de la phase ne touche les tuiles ni la carte. C'est noté tel quel, sans maquillage. La CI le mesure depuis GitHub (ci-dessous).
+`tests/contrat-ign.mjs` juge le service réel de l'IGN. Il est rouge dans le registre de la phase 11 : une tuile sur 16 du Plan IGN ne répond pas pendant la suite (zoom 11, autour de Brest). **Repassé seul, il passe (24 sur 24).** Le matin, il était rouge seul aussi deux fois, alors que les 16 tuiles demandées à part répondaient toutes. Aucune modification de la phase ne touche les tuiles ni la carte. C'est noté tel quel, sans maquillage ; la CI le mesure aussi depuis GitHub.
 
-**Registres refaits trois fois le 30 déc., chaque fois pour un défaut de mes documents, jamais de l'application** :
+**Registres refaits plusieurs fois le 30 déc.** Les trois premières fois, pour un défaut de mes documents, jamais de l'application :
 - l'heure d'une décision n'avait pas le format du journal, et la continuité dépassait 12 000 caractères ;
 - le dossier des captures comparées n'était pas déclaré ;
 - le fichier qui le déclare n'était cité nulle part.
 
-Seul le dernier passage, complet, est retenu.
+Puis après les deux corrections du § 3, et une fois de plus pour la phase 11 seule, après un ralentissement de la machine. Seuls les derniers passages, complets, sont retenus.
 
 **CI** : `tests.yml` lancé à la main (`workflow_dispatch`) sur le dernier commit de la branche, celui de ce rapport ; son résultat est donné dans la proposition et dans le message de soumission à Félix.
 
@@ -238,6 +249,7 @@ Reportées par Félix (journal), avec leur phase : BAT-06 à BAT-09 et MET-02 (m
 - **« Mise à jour… » en paysage, texte doublé** : avec plusieurs messages en tête de la Carte, la mention pourrait approcher le bouton de la légende (HYPOTHÈSE de la relecture, non essayée). Elle ne capte pas le toucher et ne dure que le temps du calcul. Phase de rattachement proposée : 12.
 - **La note peut dater de 5 min** pendant un nouveau calcul ; elle est grisée et dite « Mise à jour… » (décision du 29 déc. 2026, 15 h 10).
 - **Marge de poids du premier écran de Home** : 493 Ko pour 500. La marge de temps est maintenant réelle (2,34 s ici), mais tout ajout sur Home doit être mesuré.
+- **Petit téléphone, jours très chargés** : avec plus de cinq créneaux « non recommandé », la ligne du danger pourrait de nouveau approcher la barre d'onglets à 320 × 568 (HYPOTHÈSE : la marge est de 29 px pour cinq créneaux, soit environ une ligne et demie). Le test le signalerait. Phase de rattachement proposée : 12.
 - **Échec du chargement du calcul des notes** (réseau coupé au mauvais moment) : le message dit « Fiches des spots indisponibles : recharge la page. ». Il est juste quant à l'action à faire, mais vague sur la cause : point mineur de la relecture du 30 déc., laissé tel quel. Phase de rattachement proposée : 12.
 
 ### Menaces actuelles et parades
