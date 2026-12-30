@@ -328,7 +328,7 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const bon = lancer({});
   t("CT-112 : sans erreur, la journée préparée par tranches est celle du moteur, publiée une fois", bon.erreurs.length === 0 && bon.publie.length === 1 && bon.finis === 1 && JSON.stringify(bon.publie[0].top.map((/** @type {any} */ v) => v.id)) === JSON.stringify(journeeBord(e).top.map((v) => v.id)));
   const main = fs.readFileSync(path.join(racine, "src/app/v3/main.jsx"), "utf8");
-  t("CT-111, CT-112 : l'application s'en sert (journée affichée par journeeAffichable ; préparation par preparerParTranches, erreur rendue à la barrière)", /const journee = journeeAffichable\(preparee, entrees, pos\)/.test(main) && /preparerParTranches\(\{/.test(main) && /if \(echecMoteur\) throw echecMoteur\.e/.test(main) && !/catch \(e\) \{ prepEnCours\.current = false; throw e; \}/.test(main));
+  t("CT-111, CT-112 : l'application s'en sert (journée affichée par journeeAffichable ; préparation par preparerParTranches, erreur rendue à la barrière)", /const journee = M \? M\.journeeAffichable\(preparee, entrees, pos\) : null/.test(main) && /preparerParTranches\(\{/.test(main) && /if \(echecMoteur\) throw echecMoteur\.e/.test(main) && !/catch \(e\) \{ prepEnCours\.current = false; throw e; \}/.test(main));
 }
 
 // CT-118 : sur la Météo, pendant la préparation de la journée, l'avertissement de vent fort est lu autour de tous les spots (jamais aucun) ;

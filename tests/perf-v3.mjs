@@ -48,6 +48,15 @@ async function passage(hash, o = {}) {
   const avec = ["spot", "comparer"].flatMap((e) => (l[e] ?? []).filter((f) => /leaflet/i.test(fs.readFileSync(new URL(`../bord-v3/${f}`, import.meta.url), "utf8"))));
   t("T-PERF-01, K-22 : Fiche et comparaison : aucun fichier de leur premier affichage ne contient Leaflet (CT-74)", (l.spot ?? []).length > 0 && avec.length === 0, avec.join(", "));
 }
+// Calcul des notes (moteur.js) hors du premier écran de Home (Félix, 30 déc. 2026 : « Maintenant, puis clôture ») : ni l'application ni ce
+// qu'elle lit d'avance ne le contiennent ; il est lu d'avance avec chaque autre écran, qui l'attend pour s'afficher (T-PERF-01).
+{
+  const page0 = fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"), l = JSON.parse(/data-ecrans='([^']*)'/.exec(page0)?.[1] ?? "{}");
+  const premiers = ["app.js", ...[...page0.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1])], lire = (/** @type {string} */ f) => fs.readFileSync(new URL(`../bord-v3/${f}`, import.meta.url), "utf8");
+  const regle = "ressac et rochers glissants"; // texte d'une règle de sécurité du moteur (src/bord/v3/securite.js)
+  const avec = premiers.filter((f) => lire(f).includes(regle)), sans = Object.entries(l).filter(([, fs0]) => !fs0.some((f) => /^ecrans\/moteur-/.test(f)) || !fs0.some((f) => lire(f).includes(regle))).map(([e]) => e);
+  t("T-PERF-01 : le calcul des notes n'est pas lu au premier écran de Home, et il est lu d'avance avec chaque autre écran", premiers.length > 3 && avec.length === 0 && sans.length === 0, `premier écran : ${avec.join(", ")} ; écrans sans lui : ${sans.join(", ")}`);
+}
 // Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
 // Carte et Météo ouvertes avec la position prise à l'ouverture (P11-POS) : leur fond de carte attend le calcul des spots, pour n'être chargé qu'une fois ;
 // objectif de 4 s pour leur plus grand affichage (Félix, 28 déc. 2026, 21 h 47 : « Objectif à 4 s »). Sans position (permission jamais donnée), 2,5 s.
