@@ -16,7 +16,7 @@
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
 | 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 fusionnée dans `main` le 26 déc. 2026 (publication de la V3 de la phase 10) | `docs/rapports/v3/PHASE-10.md` |
-| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **soumise à Félix le 30 déc. 2026** (proposition n° 39 en brouillon ; en attente de sa validation, rien n'est « clos ») (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/rapports/v3/PHASE-11.md` |
+| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **clôture arrêtée : CI rouge sur `e088d43` (deux défauts préexistants, liés à la date), Félix interrogé** (proposition n° 39 en brouillon ; rien n'est « clos ») (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/rapports/v3/PHASE-11.md` |
 | 12 à 15 | NOT STARTED ; jamais de phase 12 sans son propre jeton | — |
 
 ## Checkpoint
@@ -57,7 +57,7 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 ## Prochaine action
 
-Attendre Félix : validation de la phase 11 ou reprises (`docs/rapports/v3/PHASE-11.md` § 12), puis, à part, la publication (proposition n° 39, jamais fusionnée sans son accord). Jamais de phase 12 sans son jeton. Registres du 30 déc. : 76 sur 82, 1 sur 1, 168 critères verts ; pare-feux 2 654/2 654 ; clôture sans écart ; `contrat-ign` rouge ici (une tuile IGN, service réel), jugé par la CI.
+Attendre la réponse de Félix (30 déc. 2026, vers 17 h 30). CI `tests.yml` sur `e088d43` (runs 52774376906 et 52774390443) rouge pour deux défauts **préexistants**, liés à la date du jour : 1) `tests/unit.mjs logonna` 427/437, date figée au 10 oct. 2026, plus de 80 jours depuis le 30 déc. : l'application passe, comme prévu, à l'archive météo ; rouge aussi sur `main` et sur `10d8df6` ; 2) CT-59 à 320 × 568 (`bord-v3`, date du jour) : avec les 5 créneaux du 30 déc., la ligne « Non recommandé » du n° 1 finit à 507 px pour une limite de 508 ici (même géométrie sur `10d8df6`), et passe dessous en CI (617/619). Le reste de la CI est vert (contrat IGN compris). Toute correction de `src/` ou `tests/` impose de refaire les deux registres (100 min), puis la CI.
 Questions à Félix, une à la fois : CT-114 tranchée et construite ; Home vide pendant le calcul tranchée (29 déc. 2026, 15 h 10) et construite ; puis P11-Q1 à P11-Q3, non bloquantes.
 
 **Sessions restantes** : 0 ; aucune planifiée ; pas une de plus sans écrire à Félix.
