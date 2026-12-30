@@ -301,5 +301,20 @@
         ]
       ]
     }
+,
+    {
+      "decision": "Calcul des notes (moteur.js) hors du premier écran de Home : demandé après la photo d’en-tête, avec la liste des spots ; lu d’avance avec chaque autre écran ; aucun seuil ni aucune image changés",
+      "journal": "Félix, 30 déc. 2026, 9 h 25 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [
+        [
+          "tests/perf-v3.mjs",
+          "le calcul des notes n'est pas lu au premier écran de Home"
+        ],
+        [
+          "tests/perf-v3.mjs",
+          "le calcul des notes est demandé après la photo d'en-tête"
+        ]
+      ]
+    }
   ]
 }

@@ -353,6 +353,7 @@ export const SANS_REGLE = {
   "28 déc. 2026, 21 h 28": "objectifs de vitesse gardés avec la position prise à l'ouverture : tenus par tests/perf-v3.mjs (T-PERF-01 à T-PERF-05, seuils inchangés)",
   "28 déc. 2026, 18 h 34": "calendrier de la phase 11 (quatre sessions dans la nuit du 28 au 29 déc.) : organisation, rien à faire respecter dans l'application",
   "26 déc. 2026, 12 h 19": "nombre de sessions de la phase 11 : organisation, rien à faire respecter dans l'application",
+  "30 déc. 2026, 9 h 25": "calcul des notes chargé à part, après la photo d'en-tête sur Home, lu d'avance avec chaque autre écran (« Maintenant, puis clôture ») : tenu par tests/perf-v3.mjs (premier écran sans le calcul ; calcul demandé après la photo, position prise à l'ouverture ; vitesse de chaque écran)",
   "29 déc. 2026, 15 h 10": "journée gardée, grisée, « Mise à jour… », quand seule l'heure a avancé de 5 min au plus : tenue par tests/journee-v3.mjs (gardée, puis retirée dès qu'une prévision, une série ou une vigilance change) et tests/bord-v3.mjs (Home et Carte, deux thèmes)",
   "29 déc. 2026, 11 h 03": "position redemandée à chaque ouverture après une permission donnée une fois (CT-114) : tenue par tests/position-v3.mjs (cas « une fois » et « refusée à l'ouverture », deux thèmes, téléphone et ordinateur)",
   "29 déc. 2026, 3 h 18": "demande reportée en phase 12 avec le mode BATEAU (position automatique au mode BATEAU) : rien à faire respecter avant sa construction, où elle aura ses tests",
