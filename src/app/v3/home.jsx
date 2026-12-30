@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
-import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger } from "./journee.js";
+import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger } from "./journee-vue.js";
 import { Icon } from "./icones.jsx";
 
 // ——— Home ———
