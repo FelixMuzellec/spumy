@@ -16,7 +16,7 @@
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
 | 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 fusionnée dans `main` le 26 déc. 2026 (publication de la V3 de la phase 10) | `docs/rapports/v3/PHASE-10.md` |
-| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **Étape : clôture arrêtée, Home trop lente ici** (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/phases/PHASE-11-PERIMETRE.md` |
+| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **Étape : clôture en cours, Home allégée (calcul des notes chargé à part)** (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/phases/PHASE-11-PERIMETRE.md` |
 | 12 à 15 | NOT STARTED ; jamais de phase 12 sans son propre jeton | — |
 
 ## Checkpoint
@@ -53,9 +53,11 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 - **Session de clôture bis (29 déc. 2026, 23 h 51, arrêtée à l'étape 1)** : `npm run -s environnement` prêt (machine au repos, démarrée depuis moins d'une minute) ; `node tests/perf-v3.mjs` seul sur `10d8df6` : **rouge, 54/56**, code de sortie 1 : T-PERF-01 Home LCP 2 540 ms (objectif 2 500, élément IMG) et T-PERF-04 blocage au premier écran 227 ms (objectif 200) ; autres écrans verts (Carte 3 720 ms, Météo 3 836 ms, sous l'objectif de 4 s ; Fiche 1 936 ms ; Journal 1 956 ms). Seuils non touchés. Registres, CI, captures, rapport et proposition **non faits** (consigne : s'arrêter). Félix interrogé (message court), rien de planifié.
 
+- **Suite avec Félix (30 déc. 2026)** : « Reprends de façon top tier », puis « Maintenant, puis clôture » (décision au journal). Piste « photo avant l'application » essayée puis annulée (gain de façade : le logo de lancement reste jusqu'au démarrage de l'application). Construit : calcul des notes à part (`moteur.js`), `journee-vue.js`, `commune.js`, `ports.js` (`7eeee4f` à `c0b00c9`) ; relecture séparée (0 bloquant, 1 majeur corrigé : nom de la commune sans le moteur, 1 mineur laissé : texte d'échec « Fiches des spots indisponibles » couvre aussi l'échec du calcul). Ici, seuls : `perf-v3` 58/58 (Home 2 344 ms, blocage 26 ms), `position-v3` 76/76 ; sur `997dedf` : `bord-v3` 619/619, `recette-v3` 44/44, `acces-v3` 127/127.
+
 ## Prochaine action
 
-Attendre la réponse de Félix au message du 29 déc. 2026 (session de clôture bis, arrêtée à l'étape 1 : Home 2 540 ms et blocage 227 ms ici). Selon son choix : alléger le premier écran de Home (image du haut et travail au démarrage) dans une session de construction, puis refaire la clôture (étapes 1 à 7 de la session bis) ; ou toute autre voie qu'il nommera. Jamais de seuil relâché sans sa décision.
+Clôture (Félix, 30 déc. 2026 : « Maintenant, puis clôture ») : registres des phases 10 et 11 une fois, machine au repos ; `node tests/pare-feux.mjs` ; CI sur le dernier commit ; captures clair et foncé envoyées ; `PHASE-11.md` ; proposition en brouillon vers `main` ; message court à Félix.
 Questions à Félix, une à la fois : CT-114 tranchée et construite ; Home vide pendant le calcul tranchée (29 déc. 2026, 15 h 10) et construite ; puis P11-Q1 à P11-Q3, non bloquantes.
 
 **Sessions restantes** : 0 (la session de clôture bis du 29 déc. 2026, 23 h 51, a eu lieu, arrêtée à l'étape 1) ; aucune planifiée ; pas une de plus sans lui écrire.
