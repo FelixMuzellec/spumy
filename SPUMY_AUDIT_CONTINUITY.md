@@ -16,7 +16,7 @@
 | 8. Validation indépendante du référentiel et calibration du moteur | VALIDATED (Félix, 27 nov. 2026, 6 h 15) ; close le 27 nov. 2026 | `docs/rapports/v3/PHASE-8.md` |
 | 9. Spécifications fonctionnelles et techniques finales | VALIDATED (Félix, 4 déc. 2026, 12 h 01) ; ouverte le 1er déc. 2026, relance en quatre passes, revue complète et optimisation ; points ouverts du § 12 reportés en phase 10 | `docs/rapports/v3/PHASE-9.md` |
 | 10. Implémentation BORD | **VALIDATED** par Félix (26 déc. 2026, 0 h 40) ; proposition n° 35 fusionnée dans `main` le 26 déc. 2026 (publication de la V3 de la phase 10) | `docs/rapports/v3/PHASE-10.md` |
-| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **soumise à Félix le 30 déc. 2026** (proposition n° 39 en brouillon ; en attente de sa validation, rien n'est « clos ») (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/rapports/v3/PHASE-11.md` |
+| 11. Stabilisation et validation BORD | IN PROGRESS (jeton du 26 déc. 2026, 1 h 25 ; ouverte le 28 déc. 2026, 18 h 51 ; sessions 5 et 6 faites à la demande de Félix ; **clôture arrêtée : CI rouge sur CT-59 à la date du jour (CI seulement), Félix interrogé** (proposition n° 39 en brouillon ; rien n'est « clos ») (session 7 du 29 déc. 2026 : non prête ; session de clôture bis du 29 déc., 23 h 51 : arrêtée à l'étape 1, Félix interrogé)) | `docs/rapports/v3/PHASE-11.md` |
 | 12 à 15 | NOT STARTED ; jamais de phase 12 sans son propre jeton | — |
 
 ## Checkpoint
@@ -57,7 +57,7 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 ## Prochaine action
 
-Attendre Félix : validation de la phase 11 ou reprises (`docs/rapports/v3/PHASE-11.md` § 12), puis, à part, la publication (proposition n° 39, jamais fusionnée sans son accord). Jamais de phase 12 sans son jeton. 30 déc. : deux défauts préexistants liés à la date corrigés (test V2 à date figée ; danger du n° 1 au premier écran à 320 × 568), registres refaits (76 sur 82, 1 sur 1, 168 critères verts), pare-feux 2 655/2 655, clôture possible ; `contrat-ign` rouge au registre, vert seul.
+Attendre Félix (30 déc. 2026, 23 h 10). Ici tout est vert : registres 76 sur 82, 1 sur 1, 168 critères ; pare-feux 2 655/2 655 ; clôture possible ; `E2E_DATE=aujourdhui node tests/bord-v3.mjs` 619/619. CI sur `20d680b` (run 52834755318, relancé une fois ; run 52834757204) : tout vert sauf `parcours (aujourdhui)` 617/619, CT-59 à 320 × 568, trois fois sur trois. Ici, le danger finit à 462 px, 44 px au-dessus de la barre ; la CI le voit dessous. La géométrie de la CI est inconnue : ses captures ne se téléchargent pas d'ici, et le message du test ne donne pas la position. Le test V2 est corrigé, `statique` est vert ; l'échec de la mise à jour (`upgrade`) en CI était ponctuel, vert à la relance. Proposé : faire écrire au test la position mesurée, le relancer en CI, puis corriger d'après la preuve (registres à refaire, environ 100 min).
 Questions à Félix, une à la fois : CT-114 tranchée et construite ; Home vide pendant le calcul tranchée (29 déc. 2026, 15 h 10) et construite ; puis P11-Q1 à P11-Q3, non bloquantes.
 
 **Sessions restantes** : 0 ; aucune planifiée ; pas une de plus sans écrire à Félix.
