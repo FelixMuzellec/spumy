@@ -1,14 +1,14 @@
-# Brouillon du rapport de phase 11 — SPUMY V3 : stabilisation et validation BORD
+# Rapport de phase 11 — SPUMY V3 : stabilisation et validation BORD
 
-Rapport de clôture en 14 parties (§ 16 du référentiel, PF-48), écrit le 29 déc. 2026 (session de clôture, 18 h 51) d'après les registres exécutés. Il vaut **rapport de validation BORD** (livrable P11-L1). Les deux autres livrables du référentiel sont à part : [rapport de non-régression BATEAU](PHASE-11-NON-REGRESSION-BATEAU.md) (P11-L2) et [liste des écarts BATEAU restant à traiter](PHASE-11-ECARTS-BATEAU.md) (P11-L3).
+Rapport de clôture en 14 parties (§ 16 du référentiel, PF-48), commencé le 29 déc. 2026 (session de clôture, 18 h 51) et achevé le 30 déc. 2026 d'après les registres exécutés ce jour-là. Il vaut **rapport de validation BORD** (livrable P11-L1). Les deux autres livrables du référentiel sont à part : [rapport de non-régression BATEAU](PHASE-11-NON-REGRESSION-BATEAU.md) (P11-L2) et [liste des écarts BATEAU restant à traiter](PHASE-11-ECARTS-BATEAU.md) (P11-L3).
 
 Branche `claude/v3-phase-11-stabilisation-bord`. Jeton : « Approved - proceed to phase 11. » (Félix, 26 déc. 2026, 1 h 25). Périmètre écrit : [`docs/phases/PHASE-11-PERIMETRE.md`](../../phases/PHASE-11-PERIMETRE.md). Contrôle séparé : [`PHASE-11-CONTROLE.md`](PHASE-11-CONTROLE.md). Rien n'est fusionné dans `main`.
 
-**{{CHIFFRES11}}**
+**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Phase 10 (registre refait sur le même arbre, car la phase 11 touche les mêmes sources) : **{{CHIFFRES10}}**
+Phase 10 (registre refait sur le même arbre, car la phase 11 touche les mêmes sources) : **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-**Brouillon** (29 déc. 2026, session de clôture) : à compléter quand les registres seront verts ; il deviendra `PHASE-11.md`. Les marques {{…}} attendent les chiffres du registre.
+**Statut proposé : phase 11 soumise à Félix.** Rien n'est annoncé « clos » avant sa validation.
 
 ## 1. Objectif et périmètre
 
@@ -25,16 +25,17 @@ Hors périmètre (décisions datées de Félix) : mode BATEAU V3 (phase 12), syn
 
 ## 2. Synthèse exécutive
 
-- **Ce qui est fait.** Tout le périmètre écrit est construit et prouvé par un test qui échoue sans lui. La position est prise à l'ouverture quand le téléphone l'a permise pour toujours ; Home reste rapide avec elle (CI : 2,43 s et 490 Ko, objectifs 2,5 s et 500 Ko).
+- **Ce qui est fait.** Tout le périmètre écrit est construit et prouvé par un test qui échoue sans lui. La position est prise à l'ouverture quand le téléphone l'a permise pour toujours ; Home reste rapide avec elle : 2,34 s ici, avec une marge réelle, depuis que le calcul des notes est chargé après le premier écran (30 déc. 2026, voir § 3).
 - **Contrôle séparé.** Une session qui n'avait rien produit a trouvé 0 bloquant, 8 majeurs et 8 mineurs (29 déc. 2026, 4 h 51). Tous sont corrigés, chacun avec son test, ou tranchés par Félix (CT-114). Chaque lot de corrections a été relu par un agent qui ne l'avait pas écrit (quatre relectures, dont une dans cette session).
 - **Sécurité.** Aucune règle n'est assouplie ; aucune donnée inconnue n'est au vert. Les 40 règles du moteur sont toutes repérées par la mutation (100 %).
 - **Mode BATEAU.** Intact : fichiers identiques à la version en ligne, parcours V2 vert (`e2e`), mise à jour sans perte (`upgrade`).
-- **Deux décisions de Félix construites pendant la phase** : redemander la position à chaque ouverture quand elle a été donnée « une seule fois » (29 déc. 2026, 11 h 03) ; garder la liste, grisée, avec « Mise à jour… », pendant un nouveau calcul où seule l'heure a avancé (29 déc. 2026, 15 h 10).
+- **Accueil allégé (30 déc. 2026).** Ici, l'accueil dépassait encore l'objectif (2,54 s pour 2,5 s), avec un blocage de 227 ms pour 200 ms. Le calcul des notes est maintenant chargé après la photo d'en-tête. Résultat : 2,34 s et 26 ms, sans toucher à la photo ni aux seuils. L'application démarre aussi plus tôt (2,0 s au lieu de 2,2 s) et les notes arrivent plus tôt (3,5 s au lieu de 3,8 s). Décision de Félix : « Maintenant, puis clôture ».
+- **Trois décisions de Félix construites pendant la phase** : redemander la position à chaque ouverture quand elle a été donnée « une seule fois » (29 déc. 2026, 11 h 03) ; garder la liste, grisée, avec « Mise à jour… », pendant un nouveau calcul où seule l'heure a avancé (29 déc. 2026, 15 h 10) ; charger le calcul des notes après le premier écran (30 déc. 2026, 9 h 25).
 - **Ce que Félix a à faire.** Regarder les captures, puis valider la phase ou dire ce qu'il faut reprendre (§ 12). La publication est une décision à part.
 
 ## 3. Travail réalisé
 
-Sept sessions du 28 au 29 déc. 2026 (quatre prévues, trois ajoutées à la demande de Félix). Détail daté : [`docs/continuite/HISTORIQUE-V3.md`](../../continuite/HISTORIQUE-V3.md), sections « Phase 11 ».
+Huit sessions du 28 au 30 déc. 2026 : quatre prévues, quatre ajoutées à la demande de Félix, dont la session de clôture bis, poursuivie avec lui le 30 déc. Détail daté : [`docs/continuite/HISTORIQUE-V3.md`](../../continuite/HISTORIQUE-V3.md), sections « Phase 11 ».
 
 | Point | Ce qui est fait | Preuve |
 | --- | --- | --- |
@@ -49,10 +50,35 @@ Sept sessions du 28 au 29 déc. 2026 (quatre prévues, trois ajoutées à la dem
 | P11-E2E, P11-MEME, P11-RTE, P11-PERF, P11-V2, P11-INV, P11-FIC, P11-HAL | Suites rejouées par le registre | § 7 |
 | P11-L2, P11-L3 | Rapport de non-régression BATEAU ; liste des écarts BATEAU (19 points, phase 12) | fichiers cités en tête |
 
-Cette session (clôture) :
+Session 7 (clôture, 29 déc.) :
 - **« Mise à jour… » sur la Carte et la Météo.** En CI, la mention placée dans la source au pied de la carte passait sur deux lignes et couvrait le bouton de la légende. Elle est maintenant sous l'en-tête de la carte, hors de son flux. La source reste entière (PF-02). Essai élargi à 320 px, texte doublé, Carte et Météo, deux thèmes : 4 sur 8 sans la correction, 8 sur 8 avec.
 - **Relecture séparée de cette correction** (sous-agent) : 0 bloquant, 2 défauts moyens corrigés, chacun avec son essai. Le toucher passe aux pastilles des spots sous la mention ; en plein soleil, la mention fait au moins 16 px, sur Home comme sur la Carte (AC-UX-11). Résultat : 2 sur 10 sans la correction, 10 sur 10 avec.
-- Registres des phases 10 et 11 exécutés une fois, machine au repos (§ 7).
+- Registres exécutés une fois, rouges sur cette machine : l'accueil à 2 512 ms pour 2 500.
+
+Session de clôture bis (29 déc., 23 h 51, puis avec Félix le 30 déc.) :
+- **Mesure seule, machine au repos** : accueil à 2 540 ms, blocage à 227 ms, donc rouge. La consigne était de s'arrêter : arrêt, et message à Félix. Félix : « Reprends de façon top tier ».
+- **Piste essayée puis annulée** : charger la photo avant l'application. La mesure tombait à 1,7 s. Mais le logo de lancement reste affiché jusqu'au démarrage de l'application, et ce démarrage reculait de 0,6 s. La personne aurait donc vu l'accueil plus tard : c'était un gain de façade. La piste « photo plus légère », proposée d'abord par erreur, est contraire à PF-43 : retirée.
+- **Cause réelle** : le premier écran pèse 491 Ko pour une limite de 500. Sur une 4G lente, ce poids impose environ 2,5 s. Seule une réduction d'octets donne un gain réel.
+- **Construit** (Félix, 30 déc. 2026, 9 h 25 : « Maintenant, puis clôture ») :
+  - le calcul des notes (`src/app/v3/moteur.js`, environ 34 Ko compressés) part après la photo d'en-tête sur Home, et il est lu d'avance avec chaque autre écran ;
+  - modules sortis tels quels, sans changement de règle : `journee-vue.js` (aides d'affichage), `commune.js` (nom de la commune) et `src/bord/v3/ports.js` (port de marée) ;
+  - deux tests ajoutés dans `perf-v3` : le premier écran est sans le calcul, et le calcul est demandé après la photo quand la position est prise à l'ouverture.
+- **Relecture séparée** (agent qui n'avait rien écrit, code seulement) : 0 bloquant. Le point majeur est corrigé : le nom de la commune faisait partir le calcul avant la photo. Le point mineur est laissé et écrit au § 10.
+- **Mesures ici, machine au repos** (médiane de 3, téléphone simulé en 4G lente) :
+
+| Mesure | Avant | Après |
+| --- | --- | --- |
+| Accueil, plus grand affichage | 2 540 ms | 2 344 ms |
+| Blocage au premier écran | 227 ms | 26 ms |
+| Application prête (fin du logo de lancement) | 2,2 s | 2,0 s |
+| Notes affichées | 3,8 s | 3,5 s |
+| Carte, avec position | 3 720 ms | 3 412 ms |
+| Météo, avec position | 3 836 ms | 3 456 ms |
+
+- Registres des phases 10 et 11 exécutés (§ 7).
+  - Un premier passage, le 30 déc., a été faussé par deux défauts de documents, de mon fait : l'heure de la décision n'avait pas le format du journal, et la continuité dépassait 12 000 caractères. Le contrôle des pare-feux était rouge (75 exigences sur 82).
+  - Les deux défauts sont corrigés et les deux registres refaits en entier. Ils étaient conformes : 76 sur 82 et 1 sur 1. Mais la clôture a ensuite refusé l'absence du dossier des captures comparées, que la phase 11 ne déclarait pas.
+  - Ce dossier est maintenant déclaré (`data/specifications-v3/ecarts-ecrans-phase-11.json`). Les captures ont été refaites et comparées au prototype : aucun écart nouveau. Comme ce fichier fait partie des sources jugées, les deux registres ont été refaits une troisième fois (§ 7).
 
 ### Défauts du contrôle, repassés un par un
 
@@ -99,13 +125,22 @@ Chaque changement vient d'une demande ou d'une décision de Félix consignée au
 | Retirer la liste pendant le calcul (environ 5 s) | rien d'ancien n'est montré | Home vide toutes les 5 min |
 | **Recommandée et faite : garder la liste, grisée, avec « Mise à jour… », si seule l'heure a avancé de 5 min au plus** | rien de faux : vigilance, prévision, jour, position et registre identiques, sinon la liste est retirée | la note peut dater de 5 min pendant le calcul |
 
-**4. Place de « Mise à jour… » sur la Carte (cette session)**
+**4. Place de « Mise à jour… » sur la Carte (session 7)**
 
 | Solution | Avantages | Inconvénients |
 | --- | --- | --- |
 | Dans la source du pied (avant) | discret | passe sur deux lignes et couvre la légende (CI, texte agrandi) |
 | Dans l'en-tête, en flux | lisible | la hauteur de l'en-tête change : sur la Météo, les pastilles disparaissaient un instant (essai) |
 | **Recommandée et faite : sous l'en-tête, hors de son flux, sans capter le toucher** | lisible en tête ; rien ne bouge ; source entière | peut passer quelques secondes sur une pastille, que l'on touche quand même |
+
+**5. Accueil au-dessus de 2,5 s sur cette machine (30 déc. 2026)**
+
+| Solution | Avantages | Inconvénients |
+| --- | --- | --- |
+| Photo d'en-tête plus légère | simple | interdit : un budget n'est jamais tenu en dégradant l'image (PF-43) |
+| Photo chargée avant l'application | mesure à 1,7 s | gain de façade : le logo de lancement reste jusqu'au démarrage de l'application, qui recule de 0,6 s ; essayée puis annulée |
+| Laisser la CI juger (2,45 s, verte) | aucun changement | 50 ms de marge ; règle de jugement changée |
+| **Recommandée et faite (Félix, 30 déc. 2026, 9 h 25) : calcul des notes chargé après le premier écran** | gain réel partout : accueil 2,34 s, blocage 26 ms, application et notes plus tôt ; aucune règle ni image touchée | le premier écran ne doit plus réimporter le moteur : un test le surveille (`perf-v3`) |
 
 ### Mise en œuvre pas à pas
 
@@ -128,36 +163,58 @@ La V2 et le mode BATEAU restent à leur adresse. Pour revenir en arrière : bout
 - **Rapport de validation BORD** : ce fichier (P11-L1).
 - **Rapport de non-régression BATEAU** : [`PHASE-11-NON-REGRESSION-BATEAU.md`](PHASE-11-NON-REGRESSION-BATEAU.md) (P11-L2).
 - **Liste des écarts BATEAU restant à traiter** : [`PHASE-11-ECARTS-BATEAU.md`](PHASE-11-ECARTS-BATEAU.md) (P11-L3), 19 points, tous rattachés à la phase 12 sauf la carte marine (à décider).
-- **Code** : `src/app/v3/` (position, vitesse, journée par tranches, export, carte), `src/core/` inchangé pour le BATEAU.
-- **Tests ajoutés** : `tests/position-v3.mjs`, `tests/monte-carlo-v3.mjs`, `tests/fixture-v3.mjs`, `scripts/mutation-moteur.mjs` ; blocs ajoutés à `bord-v3`, `journal-v3`, `journee-v3`, `perf-v3`.
+- **Code** : `src/app/v3/` (position, vitesse, journée par tranches, export, carte ; calcul des notes à part : `moteur.js`, `journee-vue.js`, `commune.js`), `src/bord/v3/ports.js` ; `src/core/` inchangé pour le BATEAU.
+- **Tests ajoutés** : `tests/position-v3.mjs`, `tests/monte-carlo-v3.mjs`, `tests/fixture-v3.mjs`, `scripts/mutation-moteur.mjs` ; blocs ajoutés à `bord-v3`, `journal-v3`, `journee-v3`, `perf-v3` (dont les deux contrôles du calcul des notes hors du premier écran).
 - **Registres** : `PHASE-11-ECARTS.md`, `PHASE-11-RESULTATS.json`, `PHASE-11-MONTE-CARLO.json`, `PHASE-11-CONTROLE.md` ; ceux de la phase 10, refaits.
-- **Captures** : `docs/rapports/v3/captures-phase-10/` (refaites à l'heure fixée dans cette session, clair et foncé).
+- **Captures** : `docs/rapports/v3/captures-phase-10/` (refaites à l'heure fixée le 30 déc. 2026, clair et foncé, téléphone et ordinateur).
 
 ## 6. Git et état du dépôt
 
-- **Branche** : `claude/v3-phase-11-stabilisation-bord`, {{AVANCE}} commits devant `main`, tous poussés ; aucun commit dans `main`.
-- **Proposition** : {{PR}}, en brouillon vers `main`, jamais fusionnée sans l'accord de Félix.
+- **Branche** : `claude/v3-phase-11-stabilisation-bord`, plus de 110 commits devant `main`, tous poussés ; aucun commit dans `main`.
+- **Proposition** : [n° 39](https://github.com/FelixMuzellec/spumy/pull/39), en brouillon vers `main`, jamais fusionnée sans l'accord de Félix.
 - **Mode BATEAU** : `git diff origin/main --stat -- index.html src/bateau src/engine.js src/core` vide.
 - **Secrets et données personnelles** : aucun secret ; aucun spot personnel ; rien du journal ni des sorties de Félix.
 
 ## 7. Preuves
 
-{{PREUVES}}
+Commandes exécutées le 30 déc. 2026 sur cette machine (2 cœurs), machine au repos, une à la fois ; codes de sortie consignés.
+
+| Commande | Résultat | Code |
+| --- | --- | --- |
+| `npm run -s environnement` | prêt, machine au repos | 0 |
+| `node tests/perf-v3.mjs` (29 déc., 23 h 52, avant la correction) | 54/56 : Home 2 540 ms, blocage 227 ms | 1 |
+| `node tests/perf-v3.mjs` (après la correction) | 58/58 : Home 2 344 ms, blocage 26 ms, 493 Ko | 0 |
+| `node scripts/ecarts.mjs --phase 10 --executer` (14 h 04 à 14 h 55) | 22 suites, toutes vertes (`bord-v3` 2 394 s) ; 76 exigences sur 82, 168 critères verts sur 195 | 0 |
+| `node scripts/ecarts.mjs --phase 11 --executer` (14 h 56 à 15 h 47) | 16 suites, 15 vertes ; `contrat-ign` rouge (voir ci-dessous) ; 1 exigence sur 1, 168 critères verts sur 195 | 0 |
+| `node tests/pare-feux.mjs` seul | 2 654/2 654 | 0 |
+| `node scripts/ecarts.mjs --phase 11 --cloture` | sans écart | 0 |
+| `node tests/contrat-ign.mjs` seul, deux fois | 23/24 : une tuile du Plan IGN (Brest, zoom 11) sans réponse pendant la suite | 1 |
+
+`tests/contrat-ign.mjs` juge le service réel de l'IGN. Il était vert dans le registre de la phase 10, à 14 h 50. Il est rouge dans celui de la phase 11, puis rouge seul deux fois : une tuile sur 16, au zoom 11 autour de Brest, ne répond pas pendant la suite. Demandées à part, les 16 tuiles répondent toutes (HTTP 200), une par une comme ensemble. Aucune modification de la phase ne touche les tuiles ni la carte. C'est noté tel quel, sans maquillage. La CI le mesure depuis GitHub (ci-dessous).
+
+**Registres refaits trois fois le 30 déc., chaque fois pour un défaut de mes documents, jamais de l'application** :
+- l'heure d'une décision n'avait pas le format du journal, et la continuité dépassait 12 000 caractères ;
+- le dossier des captures comparées n'était pas déclaré ;
+- le fichier qui le déclare n'était cité nulle part.
+
+Seul le dernier passage, complet, est retenu.
+
+**CI** : `tests.yml` lancé à la main (`workflow_dispatch`) sur le dernier commit de la branche, celui de ce rapport ; son résultat est donné dans la proposition et dans le message de soumission à Félix.
 
 ## 8. Résultats fonctionnels et qualité
 
 | Critère de la barre de sortie | Preuve | État |
 | --- | --- | --- |
-| 1. Exigences de la phase | registre de la phase 11 | {{E1}} |
-| 2. Critères T- et AC- | registre de la phase 11 : critères verts ; hors BORD reportés par Félix | {{E2}} |
+| 1. Exigences de la phase | registre de la phase 11 | tenu : 1 exigence sur 1 |
+| 2. Critères T- et AC- | registre de la phase 11 : critères verts ; hors BORD reportés par Félix | tenu : 168 critères verts sur 195 ; les 27 autres reportés par Félix (BATEAU, synchronisation) |
 | 3. Écrans | 0 écart d'écran ouvert ; captures à heure fixée, téléphone et ordinateur, clair et foncé | tenu ; comparaison par Félix |
 | 4. Accessibilité | `acces-v3` (axe, clavier, texte à 200 %, plein soleil) | tenu |
 | 5. Vitesse | `perf-v3` au registre et en CI | tenu |
 | 6. Sécurité | tests SEC, mutation 100 %, Monte Carlo, pare-feux et sabotage | tenu |
-| 7. Relecture indépendante | contrôle séparé et quatre relectures : 0 bloquant ouvert, 0 majeur ouvert | tenu |
+| 7. Relecture indépendante | contrôle séparé et cinq relectures : 0 bloquant ouvert, 0 majeur ouvert | tenu |
 | 8. Décisions de Félix | testées partout où elles s'appliquent (`decisions-testees.json`) | tenu |
 | 9. Verrou BATEAU | non-régression BATEAU (P11-L2) | tenu |
-| 10. Rapport | chiffres du registre, `ecarts.mjs --cloture` | {{E10}} |
+| 10. Rapport | chiffres du registre, `ecarts.mjs --cloture` | tenu : `node scripts/ecarts.mjs --phase 11 --cloture` sans écart (30 déc. 2026) |
 
 Ce qui reste incertain :
 - le format de la réponse de Météo-France tant que le relais n'est pas déployé (INFÉRÉ) ;
@@ -174,13 +231,14 @@ Reportées par Félix (journal), avec leur phase : BAT-06 à BAT-09 et MET-02 (m
 
 **Contrôles menés :**
 - contrôle séparé (session 3) : suites rejouées, chaque règle de sécurité tentée, verrou BATEAU vérifié ;
-- quatre relectures par un agent qui n'avait pas écrit le code (sessions 4, 6 deux fois, et cette session) ;
+- cinq relectures par un agent qui n'avait pas écrit le code (sessions 4, 6 deux fois, 7, et la session de clôture bis) ;
 - mutation du moteur (40 règles, 100 %), Monte Carlo, essais de sabotage des pare-feux.
 
 **Risques résiduels (mineurs), non corrigés, écrits ici :**
 - **« Mise à jour… » en paysage, texte doublé** : avec plusieurs messages en tête de la Carte, la mention pourrait approcher le bouton de la légende (HYPOTHÈSE de la relecture, non essayée). Elle ne capte pas le toucher et ne dure que le temps du calcul. Phase de rattachement proposée : 12.
 - **La note peut dater de 5 min** pendant un nouveau calcul ; elle est grisée et dite « Mise à jour… » (décision du 29 déc. 2026, 15 h 10).
-- **Marges de vitesse de Home faibles** (70 ms, 10 Ko en CI) : tout ajout sur Home doit être mesuré.
+- **Marge de poids du premier écran de Home** : 493 Ko pour 500. La marge de temps est maintenant réelle (2,34 s ici), mais tout ajout sur Home doit être mesuré.
+- **Échec du chargement du calcul des notes** (réseau coupé au mauvais moment) : le message dit « Fiches des spots indisponibles : recharge la page. ». Il est juste quant à l'action à faire, mais vague sur la cause : point mineur de la relecture du 30 déc., laissé tel quel. Phase de rattachement proposée : 12.
 
 ### Menaces actuelles et parades
 
@@ -209,10 +267,10 @@ Sources de la veille :
 ## 11. Qualité et conformité
 
 - **Aucune fabrication** : chaque chiffre vient d'une commande exécutée (§ 7) ou d'un fichier du dépôt.
-- **Trois temps** : construction (sessions 1 et 2), contrôle séparé (session 3, `PHASE-11-CONTROLE.md`), corrections (sessions 4 à 7), chacune relue par un agent qui ne l'avait pas écrite.
+- **Trois temps** : construction (sessions 1 et 2), contrôle séparé (session 3, `PHASE-11-CONTROLE.md`), corrections (sessions 4 à 7 et clôture bis), chacune relue par un agent qui ne l'avait pas écrite.
 - **Critères tirés du cahier des charges** : chaque T- et AC- du périmètre a un test qui existe et passe, ou un report daté de Félix (registre).
 - **Tests sans dépendance à l'heure** : écrans, vitesse et captures à l'heure fixée (`tests/heure-v3.mjs`) ; la date du jour est essayée à part, exprès, en CI.
-- **Décisions de Félix** : aucune décision validée n'est retirée ; les deux décisions du 29 déc. sont construites et testées en clair et en foncé.
+- **Décisions de Félix** : aucune décision validée n'est retirée ; les deux décisions du 29 déc. et celle du 30 déc. sont construites et testées (`decisions-testees.json`).
 - **Mode BATEAU** : intact (P11-L2). **Spots V2** : aucun supprimé (66). **BORD** : le bar seul (PF-35).
 - **Reste à faire** : chaque point ouvert a sa phase (§ 10, § 12, liste BATEAU).
 
@@ -232,6 +290,6 @@ Phase 12, avec son propre jeton : le mode BATEAU V3, d'après la liste des écar
 
 ## 14. Arrêt
 
-La phase 11 est soumise à Félix le 29 déc. 2026. Statut : **en attente de sa validation** ; rien n'est annoncé « clos ».
+La phase 11 est soumise à Félix le 30 déc. 2026. Statut : **en attente de sa validation** ; rien n'est annoncé « clos ».
 
 Aucune phase 12 ne démarre sans son jeton. Aucune fusion dans `main` sans l'accord de Félix.
