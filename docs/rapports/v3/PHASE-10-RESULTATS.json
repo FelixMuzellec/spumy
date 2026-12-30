@@ -1,11 +1,11 @@
 {
-  "arbre": "01cc9160bdd8b457",
-  "date": "2026-12-30 13:55 UTC",
+  "arbre": "b241dad134dd1ae6",
+  "date": "2026-12-30 17:51 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 132,
+      "secondes": 138,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 13,
@@ -26,7 +26,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 2394,
+      "secondes": 2406,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -103,7 +103,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 42,
+      "secondes": 35,
       "controles": {
         "T-KPI-01": 9
       }
@@ -111,7 +111,7 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 20,
+      "secondes": 12,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -133,7 +133,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 1,
+      "secondes": 0,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -246,7 +246,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 188,
+      "secondes": 185,
       "controles": {
         "T-KPI-01": 0
       }
@@ -273,7 +273,7 @@
     "tests/position-v3.mjs": {
       "commande": "npm run -s test:position-v3",
       "code": 0,
-      "secondes": 73,
+      "secondes": 74,
       "controles": {
         "AC-P2-03": 4,
         "AC-P2-04": 4,
@@ -318,7 +318,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 53,
+      "secondes": 55,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -362,7 +362,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 18,
+      "secondes": 22,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
@@ -381,7 +381,7 @@
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 9,
+      "secondes": 10,
       "controles": {}
     }
   }
