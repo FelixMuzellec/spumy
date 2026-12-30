@@ -30,12 +30,15 @@ async function passage(hash, o = {}) {
 }
 {
   const r = [], deux = []; let gros = {};
+  const ordre = /** @type {{ photo: number | null, moteur: number | null, commune: boolean }[]} */ ([]); // calcul des notes après la photo, position prise à l'ouverture
   const demandes = []; // CT-109 : chaque demande d'un fichier reçu deux fois, avec son origine et sa priorité, pour en nommer la cause en CI
-  for (let i = 0; i < 3; i++) { const p = await passage(""); r.push({ ...p.m, ko: p.octets() / 1024 }); gros = p.gros; deux.push(...p.deux); for (const k of new Set(p.deux.map((u) => u.replace(origine, "")))) demandes.push(`${k.split("/").pop()} : ${(p.toutes[k] ?? []).join(" | ")}`); await p.ctx.close(); }
+  for (let i = 0; i < 3; i++) { const p = await passage(""); r.push({ ...p.m, ko: p.octets() / 1024 }); gros = p.gros; deux.push(...p.deux); for (const k of new Set(p.deux.map((u) => u.replace(origine, "")))) demandes.push(`${k.split("/").pop()} : ${(p.toutes[k] ?? []).join(" | ")}`);
+    ordre.push(await p.page.evaluate(() => { const e = performance.getEntriesByType("resource"), ph = e.find((x) => /\.avif/.test(x.name)), mo = e.find((x) => /\/ecrans\/moteur-/.test(x.name)), co = e.some((x) => /reverse/.test(x.name)); return { photo: ph ? Math.round(ph.responseEnd) : null, moteur: mo ? Math.round(mo.startTime) : null, commune: co }; })); await p.ctx.close(); }
   const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
   console.log(`[perf-v3] Home, premier écran : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
   t("CT-110 : heure du passage fixée dans la page (Date seul décalé) sans effacer les mesures d'affichage du navigateur", r.every((x) => Math.abs(x.heure - MAINTENANT) < 10 * 6e4 && Number.isFinite(x.fcp) && x.lcp > 0), r.map((x) => `${new Date(x.heure).toISOString()} FCP ${Math.round(x.fcp)}`).join(", "));
   t("T-PERF-01 : plus grand affichage (LCP) ≤ 2,5 s", v.lcp > 0 && v.lcp <= 2500, `${Math.round(v.lcp)} ms`);
+  t("T-PERF-01 : sur Home, position prise à l'ouverture (nom de la commune demandé), le calcul des notes est demandé après la photo d'en-tête", ordre.length === 3 && ordre.every((x) => x.commune && x.photo != null && x.moteur != null && x.moteur >= x.photo), JSON.stringify(ordre));
   t("T-PERF-02 : premier affichage ≤ 1,5 s", v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
   t("T-PERF-03 : décalage de mise en page ≤ 0,1 au premier écran", v.cls <= 0.1, v.cls.toFixed(3));
   t("T-PERF-04 : temps de blocage ≤ 200 ms au premier écran", v.tbt <= 200, `${Math.round(v.tbt)} ms`);

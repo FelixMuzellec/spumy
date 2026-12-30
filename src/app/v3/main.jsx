@@ -23,6 +23,7 @@ import { installerHorsLigne } from "./hors-ligne.js";
 import { dateLongue, jourParis, jourPlus, quandDe } from "./jours.js";
 import { cacheAppareil } from "./meteo-cache.js";
 import { garderVisite, lireVisite, positionGardee } from "./visite.js";
+import { communeDe } from "./commune.js";
 
 // Écrans chargés à part : le premier écran (Home) ne les attend pas (T-PERF-05). Ils sont lus d'avance une fois la page au
 // repos, ou dès le premier geste : ils sont donc là si le réseau tombe ensuite (P13).
@@ -285,7 +286,7 @@ function App() {
     if (connu) { setCommune({ pos, nom: connu }); return undefined; }
     if (!enLigne) return undefined;
     const ctrl = new AbortController();
-    chargerMoteur().then((m) => m.communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }), () => null).then((nom) => { if (nom && !ctrl.signal.aborted) { nomsConnus.current.set(k, nom); setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
+    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { nomsConnus.current.set(k, nom); setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
     return () => ctrl.abort();
   }, [pos, enLigne]);
   // Nom déjà connu pour la même position arrondie : montré tout de suite, sans repasser par « Ma position » (aucun clignement).

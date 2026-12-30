@@ -5,6 +5,6 @@
 export { creneauxGardes, mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
 export { lireFiche, serieOpenMeteo } from "../../bord/v3/index.js";
 export { journeeAffichable, journeeBord, preparerParTranches, vigilanceFigee } from "./journee.js";
-export { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
+export { accesDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
 export { jourHeure, prevuesAu } from "./meteo-donnees.js";
 export { mareeDuJour } from "./fiche-donnees.js";
