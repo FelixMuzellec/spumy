@@ -6,6 +6,9 @@ import { localDecimal, tideDay } from "../../core/maree.js";
 import { partBasseMer, pleineMerPendant } from "./fiche.js";
 import { lune, hauteurLune } from "../../core/lune.js";
 import { heuresSoleil, overlapH, windowLight } from "../../core/soleil.js";
+import { portDe } from "./ports.js";
+
+export { portDe };
 
 /** @typedef {import("./fiche.js").SpotV3} SpotV3 */
 /** @typedef {import("./types.js").Bande} Bande */
@@ -29,12 +32,6 @@ import { heuresSoleil, overlapH, windowLight } from "../../core/soleil.js";
 
 const H = 36e5;
 
-/** Port de marée d'un spot : celui de sa fiche, sinon celui de son guide V2 ; null s'il n'y en a pas. @param {SpotV3} s @param {RegistrePorts} R */
-export function portDe(s, R) {
-  if (s.portMaree && R.ports[s.portMaree]) return { cle: s.portMaree, origine: "fiche" };
-  const d = s.guideV2 ? R.parDefaut[s.guideV2] : null;
-  return d && R.ports[d] ? { cle: d, origine: "guide V2" } : null;
-}
 
 /** @type {WeakMap<object, Map<string, any>>} */
 const MAREES = new WeakMap();

@@ -1,7 +1,7 @@
 // V3, phase 10 — spots ajoutés par la personne (SPOT-06, T-SPOT-01) : privés, sur l'appareil, rattachés à aucun guide. Un
 // spot ajouté devient une fiche au même format que les autres, donc passe par le même moteur, le même temps de route et le
 // même classement. Ce que la personne n'a pas dit reste INCONNU : la sécurité est alors « à vérifier », jamais au vert. Pur.
-import { portDe } from "../../bord/v3/creneaux.js";
+import { portDe } from "../../bord/v3/ports.js";
 import { km } from "../../core/routage/routage.js";
 
 export const PREFIXE = "perso-";
