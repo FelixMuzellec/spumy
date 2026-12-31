@@ -363,3 +363,24 @@ Fait : voir la continuité (« Session 7 »). Relecture séparée (sous-agent) d
 - **Session de clôture bis (29 déc. 2026, 23 h 51, arrêtée à l'étape 1)** : `npm run -s environnement` prêt (machine au repos, démarrée depuis moins d'une minute) ; `node tests/perf-v3.mjs` seul sur `10d8df6` : **rouge, 54/56**, code de sortie 1 : T-PERF-01 Home LCP 2 540 ms (objectif 2 500, élément IMG) et T-PERF-04 blocage au premier écran 227 ms (objectif 200) ; autres écrans verts (Carte 3 720 ms, Météo 3 836 ms, sous l'objectif de 4 s ; Fiche 1 936 ms ; Journal 1 956 ms). Seuils non touchés. Registres, CI, captures, rapport et proposition **non faits** (consigne : s'arrêter). Félix interrogé (message court), rien de planifié.
 
 - **Suite avec Félix (30 déc. 2026)** : « Reprends de façon top tier », puis « Maintenant, puis clôture » (9 h 25 ; décision au journal). Piste « photo avant l'application » essayée puis annulée (gain de façade : le logo de lancement reste jusqu'au démarrage de l'application). Construit : calcul des notes à part (`moteur.js`), `journee-vue.js`, `commune.js`, `ports.js` (`7eeee4f` à `c0b00c9`) ; relecture séparée (0 bloquant, 1 majeur corrigé : nom de la commune sans le moteur, 1 mineur laissé : texte d'échec « Fiches des spots indisponibles » couvre aussi l'échec du calcul). Ici, seuls : `perf-v3` 58/58 (Home 2 344 ms, blocage 26 ms), `position-v3` 76/76 ; sur `997dedf` : `bord-v3` 619/619, `recette-v3` 44/44, `acces-v3` 127/127. Registres refaits trois fois (défauts de documents, de mon fait : heure au journal, continuité trop longue, dossier des captures non déclaré puis non cité) ; captures refaites et envoyées ; `PHASE-11.md` ; proposition n° 39.
+
+## Phase 11 — avancement (déplacé tel quel de la continuité le 31 déc. 2026, phase 11 validée)
+
+Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la phase 10, laissée telle quelle). Périmètre écrit : `docs/phases/PHASE-11-PERIMETRE.md` (points P11-…, chacun avec ses T- et AC- et son test) ; registre : `node scripts/ecarts.mjs --phase 11` (`data/specifications-v3/perimetre-phase-11.json`). Quatre sessions (Félix, 26 déc. 2026, 12 h 19 ; 28 déc., 18 h 34) : 28 déc. 18 h 51 et 23 h 51 construction ; 29 déc. 4 h 51 contrôle séparé (audit final rigoureux, exigence de Félix) ; 9 h 51 corrections et envoi. Pas une de plus sans écrire à Félix.
+
+- **Session 1 (28 déc. 2026, 18 h 51)** : journal, périmètre et registre ; P11-POS construit (remplacé en session 2 par la version publiée) ; P11-PERF-POS posé à Félix. Détail déplacé tel quel : `docs/continuite/HISTORIQUE-V3.md` (« Phase 11, session 1 »).
+- Pare-feux : seule la clôture de la phase 10 est rouge, parce que les sources ont changé depuis son registre (attendu : réexécuter `node scripts/ecarts.mjs --phase 10 --executer`, puis `--phase 11 --executer`, environ 22 min chacun, machine au repos, une fois tout commité).
+
+- **Suite de la session 1, avec Félix (28 déc., 21 h 28 à 22 h)** : « Fais ce qui est recommandé », « Objectif à 4 s » (P11-PERF-POS) ; détail dans l'historique.
+
+- **Session 2 (28-29 déc. 2026, construction)** : fusion de `main` (#36 à #38) ; position de la version publiée gardée ; P11-PERF-POS, P11-R1 à P11-R4, P11-RT, P11-MC, P11-FIX, P11-L2 construits avec leur test. Détail déplacé tel quel : historique (« Phase 11, sessions 2 et 3 »).
+
+- **Session 3 (29 déc. 2026, 4 h 51, contrôle séparé)** : `docs/rapports/v3/PHASE-11-CONTROLE.md` (0 bloquant, 8 majeurs, 8 mineurs) ; CT-107 bis, CT-115, CT-116 corrigés ; registre de la phase 11 exécuté une fois (`3be487d`, périmé depuis). Détail : historique.
+
+- **Session 4 (29 déc. 2026, 9 h 51, corrections)** : CT-110 à CT-113, CT-118, CT-119, CT-121 à CT-123 corrigés, chacun avec son test ; relecture séparée traitée. Détail déplacé tel quel : historique (« Phase 11, session 4 »).
+
+- **Sessions 5 et 6 (29 déc. 2026, corrections)** : CT-114, CT-109 (vert en CI), CT-117, CT-120 corrigés ; deux relectures séparées traitées ; décision de Félix du 29 déc., 15 h 10 construite ; boucle des pare-feux corrigée. Détail déplacé tel quel : historique (« Phase 11, sessions 5 et 6 »).
+
+- **Session 7 (29 déc. 2026, 18 h 51, clôture, non prête)** : « Mise à jour… » sous l'en-tête de la Carte et de la Météo ; registres rouges ici (Home 2 512 ms, T-AFF-09 vert seul), CI verte hors registres. Détail déplacé tel quel : historique (« Phase 11, session 7 »).
+
+- **Session de clôture bis (29 déc. 2026, 23 h 51, puis avec Félix le 30 déc.)** : Home 2 540 ms ici, arrêt ; Félix : « Reprends de façon top tier », puis « Maintenant, puis clôture » (9 h 25) ; calcul des notes à part (Home 2 344 ms, blocage 26 ms) ; relecture séparée traitée ; registres conformes ; `PHASE-11.md` ; proposition n° 39. Détail déplacé tel quel : historique (« Phase 11, clôture bis »).
