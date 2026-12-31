@@ -134,8 +134,8 @@ Hors périmètre, par décision datée de Félix (16 déc. 2026, 12 h 07) : sync
 
 | N° | Question | Bloque | État |
 | --- | --- | --- | --- |
-| P12-Q0 | Nombre de sessions : « Ajouter quatre sessions » (recommandé, jusqu'au 3 janv. 2027, 17 h 31) ou « Garder douze sessions » | le calendrier ; pas la construction | posée le 31 déc. 2026 (session 1) |
-| P12-Q1 | Seuils BATEAU restants (questions 16 à 25 de la V2) : valider l'ensemble tel que spécifié (marge de catégorie, mer courte, orage, raz, BMS, nuit, seul à bord) | mise en ligne du verdict BATEAU (P12-S06, AC-P11-02) ; pas la construction | à poser dès la réponse à P12-Q0 |
+| P12-Q0 | Nombre de sessions : « Ajouter quatre sessions » (recommandé, jusqu'au 3 janv. 2027, 17 h 31) ou « Garder douze sessions » | le calendrier ; pas la construction | **tranchée** : « OK pour les 16 sessions » (Félix, 31 déc. 2026, 18 h 32) |
+| P12-Q1 | Seuils BATEAU restants (questions 16 à 25 de la V2) : valider l'ensemble tel que spécifié (marge de catégorie, mer courte, orage, raz, BMS, nuit, seul à bord) | mise en ligne du verdict BATEAU (P12-S06, AC-P11-02) ; pas la construction | posée le 31 déc. 2026 (session 1, après P12-Q0) |
 | P12-Q2 | « Dorade » : dorade grise (*Spondyliosoma cantharus*) ? | P12-E02 (fiche de l'espèce) | à poser après P12-Q1 ; INFÉRÉ renforcé : la liste d'espèces du mode BATEAU en ligne nomme déjà « Dorade grise (griset) » à côté de « Dorade royale » et « Calmar (encornet) » (`src/bateau/offshore.js`) |
 | P12-Q3 | Polices du Design System : les charger (environ 130 Ko de plus) ou garder celles de l'appareil | P12-B10 | à poser |
 | P12-Q4 | Lieu noir proposé seulement si déjà pris, ou toujours (question 20) ; vieille : conseil de remise à l'eau des gros sujets (question 21) ; saint-pierre : saison (question 22) | P12-E01 (deux espèces) | à poser |
@@ -162,4 +162,4 @@ Unité : une session de cinq heures. Estimation (INFÉRÉ) fondée sur les phase
 | Corrections après le contrôle, registres, rapport, envoi (P12-X04) | 2 |
 | **Total** | **16** |
 
-Le total dépasse les douze sessions prévues : écrit à Félix le 31 déc. 2026 (session 1), avec la raison. En attendant sa réponse, l'ordre de construction garde la sécurité d'abord, puis le mode BATEAU, pour que les sessions planifiées produisent d'abord ce qui compte le plus.
+Le total dépasse les douze sessions prévues : écrit à Félix le 31 déc. 2026 (session 1), avec la raison. **Félix (31 déc. 2026, 18 h 32) : « OK pour les 16 sessions »** : sessions 2 à 11 construction, 12 contrôle séparé, 13 à 15 correction (re-contrôle en 15), 16 envoi ; les quatre dernières le 3 janv. 2027 à 2 h 31, 7 h 31, 12 h 31 et 17 h 31. En attendant sa réponse, l'ordre de construction garde la sécurité d'abord, puis le mode BATEAU, pour que les sessions planifiées produisent d'abord ce qui compte le plus.

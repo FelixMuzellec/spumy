@@ -86,6 +86,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 
 - V3-003 : acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite
 - 26 déc. 2026, 1 h 25 : jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite
+- 31 déc. 2026, 18 h 32 : phase 12 en seize sessions (P12-Q0) : organisation, rien à faire respecter dans l'application
 - 31 déc. 2026, 12 h 45 : jeton de la phase 12 et calendrier de douze sessions : tenus par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; organisation, rien à faire respecter dans l'application
 - 31 déc. 2026, 12 h 11 : validation de la phase 11 par Félix : état de la phase, contrôlé par le contrôle de clôture (scripts/ecarts.mjs --cloture, tests/pare-feux.mjs) ; la publication (proposition n° 39) reste une décision à part
 - 28 déc. 2026, 21 h 47 : objectif de 4 s pour la Carte et la Météo ouvertes avec la position prise : tenu par tests/perf-v3.mjs (LCP_MAX), 2,5 s sans position
