@@ -14,7 +14,8 @@ import { valeursA } from "../../bateau/v3/mer.js";
 import { bilanZone, HEURES_TABLEAU } from "../../bateau/v3/zones.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { BOAT_TYPES, sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
-import { lireMeteo } from "./mer-lecture.js";
+import { lireMeteo, recueA } from "./mer-lecture.js";
+import { etatPrevision } from "../../bateau/v3/mer.js";
 
 /** @param {string} k */
 const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -28,6 +29,8 @@ const plus = (d, n) => { const [y, m, j] = d.split("-").map(Number); return new 
 const useV2 = () => useMemo(() => reprendreV2(lire, { sanitizeBoatSpot, sanitizeTrip }), []);
 /** Fond de la marque, en mots : le type gardé par la V2. @param {any} z */
 const fondDe = (z) => BOAT_TYPES[/** @type {keyof typeof BOAT_TYPES} */ (z.v2?.type)] ?? "fond non renseigné";
+/** Fond et profondeur, avec leur source : ce que tu as saisi dans le mode Offshore (revue R2). @param {any} z */
+const decrire = (z) => `${fondDe(z)}${z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"} (saisis dans Offshore)`;
 
 /** Carte BATEAU (#bateau-carte). */
 export function CarteBateau() {
@@ -72,7 +75,7 @@ export function CarteBateau() {
           <div className="pop6 bulle-b6" role="dialog" aria-label={z.nom} style={{ left: Math.max(12, Math.min(q.x - 110, (boite.current?.clientWidth ?? 360) - 232)), top: Math.max(96, q.y + 26) }}>
             <b className="pop6-t">{z.nom}</b>
             <ul>
-              <li><span>{fondDe(z)}{z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"}</span></li>
+              <li><span>{decrire(z)}</span></li>
               <li><span>{b.sorties ? `D'après tes sorties : ${b.sorties} sortie${b.sorties > 1 ? "s" : ""}, ${Object.values(b.prises).reduce((s, n) => s + n, 0)} poisson${Object.values(b.prises).reduce((s, n) => s + n, 0) > 1 ? "s" : ""}` : "Aucune sortie notée ici"}</span></li>
             </ul>
             <a className="btn small" href={`#zone=${encodeURIComponent(z.id)}`}>Fiche de la zone</a>
@@ -84,6 +87,7 @@ export function CarteBateau() {
         </div></div>
         <span className="attrib">{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
         <div className="top6">
+          <a className="chip6 retour-b6" href="#bateau">← Sortir aujourd'hui ?</a>
           <p className="rule6">Tes marques ({zones.length}) : touche-en une pour sa fiche. Aucune note ici : la sortie se juge avec ton bateau, dans « Sortir aujourd'hui ? ».</p>
           {!enLigne && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible hors ligne : tes marques restent à leur place.</p>}
           {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant.</p>}
@@ -101,6 +105,7 @@ export function ZoneBateau({ id, maintenantMs }) {
   const v2 = useV2(), z = v2.zones.find((x) => x.id === id) ?? null;
   const [maintenant, setMaintenant] = useState(() => maintenantMs ?? Date.now()), [meteo, setMeteo] = useState(/** @type {any} */ (null)), [essai, setEssai] = useState(0);
   const [enLigne, setEnLigne] = useState(() => navigator.onLine);
+  useEffect(() => { if (maintenantMs != null) return undefined; const f = () => setMaintenant(Date.now()), t = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, [maintenantMs]);
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   useEffect(() => { if (!z || !enLigne) return undefined; let vivant = true; lireMeteo([z]).then((r) => { if (vivant) { setMeteo(r); if (maintenantMs == null) setMaintenant(Date.now()); } }); return () => { vivant = false; }; }, [z?.id, enLigne, essai]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!z) return <div className="screen zone-bateau-v3" data-etat="inconnue"><h1 className="sect-h">Zone introuvable</h1><p className="meta">Cette marque n'est pas sur cet appareil.</p><a className="btn" href="#bateau-carte">Tes marques</a></div>;
@@ -115,7 +120,7 @@ export function ZoneBateau({ id, maintenantMs }) {
     <div className="screen zone-bateau-v3" data-zone={z.id} data-etat={!enLigne ? "hors-ligne" : !meteo ? "lecture" : meteo.erreur ? "panne" : "recue"}>
       <a className="btn ghost small" href="#bateau-carte">← Tes marques</a>
       <h1 className="sect-h">{z.nom}</h1>
-      <p className="meta">{fondDe(z)}{z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"} · marque privée, gardée sur cet appareil</p>
+      <p className="meta">{decrire(z)} · marque privée, gardée sur cet appareil</p>
       <section className="sec6" aria-labelledby="h-z-sorties"><h2 id="h-z-sorties" className="sect-h">D'après tes sorties</h2>
         {b.sorties ? <ul className="res6 num">
           <li><b>Sorties</b>{b.sorties}{b.capots ? `, dont ${b.capots} sans prise` : ""}</li>
@@ -127,15 +132,16 @@ export function ZoneBateau({ id, maintenantMs }) {
         {!enLigne && <p className="meta" role="status">Hors ligne : la prévision a besoin du réseau.</p>}
         {enLigne && !meteo && <p className="meta" role="status" aria-busy="true">Lecture de la prévision…</p>}
         {enLigne && meteo?.erreur && <p className="meta" role="status">Prévision indisponible ({meteo.erreur}) : aucune valeur. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Réessayer</button></p>}
+        {recue && etatPrevision(meteo.recueMs, maintenant).etat === "ancienne" && <p className="rule6 alerte6" role="status">Prévision ancienne (reçue {recueA(meteo.recueMs, maintenant)}) : à vérifier. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Actualiser</button></p>}
         {recue && <div className="tableau-b6" tabIndex={0} role="region" aria-label="Tableau des 7 jours, défilable">
           <table className="num"><caption className="vh">Vagues (hauteur, période) et vent (moyen, rafales) aux heures du jour</caption>
             <thead><tr><th scope="col">Jour</th>{HEURES_TABLEAU.map((h) => <th key={h} scope="col">{String(h).padStart(2, "0")}:00</th>)}</tr></thead>
             <tbody>{jours.map((d) => <tr key={d}><th scope="row">{JOUR.format(instantLocal(d, 12))}</th>{HEURES_TABLEAU.map((h) => { const c = cellule(d, h); return (
               <td key={h}>{c.passe ? <span className="meta">passé</span> : <>
                 <span>{c.v?.vaguesM == null ? "vagues ?" : `${fr(c.v.vaguesM, 1)} m`}{c.v?.periodeS == null ? "" : ` · ${Math.round(c.v.periodeS)} s`}</span><br />
-                <span className="meta">{c.v?.ventMs == null ? "vent ?" : `${kn(c.v.ventMs)} nds`}{c.v?.rafalesMs == null ? "" : `, raf. ${kn(c.v.rafalesMs)}`}{c.v?.ventDe == null ? "" : ` ${A.cardinal(c.v.ventDe)}`}</span></>}</td>); })}</tr>)}</tbody>
+                <span className="meta">{c.v?.ventMs == null ? "vent ?" : `${kn(c.v.ventMs)} nds`}{c.v?.rafalesMs == null ? "" : `, raf. ${kn(c.v.rafalesMs)}`}{c.v?.ventDe == null ? "" : ` de ${A.cardinal(c.v.ventDe)}`}</span></>}</td>); })}</tr>)}</tbody>
           </table></div>}
-        <p className="src6">{recue ? `Vent : ${SOURCES.vent} ; vagues : ${SOURCES.vagues} ; reçues à ${A.heure(meteo.recueMs)}. « ? » : valeur inconnue, jamais supposée calme.` : "Aucune prévision reçue."}</p>
+        <p className="src6">{recue ? `Vent : ${SOURCES.vent} ; vagues : ${SOURCES.vagues} ; reçues ${recueA(meteo.recueMs, maintenant)}. « ? » : valeur inconnue, jamais supposée calme.` : "Aucune prévision reçue."}</p>
         <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure sur la carte</a></section>
     </div>
   );

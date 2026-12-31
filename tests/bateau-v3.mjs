@@ -378,6 +378,11 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   t("T-MET-01 : une seule marque, pas le plus fin", proche?.pas === MER.PAS_MER[0]);
   const loin = MER.grilleMer([{ lat: 43, lon: -2 }, { lat: 51, lon: 2.5 }]);
   t("T-MET-01 : marques très écartées, grille bornée à 30 points (pas le plus large)", !!loin && loin.points.length <= MER.POINTS_MER_MAX && loin.pas === MER.PAS_MER[MER.PAS_MER.length - 1]);
+  t("T-MET-01 (revue R2) : marques très écartées, chacune garde un point de mer à moins d'un pas", !!loin && [{ lat: 43, lon: -2 }, { lat: 51, lon: 2.5 }].every((m) => loin.points.some((p) => Math.abs(p.lat - m.lat) <= loin.pas && Math.abs(p.lon - m.lon) <= loin.pas)));
+  const pole = MER.grilleMer([{ lat: 89.99, lon: 0 }]);
+  t("T-MET-01 (revue R2) : latitudes de la grille bornées (jamais au-delà de ±90°)", !!pole && pole.points.every((p) => Math.abs(p.lat) <= 90));
+  t("CT-60 (BATEAU) : une rafale plus faible que le vent moyen est écartée, jamais écrite", MER.valeursA({ prevision: { hourly: { time: [0], wind_speed_10m_meteofrance_seamless: [10], wind_speed_10m_ecmwf_ifs025: [14], wind_gusts_10m_meteofrance_seamless: [12] } }, marine: null, heureMs: 0, recueMs: 0, maintenantMs: 0 }).rafalesMs === null);
+  t("kmEntre : 1° de latitude ≈ 111 km", Math.abs(MER.kmEntre({ lat: 48, lon: -4 }, { lat: 49, lon: -4 }) - 111.2) < 0.5);
   const H = MER.heuresMer(Date.UTC(2026, 6, 1, 9, 40));
   t("T-MET-01 : curseur de l'heure en cours à 48 h, heure par heure", H.length === MER.HEURES_MER + 1 && H[0] === Date.UTC(2026, 6, 1, 9) && H[48] - H[0] === 48 * 3.6e6);
   const T0 = Date.UTC(2026, 6, 1, 9) / 1000, time = [T0, T0 + 3600];

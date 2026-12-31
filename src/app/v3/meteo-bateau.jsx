@@ -11,10 +11,10 @@ import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
 import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
 import { SOURCES } from "../../bateau/v3/donnees.js";
-import { courbes, etatPrevision, etiquette, grilleMer, heuresMer, valeursA } from "../../bateau/v3/mer.js";
+import { courbes, etatPrevision, etiquette, grilleMer, heuresMer, kmEntre, valeursA } from "../../bateau/v3/mer.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
-import { lireMeteo } from "./mer-lecture.js";
+import { lireMeteo, recueA } from "./mer-lecture.js";
 
 /** Écart d'écran minimal entre deux étiquettes (points CSS), pour qu'elles ne se chevauchent jamais. */
 const ECART = Object.freeze({ x: 104, y: 56 });
@@ -58,7 +58,7 @@ export function MeteoBateau({ maintenantMs }) {
   const g = useMemo(() => grilleMer(v2.zones), [v2.zones]);
   // Horloge de l'écran : relue à chaque prévision reçue et toutes les cinq minutes (une prévision devient « ancienne » écran ouvert).
   const [maintenant, setMaintenant] = useState(() => maintenantMs ?? Date.now());
-  useEffect(() => { if (maintenantMs != null) return undefined; const t = setInterval(() => setMaintenant(Date.now()), 5 * 6e4); return () => clearInterval(t); }, [maintenantMs]);
+  useEffect(() => { if (maintenantMs != null) return undefined; const f = () => setMaintenant(Date.now()), t = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, [maintenantMs]);
   const heures = useMemo(() => heuresMer(maintenant), [maintenant]);
   const [couche, setCouche] = useState(/** @type {"vent" | "mer"} */ ("mer")), [i, setI] = useState(0);
   const [enLigne, setEnLigne] = useState(() => navigator.onLine), [meteo, setMeteo] = useState(/** @type {any} */ (null)), [essai, setEssai] = useState(0);
@@ -126,8 +126,9 @@ export function MeteoBateau({ maintenantMs }) {
             <button aria-label="Vue d'ensemble" onClick={() => carte.current?.fitBounds([[g.cadre.sud, g.cadre.ouest], [g.cadre.nord, g.cadre.est]], { paddingTopLeft: [24, 150], paddingBottomRight: [24, 72] })}><Icon name="fit" size={22} /></button>
           </div>
         </div>
-        <span className="attrib">{recue ? `${source}, reçue à ${A.heure(meteo.recueMs)} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <span className="attrib">{recue ? `${source}, reçue ${recueA(meteo.recueMs, maintenant)} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
         <div className="top6">
+          <a className="chip6 retour-b6" href="#bateau">← Sortir aujourd'hui ?</a>
           <div className="mode6 couche6" role="radiogroup" aria-label="Couche">
             {COUCHES.map(([k, l]) => <button key={k} role="radio" aria-checked={couche === k} onClick={() => setCouche(k)}>{l}</button>)}
           </div>
@@ -135,17 +136,17 @@ export function MeteoBateau({ maintenantMs }) {
             <input id="h-mer" type="range" min="0" max={heures.length - 1} step="1" value={i} style={/** @type {any} */ ({ "--lu": `${(i / (heures.length - 1)) * 100}%` })} aria-valuetext={`${JOUR.format(heureMs)}, ${HEURE.format(heureMs)}`} onChange={(e) => setI(Number(e.target.value))} />
             {i > 0 && <button className="heure6-now" onClick={() => setI(0)}>Maintenant</button>}</div>
           {!enLigne && (recue
-            ? <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Hors ligne : dernière prévision, reçue à {A.heure(meteo.recueMs)} ; le fond de carte a besoin du réseau.</p>
+            ? <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Hors ligne : dernière prévision, reçue {recueA(meteo.recueMs, maintenant)} ; le fond de carte a besoin du réseau.</p>
             : <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> La carte de la mer a besoin du réseau : rien n'est affiché sans prévision.</p>)}
           {enLigne && !meteo && <p className="rule6" role="status" aria-busy="true">Lecture du vent et de la mer…</p>}
           {enLigne && meteo?.erreur && <p className="rule6 alerte6" role="status"><Icon name="warn" size={16} /> Prévision indisponible ({meteo.erreur}) : aucune valeur n'est affichée ; la sécurité reste « à vérifier ». <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Réessayer</button></p>}
-          {recue && prev.etat === "ancienne" && <p className="rule6 alerte6" role="status"><Icon name="warn" size={16} /> Prévision ancienne (reçue à {A.heure(meteo.recueMs)}) : à vérifier. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Actualiser</button></p>}
+          {recue && prev.etat === "ancienne" && <p className="rule6 alerte6" role="status"><Icon name="warn" size={16} /> Prévision ancienne (reçue {recueA(meteo.recueMs, maintenant)}) : à vérifier. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Actualiser</button></p>}
           {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les valeurs restent justes.</p>}
         </div>
       </div>
       <section className="sec6 resume6 resume-mer" aria-labelledby="h-mer-ici">
         <div className="sec6-head"><span className="eyebrow6">Autour de ta première marque</span><h2 id="h-mer-ici">Conditions à {HEURE.format(heureMs)}, {JOUR.format(heureMs)}</h2>
-          <p className="intro6">Au point de prévision le plus proche de « {v2.zones[0]?.nom} ». Les seuils de sortie restent ceux du moteur BATEAU, à valider : cet écran ne juge pas la sortie.</p></div>
+          <p className="intro6">Au point de prévision le plus proche de « {v2.zones[0]?.nom} »{ref >= 0 && v2.zones[0] ? `, à ${A.nombre(kmEntre(g.points[ref], v2.zones[0]), 1)} km` : ""}. Les seuils de sortie restent ceux du moteur BATEAU, à valider : cet écran ne juge pas la sortie.</p></div>
         {recue ? (
           <ul className="res6 num">
             <li><b>Vagues</b>{vr?.vaguesM == null ? "hauteur inconnue" : `${fr(vr.vaguesM, 1)} m`}{vr?.periodeS == null ? ", période inconnue" : `, période ${Math.round(vr.periodeS)} s`}{vr?.vaguesDe == null ? "" : `, de ${A.cardinal(vr.vaguesDe)}`}</li>
@@ -156,7 +157,7 @@ export function MeteoBateau({ maintenantMs }) {
           <Courbe titre="Période des vagues sur 48 h, en secondes" unite="s" a={jour.map((x) => x.periodeS)} b={[]} heures={heures} ici={i} etiquettes={["période moyenne"]} />
           <Courbe titre="Vent et rafales sur 48 h, en nœuds" unite="nœuds" a={jour.map((x) => kn(x.ventMs))} b={jour.map((x) => kn(x.rafalesMs))} heures={heures} ici={i} etiquettes={["vent moyen", "rafales"]} />
         </>}
-        <p className="src6">{recue ? `Vent : ${SOURCES.vent} ; vagues : ${SOURCES.vagues} ; reçues à ${A.heure(meteo.recueMs)}. Hauteur significative et période moyenne ; au plus fort des deux modèles, comme la sécurité les lit.` : "Aucune prévision reçue."}</p>
+        <p className="src6">{recue ? `Vent : ${SOURCES.vent} ; vagues : ${SOURCES.vagues} ; reçues ${recueA(meteo.recueMs, maintenant)}. Hauteur significative (la plus haute des deux modèles), période moyenne (la plus courte des deux), vent et rafales (au plus fort des deux), comme la sécurité les lit ; une rafale plus faible que le vent est écartée.` : "Aucune prévision reçue."}</p>
       </section>
       {recue && <details className="sec6 valeurs-mer"><summary>Toutes les valeurs à {HEURE.format(heureMs)}, en texte</summary>
         <ul className="list">{valeurs.map(({ p, v }) => { const e = etiquette(v, couche); return <li key={p.id} className="meta num">{fr(p.lat, 2)}, {fr(p.lon, 2)} : {e ? e.texte : "inconnu"}{e?.sens != null ? `, vers ${A.cardinal(e.sens)}` : ""}</li>; })}</ul></details>}

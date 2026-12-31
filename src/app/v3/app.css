@@ -446,3 +446,4 @@ li.lrow .btn.small { min-width: 48px; }
 /* Mes bateaux (Profil, P12-D01) : champs et boutons de 48 px (D-11). */
 .mes-bateaux-v3 :is(.btn, .field input, .field select) { min-height: 48px; }
 .mes-bateaux-form { display: flex; flex-direction: column; gap: 8px; }
+.top6 > .retour-b6 { align-self: flex-start; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }

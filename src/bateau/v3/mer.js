@@ -30,16 +30,29 @@ export function grilleMer(marques) {
   if (!ok.length) return null;
   const sud = Math.min(...ok.map((m) => m.lat)) - MARGE_MER, nord = Math.max(...ok.map((m) => m.lat)) + MARGE_MER;
   const ouest = Math.min(...ok.map((m) => m.lon)) - MARGE_MER, est = Math.max(...ok.map((m) => m.lon)) + MARGE_MER;
+  // Latitudes bornées (une latitude hors de ±90° ferait refuser toute la demande).
+  const sudB = Math.max(-89.9, sud), nordB = Math.min(89.9, nord);
   for (const pas of PAS_MER) {
-    const lat0 = Math.floor(sud / pas) * pas, lon0 = Math.floor(ouest / pas) * pas;
-    const nLat = Math.floor((nord - lat0) / pas + 1e-9) + 1, nLon = Math.floor((est - lon0) / pas + 1e-9) + 1;
-    if (nLat * nLon > POINTS_MER_MAX && pas !== PAS_MER[PAS_MER.length - 1]) continue;
-    const points = [];
+    const lat0 = Math.floor(sudB / pas) * pas, lon0 = Math.floor(ouest / pas) * pas;
+    const nLat = Math.floor((nordB - lat0) / pas + 1e-9) + 1, nLon = Math.floor((est - lon0) / pas + 1e-9) + 1;
+    const dernier = pas === PAS_MER[PAS_MER.length - 1];
+    if (nLat * nLon > POINTS_MER_MAX && !dernier) continue;
+    /** @type {{ id: string, lat: number, lon: number }[]} */
+    let points = [];
     for (let i = 0; i < nLat; i++) for (let j = 0; j < nLon; j++) {
       const lat = arrondi(lat0 + i * pas), lon = arrondi(lon0 + j * pas);
       points.push({ id: `${lat.toFixed(2)},${lon.toFixed(2)}`, lat, lon });
     }
-    return { pas, points: points.slice(0, POINTS_MER_MAX), cadre: { sud, nord, ouest, est } };
+    // Trop de points même au pas le plus large (marques très écartées) : on garde ceux qui sont au plus près d'une marque, chaque marque
+    // d'abord servie par son point le plus proche ; jamais une coupe aveugle qui laisserait des marques sans mer (revue R2).
+    if (points.length > POINTS_MER_MAX) {
+      const d = (/** @type {{ lat: number, lon: number }} */ p) => Math.min(...ok.map((m) => (p.lat - m.lat) ** 2 + ((p.lon - m.lon) * Math.cos((m.lat * Math.PI) / 180)) ** 2));
+      const proches = ok.map((m) => points.reduce((b, p) => ((p.lat - m.lat) ** 2 + (p.lon - m.lon) ** 2 < (b.lat - m.lat) ** 2 + (b.lon - m.lon) ** 2 ? p : b)));
+      const garde = new Map(proches.map((p) => [p.id, p]));
+      for (const p of [...points].sort((a, b) => d(a) - d(b))) { if (garde.size >= POINTS_MER_MAX) break; garde.set(p.id, p); }
+      points = [...garde.values()].slice(0, Math.max(POINTS_MER_MAX, proches.length));
+    }
+    return { pas, points, cadre: { sud: sudB, nord: nordB, ouest, est } };
   }
   return null; // inatteignable : le dernier pas est toujours rendu
 }
@@ -55,8 +68,13 @@ export const heuresMer = (maintenantMs) => { const h0 = Math.floor(maintenantMs 
 export function valeursA(o) {
   const c = creneauDe({ prevision: o.prevision, marine: o.marine, debutMs: o.heureMs, finMs: o.heureMs + 3.6e6, recueMs: o.recueMs, maintenantMs: o.maintenantMs });
   const un = (/** @type {(number | null)[]} */ l) => (l.length === 1 && fini(l[0]) ? l[0] : null);
-  return { ventMs: un(c.ventMs), rafalesMs: un(c.rafalesMs), ventDe: un(c.ventDirDeg), vaguesM: un(c.hm0M), periodeS: un(c.periodeMoyS), vaguesDe: un(c.vaguesDirDeg) };
+  // Rafale plus faible que le vent moyen (les deux lus au plus fort de modèles différents) : écartée, comme au BORD (CT-60).
+  const vent = un(c.ventMs), raf = un(c.rafalesMs);
+  return { ventMs: vent, rafalesMs: raf != null && vent != null && raf < vent ? null : raf, ventDe: un(c.ventDirDeg), vaguesM: un(c.hm0M), periodeS: un(c.periodeMoyS), vaguesDe: un(c.vaguesDirDeg) };
 }
+
+/** Distance en km entre deux points (haversine). @param {{ lat: number, lon: number }} a @param {{ lat: number, lon: number }} b */
+export const kmEntre = (a, b) => { const r = Math.PI / 180, x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 
 /** Sens de la flèche (degrés, 0 = vers le nord) : à l'opposé d'où vient le vent ou la vague ; inconnu : null. @param {number | null} de */
 export const versOu = (de) => (fini(de) ? (de + 180) % 360 : null);
