@@ -624,11 +624,14 @@ async function geolocaliser(page) {
   t("AC-P13-01, AC-P13-04, T-OFF-01 : hors ligne, « Hors ligne : données de HH:MM » visible sur chaque écran (fiche, Home, Carte, Météo, Journal, Profil)", Object.values(ecrans).every(Boolean), JSON.stringify(ecrans));
   await page.evaluate(() => { location.hash = "home"; });
   await page.clock.fastForward("13:00:00");
-  await page.waitForTimeout(400);
+  // P12-B11 (contrôle instable du 31 déc. 2026) : la journée d'après les 13 h est attendue sur Home avant d'ouvrir la fiche. Sans cela, « aucun spot
+  // vérifié proposé » pouvait être vrai d'une Home encore vide (rien de montré), et la fiche était ouverte pendant le calcul de Home. Home doit
+  // montrer ses cartes, toutes « à vérifier » (preuve plus forte qu'avant : des spots proposés, aucun vérifié).
+  const homePrete = await page.waitForFunction(() => document.querySelectorAll("article.rc").length > 0 && !document.querySelector("[aria-busy=true]") && !document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), null, { timeout: 30000 }).then(() => true, () => false);
   const tx = await texte(page);
-  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », aucun spot vérifié proposé", /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc:not(.nv)")).length === 0, tx.match(/Hors ligne[^\n]*/)?.[0]);
+  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », des spots proposés, aucun vérifié", homePrete && /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc")).length > 0 && (await page.$$("article.rc:not(.nv)")).length === 0, `${homePrete ? "" : "Home sans cartes après 30 s ; "}${tx.match(/Hors ligne[^\n]*/)?.[0]}`);
   await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, ""));
-  const pourquoi = await page.waitForSelector("text=Pourquoi ?", { timeout: 30000 }).then(() => true, () => false);
+  const pourquoi = await page.waitForFunction(() => !!document.querySelector(".fiche-v3:not([aria-busy])") && /Pourquoi \?/.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: 30000 }).then(() => true, () => false);
   // Sans « Pourquoi ? » : l'état de la page est écrit, et le contrôle échoue au lieu d'arrêter la suite (CI du 30 déc. 2026, arrêt intermittent).
   if (!pourquoi) { const etat = await page.evaluate(() => ({ adresse: location.hash, ecran: document.documentElement.dataset.ecran ?? null, fiche: !!document.querySelector(".fiche-v3"), occupee: document.querySelector(".fiche-v3")?.getAttribute("aria-busy") ?? null, texte: (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").slice(0, 400) })); t("AC-P13-04 : hors ligne depuis plus de 12 h, la fiche ouverte montre « Pourquoi ? »", false, JSON.stringify(etat)); }
   else await page.click("text=Pourquoi ?");

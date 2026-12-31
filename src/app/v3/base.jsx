@@ -48,16 +48,21 @@ export function Photo({ id, sizes: tailles, lazy = false, tete = false }) {
   const avif = liste("avif"), webp = liste("webp");
   // Photo reprise : ses tailles suivent la mesure seulement si le fichier reçu ne couvre pas la largeur mesurée × la densité (jamais une image trop petite,
   // PF-43). Sinon rien n'est réécrit : toute nouvelle sélection faisait redemander le même fichier au Chromium de la CI (CT-109, run du 29 déc. 2026).
+  const [recue, setRecue] = useState(0);
   useLayoutEffect(() => {
     const p = repris ? garde.picture : null, s = p?.querySelector("source"), i = p?.querySelector("img");
-    if (!p || !i || !mesure) return;
+    if (!p || !i || !mesure) return undefined;
+    // Fichier pas encore choisi ni reçu (élément déplacé dans l'application, machine chargée) : rien n'est décidé avant sa réception, sinon une
+    // nouvelle sélection était faite alors que le fichier en route suffisait (CT-109, contrôle instable du 31 déc. 2026, P12-B11).
+    if (!i.complete || !i.currentSrc) { const f = () => setRecue((x) => x + 1); i.addEventListener("load", f, { once: true }); i.addEventListener("error", f, { once: true }); return () => { i.removeEventListener("load", f); i.removeEventListener("error", f); }; }
     // Le fichier reçu suffit, ou c'est déjà le plus grand de toutes les tailles : une nouvelle sélection ne donnerait rien de mieux.
     const nom = i.currentSrc.split("/").pop() ?? "", tous = [s?.getAttribute("srcset"), i.getAttribute("srcset")].flatMap((l) => (l ?? "").split(",")).map((c) => c.trim().split(/\s+/)).map(([u, w]) => ({ u, w: Number.parseInt(w ?? "", 10) || 0 }));
     const recu = tous.find((c) => nom && c.u.endsWith(`/${nom}`));
-    if (recu && (recu.w >= mesure * (window.devicePixelRatio || 1) || recu.w >= Math.max(...tous.map((c) => c.w)))) return;
+    if (recu && (recu.w >= mesure * (window.devicePixelRatio || 1) || recu.w >= Math.max(...tous.map((c) => c.w)))) return undefined;
     const mettre = (/** @type {Element | null | undefined} */ e, /** @type {string} */ k, /** @type {string | undefined} */ v) => { if (!e || e.getAttribute(k) === (v ?? null)) return; if (v == null) e.removeAttribute(k); else e.setAttribute(k, v); };
     mettre(s, "sizes", sizes); mettre(s, "media", media); mettre(i, "sizes", sizes);
-  }, [repris, sizes, media, mesure]);
+    return undefined;
+  }, [repris, sizes, media, mesure, recue]);
   // Photo « lazy » (cartes, fiche) : demandée seulement quand elle approche de l'écran (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) ; le chargement
   // différé du navigateur, lui, la demande dès qu'elle est à moins d'un ou deux écrans, donc pendant le premier affichage. Son cadre garde sa taille.
   const [proche, setProche] = useState(!lazy || typeof IntersectionObserver === "undefined");
