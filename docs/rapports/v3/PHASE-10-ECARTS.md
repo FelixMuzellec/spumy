@@ -2,9 +2,9 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 162 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2026-12-31 08:30 UTC sur l'arbre `6b1eb756a7c7a990` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2026-12-31 17:18 UTC sur l'arbre `1f930333ae75da87` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -18,7 +18,7 @@ Résultats des suites : exécutées le 2026-12-31 08:30 UTC sur l'arbre `6b1eb75
 | … acceptées avec tests présents, lancés et verts | 76 |
 | Critères T- et AC- | 195 |
 | … nommés par aucun contrôle réussi | 27 |
-| … présents et verts | 168 |
+| … présents et verts | 162 |
 | … hors BORD (à présenter à Félix) | 27 |
 | Écarts d'écran ouverts | 0 |
 
@@ -282,12 +282,12 @@ Résultats des suites : exécutées le 2026-12-31 08:30 UTC sur l'arbre `6b1eb75
 | T-NAV-03 | E | anciennes adresses `<guide>.html#…` : chacune mène à l'écran V3 attendu, sans erreur ni perte de contexte (7 adresses, OPS-04) |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-OFF-01 | E | hors ligne : bandeau, âges, marée et lumière calculées | MAP-05, MET-04, OFF-01, OFF-02, OFF-03 | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-OFF-02 | E | sortie notée hors ligne : enregistrée sur l'appareil, marquée « à sauvegarder », sauvegardée au retour du réseau | OFF-02 | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| T-PERF-01 | P | plus grand affichage (LCP) ≤ 2,5 s | QA-01 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (verte) | vert |
-| T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 | BORD | `tests/perf-v3.mjs` (verte) | vert |
-| T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01 | BORD | `tests/perf-v3.mjs` (verte) | vert |
-| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (seuil « bon » de Lighthouse ; PT9-20) | QA-01 | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (verte) | vert |
-| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 800 Ko (PT9-20 ; relevé de 400 à 800 par Félix, 17 déc. 2026, 17 h 29) au premier affi | QA-01 | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (verte) | vert |
-| T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01 | BORD | `tests/perf-v3.mjs` (verte) | vert |
+| T-PERF-01 | P | plus grand affichage (LCP) ≤ 2,5 s | QA-01 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-PERF-02 | P | premier affichage ≤ 1,5 s | QA-01 | BORD | `tests/perf-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-PERF-03 | P | décalage de mise en page (CLS de laboratoire) ≤ 0,1 ; images et carte avec dimensions réservées | QA-01 | BORD | `tests/perf-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-PERF-04 | P | temps de blocage (TBT, indicateur de laboratoire de l'INP) ≤ 200 ms (seuil « bon » de Lighthouse ; PT9-20) | QA-01 | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 800 Ko (PT9-20 ; relevé de 400 à 800 par Félix, 17 déc. 2026, 17 h 29) au premier affi | QA-01 | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01 | BORD | `tests/perf-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-PERF-07 | V | images : `srcset` 720, 1 200 et 1 600, AVIF avec repli ; définition servie ≥ 2 fois la largeur affichée ; comparaison d'images à la référence 1 600 px sans perte perceptible (écart mesuré sous le seuil écrit dans le test | QA-01 | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-POS-01 | E | les 9 états de position, avec quoi, pourquoi, que faire | POS-01, POS-02, POS-03, POS-05, POS-06, POS-07 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | T-POS-02 | U | aucune requête vers un service de localisation par IP (liste des hôtes appelés) | PRV-03 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
