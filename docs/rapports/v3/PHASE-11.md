@@ -4,7 +4,7 @@ Rapport de clôture en 14 parties (§ 16 du référentiel, PF-48), commencé le 
 
 Branche `claude/v3-phase-11-stabilisation-bord`. Jeton : « Approved - proceed to phase 11. » (Félix, 26 déc. 2026, 1 h 25). Périmètre écrit : [`docs/phases/PHASE-11-PERIMETRE.md`](../../phases/PHASE-11-PERIMETRE.md). Contrôle séparé : [`PHASE-11-CONTROLE.md`](PHASE-11-CONTROLE.md). Rien n'est fusionné dans `main`.
 
-**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 184 critères verts sur 195, 11 reportés par Félix ; 0 écarts d'écran ouverts.** (Registre refait le 31 déc. 2026, session 2 de la phase 12, toutes les suites vertes : seize critères du mode BATEAU, reportés à la validation, ont maintenant leur test vert. À la validation de Félix, le 31 déc. 2026 à 12 h 11 : 168 critères verts sur 195, 27 reportés.)
 
 Phase 10 (registre refait sur le même arbre, car la phase 11 touche les mêmes sources) : **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
