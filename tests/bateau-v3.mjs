@@ -14,6 +14,7 @@ import { MUTATIONS, cibleDe } from "../scripts/mutation-moteur.mjs";
 import * as E from "../src/bateau/v3/especes.js";
 import * as Q from "../src/bateau/v3/confiance.js";
 import * as R from "../src/bateau/v3/sortie.js";
+import * as DM from "../src/bateau/v3/donnees.js";
 import * as CB from "../src/bord/v3/confiance.js";
 import { DIMENSIONS as DIM_BORD } from "../src/bord/v3/parametres.js";
 import { AJUSTEMENT } from "../src/bord/v3/ajustement.js";
@@ -267,6 +268,26 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   t("T-BAT-12 : accord = le plus bas du vent et des vagues", Q.confianceEspece({ connue: 1, criteres: [{ max: 100, niveau: 1 }], id: "vieille" }, { niveauPresence: 1 }, { fond: "roche", profondeurM: 10 }, { ageMin: 60, joursAvant: 0, ventAccord: { ecartBeaufort: 0, ecartSecteurs: 0, force: 3 }, ecartVaguesM: 0.6 }).dims.accord === 0);
   t("T-BAT-12 : saint-pierre et lieu noir partent bas aux preuves du poste", Q.dimPreuvesPoste({ fond: "roche", profondeurM: 80 }, "saint-pierre") <= 30 && Q.dimPreuvesPoste({ fond: "roche", profondeurM: 80 }, "lieu-noir") <= 30 && Q.dimPreuvesPoste({ fond: "roche", profondeurM: 80 }, "vieille") > 30);
 }
+// ——— P12-D02, T-MET-01, MET-02 : données marines et météo d'une zone ———
+{
+  const t0 = Date.UTC(2026, 6, 15, 5), h = (n) => Array.from({ length: n }, (_, i) => t0 / 1000 + i * 3600);
+  const col = (v) => Array(8).fill(v);
+  const prev = (x = {}) => ({ hourly: { time: h(8), wind_speed_10m_meteofrance_seamless: col(3), wind_speed_10m_ecmwf_ifs025: col(4), wind_gusts_10m_meteofrance_seamless: col(5), wind_gusts_10m_ecmwf_ifs025: col(6),
+    visibility_meteofrance_seamless: col(null), visibility_ecmwf_ifs025: col(20000), weather_code_meteofrance_seamless: col(3), weather_code_ecmwf_ifs025: col(2), ...x } });
+  const mar = (x = {}) => ({ hourly: { time: h(8), wave_height_meteofrance_wave: col(0.4), wave_height_ecmwf_wam025: col(0.6), wave_peak_period_meteofrance_wave: col(9), wave_peak_period_ecmwf_wam025: col(8),
+    wave_period_meteofrance_wave: col(6), wave_period_ecmwf_wam025: col(5), sea_surface_temperature_meteofrance_wave: col(16), sea_surface_temperature_ecmwf_wam025: col(null), ...x } });
+  const o = (x = {}) => ({ prevision: prev(), marine: mar(), debutMs: t0 + 3.6e6, finMs: t0 + 4 * 3.6e6, recueMs: t0, maintenantMs: t0 + 30 * 6e4, ...x });
+  const c = DM.creneauDe(o());
+  t("MET-02 : adresses BATEAU : hauteur, période et période de pic des vagues, aux mêmes points que le vent ; visibilité et code temps", /wave_height,wave_period,wave_peak_period/.test(DM.url.marine([{ lat: 48.3, lon: -4.5 }])) && /models=meteofrance_wave,ecmwf_wam025/.test(DM.url.marine([{ lat: 48.3, lon: -4.5 }])) && /visibility,weather_code/.test(DM.url.prevision([{ lat: 48.3, lon: -4.5 }])) && DM.url.marine([{ lat: 48.3, lon: -4.5 }]).includes("latitude=48.30&longitude=-4.50") && DM.url.prevision([{ lat: 48.3, lon: -4.5 }]).includes("latitude=48.30&longitude=-4.50"));
+  t("P12-D02 : trois heures du créneau, rafales et vent au plus fort des deux modèles, vagues au plus haut, visibilité au plus bas", c.rafalesMs.length === 3 && c.rafalesMs.every((x) => x === 6) && c.ventMs.every((x) => x === 4) && c.hm0M.every((x) => x === 0.6) && c.periodePicS.every((x) => x === 8) && c.visibiliteM.every((x) => x === 20000) && c.couvreCreneau && c.ageMin === 30 && c.eauC === 16, JSON.stringify(c));
+  t("P12-D02 : écarts entre modèles rendus pour la Confiance (rafales 1 m/s, vagues 0,2 m)", c.accord.ecartRafalesMs === 1 && Math.abs(c.accord.ecartVaguesM - 0.2) < 1e-9);
+  t("P12-D02, SEC-02 : valeur hors bornes ou absente → inconnue, jamais neutre ; la sécurité dit « à vérifier »", (() => { const x = DM.creneauDe(o({ prevision: prev({ wind_gusts_10m_meteofrance_seamless: col(500), wind_gusts_10m_ecmwf_ifs025: col(null), wind_speed_10m_meteofrance_seamless: col(null), wind_speed_10m_ecmwf_ifs025: col(-1) }) })); return x.rafalesMs.every((v) => v === null) && x.ventMs.every((v) => v === null) && AV.has(S.securite(x, C).etat); })());
+  t("P12-D02 : code d'orage (95, 96, 99) à une heure → orage ; aucun code → orage inconnu (jamais au vert)", DM.creneauDe(o({ prevision: prev({ weather_code_ecmwf_ifs025: [2, 2, 95, 2, 2, 2, 2, 2] }) })).orage.some((x) => x === true) && DM.creneauDe(o({ prevision: prev({ weather_code_meteofrance_seamless: col(null), weather_code_ecmwf_ifs025: col(null) }) })).orage.every((x) => x === null) && S.regleOrage(DM.creneauDe(o({ prevision: prev({ weather_code_meteofrance_seamless: col(null), weather_code_ecmwf_ifs025: col(null) }) }))).some((r) => r.etat === "INSUFFICIENT_DATA"));
+  t("SEC_DONNEES : créneau hors de la prévision → ne couvre pas ; réception inconnue → âge inconnu", DM.creneauDe(o({ finMs: t0 + 20 * 3.6e6 })).couvreCreneau === false && DM.creneauDe(o({ recueMs: null })).ageMin === null && AV.has(S.securite(DM.creneauDe(o({ recueMs: null })), C).etat));
+  t("P12-D02 : heures non croissantes → réponse refusée, rien de lu", DM.creneauDe(o({ marine: mar({ time: [...h(8)].reverse() }) })).hm0M.length === 0 && DM.creneauDe(o({ marine: mar({ time: [...h(8)].reverse() }) })).couvreCreneau === false);
+  t("P12-D02 : créneau calme bien lu → sécurité sans alerte de données (vent, mer, visibilité, orage connus)", (() => { const x = { ...DM.creneauDe(o()), distanceAbriMilles: 1, raz: false, bmsEnCours: false, retourApresCoucher: false, cotiere: false }; return S.securite(x, C).raisons.filter((r) => r.inconnue).length === 0; })(), JSON.stringify(S.securite({ ...DM.creneauDe(o()), distanceAbriMilles: 1, raz: false, bmsEnCours: false, retourApresCoucher: false, cotiere: false }, C).raisons));
+}
+
 // ——— P12-E05, AC-P11-03 : ni Pertinence, ni note sur 10 ———
 {
   const code = fs.readdirSync(path.join(root, "src/bateau/v3")).map((f) => lire(`src/bateau/v3/${f}`)).join("\n");
