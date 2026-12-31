@@ -151,7 +151,8 @@ export function Bateau({ maintenantMs }) {
       {r.nonRecommandees.length > 0 && <section className="sect" aria-labelledby="h-nr"><h2 className="sect-h" id="h-nr">Non recommandées</h2><ul className="list">{r.nonRecommandees.map((z) => <li key={z.id} className="lrow" data-zone={z.id}><span><b>{z.nom}</b><br /><span className="meta">{z.securite.raisons.filter((/** @type {any} */ x) => x.etat === "DANGER").map((/** @type {any} */ x) => x.texte).join(" ; ")}</span></span></li>)}</ul></section>}
       <section className="sect" aria-labelledby="h-secu"><h2 className="sect-h" id="h-secu">Avant de larguer</h2><div className="card"><ul className="list">{r.rappels.map((x) => <li key={x} className="meta">{x[0].toUpperCase() + x.slice(1)}</li>)}</ul></div>
         <button className="btn" onClick={() => setSortie(null)}>Changer de bateau</button>
-        <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure</a></section>
+        <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure</a>
+        <a className="btn ghost" href="#bateau-carte">Tes marques sur la carte</a></section>
     </div>
   );
 }

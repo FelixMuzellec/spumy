@@ -27,10 +27,10 @@ import { communeDe } from "./commune.js";
 
 // Écrans chargés à part : le premier écran (Home) ne les attend pas (T-PERF-05). Ils sont lus d'avance une fois la page au
 // repos, ou dès le premier geste : ils sont donc là si le réseau tombe ensuite (P13).
-const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), bateau: () => import("./bateau.jsx"), mer: () => import("./meteo-bateau.jsx"), feuille: () => import("./feuille.jsx") };
+const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), bateau: () => import("./bateau.jsx"), mer: () => import("./meteo-bateau.jsx"), marques: () => import("./carte-bateau.jsx"), feuille: () => import("./feuille.jsx") };
 /** Écran nommé d'un module, chargé à la demande. @param {keyof typeof MODULES} m @param {string} nom @returns {any} */
 const ecran = (m, nom) => lazy(() => /** @type {Promise<any>} */ (MODULES[m]()).then((x) => ({ default: x[nom] })));
-const Bateau = ecran("bateau", "Bateau"), MeteoBateau = ecran("mer", "MeteoBateau"), Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
+const Bateau = ecran("bateau", "Bateau"), MeteoBateau = ecran("mer", "MeteoBateau"), CarteBateau = ecran("marques", "CarteBateau"), ZoneBateau = ecran("marques", "ZoneBateau"), Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
   Ajustements = ecran("journal", "Ajustements"), MesDonnees = ecran("journal", "MesDonnees"), Statistiques = ecran("journal", "Statistiques"), Grammage = ecran("ecrans", "Grammage"), Profil = ecran("ecrans", "Profil"), AjoutSpot = ecran("spot", "AjoutSpot"), MesSpots = ecran("spot", "MesSpots"), FeuillePosition = ecran("feuille", "FeuillePosition");
 /** @typedef {typeof import("./moteur.js")} Moteur */
 /** Calcul des notes et ce qui le sert (moteur.js) : demandé une seule fois, après la photo d'en-tête sur Home, avec l'écran ailleurs (T-PERF-01). */
@@ -45,7 +45,7 @@ const signer = (e, nom) => ({ ...e, nomDemande: true, ...(nom ? { pecheur: { ...
 /** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
 const lireAncre = () => lireAdresse(location.hash);
 /** Écrans du mode BATEAU V3 : aucun appel IGN ni temps de route depuis eux (P12-D06, T-RTE-03). @param {string} p */
-const estBateau = (p) => p === "bateau" || p === "bateau-meteo";
+const estBateau = (p) => p === "bateau" || p === "bateau-meteo" || p === "bateau-carte" || p === "zone";
 
 /** Photo du haut de Home reçue, ou 1,2 s au plus (P11-PERF-POS). @returns {Promise<null>} */
 const apresPhotoTete = () => new Promise((f) => {
@@ -536,6 +536,8 @@ function App() {
   else if (page === "ajouter") corps = <AjoutSpot pos={pos} enLigne={enLigne} garder={(/** @type {any} */ s) => agir((e) => ({ ...e, spots: [...e.spots, s] }), "").then((ok) => { if (ok) { setAnnonce(`${s.nom} : spot enregistré sur cet appareil.`); location.hash = pos ? `carte=${encodeURIComponent(s.id)}` : "profil"; } return ok; })} retour={() => (history.length > 1 ? history.back() : aller("profil", null))} />;
   else if (page === "bateau") corps = <Bateau />;
   else if (page === "bateau-meteo") corps = <MeteoBateau />;
+  else if (page === "bateau-carte") corps = <CarteBateau />;
+  else if (page === "zone") corps = <ZoneBateau id={String(nav.arg ?? "")} />;
   else if (page === "grammage") corps = (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []).some((v) => !ficheComplete(v.id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement du grammage…</p><div className="skel" style={{ height: 320 }} /></div> : <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, ficheComplete(x.spot.id)]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
@@ -544,7 +546,7 @@ function App() {
 
   if (echecMoteur) throw echecMoteur.e; // barrière d'erreur de l'application (CT-112)
   return (
-    <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : page === "bateau-meteo" ? " page-carte page-mer" : ""}`}>
+    <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : page === "bateau-meteo" ? " page-carte page-mer" : page === "bateau-carte" ? " page-carte" : ""}`}>
       {horsLigne}
       {page !== "home" && <EnTete brandSrc={brandSrc} mode={estBateau(page) ? "bateau" : "bord"} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}

@@ -429,3 +429,17 @@ li.lrow .btn.small { min-width: 48px; }
 .meteo-bateau-v3 .valeurs-mer summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
 .meteo-bateau-v3 .resume-mer, .meteo-bateau-v3 .valeurs-mer { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .meteo-bateau-v3 .resume-mer .fig6 { max-width: 560px; }   /* courbes à la taille du téléphone sur ordinateur : textes d'axe lisibles, jamais agrandis */
+
+/* Carte BATEAU et fiche de zone (phase 12, P12-D05) : marque en carré, cible de 48 px (D-11), nom lisible sur le fond ; tableau de 7 jours défilable. */
+.carte-bateau-v3 .marque-b6 { position: absolute; display: flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 4px; translate: -24px -50%; border: 0; background: none; color: var(--v6-ink); pointer-events: auto; cursor: pointer; }
+.carte-bateau-v3 .marque-b6 .carre { flex: none; width: 16px; height: 16px; margin-left: 12px; border: 2.5px solid var(--v6-ink); background: var(--v6-bg); border-radius: 3px; }
+.carte-bateau-v3 .marque-b6.sel .carre { background: var(--v6-orange); }
+.carte-bateau-v3 .marque-b6 .nm { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 600 0.875rem/1.3 var(--font-text); white-space: nowrap; }
+.carte-bateau-v3 .bulle-b6 { position: absolute; width: 220px; z-index: 7; }
+.carte-bateau-v3 .liste-b6 { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.carte-bateau-v3 .liste-b6 a { display: block; min-height: 48px; color: inherit; text-decoration: none; }
+.zone-bateau-v3 .tableau-b6 { overflow-x: auto; }
+.zone-bateau-v3 table { border-collapse: collapse; min-width: 560px; font-size: 0.875rem; }
+.zone-bateau-v3 :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--v6-line-2); text-align: left; vertical-align: top; }
+.zone-bateau-v3 > .btn, .zone-bateau-v3 .sec6 > .btn { min-height: 48px; display: inline-flex; align-items: center; }
+.carte-bateau-v3 .bulle-b6 .btn { min-height: 48px; display: inline-flex; align-items: center; }

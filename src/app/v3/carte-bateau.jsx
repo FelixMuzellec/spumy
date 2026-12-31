@@ -1,0 +1,142 @@
+// V3, phase 12 — Carte BATEAU et fiche de zone (P12-D05, P12-D03 ; UX-V3 § 2 B2, B3, B6 et § 4 ; spécifications E04). Du général au
+// spécifique (V3-029) : la carte de tes marques au premier écran (fond Plan IGN, PF-24), puis la bulle de la marque touchée, puis sa
+// fiche : fond, profondeur, ce qu'en disent tes sorties (indicateurs agrégés, jamais une note : PF-26), et la mer et le vent sur 7 jours,
+// chaque valeur avec sa source et son heure. Aucune note ni verdict ici : la sortie se juge dans « Sortir aujourd'hui ? », avec un
+// bateau (AC-P11-01). Tes marques et tes sorties viennent du mode Offshore actuel, lues sans rien y écrire (migration.js).
+// Écart consigné : l'ajout d'une marque (B4) reste dans le mode Offshore actuel tant que ses données sont lues sans écriture.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
+import * as A from "../presentation/index.js";
+import { Icon } from "./icones.jsx";
+import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
+import { SOURCES, dateLocale, instantLocal } from "../../bateau/v3/donnees.js";
+import { valeursA } from "../../bateau/v3/mer.js";
+import { bilanZone, HEURES_TABLEAU } from "../../bateau/v3/zones.js";
+import { reprendreV2 } from "../../bateau/v3/migration.js";
+import { BOAT_TYPES, sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
+import { lireMeteo } from "./mer-lecture.js";
+
+/** @param {string} k */
+const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const fr = (/** @type {number} */ x, /** @type {number} */ d) => x.toFixed(d).replace(".", ",");
+const JOUR = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short" });
+const DATE = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+const kn = (/** @type {number | null} */ ms) => (ms == null ? null : Math.round(ms * 1.943844));
+/** Jour ISO + n jours. @param {string} d @param {number} n */
+const plus = (d, n) => { const [y, m, j] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, j + n)).toISOString().slice(0, 10); };
+/** Données BATEAU de la V2, lues une fois par écran. */
+const useV2 = () => useMemo(() => reprendreV2(lire, { sanitizeBoatSpot, sanitizeTrip }), []);
+/** Fond de la marque, en mots : le type gardé par la V2. @param {any} z */
+const fondDe = (z) => BOAT_TYPES[/** @type {keyof typeof BOAT_TYPES} */ (z.v2?.type)] ?? "fond non renseigné";
+
+/** Carte BATEAU (#bateau-carte). */
+export function CarteBateau() {
+  const v2 = useV2(), zones = v2.zones;
+  const [enLigne, setEnLigne] = useState(() => navigator.onLine), [choisi, setChoisi] = useState(/** @type {string | null} */ (null)), [fondKo, setFondKo] = useState(false), [, setTic] = useState(0);
+  const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
+  useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
+  const cadrer = (/** @type {L.Map} */ m) => { if (zones.length) m.fitBounds(zones.map((z) => /** @type {[number, number]} */ ([z.lat, z.lon])), { paddingTopLeft: [40, 150], paddingBottomRight: [200, 90], maxZoom: 12 }); };
+  useLayoutEffect(() => {
+    if (!boite.current || !zones.length) return undefined;
+    const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: 6, maxZoom: 15, zoomSnap: 1 });
+    carte.current = m; cadrer(m);
+    const f = () => setTic((t) => t + 1);
+    m.on("move zoom resize viewreset", f); m.on("click", () => setChoisi(null));
+    const ro = new ResizeObserver(() => m.invalidateSize(false)); ro.observe(boite.current); f();
+    return () => { ro.disconnect(); m.remove(); carte.current = null; };
+  }, [zones]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const m = carte.current; if (!m || !enLigne) return undefined;
+    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 15, maxNativeZoom: 15, keepBuffer: 0, tileSize: 256, className: "tuiles-ign" });
+    t.on("tileerror", () => { if (!t.getContainer()?.querySelector(".leaflet-tile-loaded")) setFondKo(true); });
+    t.on("tileload", () => setFondKo(false)); t.addTo(m);
+    return () => { t.remove(); setFondKo(false); };
+  }, [enLigne, zones]);
+  useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") setChoisi(null); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
+
+  if (!zones.length) return (
+    <div className="screen carte-bateau-v3" data-etat="sans-marque"><h1 className="sect-h">Tes marques</h1>
+      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">Ajoute tes marques dans le mode Offshore actuel : elles apparaîtront ici. Aucune position n'est inventée.</p></section></div>);
+  const m = carte.current, z = zones.find((x) => x.id === choisi) ?? null, b = z ? bilanZone(z, v2.sorties) : null, q = z && m ? m.latLngToContainerPoint([z.lat, z.lon]) : null;
+  return (
+    <div className="screen6 carte-v3 carte-bateau-v3" data-etat={enLigne ? "en-ligne" : "hors-ligne"}>
+      <div className="mapwrap6">
+        <h1 className="vh">Carte de tes marques bateau</h1>
+        <div className="map6 leaflet-v3" ref={boite} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
+        <div className="mk6">
+          {m && zones.map((x) => { const p = m.latLngToContainerPoint([x.lat, x.lon]); return (
+            <button key={x.id} className={`marque-b6${choisi === x.id ? " sel" : ""}`} data-zone={x.id} style={{ left: p.x, top: p.y }} aria-label={`Marque ${x.nom}`} aria-expanded={choisi === x.id} onClick={(e) => { e.stopPropagation(); setChoisi(choisi === x.id ? null : x.id); }}>
+              <span className="carre" aria-hidden="true" /><span className="nm">{x.nom}</span></button>); })}
+        </div>
+        {z && b && q && (
+          <div className="pop6 bulle-b6" role="dialog" aria-label={z.nom} style={{ left: Math.max(12, Math.min(q.x - 110, (boite.current?.clientWidth ?? 360) - 232)), top: Math.max(96, q.y + 26) }}>
+            <b className="pop6-t">{z.nom}</b>
+            <ul>
+              <li><span>{fondDe(z)}{z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"}</span></li>
+              <li><span>{b.sorties ? `D'après tes sorties : ${b.sorties} sortie${b.sorties > 1 ? "s" : ""}, ${Object.values(b.prises).reduce((s, n) => s + n, 0)} poisson${Object.values(b.prises).reduce((s, n) => s + n, 0) > 1 ? "s" : ""}` : "Aucune sortie notée ici"}</span></li>
+            </ul>
+            <a className="btn small" href={`#zone=${encodeURIComponent(z.id)}`}>Fiche de la zone</a>
+          </div>)}
+        <div className="ctl6"><div className="ctlg">
+          <button aria-label="Zoomer" onClick={() => carte.current?.zoomIn()}><Icon name="plus" size={24} /></button>
+          <button aria-label="Dézoomer" onClick={() => carte.current?.zoomOut()}><Icon name="minus" size={24} /></button>
+          <button aria-label="Vue d'ensemble" onClick={() => { if (carte.current) cadrer(carte.current); }}><Icon name="fit" size={22} /></button>
+        </div></div>
+        <span className="attrib">{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <div className="top6">
+          <p className="rule6">Tes marques ({zones.length}) : touche-en une pour sa fiche. Aucune note ici : la sortie se juge avec ton bateau, dans « Sortir aujourd'hui ? ».</p>
+          {!enLigne && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible hors ligne : tes marques restent à leur place.</p>}
+          {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant.</p>}
+        </div>
+      </div>
+      <section className="sec6 liste-b6" aria-labelledby="h-marques"><h2 id="h-marques" className="sect-h">Tes marques en liste</h2>
+        <ul className="list">{zones.map((x) => <li key={x.id} className="lrow"><a href={`#zone=${encodeURIComponent(x.id)}`}><b>{x.nom}</b><br /><span className="meta">{fondDe(x)}{x.profondeurM != null ? ` · ${x.profondeurM} m` : ""}</span></a></li>)}</ul>
+        <p className="meta">Ajouter une marque : dans le mode Offshore actuel pour l'instant.</p></section>
+    </div>
+  );
+}
+
+/** Fiche de zone (#zone=<id>). @param {{ id: string, maintenantMs?: number }} p */
+export function ZoneBateau({ id, maintenantMs }) {
+  const v2 = useV2(), z = v2.zones.find((x) => x.id === id) ?? null;
+  const [maintenant, setMaintenant] = useState(() => maintenantMs ?? Date.now()), [meteo, setMeteo] = useState(/** @type {any} */ (null)), [essai, setEssai] = useState(0);
+  const [enLigne, setEnLigne] = useState(() => navigator.onLine);
+  useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
+  useEffect(() => { if (!z || !enLigne) return undefined; let vivant = true; lireMeteo([z]).then((r) => { if (vivant) { setMeteo(r); if (maintenantMs == null) setMaintenant(Date.now()); } }); return () => { vivant = false; }; }, [z?.id, enLigne, essai]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!z) return <div className="screen zone-bateau-v3" data-etat="inconnue"><h1 className="sect-h">Zone introuvable</h1><p className="meta">Cette marque n'est pas sur cet appareil.</p><a className="btn" href="#bateau-carte">Tes marques</a></div>;
+  const b = bilanZone(z, v2.sorties), recue = meteo && !meteo.erreur && meteo.recueMs != null, j0 = /** @type {string} */ (dateLocale(maintenant));
+  const jours = Array.from({ length: 7 }, (_, k) => plus(j0, k));
+  const cellule = (/** @type {string} */ d, /** @type {number} */ h) => {
+    const ms = instantLocal(d, h); if (ms < Math.floor(maintenant / 3.6e6) * 3.6e6) return { passe: true, v: null };
+    return { passe: false, v: valeursA({ prevision: meteo.prevision[0] ?? null, marine: meteo.marine[0] ?? null, heureMs: Math.floor(ms / 3.6e6) * 3.6e6, recueMs: meteo.recueMs, maintenantMs: maintenant }) };
+  };
+  const total = Object.values(b.prises).reduce((s, n) => s + n, 0);
+  return (
+    <div className="screen zone-bateau-v3" data-zone={z.id} data-etat={!enLigne ? "hors-ligne" : !meteo ? "lecture" : meteo.erreur ? "panne" : "recue"}>
+      <a className="btn ghost small" href="#bateau-carte">← Tes marques</a>
+      <h1 className="sect-h">{z.nom}</h1>
+      <p className="meta">{fondDe(z)}{z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"} · marque privée, gardée sur cet appareil</p>
+      <section className="sec6" aria-labelledby="h-z-sorties"><h2 id="h-z-sorties" className="sect-h">D'après tes sorties</h2>
+        {b.sorties ? <ul className="res6 num">
+          <li><b>Sorties</b>{b.sorties}{b.capots ? `, dont ${b.capots} sans prise` : ""}</li>
+          <li><b>Prises</b>{total ? Object.entries(b.prises).sort((x, y) => y[1] - x[1]).map(([sp, n]) => `${sp} ${n}`).join(", ") : "aucune"}</li>
+          <li><b>Dernière</b>{b.derniere ? DATE.format(new Date(`${b.derniere}T00:00:00Z`)) : "date inconnue"}</li>
+        </ul> : <p className="meta">Aucune sortie notée sur cette marque.</p>}
+        <p className="src6">Indicateurs tirés de ton journal Offshore, sur cet appareil ; ce n'est pas une note.</p></section>
+      <section className="sec6" aria-labelledby="h-z-mer"><h2 id="h-z-mer" className="sect-h">Mer et vent sur 7 jours</h2>
+        {!enLigne && <p className="meta" role="status">Hors ligne : la prévision a besoin du réseau.</p>}
+        {enLigne && !meteo && <p className="meta" role="status" aria-busy="true">Lecture de la prévision…</p>}
+        {enLigne && meteo?.erreur && <p className="meta" role="status">Prévision indisponible ({meteo.erreur}) : aucune valeur. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Réessayer</button></p>}
+        {recue && <div className="tableau-b6" tabIndex={0} role="region" aria-label="Tableau des 7 jours, défilable">
+          <table className="num"><caption className="vh">Vagues (hauteur, période) et vent (moyen, rafales) aux heures du jour</caption>
+            <thead><tr><th scope="col">Jour</th>{HEURES_TABLEAU.map((h) => <th key={h} scope="col">{String(h).padStart(2, "0")}:00</th>)}</tr></thead>
+            <tbody>{jours.map((d) => <tr key={d}><th scope="row">{JOUR.format(instantLocal(d, 12))}</th>{HEURES_TABLEAU.map((h) => { const c = cellule(d, h); return (
+              <td key={h}>{c.passe ? <span className="meta">passé</span> : <>
+                <span>{c.v?.vaguesM == null ? "vagues ?" : `${fr(c.v.vaguesM, 1)} m`}{c.v?.periodeS == null ? "" : ` · ${Math.round(c.v.periodeS)} s`}</span><br />
+                <span className="meta">{c.v?.ventMs == null ? "vent ?" : `${kn(c.v.ventMs)} nds`}{c.v?.rafalesMs == null ? "" : `, raf. ${kn(c.v.rafalesMs)}`}{c.v?.ventDe == null ? "" : ` ${A.cardinal(c.v.ventDe)}`}</span></>}</td>); })}</tr>)}</tbody>
+          </table></div>}
+        <p className="src6">{recue ? `Vent : ${SOURCES.vent} ; vagues : ${SOURCES.vagues} ; reçues à ${A.heure(meteo.recueMs)}. « ? » : valeur inconnue, jamais supposée calme.` : "Aucune prévision reçue."}</p>
+        <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure sur la carte</a></section>
+    </div>
+  );
+}

@@ -16,6 +16,7 @@ import * as Q from "../src/bateau/v3/confiance.js";
 import * as R from "../src/bateau/v3/sortie.js";
 import * as DM from "../src/bateau/v3/donnees.js";
 import * as MER from "../src/bateau/v3/mer.js";
+import * as ZN from "../src/bateau/v3/zones.js";
 import { evaluerSortie } from "../src/bateau/v3/index.js";
 import * as MIG from "../src/bateau/v3/migration.js";
 import * as V2 from "../src/bateau/offshore.js";
@@ -393,6 +394,15 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
     MER.etatPrevision(0, 3.6e6).etat === "fraiche" && MER.etatPrevision(0, 13 * 3.6e6).etat === "ancienne" && MER.etatPrevision(null, 1).etat === "absente" && MER.etatPrevision(5, 1).etat === "absente");
   const c = MER.courbes({ prevision: prev, marine: mar, heures: [T0 * 1000, (T0 + 3600) * 1000], recueMs: T0 * 1000, maintenantMs: T0 * 1000 });
   t("T-MET-01 : courbes heure par heure (vagues, période, vent, rafales), trou là où la donnée manque", c.length === 2 && c[0].vaguesM === 1.4 && c[1].vaguesM === null && c[1].ventMs === null);
+}
+
+// ——— P12-D05, BAT-06 : bilan d'une zone d'après tes sorties (src/bateau/v3/zones.js) ———
+{
+  const S = [{ zoneId: "b-a", date: "2026-07-01", prises: { vieille: 2, lieu: 1 } }, { zoneId: "b-a", date: "2026-08-03", prises: {} }, { zoneId: "b-b", date: "2026-09-01", prises: { bar: 5 } }, { zoneId: "b-a", date: "2026-06-20", prises: { vieille: 1, lieu: 0 } }];
+  const b = ZN.bilanZone({ id: "b-a" }, S);
+  t("BAT-06 : bilan d'une zone : ses sorties seulement, prises sommées par espèce, sans prise comptées, dernière date", b.sorties === 3 && b.capots === 1 && JSON.stringify(b.prises) === JSON.stringify({ vieille: 3, lieu: 1 }) && b.derniere === "2026-08-03", JSON.stringify(b));
+  t("BAT-06 : zone sans sortie : zéro, aucune date inventée", JSON.stringify(ZN.bilanZone({ id: "b-z" }, S)) === JSON.stringify({ sorties: 0, capots: 0, prises: {}, derniere: null }));
+  t("PF-26 : le bilan ne rend ni note, ni Pertinence", !Object.keys(b).some((k) => /note|pertinence|score/i.test(k)));
 }
 
 // ——— T-BAT-04 : les seize scénarios de la spécification (§ 10), chacun rejoué et vert ———

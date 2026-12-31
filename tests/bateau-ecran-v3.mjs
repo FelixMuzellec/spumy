@@ -184,6 +184,39 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("T-MET-01 : la Météo BORD n'a ni bascule « Vent | Mer » ni couche Mer", !(await page.$(".couche6, .pt-mer")) && !(await page.$('[role="radio"]:text-is("Mer")')));
   await ctx.close();
 }
+// 7. Carte BATEAU et fiche de zone (P12-D05, E04 ; BAT-01 « conditions sur 7 jours », BAT-06 « d'après tes sorties »).
+{
+  const { ctx, page, tiers, erreurs, ign, meteo } = await ouvrir({ width: 390, height: 844 }, { ancre: "#bateau-carte", attendre: ".carte-bateau-v3" });
+  await page.waitForSelector(".marque-b6", { timeout: 20000 });
+  const noms = await page.$$eval(".marque-b6", (l) => l.map((b) => b.getAttribute("data-zone")));
+  const tx = await texte(page);
+  t("E04 : Carte BATEAU : tes marques de la V2 sur le fond, une par marque, et en liste ; aucune note ni verdict", noms.length === 2 && noms.includes("b-essai01") && /Tes marques en liste/.test(tx) && !/Favorabilité|Sortie possible|pertinence|\/\s*10\b/i.test(tx));
+  t("E04 : la Carte BATEAU ne demande aucune météo ni aucun appel IGN hors du fond", meteo.length === 0 && ign.length === 0);
+  await page.click('.marque-b6[data-zone="b-essai01"]');
+  const bulle = await page.textContent(".bulle-b6");
+  t("E04, BAT-06 : bulle de la marque : fond, profondeur, « d'après tes sorties » (1 sortie, 2 poissons), lien vers sa fiche", /Roche, plateau · 18 m/.test(bulle ?? "") && /D'après tes sorties : 1 sortie, 2 poissons/.test(bulle ?? "") && (await page.getAttribute(".bulle-b6 a", "href")) === "#zone=b-essai01", bulle ?? "");
+  await page.keyboard.press("Escape");
+  t("Carte BATEAU : Échap ferme la bulle", !(await page.$(".bulle-b6")));
+  await page.click('.marque-b6[data-zone="b-essai01"]'); await page.click(".bulle-b6 a");
+  await page.waitForSelector('.zone-bateau-v3[data-etat="recue"] table', { timeout: 20000 });
+  const z = await texte(page), cellules = await page.$$eval(".zone-bateau-v3 tbody tr", (l) => l.length);
+  t("BAT-06 : fiche de zone : « D'après tes sorties », prises par espèce, ce n'est pas une note", /D'après tes sorties/.test(z) && /vieille 2/.test(z) && /ce n'est pas une note/.test(z) && !/pertinence|\/\s*10\b/i.test(z));
+  t("BAT-01 : fiche de zone : mer et vent sur 7 jours, valeurs lues comme la sécurité, source et heure", cellules === 7 && /0,3 m · 7 s/.test(z) && /6 nds, raf\. 10/.test(z) && /reçues à \d{2}:\d{2}/.test(z));
+  t("Carte BATEAU et fiche : aucune requête tierce, aucune erreur", tiers.length === 0 && erreurs.length === 0 && ign.length === 0, [...tiers, ...erreurs, ...ign].join(" | "));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { ancre: "#zone=b-inconnue", attendre: ".zone-bateau-v3" });
+  t("Fiche de zone inconnue : « Zone introuvable », rien d'inventé", /Zone introuvable/.test(await texte(page)));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { ancre: "#zone=b-essai01", attendre: ".zone-bateau-v3", panne: true });
+  await page.waitForSelector('[data-etat="panne"]', { timeout: 20000 });
+  const tx = await texte(page);
+  t("SEC-02 (fiche de zone) : prévision en panne → dit, aucune valeur, Réessayer", /Prévision indisponible/.test(tx) && !(await page.$("table")) && await page.isVisible("text=Réessayer"));
+  await ctx.close();
+}
 // 5. Deux thèmes, téléphone et ordinateur : aucun défilement horizontal ; captures ; axe-core.
 {
   const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
@@ -218,6 +251,19 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     const v2 = await mb.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
     t(`Météo BATEAU ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v2.length === 0, v2.join(" | "));
     await mb.ctx.close();
+    for (const [ancre, attendre, nomE] of [["#bateau-carte", ".marque-b6", "Carte BATEAU"], ["#zone=b-essai01", '.zone-bateau-v3[data-etat="recue"] table', "Fiche de zone"]]) {
+      const e = await ouvrir(vue, { scheme, csp: false, ancre, attendre });
+      if (ancre === "#bateau-carte") await e.page.click('.marque-b6[data-zone="b-essai01"]');
+      await e.page.waitForTimeout(300);
+      if (CAP) await e.page.screenshot({ path: path.join(CAP, `bateau-${ancre === "#bateau-carte" ? "carte" : "zone"}-${vue.width}-${scheme}.png`), fullPage: true });
+      t(`${nomE} ${nom} : aucun défilement horizontal de la page`, await e.page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+      const pt = await e.page.evaluate(() => [...document.querySelectorAll("main :is(button, a, summary)")].filter((x) => /** @type {HTMLElement} */ (x).offsetParent).map((x) => ({ n: (x.textContent ?? x.getAttribute("aria-label") ?? "").trim().slice(0, 24), h: Math.round(x.getBoundingClientRect().height) })).filter((x) => x.h < 48 && !/^(Zoomer|Dézoomer|Vue)/.test(x.n)));
+      t(`AC-UX-03, PF-39 ${nomE} ${nom} : cibles de toucher de 48 px au moins`, pt.length === 0, JSON.stringify(pt));
+      await e.page.addScriptTag({ content: axe });
+      const v3 = await e.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
+      t(`${nomE} ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v3.length === 0, v3.join(" | "));
+      await e.ctx.close();
+    }
   }
 }
 
