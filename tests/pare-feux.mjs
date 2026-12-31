@@ -152,12 +152,14 @@ t("interface V3 : fichiers trouvés", fichiersV3.length > 5, String(fichiersV3.l
 // PF-02 : pas de courbe de profondeur sans données réelles.
 for (const [f, x] of texteV3) t(`courbe de profondeur dans l'interface V3 : ${f}`, !/isobath|bathym|courbes? (de|des) (niveau|profondeur)|depth[-_ ]?(curve|contour|line)/i.test(x));
 // PF-09 : aucun découpage géographique. Exceptions : noms d'institutions, pas des découpages.
-const EXCEPTIONS_GEO = [/Région \(inventaire du patrimoine/g];
+// Phase 12 (P12-B01) : interface intégrée comprise ; une négation (« aucune région privilégiée », « ni région par défaut », « jamais une région
+// par défaut », POS-02) et la vigilance de Météo-France, publiée par département (donnée lue, jamais un découpage du produit), ne découpent rien.
+const EXCEPTIONS_GEO = [/Région \(inventaire du patrimoine/g, /\b(aucune|ni|jamais une) région (privilégiée|par défaut)/gi, /vigilance du département de chaque spot/g];
 for (const [f, x] of texteV3) { const y = EXCEPTIONS_GEO.reduce((s, re) => s.replace(re, ""), x);
   t(`découpage géographique dans l'interface V3 : ${f}`, !/\b(secteurs?|régions?|départements?)\b/i.test(y), (/\b(secteurs?|régions?|départements?)\b.{0,40}/i.exec(y) || [""])[0]); }
 // PF-11 : le slogan, une seule fois, en tête de Home.
-{ const occ = texteV3.filter(([, x]) => x.includes("Read the sea")).map(([f]) => f);
-  t("slogan écrit ailleurs qu'en tête de Home : une seule occurrence, dans home.jsx", occ.length === 1 && occ[0].endsWith("home.jsx"), occ.join(", ")); }
+for (const racine of INTERFACE_V3) { const occ = texteV3.filter(([f, x]) => f.startsWith(`${racine}/`) && x.includes("Read the sea")).map(([f]) => f);
+  t(`slogan écrit ailleurs qu'en tête de Home (${racine}) : une seule occurrence, dans home.jsx`, occ.length === 1 && occ[0].endsWith("home.jsx"), occ.join(", ")); }
 
 // PF-10 : chaque icône de guide V2 est l'icône SPUMY (logo de Félix), à l'octet près.
 { const ref = fs.readFileSync(path.join(RACINE, "icon-192.png"));

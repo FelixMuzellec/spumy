@@ -33,7 +33,7 @@ export const VERSIONS = {
 
 // Chemins de l'interface V3 visés par les contrôles de texte à l'écran (à étendre quand l'interface V3 entre dans src/,
 // phase 12 : PF-11 et PF-09 le rappellent par leur `aCompleter`).
-export const INTERFACE_V3 = ["src/prototype-v3"];
+export const INTERFACE_V3 = ["src/prototype-v3", "src/app/v3"];
 
 const PF = "tests/pare-feux.mjs";
 const fige = "s'appliquera quand la V3 remplacera ce code (phases 10 à 12) ; d'ici là, ce code est gelé";
@@ -89,7 +89,7 @@ export const REGLES = [
     versions: {
       v2: { etat: "sansObjet", raison: "ce code est encore découpé en sept guides par ville ; ils disparaissent avec lui (V3-007)" },
       v3: { etat: "controle", gardes: [[PF, "découpage géographique dans l'interface V3"], ["tests/etude-moteur-bord.mjs", "min ou accès fermé : exclus, avec la raison"]],
-        aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
+      },
     } },
   { id: "PF-10", titre: "Logo BRAND : le dessin du poisson et l'orange #C76A31 ne changent jamais (ni recoloration, ni filtre, ni transparence)",
     sources: ["CLAUDE.md « Logo BRAND »", "V3-002", "11 déc. 2026, 10 h 21"], portee: "produit",
@@ -102,7 +102,7 @@ export const REGLES = [
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "slogan de V3-028, et aucun autre"], [PF, "slogan écrit ailleurs qu'en tête de Home"], ["tests/prototype-v3.mjs", "ni « V2 » ni « phase » à l'écran"]],
-        aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
+      },
     } },
   { id: "PF-12", titre: "Poser tout de suite une question qui bloque, une à la fois",
     sources: ["CLAUDE.md « Poser tout de suite une question »", "2 déc. 2026, 9 h 24", "2 déc. 2026, 9 h 50", "2 déc. 2026, 9 h 52", "2 déc. 2026, 9 h 57", "2 déc. 2026, 10 h 01", "2 déc. 2026, 10 h 23", "2 déc. 2026, 10 h 53", "2 déc. 2026, 11 h 38", "3 déc. 2026, 14 h 22", "3 déc. 2026, 17 h 43", "3 déc. 2026, 17 h 46", "3 déc. 2026, 17 h 53", "3 déc. 2026, 17 h 58", "3 déc. 2026, 17 h 59", "3 déc. 2026, 18 h 25"], portee: "depot",
