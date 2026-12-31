@@ -121,6 +121,19 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("SEC-02 (écran) : météo indisponible → dit, sortie « à vérifier » ou « non recommandée », jamais « possible »", /Météo indisponible/.test(tx) && v !== "possible" && v !== "", v ?? "");
   await ctx.close();
 }
+// 3 bis. Écran laissé ouvert plus de 12 h : prévision ancienne, sécurité « à vérifier », Actualiser (PT9-01).
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
+  await voir(page);
+  const avant = await page.getAttribute("[data-verdict]", "data-verdict");
+  await page.clock.fastForward("13:00:00"); await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.waitForSelector(".ancienne-v3", { timeout: 10000 }).catch(() => null);
+  const apres = await page.getAttribute("[data-verdict]", "data-verdict");
+  t("PT9-01 (écran BATEAU) : prévision de plus de 12 h → « ancienne », jamais « possible », bouton Actualiser", avant === "possible" && !!(await page.$(".ancienne-v3")) && apres !== "possible" && await page.isVisible("text=Actualiser"), `${avant} → ${apres}`);
+  await page.click("text=Actualiser"); await page.waitForSelector("[data-verdict]", { timeout: 20000 });
+  t("PT9-01 : Actualiser relit la prévision, l'alerte d'ancienneté disparaît", !(await page.$(".ancienne-v3")));
+  await ctx.close();
+}
 // 4. Aucun spot bateau : rien d'inventé.
 {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { sansSpots: true, profil: { categorie: "C", armement: "cotier" } });

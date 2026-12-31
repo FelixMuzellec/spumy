@@ -11,6 +11,7 @@ import { evaluerSortie } from "../../bateau/v3/index.js";
 import { CATEGORIES, ARMEMENT_MILLES } from "../../bateau/v3/parametres.js";
 import { creneauDe, dateLocale, instantLocal, soleilDuCreneau, SOURCES } from "../../bateau/v3/donnees.js";
 import { lireMeteo } from "./mer-lecture.js";
+import { etatPrevision } from "../../bateau/v3/mer.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { bateauValide } from "../../bateau/v3/sortie.js";
 import { ARMEMENTS, garderProfil, lirePoint, lireProfil } from "./bateau-profil.js";
@@ -103,6 +104,10 @@ function Zone({ z, rang }) {
 export function Bateau({ maintenantMs }) {
   const [profil, setProfil] = useState(lireProfil), [sortie, setSortie] = useState(/** @type {any} */ (null)), [meteo, setMeteo] = useState(/** @type {any} */ (null));
   const v2 = useMemo(() => reprendreV2(lire, { sanitizeBoatSpot, sanitizeTrip }), []);
+  // Écran laissé ouvert : relu toutes les cinq minutes et au retour sur l'onglet ; au-delà de 12 h, la prévision est dite ancienne et la
+  // sécurité passe « à vérifier » (le moteur lit l'âge, PT9-01).
+  const [, setTic] = useState(0);
+  useEffect(() => { const f = () => setTic((n) => n + 1), t = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
   const maintenant = maintenantMs ?? Date.now(), dateISO = /** @type {string} */ (dateLocale(maintenant));
   useEffect(() => { if (sortie && !meteo) lireMeteo(v2.zones).then(setMeteo); }, [sortie, meteo, v2.zones]);
   const valider = (/** @type {any} */ s) => {
@@ -128,6 +133,7 @@ export function Bateau({ maintenantMs }) {
     <div className="screen home-bateau-v3" data-verdict={r.verdict ?? ""}>
       <section className="card verdict-bateau-v3" aria-labelledby="t-verdict"><h1 id="t-verdict">{titre}</h1>
         {pire && <p className="meta raison-verdict-v3">{pire.texte[0].toUpperCase() + pire.texte.slice(1)}</p>}
+        {etatPrevision(meteo.recueMs, maintenant).etat === "ancienne" && <p className="rule6 alerte6 ancienne-v3" role="status"><Icon name="warn" size={16} /> Prévision ancienne (reçue à {A.heure(meteo.recueMs)}) : sécurité « à vérifier ». <button className="btn small" onClick={() => setMeteo(null)}>Actualiser</button></p>}
         <p className="meta">{meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible (${meteo.erreur ?? "aucune zone"}) : sécurité « à vérifier »`} · bateau {r.bateau?.origine === "saisie" ? "saisi pour cette sortie" : "de Profil"}</p>
       </section>
       {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta">Ajoute tes marques dans le mode Offshore actuel : elles apparaîtront ici.</p></section>}
