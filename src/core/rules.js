@@ -62,16 +62,16 @@ export const REGLEMENTATION = {
   ],
 };
 // Compatibilité : anciens champs du régime nord (zone, quota, noKill), lus par l'interface.
-REGLEMENTATION.zone = REGLEMENTATION.zones.nord.label;
-REGLEMENTATION.quota = REGLEMENTATION.zones.nord.quota;
-REGLEMENTATION.noKill = REGLEMENTATION.zones.nord.noKill;
+/** @type {any} */ (REGLEMENTATION).zone = REGLEMENTATION.zones.nord.label;
+/** @type {any} */ (REGLEMENTATION).quota = REGLEMENTATION.zones.nord.quota;
+/** @type {any} */ (REGLEMENTATION).noKill = REGLEMENTATION.zones.nord.noKill;
 
-/** Régime réglementaire d'une latitude : "nord" (≥ 48°) ou "sud" ; nord si la latitude est inconnue. */
+/** Régime réglementaire d'une latitude : "nord" (≥ 48°) ou "sud" ; nord si la latitude est inconnue. @param {number} lat @returns {"nord" | "sud"} */
 export const regZoneKey = (lat) => (Number.isFinite(lat) && lat < REGLEMENTATION.latMin ? "sud" : "nord");
-/** Zones réglementaires couvertes par une liste de latitudes (spots d'un site). */
+/** Zones réglementaires couvertes par une liste de latitudes (spots d'un site). @param {number[]} lats */
 export function regZonesOf(lats) {
   const keys = new Set(lats.filter(Number.isFinite).map(regZoneKey));
-  return ["nord", "sud"].filter((k) => keys.has(k));
+  return /** @type {("nord" | "sud")[]} */ (["nord", "sud"]).filter((k) => keys.has(k));
 }
 
 // peche.com, « Comment relâcher un poisson ? » (J. Del Arco Aguirre, 24/06/2022).
@@ -88,16 +88,18 @@ export const REMISE_A_L_EAU = {
   ],
 };
 
+/** @param {number} m @param {number} d */
 const md = (m, d) => m * 100 + d;
 /** Statut réglementaire d'une date à une latitude (celle du spot, ou du site à défaut). */
+/** @param {string} dateISO @param {number} lat */
 export function regulationFor(dateISO, lat) { return regulationForZone(dateISO, regZoneKey(lat)); }
-/** Statut réglementaire d'une date dans une zone ("nord" ou "sud" du 48e parallèle). */
+/** Statut réglementaire d'une date dans une zone ("nord" ou "sud" du 48e parallèle). @param {string} dateISO @param {string} zoneKey */
 export function regulationForZone(dateISO, zoneKey) {
   const R = REGLEMENTATION;
   const [y, m, d] = String(dateISO).split("-").map(Number);
-  const Z = R.zones[zoneKey] || R.zones.nord;
+  const Z = /** @type {Record<string, typeof R.zones.nord | typeof R.zones.sud>} */ (R.zones)[zoneKey] || R.zones.nord;
   const v = md(m, d);
-  const noKill = !!Z.noKill && v >= md(...Z.noKill.from) && v <= md(...Z.noKill.to);
+  const nk = /** @type {{ from: number[], to: number[] } | null} */ (Z.noKill), noKill = !!nk && v >= md(nk.from[0], nk.from[1]) && v <= md(nk.to[0], nk.to[1]);
   return {
     // inZone : la zone est renseignée (toujours vrai désormais : nord et sud du 48e parallèle).
     inZone: true, zoneKey, zoneLabel: Z.label, noKill, quota: Z.quota, maille: R.maille,
@@ -114,8 +116,9 @@ export function regulationForZone(dateISO, zoneKey) {
 // marée du créneau proposé). Seuls les seuils écrits dans une source sont
 // utilisés (Térénez : coefficient 85, peche-poissons.com, 2022).
 // ═══════════════════════════════════════════════════════════════════
+/** @param {any} spot @param {{ coeff?: number | null, window?: any }} [o] */
 export function securityFor(spot, { coeff, window } = {}) {
-  return (spot?.securite || []).map((r) => {
+  return (spot?.securite || []).map((/** @type {any} */ r) => {
     const w = r.when || null;
     let active = false;
     if (w) {

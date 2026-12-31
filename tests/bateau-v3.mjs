@@ -11,12 +11,19 @@ import { fileURLToPath } from "node:url";
 import * as S from "../src/bateau/v3/securite.js";
 import * as P from "../src/bateau/v3/parametres.js";
 import { MUTATIONS, cibleDe } from "../scripts/mutation-moteur.mjs";
+import * as E from "../src/bateau/v3/especes.js";
+import * as Q from "../src/bateau/v3/confiance.js";
+import * as R from "../src/bateau/v3/sortie.js";
+import * as CB from "../src/bord/v3/confiance.js";
+import { DIMENSIONS as DIM_BORD } from "../src/bord/v3/parametres.js";
+import { AJUSTEMENT } from "../src/bord/v3/ajustement.js";
 import { BEAUFORT_MS as BEAUFORT_BORD, AGE_MAX_MIN as AGE_BORD } from "../src/bord/v3/parametres.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
-const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const resultats = /** @type {[string, boolean][]} */ ([]);
+const t = (nom, ok, detail = "") => { resultats.push([nom, !!ok]); noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 // Vitesse au milieu d'une force Beaufort (m/s).
 const ms = (f) => (f === 0 ? 0.1 : (P.BEAUFORT_MS[f - 1] + (P.BEAUFORT_MS[f] ?? P.BEAUFORT_MS[f - 1] + 4)) / 2);
@@ -177,10 +184,106 @@ t("T-BAT-02 : cambrure à 1 m de fond (Hs 1,6 m, T 10 s, catégorie B) → non r
   t("P12-S05 : essais BATEAU joués sur src/bateau/v3 avec tests/bateau-v3.mjs, chaque motif présent une seule fois", bat.length > 0 && bat.every((m) => cibleDe(m).dossier === "src/bateau/v3" && cibleDe(m).tests.includes("tests/bateau-v3.mjs") && src.split(m.de).length === 2), bat.filter((m) => src.split(m.de).length !== 2).map((m) => m.id).join(", "));
 }
 
+// ——— P12-E01, T-BAT-11 : espèces, critères et présence ———
+const zone = (x = {}) => ({ id: "z", fond: "roche", profondeurM: 20, raz: false, lat: 48.3, ...x });
+const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour", "jour"], courant: ["etabli", "etabli", "etabli"], coefficient: 80, eauC: 16, ...x });
+{
+  const B = JSON.parse(lire("data/knowledge/bateau.json"));
+  t("T-BAT-11 : les six espèces de la connaissance, dans l'ordre de Félix, avec leur jeton", E.ESPECES.map((e) => `${e.id}:${e.jeton}`).join() === B.especes.map((e) => `${e.id}:${e.jeton}`).join());
+  t("T-BAT-11 : total des critères de chaque espèce = 100", E.ESPECES.every((e) => e.criteres.reduce((a, k) => a + k.max, 0) === 100), E.ESPECES.map((e) => `${e.id} ${e.criteres.reduce((a, k) => a + k.max, 0)}`).join(", "));
+  t("T-BAT-11 : aucun critère « proies » ni « saison » (la saison n'agit que par la présence, PT9-10)", E.ESPECES.every((e) => e.criteres.every((k) => !/proie|saison/i.test(`${k.cle} ${k.nom}`))));
+  t("T-BAT-11 : poids de la spécification (§ 4), espèce par espèce", E.ESPECES.map((e) => e.criteres.map((k) => k.max).join("+")).join(" ; ") === "30+20+20+15+15 ; 47+27+26 ; 31+31+23+15 ; 30+25+20+15+10 ; 44+31+13+12 ; 64+36");
+  t("T-BAT-11 : chaque critère porte un niveau de preuve de 1 à 5, et chaque espèce celui de sa présence", E.ESPECES.every((e) => [1, 2, 3, 4, 5].includes(e.niveauPresence) && e.criteres.every((k) => [1, 2, 3, 4, 5].includes(k.niveau))));
+}
+// ——— T-BAT-10 : donnée inconnue = plage entière ; jamais de hausse ; avantage du multi-espèces ———
+{
+  const lj = E.ESPECE["lieu-jaune"], sp = E.ESPECE["saint-pierre"];
+  const plein = E.favorabiliteEspece(lj, zone({ profondeurM: 60 }), cond({ dateISO: "2026-07-15" })), trou = E.favorabiliteEspece(lj, zone({ profondeurM: 60 }), cond({ courant: [null, "etabli", "etabli"] }));
+  t("T-BAT-10 : critère inconnu = toute sa plage (fourchette), jamais retiré du calcul", plein.nombre != null && trou.nombre == null && trou.min <= plein.nombre && trou.max >= plein.nombre && trou.max - trou.min === 20, JSON.stringify([plein, trou].map((x) => [x.min, x.max])));
+  t("T-BAT-10 : une donnée manquante ne fait jamais monter la note (borne basse ≤ note connue, quelle que soit la valeur cachée)", ["etabli", "etale", "fort"].every((k) => { const v = E.favorabiliteEspece(lj, zone({ profondeurM: 60 }), cond({ courant: [k, k, k] })).nombre; return v != null && trou.min <= v && v <= trou.max; }));
+  const moitie = E.favorabiliteEspece(sp, zone({ profondeurM: null }), cond());
+  t("T-BAT-10 : moins de la moitié des maximums connus → pas de note, raison dite", moitie.min === null && moitie.nombre === null && /moins de la moitié/.test(moitie.raison ?? ""));
+  t("T-BAT-10 : présence inconnue → plage entière 0,3 à 1 (saint-pierre)", (() => { const f = E.favorabiliteEspece(sp, zone({ profondeurM: 100 }), cond()); return f.presence === null && f.nombre === null && f.min === Math.round(f.max * 0.3); })());
+  const z = zone({ profondeurM: 25 }), c = cond(), seul = E.especesDeLaZone(z, c, { especes: ["vieille"] }), deux = E.especesDeLaZone(z, c, { especes: ["vieille", "maquereau"] });
+  const tous = E.especesDeLaZone(z, c), trouAj = E.especesDeLaZone(z, cond({ eauC: null }), { especes: ["vieille", "maquereau"] });
+  t("T-BAT-10 : la réponse de la zone suit la meilleure espèce proposée", tous.reponse?.note === Math.max(...tous.proposees.map((x) => x.min ?? -1)));
+  t("T-BAT-10 : ajouter une espèce ne fait jamais baisser la zone, avec ou sans donnée manquante", [["vieille"], ["maquereau"], ["saint-pierre"], ["bar"]].every((l) => E.ESPECES.every((e) => {
+    for (const cc of [c, cond({ eauC: null }), cond({ courant: null }), cond({ lumiere: null })]) { const a = E.especesDeLaZone(z, cc, { especes: l }).reponse?.note ?? -1, b = E.especesDeLaZone(z, cc, { especes: [...l, e.id] }).reponse?.note ?? -1; if (b < a) return false; } return true; })), JSON.stringify([seul.reponse, deux.reponse, trouAj.reponse]));
+  t("T-BAT-10 : espèce proposée avec une fourchette : la zone prend sa borne basse", (() => { const r = E.especesDeLaZone(zone({ profondeurM: 100 }), cond(), { especes: ["saint-pierre"] }); return r.reponse?.fourchette === true && r.reponse.note === r.proposees[0].min; })());
+}
+// ——— Scénarios B8 à B10, B12 à B14 (avec les B1 à B7, B11, B15, B16 plus haut : T-BAT-04) ———
+{
+  const b8 = E.especesDeLaZone(zone({ fond: "epave", profondeurM: 60 }), cond({ dateISO: "2026-03-15" }));
+  t("B8 : lieu jaune le 15 mars → espèce non proposée, raison réglementaire, jamais en relâcher", !b8.proposees.some((x) => x.id === "lieu-jaune") && b8.nonProposees.some((x) => x.id === "lieu-jaune" && /fermée du 1er janvier au 30 avril, relâcher compris/.test(x.raison)));
+  t("B8 : lieu jaune proposé dès le 1er mai, fermé jusqu'au 30 avril inclus (bornes exactes)", E.especesDeLaZone(zone(), cond({ dateISO: "2026-05-01" })).proposees.some((x) => x.id === "lieu-jaune") && !E.especesDeLaZone(zone(), cond({ dateISO: "2026-04-30" })).proposees.some((x) => x.id === "lieu-jaune") && !E.especesDeLaZone(zone(), cond({ dateISO: "2027-01-01" })).proposees.some((x) => x.id === "lieu-jaune"));
+  const maq = E.ESPECE.maquereau;
+  t("B9 : maquereau en janvier → présence faible ; en juillet, eau à 16 °C → forte", maq.presence(zone(), cond({ dateISO: "2026-01-15", eauC: 10 })) === 0.3 && maq.presence(zone(), cond({ dateISO: "2026-07-15", eauC: 16 })) === 1);
+  const vj = E.favorabiliteEspece(E.ESPECE.vieille, zone(), cond({ lumiere: ["jour", "jour", "jour"] })), vn = E.favorabiliteEspece(E.ESPECE.vieille, zone(), cond({ lumiere: ["nuit", "nuit", "nuit"] }));
+  t("B10 : vieille de nuit → Favorabilité basse (lumière : 31 points perdus)", vn.nombre != null && vj.nombre != null && vj.nombre - vn.nombre >= 31 * 0.9, `${vj.nombre} / ${vn.nombre}`);
+  const zs = [{ id: "a", etat: "SAFE", note: 60, tempsMin: 20, confiance: 90 }, { id: "b", etat: "SAFE", note: 60, tempsMin: 20, confiance: 20 }];
+  const r1 = R.classerZones(zs), r2 = R.classerZones(zs.map((x) => ({ ...x, confiance: 100 - x.confiance })));
+  t("B12 : deux zones qui ne diffèrent que par la confiance → même rang", r1.sures.map((x) => x.id).join() === r2.sures.map((x) => x.id).join() && r1.sures.map((x) => x.id).join() === "a,b");
+  const sans = E.especesDeLaZone(zone({ profondeurM: 80, lat: 47.9 }), cond()), pris = E.especesDeLaZone(zone({ profondeurM: 80, lat: 47.9 }), cond(), { contexte: { especesPrises: ["lieu-noir"] } }), ajoute = E.especesDeLaZone(zone({ profondeurM: 80 }), cond(), { contexte: { especesAjoutees: ["lieu-noir"] } });
+  t("B13 : lieu noir au sud de Brest, sans sortie qui en a pris → non proposé (raison dite) ; proposé si pris ou ajouté (À DÉCIDER, P12-Q4)", !sans.proposees.some((x) => x.id === "lieu-noir") && sans.nonProposees.some((x) => x.id === "lieu-noir" && /tes sorties/.test(x.raison)) && pris.proposees.some((x) => x.id === "lieu-noir") && ajoute.proposees.some((x) => x.id === "lieu-noir"));
+  const s = (n, p) => Array.from({ length: n }, (_, i) => ({ zoneId: "z", complete: true, prises: { vieille: i < p ? 1 : 0 } }));
+  t("B14 : 4 sorties, ou 5 dont 1 seule avec prise → pas d'ajustement ; 5 dont 2 → ajustement possible", !R.ajustementPossible(s(4, 4), "z", "vieille") && !R.ajustementPossible(s(5, 1), "z", "vieille") && R.ajustementPossible(s(5, 2), "z", "vieille") && !R.ajustementPossible(s(5, 2), "autre", "vieille"));
+  t("B14 : seuil de l'ajustement identique à celui du BORD (5 sorties dont 2 avec prise)", R.AJUSTEMENT_SEUIL.sorties === AJUSTEMENT.sorties && R.AJUSTEMENT_SEUIL.avecPrise === AJUSTEMENT.avecPrise);
+  t("B11 bis : conditions de pêche parfaites et force 7 → non recommandé, la note ne compense rien", (() => { const c7 = cond({ rafalesMs: ms(7) }); return S.securite(c7, C).etat === "DANGER" && (E.especesDeLaZone(zone(), c7).reponse?.note ?? 0) >= 0 && R.classerZones([{ id: "z", etat: S.securite(c7, C).etat, note: 99, tempsMin: 5 }]).sures.length === 0; })());
+}
+// ——— P12-E04, T-BAT-03, AC-P11-04 : route à part, aucun temps sans profil ni abri ———
+{
+  const port = { lat: 48.38, lon: -4.49 }, profil = { categorie: "C", armement: "cotier", port, vitesseNoeuds: 15, tempsMaxMin: 30 };
+  const pres = { lat: 48.33, lon: -4.55 }, loin = { lat: 48.05, lon: -4.75 };
+  t("AC-P11-04 : aucun temps de route sans profil, sans port ou sans vitesse", R.tempsDeRoute(pres, null) === null && R.tempsDeRoute(pres, { ...profil, port: null }) === null && R.tempsDeRoute(pres, { ...profil, vitesseNoeuds: null }) === null && R.tempsDeRoute(pres, { ...profil, vitesseNoeuds: 0 }) === null);
+  t("T-BAT-03 : temps de route à la vitesse du profil (minimum à vol d'oiseau)", Math.abs(R.tempsDeRoute(loin, profil) - Math.round((R.distanceMilles(port, loin) / 15) * 60)) === 0 && R.tempsDeRoute(loin, profil) > 30 && R.tempsDeRoute(pres, profil) < 30);
+  const zs = [{ id: "pres", etat: "SAFE", note: 40, tempsMin: R.tempsDeRoute(pres, profil) }, { id: "loin", etat: "SAFE", note: 90, tempsMin: R.tempsDeRoute(loin, profil) }, { id: "danger", etat: "DANGER", note: 95, tempsMin: 5 }, { id: "averif", etat: "CAUTION", note: 70, tempsMin: 10 }];
+  const r = R.classerZones(zs, { tempsMaxMin: profil.tempsMaxMin });
+  t("T-BAT-03 : zone au-delà du temps maximal gardée dans « Plus loin » avec son temps, jamais classée avec les autres", r.plusLoin.map((x) => x.id).join() === "loin" && r.plusLoin[0].tempsMin > 30 && !r.sures.some((x) => x.id === "loin") && !r.aVerifier.some((x) => x.id === "loin"));
+  t("T-BAT-03 : une zone non recommandée n'est jamais classée ; « à vérifier » à part des zones sans alerte", r.nonRecommandees.map((x) => x.id).join() === "danger" && r.sures.map((x) => x.id).join() === "pres" && r.aVerifier.map((x) => x.id).join() === "averif");
+  t("AC-P11-01 : sans bateau (aucun verdict), aucune zone classée", R.classerZones(zs.map((x) => ({ ...x, etat: null }))).sansVerdict.length === zs.length && R.classerZones(zs.map((x) => ({ ...x, etat: null }))).sures.length === 0);
+  t("SEC_ARMEMENT : distance au plus proche abri choisi ; sans port ni abri, inconnue", Math.abs(R.distanceAbri(loin, { ...profil, abris: [{ lat: 48.06, lon: -4.75 }] }) - R.distanceMilles({ lat: 48.06, lon: -4.75 }, loin)) < 1e-9 && R.distanceAbri(loin, { categorie: "C", armement: "cotier" }) === null);
+}
+// ——— P12-D01, T-BAT-08 (moteur) : bateau de la sortie ———
+{
+  const profil = { categorie: "C", armement: "cotier" };
+  t("T-BAT-08 : profil enregistré → bateau de la sortie", R.bateauDeSortie({ profil })?.origine === "profil" && R.bateauDeSortie({ profil })?.bateau.categorie === "C");
+  t("T-BAT-08 : saisie pour cette sortie → l'emporte sur le profil ; enregistrement seulement si demandé", R.bateauDeSortie({ profil, saisie: { categorie: "D", armement: "basique" } })?.bateau.categorie === "D" && R.bateauDeSortie({ profil, saisie: { categorie: "D", armement: "basique" } })?.aEnregistrer === null && R.bateauDeSortie({ saisie: { categorie: "D", armement: "basique", enregistrer: true } })?.aEnregistrer?.categorie === "D");
+  t("T-BAT-08, AC-P11-01 : ni profil ni saisie (ou saisie invalide) → aucun bateau, aucun verdict", R.bateauDeSortie({}) === null && R.bateauDeSortie({ saisie: { categorie: "Z", armement: "cotier" } }) === null && S.securite(calme(), R.bateauDeSortie({})?.bateau).etat === null);
+  t("T-BAT-08 : les deux chemins mènent au même verdict pour le même bateau", S.securite(calme(), R.bateauDeSortie({ profil })?.bateau).etat === S.securite(calme(), R.bateauDeSortie({ saisie: profil })?.bateau).etat && S.securite(calme(), R.bateauDeSortie({ profil })?.bateau).etat === "SAFE");
+}
+// ——— P12-E03, T-BAT-12 : Confiance, six dimensions du BORD et leur minimum ———
+{
+  t("T-BAT-12 : les six dimensions du BORD, dans le même ordre", JSON.stringify(Q.DIMENSIONS) === JSON.stringify(DIM_BORD));
+  const cas = [{ ageMin: 60, joursAvant: 0 }, { ageMin: 400, joursAvant: 1 }, { ageMin: 800, joursAvant: 2 }, { ageMin: null, joursAvant: 0 }, { ageMin: 60, joursAvant: 5 }];
+  t("T-BAT-12 : « données » calculée comme au BORD", cas.every((x) => Q.dimDonnees(x) === CB.dimDonnees(x)));
+  t("T-BAT-12 : une prévision inconnue donne 0 à « données » (jamais 60)", Q.dimDonnees({ ageMin: null, joursAvant: 0 }) === 0 && Q.confianceEspece({ connue: 1, criteres: [{ max: 100, niveau: 1 }], id: "vieille" }, { niveauPresence: 1 }, { fond: "roche", profondeurM: 10 }, { ageMin: null, joursAvant: 0 }).score === 0);
+  const acc = [{}, { ecartBeaufort: 0, ecartSecteurs: 0, force: 3 }, { ecartBeaufort: 1, ecartSecteurs: 2, force: 4 }, { ecartBeaufort: 2, ecartSecteurs: null, force: 4 }, { ecartBeaufort: 0, force: 1 }];
+  t("T-BAT-12 : accord du vent et couverture calculés comme au BORD", acc.every((x) => Q.dimAccordVent(x) === CB.dimAccord(x)) && [0, 0.33, 0.5, 1, null].every((p) => Q.dimCouverture(p) === CB.dimCouverture(p)));
+  const crit = [{ cle: "a", max: 30, niveau: 2 }, { cle: "b", max: 70, niveau: 5 }];
+  t("T-BAT-12 : preuves des règles calculées comme au BORD (niveaux pondérés par les maximums, présence)", Q.dimPreuvesRegles(crit, 3) === CB.dimPreuvesRegles(crit.map((c) => ({ ...c, cle: c.cle })), { a: 2, b: 5, presence: 3 }));
+  const dims = { donnees: 100, couverture: 80, accord: 50, preuvesRegles: 40, preuvesPoste: 30, domaine: 100 }, q = Q.confiance(dims), qb = CB.confiance(dims);
+  t("T-BAT-12 : Confiance = minimum des six, dimension limitante et deuxième nommées, comme au BORD", q.score === 30 && q.limitante.dimension === "preuvesPoste" && q.deuxieme.dimension === "preuvesRegles" && q.score === qb.score && q.limitante.nom === qb.limitante.nom && q.deuxieme.nom === qb.deuxieme.nom && q.niveau === qb.niveau);
+  t("T-BAT-12 : accord = le plus bas du vent et des vagues", Q.confianceEspece({ connue: 1, criteres: [{ max: 100, niveau: 1 }], id: "vieille" }, { niveauPresence: 1 }, { fond: "roche", profondeurM: 10 }, { ageMin: 60, joursAvant: 0, ventAccord: { ecartBeaufort: 0, ecartSecteurs: 0, force: 3 }, ecartVaguesM: 0.6 }).dims.accord === 0);
+  t("T-BAT-12 : saint-pierre et lieu noir partent bas aux preuves du poste", Q.dimPreuvesPoste({ fond: "roche", profondeurM: 80 }, "saint-pierre") <= 30 && Q.dimPreuvesPoste({ fond: "roche", profondeurM: 80 }, "lieu-noir") <= 30 && Q.dimPreuvesPoste({ fond: "roche", profondeurM: 80 }, "vieille") > 30);
+}
+// ——— P12-E05, AC-P11-03 : ni Pertinence, ni note sur 10 ———
+{
+  const code = fs.readdirSync(path.join(root, "src/bateau/v3")).map((f) => lire(`src/bateau/v3/${f}`)).join("\n");
+  t("AC-P11-03 : ni « Pertinence » ni note sur 10 dans le moteur BATEAU V3", !/pertinence|\/\s*10\b|sur 10\b/i.test(code.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "")));
+  t("AC-P11-03 : deux scores seulement : Favorabilité (de 0 à 100, fourchette si besoin) et Confiance", (() => { const f = E.especesDeLaZone(zone(), cond()).proposees; return f.length > 0 && f.every((x) => x.min == null || (x.min >= 0 && x.max <= 100 && x.min <= x.max)) && !f.some((x) => "pertinence" in x); })());
+}
+
 // ——— Séparation des modes (PF-20) : le moteur BATEAU n'importe rien du BORD ———
 {
   const fichiers = fs.readdirSync(path.join(root, "src/bateau/v3")).filter((f) => f.endsWith(".js"));
   t("BATEAU : src/bateau/v3 n'importe rien de src/bord ni de src/app", fichiers.length > 0 && fichiers.every((f) => !/from\s+["'][^"']*\/(bord|app)\//.test(lire(`src/bateau/v3/${f}`))));
+}
+
+// ——— T-BAT-04 : les seize scénarios de la spécification (§ 10), chacun rejoué et vert ———
+{
+  const de = (n) => resultats.filter(([nom]) => new RegExp(`^B${n}( bis)? : `).test(nom));
+  const manquent = Array.from({ length: 16 }, (_, i) => i + 1).filter((n) => !de(n).length || de(n).some(([, ok]) => !ok));
+  t("T-BAT-04 : scénarios B1 à B16 rejoués un à un, chacun avec son verdict attendu", manquent.length === 0, `manquent ou échouent : ${manquent.map((n) => `B${n}`).join(", ")}`);
 }
 
 console.log(`[bateau-v3] ${pass}/${pass + fail}`);
