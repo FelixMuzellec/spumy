@@ -1345,6 +1345,10 @@ const FORT = { tempete: () => true }, PETIT = { width: 320, height: 568 };
 for (const [quoi, hash, vue, max, o] of [["Météo 390 × 844, alerte de vent fort", "#meteo", { width: 390, height: 844 }, 3, FORT], ["Carte 320 × 568", "#carte", PETIT, 3, {}], ["Météo 320 × 568", "#meteo", PETIT, 3, {}], ["Météo 320 × 568, alerte de vent fort", "#meteo", PETIT, 3, FORT]]) {
   const { ctx, page } = await ouvrir(vue, { geo: true, reduit: true, hash, fiches: completer(() => true), ...o }); await geolocaliser(page); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(700);
   const vue0 = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(300); }; await vue0();
+  // La météo des spots arrive par vagues et les groupes se refont à chaque arrivée : on attend des groupes inchangés pendant 3 s (20 s au plus)
+  // avant de les relever ; sinon un spot relevé dans un groupe pouvait être seul ensuite (CI du 31 déc. 2026).
+  const signature = () => page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].map((e) => e.dataset.groupe ?? e.dataset.spot).sort().join("|"));
+  for (let n = 0, avant = await signature(), stable = 0; n < 40 && stable < 6; n++) { await page.waitForTimeout(500); const apres = await signature(); stable = apres === avant ? stable + 1 : 0; avant = apres; }
   const ids = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].flatMap((e) => e.dataset.groupe.split("+"))), k = []; for (const id of ids) { k.push([id, await atteindre(page, id)]); await vue0(); }
   const ko = k.filter(([, n]) => n < 1 || n > max); t(`T-AFF-09, C-22 ${quoi} : chaque spot groupé est atteint en touchant, en ${max} touchers au plus`, ids.length > 10 && ko.length === 0, ko.join(" ; ")); await ctx.close();
 }
