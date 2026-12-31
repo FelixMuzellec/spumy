@@ -217,6 +217,24 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("SEC-02 (fiche de zone) : prévision en panne → dit, aucune valeur, Réessayer", /Prévision indisponible/.test(tx) && !(await page.$("table")) && await page.isVisible("text=Réessayer"));
   await ctx.close();
 }
+// 8. Rubrique « Mes bateaux » du Profil (P12-D01, T-BAT-08) : le bateau enregistré, modifier, retirer avec confirmation.
+{
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { ancre: "#profil", attendre: ".mes-bateaux-v3", profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
+  const r0 = await page.textContent(".mes-bateaux-v3");
+  t("P12-D01 : Profil, « Mes bateaux » : le bateau enregistré en mots (catégorie, armement, vitesse, temps de route)", /Mon bateau \(par défaut\) : catégorie C · armement côtier · 15 nœuds · 30 min de route au plus/.test(r0 ?? ""), r0 ?? "");
+  await page.click('.mes-bateaux-v3 button:has-text("Modifier")');
+  await page.fill('.mes-bateaux-v3 label:has-text("Vitesse") input', "22");
+  await page.click('.mes-bateaux-v3 button:has-text("Enregistrer")');
+  const v = await page.evaluate(() => JSON.parse(localStorage.getItem("spumy:v3:bateau:profil") ?? "{}").vitesseNoeuds);
+  t("P12-D01 : modifier le bateau → gardé sur l'appareil et affiché", v === 22 && /22 nœuds/.test(await page.textContent(".mes-bateaux-v3") ?? ""));
+  await page.click('.mes-bateaux-v3 button:has-text("Retirer")');
+  const avant = await page.evaluate(() => localStorage.getItem("spumy:v3:bateau:profil"));
+  await page.click('.mes-bateaux-v3 button:has-text("Oui, retirer")');
+  t("P12-D01 : retirer demande une confirmation, puis efface le bateau", !!avant && (await page.evaluate(() => localStorage.getItem("spumy:v3:bateau:profil"))) === null && /Aucun bateau enregistré/.test(await page.textContent(".mes-bateaux-v3") ?? ""));
+  await page.evaluate(() => { location.hash = "bateau"; }); await page.waitForSelector(".home-bateau-v3");
+  t("T-BAT-08 : bateau retiré du Profil → « Sortir aujourd'hui ? » ne propose plus que la saisie", !(await page.$('[role="radio"]:has-text("Mon bateau")')) && erreurs.length === 0, erreurs.join(" | "));
+  await ctx.close();
+}
 // 5. Deux thèmes, téléphone et ordinateur : aucun défilement horizontal ; captures ; axe-core.
 {
   const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");

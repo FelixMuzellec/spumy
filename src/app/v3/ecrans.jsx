@@ -8,6 +8,7 @@ import { Aide } from "./aide.jsx";
 import { SOURCE, TECHNIQUES, grammage } from "./grammage.js";
 import { LIBELLE } from "./nav.jsx";
 import { Icon } from "./icones.jsx";
+import { MesBateaux } from "./mes-bateaux.jsx";
 
 /** Indice de l'heure en cours dans une série (t en secondes). @param {{ t: number[] }} s @param {number} ms */
 export const indiceHeure = (s, ms) => { const t = Math.floor(ms / 1000); let k = -1; for (let i = 0; i < s.t.length; i++) if (s.t[i] <= t) k = i; return k; };
@@ -37,6 +38,7 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglag
         <label className="lrow"><span>Ton nom, facultatif (il signe tes sorties)</span>
           <input className="champ-v3" value={reglages.pecheur} maxLength={40} autoComplete="nickname" onChange={(e) => setReglage("pecheur", e.target.value)} /></label>
       </section>
+      <MesBateaux />
       <a className="card lrow" href="#journal"><b>Journal</b><span className="meta">Sorties et prises <Icon name="right" size={16} /></span></a>
       {statistiques}
       <section className="card" aria-labelledby="aff"><b id="aff">Affichage</b>

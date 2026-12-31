@@ -13,26 +13,13 @@ import { creneauDe, dateLocale, instantLocal, soleilDuCreneau, SOURCES } from ".
 import { lireMeteo } from "./mer-lecture.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { bateauValide } from "../../bateau/v3/sortie.js";
+import { ARMEMENTS, garderProfil, lirePoint, lireProfil } from "./bateau-profil.js";
 import { sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
 
-/** Profil du bateau gardé sur l'appareil (Profil, P12-D01). */
-export const CLE_PROFIL = "spumy:v3:bateau:profil";
-const ARMEMENTS = /** @type {const} */ ({ basique: "basique (moins de 2 milles d'un abri)", cotier: "côtier (jusqu'à 6 milles)", "semi-hauturier": "semi-hauturier (jusqu'à 60 milles)", hauturier: "hauturier" });
+export { CLE_PROFIL, lirePoint } from "./bateau-profil.js";
 
 /** @param {string} k */
 const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-/** @returns {any} */
-const lireProfil = () => { try { const p = JSON.parse(lire(CLE_PROFIL) ?? "null"); return bateauValide(p) ? p : null; } catch { return null; } };
-/** @param {any} p */
-const garderProfil = (p) => { try { localStorage.setItem(CLE_PROFIL, JSON.stringify(p)); return true; } catch { return false; } };
-/** « 48,38, -4,49 » ou « 48.38 -4.49 » → point ; sinon null. @param {string} t */
-export const lirePoint = (t) => {
-  const x = String(t ?? "").trim(); let p = x.split(/\s*;\s*|,\s+|\s+/).filter(Boolean);
-  if (p.length === 1 && /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(x)) p = x.split(",");
-  if (p.length !== 2 || !p.every((y) => /^-?\d+([.,]\d+)?$/.test(y))) return null;
-  const [lat, lon] = p.map((y) => Number(y.replace(",", ".")));
-  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
-};
 /** « 07:30 » → 7,5 ; sinon null. @param {string} t */
 const heureDe = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t)); return m ? Number(m[1]) + Number(m[2]) / 60 : null; };
 const hhmm = (/** @type {number} */ h) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
