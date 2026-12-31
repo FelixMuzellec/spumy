@@ -27,10 +27,10 @@ import { communeDe } from "./commune.js";
 
 // Écrans chargés à part : le premier écran (Home) ne les attend pas (T-PERF-05). Ils sont lus d'avance une fois la page au
 // repos, ou dès le premier geste : ils sont donc là si le réseau tombe ensuite (P13).
-const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), feuille: () => import("./feuille.jsx") };
+const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), bateau: () => import("./bateau.jsx"), feuille: () => import("./feuille.jsx") };
 /** Écran nommé d'un module, chargé à la demande. @param {keyof typeof MODULES} m @param {string} nom @returns {any} */
 const ecran = (m, nom) => lazy(() => /** @type {Promise<any>} */ (MODULES[m]()).then((x) => ({ default: x[nom] })));
-const Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
+const Bateau = ecran("bateau", "Bateau"), Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
   Ajustements = ecran("journal", "Ajustements"), MesDonnees = ecran("journal", "MesDonnees"), Statistiques = ecran("journal", "Statistiques"), Grammage = ecran("ecrans", "Grammage"), Profil = ecran("ecrans", "Profil"), AjoutSpot = ecran("spot", "AjoutSpot"), MesSpots = ecran("spot", "MesSpots"), FeuillePosition = ecran("feuille", "FeuillePosition");
 /** @typedef {typeof import("./moteur.js")} Moteur */
 /** Calcul des notes et ce qui le sert (moteur.js) : demandé une seule fois, après la photo d'en-tête sur Home, avec l'écran ailleurs (T-PERF-01). */
@@ -531,6 +531,7 @@ function App() {
   else if (page === "meteo") corps = ecranMeteo;
   else if (page === "journal") corps = <Journal etat={journal} erreur={journalErreur} dit={journalDit} agir={agir} spots={lieux} demarrer={demarrerSortie} passee={sortiePassee} enLigne={enLigne} nommer={nommer} reprises={reprise.reprises} illisibles={reprise.illisibles} ecartees={reprise.ecartees} recharger={rechargerJournal} />;
   else if (page === "ajouter") corps = <AjoutSpot pos={pos} enLigne={enLigne} garder={(/** @type {any} */ s) => agir((e) => ({ ...e, spots: [...e.spots, s] }), "").then((ok) => { if (ok) { setAnnonce(`${s.nom} : spot enregistré sur cet appareil.`); location.hash = pos ? `carte=${encodeURIComponent(s.id)}` : "profil"; } return ok; })} retour={() => (history.length > 1 ? history.back() : aller("profil", null))} />;
+  else if (page === "bateau") corps = <Bateau />;
   else if (page === "grammage") corps = (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []).some((v) => !ficheComplete(v.id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement du grammage…</p><div className="skel" style={{ height: 320 }} /></div> : <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, ficheComplete(x.spot.id)]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
@@ -541,10 +542,10 @@ function App() {
   return (
     <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
       {horsLigne}
-      {page !== "home" && <EnTete brandSrc={brandSrc} />}
+      {page !== "home" && <EnTete brandSrc={brandSrc} mode={page === "bateau" ? "bateau" : "bord"} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
       <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
-      {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
+      {page !== "spot" && page !== "comparer" && page !== "ajouter" && page !== "bateau" && <Barre ordre={ordre} page={page} />}
       {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>

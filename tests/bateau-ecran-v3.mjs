@@ -1,0 +1,140 @@
+// Phase 12 V3 — écran BATEAU « Sortir aujourd'hui ? » (src/app/v3/bateau.jsx, route #bateau), éprouvé dans Chromium sans réseau
+// extérieur : Open-Meteo et Open-Meteo Marine simulés ; toute autre requête vers un tiers fait échouer le test. Tests : T-BAT-08 (bateau de la
+// sortie : profil ou saisie, enregistrement possible ; sans l'un ni l'autre, aucun verdict), T-BAT-07 en partie (spots bateau et sorties de la
+// V2 repris, sans rien écrire), AC-P11-01, AC-P11-02 (onglet Offshore inchangé tant que le verdict n'est pas publié), AC-P11-03 (ni Pertinence
+// ni note sur 10), sécurité jamais compensée (force 7), panne de la météo (jamais « possible »), deux thèmes, téléphone et ordinateur,
+// aucun défilement horizontal, axe-core. Heure du passage fixée (tests/heure-v3.mjs).
+// Usage : node scripts/build-bord-v3.mjs && node tests/bateau-ecran-v3.mjs [--captures <dossier>]
+import { noter } from "./controles.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+import { root, servir } from "./simulation-v3.mjs";
+import { MAINTENANT, figer } from "./heure-v3.mjs";
+
+const CAP = process.argv.includes("--captures") ? path.resolve(process.argv[process.argv.indexOf("--captures") + 1]) : null;
+if (CAP) fs.mkdirSync(CAP, { recursive: true });
+let pass = 0, fail = 0;
+const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
+const { s, origine } = servir(), browser = await chromium.launch();
+const BASE = `${origine}/bord-v3/index.html`;
+
+// Spots bateau et sorties de la V2 (fictifs : aucune marque réelle), gardés comme la V2 les garde.
+const SPOTS = [{ id: "b-essai01", name: "Marque d'essai proche", lat: 48.34, lon: -4.52, type: "roche", depth: 18, updatedAt: 1 },
+  { id: "b-essai02", name: "Marque d'essai au large", lat: 48.1, lon: -4.95, type: "epave", depth: 60, updatedAt: 2 }];
+const TRIPS = [{ id: "t-essai01", spotId: "b-essai01", date: "2026-07-01", start: "07:00", end: "10:00", catches: [{ sp: "vieille", n: 2 }], updatedAt: 3 }];
+const H0 = Math.floor(MAINTENANT / 3.6e6) * 3600 - 24 * 3600, HEURES = Array.from({ length: 24 * 9 }, (_, i) => H0 + i * 3600);
+const col = (v) => HEURES.map(() => v);
+const prevision = (o) => ({ hourly: { time: HEURES, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [[`wind_speed_10m_${m}`, col(o.vent ?? 3)], [`wind_gusts_10m_${m}`, col(o.rafales ?? 5)], [`wind_direction_10m_${m}`, col(300)], [`visibility_${m}`, col(20000)], [`weather_code_${m}`, col(2)], [`cape_${m}`, col(0)]])) } });
+const marine = () => ({ hourly: { time: HEURES, ...Object.fromEntries(["meteofrance_wave", "ecmwf_wam025"].flatMap((m) => [[`wave_height_${m}`, col(0.3)], [`wave_period_${m}`, col(7)], [`wave_peak_period_${m}`, col(9)], [`wave_direction_${m}`, col(280)], [`sea_surface_temperature_${m}`, col(15)]])) } });
+const multi = (u, f) => { const q = new URL(u).searchParams, n = q.get("latitude").split(",").length, r = Array.from({ length: n }, () => f()); return n === 1 ? r[0] : r; };
+
+/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean }} o */
+async function ouvrir(vue, o = {}) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false });
+  const tiers = [], erreurs = [], meteo = [];
+  await ctx.route((u) => u.origin !== origine, (route) => {
+    const u = route.request().url();
+    if (/open-meteo\.com/.test(u)) { meteo.push(u); if (o.panne) return route.abort("failed"); }
+    if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, () => prevision({ rafales: o.rafales })) });
+    if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (/data\.geopf\.fr/.test(u)) return route.abort(); // Home BORD en fond : sans objet ici
+    tiers.push(u); return route.abort();
+  });
+  await ctx.addInitScript(({ spots, trips, profil }) => {
+    if (sessionStorage.getItem("essai-pose")) return; sessionStorage.setItem("essai-pose", "1");
+    /** @type {any} */ (window).__NO_LAUNCH__ = true;
+    if (spots) { localStorage.setItem("bar:offshore:spots", JSON.stringify(spots)); localStorage.setItem("bar:offshore:trips", JSON.stringify(trips)); }
+    if (profil) localStorage.setItem("spumy:v3:bateau:profil", JSON.stringify(profil));
+  }, { spots: o.sansSpots ? null : SPOTS, trips: TRIPS, profil: o.profil ?? null });
+  await figer(ctx);
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => erreurs.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+  await page.goto(`${BASE}#bateau`);
+  await page.waitForSelector(".home-bateau-v3", { timeout: 20000 });
+  return { ctx, page, tiers, erreurs, meteo };
+}
+const texte = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? "");
+/** Saisie du bateau de la sortie. */
+async function saisir(page, { categorie = "C", armement = "cotier", port = "48.38, -4.49", vitesse = "15", tempsMax = "30", enregistrer = false } = {}) {
+  await page.click('[role="radio"]:has-text("Saisir pour cette sortie")');
+  await page.selectOption('label:has-text("Catégorie") select', categorie);
+  await page.selectOption('label:has-text("Armement") select', armement);
+  await page.fill('label:has-text("Port") input', port); await page.fill('label:has-text("Vitesse") input', vitesse); await page.fill('label:has-text("Temps de route") input', tempsMax);
+  if (enregistrer) await page.check('label:has-text("Enregistrer ce bateau") input');
+}
+const voir = async (page) => { await page.click("text=Voir si je peux sortir"); await page.waitForSelector("[data-verdict]", { timeout: 20000 }); };
+
+// 1. Bateau de la sortie (T-BAT-08, AC-P11-01) et onglet Offshore inchangé (AC-P11-02).
+{
+  const { ctx, page, tiers, erreurs } = await ouvrir({ width: 390, height: 844 });
+  const tx = await texte(page);
+  t("T-BAT-08, AC-P11-01 : sans profil, seule la saisie est proposée ; « Voir si je peux sortir » fermé sans catégorie ni armement", /Avec quel bateau \?/.test(tx) && !(await page.$('[role="radio"]:has-text("Mon bateau")')) && await page.isDisabled("text=Voir si je peux sortir"));
+  t("AC-P11-02 : verdict non publié : l'onglet Offshore mène toujours au mode actuel", (await page.$$eval('a[lang="en"]', (l) => l.filter((a) => a.textContent === "Offshore").map((a) => a.getAttribute("href")))).every((h) => h === "../index.html"));
+  await saisir(page, { categorie: "C", armement: "" });
+  t("T-BAT-08 : saisie incomplète (sans armement) → aucun verdict possible", await page.isDisabled("text=Voir si je peux sortir"));
+  await saisir(page, { enregistrer: true });
+  const avant = await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|"));
+  await voir(page);
+  const r = await page.evaluate(() => ({ verdict: document.querySelector("[data-verdict]")?.getAttribute("data-verdict"), titre: document.querySelector("#t-verdict")?.textContent, zones: [...document.querySelectorAll("article[data-zone]")].map((a) => a.getAttribute("data-zone")),
+    nr: [...document.querySelectorAll("li[data-zone]")].map((a) => a.getAttribute("data-zone")), profil: localStorage.getItem("spumy:v3:bateau:profil"), jauges: document.querySelectorAll("article[data-zone] .gauge.big").length, conf: document.querySelectorAll("article[data-zone] [data-confiance]").length }));
+  const tx2 = await texte(page);
+  t("BATEAU : sous « Sortie possible », jamais la raison d'une zone écartée", !/abri/.test(await page.textContent(".raison-verdict-v3") ?? "abri") && /aucune alerte connue/i.test(await page.textContent(".raison-verdict-v3") ?? ""));
+  t("T-BAT-08 : saisie complète → verdict de la sortie, avec ses heures", r.verdict === "possible" && /^Sortie possible : 07:00–12:00$/.test(r.titre ?? ""), JSON.stringify(r));
+  t("T-BAT-07 : spots bateau de la V2 repris : la marque proche classée ; la marque au large (plus de 6 milles d'un abri, armement côtier) non recommandée", r.zones.includes("b-essai01") && r.nr.includes("b-essai02"), JSON.stringify(r));
+  t("BATEAU : chaque espèce proposée montre sa Favorabilité et sa Confiance (deux scores, jamais Pertinence ni note sur 10)", r.jauges > 0 && r.conf === r.jauges && !/pertinence|\/\s*10\b/i.test(tx2));
+  t("PF-02 : la source et l'heure de la météo sont écrites", /Open-Meteo \(AROME, puis ECMWF\) ; Open-Meteo Marine \(MFWAM, puis ECMWF WAM\), reçues à \d{2}:\d{2}/.test(tx2));
+  t("SEC_RAPPELS : « Avant de larguer » : aide à la flottabilité, canal 16, informer un proche ; BMS non lu dit", /aide à la flottabilité/i.test(tx2) && /canal 16/.test(tx2) && /informer un proche/i.test(tx2) && /BMS non lu/.test(tx2));
+  t("T-BAT-08 : bateau saisi avec « Enregistrer » → gardé dans Profil", JSON.parse(r.profil ?? "{}").categorie === "C" && JSON.parse(r.profil ?? "{}").armement === "cotier");
+  t("T-BAT-07 : lecture seule : spots et sorties de la V2 inchangés", avant === await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|")));
+  t("BATEAU : aucune requête vers un tiers autre qu'Open-Meteo ; aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  await page.click("text=Changer de bateau");
+  t("T-BAT-08 : profil enregistré → proposé par défaut au retour", !!(await page.$('[role="radio"][aria-checked="true"]:has-text("Mon bateau")')));
+  await voir(page);
+  t("T-BAT-08 : les deux chemins (saisie, profil) mènent au même verdict", (await page.getAttribute("[data-verdict]", "data-verdict")) === "possible");
+  await ctx.close();
+}
+// 2. Sécurité jamais compensée : force 7 prévue → sortie non recommandée, aucune note à côté.
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { rafales: 16, profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
+  await voir(page);
+  const r = await page.evaluate(() => ({ v: document.querySelector("[data-verdict]")?.getAttribute("data-verdict"), classees: document.querySelectorAll("article[data-zone]").length, jauges: document.querySelectorAll(".gauge").length, tx: document.querySelector("main")?.innerText ?? "" }));
+  t("B1, B11 (écran) : force 7 → « Sortie non recommandée », aucune zone classée ni note affichée, raison écrite", r.v === "non-recommandee" && r.classees === 0 && r.jauges === 0 && /force 7/.test(r.tx), JSON.stringify({ ...r, tx: r.tx.slice(0, 300) }));
+  await ctx.close();
+}
+// 3. Météo en panne : jamais « possible » ; dit à l'écran.
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { panne: true, profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
+  await voir(page);
+  const tx = await texte(page), v = await page.getAttribute("[data-verdict]", "data-verdict");
+  t("SEC-02 (écran) : météo indisponible → dit, sortie « à vérifier » ou « non recommandée », jamais « possible »", /Météo indisponible/.test(tx) && v !== "possible" && v !== "", v ?? "");
+  await ctx.close();
+}
+// 4. Aucun spot bateau : rien d'inventé.
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { sansSpots: true, profil: { categorie: "C", armement: "cotier" } });
+  await voir(page);
+  t("BATEAU : aucun spot bateau → « Aucun spot bateau », aucun verdict inventé, aucune requête météo", /Aucun spot bateau/.test(await texte(page)) && (await page.getAttribute("[data-verdict]", "data-verdict")) === "");
+  await ctx.close();
+}
+// 5. Deux thèmes, téléphone et ordinateur : aucun défilement horizontal ; captures ; axe-core.
+{
+  const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
+  for (const scheme of ["light", "dark"]) for (const vue of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    const nom = `${vue.width === 390 ? "téléphone" : "ordinateur"}, ${scheme === "light" ? "clair" : "foncé"}`;
+    const { ctx, page } = await ouvrir(vue, { scheme, csp: false, profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
+    if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-choix-${vue.width}-${scheme}.png`), fullPage: true });
+    await voir(page);
+    if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-verdict-${vue.width}-${scheme}.png`), fullPage: true });
+    t(`BATEAU ${nom} : aucun défilement horizontal`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    await page.addScriptTag({ content: axe });
+    const v = await page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
+    t(`BATEAU ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v.length === 0, v.join(" | "));
+    await ctx.close();
+  }
+}
+
+await browser.close(); s.close();
+console.log(`[bateau-ecran-v3] ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

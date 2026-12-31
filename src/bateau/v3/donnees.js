@@ -8,6 +8,8 @@
 // ajoutés du BORD (SPOT-06) ; ni son nom, ni la personne, ni ses sorties.
 
 import { forceBeaufort } from "./securite.js";
+import { heuresSoleil } from "../../core/soleil.js";
+import { msAtLocal } from "../../core/maree.js";
 
 export const HOTES = Object.freeze({ prevision: "https://api.open-meteo.com", marine: "https://marine-api.open-meteo.com" });
 /** Modèles : AROME (Météo-France) puis ECMWF pour le vent ; MFWAM (Météo-France) puis ECMWF WAM pour les vagues. */
@@ -107,3 +109,25 @@ export function creneauDe(o) {
     sources: { vent: SOURCES.vent, vagues: SOURCES.vagues },
   };
 }
+
+/**
+ * Lumière du créneau, heure par heure, et retour après le coucher du soleil (SEC_NUIT, critères « lumière » des espèces), depuis les
+ * heures du soleil calculées sur l'appareil (src/core/soleil.js). Aube : de l'aube civile à une heure après le lever ; crépuscule : d'une
+ * heure avant le coucher au crépuscule civil (HYPOTHÈSE de la phase 12 : la durée d'une heure n'est dans aucune source) ; nuit hors de
+ * l'aube et du crépuscule civils. Position ou date inconnues : tout inconnu (null), jamais « jour ».
+ * @param {string | null} dateISO @param {number} lat @param {number} lon @param {number} debutH heure locale décimale du départ @param {number} finH heure du retour
+ */
+export function soleilDuCreneau(dateISO, lat, lon, debutH, finH) {
+  if (!dateISO || !fini(lat) || !fini(lon) || !fini(debutH) || !fini(finH) || finH <= debutH) return { lumiere: null, retourApresCoucher: null, soleil: null };
+  const s = heuresSoleil(dateISO, lat, lon), H = LUMIERE.heureDoreeH;
+  if ([s.dawn, s.sunrise, s.sunset, s.dusk].some((x) => !fini(x))) return { lumiere: null, retourApresCoucher: null, soleil: null };
+  const aube = /** @type {number} */ (s.dawn), lever = /** @type {number} */ (s.sunrise), coucher = /** @type {number} */ (s.sunset), nuit = /** @type {number} */ (s.dusk);
+  /** @type {("nuit" | "aube" | "jour" | "crepuscule")[]} */
+  const lumiere = [];
+  for (let h = debutH; h < finH; h += 1) { const m = h + 0.5; lumiere.push(m < aube || m > nuit ? "nuit" : m < lever + H ? "aube" : m > coucher - H ? "crepuscule" : "jour"); }
+  return { lumiere, retourApresCoucher: finH > coucher, soleil: s };
+}
+/** Durée de « l'aube » et du « crépuscule » autour du lever et du coucher (HYPOTHÈSE). */
+export const LUMIERE = Object.freeze({ heureDoreeH: 1 });
+/** Instant (ms) d'une heure locale de Paris (heures décimales) à une date ISO (src/core/maree.js). */
+export const instantLocal = (/** @type {string} */ dateISO, /** @type {number} */ h) => msAtLocal(dateISO, h);

@@ -84,9 +84,11 @@ jobs:
         run: npm run -s test:etude-moteur
       - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
         run: npm run -s test:moteur-v3
+      - name: Moteur BATEAU V3 (phase 12, sécurité en mer, espèces, Confiance, route, reprise de la V2)
+        run: npm run -s test:bateau-v3
       - name: Sensibilité et Monte Carlo du moteur BORD V3 (phase 11, P11-MC, graines fixes)
         run: npm run -s test:monte-carlo-v3
-      - name: Essais de mutation du moteur BORD V3 (phase 11, PF-45, K-06, T-SEC-03 ; chaque règle cassée doit être repérée)
+      - name: Essais de mutation des moteurs BORD et BATEAU V3 (phases 11 et 12, PF-45, K-06, T-SEC-03 ; chaque règle cassée doit être repérée)
         run: npm run -s test:mutation-moteur
       - name: Services communs V3 (phase 10, position et routage IGN, sans réseau)
         run: npm run -s test:services-v3
@@ -173,6 +175,9 @@ jobs:
       - name: Position à l'ouverture (phase 11, P11-POS, accordée, une fois, refusée, indisponible, manuelle, deux thèmes)
         if: matrix.partie == 'ecrans-v3'
         run: npm run -s test:position-v3
+      - name: Écran BATEAU V3 (phase 12, « Sortir aujourd'hui ? », bateau de la sortie, deux thèmes, axe)
+        if: matrix.partie == 'ecrans-v3'
+        run: npm run -s test:bateau-ecran-v3
       - name: Recette de l'application BORD V3 (phase 10, CR-01 à CR-16, états de position, pannes de services)
         if: matrix.partie == 'ecrans-v3'
         run: npm run -s test:recette-v3

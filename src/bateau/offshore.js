@@ -1,3 +1,4 @@
+// @ts-nocheck — code V2 gardé tel quel (mode Offshore en ligne) ; lu par la V3 pour reprendre ses données (src/bateau/v3/migration.js), hors du périmètre typé (V3-020).
 // v8.15 — Pêche en bateau (onglet Offshore de l'accueil) : spots, sorties, conditions, et un modèle EMPIRIQUE.
 //
 // Rien n'est supposé sur ce qui fait pêcher en bateau : aucune règle a priori, aucun spot pré-rempli. La note

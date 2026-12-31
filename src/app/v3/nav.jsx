@@ -45,6 +45,8 @@ export function lireAdresse(hash) {
   if (h.startsWith("spot=")) return { page: "spot", arg: decodeURIComponent(h.slice(5)), guide: null };
   if (h.startsWith("carte=")) return { page: "carte", arg: decodeURIComponent(h.slice(6)), guide: null };
   if (h === "ajouter") return { page: /** @type {any} */ ("ajouter"), arg: null, guide: null };
+  // Mode BATEAU V3 (P12-D05) : écran construit, relié à l'onglet Offshore seulement quand le verdict est publié (AC-P11-02).
+  if (h === "bateau") return { page: /** @type {any} */ ("bateau"), arg: null, guide: null };
   if (h.startsWith("comparer=")) return { page: /** @type {any} */ ("comparer"), arg: decodeURIComponent(h.slice(9)), guide: null };
   return { page: /** @type {Onglet} */ (ONGLETS.includes(/** @type {Onglet} */ (h)) ? h : "home"), arg: null, guide: null };
 }
@@ -88,13 +90,13 @@ export function Barre({ ordre, page }) {
 }
 
 /** En-tête des onglets autres que Home : marque et bascule Shore / Offshore (V3-028). Offshore : l'application actuelle, intacte. */
-export function EnTete({ brandSrc }) {
+export function EnTete({ brandSrc, mode = "bord" }) {
   return (
     <header className="hdr6">
       <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
       <nav className="mode6" aria-label="Mode">
-        <a className="mode6-l" href="#home" aria-current="page" lang="en">Shore</a>
-        <a className="mode6-l" href="../index.html" lang="en">Offshore</a>
+        <a className="mode6-l" href="#home" aria-current={mode === "bord" ? "page" : undefined} lang="en">Shore</a>
+        <a className="mode6-l" href="../index.html" aria-current={mode === "bateau" ? "page" : undefined} lang="en">Offshore</a>
       </nav>
     </header>
   );
