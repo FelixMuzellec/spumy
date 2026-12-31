@@ -161,6 +161,11 @@ for (const [f, x] of texteV3) { const y = EXCEPTIONS_GEO.reduce((s, re) => s.rep
 for (const racine of INTERFACE_V3) { const occ = texteV3.filter(([f, x]) => f.startsWith(`${racine}/`) && x.includes("Read the sea")).map(([f]) => f);
   t(`slogan écrit ailleurs qu'en tête de Home (${racine}) : une seule occurrence, dans home.jsx`, occ.length === 1 && occ[0].endsWith("home.jsx"), occ.join(", ")); }
 
+// K-29, P12-B14 : les cinq fonctions du prototype à réécrire (effets.js#terrain, app.jsx#App, geomap.jsx#GeoMap, geomap.jsx#Ring, modele.js#favorability)
+// ne sont jamais reprises par l'application intégrée : aucun fichier de src/app/v3 ni de src/bateau/v3 n'importe le prototype.
+{ const integ = fichiers("src/app/v3", "src/bateau/v3").filter((f) => /\.(jsx?|mjs)$/.test(f)), avec = integ.filter((f) => /from\s+["'][^"']*prototype-v3\//.test(lire(f)));
+  t("K-29, P12-B14 : l'application intégrée n'importe rien du prototype", integ.length > 10 && avec.length === 0, avec.join(", ")); }
+
 // PF-10 : chaque icône de guide V2 est l'icône SPUMY (logo de Félix), à l'octet près.
 { const ref = fs.readFileSync(path.join(RACINE, "icon-192.png"));
   const guides = fichiers("assets").map((f) => /^assets\/([a-z]+)-192\.png$/.exec(f)).filter(Boolean).map((m) => m[1]).filter((g) => g !== "icon");
