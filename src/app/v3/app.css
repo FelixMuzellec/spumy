@@ -411,3 +411,8 @@ li.lrow .btn.small { min-width: 48px; }
 .mapwrap6 .top6 > .maj-pill-v3 { pointer-events: none; }   /* le toucher passe aux pastilles de spots dessous (relecture séparée) */
 .top6 > .maj-pill-v3 { position: absolute; top: calc(100% + 6px); left: max(16px, env(safe-area-inset-left, 0px)); margin: 0; padding: 4px 10px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink); font: 600 0.875rem/1.3 var(--font-text); }   /* Carte et Météo : sous l'en-tête, hors de son flux (sa hauteur, que la carte lit, ne bouge pas ; fin de phase 11) */
 [data-soleil] :is(.heroc6, .top6) > .maj-pill-v3 { font-size: max(16px, 1em); }   /* plein soleil : 16 px au moins (AC-UX-11 ; relecture séparée) */
+
+/* Écran BATEAU (phase 12, P12-D05) : champs et case à cocher de 48 px au doigt (D-11, PF-39 ; le prototype 6.2 reste à 44 px). */
+.home-bateau-v3 .field input, .home-bateau-v3 .field select { min-height: 48px; }
+.home-bateau-v3 label.row:has(> input[type="checkbox"]) { min-height: 48px; align-items: center; }
+.home-bateau-v3 label.row > input[type="checkbox"] { width: 22px; height: 22px; }
