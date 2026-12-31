@@ -56,12 +56,18 @@ Branche `claude/v3-phase-11-stabilisation-bord` (depuis `c49a196`, branche de la
 
 
 
+## Phase 12 — avancement
+
+Branche `claude/v3-phase-12-integration-ux` (depuis `394707c`, branche de la phase 11, laissée telle quelle). Périmètre écrit : `docs/phases/PHASE-12-PERIMETRE.md` (45 points P12-…, six lots verticaux, chacun avec ses T- et AC- et son test ; contrôlé par `tests/specifications-v3.mjs`) ; registre : `node scripts/ecarts.mjs --phase 12` (`data/specifications-v3/perimetre-phase-12.json`). Douze sessions planifiées (Félix, 31 déc. 2026, 12 h 45), du 31 déc. 14 h 31 au 2 janv. 2027 21 h 31 ; seize comptées point par point, écrit à Félix (question P12-Q0).
+
+- **Session 1 (31 déc. 2026, 14 h 31)** : journal (phase 11 validée, jeton et calendrier de la phase 12) ; périmètre et registre ; PF-52 : complément de la phase 11 constaté ; **moteur de sécurité BATEAU** (`src/bateau/v3/securite.js`, `parametres.js` ; onze règles SEC_*, aucun verdict sans bateau, verdict non publié avant la validation des seuils, `VERDICT_PUBLIE = false`) et `tests/bateau-v3.mjs` (72 contrôles : T-BAT-01, 02, 05, 06, 09, B1 à B7, B11, B15, B16, sabotage) ; relecture indépendante (3 bloquants, 3 majeurs, 2 mineurs), tout corrigé avec ses tests. Rien n'est encore branché à l'écran : le mode BATEAU en ligne est inchangé.
+
 ## Prochaine action
 
-Attendre Félix : validation de la phase 11 ou reprises (`docs/rapports/v3/PHASE-11.md` § 12), puis, à part, la publication (proposition n° 39, jamais fusionnée sans son accord). Puis la question des polices du Design System (« Roboto » demandé, « Roboto Variable » fourni : polices jamais chargées ; environ 130 Ko de plus si on les charge). Jamais de phase 12 sans son jeton. 31 déc. : causes de la CI rouge prouvées (police de secours, DAT-02 et T-AFF-09 dépendants de la date), tests corrigés ; registres 76 sur 82, 1 sur 1, 168 critères, toutes suites vertes ; pare-feux et clôture verts.
-Questions à Félix, une à la fois : CT-114 tranchée et construite ; Home vide pendant le calcul tranchée (29 déc. 2026, 15 h 10) et construite ; puis P11-Q1 à P11-Q3, non bloquantes.
+Session 2 : lire la réponse de Félix à P12-Q0 (nombre de sessions) ; si elle est là, poser P12-Q1 (validation des seuils BATEAU restants : marge de catégorie, mer courte, orage, raz, BMS ; lien vers `docs/SPEC-MOTEUR-BATEAU.md` § 3), une seule question. Puis construire, dans l'ordre : P12-S05 (mutation de `scripts/mutation-moteur.mjs` étendue aux SEC_*), P12-D01 (profil du bateau, enregistré ou saisi), P12-E01 à P12-E05 (espèces, Confiance, « Plus loin » ; espèces nouvelles à documenter par des sources publiques, `data/knowledge/bateau.json`), avec B8 à B10 et B12 à B14 pour nommer T-BAT-04. Revue croisée R2 à la fin du lot 2. Publication de la phase 11 (proposition n° 39) : toujours en attente de Félix, ne pas fusionner.
+Questions à Félix, une à la fois : P12-Q0 posée (31 déc. 2026, session 1) ; puis P12-Q1, P12-Q2 (dorade grise, INFÉRÉ), P12-Q3 (polices), P12-Q4, P12-Q5 ; puis P11-Q1 à P11-Q3, non bloquantes.
 
-**Sessions restantes** : 0 ; aucune planifiée ; pas une de plus sans écrire à Félix.
+**Sessions restantes** : 11 planifiées (sessions 2 à 12, jusqu'au 2 janv. 2027, 21 h 31) ; 15,5 nécessaires d'après le compte du périmètre ; pas une de plus sans l'accord de Félix.
 
 - **Environnement** : `npm run -s environnement` en tête de session. Suites lourdes une à la fois (2 cœurs). `tests/contrat-ign.mjs` échoue ici (réseau) ; la CI le mesure.
 
