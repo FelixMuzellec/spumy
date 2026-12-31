@@ -15,6 +15,7 @@ import * as E from "../src/bateau/v3/especes.js";
 import * as Q from "../src/bateau/v3/confiance.js";
 import * as R from "../src/bateau/v3/sortie.js";
 import * as DM from "../src/bateau/v3/donnees.js";
+import * as MER from "../src/bateau/v3/mer.js";
 import { evaluerSortie } from "../src/bateau/v3/index.js";
 import * as MIG from "../src/bateau/v3/migration.js";
 import * as V2 from "../src/bateau/offshore.js";
@@ -363,6 +364,35 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
 {
   const fichiers = fs.readdirSync(path.join(root, "src/bateau/v3")).filter((f) => f.endsWith(".js"));
   t("BATEAU : src/bateau/v3 n'importe rien de src/bord ni de src/app", fichiers.length > 0 && fichiers.every((f) => !/from\s+["'][^"']*\/(bord|app)\//.test(lire(`src/bateau/v3/${f}`))));
+}
+
+// ——— P12-D05, T-MET-01, MET-02 : couche Mer et couche Vent de la Météo BATEAU (src/bateau/v3/mer.js) ———
+{
+  t("T-MET-01 : sans marque, aucune grille (aucune position inventée)", MER.grilleMer([]) === null && MER.grilleMer([{ lat: NaN, lon: 2 }]) === null);
+  const g = MER.grilleMer([{ lat: 48.34, lon: -4.52 }, { lat: 48.1, lon: -4.95 }]);
+  t("T-MET-01 : grille régulière autour des marques, 30 points au plus, marques couvertes avec leur marge", !!g && g.points.length > 1 && g.points.length <= MER.POINTS_MER_MAX
+    && g.cadre.sud <= 48.1 - MER.MARGE_MER + 1e-9 && g.cadre.nord >= 48.34 + MER.MARGE_MER - 1e-9
+    && g.points.every((p, i, l) => i === 0 || Math.abs(Math.abs(p.lat - l[0].lat) / g.pas - Math.round(Math.abs(p.lat - l[0].lat) / g.pas)) < 1e-6), JSON.stringify(g?.pas));
+  const proche = MER.grilleMer([{ lat: 48.34, lon: -4.52 }]);
+  t("T-MET-01 : une seule marque, pas le plus fin", proche?.pas === MER.PAS_MER[0]);
+  const loin = MER.grilleMer([{ lat: 43, lon: -2 }, { lat: 51, lon: 2.5 }]);
+  t("T-MET-01 : marques très écartées, grille bornée à 30 points (pas le plus large)", !!loin && loin.points.length <= MER.POINTS_MER_MAX && loin.pas === MER.PAS_MER[MER.PAS_MER.length - 1]);
+  const H = MER.heuresMer(Date.UTC(2026, 6, 1, 9, 40));
+  t("T-MET-01 : curseur de l'heure en cours à 48 h, heure par heure", H.length === MER.HEURES_MER + 1 && H[0] === Date.UTC(2026, 6, 1, 9) && H[48] - H[0] === 48 * 3.6e6);
+  const T0 = Date.UTC(2026, 6, 1, 9) / 1000, time = [T0, T0 + 3600];
+  const prev = { hourly: { time, wind_speed_10m_meteofrance_seamless: [5, null], wind_speed_10m_ecmwf_ifs025: [6, null], wind_gusts_10m_meteofrance_seamless: [8, null], wind_gusts_10m_ecmwf_ifs025: [9, null], wind_direction_10m_meteofrance_seamless: [270, null] } };
+  const mar = { hourly: { time, wave_height_meteofrance_wave: [1.2, null], wave_height_ecmwf_wam025: [1.4, 99], wave_period_meteofrance_wave: [9.6, null], wave_direction_meteofrance_wave: [290, null] } };
+  const v = MER.valeursA({ prevision: prev, marine: mar, heureMs: T0 * 1000, recueMs: T0 * 1000, maintenantMs: T0 * 1000 });
+  t("T-MET-01 : la valeur d'un point est lue comme la sécurité la lit (au plus fort des deux modèles)", v.ventMs === 6 && v.rafalesMs === 9 && v.vaguesM === 1.4 && v.periodeS === 9.6 && v.ventDe === 270 && v.vaguesDe === 290, JSON.stringify(v));
+  t("T-MET-01 : étiquette Mer « 1,4 m · 10 s », flèche dans le sens où vont les vagues", JSON.stringify(MER.etiquette(v, "mer")) === JSON.stringify({ texte: "1,4 m · 10 s", sens: 110 }));
+  t("T-MET-01 : étiquette Vent en nœuds, rafales écrites", JSON.stringify(MER.etiquette(v, "vent")) === JSON.stringify({ texte: "12 nds, raf. 17", sens: 90 }));
+  const w = MER.valeursA({ prevision: prev, marine: mar, heureMs: (T0 + 3600) * 1000, recueMs: T0 * 1000, maintenantMs: T0 * 1000 });
+  t("T-MET-01 : valeur hors bornes (99 m) ou absente : inconnue, aucune étiquette ni flèche", w.vaguesM === null && MER.etiquette(w, "mer") === null && MER.etiquette(w, "vent") === null, JSON.stringify(w));
+  t("T-MET-01 : direction inconnue : étiquette sans flèche", MER.etiquette({ ...v, vaguesDe: null }, "mer")?.sens === null);
+  t("T-MET-01 : prévision fraîche, ancienne au-delà de 12 h, absente sans réception ou reçue « dans le futur »",
+    MER.etatPrevision(0, 3.6e6).etat === "fraiche" && MER.etatPrevision(0, 13 * 3.6e6).etat === "ancienne" && MER.etatPrevision(null, 1).etat === "absente" && MER.etatPrevision(5, 1).etat === "absente");
+  const c = MER.courbes({ prevision: prev, marine: mar, heures: [T0 * 1000, (T0 + 3600) * 1000], recueMs: T0 * 1000, maintenantMs: T0 * 1000 });
+  t("T-MET-01 : courbes heure par heure (vagues, période, vent, rafales), trou là où la donnée manque", c.length === 2 && c[0].vaguesM === 1.4 && c[1].vaguesM === null && c[1].ventMs === null);
 }
 
 // ——— T-BAT-04 : les seize scénarios de la spécification (§ 10), chacun rejoué et vert ———

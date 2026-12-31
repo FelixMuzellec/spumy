@@ -416,3 +416,16 @@ li.lrow .btn.small { min-width: 48px; }
 .home-bateau-v3 .field input, .home-bateau-v3 .field select { min-height: 48px; }
 .home-bateau-v3 label.row:has(> input[type="checkbox"]) { min-height: 48px; align-items: center; }
 .home-bateau-v3 label.row > input[type="checkbox"] { width: 22px; height: 22px; }
+
+/* Météo BATEAU (phase 12, P12-D05, maquette 15-meteo-bateau) : bascule Vent | Mer (Design System .mode6), zones tactiles de 48 px (D-11) ;
+   flèche et étiquette de chaque point lisibles sur le fond de carte, dans les deux thèmes ; marques en petits carrés. */
+.meteo-bateau-v3 .couche6 { align-self: flex-start; }
+.meteo-bateau-v3 .couche6 button { min-width: 88px; min-height: 40px; }
+.meteo-bateau-v3 .couche6 button::after { top: -4px; bottom: -4px; }
+.mer6 .pt-mer { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; translate: -50% -50%; color: var(--v6-ink); white-space: nowrap; }
+.mer6 .pt-mer b { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 700 0.8125rem/1.3 var(--font-text); }
+.mer6 .fl-mer { filter: drop-shadow(0 0 1.5px var(--v6-bg)); }
+.mer6 .marque-mer { position: absolute; width: 10px; height: 10px; translate: -50% -50%; border: 2px solid var(--v6-ink); background: var(--v6-bg); border-radius: 2px; }
+.meteo-bateau-v3 .valeurs-mer summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.meteo-bateau-v3 .resume-mer, .meteo-bateau-v3 .valeurs-mer { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.meteo-bateau-v3 .resume-mer .fig6 { max-width: 560px; }   /* courbes à la taille du téléphone sur ordinateur : textes d'axe lisibles, jamais agrandis */

@@ -9,7 +9,8 @@ import { Disque, Statut } from "./base.jsx";
 import { Icon } from "./icones.jsx";
 import { evaluerSortie } from "../../bateau/v3/index.js";
 import { CATEGORIES, ARMEMENT_MILLES } from "../../bateau/v3/parametres.js";
-import { creneauDe, dateLocale, instantLocal, soleilDuCreneau, url, SOURCES } from "../../bateau/v3/donnees.js";
+import { creneauDe, dateLocale, instantLocal, soleilDuCreneau, SOURCES } from "../../bateau/v3/donnees.js";
+import { lireMeteo } from "./mer-lecture.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { bateauValide } from "../../bateau/v3/sortie.js";
 import { sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
@@ -71,14 +72,6 @@ function ChoixBateau({ profil, valider }) {
       <button className="btn primary" disabled={!pret || !creneau} onClick={() => valider({ choix, saisie: choix === "saisie" ? { ...saisie, enregistrer: f.enregistrer } : null, debutH: heureDe(f.depart), finH: heureDe(f.retour) })}>Voir si je peux sortir</button>
     </div>
   );
-}
-
-/** Lit la météo et la mer de tes zones (Open-Meteo) ; panne : rien n'est inventé, la sécurité dit « à vérifier ». @param {{ lat: number, lon: number }[]} pts */
-async function lireMeteo(pts) {
-  if (!pts.length) return { prevision: [], marine: [], recueMs: null, erreur: null };
-  const un = async (/** @type {string} */ u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); return Array.isArray(j) ? j : [j]; } finally { clearTimeout(t); } };
-  try { const [p, m] = await Promise.all([un(url.prevision(pts)), un(url.marine(pts))]); return { prevision: p, marine: m, recueMs: Date.now(), erreur: null }; }
-  catch (e) { return { prevision: [], marine: [], recueMs: null, erreur: String(/** @type {any} */ (e)?.message ?? e) }; }
 }
 
 const VERDICTS = /** @type {const} */ ({ possible: "Sortie possible", "a-verifier": "À vérifier avant de sortir", "possible-plus-loin": "Sortie possible plus loin seulement", "non-recommandee": "Sortie non recommandée" });
@@ -157,7 +150,8 @@ export function Bateau({ maintenantMs }) {
       {r.tempsInconnu.length + r.sansNote.length > 0 && <section className="sect" aria-labelledby="h-autres"><h2 className="sect-h" id="h-autres">Sans note ou sans temps de route</h2><div className="cards2">{[...r.tempsInconnu, ...r.sansNote].map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.nonRecommandees.length > 0 && <section className="sect" aria-labelledby="h-nr"><h2 className="sect-h" id="h-nr">Non recommandées</h2><ul className="list">{r.nonRecommandees.map((z) => <li key={z.id} className="lrow" data-zone={z.id}><span><b>{z.nom}</b><br /><span className="meta">{z.securite.raisons.filter((/** @type {any} */ x) => x.etat === "DANGER").map((/** @type {any} */ x) => x.texte).join(" ; ")}</span></span></li>)}</ul></section>}
       <section className="sect" aria-labelledby="h-secu"><h2 className="sect-h" id="h-secu">Avant de larguer</h2><div className="card"><ul className="list">{r.rappels.map((x) => <li key={x} className="meta">{x[0].toUpperCase() + x.slice(1)}</li>)}</ul></div>
-        <button className="btn" onClick={() => setSortie(null)}>Changer de bateau</button></section>
+        <button className="btn" onClick={() => setSortie(null)}>Changer de bateau</button>
+        <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure</a></section>
     </div>
   );
 }

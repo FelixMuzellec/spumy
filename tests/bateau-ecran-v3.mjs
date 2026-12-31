@@ -9,7 +9,7 @@ import { noter } from "./controles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { root, servir } from "./simulation-v3.mjs";
+import { root, servir, TUILE } from "./simulation-v3.mjs";
 import { MAINTENANT, figer } from "./heure-v3.mjs";
 
 const CAP = process.argv.includes("--captures") ? path.resolve(process.argv[process.argv.indexOf("--captures") + 1]) : null;
@@ -29,15 +29,16 @@ const prevision = (o) => ({ hourly: { time: HEURES, ...Object.fromEntries(["mete
 const marine = () => ({ hourly: { time: HEURES, ...Object.fromEntries(["meteofrance_wave", "ecmwf_wam025"].flatMap((m) => [[`wave_height_${m}`, col(0.3)], [`wave_period_${m}`, col(7)], [`wave_peak_period_${m}`, col(9)], [`wave_direction_${m}`, col(280)], [`sea_surface_temperature_${m}`, col(15)]])) } });
 const multi = (u, f) => { const q = new URL(u).searchParams, n = q.get("latitude").split(",").length, r = Array.from({ length: n }, () => f()); return n === 1 ? r[0] : r; };
 
-/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean, geo?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean, geo?: boolean, ancre?: string, attendre?: string }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.geo ? { geolocation: { latitude: 48.39, longitude: -4.49, accuracy: 25 }, permissions: ["geolocation"] } : {}) });
-  const tiers = [], erreurs = [], meteo = [], ign = [];
+  const tiers = [], erreurs = [], meteo = [], ign = [], tuiles = [];
   await ctx.route((u) => u.origin !== origine, (route) => {
     const u = route.request().url();
     if (/open-meteo\.com/.test(u)) { meteo.push(u); if (o.panne) return route.abort("failed"); }
     if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, () => prevision({ rafales: o.rafales })) });
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://data.geopf.fr/wmts")) { tuiles.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); } // fond Plan IGN (PF-24), permis
     if (/data\.geopf\.fr/.test(u)) { ign.push(u); return route.abort(); } // aucun appel IGN en BATEAU (T-RTE-03), compté
     tiers.push(u); return route.abort();
   });
@@ -51,9 +52,9 @@ async function ouvrir(vue, o = {}) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
-  await page.goto(`${BASE}#bateau`);
-  await page.waitForSelector(".home-bateau-v3", { timeout: 20000 });
-  return { ctx, page, tiers, erreurs, meteo, ign };
+  await page.goto(`${BASE}${o.ancre ?? "#bateau"}`);
+  await page.waitForSelector(o.attendre ?? ".home-bateau-v3", { timeout: 20000 });
+  return { ctx, page, tiers, erreurs, meteo, ign, tuiles };
 }
 const texte = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? "");
 /** Saisie du bateau de la sortie. */
@@ -90,6 +91,7 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("T-BAT-07 : lecture seule : spots et sorties de la V2 inchangés", avant === await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|")));
   t("T-RTE-03, P12-D06 : aucun appel à l'IGN (itinéraire, isochrone, géocodage) en BATEAU ; aucun seuil routier", ign.length === 0 && !/60 min/.test(tx2), ign.join(" | "));
   t("BATEAU : aucune requête vers un tiers autre qu'Open-Meteo ; aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
+  t("P12-D05 : « Voir la mer heure par heure » mène à la Météo BATEAU (prototype validé, HomeBateau)", (await page.getAttribute('a:has-text("Voir la mer heure par heure")', "href")) === "#bateau-meteo");
   await page.click("text=Changer de bateau");
   t("T-BAT-08 : profil enregistré → proposé par défaut au retour", !!(await page.$('[role="radio"][aria-checked="true"]:has-text("Mon bateau")')));
   await voir(page);
@@ -126,6 +128,62 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("BATEAU : aucun spot bateau → « Aucun spot bateau », aucun verdict inventé, aucune requête météo", /Aucun spot bateau/.test(await texte(page)) && (await page.getAttribute("[data-verdict]", "data-verdict")) === "");
   await ctx.close();
 }
+// 6. Météo BATEAU, couches Vent et Mer (P12-D05, T-MET-01, MET-02 ; maquette 15-meteo-bateau).
+{
+  const M = { ancre: "#bateau-meteo", attendre: ".meteo-bateau-v3" };
+  const { ctx, page, tiers, erreurs, meteo, ign, tuiles } = await ouvrir({ width: 390, height: 844 }, M);
+  await page.waitForSelector('[data-etat="fraiche"] .pt-mer', { timeout: 20000 });
+  const coords = (u) => { const q = new URL(u).searchParams; return `${q.get("latitude")}|${q.get("longitude")}`; };
+  const prev = meteo.filter((u) => u.startsWith("https://api.open-meteo.com/")), mar = meteo.filter((u) => u.startsWith("https://marine-api.open-meteo.com/"));
+  const n = prev.length ? new URL(prev[0]).searchParams.get("latitude").split(",").length : 0;
+  const lu = await page.evaluate(() => ({ couche: document.querySelector("[data-couche]")?.getAttribute("data-couche"), coche: document.querySelector('.couche6 [aria-checked="true"]')?.textContent,
+    pts: [...document.querySelectorAll(".pt-mer b")].map((b) => b.textContent), fl: document.querySelectorAll(".pt-mer .fl-mer").length, marques: document.querySelectorAll(".marque-mer").length, tx: document.querySelector("main")?.innerText ?? "" }));
+  const chevauche = await page.evaluate(() => { const r = [...document.querySelectorAll(".pt-mer b")].map((b) => b.getBoundingClientRect()); return r.some((a, i) => r.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)); });
+  const enTexte = await page.$$eval(".valeurs-mer li", (l) => l.length);
+  t("T-MET-01, MET-02 : couche Mer à l'ouverture, étiquettes « hauteur · période » et flèches, jamais chevauchées ; chaque point de la grille en texte", lu.couche === "mer" && lu.coche === "Mer" && lu.pts.length > 1 && lu.pts.length <= n && lu.pts.every((x) => x === "0,3 m · 7 s") && lu.fl === lu.pts.length && !chevauche && enTexte === n, JSON.stringify({ ...lu, tx: "", n, chevauche, enTexte }));
+  t("T-MET-01 : vent et mer demandés aux mêmes points (mêmes coordonnées dans les deux adresses)", prev.length === 1 && mar.length === 1 && coords(prev[0]) === coords(mar[0]), [...prev, ...mar].join(" | "));
+  t("UX-V3 § 8 (BATEAU) : tes marques en petits carrés pour situer la mer", lu.marques === 2);
+  t("PF-02 : source et heure écrites (vagues et vent), sous la carte et au pied", /Open-Meteo Marine \(MFWAM, puis ECMWF WAM\), reçue à \d{2}:\d{2}/.test(lu.tx) && /Vent : Open-Meteo \(AROME, puis ECMWF\) ; vagues : Open-Meteo Marine/.test(lu.tx));
+  t("BAT-04 : la Météo BATEAU ne juge pas la sortie (seuils à valider), aucune note ni verdict", /ne juge pas la sortie/.test(lu.tx) && !/Sortie possible|non recommandée|pertinence|\/\s*10\b/i.test(lu.tx));
+  t("UX-V3 § 8 point 5 : courbes de 48 h (hauteur, période, vent et rafales)", (await page.$$("figure.fig6 svg[role=img]")).length === 3);
+  await page.click('.couche6 [role="radio"]:has-text("Vent")');
+  const vent = await page.$$eval(".pt-mer b", (l) => l.map((b) => b.textContent));
+  t("MET-02 : bascule « Vent | Mer » : la couche Vent écrit vent et rafales en nœuds aux mêmes points", vent.length > 1 && vent.every((x) => x === "6 nds, raf. 10"), vent.slice(0, 3).join(" | "));
+  const h0 = await page.textContent("#h-mer-ici");
+  await page.fill("#h-mer", "6");
+  t("UX-V3 § 8 point 2 : curseur horaire sur 48 h, l'heure affichée suit", (await page.getAttribute("#h-mer", "max")) === "48" && (await page.textContent("#h-mer-ici")) !== h0 && await page.isVisible("text=Maintenant"));
+  t("PF-24 : fond Plan IGN, tuiles de la vue seulement (au plus quelques dizaines)", tuiles.length > 0 && tuiles.length < 60, String(tuiles.length));
+  t("T-RTE-03, P12-D06 : Météo BATEAU : aucun appel IGN hors du fond de carte ; aucune requête tierce ; aucune erreur", ign.length === 0 && tiers.length === 0 && erreurs.length === 0, [...ign, ...tiers, ...erreurs].join(" | "));
+  await ctx.setOffline(true); await page.evaluate(() => dispatchEvent(new Event("offline")));
+  await page.waitForSelector('[data-etat="hors-ligne-cache"]', { timeout: 10000 });
+  t("S6, UX-V3 § 8 point 7 : hors ligne, la dernière prévision reste, avec son heure de réception ; le fond dit qu'il a besoin du réseau", /Hors ligne : dernière prévision, reçue à \d{2}:\d{2}/.test(await texte(page)) && (await page.$$(".pt-mer")).length > 0 && /Carte indisponible hors ligne/.test(await texte(page)));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { ancre: "#bateau-meteo", attendre: ".meteo-bateau-v3", panne: true });
+  await page.waitForSelector('[data-etat="panne"]', { timeout: 20000 });
+  const tx = await texte(page);
+  t("SEC-02 (Météo BATEAU) : prévision en panne → dit, aucune valeur ni flèche, « à vérifier », bouton Réessayer", /Prévision indisponible/.test(tx) && /à vérifier/.test(tx) && (await page.$$(".pt-mer")).length === 0 && !/\d,\d m · \d+ s/.test(tx) && await page.isVisible("text=Réessayer"));
+  await ctx.setOffline(true); await page.evaluate(() => dispatchEvent(new Event("offline")));
+  await page.waitForSelector('[data-etat="hors-ligne"]', { timeout: 10000 });
+  t("S6 : hors ligne sans prévision reçue, « la carte de la mer a besoin du réseau », aucune valeur", /a besoin du réseau/.test(await texte(page)) && (await page.$$(".pt-mer")).length === 0);
+  await ctx.close();
+}
+{
+  const { ctx, page, meteo } = await ouvrir({ width: 390, height: 844 }, { ancre: "#bateau-meteo", attendre: ".meteo-bateau-v3", sansSpots: true });
+  await page.waitForTimeout(500);
+  t("AC-P14-02 (Météo BATEAU) : sans marque, aucune position inventée, aucune requête météo", /Aucune marque bateau/.test(await texte(page)) && meteo.length === 0);
+  await ctx.close();
+}
+{
+  // BORD : aucune couche Mer (MET-02 : en BATEAU seulement).
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  await ctx.route((u) => u.origin !== origine, (r) => r.abort());
+  await figer(ctx);
+  const page = await ctx.newPage(); await page.goto(`${BASE}#meteo`); await page.waitForSelector(".page-v3-meteo", { timeout: 20000 });
+  t("T-MET-01 : la Météo BORD n'a ni bascule « Vent | Mer » ni couche Mer", !(await page.$(".couche6, .pt-mer")) && !(await page.$('[role="radio"]:text-is("Mer")')));
+  await ctx.close();
+}
 // 5. Deux thèmes, téléphone et ordinateur : aucun défilement horizontal ; captures ; axe-core.
 {
   const axe = fs.readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
@@ -147,6 +205,19 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     const v = await page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
     t(`BATEAU ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v.length === 0, v.join(" | "));
     await ctx.close();
+    const mb = await ouvrir(vue, { scheme, csp: false, ancre: "#bateau-meteo", attendre: ".meteo-bateau-v3" });
+    await mb.page.waitForSelector('[data-etat="fraiche"] .pt-mer', { timeout: 20000 });
+    await mb.page.waitForTimeout(300);
+    if (CAP) await mb.page.screenshot({ path: path.join(CAP, `bateau-meteo-${vue.width}-${scheme}.png`), fullPage: true });
+    t(`Météo BATEAU ${nom} : aucun défilement horizontal`, await mb.page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    const petits = await mb.page.evaluate(() => [...document.querySelectorAll(".meteo-bateau-v3 :is(button, [role=radio], summary, a)")].filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, "::after"); const ext = a.content !== "none" ? Math.max(0, -parseFloat(a.top || "0")) + Math.max(0, -parseFloat(a.bottom || "0")) : 0; return { n: (e.textContent ?? e.getAttribute("aria-label") ?? "").trim().slice(0, 24), h: Math.round(r.height + ext) }; }).filter((x) => x.h < 48));
+    t(`AC-UX-03, PF-39 Météo BATEAU ${nom} : cibles de toucher de 48 px au moins`, petits.length === 0, JSON.stringify(petits));
+    const lisible = await mb.page.evaluate(() => { const b = document.querySelector(".pt-mer b"); if (!b) return null; const c = getComputedStyle(b); return { color: c.color, bg: c.backgroundColor }; });
+    t(`Météo BATEAU ${nom} : étiquettes des points sur fond propre au thème`, !!lisible && lisible.color !== lisible.bg, JSON.stringify(lisible));
+    await mb.page.addScriptTag({ content: axe });
+    const v2 = await mb.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
+    t(`Météo BATEAU ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v2.length === 0, v2.join(" | "));
+    await mb.ctx.close();
   }
 }
 

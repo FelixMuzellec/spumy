@@ -47,6 +47,8 @@ export function lireAdresse(hash) {
   if (h === "ajouter") return { page: /** @type {any} */ ("ajouter"), arg: null, guide: null };
   // Mode BATEAU V3 (P12-D05) : écran construit, relié à l'onglet Offshore seulement quand le verdict est publié (AC-P11-02).
   if (h === "bateau") return { page: /** @type {any} */ ("bateau"), arg: null, guide: null };
+  // Météo BATEAU, couches Vent et Mer (P12-D05, MET-02) : ouverte depuis « Sortir aujourd'hui ? », comme dans le prototype validé.
+  if (h === "bateau-meteo") return { page: /** @type {any} */ ("bateau-meteo"), arg: null, guide: null };
   if (h.startsWith("comparer=")) return { page: /** @type {any} */ ("comparer"), arg: decodeURIComponent(h.slice(9)), guide: null };
   return { page: /** @type {Onglet} */ (ONGLETS.includes(/** @type {Onglet} */ (h)) ? h : "home"), arg: null, guide: null };
 }
