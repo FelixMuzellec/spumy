@@ -5,6 +5,8 @@
 // inconnue : la règle de sécurité dit alors « à vérifier ». Module pur : il construit les adresses et lit les réponses ; l'appel
 // réseau est fait ailleurs (src/core/meteo/openmeteo.js, `appeler`). Le mode BORD n'est pas concerné (PF-20).
 
+import { forceBeaufort } from "./securite.js";
+
 export const HOTES = Object.freeze({ prevision: "https://api.open-meteo.com", marine: "https://marine-api.open-meteo.com" });
 /** Modèles : AROME (Météo-France) puis ECMWF pour le vent ; MFWAM (Météo-France) puis ECMWF WAM pour les vagues. */
 export const MODELES = Object.freeze({ vent: Object.freeze(["meteofrance_seamless", "ecmwf_ifs025"]), vagues: Object.freeze(["meteofrance_wave", "ecmwf_wam025"]) });
@@ -59,6 +61,8 @@ export function creneauDe(o) {
   const deux = (/** @type {any} */ H, /** @type {string} */ v, /** @type {string} */ m1, /** @type {string} */ m2, /** @type {number} */ i, /** @type {(x: number, y: number) => number} */ f) => { const x = val(H, v, m1, i), y = val(H, v, m2, i); return x != null && y != null ? f(x, y) : x ?? y; };
   const ip = hp?.indices ?? [], im = hm?.indices ?? [];
   const ecartsF = ip.map((i) => { const x = val(P, "wind_gusts_10m", a, i), y = val(P, "wind_gusts_10m", b, i); return x != null && y != null ? Math.abs(x - y) : null; });
+  const ecartsB = ip.map((i) => { const x = forceBeaufort(val(P, "wind_gusts_10m", a, i)), y = forceBeaufort(val(P, "wind_gusts_10m", b, i)); return x != null && y != null ? Math.abs(x - y) : null; });
+  const ecartsD = ip.map((i) => { const x = val(P, "wind_direction_10m", a, i), y = val(P, "wind_direction_10m", b, i); if (x == null || y == null) return null; const d = Math.abs(x - y) % 360; return Math.round(Math.min(d, 360 - d) / 45); });
   const ecartsV = im.map((i) => { const x = val(M, "wave_height", wa, i), y = val(M, "wave_height", wb, i); return x != null && y != null ? Math.abs(x - y) : null; });
   const codes = ip.map((i) => [val(P, "weather_code", a, i), val(P, "weather_code", b, i)]);
   const orage = codes.map(([x, y]) => (CODES_ORAGE.includes(/** @type {number} */ (x)) || CODES_ORAGE.includes(/** @type {number} */ (y)) ? true : x != null || y != null ? false : null));
@@ -75,7 +79,7 @@ export function creneauDe(o) {
     profondeurM: o.profondeurM ?? null, cotiere: o.cotiere,
     ageMin: fini(o.recueMs) && o.recueMs <= o.maintenantMs ? Math.round((o.maintenantMs - o.recueMs) / 6e4) : null,
     couvreCreneau: !!hp?.couvre && !!hm?.couvre,
-    accord: { ecartRafalesMs: maxi(ecartsF), ecartVaguesM: maxi(ecartsV) },
+    accord: { ecartRafalesMs: maxi(ecartsF), ecartBeaufort: maxi(ecartsB), ecartSecteurs: maxi(ecartsD), ecartVaguesM: maxi(ecartsV) },
     sources: { vent: SOURCES.vent, vagues: SOURCES.vagues },
   };
 }

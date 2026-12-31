@@ -15,6 +15,7 @@ import * as E from "../src/bateau/v3/especes.js";
 import * as Q from "../src/bateau/v3/confiance.js";
 import * as R from "../src/bateau/v3/sortie.js";
 import * as DM from "../src/bateau/v3/donnees.js";
+import { evaluerSortie } from "../src/bateau/v3/index.js";
 import * as CB from "../src/bord/v3/confiance.js";
 import { DIMENSIONS as DIM_BORD } from "../src/bord/v3/parametres.js";
 import { AJUSTEMENT } from "../src/bord/v3/ajustement.js";
@@ -280,12 +281,27 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   const c = DM.creneauDe(o());
   t("MET-02 : adresses BATEAU : hauteur, période et période de pic des vagues, aux mêmes points que le vent ; visibilité et code temps", /wave_height,wave_period,wave_peak_period/.test(DM.url.marine([{ lat: 48.3, lon: -4.5 }])) && /models=meteofrance_wave,ecmwf_wam025/.test(DM.url.marine([{ lat: 48.3, lon: -4.5 }])) && /visibility,weather_code/.test(DM.url.prevision([{ lat: 48.3, lon: -4.5 }])) && DM.url.marine([{ lat: 48.3, lon: -4.5 }]).includes("latitude=48.30&longitude=-4.50") && DM.url.prevision([{ lat: 48.3, lon: -4.5 }]).includes("latitude=48.30&longitude=-4.50"));
   t("P12-D02 : trois heures du créneau, rafales et vent au plus fort des deux modèles, vagues au plus haut, visibilité au plus bas", c.rafalesMs.length === 3 && c.rafalesMs.every((x) => x === 6) && c.ventMs.every((x) => x === 4) && c.hm0M.every((x) => x === 0.6) && c.periodePicS.every((x) => x === 8) && c.visibiliteM.every((x) => x === 20000) && c.couvreCreneau && c.ageMin === 30 && c.eauC === 16, JSON.stringify(c));
-  t("P12-D02 : écarts entre modèles rendus pour la Confiance (rafales 1 m/s, vagues 0,2 m)", c.accord.ecartRafalesMs === 1 && Math.abs(c.accord.ecartVaguesM - 0.2) < 1e-9);
+  t("P12-D02 : écarts entre modèles rendus pour la Confiance (rafales 1 m/s soit 1 Beaufort, direction inconnue, vagues 0,2 m)", c.accord.ecartRafalesMs === 1 && c.accord.ecartBeaufort === 1 && c.accord.ecartSecteurs === null && Math.abs(c.accord.ecartVaguesM - 0.2) < 1e-9);
   t("P12-D02, SEC-02 : valeur hors bornes ou absente → inconnue, jamais neutre ; la sécurité dit « à vérifier »", (() => { const x = DM.creneauDe(o({ prevision: prev({ wind_gusts_10m_meteofrance_seamless: col(500), wind_gusts_10m_ecmwf_ifs025: col(null), wind_speed_10m_meteofrance_seamless: col(null), wind_speed_10m_ecmwf_ifs025: col(-1) }) })); return x.rafalesMs.every((v) => v === null) && x.ventMs.every((v) => v === null) && AV.has(S.securite(x, C).etat); })());
   t("P12-D02 : code d'orage (95, 96, 99) à une heure → orage ; aucun code → orage inconnu (jamais au vert)", DM.creneauDe(o({ prevision: prev({ weather_code_ecmwf_ifs025: [2, 2, 95, 2, 2, 2, 2, 2] }) })).orage.some((x) => x === true) && DM.creneauDe(o({ prevision: prev({ weather_code_meteofrance_seamless: col(null), weather_code_ecmwf_ifs025: col(null) }) })).orage.every((x) => x === null) && S.regleOrage(DM.creneauDe(o({ prevision: prev({ weather_code_meteofrance_seamless: col(null), weather_code_ecmwf_ifs025: col(null) }) }))).some((r) => r.etat === "INSUFFICIENT_DATA"));
   t("SEC_DONNEES : créneau hors de la prévision → ne couvre pas ; réception inconnue → âge inconnu", DM.creneauDe(o({ finMs: t0 + 20 * 3.6e6 })).couvreCreneau === false && DM.creneauDe(o({ recueMs: null })).ageMin === null && AV.has(S.securite(DM.creneauDe(o({ recueMs: null })), C).etat));
   t("P12-D02 : heures non croissantes → réponse refusée, rien de lu", DM.creneauDe(o({ marine: mar({ time: [...h(8)].reverse() }) })).hm0M.length === 0 && DM.creneauDe(o({ marine: mar({ time: [...h(8)].reverse() }) })).couvreCreneau === false);
   t("P12-D02 : créneau calme bien lu → sécurité sans alerte de données (vent, mer, visibilité, orage connus)", (() => { const x = { ...DM.creneauDe(o()), distanceAbriMilles: 1, raz: false, bmsEnCours: false, retourApresCoucher: false, cotiere: false }; return S.securite(x, C).raisons.filter((r) => r.inconnue).length === 0; })(), JSON.stringify(S.securite({ ...DM.creneauDe(o()), distanceAbriMilles: 1, raz: false, bmsEnCours: false, retourApresCoucher: false, cotiere: false }, C).raisons));
+}
+
+// ——— Entrée du moteur : une sortie, tes zones ———
+{
+  const profil = { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 };
+  const zs = [{ id: "roche", nom: "Roche", lat: 48.35, lon: -4.52, fond: "roche", profondeurM: 20 }, { id: "large", nom: "Large", lat: 48.0, lon: -4.9, fond: "epave", profondeurM: 60 }];
+  const cr = (x = {}) => () => cond({ distanceAbriMilles: undefined, ...x });
+  const sans = evaluerSortie({ zones: zs, creneauDe: cr() });
+  t("AC-P11-01 : sortie sans bateau → aucun verdict, aucune zone classée", sans.verdict === null && sans.bateau === null && sans.sures.length === 0 && sans.sansVerdict.length === 2);
+  const ok = evaluerSortie({ profil, zones: zs, creneauDe: cr() });
+  t("BATEAU : zone proche sans alerte → sortie possible ; zone au-delà de 30 min → « Plus loin » (et au-delà de l'armement : non recommandée)", ok.verdict === "possible" && ok.sures.some((z) => z.id === "roche") && !ok.sures.some((z) => z.id === "large"), JSON.stringify({ v: ok.verdict, s: ok.sures.map((z) => z.id), l: ok.plusLoin.map((z) => z.id), n: ok.nonRecommandees.map((z) => z.id) }));
+  t("BATEAU : la distance d'un abri vient du profil (port) : zone à plus de 6 milles en armement côtier → non recommandée", ok.nonRecommandees.some((z) => z.id === "large" && z.securite.raisons.some((r) => r.regle === "SEC_ARMEMENT" && r.etat === "DANGER")));
+  const f7 = evaluerSortie({ profil, zones: zs, creneauDe: cr({ rafalesMs: ms(7) }) });
+  t("B11 ter : force 7 partout → sortie non recommandée, aucune zone classée, quelle que soit la note", f7.verdict === "non-recommandee" && f7.sures.length + f7.aVerifier.length + f7.plusLoin.length === 0);
+  t("BATEAU : chaque espèce proposée porte sa Confiance (six dimensions, limitante nommée), jamais lue par le classement", ok.sures.every((z) => z.especes.every((e) => typeof e.confiance.score === "number" && e.confiance.limitante.nom)) && ok.rappels.length >= 3);
 }
 
 // ——— P12-E05, AC-P11-03 : ni Pertinence, ni note sur 10 ———
