@@ -78,7 +78,7 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   const avant = await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|"));
   await voir(page);
   const r = await page.evaluate(() => ({ verdict: document.querySelector("[data-verdict]")?.getAttribute("data-verdict"), titre: document.querySelector("#t-verdict")?.textContent, zones: [...document.querySelectorAll("article[data-zone]")].map((a) => a.getAttribute("data-zone")),
-    nr: [...document.querySelectorAll("li[data-zone]")].map((a) => a.getAttribute("data-zone")), profil: localStorage.getItem("spumy:v3:bateau:profil"), jauges: document.querySelectorAll("article[data-zone] .gauge.big").length, conf: document.querySelectorAll("article[data-zone] [data-confiance]").length }));
+    nr: [...document.querySelectorAll("li[data-zone]")].map((a) => a.getAttribute("data-zone")), profil: localStorage.getItem("spumy:v3:bateau:profil"), jauges: document.querySelectorAll("article[data-zone] [data-espece] .disc").length, conf: [...document.querySelectorAll("article[data-zone] [data-espece]")].filter((x) => /Confiance|Favorabilité/.test(x.textContent) && /ne change pas le rang/.test(x.textContent)).length }));
   const tx2 = await texte(page);
   t("BATEAU : sous « Sortie possible », jamais la raison d'une zone écartée", !/abri/.test(await page.textContent(".raison-verdict-v3") ?? "abri") && /aucune alerte connue/i.test(await page.textContent(".raison-verdict-v3") ?? ""));
   t("T-BAT-08 : saisie complète → verdict de la sortie, avec ses heures", r.verdict === "possible" && /^Sortie possible : 07:00–12:00$/.test(r.titre ?? ""), JSON.stringify(r));
@@ -99,7 +99,7 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
 {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 }, { rafales: 16, profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
   await voir(page);
-  const r = await page.evaluate(() => ({ v: document.querySelector("[data-verdict]")?.getAttribute("data-verdict"), classees: document.querySelectorAll("article[data-zone]").length, jauges: document.querySelectorAll(".gauge").length, tx: document.querySelector("main")?.innerText ?? "" }));
+  const r = await page.evaluate(() => ({ v: document.querySelector("[data-verdict]")?.getAttribute("data-verdict"), classees: document.querySelectorAll("article[data-zone]").length, jauges: document.querySelectorAll(".disc, .gauge").length, tx: document.querySelector("main")?.innerText ?? "" }));
   t("B1, B11 (écran) : force 7 → « Sortie non recommandée », aucune zone classée ni note affichée, raison écrite", r.v === "non-recommandee" && r.classees === 0 && r.jauges === 0 && /force 7/.test(r.tx), JSON.stringify({ ...r, tx: r.tx.slice(0, 300) }));
   await ctx.close();
 }

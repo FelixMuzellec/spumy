@@ -5,7 +5,7 @@
 // (VERDICT_PUBLIE, AC-P11-02), cet écran n'est relié à aucun bouton : l'onglet Offshore garde le mode actuel.
 import { useEffect, useMemo, useState } from "react";
 import * as A from "../presentation/index.js";
-import { Jauge, JaugeConfiance, Statut } from "./base.jsx";
+import { Disque, Statut } from "./base.jsx";
 import { Icon } from "./icones.jsx";
 import { evaluerSortie } from "../../bateau/v3/index.js";
 import { CATEGORIES, ARMEMENT_MILLES } from "../../bateau/v3/parametres.js";
@@ -83,16 +83,19 @@ async function lireMeteo(pts) {
 
 const VERDICTS = /** @type {const} */ ({ possible: "Sortie possible", "a-verifier": "À vérifier avant de sortir", "possible-plus-loin": "Sortie possible plus loin seulement", "non-recommandee": "Sortie non recommandée" });
 
-/** Une espèce d'une zone : Favorabilité (nombre ou fourchette) et Confiance, réglementation. @param {{ e: any }} p */
+/** Une espèce d'une zone (prototype : pastille et score compacts) : Favorabilité (nombre ou fourchette) et Confiance, limite nommée, réglementation. @param {{ e: any }} p */
 function Espece({ e }) {
   const fav = A.favorabilite(e.min == null ? { niveau: "aucune", raison: e.raison } : e.nombre != null ? { niveau: "nombre", valeur: e.nombre } : { niveau: "fourchette", bas: e.min, haut: e.max });
+  const c = A.confiance(e.confiance), lim = e.confiance?.limitante;
   return (
-    <div className="sp-v3">
-      <b>{e.nom[0].toUpperCase() + e.nom.slice(1)}</b>
-      <Jauge fav={fav} />
-      <JaugeConfiance c={A.confiance(e.confiance)} />
-      {e.confiance?.limitante && <p className="meta">Confiance limitée par : {e.confiance.limitante.nom}{e.confiance.limitante.raisons.length ? ` (${e.confiance.limitante.raisons.join(", ")})` : ""}</p>}
-      <p className="meta">{e.rappels.join(" · ")}</p>
+    <div className="sp sp-v3" data-espece={e.id} data-confiance={c.nombre ?? ""}>
+      <Disque fav={fav} />
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+        <b>{e.nom[0].toUpperCase() + e.nom.slice(1)}</b>
+        <span className="meta">Favorabilité {fav.texte}{fav.raison ? ` (${fav.raison})` : ""}</span>
+        <span className="meta">{c.texte}{lim ? `, limitée par ${lim.nom}${lim.raisons.length ? ` : ${lim.raisons.join(", ")}` : ""}` : ""} · ne change pas le rang</span>
+        <span className="rc-meta">{e.rappels.join(" · ")}</span>
+      </div>
     </div>
   );
 }
@@ -153,7 +156,7 @@ export function Bateau({ maintenantMs }) {
       {r.plusLoin.length > 0 && <section className="sect" aria-labelledby="h-loin"><h2 className="sect-h" id="h-loin">Plus loin</h2><div className="cards2">{r.plusLoin.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.tempsInconnu.length + r.sansNote.length > 0 && <section className="sect" aria-labelledby="h-autres"><h2 className="sect-h" id="h-autres">Sans note ou sans temps de route</h2><div className="cards2">{[...r.tempsInconnu, ...r.sansNote].map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.nonRecommandees.length > 0 && <section className="sect" aria-labelledby="h-nr"><h2 className="sect-h" id="h-nr">Non recommandées</h2><ul className="list">{r.nonRecommandees.map((z) => <li key={z.id} className="lrow" data-zone={z.id}><span><b>{z.nom}</b><br /><span className="meta">{z.securite.raisons.filter((/** @type {any} */ x) => x.etat === "DANGER").map((/** @type {any} */ x) => x.texte).join(" ; ")}</span></span></li>)}</ul></section>}
-      <section className="sect" aria-labelledby="h-secu"><h2 className="sect-h" id="h-secu">Avant de larguer</h2><ul className="list card">{r.rappels.map((x) => <li key={x} className="meta">{x[0].toUpperCase() + x.slice(1)}</li>)}</ul>
+      <section className="sect" aria-labelledby="h-secu"><h2 className="sect-h" id="h-secu">Avant de larguer</h2><div className="card"><ul className="list">{r.rappels.map((x) => <li key={x} className="meta">{x[0].toUpperCase() + x.slice(1)}</li>)}</ul></div>
         <button className="btn" onClick={() => setSortie(null)}>Changer de bateau</button></section>
     </div>
   );
