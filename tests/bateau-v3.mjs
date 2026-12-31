@@ -16,6 +16,8 @@ import * as Q from "../src/bateau/v3/confiance.js";
 import * as R from "../src/bateau/v3/sortie.js";
 import * as DM from "../src/bateau/v3/donnees.js";
 import { evaluerSortie } from "../src/bateau/v3/index.js";
+import * as MIG from "../src/bateau/v3/migration.js";
+import * as V2 from "../src/bateau/offshore.js";
 import * as CB from "../src/bord/v3/confiance.js";
 import { DIMENSIONS as DIM_BORD } from "../src/bord/v3/parametres.js";
 import { AJUSTEMENT } from "../src/bord/v3/ajustement.js";
@@ -192,7 +194,7 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
 {
   const B = JSON.parse(lire("data/knowledge/bateau.json"));
   t("T-BAT-11 : les six espèces prioritaires de la connaissance, dans l'ordre de Félix, avec leur jeton", E.ESPECES.map((e) => `${e.id}:${e.jeton}`).join() === B.especes.filter((e) => e.priorite <= 6).map((e) => `${e.id}:${e.jeton}`).join());
-  t("P12-E02 : calamar, dorade grise et dorade royale jamais notées tant que leurs critères ne sont pas décidés par Félix (aucune note inventée)", ["calamar", "dorade-grise", "dorade-royale"].every((id) => B.especes.some((e) => e.id === id) && !E.ESPECE[id] && !E.especesDeLaZone(zone(), cond(), { especes: [id] }).proposees.length));
+  t("P12-E02 : calamar, dorade grise et dorade royale jamais notées tant que leurs critères ne sont pas décidés par Félix (aucune note inventée)", ["calmar", "dorade-grise", "dorade-royale"].every((id) => B.especes.some((e) => e.id === id) && !E.ESPECE[id] && !E.especesDeLaZone(zone(), cond(), { especes: [id] }).proposees.length));
   t("T-BAT-11 : total des critères de chaque espèce = 100", E.ESPECES.every((e) => e.criteres.reduce((a, k) => a + k.max, 0) === 100), E.ESPECES.map((e) => `${e.id} ${e.criteres.reduce((a, k) => a + k.max, 0)}`).join(", "));
   t("T-BAT-11 : aucun critère « proies » ni « saison » (la saison n'agit que par la présence, PT9-10)", E.ESPECES.every((e) => e.criteres.every((k) => !/proie|saison/i.test(`${k.cle} ${k.nom}`))));
   t("T-BAT-11 : poids de la spécification (§ 4), espèce par espèce", E.ESPECES.map((e) => e.criteres.map((k) => k.max).join("+")).join(" ; ") === "30+20+20+15+15 ; 47+27+26 ; 31+31+23+15 ; 30+25+20+15+10 ; 44+31+13+12 ; 64+36");
@@ -331,6 +333,22 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   t("R2-18 : la zone rend sa fourchette (borne basse et borne haute)", (() => { const r = ev([{ ...z0, profondeurM: null }]); const z = [...r.sures, ...r.aVerifier][0]; return !!z && z.note != null && z.noteMax != null && z.noteMax >= z.note; })());
   t("R2-19 : zone non recommandée → aucune note rendue", ev([z0], { rafalesMs: ms(7) }).nonRecommandees.every((z) => z.note === null && z.noteMax === null) && ev([z0], { rafalesMs: ms(7) }).nonRecommandees.length === 1);
   t("R2-20 : temps maximal choisi mais temps de la zone inconnu → à part, jamais classée avec les zones à portée ; zone sans note au-delà → « Plus loin »", (() => { const r = R.classerZones([{ id: "x", etat: "SAFE", note: 50, tempsMin: null }, { id: "y", etat: "SAFE", note: null, tempsMin: 90 }], { tempsMaxMin: 30 }); return r.tempsInconnu.map((z) => z.id).join() === "x" && r.sures.length === 0 && r.plusLoin.map((z) => z.id).join() === "y" && r.sansNote.length === 0; })());
+}
+
+// ——— P12-D03, T-MIG-01, BAT-01, BAT-02 : données BATEAU de la V2 reprises sans perte, en lecture seule ———
+{
+  const spotsV2 = [{ id: "b-abc123", name: "Épave du Moulin", lat: 48.31, lon: -4.6, type: "epave", depth: 32, notes: "n", createdAt: 1, updatedAt: 2 },
+    { id: "b-def456", name: "Chenal", lat: 48.3, lon: -4.55, type: "chenal", depth: null, updatedAt: 3 }, { id: "b-ghi789", deleted: true, updatedAt: 4 }, { id: "mauvais", name: "x" }];
+  const tripsV2 = [{ id: "t-aaa111", spotId: "b-abc123", date: "2026-07-01", start: "07:00", end: "11:00", catches: [{ sp: "lieu-jaune", n: 2, size: 45, kept: true }, { sp: "lieu-jaune", n: 1 }, { sp: "calmar", n: 3 }], tech: ["jig"], cond: { wind: 4, at: 5 }, updatedAt: 6 },
+    { id: "t-bbb222", spotId: "b-def456", date: "2026-07-02", start: "08:00", end: "09:00", catches: [], updatedAt: 7 }];
+  const garde = { [MIG.OFF_SPOTS_KEY]: JSON.stringify(spotsV2), [MIG.OFF_TRIPS_KEY]: JSON.stringify(tripsV2) }, avant = JSON.stringify(garde);
+  const r = MIG.reprendreV2((k) => garde[k] ?? null, V2);
+  t("T-MIG-01 : clés de la V2 identiques", MIG.OFF_SPOTS_KEY === V2.OFF_SPOTS_KEY && MIG.OFF_TRIPS_KEY === V2.OFF_TRIPS_KEY);
+  t("T-MIG-01, BAT-01 : chaque spot bateau vivant repris (nom, position, profondeur, fond), la fiche V2 jointe telle quelle", r.zones.length === 2 && r.zones[0].nom === "Épave du Moulin" && r.zones[0].fond === "epave" && r.zones[0].profondeurM === 32 && r.zones[0].v2.notes === "n" && r.zones[1].fond === null);
+  t("T-MIG-01, BAT-02 : sorties et prises reprises (par espèce, quantités additionnées), complètes seulement avec leurs conditions", r.sorties.length === 2 && r.sorties[0].prises["lieu-jaune"] === 3 && r.sorties[0].prises.calmar === 3 && r.sorties[0].complete === true && r.sorties[1].complete === false && r.sorties[0].v2.tech.join() === "jig");
+  t("T-MIG-01 : espèces déjà prises connues (lieu noir proposé seulement s'il l'a été, P12-Q4) ; fiches illisibles comptées, jamais corrigées en silence", r.especesPrises.join() === "calmar,lieu-jaune" && r.ecartees.spots === 1 && r.ecartees.sorties === 0);
+  t("T-MIG-01 : lecture seule : rien n'est écrit ni supprimé", JSON.stringify(garde) === avant);
+  t("T-MIG-01 : stockage vide ou illisible → rien, sans erreur", MIG.reprendreV2(() => null, V2).zones.length === 0 && MIG.reprendreV2(() => "{pas du json", V2).sorties.length === 0);
 }
 
 // ——— P12-E05, AC-P11-03 : ni Pertinence, ni note sur 10 ———

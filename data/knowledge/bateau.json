@@ -61,8 +61,8 @@
       "jeton": "ESP_SAINT_PIERRE"
     },
     {
-      "id": "calamar",
-      "nom": "calamar",
+      "id": "calmar",
+      "nom": "calmar (encornet)",
       "latin": "Loligo vulgaris",
       "priorite": 7,
       "jeton": "ESP_CALAMAR"
@@ -920,7 +920,7 @@
     },
     {
       "id": "cal-milieu",
-      "espece": "calamar",
+      "espece": "calmar",
       "domaine": "milieu",
       "enonce": "Le calmar commun (encornet) vit de 0 à 500 m, habituellement de 20 à 250 m ; ni pélagique ni tout à fait benthique : il chasse en pleine eau et se rapproche du fond pour pondre, ses œufs en cordons fixés sur un support ; il n'a pas de préférence de fond. Adulte, il mange surtout des poissons.",
       "utilise_par": [
@@ -939,13 +939,13 @@
           "niveau": 1
         }
       ],
-      "limites": "Fiches générales de l'espèce (toute son aire, dont la Méditerranée) ; aucune ne donne la saison de sa venue en côte en Bretagne, ni l'heure de ses chasses. « Calamar » de Félix lu comme Loligo vulgaris, l'espèce nommée « Calmar (encornet) » dans le mode BATEAU en ligne (INFÉRÉ ; Loligo forbesii existe aussi en Manche). Températures préférées contradictoires sur SeaLifeBase (18 °C, ou 7,4 à 19,4 °C) : non retenues.",
+      "limites": "Fiches générales de l'espèce (toute son aire, dont la Méditerranée) ; aucune ne donne la saison de sa venue en côte en Bretagne, ni l'heure de ses chasses. « Calamar » de Félix lu comme Loligo vulgaris, identifiant « calmar » repris du mode BATEAU en ligne (prises de la V2 retrouvées sans conversion), l'espèce nommée « Calmar (encornet) » dans le mode BATEAU en ligne (INFÉRÉ ; Loligo forbesii existe aussi en Manche). Températures préférées contradictoires sur SeaLifeBase (18 °C, ou 7,4 à 19,4 °C) : non retenues.",
       "verdict": "conserver ; saison en côte et réglementation à chercher",
       "statut": "VÉRIFIÉ"
     },
     {
       "id": "cal-reglementation",
-      "espece": "calamar",
+      "espece": "calmar",
       "domaine": "réglementation",
       "enonce": "Aucune taille minimale, aucun quota ni aucune période de fermeture du calmar n'a été trouvé dans les textes lus (tailles minimales Manche-Atlantique de la DIRM et de la préfecture de la Gironde).",
       "utilise_par": [
