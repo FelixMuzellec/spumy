@@ -62,6 +62,8 @@ const lu = (v, sens = "max", ok = () => true) => {
 /** @param {Etat} etat @param {string} regle @param {string} texte @param {string} source @param {boolean} [inconnue] @returns {Raison} */
 const raison = (etat, regle, texte, source, inconnue = false) => ({ etat, regle, texte, source, inconnue });
 const SPEC = "SPEC-MOTEUR-BATEAU.md § 3";
+/** Seuils de sécurité restants validés par Félix (31 déc. 2026, 18 h 47, P12-Q1) : marge de catégorie, mer courte, orage, raz, BMS. */
+export const VALIDE_P12_Q1 = "validé par Félix le 31 déc. 2026, 18 h 47 (P12-Q1)";
 /** @param {number} x @param {number} [d] */
 const nf = (x, d = 1) => x.toLocaleString("fr-FR", { maximumFractionDigits: d });
 /** @param {string} regle @param {string} quoi @param {string} src */
@@ -143,7 +145,7 @@ export function regleCategorie(c, b) {
   if (!f) out.push(raison("INSUFFICIENT_DATA", "SEC_CATEGORIE", "vent inconnu : catégorie du bateau non comparable", src, true));
   else {
     if (f.force > lim.force) out.push(raison("DANGER", "SEC_CATEGORIE", `force ${f.force} au-delà de la catégorie ${b.categorie} (force ${lim.force})`, src));
-    else if (f.force > lim.force - MARGE_CATEGORIE_BEAUFORT) out.push(raison("CAUTION", "SEC_CATEGORIE", `force ${f.force}, moins de ${MARGE_CATEGORIE_BEAUFORT} Beaufort sous la limite de la catégorie ${b.categorie}`, `${src} ; marge : HYPOTHÈSE`));
+    else if (f.force > lim.force - MARGE_CATEGORIE_BEAUFORT) out.push(raison("CAUTION", "SEC_CATEGORIE", `force ${f.force}, moins de ${MARGE_CATEGORIE_BEAUFORT} Beaufort sous la limite de la catégorie ${b.categorie}`, `${src} ; marge ${VALIDE_P12_Q1}`));
     if (!f.complet) out.push(manque("SEC_CATEGORIE", "vent", src));
   }
   if (hs == null) out.push(raison("INSUFFICIENT_DATA", "SEC_CATEGORIE", "hauteur des vagues inconnue : catégorie du bateau non comparable", src, true));
@@ -170,7 +172,7 @@ export function regleHoule(c, b) {
   const S = hs / longueurOnde(periode, c.profondeurM);
   if (S >= CAMBRURE.nonRecommande) out.push(raison("DANGER", "SEC_HOULE", `vagues courtes et creuses : cambrure ${nf(S, 3)} (${lue})`, src));
   else if (S >= CAMBRURE.aVerifier) out.push(raison("CAUTION", "SEC_HOULE", `vagues cambrées : cambrure ${nf(S, 3)} (${lue})`, `${src} ; seuil : HYPOTHÈSE`));
-  if (petit && periode < MER_COURTE.periodeS && hs >= MER_COURTE.hsM) out.push(raison("CAUTION", "SEC_HOULE", `mer courte : ${nf(periode)} s avec ${nf(hs, 2)} m`, `${src} ; HYPOTHÈSE`));
+  if (petit && periode < MER_COURTE.periodeS && hs >= MER_COURTE.hsM) out.push(raison("CAUTION", "SEC_HOULE", `mer courte : ${nf(periode)} s avec ${nf(hs, 2)} m`, `${src} ; mer courte ${VALIDE_P12_Q1}`));
   return out;
 }
 
@@ -180,7 +182,7 @@ export function regleMer(c) {
   if (hs == null) return [raison("INSUFFICIENT_DATA", "SEC_MER", "état de la mer inconnu sur le créneau", src, true)];
   const out = /** @type {Raison[]} */ ([]);
   if (hs >= MER_AGITEE_M) out.push(raison("CAUTION", "SEC_MER", `mer agitée : ${nf(hs, 2)} m`, src));
-  if (periode != null && periode < MER_COURTE.periodeS && hs >= MER_COURTE.hsM) out.push(raison("CAUTION", "SEC_MER", `mer courte : ${nf(periode)} s avec ${nf(hs, 2)} m`, `${SPEC} ; HYPOTHÈSE`));
+  if (periode != null && periode < MER_COURTE.periodeS && hs >= MER_COURTE.hsM) out.push(raison("CAUTION", "SEC_MER", `mer courte : ${nf(periode)} s avec ${nf(hs, 2)} m`, `${SPEC} ; mer courte ${VALIDE_P12_Q1}`));
   if (!lu(c.hm0M).complet) out.push(manque("SEC_MER", "état de la mer", src));
   return out;
 }
@@ -196,7 +198,7 @@ export function regleArmement(c, b) {
 
 /** SEC_BMS : BMS en cours → « non recommandé » ; une prévision de force 7 vaut BMS ; non lu : rappel à l'écran (jamais au vert pour autant). @param {Creneau} c @returns {Raison[]} */
 export function regleBms(c) {
-  const src = "Météo-France, BMS côte (force 7, 20 milles)", f = forceSecurite(c);
+  const src = `Météo-France, BMS côte (force 7, 20 milles) ; ${VALIDE_P12_Q1}`, f = forceSecurite(c);
   if (c.bmsEnCours === true) return [raison("DANGER", "SEC_BMS", "bulletin météorologique spécial en cours sur la zone", src)];
   if (f && f.force >= BMS_FORCE) return [raison("DANGER", "SEC_BMS", `force ${f.force} prévue sur le créneau : vaut un BMS`, src)];
   return [];
@@ -215,10 +217,10 @@ export function regleVisibilite(c) {
 
 /** SEC_ORAGE : orage prévu → au moins « à vérifier » ; avec des rafales au-delà des limites → « non recommandé » ; inconnu → jamais au vert. @param {Creneau} c @returns {Raison[]} */
 export function regleOrage(c) {
-  const a = heures(c.orage), src = `${SPEC} (SEC_ORAGE)`;
+  const a = heures(c.orage), src = `${SPEC} (SEC_ORAGE) ; ${VALIDE_P12_Q1}`;
   if (a.some((x) => x === true)) {
     const f = forceSecurite(c);
-    if (f && f.force >= VENT.nonRecommande) return [raison("DANGER", "SEC_ORAGE", `orage prévu avec des rafales de force ${f.force}`, `${src} ; HYPOTHÈSE`)];
+    if (f && f.force >= VENT.nonRecommande) return [raison("DANGER", "SEC_ORAGE", `orage prévu avec des rafales de force ${f.force}`, src)];
     return [raison("CAUTION", "SEC_ORAGE", "orage prévu sur le créneau", src)];
   }
   if (!a.length || a.some((x) => x !== false)) return [raison("INSUFFICIENT_DATA", "SEC_ORAGE", "risque d'orage inconnu", src, true)];
@@ -235,7 +237,7 @@ export function regleNuit(c) {
 /** SEC_RAZ : vent ou houle contre le courant → « non recommandé » ; plein courant → « à vérifier » ; courant ou renverse inconnus → « à vérifier », passer à l'étale. @param {Creneau} c @returns {Raison[]} */
 export function regleRaz(c) {
   if (c.raz !== true) return [];
-  const src = "bateaux.com (niveau 2) ; SPEC-MOTEUR-BATEAU.md § 3 (SEC_RAZ)";
+  const src = `bateaux.com (niveau 2) ; SPEC-MOTEUR-BATEAU.md § 3 (SEC_RAZ) ; ${VALIDE_P12_Q1}`;
   if (c.ventContreCourant === true) return [raison("DANGER", "SEC_RAZ", "raz : vent ou houle contre le courant", src)];
   if (c.ventContreCourant !== false || c.renverseConnue !== true) return [raison("INSUFFICIENT_DATA", "SEC_RAZ", "raz : courant ou heures de renverse inconnus ; passer à l'étale", src, true)];
   if (c.pleinCourant !== false) return [raison("CAUTION", "SEC_RAZ", c.pleinCourant === true ? "raz : plein courant à la mi-marée" : "raz : passage en plein courant inconnu ; passer à l'étale", src, c.pleinCourant !== true)];

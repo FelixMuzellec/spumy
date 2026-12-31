@@ -1,5 +1,6 @@
-// Phase 11 V3 — essais de mutation du moteur BORD (PF-45, K-06, P11-RT, P11-R4). Chaque essai casse volontairement une règle du moteur
-// (src/bord/v3) dans une copie jetable du dépôt, puis rejoue les tests du moteur et de la journée : une mutation que les tests laissent passer
+// Phase 11 V3 — essais de mutation du moteur BORD (PF-45, K-06, P11-RT, P11-R4), étendus en phase 12 aux règles SEC_* du moteur BATEAU
+// (P12-S05, T-SEC-03). Chaque essai casse volontairement une règle du moteur (src/bord/v3, ou src/bateau/v3 pour les essais M-BAT-*)
+// dans une copie jetable du dépôt, puis rejoue les tests de ce moteur : une mutation que les tests laissent passer
 // « survit » et c'est un trou. Score de mutation = mutations repérées / mutations essayées ; seuil de la norme : 80 % (Stryker Mutator, K-06).
 // Une règle de sécurité qui survit fait échouer l'essai, quel que soit le score : la sécurité ne se compense jamais (PF-07).
 // Déterministe : aucune graine, aucune heure du passage ; les tests rejoués fixent leur propre horloge.
@@ -12,6 +13,9 @@ import { fileURLToPath } from "node:url";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TESTS = ["tests/moteur-bord-v3.mjs", "tests/journee-v3.mjs"]; // Monte Carlo à part : son fichier de mesure changerait à toute mutation
+const TESTS_BATEAU = ["tests/bateau-v3.mjs"];
+/** Dossier et tests d'une mutation : BORD par défaut, BATEAU pour les essais M-BAT-*. @param {{ id: string }} m */
+export const cibleDe = (m) => (m.id.startsWith("M-BAT-") ? { dossier: "src/bateau/v3", tests: TESTS_BATEAU } : { dossier: "src/bord/v3", tests: TESTS });
 
 /**
  * Mutations : { id, regle, securite, fichier, de, vers }. `de` doit se trouver une seule fois dans le fichier (sinon l'essai est mal posé).
@@ -61,29 +65,57 @@ export const MUTATIONS = [
   { id: "M-CLA-02", regle: "Top : seulement les spots sans alerte et documentés", securite: true, fichier: "classement.js", de: `export const estDocumente = (s) => s.securite === "SAFE" && s.aVerifier === false`, vers: `export const estDocumente = (s) => s.securite !== "DANGER" && s.aVerifier === false` },
   { id: "M-CLA-03", regle: "ordre par la Favorabilité", securite: false, fichier: "classement.js", de: "export const ordre = (a, b) => note(b) - note(a) ||", vers: "export const ordre = (a, b) => note(a) - note(b) ||" },
   { id: "M-CLA-04", regle: "place réservée : temps de route vérifié de 15 min ou moins (V3-016)", securite: false, fichier: "classement.js", de: "const proche = (s) => s.trajetVerifie === true && minutes(s.trajetMin) && s.trajetMin <= PROCHE_MIN;", vers: "const proche = (s) => minutes(s.trajetMin) && s.trajetMin <= PROCHE_MIN * 4;" },
+  // ——— Sécurité en mer, moteur BATEAU (src/bateau/v3/securite.js ; P12-S05, T-SEC-03) : chaque règle SEC_*, et ses bornes ———
+  { id: "M-BAT-01", regle: "SEC_VENT : non recommandé dès force 5", securite: true, fichier: "securite.js", de: "if (f.force >= VENT.nonRecommande) out.push(", vers: "if (f.force > VENT.nonRecommande) out.push(" },
+  { id: "M-BAT-02", regle: "SEC_VENT : à vérifier dès force 4", securite: true, fichier: "securite.js", de: "else if (f.force >= VENT.aVerifier) out.push(", vers: "else if (f.force > VENT.aVerifier) out.push(" },
+  { id: "M-BAT-03", regle: "SEC_VENT : vent inconnu → à vérifier", securite: true, fichier: "securite.js", de: `if (!f) return [raison("INSUFFICIENT_DATA", "SEC_VENT"`, vers: `if (!f) return []; if (false) return [raison("INSUFFICIENT_DATA", "SEC_VENT"` },
+  { id: "M-BAT-04", regle: "rafale inconnue : vent moyen + 1", securite: true, fichier: "securite.js", de: ': fm != null ? [fm + 1, "vent moyen + 1"] : null;', vers: ': fm != null ? [fm, "vent moyen + 1"] : null;' },
+  { id: "M-BAT-05", regle: "SEC_CATEGORIE : vent au-delà de la catégorie → non recommandé", securite: true, fichier: "securite.js", de: "if (f.force > lim.force) out.push(", vers: "if (f.force > lim.force + 9) out.push(" },
+  { id: "M-BAT-06", regle: "SEC_CATEGORIE : vagues au-delà de la catégorie → non recommandé", securite: true, fichier: "securite.js", de: "if (hs > lim.hsM) out.push(", vers: "if (hs > lim.hsM * 10) out.push(" },
+  { id: "M-BAT-07", regle: "SEC_CATEGORIE : marge d'un Beaufort (P12-Q1)", securite: true, fichier: "securite.js", de: "else if (f.force > lim.force - MARGE_CATEGORIE_BEAUFORT) out.push(", vers: "else if (f.force > lim.force) out.push(" },
+  { id: "M-BAT-08", regle: "SEC_HOULE : Hs au-delà du seuil → non recommandé", securite: true, fichier: "securite.js", de: "if (s && hs > s.nonRecommande) out.push(", vers: "if (s && hs > s.nonRecommande * 2) out.push(" },
+  { id: "M-BAT-09", regle: "SEC_HOULE : Hs doublée dans le raz (C, D)", securite: true, fichier: "securite.js", de: "const hs = raz ? h * FACTEUR_RAZ : h,", vers: "const hs = raz ? h : h," },
+  { id: "M-BAT-10", regle: "SEC_HOULE : cambrure → non recommandé", securite: true, fichier: "securite.js", de: "if (S >= CAMBRURE.nonRecommande) out.push(", vers: "if (S >= CAMBRURE.nonRecommande * 3) out.push(" },
+  { id: "M-BAT-11", regle: "Hs = 1,25 × Hm0 près de la côte", securite: true, fichier: "securite.js", de: "const facteur = c.cotiere === false && !peuProfonde ? 1 : FACTEUR_COTE;", vers: "const facteur = 1;" },
+  { id: "M-BAT-12", regle: "SEC_MER : mer agitée → à vérifier", securite: true, fichier: "securite.js", de: "if (hs >= MER_AGITEE_M) out.push(", vers: "if (hs > MER_AGITEE_M + 9) out.push(" },
+  { id: "M-BAT-13", regle: "SEC_ARMEMENT : au-delà de la distance d'un abri → non recommandé", securite: true, fichier: "securite.js", de: "if (d > max) return [raison(\"DANGER\", \"SEC_ARMEMENT\"", vers: "if (d > max * 10) return [raison(\"DANGER\", \"SEC_ARMEMENT\"" },
+  { id: "M-BAT-14", regle: "SEC_ARMEMENT : distance d'un abri inconnue → à vérifier", securite: true, fichier: "securite.js", de: "if (!valide(d)) return [raison(", vers: "if (!valide(d)) return []; if (false) return [raison(" },
+  { id: "M-BAT-15", regle: "SEC_RAZ : vent contre le courant → non recommandé (P12-Q1)", securite: true, fichier: "securite.js", de: `if (c.ventContreCourant === true) return [raison("DANGER", "SEC_RAZ"`, vers: `if (c.ventContreCourant === true) return [raison("CAUTION", "SEC_RAZ"` },
+  { id: "M-BAT-16", regle: "SEC_RAZ : renverse inconnue → à vérifier", securite: true, fichier: "securite.js", de: "if (c.ventContreCourant !== false || c.renverseConnue !== true) return", vers: "if (c.ventContreCourant === 42) return" },
+  { id: "M-BAT-17", regle: "SEC_BMS : BMS en cours → non recommandé", securite: true, fichier: "securite.js", de: "if (c.bmsEnCours === true) return [raison(", vers: "if (false) return [raison(" },
+  { id: "M-BAT-18", regle: "SEC_BMS : une prévision de force 7 vaut BMS", securite: true, fichier: "securite.js", de: "if (f && f.force >= BMS_FORCE) return [raison(", vers: "if (f && f.force > BMS_FORCE + 9) return [raison(" },
+  { id: "M-BAT-19", regle: "SEC_VISIBILITE : brume → non recommandé", securite: true, fichier: "securite.js", de: "if (milles < VISIBILITE_MILLES.brume) out.push(", vers: "if (milles < 0) out.push(" },
+  { id: "M-BAT-20", regle: "SEC_VISIBILITE : inconnue → à vérifier", securite: true, fichier: "securite.js", de: `if (v.pire == null) return [raison("INSUFFICIENT_DATA", "SEC_VISIBILITE"`, vers: `if (v.pire == null) return []; if (false) return [raison("INSUFFICIENT_DATA", "SEC_VISIBILITE"` },
+  { id: "M-BAT-21", regle: "SEC_ORAGE : orage et rafales de force 5 → non recommandé (P12-Q1)", securite: true, fichier: "securite.js", de: "if (f && f.force >= VENT.nonRecommande) return [raison(\"DANGER\", \"SEC_ORAGE\"", vers: "if (false) return [raison(\"DANGER\", \"SEC_ORAGE\"" },
+  { id: "M-BAT-22", regle: "SEC_ORAGE : risque inconnu → à vérifier", securite: true, fichier: "securite.js", de: "if (!a.length || a.some((x) => x !== false)) return", vers: "if (false) return" },
+  { id: "M-BAT-23", regle: "SEC_NUIT : retour après le coucher → à vérifier", securite: true, fichier: "securite.js", de: `if (c.retourApresCoucher === true) return [raison("CAUTION"`, vers: `if (c.retourApresCoucher === 42) return [raison("CAUTION"` },
+  { id: "M-BAT-24", regle: "SEC_DONNEES : prévision de plus de 12 h → à vérifier", securite: true, fichier: "securite.js", de: "if (c.ageMin > AGE_MAX_MIN) return", vers: "if (c.ageMin > AGE_MAX_MIN * 100) return" },
+  { id: "M-BAT-25", regle: "SEC_DONNEES : créneau non couvert → à vérifier", securite: true, fichier: "securite.js", de: "if (c.couvreCreneau !== true) return", vers: "if (c.couvreCreneau === 42) return" },
+  { id: "M-BAT-26", regle: "le pire l'emporte", securite: true, fichier: "securite.js", de: "(ETATS.indexOf(x.etat) > ETATS.indexOf(e) ? x.etat : e), \"SAFE\")", vers: "(ETATS.indexOf(x.etat) < ETATS.indexOf(e) ? x.etat : e), \"SAFE\")" },
+  { id: "M-BAT-27", regle: "sans bateau, aucun verdict (BAT-09, AC-P11-01)", securite: true, fichier: "securite.js", de: "if (!bateau || !Object.hasOwn(CATEGORIES, bateau.categorie)", vers: "if (false && !Object.hasOwn(CATEGORIES, bateau?.categorie)" },
 ];
 
-/** Copie jetable du dépôt (sans .git ni node_modules, relié) : une mutation interrompue ne touche jamais le dépôt. */
+/** Copie jetable du dépôt (sans .git ni node_modules, relié ; le journal des décisions, lu par tests/bateau-v3.mjs, AC-P11-02) : une mutation interrompue ne touche jamais le dépôt. */
 function copie() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "spumy-mutation-"));
-  for (const e of ["src", "tests", "data", "scripts", "package.json"]) fs.cpSync(path.join(RACINE, e), path.join(d, e), { recursive: true });
+  for (const e of ["src", "tests", "data", "scripts", "package.json", "docs/DECISIONS_LOG.md"]) fs.cpSync(path.join(RACINE, e), path.join(d, e), { recursive: true });
   fs.symlinkSync(path.join(RACINE, "node_modules"), path.join(d, "node_modules"));
   return d;
 }
 
 /** Rejoue les tests dans la copie : vrai si tous passent. */
-const passent = (d) => TESTS.every((t) => spawnSync(process.execPath, [t], { cwd: d, encoding: "utf8", timeout: 300000 }).status === 0);
+const passent = (d, tests = TESTS) => tests.every((t) => spawnSync(process.execPath, [t], { cwd: d, encoding: "utf8", timeout: 300000 }).status === 0);
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const d = copie(), res = [];
   try {
-    if (!passent(d)) throw new Error("les tests du moteur échouent sans mutation : rien n'est mesurable");
+    if (!passent(d) || !passent(d, TESTS_BATEAU)) throw new Error("les tests du moteur échouent sans mutation : rien n'est mesurable");
     const k = process.argv.indexOf("--seul"), seules = k > 0 ? process.argv[k + 1].split(",") : null; // reprise de quelques essais (le score n'est valable qu'en entier)
     for (const m of MUTATIONS.filter((x) => !seules || seules.includes(x.id))) {
-      const p = path.join(d, "src/bord/v3", m.fichier), avant = fs.readFileSync(p, "utf8"), n = avant.split(m.de).length - 1;
+      const { dossier, tests } = cibleDe(m), p = path.join(d, dossier, m.fichier), avant = fs.readFileSync(p, "utf8"), n = avant.split(m.de).length - 1;
       if (n !== 1) throw new Error(`${m.id} mal posé : motif trouvé ${n} fois dans ${m.fichier}`);
       fs.writeFileSync(p, avant.replace(m.de, () => m.vers));
-      try { res.push({ ...m, reperee: !passent(d) }); } finally { fs.writeFileSync(p, avant); }
+      try { res.push({ ...m, reperee: !passent(d, tests) }); } finally { fs.writeFileSync(p, avant); }
       console.log(`${res.at(-1)?.reperee ? "✓ repérée " : "✗ SURVIT  "} ${m.id} ${m.regle}`);
     }
   } finally { fs.rmSync(d, { recursive: true, force: true }); }

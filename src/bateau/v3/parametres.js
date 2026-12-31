@@ -22,7 +22,7 @@ export const CATEGORIES = Object.freeze({
   C: Object.freeze({ force: 6, hsM: 2.0 }),
   D: Object.freeze({ force: 4, hsM: 0.3 }),
 });
-/** Marge de prudence de la catégorie sur le vent : moins de 1 Beaufort sous la limite → « à vérifier » (HYPOTHÈSE, P12-Q1). */
+/** Marge de prudence de la catégorie sur le vent : moins de 1 Beaufort sous la limite → « à vérifier » (validée par Félix, 31 déc. 2026, 18 h 47, P12-Q1). */
 export const MARGE_CATEGORIE_BEAUFORT = 1;
 
 /** SEC_HOULE (validée par Félix le 3 déc. 2026, 17 h 43) : seuils sur Hs (m) par catégorie ; « à vérifier » dès aVerifier, « non recommandé » au-delà de nonRecommande. */
@@ -35,7 +35,7 @@ export const HOULE = Object.freeze({
 export const FACTEUR_COTE = 1.25;
 /** Cambrure S = Hs / L : « non recommandé » dès 0,05 (INFÉRÉ, OMM n° 702), « à vérifier » dès 0,035 (HYPOTHÈSE). */
 export const CAMBRURE = Object.freeze({ aVerifier: 0.035, nonRecommande: 0.05 });
-/** Mer courte (catégories C et D, et SEC_MER) : période < 5 s avec Hs ≥ 0,8 m → « à vérifier » (HYPOTHÈSE, règle gardée). */
+/** Mer courte (catégories C et D, et SEC_MER) : période < 5 s avec Hs ≥ 0,8 m → « à vérifier » (validée par Félix, 31 déc. 2026, 18 h 47, P12-Q1). */
 export const MER_COURTE = Object.freeze({ periodeS: 5, hsM: 0.8 });
 /** SEC_MER : « à vérifier » dès « agitée », 1,25 m (échelle de Météo-France, Guide marine, oct. 2022, VÉRIFIÉ). */
 export const MER_AGITEE_M = 1.25;
@@ -50,7 +50,7 @@ export const VISIBILITE_MILLES = Object.freeze({ mauvaise: 2, brume: 0.5 });
 /** Un mille marin, en mètres. */
 export const MILLE_M = 1852;
 
-/** SEC_BMS : Météo-France émet un BMS côte dès la force 7, observée ou prévue (VÉRIFIÉ) ; une prévision de force 7 vaut BMS. */
+/** SEC_BMS : Météo-France émet un BMS côte dès la force 7, observée ou prévue (VÉRIFIÉ) ; une prévision de force 7 vaut BMS (validé par Félix, 31 déc. 2026, 18 h 47, P12-Q1). */
 export const BMS_FORCE = 7;
 
 /** SEC_DONNEES (PT9-01, Félix, 4 déc. 2026, 19 h 00 ; même borne qu'au BORD) : prévision de plus de 12 h → « à vérifier » ; 12 h tout juste : rien. */

@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../src/bateau/v3/securite.js";
 import * as P from "../src/bateau/v3/parametres.js";
+import { MUTATIONS, cibleDe } from "../scripts/mutation-moteur.mjs";
 import { BEAUFORT_MS as BEAUFORT_BORD, AGE_MAX_MIN as AGE_BORD } from "../src/bord/v3/parametres.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,6 +45,26 @@ t("AC-P11-01 : catégorie ou armement inconnus → aucun verdict", S.securite(ca
   const journal = lire("docs/DECISIONS_LOG.md");
   const valide = journal.split("\n").some((l) => /^\| — \| Félix, .*seuils BATEAU/.test(l) && /\| VALIDÉE \|$/.test(l) && /P12-Q1/.test(l));
   t("AC-P11-02 : verdict BATEAU publié seulement après la validation des seuils par Félix (P12-Q1, journal)", P.VERDICT_PUBLIE === false || valide);
+}
+
+// ——— P12-Q1 (Félix, 31 déc. 2026, 18 h 47) : chaque endroit où la validation s'applique la cite, aucun n'est plus « HYPOTHÈSE » ———
+{
+  const q1 = (r) => r.length > 0 && r.every((x) => x.source.includes("P12-Q1") && !/HYPOTHÈSE/.test(x.source));
+  const lieux = {
+    "SEC_CATEGORIE, marge d'un Beaufort": S.regleCategorie(calme({ rafalesMs: ms(6) }), C).filter((r) => r.etat === "CAUTION"),
+    "SEC_HOULE, mer courte (C, D)": S.regleHoule(calme({ hm0M: 0.8, periodePicS: 4.5, cotiere: false }), C).filter((r) => /mer courte/.test(r.texte)),
+    "SEC_MER, mer courte": S.regleMer(calme({ hm0M: 0.8, periodePicS: 4.5, cotiere: false })).filter((r) => /mer courte/.test(r.texte)),
+    "SEC_ORAGE, orage prévu": S.regleOrage(calme({ orage: [true, false, false] })),
+    "SEC_ORAGE, orage et rafales de force 5": S.regleOrage(calme({ orage: [true, false, false], rafalesMs: ms(5) })),
+    "SEC_RAZ, vent contre le courant": S.regleRaz(calme({ raz: true, ventContreCourant: true })),
+    "SEC_RAZ, plein courant": S.regleRaz(calme({ raz: true, ventContreCourant: false, renverseConnue: true, pleinCourant: true })),
+    "SEC_RAZ, renverse inconnue": S.regleRaz(calme({ raz: true, ventContreCourant: false, renverseConnue: null })),
+    "SEC_BMS, en cours": S.regleBms(calme({ bmsEnCours: true })),
+    "SEC_BMS, force 7 prévue": S.regleBms(calme({ rafalesMs: ms(7) })),
+  };
+  for (const [lieu, r] of Object.entries(lieux)) t(`P12-Q1 : ${lieu} cite la validation de Félix, sans « HYPOTHÈSE »`, q1(r), JSON.stringify(r.map((x) => x.source)));
+  const par = lire("src/bateau/v3/parametres.js");
+  t("P12-Q1 : paramètres de la marge de catégorie, de la mer courte et du BMS marqués validés", ["MARGE_CATEGORIE_BEAUFORT", "MER_COURTE", "BMS_FORCE"].every((k) => { const l = par.split("\n"), i = l.findIndex((x) => x.startsWith(`export const ${k} `)); return i > 0 && /P12-Q1/.test(l[i - 1]) && !/HYPOTHÈSE/.test(l[i - 1]); }));
 }
 
 // ——— T-BAT-01 : vent ———
@@ -147,6 +168,13 @@ t("T-BAT-02 : cambrure à 1 m de fond (Hs 1,6 m, T 10 s, catégorie B) → non r
   t("BATEAU : visibilité, bornes exactes (2 milles : rien, 1,99 : à vérifier ; 0,5 : à vérifier, 0,49 : non recommandé)", v(2) === "SAFE" && v(1.99) === "CAUTION" && v(0.5) === "CAUTION" && v(0.49) === "DANGER");
   const ar = (d, armement) => S.regleArmement(calme({ distanceAbriMilles: d }), { categorie: "C", armement })[0]?.etat ?? "SAFE";
   t("BATEAU : Division 240, bornes exactes (basique 2, côtier 6, semi-hauturier 60 milles ; au-delà : non recommandé)", ar(2, "basique") === "SAFE" && ar(2.01, "basique") === "DANGER" && ar(6, "cotier") === "SAFE" && ar(6.01, "cotier") === "DANGER" && ar(60, "semi-hauturier") === "SAFE" && ar(60.1, "semi-hauturier") === "DANGER" && ar(500, "hauturier") === "SAFE");
+}
+
+// ——— P12-S05, T-SEC-03 : chaque règle SEC_* a ses essais de mutation (scripts/mutation-moteur.mjs, rejoués par la CI) ———
+{
+  const bat = MUTATIONS.filter((m) => m.id.startsWith("M-BAT-")), src = lire("src/bateau/v3/securite.js");
+  for (const nom of Object.keys(S.REGLES)) t(`P12-S05, T-SEC-03 : ${nom} a au moins un essai de mutation, marqué sécurité`, bat.some((m) => m.securite && m.regle.startsWith(`${nom} `)));
+  t("P12-S05 : essais BATEAU joués sur src/bateau/v3 avec tests/bateau-v3.mjs, chaque motif présent une seule fois", bat.length > 0 && bat.every((m) => cibleDe(m).dossier === "src/bateau/v3" && cibleDe(m).tests.includes("tests/bateau-v3.mjs") && src.split(m.de).length === 2), bat.filter((m) => src.split(m.de).length !== 2).map((m) => m.id).join(", "));
 }
 
 // ——— Séparation des modes (PF-20) : le moteur BATEAU n'importe rien du BORD ———
