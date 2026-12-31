@@ -1,6 +1,6 @@
 # Moteur BATEAU — spécification (phase 9)
 
-Statut : **en partie validé par Félix** (vent : 2 déc. 2026, 10 h 23 et 10 h 53 ; SEC_HOULE : 3 déc., 17 h 43 ; filtres de faisabilité : 3 déc., 17 h 46 ; note sur 100 sans libellé : AE-06, 2 déc.) ; le reste **À VALIDER par Félix** (validation d'ensemble). Il n'y a aucun code ici. Le moteur par espèce se code en phase 10, l'interface en phase 13, puis il sera éprouvé comme le BORD (journées archivées, tirages).
+Statut : **en partie validé par Félix** (vent : 2 déc. 2026, 10 h 23 et 10 h 53 ; SEC_HOULE : 3 déc., 17 h 43 ; filtres de faisabilité : 3 déc., 17 h 46 ; note sur 100 sans libellé : AE-06, 2 déc. ; seuils de sécurité restants — marge de catégorie, mer courte, orage, raz, BMS : 31 déc. 2026, 18 h 47, P12-Q1) ; le reste (favorabilité par espèce, lieu noir, vieille, saint-pierre) **À VALIDER par Félix**. Il n'y a aucun code ici. Le moteur par espèce se code en phase 10, l'interface en phase 13, puis il sera éprouvé comme le BORD (journées archivées, tirages).
 
 Espèces, dans l'ordre de priorité fixé par Félix : lieu jaune, lieu noir là où il est pertinent, maquereau, bar, vieille, saint-pierre.
 

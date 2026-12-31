@@ -63,7 +63,7 @@ Sécurité en mer (non compensable ; `docs/SPEC-MOTEUR-BATEAU.md` § 3) :
 | P12-S03 | SEC_ORAGE, SEC_DONNEES (12 h, créneau couvert ; PT9-01) | T-BAT-05, T-BAT-06 | `tests/bateau-v3.mjs` | **construit** (session 1) |
 | P12-S04 | SEC_ARMEMENT, SEC_RAZ, SEC_BMS, SEC_VISIBILITE, SEC_NUIT, SEC_SEUL, SEC_RAPPELS ; scénarios B1 à B16 rejoués un à un | T-BAT-04 | `tests/bateau-v3.mjs` | règles construites (session 1) ; scénarios de sécurité B1 à B7, B11, B15, B16 verts ; B8 à B10, B12 à B14 avec les espèces (T-BAT-04 nommé seulement quand les seize passent) |
 | P12-S05 | Sabotage et mutation de chaque règle SEC_* : la règle retirée fait échouer un test | T-SEC-03 | `scripts/mutation-moteur.mjs` (étendu), `tests/bateau-v3.mjs` | sabotage construit (session 1 : chaque règle retirée fait échouer un cas ; SEC_CATEGORIE, redondante aux seuils validés, éprouvée seule) ; mutation de `scripts/mutation-moteur.mjs` à étendre |
-| P12-S06 | Seuils BATEAU validés par Félix avant toute mise en ligne du verdict ; d'ici là, l'onglet garde le fonctionnement actuel | AC-P11-02, BAT-04, SEC-05 | `tests/bateau-v3.mjs` (verdict non publié tant que la validation n'est pas au journal) | garde construite (`VERDICT_PUBLIE = false`) ; **question P12-Q1** |
+| P12-S06 | Seuils BATEAU validés par Félix avant toute mise en ligne du verdict ; d'ici là, l'onglet garde le fonctionnement actuel | AC-P11-02, BAT-04, SEC-05 | `tests/bateau-v3.mjs` (verdict non publié tant que la validation n'est pas au journal) | garde construite (`VERDICT_PUBLIE = false`) ; seuils validés par Félix (31 déc. 2026, 18 h 47) : `VERDICT_PUBLIE` passe à `true` quand l'écran du verdict est construit et contrôlé |
 
 Moteur, données et écrans :
 
@@ -135,7 +135,7 @@ Hors périmètre, par décision datée de Félix (16 déc. 2026, 12 h 07) : sync
 | N° | Question | Bloque | État |
 | --- | --- | --- | --- |
 | P12-Q0 | Nombre de sessions : « Ajouter quatre sessions » (recommandé, jusqu'au 3 janv. 2027, 17 h 31) ou « Garder douze sessions » | le calendrier ; pas la construction | **tranchée** : « OK pour les 16 sessions » (Félix, 31 déc. 2026, 18 h 32) |
-| P12-Q1 | Seuils BATEAU restants (questions 16 à 25 de la V2) : valider l'ensemble tel que spécifié (marge de catégorie, mer courte, orage, raz, BMS, nuit, seul à bord) | mise en ligne du verdict BATEAU (P12-S06, AC-P11-02) ; pas la construction | posée le 31 déc. 2026 (session 1, après P12-Q0) |
+| P12-Q1 | Seuils BATEAU restants (questions 16 à 25 de la V2) : valider l'ensemble tel que spécifié (marge de catégorie, mer courte, orage, raz, BMS, nuit, seul à bord) | mise en ligne du verdict BATEAU (P12-S06, AC-P11-02) ; pas la construction | **tranchée** : « Je valide les cinq » (Félix, 31 déc. 2026, 18 h 47) |
 | P12-Q2 | « Dorade » : dorade grise (*Spondyliosoma cantharus*) ? | P12-E02 (fiche de l'espèce) | à poser après P12-Q1 ; INFÉRÉ renforcé : la liste d'espèces du mode BATEAU en ligne nomme déjà « Dorade grise (griset) » à côté de « Dorade royale » et « Calmar (encornet) » (`src/bateau/offshore.js`) |
 | P12-Q3 | Polices du Design System : les charger (environ 130 Ko de plus) ou garder celles de l'appareil | P12-B10 | à poser |
 | P12-Q4 | Lieu noir proposé seulement si déjà pris, ou toujours (question 20) ; vieille : conseil de remise à l'eau des gros sujets (question 21) ; saint-pierre : saison (question 22) | P12-E01 (deux espèces) | à poser |
