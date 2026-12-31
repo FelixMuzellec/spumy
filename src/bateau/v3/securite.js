@@ -48,13 +48,24 @@ export const RAPPELS = Object.freeze([
 
 /** @param {unknown} x @returns {x is number} */
 const valide = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
-/** Pire valeur des heures du créneau ; une heure sans valeur rend la mesure inconnue (null). @param {Serie} v @param {(a: number[]) => number} [f] */
-const pire = (v, f = (a) => Math.max(...a)) => { const a = Array.isArray(v) ? v : [v]; return a.length && a.every(valide) ? f(/** @type {number[]} */ (a)) : null; };
+/** Valeurs heure par heure, trous compris (un trou de tableau devient « undefined », jamais sauté). @param {unknown} v @returns {unknown[]} */
+const heures = (v) => (Array.isArray(v) ? Array.from(v) : [v]);
+/**
+ * Lecture prudente d'une série : pire valeur parmi les heures connues, et « complet » faux dès qu'une heure manque.
+ * Une heure connue dangereuse reste dangereuse même si une autre heure manque (le pire moment compte).
+ * @param {unknown} v @param {"max" | "min"} [sens] @param {(x: number) => boolean} [ok] @returns {{ pire: number | null, complet: boolean }}
+ */
+const lu = (v, sens = "max", ok = () => true) => {
+  const a = heures(v), k = /** @type {number[]} */ (a.filter((x) => valide(x) && ok(x)));
+  return { pire: k.length ? (sens === "max" ? Math.max(...k) : Math.min(...k)) : null, complet: a.length > 0 && k.length === a.length };
+};
 /** @param {Etat} etat @param {string} regle @param {string} texte @param {string} source @param {boolean} [inconnue] @returns {Raison} */
 const raison = (etat, regle, texte, source, inconnue = false) => ({ etat, regle, texte, source, inconnue });
 const SPEC = "SPEC-MOTEUR-BATEAU.md § 3";
 /** @param {number} x @param {number} [d] */
 const nf = (x, d = 1) => x.toLocaleString("fr-FR", { maximumFractionDigits: d });
+/** @param {string} regle @param {string} quoi @param {string} src */
+const manque = (regle, quoi, src) => raison("INSUFFICIENT_DATA", regle, `${quoi} inconnu(e) sur une partie du créneau`, src, true);
 
 /** Force Beaufort d'une vitesse en m/s ; null si inconnue. @param {unknown} ms */
 export function forceBeaufort(ms) {
@@ -65,76 +76,97 @@ export function forceBeaufort(ms) {
 }
 
 /**
- * Force retenue (Félix, 2 déc. 2026, 10 h 53 ; PT9-02) : plus forte rafale du créneau en Beaufort ; rafales inconnues :
- * force du plus fort vent moyen + 1. Un vent moyen plus fort que la rafale de la même heure la contredit : vent moyen + 1.
- * @param {Creneau} c @returns {{ force: number, lue: string } | null}
+ * Force retenue (Félix, 2 déc. 2026, 10 h 53 ; PT9-02), heure par heure : la rafale en Beaufort ; rafale inconnue : vent moyen + 1 ;
+ * vent moyen plus fort que la rafale de la même heure : vent moyen + 1 (la rafale est contredite). Une série d'une seule valeur vaut
+ * pour toutes les heures. Résultat : la plus forte heure connue ; « complet » faux si une heure n'a ni rafale ni vent moyen.
+ * @param {Creneau} c @returns {{ force: number, lue: string, complet: boolean } | null}
  */
 export function forceSecurite(c) {
-  const raf = pire(c.rafalesMs), moy = pire(c.ventMs);
-  if (raf != null) {
-    const f = /** @type {number} */ (forceBeaufort(raf));
-    const R = Array.isArray(c.rafalesMs) ? c.rafalesMs : [c.rafalesMs], M = Array.isArray(c.ventMs) ? c.ventMs : [c.ventMs];
-    let contre = -1;
-    M.forEach((x, i) => { const r = R[i]; if (valide(x) && valide(r) && x > r) contre = Math.max(contre, x); });
-    const g = contre < 0 ? 0 : /** @type {number} */ (forceBeaufort(contre)) + 1;
-    return g > f ? { force: g, lue: "vent moyen + 1, rafale contredite" } : { force: f, lue: "rafales" };
+  const R = heures(c.rafalesMs), M = heures(c.ventMs), n = Math.max(R.length, M.length);
+  /** @param {unknown[]} a @param {number} i */
+  const a = (a, i) => (a.length === 1 ? a[0] : a[i]);
+  let force = -1, lue = "", complet = true;
+  for (let i = 0; i < n; i++) {
+    const r = a(R, i), m = a(M, i), fr = forceBeaufort(r), fm = forceBeaufort(m);
+    /** @type {[number, string] | null} */
+    const h = fr != null ? (fm != null && /** @type {number} */ (m) > /** @type {number} */ (r) ? [fm + 1, "vent moyen + 1, rafale contredite"] : [fr, "rafales"]) : fm != null ? [fm + 1, "vent moyen + 1"] : null;
+    if (!h) { complet = false; continue; }
+    if (h[0] > force) [force, lue] = h;
   }
-  if (moy == null) return null;
-  return { force: /** @type {number} */ (forceBeaufort(moy)) + 1, lue: "vent moyen + 1" };
+  return force < 0 ? null : { force, lue, complet };
 }
 
 /**
- * Longueur d'onde (m) : 1,56 × T² au large ; à la profondeur connue, relation de dispersion (eau peu profonde, plus courte : PT9-02).
+ * Longueur d'onde (m) : 1,56 × T² au large ; à la profondeur connue, relation de dispersion ω² = g k tanh(k d) résolue par
+ * dichotomie (eau peu profonde : plus courte, PT9-02). Profondeur nulle, négative ou inconnue : longueur au large.
  * @param {number} T @param {number | null | undefined} d
  */
 export function longueurOnde(T, d) {
   const L0 = 1.56 * T * T;
   if (!valide(d) || d <= 0) return L0;
-  let L = L0;
-  for (let i = 0; i < 60; i++) L = L0 * Math.tanh((2 * Math.PI * d) / L);
-  return L;
+  const w2 = (2 * Math.PI / T) ** 2, g = 9.81;
+  let lo = 1e-9, hi = Math.max(w2 / g, 1 / d) * 10;
+  for (let i = 0; i < 200; i++) { const k = (lo + hi) / 2; if (g * k * Math.tanh(k * d) < w2) lo = k; else hi = k; }
+  return (2 * Math.PI) / ((lo + hi) / 2);
 }
 
 /**
- * Hauteur et période retenues pour toutes les règles de mer (PT9-02) : Hs = 1,25 × Hm0 à la côte ; période de pic, sinon moyenne.
- * @param {Creneau} c @returns {{ hs: number | null, periode: number | null, lue: string }}
+ * Hauteur et période retenues pour toutes les règles de mer (PT9-02) : pire Hm0 connue × 1,25 sauf zone dite au large
+ * (côtière inconnue : × 1,25, lecture prudente ; profondeur connue inférieure à la moitié de la longueur d'onde : × 1,25) ;
+ * plus courte période de pic connue, sinon de la période moyenne (une période nulle ou négative est inconnue).
+ * @param {Creneau} c @returns {{ hs: number | null, periode: number | null, lue: string, complet: boolean }}
  */
 export function merRetenue(c) {
-  const h = pire(c.hm0M), pic = pire(c.periodePicS, (a) => Math.min(...a)), moy = pire(c.periodeMoyS, (a) => Math.min(...a));
-  return { hs: h == null ? null : h * (c.cotiere ? FACTEUR_COTE : 1), periode: pic ?? moy, lue: pic != null ? "période de pic" : moy != null ? "période moyenne" : "période inconnue" };
+  const h = lu(c.hm0M), pic = lu(c.periodePicS, "min", (x) => x > 0), moy = lu(c.periodeMoyS, "min", (x) => x > 0);
+  const per = pic.complet ? pic : moy.complet ? moy : pic.pire != null ? pic : moy;
+  const T = per.pire, peuProfonde = valide(c.profondeurM) && T != null && c.profondeurM < (1.56 * T * T) / 2;
+  const facteur = c.cotiere === false && !peuProfonde ? 1 : FACTEUR_COTE;
+  return { hs: h.pire == null ? null : h.pire * facteur, periode: T, lue: per === pic && pic.pire != null ? "période de pic" : moy.pire != null ? "période moyenne" : "période inconnue",
+    complet: h.complet && per.complet };
 }
 
 /** SEC_VENT. @param {Creneau} c @returns {Raison[]} */
 export function regleVent(c) {
-  const f = forceSecurite(c);
+  const f = forceSecurite(c), src = "Félix, 2 déc. 2026, 10 h 23 et 10 h 53";
   if (!f) return [raison("INSUFFICIENT_DATA", "SEC_VENT", "vent inconnu sur le créneau", SPEC, true)];
-  if (f.force >= VENT.nonRecommande) return [raison("DANGER", "SEC_VENT", `force ${f.force} au pire moment (${f.lue}) : au-delà de la force ${VENT.nonRecommande - 1}`, "Félix, 2 déc. 2026, 10 h 23 et 10 h 53")];
-  if (f.force >= VENT.aVerifier) return [raison("CAUTION", "SEC_VENT", `force ${f.force} au pire moment (${f.lue})`, "Félix, 2 déc. 2026, 10 h 23 et 10 h 53")];
-  return [];
+  const out = /** @type {Raison[]} */ ([]);
+  if (f.force >= VENT.nonRecommande) out.push(raison("DANGER", "SEC_VENT", `force ${f.force} au pire moment (${f.lue}) : au-delà de la force ${VENT.nonRecommande - 1}`, src));
+  else if (f.force >= VENT.aVerifier) out.push(raison("CAUTION", "SEC_VENT", `force ${f.force} au pire moment (${f.lue})`, src));
+  if (!f.complet) out.push(manque("SEC_VENT", "vent", SPEC));
+  return out;
 }
 
 /** SEC_CATEGORIE : limites de conception (directive 2013/53/UE) ; vent sur les rafales, hauteur = Hs de SEC_HOULE. @param {Creneau} c @param {Bateau} b @returns {Raison[]} */
 export function regleCategorie(c, b) {
-  const lim = CATEGORIES[b.categorie], out = /** @type {Raison[]} */ ([]), f = forceSecurite(c), { hs } = merRetenue(c);
+  const lim = CATEGORIES[b.categorie], out = /** @type {Raison[]} */ ([]), f = forceSecurite(c), m = merRetenue(c), hs = m.hs;
   const src = "directive 2013/53/UE, annexe I";
   if (!f) out.push(raison("INSUFFICIENT_DATA", "SEC_CATEGORIE", "vent inconnu : catégorie du bateau non comparable", src, true));
-  else if (f.force > lim.force) out.push(raison("DANGER", "SEC_CATEGORIE", `force ${f.force} au-delà de la catégorie ${b.categorie} (force ${lim.force})`, src));
-  else if (f.force > lim.force - MARGE_CATEGORIE_BEAUFORT) out.push(raison("CAUTION", "SEC_CATEGORIE", `force ${f.force}, moins de ${MARGE_CATEGORIE_BEAUFORT} Beaufort sous la limite de la catégorie ${b.categorie}`, `${src} ; marge : HYPOTHÈSE`));
+  else {
+    if (f.force > lim.force) out.push(raison("DANGER", "SEC_CATEGORIE", `force ${f.force} au-delà de la catégorie ${b.categorie} (force ${lim.force})`, src));
+    else if (f.force > lim.force - MARGE_CATEGORIE_BEAUFORT) out.push(raison("CAUTION", "SEC_CATEGORIE", `force ${f.force}, moins de ${MARGE_CATEGORIE_BEAUFORT} Beaufort sous la limite de la catégorie ${b.categorie}`, `${src} ; marge : HYPOTHÈSE`));
+    if (!f.complet) out.push(manque("SEC_CATEGORIE", "vent", src));
+  }
   if (hs == null) out.push(raison("INSUFFICIENT_DATA", "SEC_CATEGORIE", "hauteur des vagues inconnue : catégorie du bateau non comparable", src, true));
-  else if (hs > lim.hsM) out.push(raison("DANGER", "SEC_CATEGORIE", `vagues de ${nf(hs, 2)} m au-delà de la catégorie ${b.categorie} (${nf(lim.hsM)} m)`, src));
+  else {
+    if (hs > lim.hsM) out.push(raison("DANGER", "SEC_CATEGORIE", `vagues de ${nf(hs, 2)} m au-delà de la catégorie ${b.categorie} (${nf(lim.hsM)} m)`, src));
+    if (!lu(c.hm0M).complet) out.push(manque("SEC_CATEGORIE", "hauteur des vagues", src));
+  }
   return out;
 }
 
 /** SEC_HOULE (validée le 3 déc. 2026, 17 h 43) : seuils par catégorie, cambrure, mer courte (C, D), raz doublé (C, D). @param {Creneau} c @param {Bateau} b @returns {Raison[]} */
 export function regleHoule(c, b) {
-  const { hs: h, periode, lue } = merRetenue(c), src = "SEC_HOULE, validée par Félix le 3 déc. 2026";
-  if (h == null || periode == null) return [raison("INSUFFICIENT_DATA", "SEC_HOULE", "hauteur ou période des vagues inconnue", src, true)];
+  const { hs: h, periode, lue, complet } = merRetenue(c), src = "SEC_HOULE, validée par Félix le 3 déc. 2026";
+  const out = /** @type {Raison[]} */ ([]);
+  if (!complet || h == null || periode == null) out.push(raison("INSUFFICIENT_DATA", "SEC_HOULE", "hauteur ou période des vagues inconnue sur tout ou partie du créneau", src, true));
+  if (h == null) return out;
   const petit = b.categorie === "C" || b.categorie === "D";
   const raz = petit && c.raz === true && c.ventContreCourant === true;
-  const hs = raz ? h * FACTEUR_RAZ : h, out = /** @type {Raison[]} */ ([]), s = /** @type {Record<string, { aVerifier: number, nonRecommande: number }>} */ (HOULE)[b.categorie];
+  const hs = raz ? h * FACTEUR_RAZ : h, s = /** @type {Record<string, { aVerifier: number, nonRecommande: number }>} */ (HOULE)[b.categorie];
   const dit = raz ? ` (Hs doublée dans le raz, vent contre le courant)` : "";
   if (s && hs > s.nonRecommande) out.push(raison("DANGER", "SEC_HOULE", `Hs ${nf(hs, 2)} m au-delà de ${nf(s.nonRecommande, 2)} m (catégorie ${b.categorie})${dit}`, src));
   else if (s && hs >= s.aVerifier) out.push(raison("CAUTION", "SEC_HOULE", `Hs ${nf(hs, 2)} m, dès ${nf(s.aVerifier, 2)} m (catégorie ${b.categorie})${dit}`, src));
+  if (periode == null) return out;
   const S = hs / longueurOnde(periode, c.profondeurM);
   if (S >= CAMBRURE.nonRecommande) out.push(raison("DANGER", "SEC_HOULE", `vagues courtes et creuses : cambrure ${nf(S, 3)} (${lue})`, src));
   else if (S >= CAMBRURE.aVerifier) out.push(raison("CAUTION", "SEC_HOULE", `vagues cambrées : cambrure ${nf(S, 3)} (${lue})`, `${src} ; seuil : HYPOTHÈSE`));
@@ -149,12 +181,13 @@ export function regleMer(c) {
   const out = /** @type {Raison[]} */ ([]);
   if (hs >= MER_AGITEE_M) out.push(raison("CAUTION", "SEC_MER", `mer agitée : ${nf(hs, 2)} m`, src));
   if (periode != null && periode < MER_COURTE.periodeS && hs >= MER_COURTE.hsM) out.push(raison("CAUTION", "SEC_MER", `mer courte : ${nf(periode)} s avec ${nf(hs, 2)} m`, `${SPEC} ; HYPOTHÈSE`));
+  if (!lu(c.hm0M).complet) out.push(manque("SEC_MER", "état de la mer", src));
   return out;
 }
 
 /** SEC_ARMEMENT (Division 240) : distance d'un abri choisi, comparée à l'armement. @param {Creneau} c @param {Bateau} b @returns {Raison[]} */
 export function regleArmement(c, b) {
-  const max = ARMEMENT_MILLES[b.armement], d = c.distanceAbriMilles, src = "Division 240 (mer.gouv.fr)";
+  const max = Object.hasOwn(ARMEMENT_MILLES, b.armement) ? ARMEMENT_MILLES[b.armement] : null, d = c.distanceAbriMilles, src = "Division 240 (mer.gouv.fr)";
   if (max == null) return [raison("INSUFFICIENT_DATA", "SEC_ARMEMENT", "armement du bateau inconnu", src, true)];
   if (!valide(d)) return [raison("INSUFFICIENT_DATA", "SEC_ARMEMENT", "distance d'un abri inconnue, ou aucun abri choisi", src, true)];
   if (d > max) return [raison("DANGER", "SEC_ARMEMENT", `zone à ${nf(d)} milles d'un abri : au-delà des ${max} milles de l'armement ${b.armement}`, src)];
@@ -171,17 +204,18 @@ export function regleBms(c) {
 
 /** SEC_VISIBILITE. @param {Creneau} c @returns {Raison[]} */
 export function regleVisibilite(c) {
-  const v = pire(c.visibiliteM, (a) => Math.min(...a)), src = "termes de Météo-France";
-  if (v == null) return [raison("INSUFFICIENT_DATA", "SEC_VISIBILITE", "visibilité inconnue", src, true)];
-  const milles = v / MILLE_M;
-  if (milles < VISIBILITE_MILLES.brume) return [raison("DANGER", "SEC_VISIBILITE", `brume : ${nf(milles, 2)} mille`, src)];
-  if (milles < VISIBILITE_MILLES.mauvaise) return [raison("CAUTION", "SEC_VISIBILITE", `visibilité mauvaise : ${nf(milles)} milles`, src)];
-  return [];
+  const v = lu(c.visibiliteM, "min"), src = "termes de Météo-France", out = /** @type {Raison[]} */ ([]);
+  if (v.pire == null) return [raison("INSUFFICIENT_DATA", "SEC_VISIBILITE", "visibilité inconnue", src, true)];
+  const milles = v.pire / MILLE_M;
+  if (milles < VISIBILITE_MILLES.brume) out.push(raison("DANGER", "SEC_VISIBILITE", `brume : ${nf(milles, 2)} mille`, src));
+  else if (milles < VISIBILITE_MILLES.mauvaise) out.push(raison("CAUTION", "SEC_VISIBILITE", `visibilité mauvaise : ${nf(milles)} milles`, src));
+  if (!v.complet) out.push(manque("SEC_VISIBILITE", "visibilité", src));
+  return out;
 }
 
 /** SEC_ORAGE : orage prévu → au moins « à vérifier » ; avec des rafales au-delà des limites → « non recommandé » ; inconnu → jamais au vert. @param {Creneau} c @returns {Raison[]} */
 export function regleOrage(c) {
-  const a = Array.isArray(c.orage) ? c.orage : [c.orage], src = `${SPEC} (SEC_ORAGE)`;
+  const a = heures(c.orage), src = `${SPEC} (SEC_ORAGE)`;
   if (a.some((x) => x === true)) {
     const f = forceSecurite(c);
     if (f && f.force >= VENT.nonRecommande) return [raison("DANGER", "SEC_ORAGE", `orage prévu avec des rafales de force ${f.force}`, `${src} ; HYPOTHÈSE`)];
@@ -233,7 +267,7 @@ const pireEtat = (r) => r.reduce((/** @type {Etat} */ e, x) => (ETATS.indexOf(x.
  * @returns {{ etat: Etat | null, manque: string | null, raisons: Raison[], rappels: readonly string[] }}
  */
 export function securite(c, bateau, o = {}) {
-  if (!bateau || !CATEGORIES[bateau.categorie] || !(bateau.armement in ARMEMENT_MILLES)) return { etat: null, manque: "bateau", raisons: [], rappels: RAPPELS };
+  if (!bateau || !Object.hasOwn(CATEGORIES, bateau.categorie) || !Object.hasOwn(ARMEMENT_MILLES, bateau.armement)) return { etat: null, manque: "bateau", raisons: [], rappels: RAPPELS };
   const regles = o.regles ?? REGLES, raisons = Object.values(regles).flatMap((f) => f(c, bateau));
   const rappels = c.bmsEnCours == null ? [...RAPPELS, "BMS non lu par l'application : vérifie les bulletins de Météo-France (VHF canal 16)"] : RAPPELS;
   return { etat: pireEtat(raisons), manque: null, raisons, rappels };

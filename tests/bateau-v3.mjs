@@ -118,10 +118,35 @@ t("B15 : vent qui forcit pendant le créneau → le maximum compte, pas la moyen
   ];
   function A() { return { categorie: "A", armement: "hauturier" }; }
   t("BATEAU : cas du sabotage tous justes avec toutes les règles", cas.every(([c, b, e]) => S.securite(c, b).etat === e), cas.map(([c, b, e]) => `${e}/${S.securite(c, b).etat}`).join(" "));
-  for (const nom of Object.keys(S.REGLES)) {
+  // SEC_CATEGORIE est redondante avec SEC_VENT et SEC_HOULE aux seuils validés (vent : force 5 avant la limite de C ; houle :
+  // mêmes limites de catégorie) : elle reste une règle à part (SPEC § 3), éprouvée seule par B2, T-BAT-01 et T-BAT-09.
+  t("BATEAU : SEC_CATEGORIE seule signale les vagues et le vent au-delà de la catégorie", S.regleCategorie(calme({ hm0M: 0.6 }), D).some((r) => r.etat === "DANGER") && S.regleCategorie(calme({ rafalesMs: ms(7) }), C).some((r) => r.etat === "DANGER") && S.regleCategorie(calme({ rafalesMs: ms(4) }), D).some((r) => r.etat === "CAUTION") && S.regleCategorie(calme(), C).length === 0);
+  for (const nom of Object.keys(S.REGLES).filter((k) => k !== "SEC_CATEGORIE")) {
     const sans = Object.fromEntries(Object.entries(S.REGLES).filter(([k]) => k !== nom));
     t(`T-SEC-03, BATEAU : ${nom} retirée → au moins un cas faux`, cas.some(([c, b, e]) => S.securite(c, b, { regles: sans }).etat !== e));
   }
+}
+
+// ——— Lecture prudente des séries (relecture indépendante du 31 déc. 2026) ———
+t("BATEAU : une rafale connue de force 6 compte même si une autre heure manque, et l'heure manquante dit « à vérifier »", etat(calme({ rafalesMs: [12, null, 4], ventMs: [2, 2, 2] })) === "DANGER" && S.regleVent(calme({ rafalesMs: [ms(2), null], ventMs: [null, null] })).some((r) => r.etat === "INSUFFICIENT_DATA"));
+t("BATEAU : rafale d'une seule valeur et vent moyen plus fort à une autre heure → vent moyen + 1", etat(calme({ rafalesMs: 4, ventMs: [2, 2, 12] })) === "DANGER" && etat(calme({ rafalesMs: [4], ventMs: [2, 2, 12] })) === "DANGER");
+t("BATEAU : un trou dans une série n'est jamais lu comme connu", [{ rafalesMs: [4, , 4], ventMs: null }, { hm0M: [0.1, , 0.1] }, { visibiliteM: [20000, , 20000] }, { orage: [false, , false] }].every((x) => etat(calme(x)) !== "SAFE")); // eslint-disable-line no-sparse-arrays
+t("BATEAU : visibilité ou mer connues à une heure, inconnues à une autre → à vérifier ; la brume connue reste non recommandée", AV.has(etat(calme({ visibiliteM: [20000, null] }))) && etat(calme({ visibiliteM: [500, null] })) === "DANGER" && AV.has(etat(calme({ hm0M: [0.1, null] }))));
+t("BATEAU : zone côtière non précisée → Hs = 1,25 × Hm0 (lecture prudente) ; profondeur faible → × 1,25 même au large", Math.abs(S.merRetenue(calme({ hm0M: 1, cotiere: undefined })).hs - 1.25) < 1e-9 && Math.abs(S.merRetenue(calme({ hm0M: 1, cotiere: false, profondeurM: 3 })).hs - 1.25) < 1e-9 && S.merRetenue(calme({ hm0M: 1, cotiere: false })).hs === 1);
+t("BATEAU : bateau aux noms hérités (toString, constructor) → aucun verdict", S.securite(calme(), { categorie: "toString", armement: "constructor" }).etat === null && S.securite(calme({ distanceAbriMilles: 100 }), { categorie: "C", armement: "toString" }).etat === null);
+t("BATEAU : période nulle ou négative → inconnue, jamais au vert", AV.has(etat(calme({ hm0M: 0, periodePicS: 0 }))) && AV.has(etat(calme({ periodePicS: -3 }))));
+t("T-BAT-09 : longueur d'onde en eau peu profonde exacte (T 10 s, 1 m : 31,1 m ; T 8 s, 10 m : 70,9 m)", Math.abs(S.longueurOnde(10, 1) - 31.1) < 0.1 && Math.abs(S.longueurOnde(8, 10) - 70.9) < 0.1 && Math.abs(S.longueurOnde(8, null) - 99.84) < 1e-6);
+t("T-BAT-02 : cambrure à 1 m de fond (Hs 1,6 m, T 10 s, catégorie B) → non recommandé", S.regleHoule(calme({ hm0M: 1.6 / 1.25, periodePicS: 10, profondeurM: 1 }), B).some((r) => r.etat === "DANGER" && /cambrure/.test(r.texte)));
+{
+  // Bornes exactes : chaque seuil déplacé fait échouer un cas.
+  const L = 1.56 * 16, avecS = (x) => calme({ hm0M: x * L, periodePicS: 4, cotiere: false });
+  t("T-BAT-02 : bornes de cambrure exactes (0,0349 / 0,035 ; 0,0499 / 0,05)", !S.regleHoule(avecS(0.0349), B).some((r) => /cambr/.test(r.texte)) && S.regleHoule(avecS(0.035), B).some((r) => r.etat === "CAUTION" && /cambr/.test(r.texte)) && !S.regleHoule(avecS(0.0499), B).some((r) => r.etat === "DANGER" && /cambr|creuses/.test(r.texte)) && S.regleHoule(avecS(0.05), B).some((r) => r.etat === "DANGER"));
+  t("T-BAT-02 : raz, Hs exactement doublée (0,62 m → 1,24 m : rien ; 0,625 m → 1,25 m : à vérifier, en C)", !S.regleHoule(calme({ hm0M: 0.62, periodePicS: 12, cotiere: false, raz: true, ventContreCourant: true }), C).some((r) => r.etat === "CAUTION") && S.regleHoule(calme({ hm0M: 0.625, periodePicS: 12, cotiere: false, raz: true, ventContreCourant: true }), C).some((r) => r.etat === "CAUTION"));
+  t("BATEAU : SEC_MER, mer agitée dès 1,25 m exactement", S.regleMer(calme({ hm0M: 1.249, cotiere: false, periodePicS: 12 })).length === 0 && S.regleMer(calme({ hm0M: 1.25, cotiere: false, periodePicS: 12 })).some((r) => r.etat === "CAUTION"));
+  const v = (m) => S.regleVisibilite(calme({ visibiliteM: m * 1852 }))[0]?.etat ?? "SAFE";
+  t("BATEAU : visibilité, bornes exactes (2 milles : rien, 1,99 : à vérifier ; 0,5 : à vérifier, 0,49 : non recommandé)", v(2) === "SAFE" && v(1.99) === "CAUTION" && v(0.5) === "CAUTION" && v(0.49) === "DANGER");
+  const ar = (d, armement) => S.regleArmement(calme({ distanceAbriMilles: d }), { categorie: "C", armement })[0]?.etat ?? "SAFE";
+  t("BATEAU : Division 240, bornes exactes (basique 2, côtier 6, semi-hauturier 60 milles ; au-delà : non recommandé)", ar(2, "basique") === "SAFE" && ar(2.01, "basique") === "DANGER" && ar(6, "cotier") === "SAFE" && ar(6.01, "cotier") === "DANGER" && ar(60, "semi-hauturier") === "SAFE" && ar(60.1, "semi-hauturier") === "DANGER" && ar(500, "hauturier") === "SAFE");
 }
 
 // ——— Séparation des modes (PF-20) : le moteur BATEAU n'importe rien du BORD ———

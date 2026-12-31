@@ -58,12 +58,12 @@ Sécurité en mer (non compensable ; `docs/SPEC-MOTEUR-BATEAU.md` § 3) :
 
 | Point | Dû | T- et AC- | Test | État |
 | --- | --- | --- | --- | --- |
-| P12-S01 | SEC_VENT : « à vérifier » à force 4, « non recommandé » dès force 5, lus sur les rafales (sinon vent moyen + 1) ; jamais au-delà de la catégorie (Félix, 2 déc. 2026, 10 h 23 et 10 h 53) | T-BAT-01, SEC-01, SEC-02 | `tests/bateau-v3.mjs` (à écrire) | à faire |
-| P12-S02 | SEC_HOULE, SEC_MER, SEC_CATEGORIE : seuils B, C, D, facteur 1,25 sur Hm0 à la côte, cambrure, mer courte, raz doublé ; même hauteur et même vent pour toutes les règles (SEC_HOULE validée le 3 déc. 2026, 17 h 43 ; PT9-02) | T-BAT-02, T-BAT-09 | `tests/bateau-v3.mjs` | à faire |
-| P12-S03 | SEC_ORAGE, SEC_DONNEES (12 h, créneau couvert ; PT9-01) | T-BAT-05, T-BAT-06 | `tests/bateau-v3.mjs` | à faire |
-| P12-S04 | SEC_ARMEMENT, SEC_RAZ, SEC_BMS, SEC_VISIBILITE, SEC_NUIT, SEC_SEUL, SEC_RAPPELS ; scénarios B1 à B16 rejoués un à un | T-BAT-04 | `tests/bateau-v3.mjs` | à faire |
-| P12-S05 | Sabotage et mutation de chaque règle SEC_* : la règle retirée fait échouer un test | T-SEC-03 | `scripts/mutation-moteur.mjs` (étendu), `tests/bateau-v3.mjs` | à faire |
-| P12-S06 | Seuils BATEAU validés par Félix avant toute mise en ligne du verdict ; d'ici là, l'onglet garde le fonctionnement actuel | AC-P11-02, BAT-04, SEC-05 | `tests/bateau-v3.mjs` (verdict non publié tant que la validation n'est pas au journal) | **question P12-Q1** |
+| P12-S01 | SEC_VENT : « à vérifier » à force 4, « non recommandé » dès force 5, lus sur les rafales (sinon vent moyen + 1) ; jamais au-delà de la catégorie (Félix, 2 déc. 2026, 10 h 23 et 10 h 53) | T-BAT-01, SEC-01, SEC-02 | `tests/bateau-v3.mjs` | **construit** (session 1) |
+| P12-S02 | SEC_HOULE, SEC_MER, SEC_CATEGORIE : seuils B, C, D, facteur 1,25 sur Hm0 à la côte, cambrure, mer courte, raz doublé ; même hauteur et même vent pour toutes les règles (SEC_HOULE validée le 3 déc. 2026, 17 h 43 ; PT9-02) | T-BAT-02, T-BAT-09 | `tests/bateau-v3.mjs` | **construit** (session 1) |
+| P12-S03 | SEC_ORAGE, SEC_DONNEES (12 h, créneau couvert ; PT9-01) | T-BAT-05, T-BAT-06 | `tests/bateau-v3.mjs` | **construit** (session 1) |
+| P12-S04 | SEC_ARMEMENT, SEC_RAZ, SEC_BMS, SEC_VISIBILITE, SEC_NUIT, SEC_SEUL, SEC_RAPPELS ; scénarios B1 à B16 rejoués un à un | T-BAT-04 | `tests/bateau-v3.mjs` | règles construites (session 1) ; scénarios de sécurité B1 à B7, B11, B15, B16 verts ; B8 à B10, B12 à B14 avec les espèces (T-BAT-04 nommé seulement quand les seize passent) |
+| P12-S05 | Sabotage et mutation de chaque règle SEC_* : la règle retirée fait échouer un test | T-SEC-03 | `scripts/mutation-moteur.mjs` (étendu), `tests/bateau-v3.mjs` | sabotage construit (session 1 : chaque règle retirée fait échouer un cas ; SEC_CATEGORIE, redondante aux seuils validés, éprouvée seule) ; mutation de `scripts/mutation-moteur.mjs` à étendre |
+| P12-S06 | Seuils BATEAU validés par Félix avant toute mise en ligne du verdict ; d'ici là, l'onglet garde le fonctionnement actuel | AC-P11-02, BAT-04, SEC-05 | `tests/bateau-v3.mjs` (verdict non publié tant que la validation n'est pas au journal) | garde construite (`VERDICT_PUBLIE = false`) ; **question P12-Q1** |
 
 Moteur, données et écrans :
 
@@ -83,7 +83,7 @@ Moteur, données et écrans :
 | P12-D07 | Aucune coordonnée de spot personnel ni sortie de Félix dans le dépôt | PF-16, PF-17 | `tests/secrets.mjs` | existant, à rejouer |
 | P12-D08 | Carte marine (épaves, hauts-fonds) : bonus à étudier, hors périmètre sans décision de Félix (V3-024, BAT-10) | BAT-10 | — | à décider par Félix (non bloquant) |
 
-Revue croisée R2 après le lot 2 (et une revue partielle après P12-S).
+Revue croisée R2 après le lot 2. Revue partielle après P12-S faite le 31 déc. 2026 (session 1) par un relecteur qui n'avait pas écrit le code : 3 bloquants, 3 majeurs, 2 mineurs (une rafale connue perdue quand une heure manque ; vent moyen ignoré sur une série courte ; trous de tableau lus comme connus ; longueur d'onde en eau peu profonde fausse ; zone côtière inconnue lue au large ; bateau aux noms hérités accepté ; période nulle ; bornes non éprouvées), **tous corrigés**, chacun avec son test (`tests/bateau-v3.mjs`, « Lecture prudente des séries » et bornes exactes).
 
 ### Lot 3 — bascule BORD / BATEAU
 
@@ -134,8 +134,9 @@ Hors périmètre, par décision datée de Félix (16 déc. 2026, 12 h 07) : sync
 
 | N° | Question | Bloque | État |
 | --- | --- | --- | --- |
-| P12-Q1 | Seuils BATEAU restants (questions 16 à 25 de la V2) : valider l'ensemble tel que spécifié (marge de catégorie, mer courte, orage, raz, BMS, nuit, seul à bord) | mise en ligne du verdict BATEAU (P12-S06, AC-P11-02) ; pas la construction | posée le 31 déc. 2026 (session 1) |
-| P12-Q2 | « Dorade » : dorade grise (*Spondyliosoma cantharus*) ? | P12-E02 (fiche de l'espèce) | à poser après la réponse à P12-Q1 |
+| P12-Q0 | Nombre de sessions : « Ajouter quatre sessions » (recommandé, jusqu'au 3 janv. 2027, 17 h 31) ou « Garder douze sessions » | le calendrier ; pas la construction | posée le 31 déc. 2026 (session 1) |
+| P12-Q1 | Seuils BATEAU restants (questions 16 à 25 de la V2) : valider l'ensemble tel que spécifié (marge de catégorie, mer courte, orage, raz, BMS, nuit, seul à bord) | mise en ligne du verdict BATEAU (P12-S06, AC-P11-02) ; pas la construction | à poser dès la réponse à P12-Q0 |
+| P12-Q2 | « Dorade » : dorade grise (*Spondyliosoma cantharus*) ? | P12-E02 (fiche de l'espèce) | à poser après P12-Q1 ; INFÉRÉ renforcé : la liste d'espèces du mode BATEAU en ligne nomme déjà « Dorade grise (griset) » à côté de « Dorade royale » et « Calmar (encornet) » (`src/bateau/offshore.js`) |
 | P12-Q3 | Polices du Design System : les charger (environ 130 Ko de plus) ou garder celles de l'appareil | P12-B10 | à poser |
 | P12-Q4 | Lieu noir proposé seulement si déjà pris, ou toujours (question 20) ; vieille : conseil de remise à l'eau des gros sujets (question 21) ; saint-pierre : saison (question 22) | P12-E01 (deux espèces) | à poser |
 | P12-Q5 | Zones de raz : marquées par l'utilisateur seulement, ou liste sourcée par défaut (question 23) ; BMS : rester à l'écran (question 24) | P12-S04 (si P12-Q1 ne les tranche pas) | à poser si nécessaire |
