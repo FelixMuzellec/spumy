@@ -85,6 +85,11 @@ Session de clôture bis (29 déc., 23 h 51, puis avec Félix le 30 déc.) :
     - Correction, dans la mise en page compacte des petits écrans seulement : 8 px sous les boutons Shore et Offshore au lieu de 10, marges intérieures du bandeau photo à 10 px, et titre du bandeau à 20 px au lieu de 22 sous 600 px de haut. Aucun texte ni aucune règle ne changent. La ligne finit maintenant à 462 px au lieu de 507, soit 44 px au-dessus de la barre d'onglets (424 px à la date fixée).
     - Un premier essai resserrait aussi l'espace au-dessus des boutons. Le registre l'a refusé : la barre du haut couvrait 3,5 px de leur zone de toucher de 48 px (AC-UX-03). Cet espace est rétabli.
     - Test durci : il juge maintenant au haut réel de la barre d'onglets, avec 12 px de marge pour le rendu des polices. Sans la correction, il échoue ici (6 sur 8) ; avec elle, il passe aux deux dates (8 sur 8).
+  - **Cause de l'écart entre la CI et la machine de session** (prouvée le 31 déc.) : l'application demande la police « Roboto » mais la fournit sous le nom « Roboto Variable » (de même pour « Roboto Condensed » et « Montserrat »). Ses propres polices ne servent donc jamais. Le texte est en Roboto seulement sur un appareil qui l'a déjà (Android, cette machine) ; ailleurs (CI, iPhone, ordinateur), une police de secours plus large prend la place. Ce défaut existait avant la phase. Il n'est pas corrigé : le corriger ajoute environ 130 Ko de polices au premier écran, au-delà du budget de 500 Ko, et c'est une décision de Félix (§ 12).
+- **CI du 31 déc. : deux autres contrôles dépendaient de la date, l'application n'était pas en cause. Les deux tests sont corrigés et vérifiés à plusieurs instants** :
+  - **DAT-02** (« au-delà d'AROME, les valeurs d'ECMWF »). Le test coupait AROME 60 h après l'instant du passage. Le 31 déc., le créneau du 2 janv. commence à 23:00 le 1er (pleine mer à 00:11), encore couvert par AROME : l'application citait AROME à bon droit. AROME s'arrête maintenant 6 h avant minuit du surlendemain. Vert les 23, 30 et 31 déc., les 1er janv., 28 mars, 15 juin et 31 oct. 2027 (changements d'heure compris) ; rouge le 31 déc. aussi sur la version d'avant la phase.
+  - **T-AFF-09** (spot groupé atteint en 3 touchers au plus, Météo, 320 × 568). La météo des spots arrive par vagues et la carte refait ses groupes à chaque arrivée. Le test relevait les groupes trop tôt : un spot relevé groupé était seul ensuite (« 0 toucher », compté comme échec), un autre passait dans un groupe plus grand. Le test attend maintenant une carte stable (3 s sans changement, 20 s au plus). Vert deux fois le 31 déc. à 21 h 40 et à l'heure fixée ; même échec sur la version du 29 déc.
+  - **Fiche hors ligne depuis 13 h** (« Pourquoi ? » absent, deux fois sur six en CI le 30 déc.) : non reproduit. Le test écrit maintenant l'état de la page et échoue proprement au lieu d'arrêter la suite ; il n'a plus échoué depuis.
   - Les registres ont donc été refaits sur ces corrections :
     - phase 10, toutes les suites vertes ;
     - phase 11, d'abord rouge par la vitesse : la machine de session avait ralenti d'un bloc, y compris sur le Journal et la Fiche, que rien n'a touchés. La vitesse, repassée seule, était verte (58 sur 58), et le registre de la phase 11 a été refait seul, vert.
@@ -186,15 +191,15 @@ La V2 et le mode BATEAU restent à leur adresse. Pour revenir en arrière : bout
 
 ## 7. Preuves
 
-Commandes exécutées le 30 déc. 2026 sur cette machine (2 cœurs), machine au repos, une à la fois ; codes de sortie consignés.
+Commandes exécutées les 30 et 31 déc. 2026 sur cette machine (2 cœurs), machine au repos, une à la fois ; codes de sortie consignés.
 
 | Commande | Résultat | Code |
 | --- | --- | --- |
 | `npm run -s environnement` | prêt, machine au repos | 0 |
 | `node tests/perf-v3.mjs` (29 déc., 23 h 52, avant la correction) | 54/56 : Home 2 540 ms, blocage 227 ms | 1 |
 | `node tests/perf-v3.mjs` (après la correction) | 58/58 : Home 2 344 ms, blocage 26 ms, 493 Ko ; à 20 h 36, machine plus lente : 58/58, Home 2 392 ms | 0 |
-| `node scripts/ecarts.mjs --phase 10 --executer` (18 h 00 à 18 h 52) | 22 suites, toutes vertes ; 76 exigences sur 82, 168 critères verts sur 195 | 0 |
-| `node scripts/ecarts.mjs --phase 11 --executer` (20 h 38 à 21 h 29) | 16 suites, 15 vertes ; `contrat-ign` rouge (voir ci-dessous) ; 1 exigence sur 1, 168 critères verts sur 195 | 0 |
+| `node scripts/ecarts.mjs --phase 10 --executer` (31 déc., 8 h 38 à 9 h 30) | 22 suites, toutes vertes ; 76 exigences sur 82, 168 critères verts sur 195 | 0 |
+| `node scripts/ecarts.mjs --phase 11 --executer` (31 déc., 9 h 30 à 10 h 22) | 16 suites, toutes vertes (contrat IGN compris) ; 1 exigence sur 1, 168 critères verts sur 195 | 0 |
 | `npm run -s test:unit` (7 guides et fuseau d'Auckland) | tous verts, dont Logonna 437/437 | 0 |
 | `E2E_DATE=aujourdhui node tests/bord-v3.mjs` | 619/619 à la date du jour | 0 |
 | `node tests/pare-feux.mjs` seul | 2 655/2 655 | 0 |
@@ -249,6 +254,7 @@ Reportées par Félix (journal), avec leur phase : BAT-06 à BAT-09 et MET-02 (m
 - **« Mise à jour… » en paysage, texte doublé** : avec plusieurs messages en tête de la Carte, la mention pourrait approcher le bouton de la légende (HYPOTHÈSE de la relecture, non essayée). Elle ne capte pas le toucher et ne dure que le temps du calcul. Phase de rattachement proposée : 12.
 - **La note peut dater de 5 min** pendant un nouveau calcul ; elle est grisée et dite « Mise à jour… » (décision du 29 déc. 2026, 15 h 10).
 - **Marge de poids du premier écran de Home** : 493 Ko pour 500. La marge de temps est maintenant réelle (2,34 s ici), mais tout ajout sur Home doit être mesuré.
+- **Polices du Design System jamais chargées** (défaut antérieur à la phase, § 3) : sur iPhone et ordinateur, le texte n'est pas en Roboto. Décision attendue de Félix (§ 12). Phase de rattachement proposée : 12.
 - **Petit téléphone, jours très chargés** : avec plus de cinq créneaux « non recommandé », la ligne du danger pourrait de nouveau approcher la barre d'onglets à 320 × 568 (HYPOTHÈSE : la marge est de 29 px pour cinq créneaux, soit environ une ligne et demie). Le test le signalerait. Phase de rattachement proposée : 12.
 - **Échec du chargement du calcul des notes** (réseau coupé au mauvais moment) : le message dit « Fiches des spots indisponibles : recharge la page. ». Il est juste quant à l'action à faire, mais vague sur la cause : point mineur de la relecture du 30 déc., laissé tel quel. Phase de rattachement proposée : 12.
 
@@ -288,6 +294,9 @@ Sources de la veille :
 
 ## 12. Questions utilisateur et décisions attendues
 
+Question ouverte par la clôture (une à la fois, après la validation) : **polices du Design System** — les charger vraiment (environ 130 Ko de plus au premier écran, au-delà du budget de 500 Ko, à compenser ou à décider), ou garder les polices de l'appareil (état actuel) et corriger le jeton pour que ce soit écrit.
+
+
 1. **Validation de la phase 11.** Valider, ou dire ce qu'il faut reprendre. Recommandation : valider ; tout le périmètre est prouvé (§ 7, § 8).
 2. **Publication** : fusionner ou non la proposition en brouillon (§ 4, pas à pas). La V2 et le mode BATEAU restent en ligne dans les deux cas.
 
@@ -302,6 +311,6 @@ Phase 12, avec son propre jeton : le mode BATEAU V3, d'après la liste des écar
 
 ## 14. Arrêt
 
-La phase 11 est soumise à Félix le 30 déc. 2026. Statut : **en attente de sa validation** ; rien n'est annoncé « clos ».
+La phase 11 est soumise à Félix le 31 déc. 2026. Statut : **en attente de sa validation** ; rien n'est annoncé « clos ».
 
 Aucune phase 12 ne démarre sans son jeton. Aucune fusion dans `main` sans l'accord de Félix.
