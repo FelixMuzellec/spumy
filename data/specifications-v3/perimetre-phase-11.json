@@ -1,0 +1,232 @@
+{
+  "//": "Périmètre de la phase 11 pour le registre des écarts (scripts/ecarts.mjs --phase 11 ; docs/phases/PHASE-11-PERIMETRE.md). Mêmes règles que la phase 10 : par défaut, une exigence ou un test relève du BORD ; un élément hors BORD reste bloquant à la clôture tant que Félix n’a pas décidé lui-même son report (ligne datée du journal qui le cite). Reports repris tels quels : mode BATEAU en phase 12 (11 déc. 2026, 20 h 34) ; synchronisation, essai d’utilisation et hébergeur (16 déc. 2026, 12 h 07).",
+  "regles": [
+    {
+      "motif": "^T-BAT-",
+      "perimetre": "BATEAU",
+      "raison": "moteur BATEAU (SPEC-MOTEUR-BATEAU.md) : mode bateau, hors du BORD de la phase 10"
+    },
+    {
+      "motif": "^AC-P11-",
+      "perimetre": "BATEAU",
+      "raison": "parcours P11 « Sortir en bateau ? »"
+    },
+    {
+      "motif": "^T-MET-01$",
+      "perimetre": "BATEAU",
+      "raison": "couche Mer en BATEAU seulement"
+    },
+    {
+      "motif": "^BAT-0[6-9]$",
+      "perimetre": "BATEAU",
+      "raison": "exigence du mode BATEAU"
+    },
+    {
+      "motif": "^MET-02$",
+      "perimetre": "BATEAU",
+      "raison": "couche Mer (C-27) en BATEAU seulement"
+    },
+    {
+      "motif": "^T-SYNC-",
+      "perimetre": "STOCKAGE-13",
+      "raison": "synchronisation entre appareils : stockage de la phase 13 (PF-25)"
+    },
+    {
+      "motif": "^AC-P9-03$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "dépôt partagé entre pêcheurs : synchronisation de la phase 13"
+    },
+    {
+      "motif": "^AC-P12-02$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "sauvegarde distante : stockage de la phase 13"
+    },
+    {
+      "motif": "^OFF-05$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "synchronisation : stockage de la phase 13"
+    },
+    {
+      "motif": "^T-H-",
+      "perimetre": "HUMAIN",
+      "raison": "essai humain (recette), pas un test automatique"
+    },
+    {
+      "motif": "^AC-UX-01$",
+      "perimetre": "HUMAIN",
+      "raison": "test d'utilisabilité T1 à T8 (T-H-01)"
+    },
+    {
+      "motif": "^T-SEC-04$",
+      "perimetre": "HEBERGEMENT",
+      "raison": "en-têtes de l'hébergeur en fin de projet (PT9-04)"
+    }
+  ],
+  "reports": {
+    "T-BAT-01": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-03": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-04": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-05": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-06": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-07": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-08": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-09": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-10": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-11": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-BAT-12": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-01": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-03": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "AC-P11-04": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "T-MET-01": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-06": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-07": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-08": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "BAT-09": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "MET-02": "Report du mode BATEAU en phase 12 (Félix, 11 déc. 2026, 20 h 34)",
+    "OFF-05": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-P9-03": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-P12-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SYNC-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SYNC-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-UX-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-03": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-04": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SEC-04": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)"
+  },
+  "points": {
+    "P11-SEC": [
+      "T-SEC-01",
+      "T-SEC-03",
+      "T-MOT-08",
+      "T-MOT-13",
+      "T-MOT-14",
+      "T-MOT-17",
+      "T-SRV-02",
+      "AC-P3-01",
+      "AC-P5-01"
+    ],
+    "P11-POS": [
+      "T-POS-01",
+      "T-POS-02",
+      "T-POS-03",
+      "AC-P1-08",
+      "AC-P2-03",
+      "AC-P2-04",
+      "AC-P14-01",
+      "AC-P14-02"
+    ],
+    "P11-BAT-POS": [
+      "T-BAT-07"
+    ],
+    "P11-E2E": [
+      "T-NAV-01",
+      "T-NAV-02",
+      "T-NAV-03"
+    ],
+    "P11-FIC": [
+      "T-FIC-01",
+      "T-FIC-02",
+      "T-FIC-03",
+      "T-FIC-04",
+      "T-DON-01",
+      "T-DON-02",
+      "T-MAP-02"
+    ],
+    "P11-HAL": [
+      "T-MOT-11",
+      "T-MOT-15",
+      "T-MOT-18",
+      "T-MOT-20",
+      "T-MOT-21",
+      "T-LEU-02",
+      "T-LEU-04"
+    ],
+    "P11-MC": [
+      "T-MOT-09",
+      "T-MOT-20",
+      "T-SEC-03"
+    ],
+    "P11-V2": [
+      "T-MIG-01",
+      "T-NAV-03"
+    ],
+    "P11-INV": [
+      "T-MOT-01",
+      "T-MOT-10",
+      "T-AJ-03",
+      "T-AJ-04",
+      "T-LEU-01",
+      "AC-P8-04",
+      "AC-P9-01"
+    ],
+    "P11-FIX": [
+      "T-AFF-02",
+      "T-AFF-03",
+      "AC-UX-09"
+    ],
+    "P11-MEME": [
+      "T-AFF-01",
+      "T-AFF-06",
+      "AC-P1-01",
+      "AC-P4-01",
+      "AC-P4-02"
+    ],
+    "P11-RTE": [
+      "T-RTE-01",
+      "T-RTE-02",
+      "T-RTE-03",
+      "T-RTE-04",
+      "T-SPOT-01",
+      "AC-P3-06"
+    ],
+    "P11-PERF": [
+      "T-PERF-01",
+      "T-PERF-02",
+      "T-PERF-03",
+      "T-PERF-04",
+      "T-PERF-05",
+      "T-PERF-06",
+      "T-PERF-07",
+      "T-OFF-01",
+      "T-OFF-02",
+      "AC-P13-01",
+      "AC-P13-02",
+      "AC-P13-03",
+      "AC-P13-04"
+    ],
+    "P11-RT": [
+      "T-SEC-03",
+      "T-MOT-08",
+      "T-AJ-11"
+    ],
+    "P11-R1": [
+      "AC-UX-10",
+      "T-VIS-01"
+    ],
+    "P11-R2": [
+      "AC-UX-10",
+      "T-VIS-01"
+    ],
+    "P11-R3": [
+      "T-EXP-01",
+      "AC-P9-02"
+    ],
+    "P11-R4": [
+      "T-SEC-01",
+      "AC-P1-04"
+    ],
+    "P11-Q1": [
+      "T-AFF-09"
+    ],
+    "P11-Q2": [
+      "AC-UX-10"
+    ],
+    "P11-Q3": [
+      "T-SEC-02"
+    ]
+  }
+}

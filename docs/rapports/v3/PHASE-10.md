@@ -22,7 +22,7 @@ Le périmètre est celui du référentiel, « PHASE 10 — Implémentation BORD 
 - le Design System appliqué tel qu'il a été validé.
 
 Hors périmètre, sur décision datée de Félix (journal) :
-- le mode BATEAU, reporté en phase 11 ;
+- le mode BATEAU, reporté en phase 12 (Félix, 11 déc. 2026, 20 h 34 ; « phase 11 » écrit ici par erreur, corrigé le 28 déc. 2026) ;
 - la synchronisation, reportée en phase 13 ;
 - l'essai d'utilisation et les réglages de l'hébergeur, reportés le 16 déc. 2026, 12 h 07.
 

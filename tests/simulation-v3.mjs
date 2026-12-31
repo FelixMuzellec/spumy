@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { MAINTENANT, figer } from "./heure-v3.mjs";
+import { MAINTENANT, decalerDate, figer } from "./heure-v3.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
@@ -28,12 +28,12 @@ const marine = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourl
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number), r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
 export const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
-/** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement) ; `horloge: false` : horloge réelle du navigateur. `vu(url)` reçoit chaque demande vers un tiers connu. */
+/** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement) ; `horloge: "date"` : heure fixée par `Date` seul (mesures de vitesse, CT-110). `vu(url)` reçoit chaque demande vers un tiers connu. */
 export async function contexte(browser, origine, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: o.vue ?? { width: 390, height: 844 }, deviceScaleFactor: o.dpr ?? 1, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.reduit ? { reducedMotion: "reduce" } : {}), ...(o.sansPermission ? {} : { permissions: ["geolocation"] }), geolocation: o.position ?? { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
-  // Heure du passage fixée (CT-75, CT-83) ; `horloge: false` (mesures de vitesse : l'horloge simulée efface les mesures d'affichage du navigateur) : heure réelle,
-  // et les réponses simulées partent de cette heure-là, comme le navigateur.
-  const tiers = [], erreurs = [], demandes = [], heures = heuresDe(o.horloge === false ? Date.now() : MAINTENANT);
+  // Heure du passage fixée (CT-75, CT-83). `horloge: "date"` (mesures de vitesse, CT-110) : même instant fixé, mais par `Date` seul, sans
+  // l'horloge simulée de Playwright, qui efface les mesures d'affichage du navigateur. Les réponses simulées partent du même instant.
+  const tiers = [], erreurs = [], demandes = [], heures = heuresDe(MAINTENANT);
   await ctx.route((u) => u.origin !== origine, async (route) => {
     const u = route.request().url(); demandes.push(u);
     if (/open-meteo\.com/.test(u) && o.retardMs) await new Promise((r) => setTimeout(r, o.retardMs));
@@ -48,7 +48,7 @@ export async function contexte(browser, origine, o = {}) {
     tiers.push(u); return route.abort();
   });
   if (!o.lancement) await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
-  if (o.horloge !== false) await figer(ctx);
+  if (o.horloge === "date") await decalerDate(ctx); else await figer(ctx);
   const page = await ctx.newPage(); if (o.grand) await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // texte doublé par le réglage du navigateur
   page.on("pageerror", (e) => erreurs.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });

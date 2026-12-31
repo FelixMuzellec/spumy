@@ -44,11 +44,11 @@ export const KPIS = [
   { id: "K-03", section: "Moteur BORD", kpi: "Discrimination entre sorties avec et sans prise (aire sous la courbe ROC)", norme: N.wmo, seuil: [">=", 0.7], seuilSource: "fixé", justification: "Hosmer et Lemeshow : de 0,7 à 0,8 la discrimination est acceptable, de 0,8 à 0,9 excellente ; 0,70 est la barre d'admissibilité, 0,80 l'objectif", unite: "",
     mesure: "prevu", phase: 13, raison: "même besoin de sorties notées (outil posé en phase 8) ; règle décidée par Félix le 4 déc. 2026 (PT9-12) : aire calculée sur Favorabilité × durée de la sortie ; verdict sur la borne basse de l'intervalle à 90 % ; la barre de 0,7 ne s'applique qu'à partir de 50 prises et 50 bredouilles" },
   { id: "K-04", section: "Moteur BORD", kpi: "Couverture des branches du moteur (étude V3) par ses tests", norme: N.google, seuil: [">=", 90], seuilSource: "norme", unite: "%",
-    mesure: "auto", cle: "couverture.moteur.branches", ecart: { phase: 11, raison: "branches d'erreur et cas limites de l'étude non éprouvés ; à compléter à la stabilisation du moteur" } },
+    mesure: "auto", cle: "couverture.moteur.branches" }, // seuil atteint en phase 11 (92,12 %, 29 déc. 2026) : écart retiré (CT-122)
   { id: "K-05", section: "Moteur BORD", kpi: "Couverture des instructions du moteur (étude V3) par ses tests", norme: N.google, seuil: [">=", 90], seuilSource: "norme", unite: "%",
     mesure: "auto", cle: "couverture.moteur.instructions" },
   { id: "K-06", section: "Moteur BORD", kpi: "Score de mutation du moteur (part des règles cassées exprès que les tests repèrent)", norme: N.stryker, seuil: [">=", 80], seuilSource: "norme", unite: "%",
-    mesure: "prevu", phase: 11, raison: "le moteur entre dans src/ en phase 10 ; essais de mutation à la stabilisation (PF-45)" },
+    mesure: "garde", gardes: [["scripts/mutation-moteur.mjs", "score >= 80 && survivantesSec.length === 0"]], note: "40 règles du moteur V3 cassées une à une (sécurité, journée entière, classement) ; 100 % repérées au 29 déc. 2026 (phase 11)" },
   // ——— Sécurité des avis ———
   { id: "K-07", section: "Sécurité des avis", kpi: "Avis « au vert » à tort sur les scénarios de référence (donnée de sécurité inconnue, vent, houle, nuit, marée)", norme: N.iso25010, seuil: ["==", 0], seuilSource: "fixé", justification: "la sécurité ne se compense jamais (§ 0.2) : aucune tolérance", unite: "",
     mesure: "garde", gardes: [[ET, "INSUFFICIENT_DATA ne vaut jamais SAFE"], ["tests/v2.mjs", "à vérifier (vent), jamais au vert"]] },

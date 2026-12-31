@@ -5,76 +5,316 @@
       "decision": "Icône de l'application : symbole sans anneau crème sur le marine #172B3A ; manifeste propre à la V3",
       "journal": "Félix, 11 déc. 2026, 10 h 21 : « Non ce n'est pas l'icône validé de l'application »",
       "gardes": [
-        ["tests/brand.py", "symbole sans anneau crème sur #172B3A, poisson et disque intacts (Félix, 11 déc. 2026)"],
-        ["tests/brand.py", "contrôle négatif : l'ancienne icône sur fond crème est refusée"],
-        ["tests/bord-v3.mjs", "OFF-01 : chaque icône déclarée existe et vient de assets/brand/v3/"],
-        ["tests/bord-v3.mjs", "OFF-01 : identifiant du manifeste V3 distinct de celui de la V2"]
+        [
+          "tests/brand.py",
+          "symbole sans anneau crème sur #172B3A, poisson et disque intacts (Félix, 11 déc. 2026)"
+        ],
+        [
+          "tests/brand.py",
+          "contrôle négatif : l'ancienne icône sur fond crème est refusée"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "OFF-01 : chaque icône déclarée existe et vient de assets/brand/v3/"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "OFF-01 : identifiant du manifeste V3 distinct de celui de la V2"
+        ]
       ]
     },
     {
       "decision": "Home : 5 cartes, dont une très proche (15 min ou moins) s'il en existe ; vérifiées d'abord, non vérifiées à part",
       "journal": "Félix, 11 déc. 2026, 1 h 40 (heure de lecture par Claude)",
       "gardes": [
-        ["tests/journee-v3.mjs", "Home : 5 cartes, les vérifiés d'abord puis les non vérifiés"],
-        ["tests/journee-v3.mjs", "Home : aucune carte très proche → la 5ᵉ va au mieux noté des spots à 15 min ou moins"],
-        ["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"]
+        [
+          "tests/journee-v3.mjs",
+          "Home : 5 cartes, les vérifiés d'abord puis les non vérifiés"
+        ],
+        [
+          "tests/journee-v3.mjs",
+          "Home : aucune carte très proche → la 5ᵉ va au mieux noté des spots à 15 min ou moins"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "5 cartes « À vérifier » avec leur raison"
+        ]
       ]
     },
     {
       "decision": "Carte : aucune information « à vérifier » ; « ! » seulement pour un danger avéré ; spots au-delà d'1 h en dézoomant",
       "journal": "Félix, 11 déc. 2026, 1 h 08 (heure de lecture par Claude)",
       "gardes": [
-        ["tests/bord-v3.mjs", "Carte : aucune mention « à vérifier », aucun ⚠ ; « ! » seulement sur un danger avéré"],
-        ["tests/bord-v3.mjs", "Carte : dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins"],
-        ["tests/bord-v3.mjs", "REC-07 : la fiche dit ce qui n'a pas pu être vérifié"]
+        [
+          "tests/bord-v3.mjs",
+          "Carte : aucune mention « à vérifier », aucun ⚠ ; « ! » seulement sur un danger avéré"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "Carte : dézoomer montre plus de spots (au-delà d'1 h), zoomer en montre moins"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "REC-07 : la fiche dit ce qui n'a pas pu être vérifié"
+        ]
       ]
     },
     {
       "decision": "Courant de l'aide au grammage saisi et affiché en nœuds",
       "journal": "Félix, 10 déc. 2026, 14 h 00 : « le courant s'exprimera en nœud »",
       "gardes": [
-        ["tests/grammage-v3.mjs", "nœud"]
+        [
+          "tests/grammage-v3.mjs",
+          "nœud"
+        ]
       ]
     },
     {
       "decision": "Portbail et Régnéville : créneaux raccourcis à la mi-marée, « Non recommandé » s'il n'en reste rien",
       "journal": "Félix, 17 déc. 2026, 21 h 13 (heure de lecture par Claude) : « Raccourci la durée des créneaux dans ce cas là. »",
-      "gardes": [["tests/moteur-bord-v3.mjs", "aucun créneau gardé ne compte une minute plus proche de la pleine mer"], ["tests/bord-v3.mjs", "créneau raccourci dit, créneau d'avant pleine mer « Non recommandé »"]]
+      "gardes": [
+        [
+          "tests/moteur-bord-v3.mjs",
+          "aucun créneau gardé ne compte une minute plus proche de la pleine mer"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "créneau raccourci dit, créneau d'avant pleine mer « Non recommandé »"
+        ]
+      ]
     },
     {
       "decision": "Spot sans fenêtre de marée documentée (anse du Loc'h) : règles de sécurité communes lues sur la journée entière ; danger avéré → « Non recommandé » avec sa raison ; Favorabilité « Fenêtre non déterminable »",
       "journal": "Félix, 24 déc. 2026, vers 10 h 40 (heure de lecture par Claude) : « Oui en fonction des règles de sécurité communes aux autres spots. »",
-      "gardes": [["tests/moteur-bord-v3.mjs", "anse du Loc'h sans fenêtre documentée : coup de vent d'une heure"], ["tests/moteur-bord-v3.mjs", "classé parmi les « Non recommandés », jamais proposé"], ["tests/bord-v3.mjs", "SEC-01 Home"], ["tests/bord-v3.mjs", "SEC-01 Carte"], ["tests/bord-v3.mjs", "SEC-01 fiche"]]
+      "gardes": [
+        [
+          "tests/moteur-bord-v3.mjs",
+          "anse du Loc'h sans fenêtre documentée : coup de vent d'une heure"
+        ],
+        [
+          "tests/moteur-bord-v3.mjs",
+          "classé parmi les « Non recommandés », jamais proposé"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "SEC-01 Home"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "SEC-01 Carte"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "SEC-01 fiche"
+        ]
+      ]
     },
     {
       "decision": "Un seul mot, « À vérifier », pour la sécurité non établie, partout (Home compris) ; « Non vérifié » ne s'affiche plus",
       "journal": "Félix, 25 déc. 2026, 11 h 10 (heure de lecture par Claude, à quelques minutes près) : « « À vérifier » partout (Recommandé) »",
-      "gardes": [["tests/bord-v3.mjs", "5 cartes « À vérifier » avec leur raison"], ["tests/bord-v3.mjs", "phrase, premier spot et son libellé de sécurité visibles sans défiler"]]
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "5 cartes « À vérifier » avec leur raison"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "phrase, premier spot et son libellé de sécurité visibles sans défiler"
+        ]
+      ]
     },
     {
       "decision": "Feuille de position comme le prototype validé (Automatique ou Manuelle, champ seul, petite carte et « Poser l'épingle ici », « Utiliser cette position »), entière à 360 px au texte du téléphone de Félix",
       "journal": "Félix, 25 déc. 2026, 19 h 05 (heure de lecture par Claude, à quelques minutes près)",
-      "gardes": [["tests/bord-v3.mjs", "C-21, prototype validé, 360 px, texte du téléphone de Félix"], ["tests/bord-v3.mjs", "rien hors de l'écran ; l'indication du champ se lit en entier"], ["tests/bord-v3.mjs", "OFF-01 : la page V3 déclare son manifeste"]]
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "C-21, prototype validé, 360 px, texte du téléphone de Félix"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "rien hors de l'écran ; l'indication du champ se lit en entier"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "OFF-01 : la page V3 déclare son manifeste"
+        ]
+      ]
     },
     {
       "decision": "Ouverture de l'application : écran de lancement du prototype (logo complet sur le crème), position du téléphone lue à l'ouverture (demandée une seule fois), cartes montrées sans position (France entière, aucun spot)",
       "journal": "Félix, 26 déc. 2026, 3 h 23 (heure de lecture par Claude, à quelques minutes près)",
-      "gardes": [["tests/bord-v3.mjs", "à l'ouverture, le logo complet d'origine sur son fond crème"], ["tests/bord-v3.mjs", "un appui le passe aussitôt"], ["tests/bord-v3.mjs", "à l'ouverture, la position du téléphone est lue sans aucun geste"], ["tests/bord-v3.mjs", "déjà demandée, "], ["tests/bord-v3.mjs", "sans position montre la France sur le fond de carte"], ["tests/bord-v3.mjs", "feuille de position sans position : la petite carte montre la France"], ["tests/recette-v3.mjs", "l'autorisation est demandée une fois à l'ouverture"]]
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "à l'ouverture, le logo complet d'origine sur son fond crème"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "un appui le passe aussitôt"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "à l'ouverture, la position du téléphone est lue sans aucun geste"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "déjà demandée, "
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "sans position montre la France sur le fond de carte"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "feuille de position sans position : la petite carte montre la France"
+        ],
+        [
+          "tests/recette-v3.mjs",
+          "l'autorisation est demandée une fois à l'ouverture"
+        ]
+      ]
     },
     {
       "decision": "Après une publication, la nouvelle version s'applique d'elle-même tant que rien ne peut se perdre (un toucher ne la retient plus) ; écran de lancement tenu jusqu'au premier rendu ; avertissement de vent fort seulement autour des spots affichés",
       "journal": "Félix, 26 déc. 2026, 12 h 08 (heure de lecture par Claude, à quelques minutes près)",
-      "gardes": [["tests/bord-v3.mjs", "nouvelle version publiée, écran touché : appliquée d'elle-même"], ["tests/services-v3.mjs", "nouvelle version, rien à perdre (même après un toucher)"], ["tests/services-v3.mjs", "la saisie finie, la version annoncée s'applique d'elle-même"], ["tests/bord-v3.mjs", "téléchargement lent : l'écran de lancement reste entier"], ["tests/bord-v3.mjs", "Météo sans position, tempête sur la carte : aucun avertissement de vent"], ["tests/presentation-v3.mjs", "vent fort seulement loin des spots affichés : aucun avertissement"]]
-        },
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "nouvelle version publiée, écran touché : appliquée d'elle-même"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "nouvelle version, rien à perdre (même après un toucher)"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "la saisie finie, la version annoncée s'applique d'elle-même"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "téléchargement lent : l'écran de lancement reste entier"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "Météo sans position, tempête sur la carte : aucun avertissement de vent"
+        ],
+        [
+          "tests/presentation-v3.mjs",
+          "vent fort seulement loin des spots affichés : aucun avertissement"
+        ]
+      ]
+    },
     {
       "decision": "Mode de la position dissocié de la position : « Automatique » relit le téléphone à chaque ouverture, « Manuelle » ne le lit jamais d'office ; lecture en deux temps (réseau, puis GPS)",
       "journal": "Félix, 27 déc. 2026, 1 h 09 (heure de lecture par Claude, à quelques minutes près)",
-      "gardes": [["tests/bord-v3.mjs", "Mode de la position ("], ["tests/bord-v3.mjs", "un lieu choisi passe en « Manuelle »"], ["tests/services-v3.mjs", "réseau trop lent (intérieur) : le GPS prend le relais"], ["tests/services-v3.mjs", "montrée tout de suite, puis affinée par le GPS"]]
-        },
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "Mode de la position ("
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "un lieu choisi passe en « Manuelle »"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "réseau trop lent (intérieur) : le GPS prend le relais"
+        ],
+        [
+          "tests/services-v3.mjs",
+          "montrée tout de suite, puis affinée par le GPS"
+        ]
+      ]
+    },
     {
       "decision": "Fluidité des cartes : la couche de vent de Météo n'est ni recalculée ni animée pendant le déplacement, elle glisse avec la carte ; nappe floutée une fois dans sa toile",
       "journal": "Félix, 27 déc. 2026, 2 h 32 (heure de lecture par Claude, à quelques minutes près)",
-      "gardes": [["tests/bord-v3.mjs", "Fluidité Météo ("]]
+      "gardes": [
+        [
+          "tests/bord-v3.mjs",
+          "Fluidité Météo ("
+        ]
+      ]
+    },
+    {
+      "decision": "Position à l’ouverture (P11-POS ; version publiée gardée, Félix, 29 déc. 2026 : « La version top tier ») : accordée pour toujours → prise sans rien demander ; jamais demandée → demande du système à l’ouverture ; accordée, même une seule fois → mode Automatique, redemandée à chaque ouverture (Félix, 29 déc. 2026, 11 h 03, CT-114) ; refusée à l’ouverture → plus redemandée ; mode Automatique → à chaque ouverture ; refusée → rien d’ouvert ni redemandé, la feuille ouverte à la main donne la marche à suivre ; mode Manuelle → dernière position choisie à la main reprise ; position du téléphone jamais stockée",
+      "journal": "Félix, 26 déc. 2026, 12 h 00 (heure transmise par la session planifiée)",
+      "gardes": [
+        [
+          "tests/position-v3.mjs",
+          "accordée pour toujours, position prise sans question"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "jamais demandée, le système est interrogé à l'ouverture"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "accordée une seule fois : à l'ouverture suivante, mode Automatique"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "refusée à la demande de l'ouverture : à l'ouverture suivante, rien n'est redemandé"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "mode Automatique choisi, la position est redemandée à chaque ouverture"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "refusée, rien n'est ouvert ni demandé à l'ouverture"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "la marche à suivre dans les réglages du téléphone"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "position indisponible, la feuille le dit"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "mode Manuelle, la position choisie est reprise sans demande"
+        ],
+        [
+          "tests/position-v3.mjs",
+          "position du téléphone jamais stockée, seul le mode l'est"
+        ]
+      ]
+    },
+    {
+      "decision": "Journée gardée pendant son nouveau calcul quand seule l’heure a avancé de 5 min au plus (même prévision, vigilance, jour, registre et position) : grisée, « Mise à jour… » ; retirée sinon (CT-111)",
+      "journal": "Félix, 29 déc. 2026, 15 h 10 (heure de lecture par Claude, à dix minutes près)",
+      "gardes": [
+        [
+          "tests/journee-v3.mjs",
+          "Décision du 29 déc. 2026 (mise à jour) : heure avancée de 5 min au plus"
+        ],
+        [
+          "tests/journee-v3.mjs",
+          "Décision du 29 déc. 2026 (mise à jour) : plus de 5 min"
+        ],
+        [
+          "tests/bord-v3.mjs",
+          "Décision du 29 déc. 2026 : "
+        ]
+      ]
+    }
+,
+    {
+      "decision": "Calcul des notes (moteur.js) hors du premier écran de Home : demandé après la photo d’en-tête, avec la liste des spots ; lu d’avance avec chaque autre écran ; aucun seuil ni aucune image changés",
+      "journal": "Félix, 30 déc. 2026, 9 h 25 (heure de lecture par Claude, à quelques minutes près)",
+      "gardes": [
+        [
+          "tests/perf-v3.mjs",
+          "le calcul des notes n'est pas lu au premier écran de Home"
+        ],
+        [
+          "tests/perf-v3.mjs",
+          "le calcul des notes est demandé après la photo d'en-tête"
+        ]
+      ]
     }
   ]
 }

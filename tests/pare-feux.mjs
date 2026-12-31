@@ -289,7 +289,11 @@ for (const x of exigences) {
 // exigence acceptée avec ses tests présents, lancés et verts, ou reportée par Félix lui-même ; chaque T- et AC- présent et
 // vert ; aucun écart d'écran ouvert ; rapport de contrôle indépendant et captures ; chiffres du rapport = registre ;
 // décisions de Félix testées partout où elles s'appliquent.
-for (const n of [10, 11, 12, 13, 14, 15].filter((k) => existe(`data/specifications-v3/perimetre-phase-${k}.json`))) {
+// Pendant le passage d'un registre (scripts/ecarts.mjs --executer), les registres et les clôtures sont en train d'être refaits : jugés ensuite, par ce
+// même contrôle lancé seul et par la CI (sinon : registre rouge → suite rouge → exigence rouge au registre, en boucle ; 29 déc. 2026, phase 11).
+const enCours = process.env.SPUMY_REGISTRE_EN_COURS;
+if (enCours) console.log(`[pare-feux] registres et clôtures non jugés pendant le passage du registre de la phase ${enCours} : jugés au contrôle suivant`);
+for (const n of [10, 11, 12, 13, 14, 15].filter((k) => !enCours && existe(`data/specifications-v3/perimetre-phase-${k}.json`))) {
   const reg = await calculerEcarts({ racine: RACINE, phase: n });
   t(`registre des écarts de la phase ${n} à jour (node scripts/ecarts.mjs --phase ${n})`, existe(`docs/rapports/v3/PHASE-${n}-ECARTS.md`) && lire(`docs/rapports/v3/PHASE-${n}-ECARTS.md`) === rendreEcarts(reg));
   const rap = existe(`docs/rapports/v3/PHASE-${n}.md`) ? lire(`docs/rapports/v3/PHASE-${n}.md`).replace(/~~[^~]*~~/g, "") : "";
@@ -320,6 +324,7 @@ for (const d of decisionsATester(RACINE)) {
       const m = mesures[k.cle];
       t(`${nom} : valeur mesurée enregistrée (${k.cle})`, !!m && typeof m.valeur === "number");
       if (m && k.objectif) t(`${nom} : objectif compté en nombre de fiches`, typeof m.compte === "number");
+      if (m && !k.objectif && k.ecart && kpiAtteint(k, m.valeur)) t(`${nom} : seuil atteint (${m.valeur}) : son écart est sans objet, à retirer (CT-122)`, false);
       if (m && !k.objectif && !kpiAtteint(k, m.valeur)) { t(`${nom} : seuil non atteint (${m.valeur}) : écart écrit, avec sa phase`, !!k.ecart?.raison && Number.isInteger(k.ecart?.phase));
         if (k.ecart?.phase) t(`${nom} : la phase ${k.ecart.phase} n'est pas close sans que le seuil soit atteint`, !rapportsClos.has(k.ecart.phase)); }
     }
@@ -429,4 +434,5 @@ t(`${DOC} à jour (node tests/pare-feux.mjs --ecrire)`, existe(DOC) && lire(DOC)
 t(`${DOC_EX} à jour (node tests/pare-feux.mjs --ecrire)`, existe(DOC_EX) && lire(DOC_EX) === docEx);
 
 console.log(`[pare-feux] ${REGLES.length} règles, ${vs.length} versions, ${exigences.length} exigences : ${ok}/${ok + ko}`);
-process.exit(ko ? 1 : 0);
+// Code de sortie posé sans `process.exit` : dans un tube, la sortie était coupée vers 20 Ko quand les échecs sont nombreux (essai K-01 du sabotage, 29 déc. 2026).
+process.exitCode = ko ? 1 : 0;

@@ -584,5 +584,33 @@ const S = (id, x = {}) => ({ id, securite: "SAFE", aVerifier: false, accesFerme:
   t("SEC-01 : journée entière : seules les règles communes (fermeture, vent, prévision, houle, vigilance)", tempete.journee?.ev.securite.raisons.every((r) => ["fermeture", "vent", "direction", "prevision", "houle", "vigilance"].includes(r.regle)), tempete.journee?.ev.securite.raisons.map((r) => r.regle).join());
 }
 
+// ——— Liste allégée de Home (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : le moteur et le point d'accès lisent exactement la même chose ———
+{
+  const { ficheMoteur, CLES_MOTEUR } = await import("../src/app/v3/fiche-moteur.js");
+  const { accesDe } = await import("../src/app/v3/services.js");
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/spots/fiches");
+  const toutes = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+  const ecarts = toutes.filter((f) => JSON.stringify(lireFiche(f)) !== JSON.stringify(lireFiche(ficheMoteur(f))) || JSON.stringify(accesDe(f)) !== JSON.stringify(accesDe(ficheMoteur(f)))).map((f) => f.id);
+  t("T-PERF-05, T-MOT-09 : liste allégée de Home : lireFiche et accesDe identiques sur chaque fiche (mêmes notes, même sécurité)", toutes.length >= 123 && ecarts.length === 0, ecarts.join());
+  // Contrôle négatif : retirer une partie lue par le moteur change sa lecture (la comparaison n'est pas vide de sens).
+  const sansSecurite = toutes.filter((f) => JSON.stringify(lireFiche(f)) !== JSON.stringify(lireFiche({ ...ficheMoteur(f), safety: undefined }))).length;
+  t("T-PERF-05 : contrôle négatif : sans la sécurité, la lecture du moteur change", sansSecurite > 50 && CLES_MOTEUR.includes("safety"), String(sansSecurite));
+}
+
+// ——— Trous trouvés par les essais de mutation (phase 11, scripts/mutation-moteur.mjs, M-SEC-21, M-SEC-27, M-SEC-31) : chaque règle, seule ———
+{
+  // Poste documenté de bout en bout, météo calme et récente : « Aucune alerte connue » ; une seule condition change à la fois.
+  const doc = { fermetureOfficielle: false, isolement: false, rade: true, engagement: 1, nuit: false, coef: 70, rafalesMs: [5, 5], ventHeuresMs: [3, 3], directionConnue: true,
+    houleConnue: true, houleM: [0.3, 0.3], houleMaxM: 1.5, prevision: { ageMin: 30, couvreCreneau: true }, vigilance: { lue: true, couleur: "verte" } };
+  const S0 = securite(doc);
+  t("SEC-01 (mutation) : poste documenté, temps calme : « Aucune alerte connue », état SAFE", S0.etat === "SAFE" && S0.libelle === "Aucune alerte connue", JSON.stringify(S0.raisons));
+  const iso = securite({ ...doc, isolement: true });
+  t("D6-21 (mutation M-SEC-21) : le flot coupe le retour pendant le créneau → « Non recommandé » (DANGER), jamais une simple prudence", iso.etat === "DANGER" && iso.libelle === "Non recommandé" && iso.signe === true, JSON.stringify(iso.raisons));
+  const vi = securite({ ...doc, vigilance: { lue: true, couleur: "violette" } });
+  t("D6-20 (mutation M-SEC-27) : vigilance lue mais illisible → « À vérifier », jamais « aucune vigilance »", vi.etat === "INSUFFICIENT_DATA" && vi.libelle === "À vérifier" && vi.raisons.some((r) => r.regle === "vigilance" && r.inconnue), JSON.stringify(vi.raisons));
+  const libelles = ["CAUTION", "INSUFFICIENT_DATA"].map((e) => securite({ ...doc, ...(e === "CAUTION" ? { rafalesMs: [9.5, 9.5] } : { rade: false, houleConnue: false }) }));
+  t("SEC-02 (mutation M-SEC-31) : prudence (force 5) et donnée inconnue (houle) : « À vérifier », jamais « Aucune alerte connue » ni « Prudence »", libelles[0].etat === "CAUTION" && libelles[1].etat === "INSUFFICIENT_DATA" && libelles.every((x) => x.libelle === "À vérifier"), libelles.map((x) => `${x.etat} ${x.libelle}`).join(" ; "));
+}
+
 console.log(`[moteur-bord-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

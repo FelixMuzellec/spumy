@@ -3,32 +3,27 @@
 // sur les jetons du Design System (src/design/v3) : aucun langage visuel parallèle. Chaque texte de score, de statut,
 // d'unité ou de temps vient de la présentation unique (src/app/presentation). Le mode BATEAU reste l'application
 // actuelle, inchangée : la carte « Offshore » y mène.
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { pickPhoto } from "../../design/ds/ambiance.js";
-import { creneauxGardes, mareeDuPort, portDe } from "../../bord/v3/creneaux.js";
-import { lireFiche, serieOpenMeteo } from "../../bord/v3/index.js";
 import { VALIDITE_MS, lireArchive } from "../../core/meteo/openmeteo.js";
 import { lireVigilance, vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
 import { cleCache, etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
-import { journeeBord, vigilanceFigee } from "./journee.js";
-import { accesDe, communeDe, meteoDesSpots, trajetsEstimes, trajetsIgn } from "./services.js";
-import { PHOTOS, brandSrc } from "./base.jsx";
+import { PHOTOS, brandSrc, garderPhotoCoquille } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barriere } from "./barriere.jsx";
 import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
-import { garderPosition, lirePositionAppareil, nommer as nommerPosition, sansNom } from "./positions.js";
-import { mareeDuJour } from "./fiche-donnees.js";
+import { garderPosition, lirePositionAppareil, lirePositions, nommer as nommerPosition, sansNom } from "./positions.js";
 import * as J from "./journal.js";
 import { charger, modifier } from "./journal-stock.js";
-import { jourHeure, prevuesAu } from "./meteo-donnees.js";
 import { installerHorsLigne } from "./hors-ligne.js";
 import { dateLongue, jourParis, jourPlus, quandDe } from "./jours.js";
 import { cacheAppareil } from "./meteo-cache.js";
 import { garderVisite, lireVisite, positionGardee } from "./visite.js";
+import { communeDe } from "./commune.js";
 
 // Écrans chargés à part : le premier écran (Home) ne les attend pas (T-PERF-05). Ils sont lus d'avance une fois la page au
 // repos, ou dès le premier geste : ils sont donc là si le réseau tombe ensuite (P13).
@@ -37,6 +32,10 @@ const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./t
 const ecran = (m, nom) => lazy(() => /** @type {Promise<any>} */ (MODULES[m]()).then((x) => ({ default: x[nom] })));
 const Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
   Ajustements = ecran("journal", "Ajustements"), MesDonnees = ecran("journal", "MesDonnees"), Statistiques = ecran("journal", "Statistiques"), Grammage = ecran("ecrans", "Grammage"), Profil = ecran("ecrans", "Profil"), AjoutSpot = ecran("spot", "AjoutSpot"), MesSpots = ecran("spot", "MesSpots"), FeuillePosition = ecran("feuille", "FeuillePosition");
+/** @typedef {typeof import("./moteur.js")} Moteur */
+/** Calcul des notes et ce qui le sert (moteur.js) : demandé une seule fois, après la photo d'en-tête sur Home, avec l'écran ailleurs (T-PERF-01). */
+let moteurDemande = /** @type {Promise<Moteur> | null} */ (null);
+const chargerMoteur = () => (moteurDemande ??= import("./moteur.js").catch((e) => { moteurDemande = null; throw e; }));
 const CANDIDATS_MIN = 90; // météo demandée pour les spots à 90 min estimées au plus (budget d'appels, 06 § 3)
 const CACHE_METEO = typeof indexedDB === "undefined" ? null : cacheAppareil(); // dernière météo de l'appareil (OFF-01), lue dès l'ouverture
 
@@ -46,6 +45,13 @@ const signer = (e, nom) => ({ ...e, nomDemande: true, ...(nom ? { pecheur: { ...
 /** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
 const lireAncre = () => lireAdresse(location.hash);
 
+/** Photo du haut de Home reçue, ou 1,2 s au plus (P11-PERF-POS). @returns {Promise<null>} */
+const apresPhotoTete = () => new Promise((f) => {
+  const i = /** @type {HTMLImageElement | null} */ (document.querySelector(".heroc6 img")); if (!i || i.complete) { f(null); return; }
+  const fin = () => f(null); i.addEventListener("load", fin, { once: true }); i.addEventListener("error", fin, { once: true }); setTimeout(fin, 1200);
+});
+/** Temps de route reçus regroupés pendant ce délai avant d'être affichés (T-PERF-04). */
+const PAQUET_MS = 150;
 /** Rend la main à l'écran entre deux tranches de calcul. */
 const souffle = () => new Promise((f) => setTimeout(f, 0));
 /** Liste JSON écrite un élément par ligne : lue par tranches, l'écran répond entre deux (T-PERF-04) ; autre mise en forme : lue d'un bloc. @param {string} x @returns {Promise<any[]>} */
@@ -76,7 +82,13 @@ function App() {
   const [nav, setNav] = useState(lireAncre);
   const [catalogue, setCatalogue] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any, sources: Record<string, { texte: string, url: string | null }> | null } | null} */ (null));
   const [visite] = useState(lireVisite); // état de cet onglet : jour et cadrage ; position au retour du mode Offshore seulement (01 § 3)
-  const [pos, setPos] = useState(() => (visite.position && visite.position !== "appareil" ? positionManuelle(visite.position, Date.now(), "prompt") : /** @type {any} */ (null)));
+  // Position à l'ouverture (P11-POS ; Félix, 26 déc. 2026, 12 h 00) : au retour du mode Offshore, celle de la visite ; en mode
+  // Manuelle, la dernière choisie à la main (arrondie à 100 m), sans aucune question ; en mode Automatique, voir l'effet plus bas.
+  const [pos, setPos] = useState(() => {
+    if (visite.position && visite.position !== "appareil") return positionManuelle(visite.position, Date.now(), "prompt");
+    const r = visite.position !== "appareil" && lireModePosition() === "manuel" ? lirePositions()[0] : null;
+    return r ? positionManuelle(r, Date.now(), "prompt") : /** @type {any} */ (null);
+  });
   const [permission, setPermission] = useState(/** @type {"granted" | "denied" | "prompt" | "unavailable"} */ ("prompt"));
   const [attente, setAttente] = useState(false); // demande d'autorisation du système en cours (état « premier », POS-07)
   const [feuille, setFeuille] = useState(false);
@@ -112,13 +124,15 @@ function App() {
     try { const ms = Date.now(); setJournal(await modifier((e) => J.versionner(f(e, ms), ms))); setJournalErreur(""); setJournalDit(message); return true; }
     catch (e) { setJournalErreur(`Non enregistré. ${/** @type {Error} */ (e).message}`); setJournalDit(""); return false; }
   }, []);
+  // Calcul des notes (moteur.js), reçu avec la liste des spots : rien de ce qui en dépend n'existe sans lui (la liste `donnees` l'attend).
+  const [M, setM] = useState(/** @type {Moteur | null} */ (null));
   // Spots ajoutés par la personne (SPOT-06) : mêmes fiches, même moteur, même classement que les autres.
   const persos = journal?.spots ?? null, clePersos = JSON.stringify(persos ?? []);
   const donnees = useMemo(() => {
-    if (!catalogue) return null;
+    if (!catalogue || !M) return null;
     const connus = catalogue.spots.map((x) => x.spot);
-    return { ...catalogue, spots: [...catalogue.spots, ...(persos ?? []).map((s) => { const f = ficheDe(s, connus, catalogue.registre); return { spot: lireFiche(f), fiche: f, acces: null }; })] };
-  }, [catalogue, clePersos]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { ...catalogue, spots: [...catalogue.spots, ...(persos ?? []).map((s) => { const f = ficheDe(s, connus, catalogue.registre); return { spot: M.lireFiche(f), fiche: f, acces: null, perso: true }; })] };
+  }, [catalogue, clePersos, M]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { const f = () => setNav(lireAncre()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   // Thème du système, posé en attribut comme dans le prototype validé (les variables V6 suivent [data-theme]).
@@ -160,7 +174,7 @@ function App() {
   useEffect(() => {
     if (!avance) return undefined;
     const finir = () => setAvance((x) => x && { ...x, fini: true }), lire = (/** @type {string} */ u) => fetch(u).then((x) => (x.ok ? x.json() : Promise.reject(new Error(u)))), i = setTimeout(finir, 4000); // météo lente : la suite part quand même
-    Promise.all([lire(`fiches/${encodeURIComponent(avance.id)}.json`), lire("ports.json")]).then(([f, registre]) => setAvance((x) => x && { ...x, registre, spots: [{ spot: lireFiche(f), fiche: f, acces: accesDe(f) }] })).catch(finir);
+    Promise.all([lire(`fiches/${encodeURIComponent(avance.id)}.json`), lire("ports.json"), chargerMoteur()]).then(([f, registre, m]) => { setM(m); setAvance((x) => x && { ...x, registre, spots: [{ spot: m.lireFiche(f), fiche: f, acces: m.accesDe(f) }] }); }).catch(finir);
     return () => clearTimeout(i);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const deFiche = donnees ?? (avance?.spots.length && nav.page === "spot" && nav.arg === avance.id ? avance : null);
@@ -175,12 +189,35 @@ function App() {
   useEffect(() => {
     if (!besoin || lues.current) return;
     lues.current = true;
-    Promise.all([fetch("fiches.json").then((r) => r.text()).then((x) => lireTranches(x)), fetch("ports.json").then((r) => r.json()), fetch("sources.json").then((r) => r.json()).catch(() => null)]).then(async ([fiches, registre, sources]) => {
+    // Liste allégée (P11-PERF-POS) : les parties lues par le moteur ; la fiche complète vient à part (`completes`), jamais confondue avec elle.
+    // Sur Home, la photo du haut passe d'abord (1,2 s au plus) : la liste et le calcul des notes ne lui disputent pas le réseau au premier affichage (T-PERF-01, P11-PERF-POS).
+    (nav.page === "home" ? apresPhotoTete() : Promise.resolve(null)).then(() => Promise.all([fetch("fiches-moteur.json").then((r) => r.text()).then((x) => lireTranches(x)), fetch("ports.json").then((r) => r.json()), chargerMoteur()])).then(async ([fiches, registre, m]) => {
       const spots = /** @type {{ spot: any, fiche: any, acces: any }[]} */ ([]); // par tranches : l'écran répond pendant la lecture (T-PERF-04)
-      for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: lireFiche(f), fiche: f, acces: accesDe(f) }); }
-      setCatalogue({ spots, registre, sources });
+      for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: m.lireFiche(f), fiche: null, acces: m.accesDe(f) }); }
+      setM(m); setCatalogue({ spots, registre, sources: null }); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
     }).catch(() => { lues.current = false; setAnnonce("Fiches des spots indisponibles : recharge la page."); });
   }, [besoin]);
+
+  // Fiches complètes (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : celle d'un spot montré est lue seule (fiches/<id>.json) ; toutes, une fois
+  // la page au repos (copiées pour le hors-ligne), ou pour le Grammage. Sans réseau, la liste entière gardée par l'appareil prend le relais.
+  const [completes, setCompletes] = useState(/** @type {Record<string, any>} */ ({})), demandees = useRef(new Set()), toutesLues = useRef(false);
+  const lireToutes = useCallback(() => {
+    if (toutesLues.current) return; toutesLues.current = true;
+    fetch("fiches.json").then((r) => r.text()).then((x) => lireTranches(x)).then((l) => setCompletes((c) => ({ ...Object.fromEntries(l.map((f) => [f.id, f])), ...c }))).catch(() => { toutesLues.current = false; });
+  }, []);
+  const vouloirFiche = useCallback((/** @type {string | null | undefined} */ id) => {
+    if (!id || demandees.current.has(id)) return; demandees.current.add(id);
+    fetch(`fiches/${encodeURIComponent(id)}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((f) => setCompletes((c) => (c[id] ? c : { ...c, [id]: f }))).catch(() => { demandees.current.delete(id); lireToutes(); });
+  }, [lireToutes]);
+  useEffect(() => { if (repos) lireToutes(); }, [repos, lireToutes]);
+  // Textes des sources (fiche, terrain) : jamais cités par Home ; lus pour un autre écran, ou une fois la page au repos (P11-PERF-POS).
+  const [sourcesLues, setSourcesLues] = useState(/** @type {Record<string, { texte: string, url: string | null }> | null} */ (null)), sourcesDemandees = useRef(false);
+  useEffect(() => {
+    if (sourcesDemandees.current || (nav.page === "home" && !repos)) return;
+    sourcesDemandees.current = true; fetch("sources.json").then((r) => r.json()).then(setSourcesLues).catch(() => { sourcesDemandees.current = false; });
+  }, [nav.page, repos]);
+  /** Fiche complète d'un spot : lue à part, ou celle d'un spot ajouté par la personne ; null tant qu'elle n'est pas là. @param {string | null | undefined} id */
+  const ficheComplete = useCallback((id) => (!id ? null : completes[id] ?? donnees?.spots.find((x) => x.spot.id === id && x.perso)?.fiche ?? (avance?.id === id ? avance.spots[0]?.fiche : null) ?? null), [completes, donnees, avance]);
 
   // Connaissances sourcées (MET-05, MAP-09) : lues à l'ouverture de la Météo ou de la Carte seulement.
   useEffect(() => {
@@ -190,67 +227,73 @@ function App() {
 
   // Position → trajets estimés tout de suite, puis IGN ; météo des spots proches (≤ 90 min estimées).
   useEffect(() => {
-    if (!pos || !donnees) return;
+    if (!pos || !donnees || !M) return;
     const ctrl = new AbortController();
-    const est = trajetsEstimes(donnees.spots, pos);
+    const est = M.trajetsEstimes(donnees.spots, pos);
     setTrajets(est); setMeteo(null); essai.current = { at: Date.now(), reseau };
     const proches = donnees.spots.filter(({ spot }) => (est[spot.id]?.minutes ?? Infinity) <= CANDIDATS_MIN).map(({ spot }) => spot);
-    cache.current.pret.then(() => meteoDesSpots(proches, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current, signal: ctrl.signal })).then((m) => { if (!ctrl.signal.aborted) { essai.current = { at: quotaJusqua(m), reseau }; setMeteo(m); } });
+    cache.current.pret.then(() => M.meteoDesSpots(proches, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current, signal: ctrl.signal })).then((m) => { if (!ctrl.signal.aborted) { essai.current = { at: quotaJusqua(m), reseau }; setMeteo(m); } });
     setAnnonce(`Position : ${pos.label}. Liste mise à jour.`);
     return () => ctrl.abort();
-  }, [pos, donnees]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pos, donnees, M]); // eslint-disable-line react-hooks/exhaustive-deps
   // Temps de route IGN : à chaque position, et de nouveau au retour du réseau s'ils n'ont pas abouti (AC-P13-02, CT-08).
   // Seuls les itinéraires manquants sont redemandés : trois essais au plus par position et par retour du réseau, à 5 minutes d'écart.
-  const routes = useRef(/** @type {{ pos: any, donnees: any, ctrl: AbortController, at: number, reseau: number, essais: number, fini: boolean, restent: Set<string> | null } | null} */ (null));
+  const routes = useRef(/** @type {{ pos: any, donnees: any, ctrl: AbortController, at: number, reseau: number, essais: number, fini: boolean, restent: Set<string> | null, paquet: Record<string, any>, minuteur: any } | null} */ (null));
   useEffect(() => {
     const r = routes.current, meme = !!r && r.pos === pos && r.donnees === donnees;
     if (r && !meme) { r.ctrl.abort(); routes.current = null; }
-    if (!pos || !donnees || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
+    if (!pos || !donnees || !M || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
     if (meme) r.ctrl.abort();
-    const n = { pos, donnees, ctrl: new AbortController(), at: Date.now(), reseau, essais: meme && r.reseau === reseau ? r.essais + 1 : 1, fini: false, restent: meme ? r.restent : null }; routes.current = n;
-    trajetsIgn(n.restent ? donnees.spots.filter((x) => n.restent?.has(x.spot.id)) : donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: n.ctrl.signal, maintenantMs: Date.now(),
-      surTrajet: (id, t) => { if (!n.ctrl.signal.aborted) setTrajets((x) => ({ ...x, [id]: t })); } })
+    const n = { pos, donnees, ctrl: new AbortController(), at: Date.now(), reseau, essais: meme && r.reseau === reseau ? r.essais + 1 : 1, fini: false, restent: meme ? r.restent : null, paquet: /** @type {Record<string, any>} */ ({}), minuteur: /** @type {any} */ (0) }; routes.current = n; // `paquet` : temps reçus pas encore affichés, propres à cette demande
+    M.trajetsIgn(n.restent ? donnees.spots.filter((x) => n.restent?.has(x.spot.id)) : donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: n.ctrl.signal, maintenantMs: Date.now(),
+      // Réponses reçues à quelques millisecondes d'écart : regroupées, l'écran est refait une fois par paquet (T-PERF-04) ; aucune n'est perdue.
+      surTrajet: (id, t) => { if (n.ctrl.signal.aborted) return; n.paquet[id] = t; if (!n.minuteur) n.minuteur = setTimeout(() => { n.minuteur = 0; const l = n.paquet; n.paquet = {}; if (!n.ctrl.signal.aborted) startTransition(() => setTrajets((x) => ({ ...x, ...l }))); }, PAQUET_MS); } })
       .then((x) => { if (x.ok && !n.ctrl.signal.aborted) { n.restent = new Set(x.manquants); n.fini = n.restent.size === 0; } });
-  }, [pos, donnees, enLigne, maintenant, reseau]);
+  }, [pos, donnees, M, enLigne, maintenant, reseau]);
   useEffect(() => () => { routes.current?.ctrl.abort(); routes.current = null; }, []);
   // Météo relue dès qu'un spot n'en a pas ou que la sienne a plus d'une heure, et au retour du réseau (OFF-03, AC-P13-01, CT-07, CT-08) : l'écran
   // garde les valeurs d'avant, avec leur âge, jusqu'à la réponse. Un essai toutes les 5 minutes au plus ; quota atteint : une heure (06 § 3).
   useEffect(() => {
-    if (!meteo || !donnees || !enLigne) return;
+    if (!meteo || !donnees || !M || !enLigne) return;
     const ids = new Set(Object.keys(meteo.series)), perime = [...ids].some((id) => aRelire(meteo.infos[id], maintenant));
     if (!perime || (essai.current.reseau === reseau && Date.now() - essai.current.at < 5 * 6e4 - 5000)) return;
     essai.current = { at: Date.now(), reseau };
-    meteoDesSpots(donnees.spots.map((x) => x.spot).filter((sp) => ids.has(sp.id)), { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current, margeMs: 10 * 6e4 }).then((r) => {
+    M.meteoDesSpots(donnees.spots.map((x) => x.spot).filter((sp) => ids.has(sp.id)), { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current, margeMs: 10 * 6e4 }).then((r) => {
       essai.current = { at: quotaJusqua(r), reseau }; setMeteo((x) => fusionner(x, r)); setMaintenant(Date.now()); });
-  }, [meteo, donnees, enLigne, maintenant, reseau]);
+  }, [meteo, donnees, M, enLigne, maintenant, reseau]);
   // Fiche ouverte sans position (adresse partagée, page rechargée) : le spot est montré quand même, sans temps de route (01 § 3, CT-15).
   // Fiche d'un spot lointain, sans météo encore : elle est demandée à l'ouverture.
   const idLoin = pos && meteo && nav.page === "spot" && nav.arg && !(nav.arg in meteo.series) ? nav.arg : null;
   useEffect(() => {
-    const sp = idLoin && enLigne && donnees?.spots.find((x) => x.spot.id === idLoin)?.spot; if (!sp) return;
-    meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r)));
-  }, [idLoin, enLigne, donnees]);
+    const sp = idLoin && enLigne && donnees?.spots.find((x) => x.spot.id === idLoin)?.spot; if (!sp || !M) return;
+    M.meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r)));
+  }, [idLoin, enLigne, donnees, M]);
   const [seul, setSeul] = useState(/** @type {{ id: string, meteo: any } | null} */ (null)), idSeul = !pos && nav.page === "spot" ? nav.arg : null;
   const perimeSeul = seul && seul.id === idSeul && aRelire(seul.meteo.infos[seul.id], maintenant) ? Math.floor(maintenant / 3e5) : 0; // relue après une heure, puis toutes les 5 minutes (CT-07)
   useEffect(() => {
-    const sp = idSeul && deFiche?.spots.find((x) => x.spot.id === idSeul)?.spot; if (!sp) return undefined;
-    let fini = false; cache.current.pret.then(() => meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current })).then((m) => { if (!fini) { setSeul({ id: sp.id, meteo: m }); setAvance((x) => x && { ...x, fini: true }); } });
+    const sp = idSeul && deFiche?.spots.find((x) => x.spot.id === idSeul)?.spot; if (!sp || !M) return undefined;
+    let fini = false; cache.current.pret.then(() => M.meteoDesSpots([sp], { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current })).then((m) => { if (!fini) { setSeul({ id: sp.id, meteo: m }); setAvance((x) => x && { ...x, fini: true }); } });
     return () => { fini = true; };
-  }, [idSeul, deFiche, enLigne, perimeSeul]);
+  }, [idSeul, deFiche, M, enLigne, perimeSeul]);
 
   // Nom de la commune d'une position du téléphone ou d'une épingle (UX-V3 § 5, point 2) : change le libellé, jamais le calcul.
   const [commune, setCommune] = useState(/** @type {{ pos: any, nom: string } | null} */ (null));
-  const dernierNom = useRef(/** @type {{ cle: string, nom: string } | null} */ (null));
+  // Un nom déjà trouvé pour la même position arrondie à 100 m est repris sans redemander (position prise à l'ouverture, puis « Me géolocaliser »).
+  const nomsConnus = useRef(/** @type {Map<string, string>} */ (new Map()));
   useEffect(() => {
-    if (!pos || !enLigne || !sansNom(pos)) return undefined;
-    // Même point à 100 m près (position relue à l'ouverture, puis « Me géolocaliser ») : le nom déjà reçu sert, rien ne repart vers l'IGN.
-    const cle = cleCache(pos), connu = dernierNom.current;
-    if (connu && connu.cle === cle) { setCommune({ pos, nom: connu.nom }); garderPosition({ ...pos, label: nommerPosition(pos, connu.nom) }); return undefined; }
+    if (!pos || !sansNom(pos)) return undefined;
+    const k = `${pos.source}:${cleCache(pos)}`, connu = nomsConnus.current.get(k);
+    if (connu) { setCommune({ pos, nom: connu }); return undefined; }
+    if (!enLigne) return undefined;
     const ctrl = new AbortController();
-    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { dernierNom.current = { cle, nom }; setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
+    communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { nomsConnus.current.set(k, nom); setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
     return () => ctrl.abort();
   }, [pos, enLigne]);
-  const posVue = useMemo(() => (pos && commune?.pos === pos ? { ...pos, label: nommerPosition(pos, commune.nom), cle: pos.label } : pos), [pos, commune]);
+  // Nom déjà connu pour la même position arrondie : montré tout de suite, sans repasser par « Ma position » (aucun clignement).
+  const posVue = useMemo(() => {
+    const nom = pos && commune?.pos === pos ? commune.nom : pos && sansNom(pos) ? nomsConnus.current.get(`${pos.source}:${cleCache(pos)}`) : null;
+    return pos && nom ? { ...pos, label: nommerPosition(pos, nom), cle: pos.label } : pos;
+  }, [pos, commune]);
 
   // Vigilance Météo-France (PF-23) : relais lu au plus une fois par heure ; sans relais ou en échec, « non lue » partout.
   useEffect(() => {
@@ -263,26 +306,26 @@ function App() {
   // Carte dézoomée (Félix, 11 déc. 2026) : météo des spots de la vue qui n'en ont pas encore, 50 au plus par demande.
   const enCours = useRef(/** @type {Set<string>} */ (new Set()));
   const surVue = useCallback((/** @type {{ sud: number, nord: number, ouest: number, est: number }} */ b) => {
-    if (!donnees || !meteo || !navigator.onLine) return;
+    if (!donnees || !M || !meteo || !navigator.onLine) return;
     const manquants = donnees.spots.map((x) => x.spot).filter((sp) => sp.lat >= b.sud && sp.lat <= b.nord && sp.lon >= b.ouest && sp.lon <= b.est
       && !(sp.id in meteo.series) && !enCours.current.has(sp.id)).slice(0, 50);
     if (!manquants.length) return;
     for (const sp of manquants) enCours.current.add(sp.id);
-    meteoDesSpots(manquants, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => {
+    M.meteoDesSpots(manquants, { fetch: (u, i) => fetch(u, i), maintenantMs: Date.now(), cache: cache.current }).then((r) => {
       setMeteo((x) => fusionner(x, r));
     }).finally(() => { for (const sp of manquants) enCours.current.delete(sp.id); });
-  }, [donnees, meteo]);
+  }, [donnees, M, meteo]);
   // Spot que l'itinéraire IGN fait entrer à 1 h de route ou moins, au-delà de l'estimation : sa météo est demandée aussi, sinon Home le montrerait sans
   // son danger (SEC-01). Les réponses arrivent une à une : on attend qu'elles se posent ; un essai toutes les 5 minutes par spot.
   const entres = useRef(/** @type {Map<string, number>} */ (new Map()));
   useEffect(() => {
-    if (!donnees || !meteo || !enLigne) return undefined;
+    if (!donnees || !M || !meteo || !enLigne) return undefined;
     const l = donnees.spots.map((x) => x.spot).filter((sp) => (trajets[sp.id]?.minutes ?? Infinity) <= 60 && !(sp.id in meteo.series) && !enCours.current.has(sp.id) && Date.now() - (entres.current.get(sp.id) ?? 0) > 5 * 6e4).slice(0, 50);
     if (!l.length) return undefined;
     const i = setTimeout(() => { for (const sp of l) { enCours.current.add(sp.id); entres.current.set(sp.id, Date.now()); }
-      meteoDesSpots(l, { fetch: (u, o) => fetch(u, o), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r))).finally(() => { for (const sp of l) enCours.current.delete(sp.id); }); }, 1500);
+      M.meteoDesSpots(l, { fetch: (u, o) => fetch(u, o), maintenantMs: Date.now(), cache: cache.current }).then((r) => setMeteo((x) => fusionner(x, r))).finally(() => { for (const sp of l) enCours.current.delete(sp.id); }); }, 1500);
     return () => clearTimeout(i);
-  }, [donnees, meteo, trajets, enLigne]);
+  }, [donnees, M, meteo, trajets, enLigne]);
 
   // Adresse « #carte=<inconnu> » : corrigée dès que les fiches sont lues, même sans position (01 § 3, CT-51).
   useEffect(() => { if (nav.page === "carte" && nav.arg && donnees && !donnees.spots.some((x) => x.spot.id === nav.arg)) setChoisi(null); }, [nav, donnees]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -298,41 +341,59 @@ function App() {
   const [finie, setFinie] = useState(false); // plus aucun créneau aujourd'hui : Home montre ceux de demain
   const [marees, setMarees] = useState(/** @type {Record<string, boolean>} */ ({})), datesVoulues = pos && donnees ? (jour === "semaine" ? Array.from({ length: 7 }, (_, k) => jourPlus(aujourdhui, k)) : [jourPlus(aujourdhui, jour === "demain" ? 1 : 0), ...(finie ? [jourPlus(aujourdhui, 1)] : [])]).filter((d) => !marees[d]).join() : "";
   useEffect(() => {
-    if (!datesVoulues || !donnees) return undefined;
-    const R = donnees.registre, ports = [...new Set(donnees.spots.map((x) => portDe(x.spot, R)?.cle).filter(Boolean))], jours = datesVoulues.split(",");
-    const file = jours.flatMap((d) => [...ports.map((p) => () => { mareeDuPort(d, String(p), R); }), ...donnees.spots.map((x) => () => { creneauxGardes(x.spot, d, R); })]); // les créneaux ensuite : ils lisent ces marées
+    if (!datesVoulues || !donnees || !M) return undefined;
+    const R = donnees.registre, ports = [...new Set(donnees.spots.map((x) => M.portDe(x.spot, R)?.cle).filter(Boolean))], jours = datesVoulues.split(",");
+    const voisins = [...new Set(jours.flatMap((d) => [jourPlus(d, -1), d, jourPlus(d, 1)]))]; // la veille et le lendemain : un créneau passe minuit, l'étale voisine compte (creneaux.js)
+    const file = [...voisins.flatMap((d) => ports.map((p) => () => { M.mareeDuPort(d, String(p), R); })), ...jours.flatMap((d) => donnees.spots.map((x) => () => { M.creneauxGardes(x.spot, d, R); }))]; // les créneaux ensuite : ils lisent ces marées
     let i = 0, t = /** @type {any} */ (0);
     const tranche = () => { const fin = performance.now() + 12; while (i < file.length && performance.now() < fin) { file[i](); i++; } if (i < file.length) t = setTimeout(tranche, 0); else setMarees((m) => ({ ...m, ...Object.fromEntries(jours.map((d) => [d, true])) })); };
     t = setTimeout(tranche, 0); return () => clearTimeout(t);
-  }, [datesVoulues, donnees]);
+  }, [datesVoulues, donnees, M]);
   const decal = jour === "demain" ? 1 : jour === "semaine" && page !== "home" ? rang : 0; // jours entre aujourd'hui et le jour noté, le même de Home à la fiche (CT-04)
   const jourNote = jourPlus(aujourdhui, decal), quand = quandDe(jourNote, aujourdhui);
   // Home, aujourd'hui : seulement les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; la Carte, la Météo et la fiche gardent la journée entière.
   const depuisMs = page === "home" && decal === 0 ? maintenant : null;
-  const journee = useMemo(() => {
+  const entrees = useMemo(() => {
     if (!pos || !donnees || !meteo || !marees[jourNote]) return null;
-    return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourNote, joursAvant: decal, registre: donnees.registre, series: meteo.series,
-      trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand, ajustements, depuisMs });
+    return /** @type {Parameters<Moteur["journeeBord"]>[0]} */ ({ spots: donnees.spots.map((x) => x.spot), dateISO: jourNote, joursAvant: decal, registre: donnees.registre, series: meteo.series,
+      trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand, ajustements, depuisMs, garde: { vigilance } });
   }, [pos, donnees, meteo, trajets, maintenant, vigilance, decal, jourNote, quand, ajustements, marees, depuisMs]);
+  // Journée préparée par tranches de 12 ms, spot par spot, hors de l'affichage (T-PERF-04) : mêmes entrées, même moteur, même résultat. Pendant
+  // la préparation, l'écran garde la journée précédente du même jour (données reçues un peu plus tôt, jamais un autre jour) ; sans elle, « calcul ».
+  const [preparee, setPreparee] = useState(/** @type {{ e: Parameters<Moteur["journeeBord"]>[0], pos: any, j: ReturnType<Moteur["journeeBord"]> } | null} */ (null));
+  // Une seule préparation à la fois : des entrées nouvelles (un temps de route reçu) la font reprendre au début, sans l'abandonner ; les spots déjà
+  // évalués avec les mêmes entrées sont repris de la mémoire (evaluerSpot), seuls les autres sont recalculés.
+  const cible = useRef(/** @type {{ e: Parameters<Moteur["journeeBord"]>[0], pos: any } | null} */ (null)), prepEnCours = useRef(false);
+  // Erreur du moteur pendant la préparation : la journée est retirée et l'erreur rendue à la barrière (CT-112), jamais perdue dans un minuteur.
+  const [echecMoteur, setEchecMoteur] = useState(/** @type {{ e: unknown } | null} */ (null));
+  useEffect(() => {
+    cible.current = entrees ? { e: entrees, pos } : null;
+    if (!entrees || !M || prepEnCours.current) return;
+    prepEnCours.current = true;
+    M.preparerParTranches({ cible: () => cible.current, publier: (fait, j) => startTransition(() => setPreparee({ ...fait, j })), finir: () => { prepEnCours.current = false; },
+      echouer: (e) => { setPreparee(null); setEchecMoteur({ e }); } });
+  }, [entrees]); // eslint-disable-line react-hooks/exhaustive-deps -- `pos` va avec les entrées
+  // Pendant la préparation, l'ancienne journée ne reste que si la sécurité n'a pas pu changer (même vigilance, aucune prévision remplacée : CT-111).
+  const journee = M ? M.journeeAffichable(preparee, entrees, pos) : null;
   useEffect(() => { setFinie(journee?.finie === true); }, [journee]);
   // À la fin d'un créneau, Home est refaite tout de suite, sans attendre le rafraîchissement des 5 minutes.
   useEffect(() => { const d = (journee?.finSuivanteMs ?? Infinity) - Date.now(); if (!(d < 5 * 6e4)) return undefined; const id = setTimeout(() => setMaintenant(Date.now()), Math.max(500, d + 500)); return () => clearTimeout(id); }, [journee]);
   const jourSuivant = jourPlus(aujourdhui, 1), suite = useMemo(() => {
-    if (!journee?.finie || !pos || !donnees || !meteo || !marees[jourSuivant]) return null;
-    return journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourSuivant, joursAvant: 1, registre: donnees.registre, series: meteo.series,
-      trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand: "demain", ajustements });
-  }, [journee, pos, donnees, meteo, trajets, maintenant, vigilance, jourSuivant, ajustements, marees]);
+    if (!journee?.finie || !pos || !donnees || !M || !meteo || !marees[jourSuivant]) return null;
+    return M.journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: jourSuivant, joursAvant: 1, registre: donnees.registre, series: meteo.series,
+      trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand: "demain", ajustements, garde: { vigilance } });
+  }, [journee, pos, donnees, M, meteo, trajets, maintenant, vigilance, jourSuivant, ajustements, marees]);
   // « 7 jours » (C-04) : une journée par jour couvert par la prévision reçue ; au-delà, « prévision non disponible ».
   const semaine = useMemo(() => {
-    if (jour !== "semaine" || !pos || !donnees || !meteo || datesVoulues) return null;
+    if (jour !== "semaine" || !pos || !donnees || !M || !meteo || datesVoulues) return null;
     const fin = Math.max(0, ...Object.values(meteo.series).filter(Boolean).map((x) => x.t[x.t.length - 1] ?? 0)) * 1000;
     return Array.from({ length: 7 }, (_, k) => {
       const date = jourPlus(jourParis(maintenant), k);
       const couvert = fin >= Date.parse(`${date}T20:00:00Z`);
-      return { date, libelle: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : dateLongue(date), journee: couvert ? journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: date, joursAvant: k, registre: donnees.registre,
-        series: meteo.series, trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), ajustements, depuisMs: k === 0 ? maintenant : null }) : null };
+      return { date, libelle: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : dateLongue(date), journee: couvert ? M.journeeBord({ spots: donnees.spots.map((x) => x.spot), dateISO: date, joursAvant: k, registre: donnees.registre,
+        series: meteo.series, trajets, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), ajustements, depuisMs: k === 0 ? maintenant : null, garde: { vigilance } }) : null };
     });
-  }, [jour, pos, donnees, meteo, trajets, maintenant, vigilance, ajustements, datesVoulues]);
+  }, [jour, pos, donnees, M, meteo, trajets, maintenant, vigilance, ajustements, datesVoulues]);
 
   const infoMeteo = useMemo(() => {
     // Âges différents d'un spot à l'autre : le plus ancien est écrit, jamais le plus flatteur.
@@ -373,6 +434,9 @@ function App() {
     const n = ++lecture.current; // une lecture plus récente l'emporte : l'affinage d'une ancienne ne la remplace jamais
     lirePositionAppareil(navigator.geolocation, (p) => {
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
+      // Accordée à la demande de l'ouverture, même « une seule fois » : mode Automatique, redemandée à chaque ouverture (Félix, 29 déc. 2026, 11 h 03, CT-114).
+      // Sauf si « Manuelle » a été choisi pendant que la fenêtre du système était ouverte : ce choix reste (décision du 27 déc. ; relecture de CT-114).
+      if (ouverture === "ouverture" && lireModePosition() !== "manuel") setModePos("auto");
       setAttente(false); setPermission("granted"); if (P) setPos((x) => (seul && x ? x : P)); if (!seul) setFeuille(false);
     }, (p) => { // position plus précise reçue ensuite : remplace seulement une position du téléphone encore affichée
       const P = positionAppareil(p.coords, Date.now(), p.coords.accuracy > 1000 ? "Ma position (approximative)" : "Ma position");
@@ -380,8 +444,8 @@ function App() {
     }, (e) => { setAttente(false); setPermission(e.code === 1 ? "denied" : "unavailable"); if (!seul) setFeuille(true); });
   }, [setModePos]);
   // Position du téléphone à l'ouverture (AC-P14-01 ; 06 § 5 ; Félix, 26 et 27 déc. 2026) : mode manuel, jamais lue d'office ; autorisation
-  // déjà donnée, relue sans rien demander ; mode automatique choisi, demandée à chaque ouverture ; mode jamais choisi, demandée une seule
-  // fois sur l'appareil ; refusée, plus rien n'est demandé. Jamais stockée (POS-04) : seuls le mode et le fait de l'avoir demandée le sont.
+  // déjà donnée, relue sans rien demander ; mode automatique choisi, ou accordée à la demande de l'ouverture (même
+  // « une seule fois », CT-114), demandée à chaque ouverture ; mode jamais choisi et jamais accordée, demandée une seule fois sur l'appareil ; refusée, plus rien n'est demandé. Jamais stockée (POS-04) : seuls le mode et le fait de l'avoir demandée le sont.
   // Une position choisie à la main et gardée par l'onglet (retour du mode Offshore) reste celle-là.
   useEffect(() => {
     if (pos || !("geolocation" in navigator) || modePos === "manuel") return;
@@ -404,22 +468,22 @@ function App() {
   // Départ d'une sortie (P7) : la note affichée et les valeurs prévues de l'heure sont figées maintenant (JRN-06).
   const figer = useCallback((/** @type {string} */ spotId, /** @type {any} */ serie, /** @type {any} */ info, /** @type {number} */ ms, /** @type {"depart" | "archive"} */ origine) => {
     const spot = donnees?.spots.find((x) => x.spot.id === spotId)?.spot;
-    if (!spot || !donnees) return { instantane: null, prevues: null };
-    const jourS = jourHeure(ms).jour, j = journeeBord({ spots: [spot], dateISO: jourS, registre: donnees.registre, series: { [spotId]: serie }, trajets: { [spotId]: trajets[spotId] ?? null }, maintenantMs: ms, vigilanceDe: vigilanceFigee(vigilance, origine, ms), ajustements: origine === "depart" ? ajustements : {} });
+    if (!spot || !donnees || !M) return { instantane: null, prevues: null };
+    const jourS = M.jourHeure(ms).jour, j = M.journeeBord({ spots: [spot], dateISO: jourS, registre: donnees.registre, series: { [spotId]: serie }, trajets: { [spotId]: trajets[spotId] ?? null }, maintenantMs: ms, vigilanceDe: M.vigilanceFigee(vigilance, origine, ms), ajustements: origine === "depart" ? ajustements : {} });
     const v = [...j.top, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus][0], f = v?.retenu?.ev.favorabilite, nombre = v?.fav.niveau === "nombre";
     return { instantane: v ? { favorabiliteAffichee: v.fav.nombre, favorabiliteModele: nombre ? f?.valeur ?? null : null, publication: v.fav.niveau, confiance: v.confiance.nombre, versionModele: J.VERSION_MODELE, versionAjustement: v.ajustement?.applique ? journal?.versionsAjustement.filter((x) => x.spotId === spotId).length ?? null : null, creneau: v.retenu?.creneau ?? null, origine } : null,
-      prevues: prevuesAu({ serie, info, maree: mareeDuJour({ spot, registre: donnees.registre, jour: jourS, creneaux: [] }), ms }) };
-  }, [donnees, trajets, vigilance, ajustements, journal]);
+      prevues: M.prevuesAu({ serie, info, maree: M.mareeDuJour({ spot, registre: donnees.registre, jour: jourS, creneaux: [] }), ms }) };
+  }, [donnees, M, trajets, vigilance, ajustements, journal]);
   const demarrerSortie = useCallback((/** @type {string | null} */ spotId) => {
     const ms = Date.now(), x = spotId ? figer(spotId, meteo?.series?.[spotId] ?? null, meteo?.infos?.[spotId] ?? null, ms, "depart") : { instantane: null, prevues: null };
     agir((e, t) => J.demarrer(e, { spotId, zone: donnees?.spots.find((q) => q.spot.id === spotId)?.spot.nom ?? "Autre endroit", ...x }, t), "Sortie démarrée, enregistrée sur cet appareil.").then((ok) => { if (ok) location.hash = "journal"; });
   }, [figer, meteo, agir, donnees]);
   const sortiePassee = useCallback(async (/** @type {string} */ spotId, /** @type {number} */ ms) => {
-    const spot = donnees?.spots.find((x) => x.spot.id === spotId)?.spot; if (!spot || !navigator.onLine) return null;
-    const r = await lireArchive(spot, jourHeure(ms).jour, { fetch: (u, i) => fetch(u, i) }).catch(() => null); if (!r) return null;
-    const serie = serieOpenMeteo({ principal: r.principal ?? {}, second: r.second, marine: r.marine, poste: { lat: spot.lat, lon: spot.lon }, recupereLe: ms });
+    const spot = donnees?.spots.find((x) => x.spot.id === spotId)?.spot; if (!spot || !M || !navigator.onLine) return null;
+    const r = await lireArchive(spot, M.jourHeure(ms).jour, { fetch: (u, i) => fetch(u, i) }).catch(() => null); if (!r) return null;
+    const serie = M.serieOpenMeteo({ principal: r.principal ?? {}, second: r.second, marine: r.marine, poste: { lat: spot.lat, lon: spot.lon }, recupereLe: ms });
     return figer(spotId, serie, { source: r.source, recupereLe: ms }, ms, "archive");
-  }, [donnees, figer]);
+  }, [donnees, M, figer]);
 
   // Changement de jour annoncé (T-ACC-06), une fois la journée recalculée.
   const jourDit = useRef(jour);
@@ -430,43 +494,52 @@ function App() {
   const majA = useMemo(() => A.heure(Date.now()), [journee]); // eslint-disable-line react-hooks/exhaustive-deps
   const posEtat = etatPosition({ position: posVue, permission, premierLancement: attente && !pos, maintenantMs: maintenant, enLigne, aucunSpot: !!journee && journee.top.length + journee.aVerifier.length + journee.documentes.length + journee.termines.length === 0 });
   const journeeSeule = useMemo(() => {
-    const sp = seul && seul.id === idSeul ? deFiche?.spots.find((x) => x.spot.id === seul.id)?.spot : null; if (!sp || !deFiche || !seul) return null;
-    return journeeBord({ spots: [sp], dateISO: jourNote, joursAvant: decal, registre: deFiche.registre, series: seul.meteo.series, trajets: {}, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand, ajustements });
-  }, [seul, idSeul, deFiche, jourNote, decal, maintenant, vigilance, quand, ajustements]);
+    const sp = seul && seul.id === idSeul ? deFiche?.spots.find((x) => x.spot.id === seul.id)?.spot : null; if (!sp || !deFiche || !seul || !M) return null;
+    return M.journeeBord({ spots: [sp], dateISO: jourNote, joursAvant: decal, registre: deFiche.registre, series: seul.meteo.series, trajets: {}, maintenantMs: maintenant, vigilanceDe: (spot, c) => vigilanceCreneau(vigilance, spot, maintenant, c), quand, ajustements });
+  }, [seul, idSeul, deFiche, M, jourNote, decal, maintenant, vigilance, quand, ajustements]);
   const tous = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes, ...journee.exclus] : [];
   const vue = nav.page === "spot" ? (journee ? tous : journeeSeule ? [...journeeSeule.aVerifier, ...journeeSeule.nonRecommandes, ...journeeSeule.exclus, ...journeeSeule.top] : []).find((v) => v.id === nav.arg) ?? null : null;
   const inconnuSpot = nav.page === "spot" && !!donnees && !donnees.spots.some((x) => x.spot.id === nav.arg);
   const meteoVue = journee ? meteo : seul && seul.id === idSeul ? seul.meteo : null;
-  const fiche = nav.page === "spot" ? deFiche?.spots.find((x) => x.spot.id === nav.arg)?.fiche : null;
+  const fiche = nav.page === "spot" ? ficheComplete(nav.arg) : null;
+  // Écrans qui montrent une fiche : celle-ci est demandée (spot, comparaison, spot choisi sur la Carte) ; le Grammage les lit toutes.
+  const aComparer = page === "comparer" ? String(nav.arg ?? "").split(",") : [];
+  useEffect(() => { if (page === "spot") vouloirFiche(nav.arg); else if (page === "carte") vouloirFiche(choisi); else if (page === "grammage") lireToutes(); for (const id of aComparer) vouloirFiche(id); }, [page, nav.arg, choisi, aComparer.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   // Alternatives (02 § 6) : les deux premiers spots vérifiés autres que celui-ci, sinon les deux mieux notés à vérifier.
   const alternatives = vue && journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier].filter((x) => x.id !== vue.id).slice(0, 2) : [];
 
   const champ = <Champ pos={posVue} ouvrirPosition={() => setFeuille(true)} />;
+  // Météo : l'élément est gardé tant que rien de ce qu'il lit ne change ; un temps de route reçu (la journée affichée restant celle préparée) ne la fait
+  // pas refaire (T-PERF-04). Liste complète de ce qu'il lit : ci-dessous.
+  const ecranMeteo = useMemo(() => (page !== "meteo" ? null : <Meteo journee={journee} meteo={meteo} pos={pos} enLigne={enLigne} maintenant={maintenant} jour={jour} setJour={setJour} rang={rang} setRang={setRang} heure={heure} setHeure={setHeure}
+    aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={<Champ pos={posVue} ouvrirPosition={() => setFeuille(true)} />} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant, jourNote)} vigilance={vigilance} />),
+    [page, journee, meteo, pos, enLigne, maintenant, jour, rang, heure, aller, cibleDe, posVue, surVue, donnees, connaissances, vigilance, jourNote]); // eslint-disable-line react-hooks/exhaustive-deps -- les autres sont des fonctions d'état, stables
   // Lieux proposés au Journal : les spots proches dans l'ordre du classement, puis les autres par nom.
   const proposes = tous.filter((v) => v.groupe !== "exclu"), dedans = new Set(proposes.map((v) => v.id));
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
   const nommer = (/** @type {string} */ nom) => { if (nom) setReglage("pecheur", nom); agir((e) => signer(e, nom), nom ? "Nom enregistré." : ""); };
   let corps;
-  if (page === "spot") corps = <Fiche v={vue} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={deFiche?.sources ?? null} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={fiche ? vue : null} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={sourcesLues} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "comparer") {
     const [ia, ib] = String(nav.arg ?? "").split(",");
     const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];
-    corps = <Comparaison quand={quand} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={(/** @type {string} */ id) => donnees?.spots.find((x) => x.spot.id === id)?.fiche ?? null} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
+    // Réglementation et accès lus dans les fiches complètes : rien n'est montré avant elles (jamais « inconnue » le temps du chargement).
+    corps = ![ia, ib].filter(Boolean).every((id) => ficheComplete(id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de la comparaison…</p><div className="skel" style={{ height: 320 }} /></div> : <Comparaison quand={quand} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={ficheComplete} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
       choisirAutre={(id) => history.replaceState(null, "", `#comparer=${encodeURIComponent(`${ia},${id}`)}`) || setNav(lireAncre())} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   }
-  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} sourceNotes={infoMeteo} vise={nav.arg} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && <Terrain6 v={v} fiche={donnees?.spots.find((x) => x.spot.id === v.id)?.fiche} K={connaissances} sources={donnees?.sources ?? null} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
-  else if (page === "meteo") corps = <Meteo journee={journee} meteo={meteo} pos={pos} enLigne={enLigne} maintenant={maintenant} jour={jour} setJour={setJour} rang={rang} setRang={setRang} heure={heure} setHeure={setHeure}
-    aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} spots={donnees?.spots ?? []} registre={donnees?.registre ?? null} connaissances={connaissances} vigilancePour={(/** @type {any} */ v) => vigilanceDe(vigilance, v, maintenant, jourNote)} />;
+  else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} sourceNotes={infoMeteo} vise={nav.arg} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && ficheComplete(v.id) && <Terrain6 v={v} fiche={ficheComplete(v.id)} K={connaissances} sources={sourcesLues} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
+  else if (page === "meteo") corps = ecranMeteo;
   else if (page === "journal") corps = <Journal etat={journal} erreur={journalErreur} dit={journalDit} agir={agir} spots={lieux} demarrer={demarrerSortie} passee={sortiePassee} enLigne={enLigne} nommer={nommer} reprises={reprise.reprises} illisibles={reprise.illisibles} ecartees={reprise.ecartees} recharger={rechargerJournal} />;
   else if (page === "ajouter") corps = <AjoutSpot pos={pos} enLigne={enLigne} garder={(/** @type {any} */ s) => agir((e) => ({ ...e, spots: [...e.spots, s] }), "").then((ok) => { if (ok) { setAnnonce(`${s.nom} : spot enregistré sur cet appareil.`); location.hash = pos ? `carte=${encodeURIComponent(s.id)}` : "profil"; } return ok; })} retour={() => (history.length > 1 ? history.back() : aller("profil", null))} />;
-  else if (page === "grammage") corps = <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.fiche]))} />;
+  else if (page === "grammage") corps = (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []).some((v) => !ficheComplete(v.id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement du grammage…</p><div className="skel" style={{ height: 320 }} /></div> : <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, ficheComplete(x.spot.id)]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
   else corps = <Home etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
 
+  if (echecMoteur) throw echecMoteur.e; // barrière d'erreur de l'application (CT-112)
   return (
-    <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
+    <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
       {horsLigne}
       {page !== "home" && <EnTete brandSrc={brandSrc} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
@@ -479,4 +552,5 @@ function App() {
 }
 
 const el = document.getElementById("app");
+garderPhotoCoquille(el); // CT-109 : la photo du haut de la coquille n'est jamais redemandée
 if (el) createRoot(el).render(<Barriere cle="app" revenir={() => { history.replaceState(null, "", "#home"); location.reload(); }}><App /></Barriere>);

@@ -8,6 +8,7 @@
 // (src/app/v3/journee.js) : même texte, même couleur, même statut (REC-07). Aucune couche de terrain sans données
 // réelles (MAP-09) : le bouton « Couches » le dit. Hors ligne : « carte indisponible hors ligne », aucune tuile demandée.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import L from "leaflet";
 import { TIERS } from "../../design/v3/tokens.js";
 import { km } from "../../core/routage/routage.js";
@@ -180,10 +181,15 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     cacheBas.current = cb; boite.current?.parentElement?.style.setProperty("--cache-bas", `${cb}px`);
   };
   const haut = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const TOP = Math.max(TOP_MIN, haut.current ? haut.current.offsetTop + haut.current.offsetHeight + 8 : TOP_MIN);
-  // L'en-tête change de hauteur dans ce rendu (alerte de vent fort, bandeau) : TOP a été lu avant ; un second rendu, avant l'affichage, le relit. Sans
-  // cela, un groupe en danger restait jusqu'à une seconde sous l'alerte, le temps que la carte se recadre (CT-87).
-  useLayoutEffect(() => { const t = Math.max(TOP_MIN, haut.current ? haut.current.offsetTop + haut.current.offsetHeight + 8 : TOP_MIN); if (t !== TOP) setTic((x) => x + 1); });
+  // L'en-tête change de hauteur (alerte de vent fort, bandeau) : sa nouvelle hauteur est lue par un ResizeObserver, après la mise en page et avant
+  // l'affichage, et la carte est rendue de nouveau tout de suite (flushSync) : jamais une image où un groupe en danger reste sous l'alerte (CT-87).
+  // Aucune mise en page forcée à chaque rendu (T-PERF-04 : 60 ms sur un téléphone moyen à l'arrivée des pastilles).
+  const [TOP, setTOP] = useState(TOP_MIN);
+  useLayoutEffect(() => {
+    const e = haut.current; if (!e) return undefined;
+    const ro = new ResizeObserver(() => { const t = Math.max(TOP_MIN, e.offsetTop + e.offsetHeight + 8); flushSync(() => setTOP(t)); });
+    ro.observe(e); return () => ro.disconnect();
+  }, []);
   const [filtre, setFiltre] = useState("tous");
   const [deplie, setDeplie] = useState(/** @type {string | null} */ (null));
   const [message, setMessage] = useState(""), [voix, setVoix] = useState(""); // `voix` : dit aux lecteurs d'écran seulement
@@ -295,6 +301,14 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (tops.current === place) return; const premier = !tops.current; tops.current = place;
     if (!premier && carte.current && cadre.current && zoomCadre.current?.auto && !choisi && !deplie) cadrer();
   }, [place, cadrer, choisi, deplie]);
+  // Spots arrivés après le cadrage de départ (journée préparée par tranches, temps de route reçus ensuite) : tant que la personne n'a pas touché à la
+  // vue, elle se recadre sur tous, pour que « Tous » compte au départ chaque spot à 1 h de route ou moins (CT-120 ; CT-28).
+  const ids = useMemo(() => cadres.map((v) => v.id).sort().join(","), [cadres]), idsVus = useRef("");
+  useEffect(() => {
+    // Journée en cours de calcul (CT-111 : retirée à chaque nouveau calcul) : rien n'est recadré ni retenu ; la vue reste celle d'avant (relecture).
+    if (!journee || !ids || idsVus.current === ids) return; const avant = idsVus.current; idsVus.current = ids;
+    if (avant && carte.current && cadre.current && zoomCadre.current?.auto && !choisi && !deplie) cadrer();
+  }, [ids, cadrer, choisi, deplie, journee]);
   useEffect(() => { const mm = carte.current; if (!mm) return undefined; const f = () => { if (zoomCadre.current && !cadrant.current) zoomCadre.current.auto = false; }; mm.on("dragstart zoomstart keydown", f); return () => { mm.off("dragstart zoomstart keydown", f); }; }, []);
   // Cadrage gardé d'un onglet à l'autre, au rechargement et au retour du mode Offshore (01 § 3).
   useEffect(() => {
@@ -357,14 +371,23 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
     if (!choisi) posees.current = "";
     if (!pChoisi || !m) return;
     const cle = `${choisi}:${z}:${posee}`; if (posees.current === cle) return; posees.current = cle;
+    // Pastille amenée à la main contre la barre d'onglets, ou son nom posé dessous (P11-R1, P11-R2) : touchée, elle remonte au-dessus de la source du pied
+    // et de la barre, en entier, nom compris ; la carte glisse juste ce qu'il faut. Mesure faite une fois par choix, jamais à chaque rendu.
+    const cadreC = boite.current?.parentElement, anneau = cadreC?.querySelector(`.ring[data-spot="${CSS.escape(choisi ?? "")}"]`), boiteR = boite.current?.getBoundingClientRect();
+    let coupe = 0;
+    if (anneau && boiteR) { const r = anneau.getBoundingClientRect(), nm = anneau.querySelector(".nm")?.getBoundingClientRect(), pied = cadreC?.querySelector(".attrib")?.getBoundingClientRect().height ?? 24;
+      // Jamais plus haut que sous l'en-tête : sur un écran bas (paysage, texte agrandi), la pastille ne passe pas d'un bord à l'autre (CT-92).
+      coupe = Math.max(0, Math.min(Math.ceil(Math.max(r.bottom, nm?.bottom ?? 0) - boiteR.top - (H(taille.h) - pied - 6)), Math.floor(r.top - boiteR.top - TOP))); }
     // Bulle de la Carte : sans place d'un côté ni de l'autre, la carte glisse ; la bulle ne couvre jamais le spot choisi (C-25, CT-46).
     if (!meteo && pChoisi && m && !grandTexte()) {
-      const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x; if (x <= aDroite || x - 30 - BW >= 12) return;
+      const aDroite = taille.w - 12 - 30 - BW, x = pChoisi.x;
+      if (x <= aDroite || x - 30 - BW >= 12) { if (coupe) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([0, coupe], { animate: false }); } return; }
       if (zoomCadre.current) zoomCadre.current.auto = false;
-      const dx = Math.ceil(x - aDroite) + 1, dy = aDroite < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0; m.panBy([dx, dy], { animate: false }); return;
+      const dx = Math.ceil(x - aDroite) + 1, dy = Math.max(coupe, aDroite < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0); m.panBy([dx, dy], { animate: false }); return;
     }
+    if (!meteo && coupe && m) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([0, coupe], { animate: false }); return; }
     if (!meteo || !pChoisi || !m) return;
-    const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0;
+    const dx = Math.max(0, pChoisi.x - (taille.w - PW - 44)), dy = Math.max(coupe, pChoisi.x - dx < 200 ? Math.max(0, pChoisi.y - (taille.h - basLegende - 40)) : 0);
     if (dx || dy) { if (zoomCadre.current) zoomCadre.current.auto = false; m.panBy([dx, dy], { animate: false }); }
   }, [choisi, !!pChoisi, z, posee]); // eslint-disable-line react-hooks/exhaustive-deps
   // Adresse « #carte=<spot> » (« Sur la carte ») : la carte se cadre sur le spot, et son groupe se déplie s'il n'est pas seul ; un
@@ -418,6 +441,8 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const [sousPanneau, setSousPanneau] = useState(/** @type {string[]} */ ([]));
   useLayoutEffect(() => {
     const cadreC = boite.current?.parentElement; if (!cadreC) return;
+    // Rien d'ouvert (ni bulle, ni panneau, ni liste d'un groupe) : rien n'est couvert ; aucune mesure, donc aucune mise en page forcée (T-PERF-04).
+    if (!vChoisi && !gDeplie) { for (const e of cadreC.querySelectorAll("[data-sous-bulle]")) e.removeAttribute("data-sous-bulle"); if (sousPanneau.length) setSousPanneau([]); return; }
     // Place de la bulle ou du panneau sans leur animation d'entrée (glissement, CT-78) : celle où ils se posent.
     const c = cadreC.getBoundingClientRect(), pose = (/** @type {HTMLElement | null} */ x) => (x ? /** @type {DOMRect} */ (/** @type {unknown} */ ({ left: c.left + x.offsetLeft, top: c.top + x.offsetTop, right: c.left + x.offsetLeft + x.offsetWidth, bottom: c.top + x.offsetTop + x.offsetHeight, width: x.offsetWidth })) : undefined);
     const b = pose(cadreC.querySelector(".pop6")); // bulle ou liste d'un groupe (CT-71)
@@ -511,6 +536,9 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
           {/* Météo : le bandeau et l'attribution le disent déjà ; un message de plus ne laissait aucune place aux spots à 320 px (CT-37). */}
           {!enLigne && !meteo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Carte indisponible hors ligne : les spots restent dans la liste de Home.</p>}
           {enLigne && fondKo && <p className="rule6 hors-ligne" role="status"><Icon name="offline" size={16} /> Fond de carte indisponible pour l'instant : les spots et leurs notes restent justes. Déplace la carte pour réessayer.</p>}
+          {/* Nouveau calcul où seule l'heure avance (Félix, 29 déc. 2026, 15 h 10) : la mention en tête, sous les filtres, jamais dans la source du pied, qu'elle
+              faisait passer sur deux lignes jusque sur la légende et la barre (fin de phase 11) ; Carte et Météo. */}
+          {journee?.miseAJour && <p className="maj-pill-v3" role="status">Mise à jour…</p>}
           {jourDit && <p className="rule6 jour6" role="status">{jourDit}</p>}
           {filtre !== "tous" && <p className="rule6" role="status">{REGLE[filtre]}</p>}
           {filtre === "mine" && <p className="rule6 empty">{vues.some((v) => estPerso(v.id)) ? "" : "Aucun spot ajouté sur cet appareil pour l'instant. "}<a href="#ajouter">Ajouter un spot</a></p>}

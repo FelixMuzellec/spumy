@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
-import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger } from "./journee.js";
+import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger } from "./journee-vue.js";
 import { Icon } from "./icones.jsx";
 
 // ——— Home ———
@@ -199,7 +199,9 @@ function Suite({ suite, images, aller, setJour }) {
 }
 
 export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
-  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: pos?.cle ?? pos?.label ?? "" })?.id ?? null, [pos?.cle ?? pos?.label]);
+  // Photo du haut stable (Félix, 28 déc. 2026, 21 h 28, P11-PERF-POS) : celle de la coquille, lue d'avance par la page (avant.js) ; elle ne change plus
+  // avec la position, qui arrive désormais dès l'ouverture : aucune seconde grande photo à télécharger (T-PERF-01, T-PERF-05).
+  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: "" })?.id ?? null, []);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
   const quand = jour === "demain" ? "demain" : "aujourd'hui";
@@ -221,6 +223,8 @@ export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, sem
       {top}
       <section className="heroc6" aria-label="Synthèse du jour">
         {hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
+        {/* Journée gardée pendant son nouveau calcul, seule l'heure ayant avancé (Félix, 29 déc. 2026, 15 h 10) : grisée, « Mise à jour… » sur la photo. */}
+        {j?.miseAJour && <span className="maj-pill-v3" role="status">Mise à jour…</span>}
         <div className="heroc6-in">
           <h1 aria-live="polite">{chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
           {j?.finie && suite && jour !== "semaine" && <Prochain suite={suite} />}

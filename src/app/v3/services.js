@@ -3,10 +3,13 @@
 // Aucun stockage de la position précise (PRV-01) : seule la position arrondie à 100 m part vers l'IGN.
 import { serieOpenMeteo } from "../../bord/v3/index.js";
 import { lireMeteo } from "../../core/meteo/openmeteo.js";
-import { cleCache } from "../../core/position/position.js";
 import * as IGN from "../../core/routage/ign.js";
 import * as valider from "../../core/ign/reponses.js";
 import { TRAJET_MAX_MIN, cible, estimationMin, trajet, traversee, triIsochrone } from "../../core/routage/routage.js";
+import { arrondi } from "./commune.js";
+
+// Nom de la commune (commune.js, sans le moteur : demandé dès la position, sur Home aussi) : repris tel quel.
+export { communeDe } from "./commune.js";
 
 /** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
 /** @typedef {import("./journee.js").Trajet} Trajet */
@@ -19,8 +22,6 @@ export function accesDe(fiche) {
   return typeof lat === "number" && typeof lon === "number" ? { lat, lon } : null;
 }
 
-/** Position arrondie (clé de cache, PRV-01) en point IGN. @param {Depart} d */
-const arrondi = (d) => { const [lat, lon] = cleCache(d).split(",").map(Number); return { lat, lon }; };
 
 /**
  * Trajets estimés tout de suite (« ~N min, estimation »), pour un premier affichage sans attendre le réseau.
@@ -67,7 +68,10 @@ export async function meteoDesSpots(spots, o) {
   const infos = {};
   /** Affichage seulement (air, pression, pluie), hors du moteur. @type {Record<string, { t: number[], air: (number | null)[], pression: (number | null)[], pluie: (number | null)[] } | null>} */
   const details = {};
+  let fin = Date.now() + 12;
   for (const s of spots) {
+    // Par tranches de 12 ms : l'écran répond pendant la mise en forme des séries (T-PERF-04). Même résultat.
+    if (Date.now() > fin) { await new Promise((ok) => setTimeout(ok, 0)); fin = Date.now() + 12; }
     const m = r.parId[s.id];
     series[s.id] = m ? serieOpenMeteo({ principal: m.principal ?? {}, second: m.second, marine: m.marine, poste: { lat: s.lat, lon: s.lon }, recupereLe: m.recupereLe, marineLe: m.marineLe }) : null;
     const h = m?.principal?.hourly, q = m?.second?.hourly; // ECMWF prend le relais, heure par heure, là où AROME s'arrête
@@ -86,9 +90,3 @@ export async function chercherLieu(texte, o) {
   return v.ok ? { ok: true, lieux: v.value } : { ok: false, lieux: [], erreur: v.error };
 }
 
-/** Nom de la commune d'une position (UX-V3 § 5, point 2), d'après sa position arrondie à 100 m ; null si le service ne répond pas. @param {Depart} p @param {{ fetch: IGN.Fetch, signal?: AbortSignal }} o @returns {Promise<string | null>} */
-export async function communeDe(p, o) {
-  const r = await IGN.appeler(IGN.url.commune(arrondi(p)), { ...o, delaiMs: IGN.DELAIS_MS.geocodage });
-  const v = r.ok ? valider.commune(r.value) : null;
-  return v?.ok ? v.value : null;
-}

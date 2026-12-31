@@ -57,7 +57,8 @@ a.modecard6 { color: inherit; text-decoration: none; }                          
 [data-soleil] .modecard6 span { font-size: 16px; }
 .carte-v3 .ring .more6, .carte-v3 .ring .badge-warn { pointer-events: none; }   /* décor : le toucher va à la pastille dessous */
 [data-soleil] .tag { color: var(--text-primary); }
-.heroc6 > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* photo en <picture> (AVIF, T-PERF-07) */
+.reprise-v3 { display: contents; }   /* photo de la coquille gardée (CT-109) */
+.heroc6 > picture > img, .heroc6 > .reprise-v3 > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* photo en <picture> (AVIF, T-PERF-07) */
 .champ-v3 { display: grid; gap: var(--sp-1); border: 0; padding: 0; margin: var(--sp-2) 0 0; }
 /* Grammage : le libellé et le groupe ne sont pas des cadres ; seul le champ en est un, au style des autres champs (contrôle n° 5, CT-103). */
 .champ-v3 :is(input, select) { min-height: 48px; font: inherit; padding: 0 var(--sp-2); border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-raised, var(--surface-sunken)); color: var(--text-primary); }
@@ -237,7 +238,8 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
 .danger-venir .nowrap { white-space: nowrap; }
 .heroc6 .danger-venir { text-shadow: none; text-align: left; font: 500 14px/1.35 var(--font-text); padding: 8px 10px; margin: 2px 0 0; } .rc-body .danger-venir { font-size: 14px; padding: 8px 10px; }   /* créneaux non recommandés à venir du spot (CT-59) */
 @media (max-width: 1023px) and (max-height: 700px) {
-  .htop6.connu { gap: 10px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+  .htop6.connu { gap: 10px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; }
+  .htop6.connu > .modes6 ~ * { margin-top: -2px; }   /* 8 px sous les modes ; au-dessus, rien ne bouge : la barre du haut ne couvre jamais leurs 48 px (AC-UX-03) */
   .htop6.connu .hbrand6 { margin-bottom: 0; }
   .htop6.connu .modes6 { gap: 10px; }
   .htop6.connu .modecard6 { flex-direction: row; justify-content: center; gap: 8px; min-height: 48px; padding: 4px 8px; }
@@ -245,7 +247,12 @@ a.card.lrow { display: flex; flex-direction: row; align-items: center; justify-c
   .htop6.connu .modecard6 span { display: none; }
   .htop6.connu ~ .heroc6 .heroc6-in { padding-top: 40px; }
   .htop6.connu ~ .heroc6 h1 { font-size: 22px; margin-bottom: 0; }
+  /* Danger du n° 1 au premier écran même avec cinq créneaux « non recommandé » (CT-59, 320 × 568 : il finissait à 1 px de la barre d'onglets le
+     30 déc. 2026) : marges resserrées, aucun texte ni aucune taille de police changés. */
+  .htop6.connu ~ .heroc6 .heroc6-in { padding-left: 10px; padding-right: 10px; }
+  .htop6.connu ~ .heroc6 .danger-venir { padding: 8px; }
 }
+@media (max-width: 1023px) and (max-height: 600px) { .htop6.connu ~ .heroc6 h1 { font-size: 20px; } }   /* écran très bas (320 × 568) : titre à 20 px, le danger du n° 1 garde sa marge au premier écran (CT-59) */
 .rc-raison { display: block; }
 .rc-act { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-2); margin-top: var(--sp-2); padding: 6px 0; }
 .rc-act .btn { text-decoration: none; }
@@ -396,3 +403,11 @@ li.lrow .btn.small { min-width: 48px; }
 /* Couche de vent (Félix, 27 déc. 2026, fluidité des cartes) : nappe déjà floutée dans sa toile, aucun flou refait à chaque image ; le flou de
    la feuille de styles ne sert qu'au navigateur qui ne sait pas flouter une toile. */
 .wind-field:not(.flou-css) { filter: none; }
+
+/* Journée en mise à jour (Félix, 29 déc. 2026, 15 h 10) : liste, fiches courtes et pastilles grisées ; « Mise à jour… » sur la photo de Home (coin opposé à
+   « Illustration ») et en tête de la source au pied de la Carte et de la Météo : jamais sur la marque, le slogan, les alertes ni les boutons (relecture). */
+.app[data-mise-a-jour] :is(.cards2, .list, .mk6) { opacity: .55; transition: opacity .2s; }
+.heroc6 > .maj-pill-v3 { position: absolute; z-index: 1; top: 12px; right: 12px; padding: 4px 9px; border-radius: 7px; background: #101a2699; color: #f2eee6; font: 600 0.875rem/1.2 var(--font-text); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mapwrap6 .top6 > .maj-pill-v3 { pointer-events: none; }   /* le toucher passe aux pastilles de spots dessous (relecture séparée) */
+.top6 > .maj-pill-v3 { position: absolute; top: calc(100% + 6px); left: max(16px, env(safe-area-inset-left, 0px)); margin: 0; padding: 4px 10px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink); font: 600 0.875rem/1.3 var(--font-text); }   /* Carte et Météo : sous l'en-tête, hors de son flux (sa hauteur, que la carte lit, ne bouge pas ; fin de phase 11) */
+[data-soleil] :is(.heroc6, .top6) > .maj-pill-v3 { font-size: max(16px, 1em); }   /* plein soleil : 16 px au moins (AC-UX-11 ; relecture séparée) */

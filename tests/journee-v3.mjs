@@ -10,9 +10,10 @@ import { fileURLToPath } from "node:url";
 import { lireFiche, serieOpenMeteo } from "../src/bord/v3/index.js";
 import { trajet as trajetDe } from "../src/core/routage/routage.js";
 import * as A from "../src/app/presentation/index.js";
-import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeBord, phrase, ligneDangerGroupe, prochainCreneau, raisonRang, vigilanceFigee } from "../src/app/v3/journee.js";
+import { bande24h, cartesHome, compteurs, heuresCouvertes, heuresDuCreneau, journeeAffichable, journeeBord, phrase, preparerParTranches, ligneDangerGroupe, prochainCreneau, raisonRang, vigilanceFigee } from "../src/app/v3/journee.js";
 import { raisonAVerifier } from "../src/app/presentation/index.js";
 import { debutCreneau } from "../src/app/v3/fiche-donnees.js";
+import { lieuxDuVent } from "../src/app/v3/meteo-donnees.js";
 import { jourParis, jourPlus, quandDe } from "../src/app/v3/jours.js";
 import { entreesFiche } from "../src/bord/v3/fiche.js";
 import { securite } from "../src/bord/v3/securite.js";
@@ -267,6 +268,76 @@ t("MAP-08 : un spot « Favorable » n'est jamais « à vérifier » et a 75 ou p
   const heure = { ids: new Set(["x"]), raisons: new Map([["x", "Rafales de force 9"]]), heure: "15:00" }, rien = { ids: new Set(), raisons: new Map(), heure: "15:00" };
   t("T-SEC-01 : liste d'un groupe sur la Météo : l'état de l'heure affichée passe avant celui de la journée (CT-71)", ligneDangerGroupe(aVerifier, heure) === "! Non recommandé à 15:00 · Rafales de force 9" && ligneDangerGroupe(non, heure) === "! Non recommandé à 15:00 · Rafales de force 9", ligneDangerGroupe(aVerifier, heure) ?? "null");
   t("T-SEC-01 : liste d'un groupe sur la Carte : l'état du spot et sa raison ; rien sans danger avéré (CT-71)", ligneDangerGroupe(aVerifier, null) === "! À vérifier · Houle de 2,5 m" && ligneDangerGroupe(non, rien) === "! Non recommandé · Vent de force 8" && ligneDangerGroupe(calme, rien) === null);
+}
+
+// CT-111 (contrôle de la phase 11) : pendant la préparation d'une nouvelle journée, l'ancienne ne reste à l'écran que si sa sécurité ne peut pas
+// avoir changé. Preuve sur les 123 fiches : chaque fois que l'ancienne journée est gardée, l'état de sécurité de chaque spot qu'elle montre est
+// celui que donnerait le calcul neuf ; une vigilance reçue ou une prévision remplacée (coup de vent) la retire toujours.
+{
+  const trajets = Object.fromEntries(spots.map((s) => [s.id, trajetDe({ id: s.id, poste: { lat: s.lat, lon: s.lon } }, BREST)]));
+  const calme = Object.fromEntries(spots.map((s) => [s.id, serieCalme(s)])), vigVerte = { lue: true, couleur: "verte" };
+  const ent = (/** @type {any} */ o = {}) => { const v = o.vig ?? vigVerte; return /** @type {any} */ ({ spots, dateISO: DATE, joursAvant: 0, registre, series: calme, trajets, maintenantMs: N, vigilance: v, depuisMs: null, garde: { vigilance: v }, ...o }); };
+  const etats = (/** @type {any} */ j) => new Map([...j.top, ...j.documentes, ...j.aVerifier, ...j.nonRecommandes, ...j.exclus].map((v) => [v.id, JSON.stringify([v.groupe, v.securite, v.raisons, v.rappelVigilance ?? null, v.creneaux.map((/** @type {any} */ c) => [c.ev.securite.etat, c.ev.securite.raisons])])]));
+  const POS = { lat: BREST.lat, lon: BREST.lon }, e0 = ent(), prep = { e: e0, pos: POS, j: journeeBord(e0) };
+  const tempete = { ...calme }; for (const s of spots.slice(0, 40)) tempete[s.id] = serieCalme(s, 18, 26, 3.5);
+  const sans = { ...calme }; for (const s of spots.slice(0, 10)) delete sans[s.id];
+  const e1 = ent({ series: sans }), prepSans = { e: e1, pos: POS, j: journeeBord(e1) };
+  const cas = /** @type {[string, any, any, boolean][]} */ ([
+    ["mêmes entrées", prep, e0, true],
+    ["temps de route reçu (nouvel objet), rien d'autre", prep, ent({ trajets: { ...trajets } }), true],
+    ["météo d'un spot qui n'en avait pas", prepSans, ent({ series: { ...sans, [spots[0].id]: calme[spots[0].id] } }), true],
+    ["vigilance orange reçue", prep, ent({ vig: { lue: true, couleur: "orange" } }), false],
+    ["vigilance relue (nouvel objet, même couleur)", prep, ent({ vig: { lue: true, couleur: "verte" } }), false],
+    ["nouvelle prévision : coup de vent sur 40 spots", prep, ent({ series: tempete }), false],
+    ["une seule série remplacée", prep, ent({ series: { ...calme, [spots[5].id]: serieCalme(spots[5], 4, 6) } }), false],
+    ["série retirée", prep, ent({ series: sans }), false],
+    ["autre jour", prep, ent({ dateISO: "2026-12-11", joursAvant: 1 }), false],
+    ["autre registre", prep, ent({ registre: { ...registre } }), false],
+  ]);
+  let faux = [];
+  for (const [nom, p, e, garde] of cas) {
+    const r = journeeAffichable(p, e, POS); if ((r !== null) !== garde) faux.push(`${nom} : ${r !== null ? "gardée" : "retirée"}`);
+    if (r) { const neuf = etats(journeeBord(e)), vieux = etats(r), nouveaux = new Set(Object.keys(e.series).filter((id) => !(id in p.e.series)));
+      for (const [id, x] of vieux) if (!nouveaux.has(id) && neuf.get(id) !== x) faux.push(`${nom} : ${id} ${x} ≠ ${neuf.get(id)}`); }
+  }
+  t("CT-111, PF-07, T-SEC-01 : pendant la préparation, l'ancienne journée n'est gardée que si la sécurité de chaque spot montré est celle du calcul neuf ; vigilance reçue ou prévision remplacée : retirée (« calcul en cours »)", faux.length === 0, faux.slice(0, 4).join(" ; "));
+  t("CT-111 : autre position : l'ancienne journée est retirée", journeeAffichable(prep, ent({ trajets: { ...trajets } }), { ...POS }) === null && journeeAffichable(null, e0, POS) === null && journeeAffichable(prep, null, POS) === null);
+  // Félix (29 déc. 2026, vers 15 h 10, « Ce que tu recommandes ») : seule l'heure a avancé, de 5 min au plus, même prévision et même vigilance : la journée
+  // reste, marquée « mise à jour » ; plus de 5 min, une vigilance, une prévision ou une série nouvelles, un autre jour ou une autre position : retirée.
+  const maj = (/** @type {any} */ x) => journeeAffichable(prep, x, POS);
+  const m5 = maj(ent({ maintenantMs: N + 5 * 6e4 })), m3 = maj(ent({ maintenantMs: N + 3 * 6e4 }));
+  t("Décision du 29 déc. 2026 (mise à jour) : heure avancée de 5 min au plus, rien d'autre : journée gardée, marquée « mise à jour », une seule copie", !!m5?.miseAJour && m5.top === prep.j.top && maj(ent({ maintenantMs: N + 5 * 6e4 })) === m5 && !!m3?.miseAJour && !journeeAffichable(prep, e0, POS)?.miseAJour);
+  t("Décision du 29 déc. 2026 (mise à jour) : plus de 5 min, heure reculée, vigilance reçue, prévision remplacée, série nouvelle, autre jour, autre registre ou autre position : retirée",
+    [ent({ maintenantMs: N + 5 * 6e4 + 1 }), ent({ maintenantMs: N - 6e4 }), ent({ maintenantMs: N + 6e4, vig: { lue: true, couleur: "orange" } }), ent({ maintenantMs: N + 6e4, series: tempete }), ent({ maintenantMs: N + 6e4, series: { ...calme } }), ent({ maintenantMs: N + 6e4, dateISO: "2026-12-11", joursAvant: 1 }), ent({ maintenantMs: N + 6e4, registre: { ...registre } })].every((x) => maj(x) === null)
+    && journeeAffichable(prep, ent({ maintenantMs: N + 6e4 }), { ...POS }) === null && journeeAffichable(prepSans, ent({ maintenantMs: N + 6e4, series: { ...sans, [spots[0].id]: calme[spots[0].id] } }), POS) === null);
+  const tempeteJ = journeeBord(ent({ series: tempete })), vieux = etats(prep.j), neuf = etats(tempeteJ);
+  t("CT-111 : l'essai est probant : le coup de vent change bien la sécurité de spots que l'ancienne journée montrait", [...neuf].some(([id, x]) => vieux.has(id) && vieux.get(id) !== x));
+}
+
+// CT-112 : une erreur du moteur pendant la préparation par tranches n'est jamais perdue dans un minuteur : elle est remise à l'écran (barrière
+// d'erreur), aucune journée n'est publiée, et la préparation est rendue libre. Minuteur simulé : aucune dépendance à l'heure.
+{
+  const file = /** @type {(() => void)[]} */ ([]), vider = () => { let n = 0; while (file.length && n++ < 1e4) /** @type {() => void} */ (file.shift())(); };
+  let horloge = 0; const e = /** @type {any} */ ({ spots: spots.slice(0, 30), dateISO: DATE, registre, series: {}, trajets: {}, maintenantMs: N });
+  const lancer = (/** @type {any} */ o) => { const r = { publie: /** @type {any[]} */ ([]), erreurs: /** @type {unknown[]} */ ([]), finis: 0 }, cible = { e };
+    preparerParTranches({ cible: () => cible, planifier: (f) => file.push(f), horloge: () => (horloge += 1), publier: (_c, j) => r.publie.push(j), finir: () => { r.finis++; }, echouer: (x) => r.erreurs.push(x), ...o }); vider(); return r; };
+  let n = 0; const casse = lancer({ evaluer: () => { if (++n === 17) throw new Error("moteur"); } });
+  t("CT-112, T-SEC-03 : le moteur lève pendant une tranche : l'erreur est remise à l'écran, rien n'est publié, la préparation est libérée", casse.erreurs.length === 1 && casse.publie.length === 0 && casse.finis === 1, JSON.stringify({ e: casse.erreurs.length, p: casse.publie.length, f: casse.finis }));
+  const casseFin = lancer({ evaluer: () => {}, faire: () => { throw new Error("journée"); } });
+  t("CT-112 : le calcul de la journée lève : même chose", casseFin.erreurs.length === 1 && casseFin.publie.length === 0 && casseFin.finis === 1);
+  const bon = lancer({});
+  t("CT-112 : sans erreur, la journée préparée par tranches est celle du moteur, publiée une fois", bon.erreurs.length === 0 && bon.publie.length === 1 && bon.finis === 1 && JSON.stringify(bon.publie[0].top.map((/** @type {any} */ v) => v.id)) === JSON.stringify(journeeBord(e).top.map((v) => v.id)));
+  const main = fs.readFileSync(path.join(racine, "src/app/v3/main.jsx"), "utf8");
+  t("CT-111, CT-112 : l'application s'en sert (journée affichée par journeeAffichable ; préparation par preparerParTranches, erreur rendue à la barrière)", /const journee = M \? M\.journeeAffichable\(preparee, entrees, pos\) : null/.test(main) && /preparerParTranches\(\{/.test(main) && /if \(echecMoteur\) throw echecMoteur\.e/.test(main) && !/catch \(e\) \{ prepEnCours\.current = false; throw e; \}/.test(main));
+}
+
+// CT-118 : sur la Météo, pendant la préparation de la journée, l'avertissement de vent fort est lu autour de tous les spots (jamais aucun) ;
+// CT-119 : une vigilance reçue refait le calcul du danger à l'heure affichée.
+{
+  const liste = spots.map((spot) => ({ spot })), prets = lieuxDuVent(J, BREST, liste), enCours = lieuxDuVent(null, BREST, liste);
+  t("CT-118, MET-03 : Météo, journée en préparation : l'avertissement de vent fort est lu autour de chaque spot du catalogue ; sans position, aucun ; journée prête : les spots qu'elle montre", enCours.length === spots.length && lieuxDuVent(null, null, liste).length === 0 && prets.length === J.top.length + J.documentes.length + J.aVerifier.length + J.nonRecommandes.length && prets.length > 0);
+  const meteoJsx = fs.readFileSync(path.join(racine, "src/app/v3/meteo.jsx"), "utf8"), mainJsx = fs.readFileSync(path.join(racine, "src/app/v3/main.jsx"), "utf8");
+  t("CT-118, CT-119 : la Météo s'en sert, et le danger à l'heure affichée dépend de la vigilance reçue", /const proches0 = lieuxDuVent\(journee, pos, spots\)/.test(meteoJsx) && /\[vues, spots, registre, meteo, ms, jourISO, h, maintenant, vigilance\]\)/.test(meteoJsx) && mainJsx.includes("vigilanceDe(vigilance, v, maintenant, jourNote)} vigilance={vigilance}"));
 }
 
 console.log(`[journee-v3] ${pass}/${pass + fail}`);

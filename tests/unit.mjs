@@ -5,6 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { mockFetch, calls } from "./om_mock.mjs";
 
+// Horloge du passage (30 déc. 2026) : les dates des scénarios (10 oct. 2026) sont jugées comme deux jours après elles, quelle que soit la date
+// réelle. Sans cela, plus de 80 jours après le 10 oct., l'application passe, comme prévu, à l'archive météo et les scénarios ne s'appliquent
+// plus (rouge en CI et sur main dès le 30 déc. 2026). L'heure avance normalement à partir de là ; seule l'origine est décalée.
+const VRAI_NOW = Date.now.bind(Date), DECALAGE_MS = VRAI_NOW() - Date.parse("2026-10-12T10:00:00Z");
+Date.now = () => VRAI_NOW() - DECALAGE_MS;
+
 const [label] = process.argv.slice(2);
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, "..");
 fs.mkdirSync(path.join(here, ".build"), { recursive: true });

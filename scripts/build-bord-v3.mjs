@@ -3,6 +3,7 @@
 // (docs/MIGRATION-V3.md). Styles : ceux du prototype validé (V3-028) et les jetons du Design System, plus les seuls
 // compléments d'états du document 04 (src/app/v3/app.css). Politique de sécurité en balise : script-src 'self' seulement.
 // Usage : node scripts/build-bord-v3.mjs
+import { ficheMoteur } from "../src/app/v3/fiche-moteur.js";
 import { build } from "esbuild";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -45,10 +46,12 @@ const PREMIERS = Object.entries(meta.outputs).find(([k]) => k.endsWith("/app.js"
 const source = /<source type="image\/avif" srcSet="([^"]+)" sizes="([^"]+)"(?: media="([^"]+)")?/i.exec(COQUILLE);
 const PHOTO_TETE = source ? { rel: "preload", as: "image", type: "image/avif", imagesrcset: source[1], imagesizes: source[2], ...(source[3] ? { media: source[3] } : {}), fetchpriority: "high" } : null;
 // Morceaux de chaque écran (import différé de main.jsx et ce qu'il importe) : lus en même temps que l'application quand l'adresse l'ouvre.
-const MODULE_DE = { carte: ["carte", "terrain"], meteo: ["meteo"], spot: ["fiche-ecran"], comparer: ["fiche-ecran"], journal: ["journal"], profil: ["ecrans", "journal", "ajout-spot"], grammage: ["ecrans"], ajouter: ["ajout-spot"] };
+// Calcul des notes (moteur.js) : chargé à part de l'application ; lu d'avance avec chaque écran qui l'attend pour s'afficher, jamais sur Home,
+// où il part après la photo d'en-tête (T-PERF-01, phase 11).
+const MODULE_DE = { carte: ["carte", "terrain", "moteur"], meteo: ["meteo", "moteur"], spot: ["fiche-ecran", "moteur"], comparer: ["fiche-ecran", "moteur"], journal: ["journal", "moteur"], profil: ["ecrans", "journal", "ajout-spot", "moteur"], grammage: ["ecrans", "moteur"], ajouter: ["ajout-spot", "moteur"] };
 const sorties = Object.entries(meta.outputs), enRelatif = (k) => path.relative(OUT, path.resolve(root, k)).split(path.sep).join("/");
 const avecImports = (k, vus = new Set()) => { if (!vus.has(k)) { vus.add(k); for (const i of meta.outputs[k].imports) if (i.kind === "import-statement") avecImports(i.path, vus); } return vus; };
-const MORCEAUX = Object.fromEntries(Object.entries(MODULE_DE).map(([ecran, mods]) => [ecran, [...new Set(mods.flatMap((m) => { const o = sorties.find(([, v]) => v.entryPoint === `src/app/v3/${m}.jsx`); if (!o) throw new Error(`écran sans morceau : ${m}`); return [...avecImports(o[0])]; }))].map(enRelatif).filter((f) => f !== "app.js" && !PREMIERS.includes(f))]));
+const MORCEAUX = Object.fromEntries(Object.entries(MODULE_DE).map(([ecran, mods]) => [ecran, [...new Set(mods.flatMap((m) => { const o = sorties.find(([, v]) => v.entryPoint === `src/app/v3/${m}.jsx` || v.entryPoint === `src/app/v3/${m}.js`); if (!o) throw new Error(`écran sans morceau : ${m}`); return [...avecImports(o[0])]; }))].map(enRelatif).filter((f) => f !== "app.js" && !PREMIERS.includes(f))]));
 // Polices : sous-ensembles latins seulement (application en français), comme le prototype.
 const css = path.join(OUT, "app.css"), kept = [];
 fs.writeFileSync(css, fs.readFileSync(css, "utf8").replace(/@font-face\{[^}]*\}/g, (b) => {
@@ -66,6 +69,8 @@ for (const f of fs.readdirSync(path.join(OUT, "fonts"))) if (!kept.some((k) => k
 const dossier = path.join(root, "data/spots/fiches");
 const fiches = fs.readdirSync(dossier).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dossier, f), "utf8")));
 fs.writeFileSync(path.join(OUT, "fiches.json"), `[\n${fiches.map((f) => JSON.stringify(f)).join(",\n")}\n]\n`); // une fiche par ligne : lue par tranches (lireFiches, T-PERF-04)
+// Liste allégée pour Home (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : les seules parties lues par le moteur et le point d'accès, même format.
+fs.writeFileSync(path.join(OUT, "fiches-moteur.json"), `[\n${fiches.map((f) => JSON.stringify(ficheMoteur(f))).join(",\n")}\n]\n`);
 // Une fiche par fichier : celle d'une adresse partagée s'ouvre sans attendre les 123 autres (T-PERF-01) ; même contenu.
 fs.mkdirSync(path.join(OUT, "fiches"), { recursive: true });
 for (const f of fiches) fs.writeFileSync(path.join(OUT, "fiches", `${f.id}.json`), JSON.stringify(f));

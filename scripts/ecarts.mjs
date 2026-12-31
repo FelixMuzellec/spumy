@@ -5,7 +5,7 @@
 // une exigence non acceptée sans report daté de Félix lui-même ; un test cité absent, non lancé ou non vert ; un écart
 // d'écran ouvert ; l'absence du rapport de contrôle indépendant et des captures ; un rapport dont les chiffres ne sont
 // pas ceux du registre ; une décision de Félix non testée partout où elle s'applique.
-// Données de la phase 10 : data/specifications-v3/perimetre-phase-10.json, data/specifications-v3/ecarts-ecrans-phase-10.json,
+// Données de la phase 10 : data/specifications-v3/perimetre-phase-10.json (phase 11 : data/specifications-v3/perimetre-phase-11.json), data/specifications-v3/ecarts-ecrans-phase-10.json (phase 11 : data/specifications-v3/ecarts-ecrans-phase-11.json),
 // data/specifications-v3/decisions-testees.json.
 // Usage : node scripts/ecarts.mjs [--phase 10] [--executer] [--verifier] [--cloture]
 //   (sans option : écrit docs/rapports/v3/PHASE-NN-ECARTS.md ; --executer lance d'abord chaque suite citée et garde
@@ -193,7 +193,8 @@ export function rendre(reg) {
   return L.join("\n");
 }
 
-/** Lance chaque suite citée et garde son code de sortie. */
+/** Lance chaque suite citée et garde son code de sortie. `SPUMY_REGISTRE_EN_COURS` : tests/pare-feux.mjs ne juge pas, pendant ce passage, les registres
+ * et les clôtures qu'il est en train de refaire (sinon une exigence qu'il garde, UX-03, restait rouge en boucle : session 6 de la phase 11). */
 function executer(reg, racine) {
   const pkg = JSON.parse(fs.readFileSync(path.join(racine, "package.json"), "utf8"));
   const citees = new Set([...reg.exigences.flatMap((x) => x.gardes.map((g) => g.fichier)), ...reg.criteres.flatMap((c) => [...c.fichiers, ...c.cites])].filter((f) => reg.suitesLancees.includes(f)));
@@ -202,7 +203,7 @@ function executer(reg, racine) {
     const s = Object.entries(pkg.scripts).filter(([, c]) => c.includes(f) && !/^npm run/.test(c)).sort((a, b) => a[1].length - b[1].length)[0];
     const cmd = s ? `npm run -s ${s[0]}` : f.endsWith(".py") ? `python3 -I ${f}` : `node ${f}`;
     const trace = path.join(os.tmpdir(), `spumy-controles-${process.pid}.txt`); fs.writeFileSync(trace, "");
-    const t0 = Date.now(), r = spawnSync("bash", ["-c", cmd], { cwd: racine, encoding: "utf8", maxBuffer: 512e6, env: { ...process.env, SPUMY_CONTROLES: trace } });
+    const t0 = Date.now(), r = spawnSync("bash", ["-c", cmd], { cwd: racine, encoding: "utf8", maxBuffer: 512e6, env: { ...process.env, SPUMY_CONTROLES: trace, SPUMY_REGISTRE_EN_COURS: String(reg.phase) } });
     suites[f] = { commande: cmd, code: r.status, secondes: Math.round((Date.now() - t0) / 1000), controles: lireTrace(fs.readFileSync(trace, "utf8")) };
     fs.rmSync(trace, { force: true });
     console.log(`${r.status === 0 ? "✓" : "✗"} ${f} (${cmd}, ${suites[f].secondes} s, code ${r.status})`);

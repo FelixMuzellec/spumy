@@ -26,7 +26,10 @@ const ajouter = (p, x) => fs.appendFileSync(f(p), x);
 /** Une suite du registre exécuté passe en échec : un écart réel, que le contrôle de clôture doit voir. */
 const suiteEnEchec = () => { const r = JSON.parse(lire("docs/rapports/v3/PHASE-10-RESULTATS.json")); const k = Object.keys(r.suites)[0]; r.suites[k].code = 1; ecrire("docs/rapports/v3/PHASE-10-RESULTATS.json", JSON.stringify(r)); };
 // Une phase n'est close que si son rapport existe ET que la continuité la dit validée (critère 13 de la phase 10).
-const clore = (n, texte = "# rapport\n") => { ecrire(`docs/rapports/v3/PHASE-${n}.md`, texte); ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n| ${n}. Essai de sabotage | VALIDATED (essai) | — |\n`); };
+// La ligne de la phase, si elle existe (phase en cours, 28 déc. 2026), est dite validée à sa place : le contrôle lit la première ligne de la phase
+// (contrôle séparé de la phase 11 : la ligne ajoutée en fin de tableau n'était pas lue, l'essai ne fermait plus la phase).
+const clore = (n, texte = "# rapport\n") => { ecrire(`docs/rapports/v3/PHASE-${n}.md`, texte); const c = lire("SPUMY_AUDIT_CONTINUITY.md"), ligne = new RegExp(`^\\| ${n}\\. ([^|]*)\\|[^|]*\\|`, "m");
+  if (ligne.test(c)) ecrire("SPUMY_AUDIT_CONTINUITY.md", c.replace(ligne, `| ${n}. $1| VALIDATED (essai) |`)); else ajouter("SPUMY_AUDIT_CONTINUITY.md", `\n| ${n}. Essai de sabotage | VALIDATED (essai) | — |\n`); };
 
 const rapports = new Set(fs.readdirSync(path.join(RACINE, "docs/rapports/v3")).map((x) => /^PHASE-(\d+)\.md$/.exec(x)?.[1]).filter(Boolean).map(Number));
 const phasePrevue = Math.min(...REGLES.flatMap((r) => Object.values(r.versions)).filter((e) => e.etat === "prevu" && !rapports.has(e.phase)).map((e) => e.phase));
@@ -87,7 +90,8 @@ const ESSAIS = [
   ["faille grave acceptée sans date de fin valable", "acceptation sans raison ou échue", () => { ecrire("audit-essai.json", fauxAudit);
     ecrire("tests/pare-feux/failles-acceptees.json", JSON.stringify({ acceptees: [{ paquet: "paquet-piege", avis: "https://github.com/advisories/GHSA-essai", raison: "essai", jusqu_au: "2020-01-01" }] })); }, BIBLIO],
   ["indicateur en recul (une fiche cite une source privée)", "K-13 : indicateur en recul", () => remplacer(`data/spots/fiches/${fiche}`, /("QUAL-7":\s*\{\s*"ok":\s*)true/, "$1false"), ["scripts/kpi/mesurer.mjs", "--verifier", "--sans-couverture"]],
-  ["seuil non atteint sans écart écrit", "indicateur K-04 (Moteur BORD) : seuil non atteint", () => remplacer("tests/pare-feux/kpis.mjs", /mesure: "auto", cle: "couverture\.moteur\.branches", ecart: \{[^}]*\} \}/, "mesure: \"auto\", cle: \"couverture.moteur.branches\" }")],
+  // Indicateur réellement sous son seuil (K-33 : Chromium seul, 1 moteur sur 3, écart en phase 12) : son écart retiré doit faire échouer (CT-122).
+  ["seuil non atteint sans écart écrit", "indicateur K-33 (Compatibilité et fiabilité) : seuil non atteint", () => remplacer("tests/pare-feux/kpis.mjs", /mesure: "auto", cle: "compatibilite\.navigateurs", ecart: \{[^}]*\} \}/, "mesure: \"auto\", cle: \"compatibilite.navigateurs\" }")],
   [`phase ${phaseK01} close sans la mesure du moteur sur le journal`, `indicateur K-01 (Moteur BORD) : la phase ${phaseK01} n'est pas close sans sa mesure`, () => clore(phaseK01, "# rapport\n")],
   ["résultat inconnu compté comme une bredouille", "résultat inconnu ou absent écarté, jamais compté comme un zéro", () => remplacer("scripts/calibration/verification.mjs", 'if (s.resultat !== "prise" && s.resultat !== "bredouille") { ecartees.resultatInconnu++; continue; }', 'if (s.resultat !== "prise" && s.resultat !== "bredouille") s.resultat = "bredouille";'), ["tests/calibration.mjs"]],
   ["seuil de sorties abaissé à trois", "aucune conclusion sous le seuil de sorties", () => remplacer("scripts/calibration/verification.mjs", "export const SEUILS = { sorties: 40, avecPrise: 10, bredouilles: 10 };", "export const SEUILS = { sorties: 3, avecPrise: 1, bredouilles: 1 };"), ["tests/calibration.mjs"]],
@@ -115,7 +119,9 @@ try {
   for (const [nom, attendu, saboter, commande = ["tests/pare-feux.mjs"]] of ESSAIS) {
     git("reset", "-q", "--hard", "HEAD"); git("clean", "-q", "-fd", "-e", "node_modules");
     saboter();
-    const r = spawnSync(process.execPath, commande, { cwd: COPIE, encoding: "utf8" });
+    // Chaque essai juge tout, registres et clôtures compris, même lancé pendant le passage d'un registre (scripts/ecarts.mjs) ; sortie lue en entier
+    // (au-delà de 1 Mo, le message attendu était coupé quand les registres sont périmés : essai K-01, 29 déc. 2026).
+    const r = spawnSync(process.execPath, commande, { cwd: COPIE, encoding: "utf8", maxBuffer: 512e6, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "SPUMY_REGISTRE_EN_COURS")) });
     if (r.status !== 0 && r.stdout.includes(attendu)) arretees++;
     else trous.push(`${nom} (code ${r.status}, attendu « ${attendu} »)`);
   }

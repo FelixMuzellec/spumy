@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { MAINTENANT, figer } from "../tests/heure-v3.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(root, "docs/rapports/v3/captures-phase-10");
@@ -23,7 +24,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(res);
 }).listen(0);
 const ORIGINE = `http://127.0.0.1:${server.address().port}`;
-const H0 = Math.floor(Date.now() / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+// Heure du passage fixée (CT-110) : la même journée à chaque capture, quelle que soit l'heure réelle (tests/heure-v3.mjs).
+const H0 = Math.floor(MAINTENANT / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
 const prevision = (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures,
   wind_speed_10m_meteofrance_seamless: plat(4), wind_gusts_10m_meteofrance_seamless: plat(6), wind_direction_10m_meteofrance_seamless: plat(315), cloud_cover_meteofrance_seamless: plat(30),
   wind_speed_10m_ecmwf_ifs025: plat(4), wind_gusts_10m_ecmwf_ifs025: plat(6), wind_direction_10m_ecmwf_ifs025: plat(320), cloud_cover_ecmwf_ifs025: plat(40) } });
@@ -36,6 +38,7 @@ const browser = await chromium.launch();
 async function ouvrir(url, vue) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, ...(COULEURS ? { colorScheme: COULEURS } : {}), permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
   await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
+  await figer(ctx);
   await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();

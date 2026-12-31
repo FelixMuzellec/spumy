@@ -1,0 +1,5 @@
+{
+  "//": "Comparaison écran par écran de la V3 BORD à la clôture de la phase 11, même méthode que la phase 10 (docs/phases/PHASE-10-CONFORMITE.md, point 4 ; data/specifications-v3/ecarts-ecrans-phase-10.json, dont les écarts sont tous traités). Captures refaites le 30 déc. 2026 à l'heure fixée (tests/heure-v3.mjs), téléphone (320, 390) et ordinateur (1 280), clair et foncé, avec celles du prototype validé (proto-*). Comparées par Claude le 30 déc. 2026 (Home, Carte, Météo, au téléphone et à l'ordinateur, deux thèmes) : aucune différence nouvelle avec le prototype validé ni avec le Design System ; « À vérifier » et « Vigilance non lue » sur Home viennent de la vigilance simulée non lue (règle de sécurité, attendu). Comparaison finale par Félix sur les captures envoyées.",
+  "captures": "docs/rapports/v3/captures-phase-10",
+  "ecarts": []
+}

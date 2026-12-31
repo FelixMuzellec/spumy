@@ -8,6 +8,9 @@ import { PROCHE_MIN, TRAJET_MAX_MIN } from "../../bord/v3/parametres.js";
 import * as A from "../presentation/index.js";
 import { vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
 
+// Aides d'affichage sans le moteur (journee-vue.js) : reprises telles quelles, pour les écrans qui lisent tout ici.
+export { dangerAvere, dangersAVenir, enDanger, ligneDangerGroupe, prochainCreneau, raisonRang, raisonsDanger } from "./journee-vue.js";
+
 /** @typedef {import("../../bord/v3/fiche.js").SpotV3} SpotV3 */
 /** @typedef {import("../../bord/v3/meteo.js").Serie} Serie */
 /** @typedef {import("../../bord/v3/types.js").CreneauEvalue} CreneauEvalue */
@@ -39,17 +42,6 @@ import { vigilanceCreneau, vigilanceDe } from "../../core/meteo/vigilance.js";
  * @property {boolean} [sansMeteo] météo du spot pas encore arrivée (CT-99)
  */
 
-/** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
-export const dangerAvere = (v) => v.fav.pastille.barre === true || v.securite.alerte === true;
-/**
- * Ligne de danger d'un spot dans la liste d'un groupe (CT-71) : sur la Météo, l'état de l'heure affichée d'abord (un spot « À vérifier » sur la
- * journée peut être « Non recommandé » à cette heure) ; sinon l'état du spot, comme dans sa bulle ; null sans danger avéré.
- * @param {VueSpot} v @param {{ ids: Set<string>, raisons?: Map<string, string>, heure: string } | null | undefined} heure
- */
-export const ligneDangerGroupe = (v, heure) => (heure?.ids.has(v.id) ? `! Non recommandé à ${heure.heure}${heure.raisons?.get(v.id) ? ` · ${heure.raisons.get(v.id)}` : ""}`
-  : dangerAvere(v) ? `! ${v.securite.libelle}${v.raisons[0] ? ` · ${v.raisons[0]}` : ""}` : null);
-/** Un créneau « Non recommandé » ? @param {CreneauEvalue | null | undefined} c */
-export const enDanger = (c) => c?.ev.securite.etat === "DANGER" || c?.ev.securite.etat === "BLOCKED";
 /**
  * Raisons d'un spot « Non recommandé » : celles de ses créneaux à venir d'abord (celles des créneaux passés s'il n'en reste pas), une par règle,
  * la plus forte pour le vent : un coup de vent annoncé n'est pas caché par la raison d'un créneau déjà passé (CT-35).
@@ -61,10 +53,6 @@ function raisonsDuSpot(creneaux, etat, ms) {
   return [...par].sort(([a], [b]) => ORDRE_RAISONS.indexOf(a) - ORDRE_RAISONS.indexOf(b)).map(([, t]) => A.raisonAVerifier(t));
 }
 const ORDRE_RAISONS = ["fermeture", "vigilance", "vent", "houle", "courant", "isolement", "nuit"]; // les conditions du jour avant la nuit
-/** Raisons d'un créneau « Non recommandé », au mot de l'écran ; [] sinon. @param {CreneauEvalue | null | undefined} c */
-export const raisonsDanger = (c) => (c && enDanger(c) ? [...new Set(c.ev.securite.raisons.filter((x) => x.etat === c.ev.securite.etat).map((x) => A.raisonAVerifier(x.texte)))] : []);
-/** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier : jamais tus (SEC-04, CT-35). @param {VueSpot} v @param {number} ms */
-export const dangersAVenir = (v, ms) => (v.etat === "DANGER" || v.etat === "BLOCKED" ? [] : v.creneaux.filter((c) => enDanger(c) && (c.finMs ?? Infinity) > ms));
 
 /**
  * Vigilance de la note figée au départ d'une sortie (JRN-06) : celle de chaque créneau, sur ses deux jours quand il passe minuit, comme à l'écran ;
@@ -107,6 +95,27 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs
   };
 }
 
+/** @type {WeakMap<SpotV3, Map<string, { serie: Serie | null, registre: any, vigilance: any, j: ReturnType<typeof evaluerJournee> }>>} */
+const EVALUES = new WeakMap();
+/**
+ * Évaluation d'un spot pour la journée : le moteur, tel quel. Avec `o.garde` (l'objet de vigilance reçu, même s'il est nul), le résultat est gardé
+ * pour les mêmes entrées exactes (même spot, même série, même registre, même vigilance, mêmes jour, heure, temps de route) : un temps de route reçu
+ * pour un spot ne fait pas recalculer les autres, et les écrans peuvent préparer la journée par tranches (T-PERF-04). Aucune règle n'est changée.
+ * @param {SpotV3} spot @param {Parameters<typeof journeeBord>[0]} o
+ */
+export function evaluerSpot(spot, o) {
+  const t = o.trajets[spot.id] ?? null, serie = o.series[spot.id] ?? null, trajetMin = t?.minutes ?? null, trajetVerifie = t?.statut === "verifie" && !t.approximatif;
+  const calculer = () => evaluerJournee(spot, o.dateISO, { registre: o.registre, serie, maintenantMs: o.maintenantMs, depuisMs: o.depuisMs ?? null,
+    joursAvant: o.joursAvant ?? 0, vigilance: o.vigilance, ...(o.vigilanceDe ? { vigilanceDe: (/** @type {{ debutMs: number, finMs: number }} */ c) => o.vigilanceDe?.(spot, c) } : {}), trajetMin, trajetVerifie });
+  if (!o.garde) return calculer();
+  const cle = `${o.dateISO}|${o.maintenantMs}|${o.depuisMs ?? ""}|${o.joursAvant ?? 0}|${trajetMin}|${trajetVerifie}|${o.vigilance ? JSON.stringify(o.vigilance) : ""}`;
+  let m = EVALUES.get(spot); if (!m) { m = new Map(); EVALUES.set(spot, m); }
+  const g = m.get(cle);
+  if (g && g.serie === serie && g.registre === o.registre && g.vigilance === o.garde.vigilance) return g.j;
+  const j = calculer(); if (m.size >= 24) m.delete(/** @type {string} */ (m.keys().next().value)); m.set(cle, { serie, registre: o.registre, vigilance: o.garde.vigilance, j });
+  return j;
+}
+
 /**
  * Journée BORD complète depuis une position : un résumé par spot, le classement (REC-04, REC-05, V3-016), les vues.
  * `series` et `trajets` sont indexés par identifiant de spot ; un spot sans trajet a un temps inconnu (exclu, jamais deviné).
@@ -114,7 +123,7 @@ export function vueSpot(spot, j, trajet, groupe, ajustement = null, maintenantMs
  *   series: Record<string, Serie | null>, trajets: Record<string, Trajet | null>, maintenantMs: number, joursAvant?: number,
  *   vigilance?: { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null },
  *   vigilanceDe?: (spot: SpotV3, c: { debutMs: number, finMs: number }) => { lue?: boolean, couleur?: "verte" | "jaune" | "orange" | "rouge" | null }, quand?: string,
- *   ajustements?: Record<string, any>, depuisMs?: number | null }} o
+ *   ajustements?: Record<string, any>, depuisMs?: number | null, garde?: { vigilance: any } }} o
  * `depuisMs` (Home, aujourd'hui) : seulement les créneaux en cours ou à venir (Félix, 17 déc. 2026, 13 h 47) ; un spot dont tout est passé va dans `termines`.
  * `vigilanceDe` (relais Météo-France, PF-23) donne la vigilance du département de chaque spot, pour les jours que touche le créneau ; sinon `vigilance` vaut pour tous.
  */
@@ -125,12 +134,12 @@ export function journeeBord(o) {
   const termines = [];
   const resumes = o.spots.flatMap((spot) => {
     const t = o.trajets[spot.id] ?? null;
-    const j = evaluerJournee(spot, o.dateISO, { registre: o.registre, serie: o.series[spot.id] ?? null, maintenantMs: o.maintenantMs, depuisMs: o.depuisMs ?? null,
-      joursAvant: o.joursAvant ?? 0, vigilance: o.vigilance, ...(o.vigilanceDe ? { vigilanceDe: (/** @type {{ debutMs: number, finMs: number }} */ c) => o.vigilanceDe?.(spot, c) } : {}), trajetMin: t?.minutes ?? null, trajetVerifie: t?.statut === "verifie" && !t.approximatif });
+    let j = evaluerSpot(spot, o);
     if (j.termine) { if (typeof t?.minutes === "number" && t.minutes <= TRAJET_MAX_MIN) termines.push(spot.id); return []; }
-    // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète.
+    // Rang par le chiffre affiché (03 § 4.4) : la note ajustée remplace la note du modèle, seulement si elle est complète. Copie : le
+    // résultat du moteur, gardé en mémoire, n'est jamais modifié.
     const aj = o.ajustements?.[spot.id];
-    if (aj && aj.etat !== "theorique" && j.resume.favLargeur === 0 && j.resume.fav != null) j.resume.fav = noteAjustee(j.resume.fav, aj.multiplicateur);
+    if (aj && aj.etat !== "theorique" && j.resume.favLargeur === 0 && j.resume.fav != null) j = { ...j, resume: { ...j.resume, fav: noteAjustee(j.resume.fav, aj.multiplicateur) } };
     parId[spot.id] = { spot, j, trajet: t };
     return [j.resume];
   });
@@ -163,16 +172,63 @@ export function journeeBord(o) {
     phrase: finie ? `Plus aucun créneau ${reste ? "recommandé " : ""}aujourd'hui` : phrase(top, aVerifier.length, o.quand), bande: bande24h(top) };
 }
 
+/** Avance de l'heure au plus, pendant laquelle une journée reste montrée « en mise à jour » (décision de Félix du 29 déc. 2026). */
+export const MISE_A_JOUR_MAX_MS = 5 * 6e4;
+const marquees = /** @type {WeakMap<object, any>} */ (new WeakMap());
+/** Même journée, marquée `miseAJour` (une seule copie par journée : les écrans ne se refont pas pour rien). @template {object} T @param {T} j @returns {T & { miseAJour: true }} */
+const marquee = (j) => { let m = marquees.get(j); if (!m) { m = { ...j, miseAJour: true }; marquees.set(j, m); } return m; };
 /**
- * Prochain créneau d'une journée à venir, à 1 h de route ou moins : le premier à commencer. « Vérifié » se juge sur ce créneau, jamais sur le spot : un
- * spot vérifié le soir peut être « à vérifier » le matin. Un créneau vérifié passe d'abord ; un créneau non recommandé n'est jamais donné.
- * @param {{ top: VueSpot[], documentes: VueSpot[], aVerifier: VueSpot[] }} j @returns {{ v: VueSpot, creneau: string, debutMs: number, verifie: boolean } | null}
+ * Journée que les écrans peuvent montrer pendant qu'une autre se prépare (CT-111, PF-07, PF-02). La journée préparée avec des entrées plus
+ * anciennes ne reste à l'écran que si rien de ce qui touche la sécurité ou l'âge des chiffres n'a changé : même jour, même heure de calcul (l'âge
+ * de la prévision, de la mer et de la vigilance en dépend : relecture de CT-111), même registre, même position, même vigilance reçue, et aucune
+ * série météo remplacée (une série nouvelle, pour un spot qui n'en avait pas, est permise : ce spot était « météo non arrivée », jamais au vert).
+ * Le temps de route et les ajustements peuvent changer : seul le rang en dépend, et la préparation le remet à jour. Sinon : `null`, l'écran dit
+ * « calcul en cours ».
+ * @param {{ e: Parameters<typeof journeeBord>[0], pos: any, j: ReturnType<typeof journeeBord> } | null} preparee
+ * @param {Parameters<typeof journeeBord>[0] | null} entrees @param {any} pos
  */
-export function prochainCreneau(j) {
-  const l = [.../** @type {[VueSpot[], boolean][]} */ ([[j.top, true], [j.documentes, true], [j.aVerifier, false]])].flatMap(([vs, sur]) => vs.flatMap((v) => v.creneaux.map((c) => ({ v, creneau: c.creneau, debutMs: c.debutMs ?? Infinity, etat: c.ev.securite.etat, verifie: sur && c.ev.securite.etat === "SAFE" && c.ev.favorabilite.publication === "nombre" }))))
-    .filter((x) => x.etat !== "DANGER" && x.etat !== "BLOCKED").sort((a, b) => Number(b.verifie) - Number(a.verifie) || a.debutMs - b.debutMs)[0];
-  return l ? { v: l.v, creneau: l.creneau, debutMs: l.debutMs, verifie: l.verifie } : null;
+export function journeeAffichable(preparee, entrees, pos) {
+  if (!entrees || !preparee) return null;
+  const a = preparee.e;
+  if (a === entrees) return preparee.j;
+  // Seule l'heure a avancé, de 5 min au plus (rafraîchissement, retour dans l'application), même prévision et même vigilance : la journée reste, marquée
+  // « mise à jour » (Félix, 29 déc. 2026, vers 15 h 10 : « Ce que tu recommandes »). Une prévision ou une vigilance nouvelle la retire toujours.
+  const avance = entrees.maintenantMs - a.maintenantMs;
+  if (avance > 0 && avance <= MISE_A_JOUR_MAX_MS && a.series === entrees.series && preparee.pos === pos && a.dateISO === entrees.dateISO && a.joursAvant === entrees.joursAvant
+    && (a.depuisMs == null) === (entrees.depuisMs == null) && a.registre === entrees.registre && a.garde && entrees.garde && a.garde.vigilance === entrees.garde.vigilance) return marquee(preparee.j);
+  if (preparee.pos !== pos || a.maintenantMs !== entrees.maintenantMs || a.dateISO !== entrees.dateISO || a.joursAvant !== entrees.joursAvant || (a.depuisMs == null) !== (entrees.depuisMs == null) || a.registre !== entrees.registre) return null;
+  if (!a.garde || !entrees.garde || a.garde.vigilance !== entrees.garde.vigilance) return null;
+  if (a.series !== entrees.series) for (const id of Object.keys(a.series ?? {})) if ((a.series[id] ?? null) !== (entrees.series?.[id] ?? null)) return null;
+  return preparee.j;
 }
+
+/**
+ * Préparation de la journée par tranches (T-PERF-04), une seule à la fois. `cible()` donne les entrées voulues à l'instant ; si elles changent,
+ * la préparation reprend au début (les spots déjà évalués avec les mêmes entrées viennent de la mémoire d'`evaluerSpot`). Une erreur du moteur
+ * n'est jamais perdue dans un minuteur (CT-112) : `echouer` la reçoit, `publier` n'est plus appelé, et l'écran la rend à sa barrière d'erreur.
+ * @template C @param {{ cible: () => (C & { e: Parameters<typeof journeeBord>[0] }) | null, evaluer?: typeof evaluerSpot, faire?: typeof journeeBord,
+ *   planifier?: (f: () => void) => void, horloge?: () => number, publier: (c: C, j: ReturnType<typeof journeeBord>) => void, finir: () => void, echouer: (e: unknown) => void }} o
+ */
+export function preparerParTranches(o) {
+  const evaluer = o.evaluer ?? evaluerSpot, faire = o.faire ?? journeeBord, planifier = o.planifier ?? ((f) => { setTimeout(f, 0); }), horloge = o.horloge ?? (() => performance.now());
+  let c = o.cible(), i = 0;
+  if (!c) { o.finir(); return; }
+  const garde = (/** @type {() => void} */ f) => () => { try { f(); } catch (e) { o.finir(); o.echouer(e); } };
+  const tranche = garde(() => {
+    const n = o.cible();
+    if (n !== c) { if (!n) { o.finir(); return; } c = n; i = 0; }
+    const cc = /** @type {NonNullable<typeof c>} */ (c), fin = horloge() + 12;
+    while (i < cc.e.spots.length && horloge() < fin) { evaluer(cc.e.spots[i], cc.e); i++; }
+    if (i < cc.e.spots.length) { planifier(tranche); return; }
+    planifier(garde(() => { // la journée, puis son affichage, chacun dans sa tâche
+      if (o.cible() !== cc) { tranche(); return; }
+      const j = faire(cc.e);
+      planifier(garde(() => { o.publier(cc, j); if (o.cible() === cc) o.finir(); else tranche(); }));
+    }));
+  });
+  planifier(tranche);
+}
+
 
 /** Cartes de Home (Félix, 11 déc. 2026 : 5, dont une très proche). */
 export const CARTES_HOME = 5;
@@ -199,22 +255,6 @@ export function cartesHome(verifiesOrdonnes, nonVerifies) {
   return { verifies: l.filter((v) => !v.nv).map((v, i) => ({ ...sans(v), rang: i + 1 })), candidats: l.filter((v) => v.nv).map(sans) };
 }
 
-/**
- * Raison du rang (04 § 6, une ligne par carte) : le critère qui distingue le plus ce spot des autres cartes, au mot du moteur ; la place
- * réservée est écrite. null sans créneau noté. @param {any} v @param {any[]} autres
- */
-export function raisonRang(v, autres) {
-  if (v.placeReservee) return `Le plus proche : ${v.trajet}`;
-  const part = (/** @type {any} */ x, /** @type {string} */ k) => { const c = x.retenu?.ev.favorabilite.criteres.find((/** @type {any} */ q) => q.cle === k); return typeof c?.pts === "number" ? c.pts / c.max : null; };
-  const l = (v.retenu?.ev.favorabilite.criteres ?? []).filter((/** @type {any} */ c) => typeof c.pts === "number" && c.pts > 0).map((/** @type {any} */ c) => {
-    const a = autres.filter((x) => x.id !== v.id).map((x) => part(x, c.cle)).filter((x) => x != null), moy = a.length ? a.reduce((s, x) => s + /** @type {number} */ (x), 0) / a.length : 0, p = c.pts / c.max;
-    return { texte: A.texteSource(c.raison), ecart: p - moy, p };
-  }).sort((/** @type {any} */ a, /** @type {any} */ b) => b.ecart - a.ecart || b.p - a.p);
-  // Rien ne le distingue si aucun critère ne dépasse la moyenne des autres : son critère le mieux rempli est alors dit tel quel.
-  if (!l.length) return null;
-  if (autres.some((x) => x.id !== v.id) && l[0].ecart > 1e-9) return `Ce qui le distingue : ${l[0].texte}`;
-  return `Son point fort : ${[...l].sort((/** @type {any} */ a, /** @type {any} */ b) => b.p - a.p)[0].texte}`;
-}
 
 /** Phrase de synthèse (C-16, 04 § 6) : ne promet rien ; Top vide : aucune heure d'un spot non vérifié. @param {{ nom: string, fenetre: string, fav: A.RenduFavorabilite }[]} top @param {number} nAVerifier */
 export function phrase(top, nAVerifier, quand = "aujourd'hui") {
