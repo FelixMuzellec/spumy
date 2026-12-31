@@ -37,10 +37,11 @@ const LAT = 48.3904, LON = -4.4861;
  */
 async function ouvrir(vue, o) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme, ...(o.accordee ? { permissions: ["geolocation"] } : {}), geolocation: { latitude: LAT, longitude: LON, accuracy: 25 } });
-  const tiers = [], erreurs = [];
+  const tiers = [], erreurs = [], ign = [];
   await ctx.route("**/*", (route) => {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();
+    if (/data\.geopf\.fr/.test(u) && !/\/wmts/.test(u)) ign.push(u);
     if (!/open-meteo\.com|data\.geopf\.fr/.test(u)) tiers.push(u); // seuls la météo et l'IGN sont appelés ; ici, rien ne répond
     return route.abort();
   });
@@ -59,9 +60,9 @@ async function ouvrir(vue, o) {
   }, { simule: o.simule ?? null, stock: o.stock ?? null, LAT, LON });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => erreurs.push(String(e)));
-  await page.goto(BASE);
+  await page.goto(`${BASE}${o.ancre ?? ""}`);
   await page.waitForSelector("h1");
-  return { ctx, page, tiers, erreurs };
+  return { ctx, page, tiers, erreurs, ign };
 }
 /** Tout ce que l'application a stocké (localStorage, sessionStorage), pour y chercher la position du téléphone. */
 const stockes = (page) => page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
@@ -87,6 +88,20 @@ for (const [nomVue, vue] of VUES) for (const scheme of /** @type {const} */ (["l
     t(`thème suivi (${cas})`, await theme(page) === (scheme === "light" ? "light" : "dark"));
     await capture(page, `position-accordee-${suffixe}`);
     await ctx.close();
+  }
+
+  // a bis. Mode BATEAU (P12-D04 ; Félix, 26 déc. 2026, 12 h 00, 29 déc. 2026, 3 h 18 et 11 h 03) : la même règle à l'ouverture qu'au BORD ;
+  // le BATEAU garde ses règles d'accès, sans filtre routier de 60 min ni appel IGN (P12-D06).
+  {
+    const { ctx, page, erreurs, ign } = await ouvrir(vue, { scheme, accordee: true, ancre: "#bateau" });
+    await page.waitForSelector(".home-bateau-v3"); await page.waitForTimeout(800);
+    t(`P12-D04, T-POS-01 : ouverture au mode BATEAU, accordée : une seule demande, sans question (${cas})`, await demandes(page) === 1 && !(await page.$(".question-pos-v3")), String(await demandes(page)));
+    t(`P12-D04, T-RTE-03 : mode BATEAU, position connue : aucun appel IGN, aucun seuil de 60 min, aucune erreur (${cas})`, ign.length === 0 && !/60 min/.test(await page.evaluate(() => document.querySelector("main")?.innerText ?? "")) && erreurs.length === 0, [...ign, ...erreurs].join(" | "));
+    await ctx.close();
+    const m = await ouvrir(vue, { scheme, accordee: true, ancre: "#bateau", stock: { "spumy:v3:mode-position": "manuel", "spumy:v3:positions": JSON.stringify([{ label: "Crozon", lat: 48.2459, lon: -4.4896 }]) } });
+    await m.page.waitForSelector(".home-bateau-v3"); await m.page.waitForTimeout(500);
+    t(`P12-D04, T-POS-01 : mode BATEAU, mode Manuelle respecté : rien n'est demandé au téléphone (${cas})`, await demandes(m.page) === 0, String(await demandes(m.page)));
+    await m.ctx.close();
   }
 
   // b. Jamais demandée : demande du système à l'ouverture, sans toucher ni question de l'application ; une seule fois sur l'appareil.
