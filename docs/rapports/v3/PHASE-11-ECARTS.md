@@ -4,7 +4,7 @@ Généré par `node scripts/ecarts.mjs --phase 11` ; ne pas modifier à la main 
 
 **Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2026-12-31 09:22 UTC sur l'arbre `6b1eb756a7c7a990` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2026-12-31 15:28 UTC sur l'arbre `1f930333ae75da87` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
