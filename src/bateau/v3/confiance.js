@@ -18,6 +18,11 @@ export const NIVEAU_FACTEUR = Object.freeze({ 1: 100, 2: 80, 3: 60, 4: 40, 5: 20
  * l'un des deux inconnu : 30) ; espèce dont la saison ou la présence n'est pas sourcée (saint-pierre, lieu noir) : 30 au plus
  * aux preuves du poste (« partent bas », spécification § 6).
  */
+/**
+ * Domaine de validité : eau au-dessus de 19 °C → 60 (déclencheur « eauChaude » du BORD, écrit pour le bar adulte, étendu ici à toutes
+ * les espèces : HYPOTHÈSE) ; eau inconnue → 60 (comme au BORD, eau lue trop loin ou à distance inconnue).
+ */
+export const DOMAINE = Object.freeze({ eauChaudeC: 19, plafond: 60 });
 export const LECTURES_CONFIANCE = Object.freeze({ vaguesEcart: Object.freeze({ plein: 0.25, moitie: 0.5 }), unSeulModele: 40, zoneComplete: 50, zonePartielle: 30, especeBasse: 30, especesBasses: Object.freeze(["saint-pierre", "lieu-noir"]) });
 
 /** @param {unknown} x @returns {x is number} */
@@ -59,11 +64,12 @@ export function dimPreuvesPoste(zone, espece) {
  * Confiance BATEAU : { score, niveau, limitante, deuxieme, dims }, même forme qu'au BORD. Une prévision inconnue donne 0 à
  * « données » (jamais 60, l'ancienne Confiance additive).
  * @param {{ donnees: number, couverture: number, accord: number, preuvesRegles: number, preuvesPoste: number, domaine: number }} dims
+ * @param {Record<string, string[]>} [raisons] raison de chaque dimension plafonnée
  */
-export function confiance(dims) {
+export function confiance(dims, raisons = /** @type {Record<string, string[]>} */ ({})) {
   if (!DIMENSIONS.every((k) => fini(/** @type {any} */ (dims)?.[k]) && /** @type {any} */ (dims)[k] <= 100)) throw new Error(`les six dimensions ${DIMENSIONS.join(", ")} sont exigées, chacune de 0 à 100`);
   const tri = DIMENSIONS.map((k) => /** @type {[string, number]} */ ([k, /** @type {any} */ (dims)[k]])).sort((a, b) => a[1] - b[1] || DIMENSIONS.indexOf(a[0]) - DIMENSIONS.indexOf(b[0]));
-  const decrire = (/** @type {[string, number]} */ [k, v]) => ({ dimension: k, nom: /** @type {Record<string, string>} */ (NOM_DIMENSION)[k], valeur: v, raisons: /** @type {string[]} */ ([]) });
+  const decrire = (/** @type {[string, number]} */ [k, v]) => ({ dimension: k, nom: /** @type {Record<string, string>} */ (NOM_DIMENSION)[k], valeur: v, raisons: raisons[k] ?? [] });
   const score = tri[0][1];
   return { score, niveau: score >= 70 ? "haute" : score >= 40 ? "moyenne" : "faible", limitante: decrire(tri[0]), deuxieme: decrire(tri[1]), dims: { ...dims } };
 }
@@ -75,7 +81,15 @@ export function confiance(dims) {
  * @param {{ ageMin?: unknown, joursAvant?: unknown, ventAccord?: { ecartBeaufort?: unknown, ecartSecteurs?: unknown, force?: unknown }, ecartVaguesM?: unknown, eauC?: unknown }} prev
  */
 export function confianceEspece(fav, espece, zone, prev) {
-  const accord = Math.min(dimAccordVent(prev.ventAccord ?? {}), dimAccordVagues(prev.ecartVaguesM));
-  return confiance({ donnees: dimDonnees({ ageMin: prev.ageMin, joursAvant: prev.joursAvant }), couverture: dimCouverture(fav.connue), accord,
-    preuvesRegles: dimPreuvesRegles(fav.criteres, espece.niveauPresence), preuvesPoste: dimPreuvesPoste(zone, fav.id), domaine: fini(prev.eauC) && prev.eauC > 19 ? 60 : 100 });
+  const vent = dimAccordVent(prev.ventAccord ?? {}), vagues = dimAccordVagues(prev.ecartVaguesM), accord = Math.min(vent, vagues);
+  const donnees = dimDonnees({ ageMin: prev.ageMin, joursAvant: prev.joursAvant }), poste = dimPreuvesPoste(zone, fav.id);
+  const domaine = !fini(prev.eauC) || prev.eauC > DOMAINE.eauChaudeC ? DOMAINE.plafond : 100;
+  /** @type {Record<string, string[]>} */
+  const r = {
+    donnees: donnees === 100 ? [] : [!fini(prev.ageMin) || !fini(prev.joursAvant) ? "âge de la prévision ou échéance inconnus" : "prévision ancienne ou lointaine"],
+    accord: accord === 100 ? [] : [vent <= vagues ? (fini(/** @type {any} */ (prev.ventAccord)?.ecartBeaufort) ? "modèles de vent en désaccord" : "un seul modèle de vent") : fini(prev.ecartVaguesM) ? "modèles de vagues en désaccord" : "un seul modèle de vagues"],
+    preuvesPoste: [LECTURES_CONFIANCE.especesBasses.includes(fav.id) ? "espèce peu documentée ici" : poste >= LECTURES_CONFIANCE.zoneComplete ? "zone décrite par toi (fond et profondeur), sans contrôle" : "fond ou profondeur de la zone inconnus"],
+    domaine: domaine === 100 ? [] : [fini(prev.eauC) ? "eau au-dessus de 19 °C" : "température de l'eau inconnue"],
+  };
+  return confiance({ donnees, couverture: dimCouverture(fav.connue), accord, preuvesRegles: dimPreuvesRegles(fav.criteres, espece.niveauPresence), preuvesPoste: poste, domaine }, r);
 }

@@ -14,10 +14,11 @@ import { forceSecurite, merRetenue } from "./securite.js";
  * @typedef {"epave" | "roche" | "tombant" | "plateau" | "laminaires" | "sable" | "vase"} Fond
  * @typedef {"nuit" | "aube" | "jour" | "crepuscule"} Lumiere
  * @typedef {"etale" | "etabli" | "fort"} Courant
- * @typedef {{ id: string, fond?: Fond | null, profondeurM?: number | null, raz?: boolean, lat?: number | null }} Zone
- * @typedef {import("./securite.js").Creneau & { dateISO: string, lumiere?: (Lumiere | null)[] | null, courant?: (Courant | null)[] | null,
+ * @typedef {{ id: string, fond?: Fond | null, profondeurM?: number | null, raz?: boolean, cotiere?: boolean, lat?: number | null }} Zone
+ * @typedef {import("./securite.js").Creneau & { dateISO?: string | null, lumiere?: (Lumiere | null)[] | null, courant?: (Courant | null)[] | null,
  *   coefficient?: number | null, eauC?: number | null }} Conditions
  * @typedef {{ cle: string, nom: string, max: number, niveau: number, lire: (z: Zone, c: Conditions) => number | null }} Critere  `niveau` : niveau de preuve du critère (colonne « Preuve » de la spécification ; deux niveaux : le moins sûr)
+ * `dateISO` des conditions : date locale (Europe/Paris) du début du créneau (donnees.js, `dateLocale`) ; inconnue : aucune espèce proposée.
  * @typedef {{ especesPrises?: string[], especesAjoutees?: string[] }} Contexte  espèces déjà prises dans tes sorties, ou ajoutées par toi
  */
 
@@ -33,7 +34,24 @@ export const LECTURES = Object.freeze({
   merFormee: Object.freeze({ de: 0.5, a: 1.25 }),
   /** Vives-eaux : coefficient de 70 et plus. */
   vivesEaux: 70,
+  /** Maquereau, profondeur de la zone hors de 15 à 30 m : 0,5 (il se pêche dans la couche de 15 à 30 m d'une zone plus profonde, INFÉRÉ ; moins sûr au-dessus). */
+  maquereauHorsCouche: 0.5,
+  /** Vieille, fond dur hors de 2 à 30 m : 0,5 (elle vit jusqu'à 50 m, habituellement 2 à 30 m : FishBase). */
+  vieilleHorsPlage: 0.5,
+  /** Présences (0,3 à 1) : maquereau d'avril à octobre, eau à 11 °C ou moins : 0,6 ; vieille en mars et octobre : 0,6 ; lieu noir de mars à octobre : 0,5, de novembre à février : 0,3 (« faible » en Finistère, INFÉRÉ). */
+  presence: Object.freeze({ maquereauEauFroide: 0.6, vieilleIntersaison: 0.6, lieuNoirSaison: 0.5, lieuNoirHiver: 0.3 }),
 });
+
+/**
+ * Année des textes de réglementation lus (data/knowledge/bateau.json : arrêtés 2026). Une autre année : réglementation non vérifiée,
+ * dite comme telle ; les fermetures connues restent appliquées (prudence), jamais levées faute de texte.
+ */
+export const ANNEE_REGLEMENTATION = 2026;
+/** Date ISO valide (AAAA-MM-JJ), sinon null. @param {unknown} d @returns {string | null} */
+export const dateValide = (d) => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d ? d : null);
+const annee = (/** @type {string | null | undefined} */ d) => Number(String(d).slice(0, 4));
+/** Rappels d'une réglementation lue pour 2026 ; une autre année : « non vérifiée ». @param {string | null | undefined} d @param {string[]} rappels */
+const delAnnee = (d, rappels) => (annee(d) === ANNEE_REGLEMENTATION ? rappels : [`réglementation ${annee(d)} non vérifiée : relis-la avant de garder un poisson`]);
 
 /** @param {unknown} x @returns {x is number} */
 const fini = (x) => typeof x === "number" && Number.isFinite(x);
@@ -55,9 +73,9 @@ const mareeLumiere = (c) => { const a = courantEtabli(c), b = part(c.lumiere, ["
 /** @param {string} cle @param {string} nom @param {number} max @param {number} niveau @param {Critere["lire"]} lire @returns {Critere} */
 const cr = (cle, nom, max, niveau, lire) => ({ cle, nom, max, niveau, lire });
 
-/** Mois (1 à 12) d'une date ISO. @param {string} d */
+/** Mois (1 à 12) d'une date ISO. @param {string | null | undefined} d */
 const mois = (d) => Number(String(d).slice(5, 7));
-/** Jour de l'année sous forme MMJJ. @param {string} d */
+/** Jour de l'année sous forme MMJJ. @param {string | null | undefined} d */
 const mmjj = (d) => Number(String(d).slice(5, 7)) * 100 + Number(String(d).slice(8, 10));
 
 /**
@@ -78,9 +96,9 @@ export const ESPECES = Object.freeze([
     // Adultes résidents des fonds durs et des épaves (FishBase, MarLIN) : présence pleine hors fermeture (INFÉRÉ).
     presence: () => 1,
     reglementation: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => {
-      const v = mmjj(c.dateISO), src = "data/knowledge/bateau.json : lj-reglementation (niveau 1)";
+      const v = mmjj(c.dateISO), src = "data/knowledge/bateau.json : lj-reglementation (niveau 1, 2026)";
       if (v >= 101 && v <= 430) return { ouverte: false, raison: "pêche du lieu jaune fermée du 1er janvier au 30 avril, relâcher compris", rappels: [], source: src };
-      return { ouverte: true, raison: null, rappels: ["2 lieux jaunes par pêcheur et par jour", "taille minimale 42 cm", "marquage", "déclaration RecFishing"], source: src };
+      return { ouverte: true, raison: null, rappels: delAnnee(c.dateISO, ["2 lieux jaunes par pêcheur et par jour", "taille minimale 42 cm", "marquage", "déclaration RecFishing"]), source: src };
     },
   }),
   Object.freeze({
@@ -91,8 +109,8 @@ export const ESPECES = Object.freeze([
       cr("maree-lumiere", "marée et lumière : courant établi, aube et crépuscule", 26, 5, (_, c) => mareeLumiere(c)),
     ]),
     // Côtier du printemps à l'automne, au large en hiver (FishBase) ; en Finistère, limite sud de l'aire : présence faible (INFÉRÉ).
-    presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ([11, 12, 1, 2].includes(mois(c.dateISO)) ? 0.3 : 0.5),
-    reglementation: () => ({ ouverte: true, raison: null, rappels: ["taille minimale 35 cm", "marquage"], source: "data/knowledge/bateau.json : ln-reglementation (niveau 1)" }),
+    presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ([11, 12, 1, 2].includes(mois(c.dateISO)) ? LECTURES.presence.lieuNoirHiver : LECTURES.presence.lieuNoirSaison),
+    reglementation: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ({ ouverte: true, raison: null, rappels: delAnnee(c.dateISO, ["taille minimale 35 cm", "marquage"]), source: "data/knowledge/bateau.json : ln-reglementation (niveau 1)" }),
     // Proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes (spécification § 4 ; À DÉCIDER par Félix, question P12-Q4).
     propose: (/** @type {Contexte} */ ctx) => !!(ctx.especesPrises?.includes("lieu-noir") || ctx.especesAjoutees?.includes("lieu-noir")),
   }),
@@ -100,13 +118,13 @@ export const ESPECES = Object.freeze([
     id: "maquereau", nom: "maquereau", latin: "Scomber scombrus", niveauPresence: 4, jeton: "ESP_MAQUEREAU",
     criteres: Object.freeze([
       cr("lumiere", "le jour", 31, 1, (_, c) => part(c.lumiere, ["jour"])),
-      cr("profondeur", "profondeur de pêche, souvent 15 à 30 m", 31, 2, (z) => (!fini(z.profondeurM) ? null : z.profondeurM >= 15 && z.profondeurM <= 30 ? 1 : 0.5)),
+      cr("profondeur", "profondeur de pêche, souvent 15 à 30 m", 31, 2, (z) => (!fini(z.profondeurM) ? null : z.profondeurM >= 15 && z.profondeurM <= 30 ? 1 : LECTURES.maquereauHorsCouche)),
       cr("mer", "mer praticable", 23, 4, (_, c) => merPraticable(c)),
       cr("maree", "marée : courant établi", 15, 5, (_, c) => courantEtabli(c)),
     ]),
     // En côte d'avril à octobre, forte quand l'eau dépasse 11 °C ; faible en hiver (FishBase, peche.com ; HYPOTHÈSE de la spécification).
-    presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => { const m = mois(c.dateISO); if (m <= 3 || m >= 11) return 0.3; if (!fini(c.eauC)) return null; return c.eauC > 11 ? 1 : 0.6; },
-    reglementation: () => ({ ouverte: true, raison: null, rappels: ["10 maquereaux par pêcheur et par jour", "taille minimale 20 cm", "marquage", "déclaration RecFishing"], source: "data/knowledge/bateau.json : maq-reglementation (niveau 1)" }),
+    presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => { const m = mois(c.dateISO); if (m <= 3 || m >= 11) return 0.3; if (!fini(c.eauC)) return null; return c.eauC > 11 ? 1 : LECTURES.presence.maquereauEauFroide; },
+    reglementation: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ({ ouverte: true, raison: null, rappels: delAnnee(c.dateISO, ["10 maquereaux par pêcheur et par jour", "taille minimale 20 cm", "marquage", "déclaration RecFishing"]), source: "data/knowledge/bateau.json : maq-reglementation (niveau 1)" }),
   }),
   Object.freeze({
     id: "bar", nom: "bar", latin: "Dicentrarchus labrax", niveauPresence: 5, jeton: "ESP_BAR_BATEAU",
@@ -120,21 +138,24 @@ export const ESPECES = Object.freeze([
     // Présence du bar en bateau : à relier à sa biologie du BORD (bar-bord.json) ; inconnue d'ici là : plage entière (fourchette).
     presence: () => null,
     reglementation: (/** @type {Zone} */ z, /** @type {Conditions} */ c) => {
-      const r = regulationFor(c.dateISO, fini(z.lat) ? z.lat : NaN), src = `src/core/rules.js (réglementation ${REGLEMENTATION.annee}, celle du BORD)`;
-      return { ouverte: true, raison: null, rappels: r.noKill ? ["relâcher seul du 1er février au 31 mars : aucun bar conservé"] : [`${r.quota} bars par pêcheur et par jour`, `taille minimale ${r.maille} cm`, "marquage", "déclaration RecFishing"], source: src };
+      const src = `src/core/rules.js (réglementation ${REGLEMENTATION.annee}, celle du BORD)`;
+      // Latitude inconnue : le régime (nord ou sud du 48e parallèle) n'est pas deviné ; le relâcher seul du nord vaut par prudence.
+      if (!fini(z.lat)) { const n = regulationFor(String(c.dateISO), 49); return { ouverte: true, raison: null, rappels: n.noKill ? ["relâcher seul du 1er février au 31 mars au nord du 48e parallèle : position de la zone inconnue, aucun bar conservé"] : delAnnee(c.dateISO, ["position de la zone inconnue : 3 bars par jour au nord du 48e parallèle, 2 au sud", `taille minimale ${n.maille} cm`, "marquage", "déclaration RecFishing"]), source: src }; }
+      const r = regulationFor(String(c.dateISO), z.lat);
+      return { ouverte: true, raison: null, rappels: r.noKill ? ["relâcher seul du 1er février au 31 mars : aucun bar conservé"] : delAnnee(c.dateISO, [`${r.quota} bars par pêcheur et par jour`, `taille minimale ${r.maille} cm`, "marquage", "déclaration RecFishing"]), source: src };
     },
   }),
   Object.freeze({
     id: "vieille", nom: "vieille", latin: "Labrus bergylta", niveauPresence: 1, jeton: "ESP_VIEILLE",
     criteres: Object.freeze([
-      cr("roche", "roche et laminaires, 2 à 30 m", 44, 1, (z) => { if (z.fond == null || !fini(z.profondeurM)) return null; const dur = ["roche", "laminaires", "tombant", "plateau"].includes(z.fond); return !dur ? 0 : z.profondeurM >= 2 && z.profondeurM <= 30 ? 1 : 0.5; }),
+      cr("roche", "roche et laminaires, 2 à 30 m", 44, 1, (z) => { if (z.fond == null || !fini(z.profondeurM)) return null; const dur = ["roche", "laminaires", "tombant", "plateau"].includes(z.fond); return !dur ? 0 : z.profondeurM >= 2 && z.profondeurM <= 30 ? 1 : LECTURES.vieilleHorsPlage; }),
       cr("lumiere", "le jour", 31, 1, (_, c) => part(c.lumiere, ["jour"])),
       cr("vives-eaux", "vives-eaux", 13, 1, (_, c) => (!fini(c.coefficient) ? null : c.coefficient >= LECTURES.vivesEaux ? 1 : 0)),
       cr("mer", "mer praticable sur la roche", 12, 4, (_, c) => merPraticable(c)),
     ]),
     // Plus active au printemps et en été ; les labres « hibernent » dans les failles en hiver (Morel et al. 2013 ; revue Devon and Severn IFCA).
-    presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => { const m = mois(c.dateISO); return m >= 4 && m <= 9 ? 1 : m === 3 || m === 10 ? 0.6 : 0.3; },
-    reglementation: () => ({ ouverte: true, raison: null, rappels: ["aucune taille minimale ni aucun quota trouvés dans les textes lus"], source: "data/knowledge/bateau.json : vieille-reglementation (INCONNU)" }),
+    presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => { const m = mois(c.dateISO); return m >= 4 && m <= 9 ? 1 : m === 3 || m === 10 ? LECTURES.presence.vieilleIntersaison : 0.3; },
+    reglementation: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ({ ouverte: true, raison: null, rappels: delAnnee(c.dateISO, ["aucune taille minimale ni aucun quota trouvés dans les textes lus"]), source: "data/knowledge/bateau.json : vieille-reglementation (INCONNU)" }),
   }),
   Object.freeze({
     id: "saint-pierre", nom: "saint-pierre", latin: "Zeus faber", niveauPresence: 5, jeton: "ESP_SAINT_PIERRE",
@@ -144,7 +165,7 @@ export const ESPECES = Object.freeze([
     ]),
     // Saison en côte inconnue (source à trouver) : présence inconnue, plage entière (spécification § 4).
     presence: () => null,
-    reglementation: () => ({ ouverte: true, raison: null, rappels: ["aucune taille minimale ni aucun quota trouvés dans les textes lus"], source: "data/knowledge/bateau.json : sp-reglementation (INCONNU)" }),
+    reglementation: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ({ ouverte: true, raison: null, rappels: delAnnee(c.dateISO, ["aucune taille minimale ni aucun quota trouvés dans les textes lus"]), source: "data/knowledge/bateau.json : sp-reglementation (INCONNU)" }),
   }),
 ]);
 export const ESPECE = Object.freeze(Object.fromEntries(ESPECES.map((e) => [e.id, e])));
@@ -161,7 +182,7 @@ export function favorabiliteEspece(e, z, c, ctx = {}) {
   const lus = e.criteres.map((k) => { const v = k.lire(z, c); return { cle: k.cle, nom: k.nom, max: k.max, niveau: k.niveau, valeur: v == null ? null : Math.max(0, Math.min(1, v)) }; });
   const connus = lus.filter((k) => k.valeur != null), connue = connus.reduce((s, k) => s + k.max, 0) / 100;
   const bas = connus.reduce((s, k) => s + k.max * /** @type {number} */ (k.valeur), 0), haut = bas + lus.filter((k) => k.valeur == null).reduce((s, k) => s + k.max, 0);
-  const p = e.presence(z, c), [pMin, pMax] = p == null ? PRESENCE_PLAGE : [p, p];
+  const p = dateValide(c.dateISO) ? e.presence(z, c) : null, [pMin, pMax] = p == null ? PRESENCE_PLAGE : [p, p];
   if (connue < 0.5) return { id: e.id, nom: e.nom, min: null, max: null, nombre: null, connue, presence: p, raison: `moins de la moitié des critères connus (${lus.filter((k) => k.valeur == null).map((k) => k.nom).join(", ")})`, criteres: lus };
   const min = Math.round(bas * pMin), max = Math.round(haut * pMax);
   return { id: e.id, nom: e.nom, min, max, nombre: min === max ? min : null, connue, presence: p, raison: null, criteres: lus };
@@ -176,6 +197,8 @@ export function favorabiliteEspece(e, z, c, ctx = {}) {
 export function especesDeLaZone(z, c, o = {}) {
   const ctx = o.contexte ?? {}, liste = (o.especes ?? ESPECES.map((e) => e.id)).map((id) => ESPECE[id]).filter(Boolean);
   const proposees = [], nonProposees = [];
+  // Date inconnue ou illisible : réglementation et présence invérifiables, aucune espèce proposée (jamais « ouverte » par défaut).
+  if (!dateValide(c.dateISO)) return { proposees: [], nonProposees: liste.map((e) => ({ id: e.id, nom: e.nom, raison: "date inconnue : réglementation non vérifiable", source: "SPEC-MOTEUR-BATEAU.md § 5" })), reponse: null };
   for (const e of liste) {
     const r = e.reglementation(z, c);
     if (!r.ouverte) { nonProposees.push({ id: e.id, nom: e.nom, raison: r.raison, source: r.source }); continue; }
@@ -185,5 +208,5 @@ export function especesDeLaZone(z, c, o = {}) {
   const cleTri = (/** @type {{ min: number | null }} */ x) => x.min ?? -1;
   proposees.sort((a, b) => cleTri(b) - cleTri(a) || (b.max ?? -1) - (a.max ?? -1));
   const meilleure = proposees.find((x) => x.min != null) ?? null;
-  return { proposees, nonProposees, reponse: meilleure ? { espece: meilleure.id, note: meilleure.min, fourchette: meilleure.nombre == null } : null };
+  return { proposees, nonProposees, reponse: meilleure ? { espece: meilleure.id, note: meilleure.min, noteMax: meilleure.max, fourchette: meilleure.nombre == null } : null };
 }

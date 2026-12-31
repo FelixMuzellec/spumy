@@ -23,12 +23,13 @@ export const bateauValide = (b) => !!b && typeof b === "object" && Object.hasOwn
 
 /**
  * Bateau de la sortie (T-BAT-08) : la saisie pour cette sortie l'emporte sur le profil enregistré ; une saisie à enregistrer
- * est rendue dans `aEnregistrer` (le Profil l'écrit, jamais ce module). Sans bateau valide : null, aucun verdict.
+ * est rendue dans `aEnregistrer` (le Profil l'écrit, jamais ce module). Sans bateau valide, ou saisie incomplète : null, aucun verdict.
  * @param {{ profil?: Profil | null, saisie?: (Bateau & { enregistrer?: boolean }) | null }} o
  * @returns {{ bateau: Bateau, origine: "saisie" | "profil", aEnregistrer: Bateau | null } | null}
  */
 export function bateauDeSortie({ profil = null, saisie = null } = {}) {
-  if (bateauValide(saisie)) { const b = { categorie: saisie.categorie, armement: saisie.armement }; return { bateau: b, origine: "saisie", aEnregistrer: saisie.enregistrer === true ? b : null }; }
+  // Une saisie incomplète ou fausse n'est jamais remplacée en silence par le profil (revue R2) : aucun bateau, la saisie est à compléter.
+  if (saisie != null) { if (!bateauValide(saisie)) return null; const b = { categorie: saisie.categorie, armement: saisie.armement }; return { bateau: b, origine: "saisie", aEnregistrer: saisie.enregistrer === true ? b : null }; }
   if (bateauValide(profil)) return { bateau: { categorie: profil.categorie, armement: profil.armement }, origine: "profil", aEnregistrer: null };
   return null;
 }
@@ -61,7 +62,8 @@ export function distanceAbri(zone, profil) {
 /**
  * Classement des zones (T-BAT-03) : chaque entrée porte sa sécurité (`etat`, null sans bateau), sa réponse (`note`, la meilleure
  * espèce ou sa borne basse) et son temps de route. Rendu : `sures` (aucune alerte) puis `aVerifier`, chacune dans l'ordre de la
- * note ; `plusLoin` (au-delà du temps maximal, avec leur temps, jamais classées avec les autres) ; `nonRecommandees` ;
+ * note ; `plusLoin` (au-delà du temps maximal, avec leur temps, jamais classées avec les autres) ; `tempsInconnu` (un maximum est choisi
+ * mais le temps de la zone est inconnu) ; `nonRecommandees` ;
  * `sansVerdict` (aucun bateau : rien n'est classé) ; `sansNote` (raison dite). La Confiance n'est jamais lue.
  * @template {{ id: string, etat: string | null, note: number | null, tempsMin: number | null }} Z
  * @param {Z[]} zones @param {{ tempsMaxMin?: number | null }} [o]
@@ -71,9 +73,12 @@ export function classerZones(zones, o = {}) {
   const ordre = (/** @type {Z} */ a, /** @type {Z} */ b) => (b.note ?? -1) - (a.note ?? -1) || a.id.localeCompare(b.id);
   const sansVerdict = zones.filter((z) => z.etat == null), jugees = zones.filter((z) => z.etat != null);
   const nonRecommandees = jugees.filter((z) => z.etat === "DANGER"), reste = jugees.filter((z) => z.etat !== "DANGER");
-  const sansNote = reste.filter((z) => z.note == null), notees = reste.filter((z) => z.note != null);
-  const loin = (/** @type {Z} */ z) => max != null && fini(z.tempsMin) && z.tempsMin > max, ici = notees.filter((z) => !loin(z));
-  return { sures: ici.filter((z) => z.etat === "SAFE").sort(ordre), aVerifier: ici.filter((z) => z.etat !== "SAFE").sort(ordre), plusLoin: notees.filter(loin).sort(ordre), nonRecommandees, sansVerdict, sansNote };
+  // Route : au-delà du temps maximal, « Plus loin » (avec ou sans note) ; temps inconnu alors qu'un maximum est choisi : à part, jamais
+  // classée avec les zones à portée (revue R2).
+  const loin = (/** @type {Z} */ z) => max != null && fini(z.tempsMin) && z.tempsMin > max, inconnu = (/** @type {Z} */ z) => max != null && !fini(z.tempsMin);
+  const ici = reste.filter((z) => !loin(z) && !inconnu(z)), notees = ici.filter((z) => z.note != null);
+  return { sures: notees.filter((z) => z.etat === "SAFE").sort(ordre), aVerifier: notees.filter((z) => z.etat !== "SAFE").sort(ordre), plusLoin: reste.filter(loin).sort(ordre),
+    tempsInconnu: reste.filter(inconnu).sort(ordre), nonRecommandees, sansVerdict, sansNote: ici.filter((z) => z.note == null) };
 }
 
 /** Seuil de l'ajustement par tes sorties, le même qu'au BORD (03 § 4.4 ; src/bord/v3/ajustement.js, contrôlé par tests/bateau-v3.mjs). */
@@ -84,6 +89,6 @@ export const AJUSTEMENT_SEUIL = Object.freeze({ sorties: 5, avecPrise: 2 });
  * @param {{ zoneId: string, complete?: boolean, prises?: Record<string, number> }[]} sorties @param {string} zoneId @param {string} espece
  */
 export function ajustementPossible(sorties, zoneId, espece) {
-  const ici = sorties.filter((s) => s.zoneId === zoneId && s.complete !== false);
+  const ici = sorties.filter((s) => s.zoneId === zoneId && s.complete === true);
   return ici.length >= AJUSTEMENT_SEUIL.sorties && ici.filter((s) => (s.prises?.[espece] ?? 0) > 0).length >= AJUSTEMENT_SEUIL.avecPrise;
 }
