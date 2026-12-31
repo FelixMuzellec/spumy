@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { termesInterdits } from "../src/app/presentation/index.js";
-import { MAINTENANT, figer } from "./heure-v3.mjs";
+import { MAINTENANT, figer, parisVersMs } from "./heure-v3.mjs";
 import { ficheMoteur } from "../src/app/v3/fiche-moteur.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1254,7 +1254,11 @@ for (const px of [40, 80]) {
 
 // Le jour choisi suit jusqu'à la fiche (CT-04) ; « 7 jours » mène au bon jour ; ECMWF prend le relais (CT-20).
 {
-  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, arome: 60 }), auj = PARIS(MAINTENANT), dem = PLUS(auj, 1);
+  // AROME s'arrête 6 h avant minuit (heure de Paris) du surlendemain, quel que soit l'instant du passage : un créneau de ce jour-là peut commencer la
+  // veille au soir (pleine mer juste après minuit), et il citait alors AROME à bon droit. Avant, coupé à 60 h, AROME couvrait le créneau du surlendemain
+  // le 31 déc. 2026 (pleine mer du 2 janv. à 00:11, créneau dès 23:00 le 1er) : la preuve DAT-02 échouait sans défaut de l'application (CI du 31 déc.).
+  const auj = PARIS(MAINTENANT), dem = PLUS(auj, 1), arome = Math.floor((parisVersMs(PLUS(auj, 2), 0) / 1000 - 6 * 3600 - H0) / 3600);
+  const { ctx, page, erreurs } = await ouvrir({ width: 390, height: 844 }, { geo: true, arome });
   await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
   const lire = async () => page.evaluate(() => ({ jour: document.querySelector(".jour-fiche")?.textContent ?? "", courbe: document.querySelector(".courbe-maree")?.getAttribute("aria-label") ?? "", ind: document.querySelector("#t-ind")?.textContent ?? "", lu: document.querySelector(".courbe-lu")?.textContent ?? "", src: document.querySelector(".ind-v3")?.textContent ?? "" }));
   const h = (await page.$eval("article.rc .rc-name a", (e) => e.getAttribute("href"))).slice(1);
