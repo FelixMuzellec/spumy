@@ -348,6 +348,7 @@ export const RAPPORTS_DEPUIS = 7;
 export const SANS_REGLE = {
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
   "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
+  "31 déc. 2026, 19 h 44": "précision d'une espèce demandée (dorade grise) : sera tenue par tests/bateau-v3.mjs avec les espèces du mode BATEAU (P12-E02, phase 12)",
   "31 déc. 2026, 18 h 47": "seuils BATEAU restants validés (P12-Q1) : tenus par tests/bateau-v3.mjs (T-BAT-01, T-BAT-02, T-BAT-05, B1 à B16 de sécurité, bornes exactes, sabotage de chaque règle ; AC-P11-02 : verdict publié seulement après cette ligne)",
   "31 déc. 2026, 18 h 32": "phase 12 en seize sessions (P12-Q0) : organisation, rien à faire respecter dans l'application",
   "31 déc. 2026, 12 h 45": "jeton de la phase 12 et calendrier de douze sessions : tenus par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; organisation, rien à faire respecter dans l'application",
