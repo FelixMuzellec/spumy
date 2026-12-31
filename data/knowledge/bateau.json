@@ -59,6 +59,27 @@
       "latin": "Zeus faber",
       "priorite": 6,
       "jeton": "ESP_SAINT_PIERRE"
+    },
+    {
+      "id": "calamar",
+      "nom": "calamar",
+      "latin": "Loligo vulgaris",
+      "priorite": 7,
+      "jeton": "ESP_CALAMAR"
+    },
+    {
+      "id": "dorade-grise",
+      "nom": "dorade grise",
+      "latin": "Spondyliosoma cantharus",
+      "priorite": 8,
+      "jeton": "ESP_DORADE_GRISE"
+    },
+    {
+      "id": "dorade-royale",
+      "nom": "dorade royale",
+      "latin": "Sparus aurata",
+      "priorite": 9,
+      "jeton": "ESP_DORADE_ROYALE"
     }
   ],
   "connaissances": [
@@ -895,6 +916,151 @@
       ],
       "limites": "L'heure de retour donnée à un proche est un ajout de prudence (aucune des deux sources ne la cite).",
       "verdict": "conserver",
+      "statut": "VÉRIFIÉ"
+    },
+    {
+      "id": "cal-milieu",
+      "espece": "calamar",
+      "domaine": "milieu",
+      "enonce": "Le calmar commun (encornet) vit de 0 à 500 m, habituellement de 20 à 250 m ; ni pélagique ni tout à fait benthique : il chasse en pleine eau et se rapproche du fond pour pondre, ses œufs en cordons fixés sur un support ; il n'a pas de préférence de fond. Adulte, il mange surtout des poissons.",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : ESP_CALAMAR"
+      ],
+      "niveau": 1,
+      "sources": [
+        {
+          "ref": "SeaLifeBase — Loligo vulgaris, European squid (fiche espèce)",
+          "url": "https://sealifebase.ca/summary/57480",
+          "niveau": 1
+        },
+        {
+          "ref": "MarLIN (Marine Biological Association) — Common squid (Loligo vulgaris), mise à jour 2008",
+          "url": "https://marlin.ac.uk/species/detail/1111",
+          "niveau": 1
+        }
+      ],
+      "limites": "Fiches générales de l'espèce (toute son aire, dont la Méditerranée) ; aucune ne donne la saison de sa venue en côte en Bretagne, ni l'heure de ses chasses. « Calamar » de Félix lu comme Loligo vulgaris, l'espèce nommée « Calmar (encornet) » dans le mode BATEAU en ligne (INFÉRÉ ; Loligo forbesii existe aussi en Manche). Températures préférées contradictoires sur SeaLifeBase (18 °C, ou 7,4 à 19,4 °C) : non retenues.",
+      "verdict": "conserver ; saison en côte et réglementation à chercher",
+      "statut": "VÉRIFIÉ"
+    },
+    {
+      "id": "cal-reglementation",
+      "espece": "calamar",
+      "domaine": "réglementation",
+      "enonce": "Aucune taille minimale, aucun quota ni aucune période de fermeture du calmar n'a été trouvé dans les textes lus (tailles minimales Manche-Atlantique de la DIRM et de la préfecture de la Gironde).",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : ESP_CALAMAR"
+      ],
+      "niveau": 4,
+      "sources": [
+        {
+          "ref": "DIRM Nord Atlantique-Manche Ouest — Pêche maritime de loisir, taille minimale de capture (mer du Nord, Manche, Atlantique ; arrêté du 26 octobre 2012 modifié)",
+          "url": "https://www.lorientbretagnesudtourisme.fr/uploads/2019/04/taille-minimale-de-capture-des-crustaces-poissons-direction-regionale-mer.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Préfecture de la Gironde — Guide plaisance, fiche 18 « Tailles légales » (mai 2023 ; arrêté du 15 janvier 2018 modifiant l'arrêté du 26 octobre 2012)",
+          "url": "https://www.gironde.gouv.fr/contenu/telechargement/68064/507453/file/Fiche%2018%20-%20Tailles%20l%C3%A9gales.pdf",
+          "niveau": 1
+        }
+      ],
+      "limites": "Absence constatée dans deux synthèses officielles, pas dans le texte même de l'arrêté (Légifrance non lisible ici).",
+      "verdict": "revérifier sur Légifrance",
+      "statut": "INCONNU"
+    },
+    {
+      "id": "dg-milieu",
+      "espece": "dorade-grise",
+      "domaine": "milieu",
+      "enonce": "La dorade grise (griset) vit de 5 à 300 m sur les herbiers et les fonds de roche et de sable ; grégaire, parfois en grands bancs ; omnivore (algues, petits invertébrés, surtout des crustacés). En Manche, elle fraie en avril et mai : le mâle creuse un nid dans le sable avec sa queue.",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : ESP_DORADE_GRISE"
+      ],
+      "niveau": 1,
+      "sources": [
+        {
+          "ref": "FishBase — Spondyliosoma cantharus, Black seabream (fiche espèce)",
+          "url": "https://www.fishbase.se/summary/1356",
+          "niveau": 1
+        },
+        {
+          "ref": "MarLIN (Marine Biological Association) — Black sea bream (Spondyliosoma cantharus), mise à jour 2008",
+          "url": "https://www.marlin.ac.uk/species/detail/2175",
+          "niveau": 1
+        }
+      ],
+      "limites": "Aucune profondeur habituelle ni saison de venue en côte en Bretagne dans ces fiches ; aucune heure d'activité. « Dorade » de Félix lue comme la dorade grise (INFÉRÉ, question P12-Q2).",
+      "verdict": "conserver",
+      "statut": "VÉRIFIÉ"
+    },
+    {
+      "id": "dg-reglementation",
+      "espece": "dorade-grise",
+      "domaine": "réglementation",
+      "enonce": "Dorade grise, pêche de loisir en Manche et Atlantique : taille minimale 23 cm ; marquage par ablation de la partie inférieure de la nageoire caudale ; aucun quota ni aucune période de fermeture dans les textes lus.",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : ESP_DORADE_GRISE"
+      ],
+      "niveau": 1,
+      "sources": [
+        {
+          "ref": "DIRM Nord Atlantique-Manche Ouest — Pêche maritime de loisir, taille minimale de capture (mer du Nord, Manche, Atlantique ; arrêté du 26 octobre 2012 modifié)",
+          "url": "https://www.lorientbretagnesudtourisme.fr/uploads/2019/04/taille-minimale-de-capture-des-crustaces-poissons-direction-regionale-mer.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Préfecture de la Gironde — Guide plaisance, fiche 18 « Tailles légales » (mai 2023 ; arrêté du 15 janvier 2018 modifiant l'arrêté du 26 octobre 2012)",
+          "url": "https://www.gironde.gouv.fr/contenu/telechargement/68064/507453/file/Fiche%2018%20-%20Tailles%20l%C3%A9gales.pdf",
+          "niveau": 1
+        }
+      ],
+      "limites": "Arrêté du 26 octobre 2012 modifié (synthèses de la DIRM et de la préfecture de la Gironde, mai 2023) ; texte même de l'arrêté non lu (Légifrance non lisible ici).",
+      "verdict": "conserver ; revérifier en janvier 2027",
+      "statut": "VÉRIFIÉ"
+    },
+    {
+      "id": "dr-milieu",
+      "espece": "dorade-royale",
+      "domaine": "milieu",
+      "enonce": "La dorade royale vit de 1 à 150 m, habituellement de 1 à 30 m, sur les herbiers et les fonds de sable et jusque dans le ressac ; sédentaire, seule ou en petits groupes ; surtout carnivore (coquillages, dont moules et huîtres). Au printemps, elle entre souvent dans les lagunes et les estuaires ; elle fraie en général d'octobre à décembre.",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : ESP_DORADE_ROYALE"
+      ],
+      "niveau": 1,
+      "sources": [
+        {
+          "ref": "FishBase — Sparus aurata, Gilthead seabream (fiche espèce)",
+          "url": "https://www.fishbase.se/summary/1164",
+          "niveau": 1
+        }
+      ],
+      "limites": "Fiche générale de l'espèce (toute son aire, dont la Méditerranée) ; rien sur la Bretagne ni sur l'heure de ses repas ; aucun fond de roche cité.",
+      "verdict": "conserver",
+      "statut": "VÉRIFIÉ"
+    },
+    {
+      "id": "dr-reglementation",
+      "espece": "dorade-royale",
+      "domaine": "réglementation",
+      "enonce": "Dorade royale, pêche de loisir en Manche et Atlantique : taille minimale 23 cm ; marquage obligatoire par ablation de la partie inférieure de la nageoire caudale ; aucun quota ni aucune période de fermeture dans les textes lus.",
+      "utilise_par": [
+        "docs/SPEC-MOTEUR-BATEAU.md : ESP_DORADE_ROYALE"
+      ],
+      "niveau": 1,
+      "sources": [
+        {
+          "ref": "DIRM Nord Atlantique-Manche Ouest — Pêche maritime de loisir, taille minimale de capture (mer du Nord, Manche, Atlantique ; arrêté du 26 octobre 2012 modifié)",
+          "url": "https://www.lorientbretagnesudtourisme.fr/uploads/2019/04/taille-minimale-de-capture-des-crustaces-poissons-direction-regionale-mer.pdf",
+          "niveau": 1
+        },
+        {
+          "ref": "Préfecture de la Gironde — Guide plaisance, fiche 18 « Tailles légales » (mai 2023 ; arrêté du 15 janvier 2018 modifiant l'arrêté du 26 octobre 2012)",
+          "url": "https://www.gironde.gouv.fr/contenu/telechargement/68064/507453/file/Fiche%2018%20-%20Tailles%20l%C3%A9gales.pdf",
+          "niveau": 1
+        }
+      ],
+      "limites": "Arrêté du 26 octobre 2012 modifié (synthèses de la DIRM et de la préfecture de la Gironde, mai 2023) ; texte même de l'arrêté non lu (Légifrance non lisible ici).",
+      "verdict": "conserver ; revérifier en janvier 2027",
       "statut": "VÉRIFIÉ"
     }
   ]

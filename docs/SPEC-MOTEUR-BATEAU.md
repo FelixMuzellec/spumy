@@ -276,6 +276,14 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 - Présence : solitaire ; frai en fin d'hiver et au début du printemps (FishBase).
 - La confiance reste faible tant que la saison en côte n'est pas sourcée.
 
+### Espèces nouvelles (Félix, 26 déc. 2026, 1 h 26 : « Rajoute le calamar en espèce bateau, la dorade et la dorade royale »)
+
+Connaissances sourcées dans `data/knowledge/bateau.json` (phase 12, P12-E02) : milieu, biologie et réglementation de chacune. Leurs critères et leurs poids ne sont écrits dans aucune source : **À DÉCIDER par Félix** ; tant qu'ils ne le sont pas, ces espèces ne sont pas notées (aucune note inventée).
+
+- ESP_CALAMAR — calmar commun (encornet, *Loligo vulgaris*, INFÉRÉ) : 0 à 500 m, habituellement 20 à 250 m ; chasse en pleine eau, pond près du fond (SeaLifeBase, MarLIN). Réglementation : aucune taille ni quota trouvés (INCONNU).
+- ESP_DORADE_GRISE — dorade grise (griset, *Spondyliosoma cantharus* ; « dorade » lue ainsi, INFÉRÉ, question P12-Q2) : 5 à 300 m, herbiers, roche et sable ; frai en avril et mai (FishBase, MarLIN). Taille minimale 23 cm, marquage (arrêté du 26 octobre 2012 modifié).
+- ESP_DORADE_ROYALE — dorade royale (*Sparus aurata*) : 1 à 150 m, habituellement 1 à 30 m, herbiers et sable ; frai d'octobre à décembre (FishBase). Taille minimale 23 cm, marquage (même arrêté).
+
 ## 5. Faisabilité : ton bateau, ton matériel, la route (filtres, pas un score)
 
 **Mise en conformité de la relance (passe 2, 3 déc. 2026).** La version précédente donnait ici une « Pertinence (0 à 100) », troisième score contraire à V3-006 (« Deux scores : Favorabilité et Confiance ; Pertinence dépréciée », VALIDÉE) et au point 1 du cadrage (« une Favorabilité et une Confiance, et rien d'autre », BORD et BATEAU), ainsi qu'à AC-P11-03 et AC-UX-05. Ses trois parts deviennent des **filtres** qui retirent une proposition, avec sa raison ; aucune ne fait varier un chiffre. Filtres validés par Félix le 3 déc. 2026 (17 h 46), la route étant rangée à part plutôt que retirée ; le retrait du troisième score applique une décision validée.

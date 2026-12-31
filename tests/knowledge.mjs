@@ -156,8 +156,13 @@ function bateauProblems(doc) {
 const B = read("data/knowledge/bateau.json");
 const bp = bateauProblems(B);
 t("bateau.json : schéma, niveaux, sources, espèces, réglementation, règles SEC_* et ESP_* de la spécification", !bp.length, bp.slice(0, 8).join(" | "));
-t("bateau.json : les six espèces prioritaires, dans l'ordre de Félix",
-  B.especes.map((e) => e.id).join() === "lieu-jaune,lieu-noir,maquereau,bar,vieille,saint-pierre" && B.especes.every((e, i) => e.priorite === i + 1));
+t("bateau.json : les six espèces prioritaires, dans l'ordre de Félix, puis les trois espèces nouvelles (Félix, 26 déc. 2026, 1 h 26)",
+  B.especes.map((e) => e.id).join() === "lieu-jaune,lieu-noir,maquereau,bar,vieille,saint-pierre,calamar,dorade-grise,dorade-royale" && B.especes.every((e, i) => e.priorite === i + 1));
+t("bateau.json, P12-E02 : calamar, dorade grise et dorade royale ont leur milieu sourcé (niveau 1) et leur réglementation écrite",
+  ["calamar", "dorade-grise", "dorade-royale"].every((id) => B.connaissances.some((k) => k.espece === id && k.domaine === "milieu" && k.niveau === 1 && k.sources.length > 0)
+    && B.connaissances.some((k) => k.espece === id && k.domaine === "réglementation")));
+t("bateau.json, P12-E02 : dorade grise et dorade royale, taille minimale de 23 cm (arrêté du 26 octobre 2012 modifié, deux synthèses officielles)",
+  ["dorade-grise", "dorade-royale"].every((id) => B.connaissances.some((k) => k.espece === id && k.domaine === "réglementation" && /23 cm/.test(k.enonce) && k.sources.filter((x) => x.niveau === 1).length >= 2)));
 t("bateau.json : la réglementation de chaque espèce est de niveau 1 ou dite inconnue",
   B.especes.every((e) => B.connaissances.filter((k) => k.espece === e.id && k.domaine === "réglementation").every((k) => k.niveau === 1 || k.statut === "INCONNU")));
 t("bateau.json : la fermeture du lieu jaune (1er janvier au 30 avril) cite un texte officiel",

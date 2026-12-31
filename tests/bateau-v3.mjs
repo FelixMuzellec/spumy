@@ -189,7 +189,8 @@ const zone = (x = {}) => ({ id: "z", fond: "roche", profondeurM: 20, raz: false,
 const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour", "jour"], courant: ["etabli", "etabli", "etabli"], coefficient: 80, eauC: 16, ...x });
 {
   const B = JSON.parse(lire("data/knowledge/bateau.json"));
-  t("T-BAT-11 : les six espèces de la connaissance, dans l'ordre de Félix, avec leur jeton", E.ESPECES.map((e) => `${e.id}:${e.jeton}`).join() === B.especes.map((e) => `${e.id}:${e.jeton}`).join());
+  t("T-BAT-11 : les six espèces prioritaires de la connaissance, dans l'ordre de Félix, avec leur jeton", E.ESPECES.map((e) => `${e.id}:${e.jeton}`).join() === B.especes.filter((e) => e.priorite <= 6).map((e) => `${e.id}:${e.jeton}`).join());
+  t("P12-E02 : calamar, dorade grise et dorade royale jamais notées tant que leurs critères ne sont pas décidés par Félix (aucune note inventée)", ["calamar", "dorade-grise", "dorade-royale"].every((id) => B.especes.some((e) => e.id === id) && !E.ESPECE[id] && !E.especesDeLaZone(zone(), cond(), { especes: [id] }).proposees.length));
   t("T-BAT-11 : total des critères de chaque espèce = 100", E.ESPECES.every((e) => e.criteres.reduce((a, k) => a + k.max, 0) === 100), E.ESPECES.map((e) => `${e.id} ${e.criteres.reduce((a, k) => a + k.max, 0)}`).join(", "));
   t("T-BAT-11 : aucun critère « proies » ni « saison » (la saison n'agit que par la présence, PT9-10)", E.ESPECES.every((e) => e.criteres.every((k) => !/proie|saison/i.test(`${k.cle} ${k.nom}`))));
   t("T-BAT-11 : poids de la spécification (§ 4), espèce par espèce", E.ESPECES.map((e) => e.criteres.map((k) => k.max).join("+")).join(" ; ") === "30+20+20+15+15 ; 47+27+26 ; 31+31+23+15 ; 30+25+20+15+10 ; 44+31+13+12 ; 64+36");
