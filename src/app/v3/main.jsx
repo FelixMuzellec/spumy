@@ -242,14 +242,15 @@ function App() {
   useEffect(() => {
     const r = routes.current, meme = !!r && r.pos === pos && r.donnees === donnees;
     if (r && !meme) { r.ctrl.abort(); routes.current = null; }
-    if (!pos || !donnees || !M || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
+    // Écran BATEAU (P12-D06, T-RTE-03) : aucun appel à l'IGN, ni seuil routier ; les temps de route du BORD attendent le retour au BORD.
+    if (nav.page === "bateau" || !pos || !donnees || !M || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
     if (meme) r.ctrl.abort();
     const n = { pos, donnees, ctrl: new AbortController(), at: Date.now(), reseau, essais: meme && r.reseau === reseau ? r.essais + 1 : 1, fini: false, restent: meme ? r.restent : null, paquet: /** @type {Record<string, any>} */ ({}), minuteur: /** @type {any} */ (0) }; routes.current = n; // `paquet` : temps reçus pas encore affichés, propres à cette demande
     M.trajetsIgn(n.restent ? donnees.spots.filter((x) => n.restent?.has(x.spot.id)) : donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: n.ctrl.signal, maintenantMs: Date.now(),
       // Réponses reçues à quelques millisecondes d'écart : regroupées, l'écran est refait une fois par paquet (T-PERF-04) ; aucune n'est perdue.
       surTrajet: (id, t) => { if (n.ctrl.signal.aborted) return; n.paquet[id] = t; if (!n.minuteur) n.minuteur = setTimeout(() => { n.minuteur = 0; const l = n.paquet; n.paquet = {}; if (!n.ctrl.signal.aborted) startTransition(() => setTrajets((x) => ({ ...x, ...l }))); }, PAQUET_MS); } })
       .then((x) => { if (x.ok && !n.ctrl.signal.aborted) { n.restent = new Set(x.manquants); n.fini = n.restent.size === 0; } });
-  }, [pos, donnees, M, enLigne, maintenant, reseau]);
+  }, [pos, donnees, M, enLigne, maintenant, reseau, nav.page]);
   useEffect(() => () => { routes.current?.ctrl.abort(); routes.current = null; }, []);
   // Météo relue dès qu'un spot n'en a pas ou que la sienne a plus d'une heure, et au retour du réseau (OFF-03, AC-P13-01, CT-07, CT-08) : l'écran
   // garde les valeurs d'avant, avec leur âge, jusqu'à la réponse. Un essai toutes les 5 minutes au plus ; quota atteint : une heure (06 § 3).
@@ -281,14 +282,14 @@ function App() {
   // Un nom déjà trouvé pour la même position arrondie à 100 m est repris sans redemander (position prise à l'ouverture, puis « Me géolocaliser »).
   const nomsConnus = useRef(/** @type {Map<string, string>} */ (new Map()));
   useEffect(() => {
-    if (!pos || !sansNom(pos)) return undefined;
+    if (!pos || !sansNom(pos) || nav.page === "bateau") return undefined; // aucun géocodage IGN depuis l'écran BATEAU (P12-D06)
     const k = `${pos.source}:${cleCache(pos)}`, connu = nomsConnus.current.get(k);
     if (connu) { setCommune({ pos, nom: connu }); return undefined; }
     if (!enLigne) return undefined;
     const ctrl = new AbortController();
     communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { nomsConnus.current.set(k, nom); setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
     return () => ctrl.abort();
-  }, [pos, enLigne]);
+  }, [pos, enLigne, nav.page]);
   // Nom déjà connu pour la même position arrondie : montré tout de suite, sans repasser par « Ma position » (aucun clignement).
   const posVue = useMemo(() => {
     const nom = pos && commune?.pos === pos ? commune.nom : pos && sansNom(pos) ? nomsConnus.current.get(`${pos.source}:${cleCache(pos)}`) : null;

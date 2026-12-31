@@ -29,16 +29,16 @@ const prevision = (o) => ({ hourly: { time: HEURES, ...Object.fromEntries(["mete
 const marine = () => ({ hourly: { time: HEURES, ...Object.fromEntries(["meteofrance_wave", "ecmwf_wam025"].flatMap((m) => [[`wave_height_${m}`, col(0.3)], [`wave_period_${m}`, col(7)], [`wave_peak_period_${m}`, col(9)], [`wave_direction_${m}`, col(280)], [`sea_surface_temperature_${m}`, col(15)]])) } });
 const multi = (u, f) => { const q = new URL(u).searchParams, n = q.get("latitude").split(",").length, r = Array.from({ length: n }, () => f()); return n === 1 ? r[0] : r; };
 
-/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean }} o */
+/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean, geo?: boolean }} o */
 async function ouvrir(vue, o = {}) {
-  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false });
-  const tiers = [], erreurs = [], meteo = [];
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.geo ? { geolocation: { latitude: 48.39, longitude: -4.49, accuracy: 25 }, permissions: ["geolocation"] } : {}) });
+  const tiers = [], erreurs = [], meteo = [], ign = [];
   await ctx.route((u) => u.origin !== origine, (route) => {
     const u = route.request().url();
     if (/open-meteo\.com/.test(u)) { meteo.push(u); if (o.panne) return route.abort("failed"); }
     if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, () => prevision({ rafales: o.rafales })) });
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
-    if (/data\.geopf\.fr/.test(u)) return route.abort(); // Home BORD en fond : sans objet ici
+    if (/data\.geopf\.fr/.test(u)) { ign.push(u); return route.abort(); } // aucun appel IGN en BATEAU (T-RTE-03), compté
     tiers.push(u); return route.abort();
   });
   await ctx.addInitScript(({ spots, trips, profil }) => {
@@ -53,7 +53,7 @@ async function ouvrir(vue, o = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}#bateau`);
   await page.waitForSelector(".home-bateau-v3", { timeout: 20000 });
-  return { ctx, page, tiers, erreurs, meteo };
+  return { ctx, page, tiers, erreurs, meteo, ign };
 }
 const texte = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? "");
 /** Saisie du bateau de la sortie. */
@@ -68,7 +68,7 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
 
 // 1. Bateau de la sortie (T-BAT-08, AC-P11-01) et onglet Offshore inchangé (AC-P11-02).
 {
-  const { ctx, page, tiers, erreurs } = await ouvrir({ width: 390, height: 844 });
+  const { ctx, page, tiers, erreurs, ign } = await ouvrir({ width: 390, height: 844 });
   const tx = await texte(page);
   t("T-BAT-08, AC-P11-01 : sans profil, seule la saisie est proposée ; « Voir si je peux sortir » fermé sans catégorie ni armement", /Avec quel bateau \?/.test(tx) && !(await page.$('[role="radio"]:has-text("Mon bateau")')) && await page.isDisabled("text=Voir si je peux sortir"));
   t("AC-P11-02 : verdict non publié : l'onglet Offshore mène toujours au mode actuel", (await page.$$eval('a[lang="en"]', (l) => l.filter((a) => a.textContent === "Offshore").map((a) => a.getAttribute("href")))).every((h) => h === "../index.html"));
@@ -88,11 +88,19 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("SEC_RAPPELS : « Avant de larguer » : aide à la flottabilité, canal 16, informer un proche ; BMS non lu dit", /aide à la flottabilité/i.test(tx2) && /canal 16/.test(tx2) && /informer un proche/i.test(tx2) && /BMS non lu/.test(tx2));
   t("T-BAT-08 : bateau saisi avec « Enregistrer » → gardé dans Profil", JSON.parse(r.profil ?? "{}").categorie === "C" && JSON.parse(r.profil ?? "{}").armement === "cotier");
   t("T-BAT-07 : lecture seule : spots et sorties de la V2 inchangés", avant === await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|")));
+  t("T-RTE-03, P12-D06 : aucun appel à l'IGN (itinéraire, isochrone, géocodage) en BATEAU ; aucun seuil routier", ign.length === 0 && !/60 min/.test(tx2), ign.join(" | "));
   t("BATEAU : aucune requête vers un tiers autre qu'Open-Meteo ; aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await page.click("text=Changer de bateau");
   t("T-BAT-08 : profil enregistré → proposé par défaut au retour", !!(await page.$('[role="radio"][aria-checked="true"]:has-text("Mon bateau")')));
   await voir(page);
   t("T-BAT-08 : les deux chemins (saisie, profil) mènent au même verdict", (await page.getAttribute("[data-verdict]", "data-verdict")) === "possible");
+  await ctx.close();
+}
+// 1 bis. Position du téléphone accordée (P12-D04) : le BATEAU n'appelle jamais l'IGN, même quand le BORD connaît la position.
+{
+  const { ctx, page, ign } = await ouvrir({ width: 390, height: 844 }, { geo: true, profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
+  await voir(page); await page.waitForTimeout(1500);
+  t("T-RTE-03, P12-D06 : position accordée, écran BATEAU : aucun appel à l'IGN", ign.length === 0, ign.slice(0, 3).join(" | "));
   await ctx.close();
 }
 // 2. Sécurité jamais compensée : force 7 prévue → sortie non recommandée, aucune note à côté.
