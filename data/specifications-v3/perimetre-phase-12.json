@@ -157,7 +157,8 @@
       "tests": [
         "tests/journee-v3.mjs",
         "tests/bord-v3.mjs",
-        "tests/bateau-v3.mjs"
+        "tests/bateau-v3.mjs",
+        "tests/bateau-ecran-v3.mjs"
       ]
     },
     "P12-B09": {
