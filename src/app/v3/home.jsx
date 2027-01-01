@@ -118,6 +118,8 @@ function EtatSpot({ v, nonVerifie }) {
 /** Une photo par carte, jamais la même sur deux cartes du même écran tant qu'il en reste (CT-29). @param {string[]} ids @param {string | null} hero @returns {Record<string, string | null>} */
 export function photosDe(ids, hero) {
   const prises = hero ? [hero] : [], r = /** @type {Record<string, string | null>} */ ({});
+  // P12-P01 : une carte nommée peut recevoir une image reconnaissable ; l'en exclure alourdit le premier écran au-delà de 500 Ko (569 Ko mesurés,
+  // T-PERF-05) : écart ouvert, avec le haut de Home, à trancher avec Félix (photos supplémentaires, ou cartes plus légères).
   for (const id of ids) { const o = /** @type {const} */ ({ usage: "hero", mode: "bord" }), p = pickPhoto(PHOTOS, { ...o, cle: id, exclure: prises }) ?? pickPhoto(PHOTOS, { ...o, cle: id }); r[id] = p?.id ?? null; if (p) prises.push(p.id); }
   return r;
 }
@@ -202,6 +204,8 @@ function Suite({ suite, images, aller, setJour }) {
 export function Home({ echec = false, bandeau = /** @type {any} */ (null), etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
   // Photo du haut stable (Félix, 28 déc. 2026, 21 h 28, P11-PERF-POS) : celle de la coquille, lue d'avance par la page (avant.js) ; elle ne change plus
   // avec la position, qui arrive désormais dès l'ouverture : aucune seconde grande photo à télécharger (T-PERF-01, T-PERF-05).
+  // P12-P01 : cette photo (reconnaissable : granit) porte le nom du n° 1 ; la changer touche le haut de Home validé (Félix, 28 déc. 2026) et la
+  // photo candidate sans image reconnaissable n'a ni AVIF ni la netteté voulue : écart à montrer à Félix, jamais changé d'office.
   const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: "" })?.id ?? null, []);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
