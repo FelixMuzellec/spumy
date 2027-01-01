@@ -10,21 +10,27 @@
 import { noter } from "./controles.mjs";
 import { chromium } from "playwright";
 import { contexte, positionner, servir } from "./simulation-v3.mjs";
+import { MAINTENANT } from "./heure-v3.mjs";
 
 let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 const { s, origine } = servir(), browser = await chromium.launch(), BASE = `${origine}/bord-v3/index.html`;
 
+// Heure des itinéraires simulés : celle du passage (revue R1 : l'heure citée doit être celle de la donnée, pas n'importe laquelle).
+const HEURE_IGN = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(MAINTENANT);
 const H = String.raw`\d\d:\d\d`, RECU = String.raw`(?:reçues? à ${H}|il y a \d+ min)`;
 /** Sortes de chiffres : [nom, chiffre à l'écran, source et heure exigées sur le même écran]. */
 const SORTES = /** @type {[string, RegExp, RegExp][]} */ ([
   ["météo (vent, rafales, ciel, air, pression)", /\d+ (?:nœuds|nds)\b|rafales \d+|raf\. \d+|\d+ % du ciel|\d+(?:,\d+)? °C|\d hPa/, new RegExp(String.raw`Open-Meteo \((?:AROME|[^)]*ECMWF)[^\n]*${RECU}|Open-Meteo \(AROME\), ${RECU}`)],
   ["vagues, houle, eau", /houle \d|vagues?[^\n]{0,20}\d+(?:,\d+)? m\b|\d+(?:,\d+)? m · \d+ s|période \d+ s|Eau : \d/i, new RegExp(String.raw`Open-Meteo Marine[^\n]*${RECU}`)],
-  ["temps de route vérifié", /(?<!~|il y a )\b\d+ min(?: jusqu'au poste)?(?!,? estimation| à pied)\b/, new RegExp(String.raw`Géoplateforme IGN, reçus à ${H}`)],
+  ["temps de route vérifié", /(?<!~|il y a )\b\d+ min(?: jusqu'au poste)?(?!,? estimation| à pied)\b/, new RegExp(`Géoplateforme IGN, reçus à ${HEURE_IGN}`)],
+  ["temps de route approximatif", /~\d+ min[^\n]{0,20}approximatif/, /« approximatif » : itinéraire/],
+  ["distance à vol d'oiseau", /\d+(?:,\d+)? km à vol d'oiseau/, /vol d'oiseau : calculées sur l'appareil/],
+  ["kilomètres d'itinéraire", /\b\d+(?:,\d+)? km\b(?! à vol)/, new RegExp(`Géoplateforme IGN, reçus à ${HEURE_IGN}|calculée?s? sur l'appareil`)],
   ["temps de route estimé", /~\d+ min[^\n]{0,20}estimation/, /« estimation » : calculée sur l'appareil/],
   ["marée et coefficients", /coefficient \d+|coef\. \d+|pleine mer à \d|basse mer à \d/i, /[Mm]arée[^\n]{0,40}calculée?s? sur l'appareil|calculée?s? sur l'appareil[^\n]{0,60}marée|Port de référence : [^\n]*calculé sur l'appareil/],
   ["notes sur 100", /\b\d{1,3}\/100\b/, new RegExp(String.raw`mise à jour à ${H}|Notes : météo Open-Meteo[^\n]*${RECU}|Open-Meteo \(AROME\), ${RECU}`)],
-  ["chiffres du journal", /\b\d+ sorties?\b[^\n]{0,20}\d+ poissons?/, /D'après tes sorties|ton journal/i],
+  ["chiffres du journal", /\b\d+ sorties?\b[^\n]{0,20}\d+ poissons?|\bsorties? · \d+ poissons?/, /D'après tes sorties|ton journal/i],
   ["profondeur d'une marque", /(?:roche|plateau|épave|sable|vase|gravier)[^\n]{0,24}· \d+ m\b/i, /saisis dans Offshore/],
 ]);
 
@@ -50,9 +56,9 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     if (lu && geste) await geste(x.page);
     const ok0 = lu && (!ouvert || !!(await x.page.$(ouvert)));
     const texte = await x.page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector("#contenu") ?? document.body).innerText + "\n" + [...document.querySelectorAll(".attrib")].map((e) => e.textContent).join("\n"));
-    const vues = [], manques = [];
+    const plat = texte.replace(/\s*\n\s*/g, " · "), vues = [], manques = []; // chiffre coupé de son mot par un saut de ligne (pastille à part) : lu quand même (revue R1)
     for (const [sorte, chiffre, source] of SORTES) {
-      const m = chiffre.exec(texte); if (!m) continue; vues.push(sorte);
+      const n = [...plat.matchAll(new RegExp(chiffre.source, `${chiffre.flags}g`))], m = n[0]; if (!m) continue; vues.push(`${sorte} (${n.length})`);
       if (!source.test(texte)) manques.push(`${sorte} (« ${m[0]} ») sans sa source et son heure`);
     }
     // Chaque écran montre au moins une sorte de chiffre : un contrôle qui ne trouve rien ne prouve rien.
@@ -127,17 +133,17 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     const a = await x.page.waitForSelector(".echec-fiches-v3", { timeout: 20000 }).then(() => x.page.evaluate(() => { const e = document.querySelector(".echec-fiches-v3"), b = e.getBoundingClientRect(), c = getComputedStyle(e);
       const bt = e.querySelector("button"), bb = bt?.getBoundingClientRect(), dessus = bb ? document.elementFromPoint(bb.left + bb.width / 2, bb.top + bb.height / 2) : null;
       return { role: e.getAttribute("role"), vu: b.height > 0 && b.top < innerHeight && c.visibility !== "hidden" && !e.closest(".vh"), texte: e.textContent, bouton: !!bt && (dessus === bt || bt.contains(dessus)), notes: document.querySelectorAll("article.rc, .mk6 .ring[data-spot]").length, titre: document.querySelector(".heroc6 h1")?.textContent ?? null }; }), () => null);
-    t(`P12-B11 ${hash || "Home"}, ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : fiches non reçues : l'échec est dit à l'écran avec sa cause, « Recharger » touchable, aucune note inventée`,
-      !!a && a.role === "alert" && a.vu && /non reçus/.test(a.texte) && /réseau/.test(a.texte) && a.bouton && a.notes === 0 && (hash !== "" || a.titre === "Spots non calculés pour l'instant"), JSON.stringify(a)); // Home ne dit plus « Calcul des spots… » sans fin
+    t(`P12-B11 ${hash || "Home"}, ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : fiches non reçues : l'échec est dit à l'écran avec ses causes possibles, « Recharger » touchable, aucune note inventée`,
+      !!a && a.role === "alert" && a.vu && /non lus/.test(a.texte) && /réseau/.test(a.texte) && /recharge la page/.test(a.texte) && a.bouton && a.notes === 0 && (hash !== "" || a.titre === "Spots non calculés : recharge la page"), JSON.stringify(a)); // Home ne dit plus « Calcul des spots… » sans fin
     await x.ctx.close();
   }
 }
 
 // Sabotage : les mêmes règles, appliquées à un texte sans sources, échouent pour chaque sorte (jamais un contrôle qui passe tout).
 {
-  const faux = "8 nœuds de NO, rafales 12\nhoule 0,5 m\n20 min jusqu'au poste\n~30 min, estimation\ncoefficient 88\n67/100 — Bon\n1 sortie, 2 poissons\nRoche, plateau · 18 m";
+  const faux = "8 nœuds de NO, rafales 12\nhoule 0,5 m\n20 min jusqu'au poste\n~30 min, estimation\ncoefficient 88\n67/100 — Bon\n1 sortie, 2 poissons\nRoche, plateau · 18 m\n~22 min, approximatif\n34,2 km à vol d'oiseau\nSoit 15,0 km\nGéoplateforme IGN, reçus à 03:07";
   const rates = SORTES.filter(([, chiffre, source]) => chiffre.test(faux) && !source.test(faux)).length;
-  t("P12-B04 : sabotage : sans source, chacune des huit sortes de chiffre est refusée", rates === SORTES.length, `${rates}/${SORTES.length}`);
+  t("P12-B04 : sabotage : sans source (ou avec une heure d'itinéraire qui n'est pas celle de la donnée), chacune des sortes de chiffre est refusée", rates === SORTES.length, `${rates}/${SORTES.length}`);
 }
 
 await browser.close(); s.close();

@@ -339,6 +339,17 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   t(`P12-B15 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : avant l'application, les quatre écrans BATEAU montrent leur coquille (Offshore, sans barre du BORD) ; photo de Home ni préchargée ni demandée`, ko.length === 0, ko.join(" ; "));
 }
 
+// 10. Revue R1 : la pointe de la bulle d'une marque est au-dessus de la bulle, sous la marque touchée, jamais sur le titre. Deux thèmes, téléphone et ordinateur.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const { ctx, page } = await ouvrir(vue, { scheme, ancre: "#bateau-carte", attendre: ".marque-b6" });
+  await page.click('.marque-b6[data-zone="b-essai01"]'); await page.waitForSelector(".bulle-b6");
+  const r = await page.evaluate(() => { const b = document.querySelector(".bulle-b6"), m = document.querySelector('.marque-b6[data-zone="b-essai01"]'), t = b.querySelector(".pop6-t"), c = getComputedStyle(b, "::before"), bb = b.getBoundingClientRect(), mb = m.getBoundingClientRect();
+    const x = bb.left + parseFloat(c.left) + 6, y = bb.top + parseFloat(c.top) + 6; const o = /** @type {HTMLElement} */ (m).offsetParent?.getBoundingClientRect() ?? { left: 0 }; return { x: Math.round(x), marque: Math.round(o.left + parseFloat(/** @type {HTMLElement} */ (m).style.left)), bouton: Math.round(mb.left), // point de la marque (style.left), pas le centre du bouton, qui porte aussi le nom
+      y: Math.round(y), haut: Math.round(bb.top), titre: Math.round(t.getBoundingClientRect().top) }; });
+  t(`Revue R1 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : pointe de la bulle d'une marque sous la marque (à 10 px près), au-dessus de la bulle, hors du titre`, Math.abs(r.x - r.marque) <= 10 && r.y <= r.haut + 1 && r.y < r.titre, JSON.stringify(r));
+  await ctx.close();
+}
+
 await browser.close(); s.close();
 console.log(`[bateau-ecran-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

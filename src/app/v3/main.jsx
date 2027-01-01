@@ -201,7 +201,7 @@ function App() {
       const spots = /** @type {{ spot: any, fiche: any, acces: any }[]} */ ([]); // par tranches : l'écran répond pendant la lecture (T-PERF-04)
       for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: m.lireFiche(f), fiche: null, acces: m.accesDe(f) }); }
       setM(m); setCatalogue({ spots, registre, sources: null }); setEchecFiches(false); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
-    }).catch(() => { lues.current = false; setEchecFiches(true); setAnnonce("Fiches des spots ou calcul des notes non reçus : recharge la page."); });
+    }).catch(() => { lues.current = false; setEchecFiches(true); setAnnonce("Fiches des spots ou calcul des notes non lus : recharge la page."); });
   }, [besoin]);
 
   // Fiches complètes (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : celle d'un spot montré est lue seule (fiches/<id>.json) ; toutes, une fois
@@ -420,6 +420,8 @@ function App() {
     observe.current?.disconnect(); const h = document.documentElement.style; if (!el) { h.removeProperty("--hl"); return; }
     observe.current = new ResizeObserver(() => h.setProperty("--hl", `${el.offsetHeight}px`)); observe.current.observe(el);
   }, []);
+  // Échec des fiches (P12-B11) : sous l'en-tête sur chaque écran du BORD ; sur Home, sous la marque et la bascule (revue R1).
+  const bandeauEchec = echecFiches && !estBateau(page) ? (<p className="rule6 alerte6 echec-fiches-v3" role="alert"><Icon name="warn" size={16} /> <span>Fiches des spots ou calcul des notes non lus ({enLigne ? "réseau interrompu, ou nouvelle version publiée entre-temps" : "réseau coupé"}) : aucune note n'est montrée ; recharge la page. <button className="btn small" onClick={() => location.reload()}>Recharger</button></span></p>) : null;
   const horsLigne = !enLigne && (
     <p className="horsligne6" role="status" ref={mesurerBandeau}><Icon name="offline" size={16} /> <span>Hors ligne : {derniereDonnee != null
       ? <>données de <span className="num">{A.heure(derniereDonnee)}</span>{maintenant - derniereDonnee > 12 * 3.6e6 ? " (plus de 12 h : sécurité « à vérifier »)" : ""}</>
@@ -546,7 +548,7 @@ function App() {
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
     apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
-  else corps = <Home echec={echecFiches} etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
+  else corps = <Home echec={echecFiches} bandeau={bandeauEchec} etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
 
   if (echecMoteur) throw echecMoteur.e; // barrière d'erreur de l'application (CT-112)
   return (
@@ -554,7 +556,7 @@ function App() {
       {horsLigne}
       {page !== "home" && <EnTete brandSrc={brandSrc} mode={estBateau(page) ? "bateau" : "bord"} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
-      <main id="contenu">{echecFiches && !estBateau(page) && <p className="rule6 alerte6 echec-fiches-v3" role="alert"><Icon name="warn" size={16} /> <span>Fiches des spots ou calcul des notes non reçus ({enLigne ? "réseau lent ou coupé pendant leur chargement" : "réseau coupé"}) : aucune note n'est montrée. <button className="btn small" onClick={() => location.reload()}>Recharger</button></span></p>}
+      <main id="contenu">{page !== "home" && bandeauEchec}
         <Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && !estBateau(page) && <Barre ordre={ordre} page={page} />}
       {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}

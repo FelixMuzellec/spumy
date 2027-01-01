@@ -143,7 +143,7 @@ export function MeteoBateau({ maintenantMs }) {
       </div>
       <section className="sec6 resume6 resume-mer" aria-labelledby="h-mer-ici">
         <div className="sec6-head"><span className="eyebrow6">Autour de ta première marque</span><h2 id="h-mer-ici">Conditions à {HEURE.format(heureMs)}, {JOUR.format(heureMs)}</h2>
-          <p className="intro6">Au point de prévision le plus proche de « {v2.zones[0]?.nom} »{ref >= 0 && v2.zones[0] ? `, à ${A.nombre(kmEntre(g.points[ref], v2.zones[0]), 1)} km` : ""}. Les seuils de sortie restent ceux du moteur BATEAU, à valider : cet écran ne juge pas la sortie.</p></div>
+          <p className="intro6">Au point de prévision le plus proche de « {v2.zones[0]?.nom} »{ref >= 0 && v2.zones[0] ? `, à ${A.nombre(kmEntre(g.points[ref], v2.zones[0]), 1)} km (distance calculée sur l'appareil)` : ""}. Les seuils de sortie restent ceux du moteur BATEAU, à valider : cet écran ne juge pas la sortie.</p></div>
         {recue ? (
           <ul className="res6 num">
             <li><b>Vagues</b>{vr?.vaguesM == null ? "hauteur inconnue" : `${fr(vr.vaguesM, 1)} m`}{vr?.periodeS == null ? ", période inconnue" : `, période ${Math.round(vr.periodeS)} s`}{vr?.vaguesDe == null ? "" : `, de ${A.cardinal(vr.vaguesDe)}`}</li>

@@ -70,7 +70,7 @@ export function CarteBateau() {
               <span className="carre" aria-hidden="true" /><span className="nm">{x.nom}</span></button>); })}
         </div>
         {z && b && q && (
-          <div className="pop6 bulle-b6" role="dialog" aria-label={z.nom} style={{ left: Math.max(12, Math.min(q.x - 110, (boite.current?.clientWidth ?? 360) - 232)), top: Math.max(96, q.y + 26) }}>
+          <div className="pop6 bulle-b6" role="dialog" aria-label={z.nom} style={/** @type {any} */ ((() => { const g = Math.max(12, Math.min(q.x - 110, (boite.current?.clientWidth ?? 360) - 232)); return { left: g, top: Math.max(96, q.y + 26), "--ax": `${Math.max(16, Math.min(204, q.x - g))}px` }; })())}>
             <b className="pop6-t">{z.nom}</b>
             <ul>
               <li><span>{decrire(z)}</span></li>

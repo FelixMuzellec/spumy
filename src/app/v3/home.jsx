@@ -198,7 +198,7 @@ function Suite({ suite, images, aller, setJour }) {
   );
 }
 
-export function Home({ echec = false, etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
+export function Home({ echec = false, bandeau = /** @type {any} */ (null), etat, pos, vigilance, posEtat, journee, suite = null, semaine, choisirRang = () => {}, jour, setJour, chargement, infoMeteo, ouvrirPosition, aller, photoChoisie, sortie, majA, maintenant = 0 }) {
   // Photo du haut stable (Félix, 28 déc. 2026, 21 h 28, P11-PERF-POS) : celle de la coquille, lue d'avance par la page (avant.js) ; elle ne change plus
   // avec la position, qui arrive désormais dès l'ouverture : aucune seconde grande photo à télécharger (T-PERF-01, T-PERF-05).
   const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: "" })?.id ?? null, []);
@@ -221,12 +221,13 @@ export function Home({ echec = false, etat, pos, vigilance, posEtat, journee, su
     <Maintenant.Provider value={maintenant}>
     <div className="screen flush home6">
       {top}
+      {bandeau}
       <section className="heroc6" aria-label="Synthèse du jour">
         {hero && <Photo id={hero} sizes={TAILLES_HERO} tete />}<span className="illus6">Illustration</span>
         {/* Journée gardée pendant son nouveau calcul, seule l'heure ayant avancé (Félix, 29 déc. 2026, 15 h 10) : grisée, « Mise à jour… » sur la photo. */}
         {j?.miseAJour && <span className="maj-pill-v3" role="status">Mise à jour…</span>}
         <div className="heroc6-in">
-          <h1 aria-live="polite">{echec && !j ? "Spots non calculés pour l'instant" : chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
+          <h1 aria-live="polite">{echec && !j ? "Spots non calculés : recharge la page" : chargement || !j ? "Calcul des spots autour de ta position…" : j.phrase}</h1>
           {j?.finie && suite && jour !== "semaine" && <Prochain suite={suite} />}
           {j && !j.finie && !chargement && <Premier j={j} aller={aller} />}
           <p className="heroc6-sub"><Vigilance v={vigilance} /></p>

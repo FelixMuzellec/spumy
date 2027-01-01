@@ -14,7 +14,8 @@ export function sourceTrajets(vues) {
   const l = (Array.isArray(vues) ? vues : Object.values(vues ?? {}).filter(Array.isArray).flat()).map((v) => v?.trajetInfo).filter(Boolean);
   const ign = l.filter((t) => t.statut === "verifie" && t.at).map((t) => t.at).sort().at(-1), est = l.some((t) => t.statut === "estimation"), p = [];
   if (ign) p.push(`itinéraires de la Géoplateforme IGN, reçus à ${A.heure(ign)}`);
-  if (est) p.push("« estimation » : calculée sur l'appareil depuis la distance à vol d'oiseau");
+  if (l.some((t) => t.statut === "verifie" && t.approximatif)) p.push("« approximatif » : itinéraire depuis une position connue à plus de 1 km près");
+  if (est) p.push("« estimation » : calculée sur l'appareil, vol d'oiseau majoré d'un détour, à vitesse prudente");
   return p.length ? `Temps de route : ${p.join(" ; ")}.` : null;
 }
 

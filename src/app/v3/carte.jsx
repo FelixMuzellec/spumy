@@ -544,7 +544,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         </div>
       </div>
       {journee && !meteo && <p className="meta carte-pied">{proches.length} spots à 1 h de route ou moins · {journee.exclus.length} plus loin (ou sans temps de route connu) : dézoome pour les voir.</p>}
-      {journee && !meteo && sourceTrajets(proches) && <p className="meta src6 src-trajets-v3">{sourceTrajets(proches)} Meilleurs moments : marée calculée sur l'appareil.</p>}
+      {journee && !meteo && sourceTrajets(proches) && <p className="meta src6 src-trajets-v3">{sourceTrajets(proches)} Meilleurs moments : marée calculée sur l'appareil et météo Open-Meteo (heure sous la carte). Distances à vol d'oiseau : calculées sur l'appareil. Sorties et poissons : ton journal, sur cet appareil.</p>}
       {typeof dessous === "function" ? dessous(vChoisi ?? (proches.find((v) => v.groupe !== "nonRecommande") ?? proches[0] ?? null)) : dessous}
     </div>
   );
