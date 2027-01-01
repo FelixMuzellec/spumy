@@ -1951,6 +1951,8 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
   const proche = (f) => Math.abs(f.coordinates.lat - 48.3904) < 0.4 && Math.abs(f.coordinates.lon + 4.4861) < 0.4;
   const essai = FICHES.filter(proche).map((f) => ({ id: f.id, l: [...creneauxDuJour(lireFiche(completer(() => true)([f])[0]), J, reg).creneaux].sort((a, b) => a.debutMs - b.debutMs) }))
     .find(({ l }) => l.length >= 7 && l[0].debutMs < minuit && l[0].finMs > minuit + 15 * 6e4);
+  { const css = fs.readFileSync(path.join(root, "src/app/v3/app.css"), "utf8"), regles = css.split("\n").filter((l) => /:has\(\.dv-groupe\)\s*\{[^}]*padding-top/.test(l));
+    t("P12-Q9, T-ACC-03 : le resserrement de la ligne regroupée ne touche jamais le texte agrandi (marge de 72 px gardée sous l'en-tête agrandi)", regles.length > 0 && regles.every((l) => /:root:not\(\[data-grand-texte\]\)/.test(l)), regles.join(" | ")); }
   t("P12-B11 : journée d'essai trouvée (23 déc. 2026 : poste proche à sept créneaux, le premier courant à minuit)", !!essai, String(essai?.id));
   if (essai) for (const scheme of /** @type {const} */ (["light", "dark"])) {
     const nomT = scheme === "light" ? "clair" : "foncé", premier = essai.l[0], apres = essai.l.slice(1);
@@ -1971,7 +1973,8 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
     // où la ligne passait sur quatre lignes et finissait à 518 px pour une barre à 506, 1er janv. 2027) ; la ligne reste entière, au-dessus de la barre.
     const large = await page.evaluate(async () => { const racine = document.documentElement; racine.style.setProperty("--font-text", '"DejaVu Sans", sans-serif'); await new Promise((r) => setTimeout(r, 400));
       const dv = document.querySelector(".heroc6 .danger-venir"), r = dv?.getBoundingClientRect(), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight - 60, ill = document.querySelector(".heroc6 .illus6, .heroc6 .rc-illus")?.getBoundingClientRect(), h1 = document.querySelector(".heroc6 h1")?.getBoundingClientRect();
-      const o = { police: document.fonts.check('14px "DejaVu Sans"'), haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1, chevauche: !!ill && !!h1 && ill.bottom > h1.top + 1 };
+      const largeur = (f) => { const c = document.createElement("canvas").getContext("2d"); c.font = `14px ${f}`; return c.measureText("Non recommandé sur 6 créneaux").width; };
+      const o = { police: largeur('"DejaVu Sans", monospace') !== largeur("monospace") && largeur('"DejaVu Sans", serif') !== largeur("serif") /* DejaVu Sans réellement installée, sinon l'essai passerait à vide */, haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1, chevauche: !!ill && !!h1 && ill.bottom > h1.top + 1 };
       racine.style.removeProperty("--font-text"); await new Promise((r2) => setTimeout(r2, 300)); return o; });
     t(`P12-Q9, SEC-01 Home 320 × 568, thème ${nomT}, appareil sans Roboto (police de repli large) : ligne regroupée entière, au premier écran, finie 12 px au-dessus de la barre d'onglets, titre sous l'étiquette « Illustration »`,
       large.police && large.bas != null && large.haut >= 0 && large.bas <= large.nav - 12 && large.entier && !large.chevauche, JSON.stringify(large));

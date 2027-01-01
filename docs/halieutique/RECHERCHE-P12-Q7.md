@@ -20,9 +20,10 @@ Première passe : session 7 de la phase 12 (1er janv. 2027). Marques : `VÉRIFI�
 
 - Profondeur de ponte : *L. vulgaris* « mostly in water depths of under 50 m » ; *L. forbesii* « usually between 10 and 150 m » — S1, `VÉRIFIÉ`.
 - Saison en Manche : ponte « around April » pour *L. vulgaris* ; recrues « from September onwards », plus de 80 % en novembre — S1, `VÉRIFIÉ`. Recrutement en fin d'été et début d'automne — S2, `INFÉRÉ`.
-- Cycle d'un an, sans recouvrement des cohortes ; recrutement corrélé à la température — S3, `VÉRIFIÉ` (aucun seuil).
+- Cycle d'un an, sans recouvrement des cohortes — S3, `VÉRIFIÉ` ; recrutement lié à la température — S3, `INFÉRÉ` (paraphrase ; aucun seuil).
 - Température : incubation des œufs de *L. vulgaris* 45 à 70 jours à 12–14 °C — S1, `VÉRIFIÉ` (c'est une durée de développement, pas un seuil de présence ni de prise).
 - Heure, marée, turbidité, lumière : `INCONNU` (non trouvés dans ces sources).
+- Indépendance : S1 et S3 partagent un auteur (J.-P. Robin) ; S2 (Ifremer) est l'éditeur indépendant, mais sa fiche n'est lue qu'en résumé : deux éditeurs indépendants **pas encore atteints** pour un fait vérifié mot pour mot.
 
 ### Dorade grise (*Spondyliosoma cantharus*)
 
@@ -36,14 +37,15 @@ Première passe : session 7 de la phase 12 (1er janv. 2027). Marques : `VÉRIFI�
 - Abondance récemment en hausse sur les côtes de Bretagne, limite nord en extension — S5, `VÉRIFIÉ`.
 - Juvéniles vers 30 m, adultes jusqu'à 150 m ; fonds sableux et rocheux, herbiers ; juvéniles en lagunes et estuaires du printemps à l'hiver ; ponte de l'automne à la fin de l'hiver dans le golfe de Gascogne — S4, `INFÉRÉ`.
 - Heure, marée, turbidité, lumière : `INCONNU`.
+- Indépendance : S4 et S5 ont la même autrice (S. Avignon) : une seule équipe, pas deux éditeurs indépendants.
 
 ## Critères qui pourraient être proposés à Félix (aucun n'est appliqué)
 
 Ce sont des pistes à décider ; aucun poids n'est donné par une source, et SPUMY n'en invente pas.
 
-1. **Saison** (les trois espèces) : le seul critère écrit par une source pour le calmar (S1) ; pour les deux dorades, à confirmer par une seconde source.
+1. **Saison → présence, pas un critère** : depuis PT9-10 (Félix, 4 déc. 2026, `docs/SPEC-MOTEUR-BATEAU.md`), la saison n'agit que par la présence (0,3 à 1), jamais comme critère de la note. La saison écrite pour le calmar (S1) irait donc dans sa présence ; pour les deux dorades, à confirmer par une seconde source. En faire un critère serait un **changement d'un point validé**, à présenter comme tel.
 2. **Profondeur de la zone** (les trois) : bornes écrites (S1 ; S2 et S4 à relire).
-3. **Température de l'eau** (dorade grise, dorade royale) : aucun seuil de prise ; seulement l'isotherme de 9 °C pour la dorade grise (S2, à relire).
+3. **Température de l'eau** (dorade grise, dorade royale) : aucun seuil de prise ; l'isotherme de 9 °C de la dorade grise (S2, à relire) décrit sa migration de printemps, donc sa présence (PT9-10), pas un critère de la note.
 4. **Nature du fond** (dorades) : roche et sable, herbiers (S2, S4, à relire).
 
 **Reste à faire** (phase 12) : relire mot pour mot les fiches calmar et griset de S2 et les chapitres de S4 ; chercher une seconde source pour la dorade grise (Ifremer « Fiches espèces », MarLIN déjà cité dans `data/knowledge/bateau.json`) ; puis poser la question à Félix avec ces pistes. Jusqu'à sa décision, `tests/bateau-v3.mjs` (P12-E02) garantit qu'aucune des trois espèces n'est notée.

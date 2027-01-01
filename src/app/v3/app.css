@@ -457,7 +457,7 @@ a.lien-v2-b6:not(.btn) { position: relative; } a.lien-v2-b6:not(.btn)::after { c
    (polices du Design System non chargées tant que P12-Q3 n’est pas tranchée ; en CI, police DejaVu Sans, elle tenait sur quatre lignes et finissait à 518 px pour une barre à 506, 1er janv. 2027) :
    interlignes et marges resserrés, aucun texte ni aucune taille de police changés. */
 @media (max-width: 359px) and (max-height: 700px) {
-  .htop6.connu ~ .heroc6 .heroc6-in:has(.dv-groupe) { padding-top: 38px; gap: 2px; }
+  :root:not([data-grand-texte]) .htop6.connu ~ .heroc6 .heroc6-in:has(.dv-groupe) { padding-top: 38px; gap: 2px; }   /* texte agrandi : la marge de 72 px est gardée */
   .htop6.connu ~ .heroc6 .heroc6-in:has(.dv-groupe) h1 { line-height: 1.06; }
   .htop6.connu ~ .heroc6 .danger-venir.dv-groupe { padding: 6px 8px; margin-top: 0; line-height: 1.2; }
 }
