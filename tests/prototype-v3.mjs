@@ -4,11 +4,13 @@
 // égal au nombre de pastilles, barre défilante de 4 onglets visibles (V3-023), ordre des onglets modifiable, choix du bateau.
 // Options : --axe (axe-core, échec sur les violations graves ou critiques), --captures <dossier> (images WebP 390 × 844).
 // Usage : node scripts/build-prototype-v3.mjs && node tests/prototype-v3.mjs [--axe] [--captures docs/design/prototype-v3]
+// Moteur au choix (P12-X01, PF-44 : prototype rejoué dans WebKit et Firefox, jugés en CI, partie « navigateurs ») :
+// NAVIGATEUR=webkit ou firefox ; chromium par défaut.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import playwright from "playwright";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -24,7 +26,9 @@ const BASE = `http://127.0.0.1:${server.address().port}/prototype-v3/index.html`
 
 let ok = 0, fail = 0;
 const t = (name, cond, info = "") => { if (cond) ok++; else { fail++; console.log(`   ÉCHEC · ${name}${info ? " — " + info : ""}`); } };
-const browser = await chromium.launch();
+const NAV = process.env.NAVIGATEUR || "chromium";
+if (!["chromium", "webkit", "firefox"].includes(NAV)) { console.error(`navigateur inconnu : ${NAV}`); process.exit(2); }
+const browser = await playwright[NAV].launch();
 const ROUTES = ["home", "carte", "meteo", "profil", "journal", "spot-agon", "spot-portbail", "spot-surtainville", "comparer-carteret-agon", "comparer-carteret-portbail"];
 const VIEWS = [["320", { width: 320, height: 640 }], ["375", { width: 375, height: 812 }], ["390", { width: 390, height: 844 }], ["bureau", { width: 1280, height: 800 }]];
 

@@ -279,7 +279,7 @@ export const REGLES = [
     sources: ["25 nov. 2026, 7 h 25"], portee: "produit",
     versions: {
       v2: { etat: "manuel", raison: "ce code, gelé, n'est éprouvé que dans Chromium ; Safari et Firefox arrivent avec la V3" },
-      v3: { etat: "prevu", phase: 12, raison: "parcours de bout en bout et prototype rejoués dans WebKit et Firefox, en plus de Chromium, à l'intégration" },
+      v3: { etat: "controle", gardes: [["tests/navigateurs-v3.mjs", "T-NAV-03"], ["tests/prototype-v3.mjs", "playwright[NAV].launch()"], [".github/workflows/tests.yml", "NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:navigateurs-v3"], [".github/workflows/tests.yml", "NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:prototype-v3"]] },
     } },
   { id: "PF-45", titre: "Moteur éprouvé en profondeur : part du code exercée par les tests mesurée, essais de sabotage (chaque règle cassée volontairement fait échouer un test)",
     sources: ["25 nov. 2026, 7 h 25"], portee: "produit",

@@ -284,6 +284,9 @@ jobs:
         run: npx playwright install-deps ${{ matrix.navigateur }}
       - name: Parcours V3 dans ${{ matrix.navigateur }} (T-NAV-01 à T-NAV-03, écrans BORD et BATEAU, deux formats, deux thèmes)
         run: NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:navigateurs-v3
+      - name: Prototype V3 validé rejoué dans ${{ matrix.navigateur }} (P12-X01, PF-44 ; écrans, largeurs, thèmes, axe)
+        if: always()
+        run: NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:prototype-v3
 
   tests:
     if: always()
