@@ -80,7 +80,13 @@ const ecrireModePosition = (/** @type {"auto" | "manuel"} */ m) => { try { local
 
 // ——— Application ———
 
+/** Largeur d'écran du cadre large (même seuil que TAILLES_FICHE). */
+const LARGE_MEDIA = "(min-width: 1024px)";
 function App() {
+  // Photo de la fiche (P12-P02, revue R5) : sur ordinateur (1 024 px et plus), cadre large de 1 248 px : jamais une photo étroite agrandie ;
+  // au téléphone, le choix ordinaire reste (893 px y suffisent) et la diversité des photos n'est pas réduite.
+  const [ordinateur, setOrdinateur] = useState(() => { try { return matchMedia(LARGE_MEDIA).matches; } catch { return false; } });
+  useEffect(() => { let m; try { m = matchMedia(LARGE_MEDIA); } catch { return undefined; } const f = () => setOrdinateur(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [nav, setNav] = useState(lireAncre);
   const [catalogue, setCatalogue] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any, sources: Record<string, { texte: string, url: string | null }> | null } | null} */ (null));
   const [visite] = useState(lireVisite); // état de cet onglet : jour et cadrage ; position au retour du mode Offshore seulement (01 § 3)
@@ -530,7 +536,7 @@ function App() {
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
   const nommer = (/** @type {string} */ nom) => { if (nom) setReglage("pecheur", nom); agir((e) => signer(e, nom), nom ? "Nom enregistré." : ""); };
   let corps;
-  if (page === "spot") corps = <Fiche v={fiche ? vue : null} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cadre: "large", cle: String(nav.arg), spotNomme: true })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={sourcesLues} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={fiche ? vue : null} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", ...(ordinateur ? { cadre: "large" } : {}), cle: String(nav.arg), spotNomme: true })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={sourcesLues} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "comparer") {
     const [ia, ib] = String(nav.arg ?? "").split(",");
     const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];

@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { noter } from "./controles.mjs";
 import { LARGEUR_PUBLIEE, pickPhoto } from "../src/design/ds/ambiance.js";
-import { analyser, rapport, RAPPORT } from "../scripts/audit-photos.mjs";
+import { analyser, rapport, RAPPORT, REGARDEES } from "../scripts/audit-photos.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -34,7 +34,7 @@ const photos = JSON.parse(lire("data/photos/catalogue.json")).photos.filter((/**
   t("T-PERF-07, P12-P02 : en cadre large (haut de Home, fiche des 123 spots), jamais une photo publiée à moins de 1 600 px de large", flous.length === 0, flous.slice(0, 4).join(" ; "));
   t("P12-P02 : le cadre large ne change aucun choix déjà net (haut de Home : photo validée le 28 déc. 2026 gardée)", changes.length === 0 && pickPhoto(photos, { usage: "hero", mode: "bord", cadre: "large", cle: "" })?.id === "granit-crique", changes.slice(0, 4).join(" ; "));
   const main = lire("src/app/v3/main.jsx"), home = lire("src/app/v3/home.jsx");
-  t("P12-P02 : la fiche et le haut de Home demandent le cadre large", /pickPhoto\(PHOTOS, \{ usage: "hero", mode: "bord", cadre: "large", cle: String\(nav\.arg\), spotNomme: true \}\)/.test(main) && /pickPhoto\(PHOTOS, \{ usage: "hero", mode: "bord", cadre: "large", cle: "" \}\)/.test(home));
+  t("P12-P02 : la fiche demande le cadre large sur ordinateur seulement (1 024 px et plus ; téléphone : choix ordinaire, diversité gardée), le haut de Home toujours", /pickPhoto\(PHOTOS, \{ usage: "hero", mode: "bord", \.\.\.\(ordinateur \? \{ cadre: "large" \} : \{\}\), cle: String\(nav\.arg\), spotNomme: true \}\)/.test(main) && /const LARGE_MEDIA = "\(min-width: 1024px\)"/.test(main) && /\(min-width: 1024px\) min\(1248px/.test(lire("src/app/v3/base.jsx")) && /pickPhoto\(PHOTOS, \{ usage: "hero", mode: "bord", cadre: "large", cle: "" \}\)/.test(home));
 }
 
 // 3. Taille demandée par la photo de la fiche : sa largeur réelle (1 248 px mesurés sur ordinateur), pas celle des cartes.
@@ -49,7 +49,9 @@ const photos = JSON.parse(lire("data/photos/catalogue.json")).photos.filter((/**
   t("P12-P02 : rapport des photos égal au calcul (node scripts/audit-photos.mjs)", texte === rapport(a));
   const manque = defauts.filter((p) => !fs.existsSync(path.join(root, p.fichier)) || !texte.includes(`### ${p.id}`) || !texte.includes(`\`${p.fichier}\``) || !texte.includes(`node scripts/remplacer-photo.mjs ${p.id} <nouvel original>`) || p.defauts.some((x) => !texte.includes(`Défaut, ${x.type}`)));
   t("P12-P02 : chaque photo en défaut a son ancien chemin, son défaut et sa commande de remplacement", defauts.length > 0 && manque.length === 0, manque.map((p) => p.id).join());
-  t("P12-P02 : chaque photo est mesurée et jugée (36 au catalogue, aucune oubliée)", a.photos.length === photos.length && a.photos.every((p) => texte.includes(`| ${p.id} |`)));
+  t("P12-P02 : chaque photo active du catalogue est mesurée et jugée, aucune oubliée", a.photos.length === photos.length && a.photos.every((p) => texte.includes(`| ${p.id} |`)));
+  const sans = a.photos.filter((p) => p.aRegarder && !(p.id in REGARDEES)).map((p) => p.id);
+  t("P12-P02 : chaque photo à la netteté mesurée basse a son verdict à l'œil, nominatif et daté", sans.length === 0, sans.join());
   t("P12-P02 : diversité des fiches mesurée et écrite, photos supplémentaires demandées si elle est sous le seuil", texte.includes(`${a.diversite} photos différentes pour ${a.fiches} fiches`) && (a.diversite >= 10 || /Photos supplémentaires à demander à Félix/.test(texte)));
 }
 

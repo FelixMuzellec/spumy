@@ -1,7 +1,7 @@
 // Phase 12, P12-P02 — remplace une photo d'interface par un nouvel original, de bout en bout, sans rien toucher d'autre.
 // Usage : node scripts/remplacer-photo.mjs <id> <nouvel original (.jpg, .png ou .webp)> [--alt "texte"] [--essai]
 //   --essai : affiche les étapes sans rien écrire.
-// Étapes : 1. contrôle de l'original (existe, au moins 1 600 px de large pour une photo de cadre large, avertissement sinon) ;
+// Étapes : 1. contrôle de l'original (identifiant connu, format, fichier présent ; largeur publiée sous 1 600 px : avertissement à la fin) ;
 // 2. catalogue (data/photos/catalogue.json) : le nom du fichier source (et le texte de remplacement, si donné) de cette photo ;
 // 3. tailles publiées 1 600 et 720 px et aperçu flou (scripts/photos.py --seulement <id>) ; 4. tailles 1 200 px et AVIF, comparées
 // à la référence par le SSIM (scripts/photos-derives.py) ; 5. mesures et rapport (scripts/audit-photos.py, scripts/audit-photos.mjs) ;
