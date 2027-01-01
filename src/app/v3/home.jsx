@@ -231,7 +231,7 @@ export function Home({ echec = false, bandeau = /** @type {any} */ (null), etat,
   // avec la position, qui arrive désormais dès l'ouverture : aucune seconde grande photo à télécharger (T-PERF-01, T-PERF-05).
   // P12-P01 : cette photo (reconnaissable : granit) porte le nom du n° 1 ; la changer touche le haut de Home validé (Félix, 28 déc. 2026) et la
   // photo candidate sans image reconnaissable n'a ni AVIF ni la netteté voulue : écart à montrer à Félix, jamais changé d'office.
-  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: "" })?.id ?? null, []);
+  const auto = useMemo(() => pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cadre: "large", cle: "" })?.id ?? null, []);
   const hero = photoChoisie && PHOTOS.some((p) => p.id === photoChoisie) ? photoChoisie : auto;
   const top = <HomeTop pos={pos} ouvrirPosition={ouvrirPosition} jour={jour} setJour={setJour} />;
   const quand = jour === "demain" ? "demain" : "aujourd'hui";

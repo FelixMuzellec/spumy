@@ -1195,6 +1195,28 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   const defaut = imgs.filter((i) => i.nat < Math.min(i.need, i.max) * 0.98 || i.tailles < 2);
   t("T-PERF-07 : définition servie ≥ 2 fois la largeur affichée (ou le plus grand fichier) ; plusieurs tailles proposées", imgs.length > 0 && defaut.length === 0, JSON.stringify(defaut.slice(0, 3)));
   await ctx.close();
+  // Ordinateur (P12-P02, 1er janv. 2027) : haut de Home et photo de la fiche à 1 248 px de large ; « le plus grand fichier » ne couvre pas
+  // une photo en hauteur (893 px de large) agrandie dans ce cadre : le fichier servi doit atteindre la largeur affichée, jusqu'à 1 600 px.
+  for (const [nom, adresse] of [["Home", ""], ["fiche", "#spot=goury"]]) {
+    const c2 = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    await c2.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; });
+    await c2.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
+      if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+      if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+      if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
+      if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15 } });
+      return route.abort(); });
+    await figer(c2, MAINTENANT);
+    const p2 = await c2.newPage(); await p2.goto(BASE + adresse); if (!adresse) { await geolocaliser(p2); await p2.waitForSelector("article.rc", { timeout: 20000 }); }
+    const sel = adresse ? ".photo-fiche img" : "picture img"; await p2.waitForSelector(sel, { timeout: 20000 }); await p2.$eval(sel, (i) => i.scrollIntoView()); await p2.waitForFunction((s) => [...document.querySelectorAll(s)].every((i) => i.complete && i.naturalWidth), sel, { timeout: 20000 });
+    const larges = await p2.$$eval(sel, (l) => l.filter((i) => i.getBoundingClientRect().width > 900).map((i) => {
+      const b = i.getBoundingClientRect(), web = i.getAttribute("srcset") ?? "", src = i.parentElement?.querySelector("source[type='image/avif']")?.getAttribute("srcset") ?? "", cur = i.currentSrc.split("/").pop();
+      const w = Number(`${src}, ${web}`.split(",").map((x) => x.trim().split(" ")).find(([u]) => u && u.split("/").pop() === cur)?.[1]?.slice(0, -1) ?? i.naturalWidth);
+      return { cur, w, affiche: Math.round(b.width) }; }));
+    const flous = larges.filter((x) => x.w < Math.min(x.affiche, 1600) * 0.98);
+    t(`T-PERF-07, P12-P02 : ${nom} sur ordinateur, photo du cadre large servie à sa largeur affichée (jusqu'à 1 600 px), jamais agrandie`, larges.length > 0 && flous.length === 0, JSON.stringify(flous.length ? flous : larges));
+    await c2.close();
+  }
 }
 
 // 4. Accessibilité (axe-core), deux thèmes, Home avec la journée réelle.

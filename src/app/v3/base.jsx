@@ -85,6 +85,8 @@ export function Photo({ id, sizes: tailles, lazy = false, tete = false }) {
 export const TAILLES_HERO = (r) => `(min-width: 1024px) min(1280px, 100vw), ${r > 1 ? `max(min(560px, 100vw), ${Math.ceil(HAUT_HERO * r)}px)` : "min(560px, 100vw)"}`;
 const HAUT_HERO = 256;
 export const TAILLES_CARTE = "(min-width: 1024px) 420px, min(560px, 100vw)";
+/** Photo de la fiche : toute la largeur du contenu, jusqu'à 1 248 px sur ordinateur (mesuré, phase 12, P12-P02) ; avant, la taille des cartes (420 px) faisait servir un fichier trop petit. */
+export const TAILLES_FICHE = "(min-width: 1024px) min(1248px, 100vw), min(560px, 100vw)";
 
 // Photos publiées dans assets/photos (liste fixée à la construction) : jamais une photo absente.
 const DISPO = new Set(typeof PHOTOS_DISPONIBLES === "string" ? PHOTOS_DISPONIBLES.split(",") : []);

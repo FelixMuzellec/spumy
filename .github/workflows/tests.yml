@@ -125,6 +125,8 @@ jobs:
           python3 -m venv .venv-marque
           .venv-marque/bin/pip install --quiet -r tests/requirements-marque.txt
           .venv-marque/bin/python tests/brand.py
+      - name: Photos d'interface V3 (phase 12, P12-P02, diversité, définition, rapport, remplacement ; mesures par le Python de la marque)
+        run: PYTHON=.venv-marque/bin/python npm run -s test:photos-v3
 
   parcours:
     runs-on: ubuntu-24.04   # Playwright 1.56 ne prend pas en charge Ubuntu 26.04

@@ -1,0 +1,329 @@
+{
+  "description": "Mesures des photos d'interface (P12-P02), par scripts/audit-photos.py ; décisions dans tests/photos-v3.mjs.",
+  "photos": {
+    "abbaye-crepuscule": {
+      "fichier": "assets/photos/abbaye-crepuscule-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 608.0,
+      "dhash": "0010000011101000000000011000001100010010000100111100111010001000",
+      "luminance": 74.4,
+      "contraste": 53.5
+    },
+    "bar-boudin": {
+      "fichier": "assets/photos/bar-boudin-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 318.1,
+      "dhash": "1111100011011001110100110111001011101010111010101110010011100110",
+      "luminance": 102.3,
+      "contraste": 76.9
+    },
+    "bar-eau-claire": {
+      "fichier": "assets/photos/bar-eau-claire-1600.webp",
+      "w": 896,
+      "h": 1200,
+      "nettete": 638.3,
+      "dhash": "1100100111001011000001101111110011000000110001001110000000100001",
+      "luminance": 70.2,
+      "contraste": 72.6
+    },
+    "bar-roche": {
+      "fichier": "assets/photos/bar-roche-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2978.5,
+      "dhash": "1100000011000000110110000001111001110010010001010001110101111101",
+      "luminance": 134.2,
+      "contraste": 70.5
+    },
+    "boite-leurres": {
+      "fichier": "assets/photos/boite-leurres-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 1920.5,
+      "dhash": "0011100011010001010110000000110011000100010010110100010001001100",
+      "luminance": 108.7,
+      "contraste": 78.7
+    },
+    "estuaire-averse": {
+      "fichier": "assets/photos/estuaire-averse-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 544.0,
+      "dhash": "0001001100000010100000011111110011100000001000010010000000110010",
+      "luminance": 121.8,
+      "contraste": 59.7
+    },
+    "estuaire-pres-sales": {
+      "fichier": "assets/photos/estuaire-pres-sales-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 481.5,
+      "dhash": "0110001111001111111100000011100011100000101100000111110011001110",
+      "luminance": 135.7,
+      "contraste": 60.4
+    },
+    "falaise-mer-formee": {
+      "fichier": "assets/photos/falaise-mer-formee-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2210.9,
+      "dhash": "0110110010111101101111111001111111110101100011110111110001111100",
+      "luminance": 149.2,
+      "contraste": 68.8
+    },
+    "falaises-couchant": {
+      "fichier": "assets/photos/falaises-couchant-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 1529.4,
+      "dhash": "1111111111111111101111011111100111111001111110011011001010110001",
+      "luminance": 125.5,
+      "contraste": 80.7
+    },
+    "granit-crique": {
+      "fichier": "assets/photos/granit-crique-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 3046.1,
+      "dhash": "1111111011111100011111000111000100011001000000010000110101100111",
+      "luminance": 156.8,
+      "contraste": 67.4
+    },
+    "jigging-console-sondeur": {
+      "fichier": "assets/photos/jigging-console-sondeur-1600.webp",
+      "w": 1376,
+      "h": 768,
+      "nettete": 772.5,
+      "dhash": "1110100011001010110010011100100011001010110011001100110011001000",
+      "luminance": 119.7,
+      "contraste": 75.1
+    },
+    "lancer-ressac": {
+      "fichier": "assets/photos/lancer-ressac-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2454.9,
+      "dhash": "1001110010010000000100101110001111111010111100001100000011000100",
+      "luminance": 138.2,
+      "contraste": 80.2
+    },
+    "lieu-jaune-boudin": {
+      "fichier": "assets/photos/lieu-jaune-boudin-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 191.1,
+      "dhash": "1111100011011001011000111010001011101010111010101110010000000110",
+      "luminance": 112.8,
+      "contraste": 76.1
+    },
+    "lieu-jaune-goemon": {
+      "fichier": "assets/photos/lieu-jaune-goemon-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2257.6,
+      "dhash": "1001100011001000001100001001000000110011011000110100111000111101",
+      "luminance": 124.7,
+      "contraste": 70.5
+    },
+    "lieu-noir-boudin": {
+      "fichier": "assets/photos/lieu-noir-boudin-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 303.5,
+      "dhash": "1100100001111001110110101111101001111000100110000011000101110001",
+      "luminance": 89.9,
+      "contraste": 67.6
+    },
+    "lieu-noir-pont-jig": {
+      "fichier": "assets/photos/lieu-noir-pont-jig-1600.webp",
+      "w": 896,
+      "h": 1200,
+      "nettete": 416.9,
+      "dhash": "1011100011110000001100001101110010010000011100100110100010110000",
+      "luminance": 95.6,
+      "contraste": 46.9
+    },
+    "maquereau-banquette": {
+      "fichier": "assets/photos/maquereau-banquette-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 356.5,
+      "dhash": "0001110010001100101000011001000010011000110011001100001011000001",
+      "luminance": 91.2,
+      "contraste": 51.8
+    },
+    "maquereau-roche": {
+      "fichier": "assets/photos/maquereau-roche-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2188.5,
+      "dhash": "0101100001111001111001000000100101110011011100010000111100001111",
+      "luminance": 123.1,
+      "contraste": 64.9
+    },
+    "mesure-bar": {
+      "fichier": "assets/photos/mesure-bar-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2092.8,
+      "dhash": "0000000000110010100000000000000000110001011100101110000011101001",
+      "luminance": 110.9,
+      "contraste": 79.5
+    },
+    "nuit-frontale": {
+      "fichier": "assets/photos/nuit-frontale-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 848.3,
+      "dhash": "1111100011111000111010011101100001111100110010001101100011100000",
+      "luminance": 41.1,
+      "contraste": 41.3
+    },
+    "nuit-lune": {
+      "fichier": "assets/photos/nuit-lune-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 35.2,
+      "dhash": "1110100011110000111100001111101111110011101100000000110000111000",
+      "luminance": 37.3,
+      "contraste": 27.9
+    },
+    "phare-pointe-aube": {
+      "fichier": "assets/photos/phare-pointe-aube-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 1668.3,
+      "dhash": "1101110111001100100001001100000000110001111100001111001011000101",
+      "luminance": 129.4,
+      "contraste": 68.8
+    },
+    "phare-tempete": {
+      "fichier": "assets/photos/phare-tempete-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 1256.1,
+      "dhash": "1001100010010000010100001001000010110000001110001011000011000101",
+      "luminance": 130.6,
+      "contraste": 52.7
+    },
+    "plage-averse": {
+      "fichier": "assets/photos/plage-averse-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 543.5,
+      "dhash": "1010010110100000111000001111000011101100101001001110000101110000",
+      "luminance": 149.5,
+      "contraste": 40.2
+    },
+    "platier-aube-frontale": {
+      "fichier": "assets/photos/platier-aube-frontale-1600.webp",
+      "w": 896,
+      "h": 1200,
+      "nettete": 544.8,
+      "dhash": "1111111111111111111111111101110101111001011101111011011000101101",
+      "luminance": 46.5,
+      "contraste": 42.7
+    },
+    "port-crepuscule": {
+      "fichier": "assets/photos/port-crepuscule-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 981.7,
+      "dhash": "1111111111011111010110111011100101111011010110000101001111000011",
+      "luminance": 99.7,
+      "contraste": 68.1
+    },
+    "roche-ciel-bleu": {
+      "fichier": "assets/photos/roche-ciel-bleu-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 1383.4,
+      "dhash": "0000000000000000000000000000100100000001101111000001111110000011",
+      "luminance": 150.9,
+      "contraste": 61.6
+    },
+    "roches-eau-turquoise": {
+      "fichier": "assets/photos/roches-eau-turquoise-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 4128.0,
+      "dhash": "0000000000000000110000111100101011000010010010010111100101111011",
+      "luminance": 142.7,
+      "contraste": 76.0
+    },
+    "semi-rigide-aube-port": {
+      "fichier": "assets/photos/semi-rigide-aube-port-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 348.9,
+      "dhash": "0000000000000000100001001010010000001101100111111000001100000011",
+      "luminance": 136.8,
+      "contraste": 73.8
+    },
+    "semi-rigide-brume": {
+      "fichier": "assets/photos/semi-rigide-brume-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 462.1,
+      "dhash": "1110000011110000110100001110000010010111100111111100001111010011",
+      "luminance": 171.1,
+      "contraste": 77.6
+    },
+    "semi-rigide-falaises": {
+      "fichier": "assets/photos/semi-rigide-falaises-1600.webp",
+      "w": 1600,
+      "h": 893,
+      "nettete": 2702.5,
+      "dhash": "0101100010000001000000011101001011010110100111111001111100011110",
+      "luminance": 110.5,
+      "contraste": 71.2
+    },
+    "semi-rigide-gilets": {
+      "fichier": "assets/photos/semi-rigide-gilets-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 253.1,
+      "dhash": "1111111111111111111101111110101011100111111000111111101101111111",
+      "luminance": 154.9,
+      "contraste": 82.2
+    },
+    "semi-rigide-lieu": {
+      "fichier": "assets/photos/semi-rigide-lieu-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 759.3,
+      "dhash": "1110010011000000010100101111000001001111100010110001011100011111",
+      "luminance": 127.1,
+      "contraste": 60.0
+    },
+    "silhouette-aube-rose": {
+      "fichier": "assets/photos/silhouette-aube-rose-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 73.5,
+      "dhash": "1000000000000000011000001111101100000011000001000000001000010000",
+      "luminance": 128.7,
+      "contraste": 81.4
+    },
+    "silhouette-couchant": {
+      "fichier": "assets/photos/silhouette-couchant-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 70.4,
+      "dhash": "1111111111111111111111011111101111111011111100100111100101101101",
+      "luminance": 96.0,
+      "contraste": 72.0
+    },
+    "tempete-roches": {
+      "fichier": "assets/photos/tempete-roches-1600.webp",
+      "w": 893,
+      "h": 1600,
+      "nettete": 585.7,
+      "dhash": "1000000011110011110011001111000011000100111111101111111111101110",
+      "luminance": 86.4,
+      "contraste": 51.9
+    }
+  }
+}
