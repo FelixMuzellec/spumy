@@ -1686,9 +1686,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForTimeout(600);
   // Au cadrage automatique d'un 320 px, tous les spots peuvent être groupés (date du jour en CI, 29 déc. 2026 : deux groupes de 21 et 19, aucune
   // pastille seule ; contrôle de la phase 11) : on zoome alors sur un groupe jusqu'à une pastille seule, sans dépendre de la date du passage.
-  if (!await page.$(".mk6 .ring[data-spot]")) for (const g of await page.$$eval(".mk6 .ring.cluster", (l) => l.map((e) => e.dataset.groupe.split("+")[0]))) {
-    if (await atteindre(page, g) >= 0 && !await page.$(".liste-v3") && await page.$(".mk6 .ring[data-spot]")) break;
-    await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  // Le premier spot d'un groupe peut n'apparaître que dans la liste du zoom maximal (date du jour en CI, 1er janv. 2027 : groupes de 33 et 3, puis
+  // encore groupés au zoom 9) : chaque spot de chaque groupe est essayé, jusqu'à une pastille seule sur la carte, liste fermée.
+  const membres = [...new Set(await page.$$eval(".mk6 .ring.cluster", (l) => l.flatMap((e) => e.dataset.groupe.split("+"))))];
+  for (const g of membres.slice(0, 60)) {
+    if (await page.$(".mk6 .ring[data-spot]") && !await page.$(".liste-v3")) break;
+    await atteindre(page, g);
+    if (await page.$(".liste-v3")) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   }
   await page.waitForSelector(".mk6 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(600);
   const ids = await page.$$eval(".mk6 .ring[data-spot]", (l) => l.map((e) => e.dataset.spot).slice(0, 6)), coupes = [];
