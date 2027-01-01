@@ -4,7 +4,7 @@ Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main 
 
 **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 185 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2027-01-01 17:03 UTC sur l'arbre `2969a9567f6f32fd` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2027-01-01 22:04 UTC sur l'arbre `ef819b0dd3cf9d66` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -183,7 +183,7 @@ Résultats des suites : exécutées le 2027-01-01 17:03 UTC sur l'arbre `2969a95
 | AC-UX-11 | AC | **Accessibilité retenue (PT9-15, Félix, 5 déc. 2026, 10 h 29 : « OK sauf le point 1 »)** : mode plein soleil dans Profil, Affichage (texte de 16 px au moins, contraste de 7:1 au moins) ; application utilisable avec le te | UX-06 | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |
 | T-ACC-01 | A | axe sur toutes les routes, Journal compris, aux 4 largeurs et dans les 2 thèmes (le test du prototype ne tourne aujourd'hui qu'à 390 px, sans le Journal) | MAP-07, UX-02, UX-06 | BORD | `tests/acces-v3.mjs` (verte) | vert |
 | T-ACC-02 | E | tour de tabulation de chaque écran : ordre égal à l'ordre visuel, aucun piège, focus visible, aucun élément focalisé caché par la bande ou la barre fixes (`elementFromPoint` au centre) | UX-06 | BORD | `tests/acces-v3.mjs` (verte) | vert |
-| T-ACC-03 | E | espacement du texte (feuille 1.4.12) et texte à 200 % : aucune perte de contenu ni de fonction | UX-06 | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| T-ACC-03 | E | espacement du texte (feuille 1.4.12) et texte à 200 % : aucune perte de contenu ni de fonction | UX-06 | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |
 | T-ACC-04 | E | « réduire les animations » : image du vent fixe sur 500 ms ; page cachée (`document.hidden`) : animation en pause | MET-01, UX-06 | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-ACC-05 | E | nom accessible des pastilles et des jauges selon le cas : nombre, « non recommandé » (sans note ni palier), « à vérifier » (raison et borne basse), « sans note » (raison) ; aucun palier lu quand la note n'est pas affiché | UX-06 | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
 | T-ACC-06 | E | annonces `role=status` après un changement de position, de date ou de filtre ; texte anglais connu (slogan, noms de mode) balisé `lang="en"` | UX-06 | BORD | `tests/acces-v3.mjs` (verte) | vert |

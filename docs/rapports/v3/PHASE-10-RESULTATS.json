@@ -1,32 +1,32 @@
 {
-  "arbre": "2969a9567f6f32fd",
-  "date": "2027-01-01 17:03 UTC",
+  "arbre": "ef819b0dd3cf9d66",
+  "date": "2027-01-01 22:04 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 148,
+      "secondes": 277,
       "controles": {
-        "AC-UX-02": 8,
+        "AC-UX-02": 16,
         "AC-UX-03": 17,
-        "AC-UX-04": 8,
+        "AC-UX-04": 16,
         "AC-UX-07": 6,
         "AC-UX-11": 9,
-        "T-ACC-01": 8,
-        "T-ACC-02": 33,
-        "T-ACC-03": 11,
+        "T-ACC-01": 16,
+        "T-ACC-02": 49,
+        "T-ACC-03": 15,
         "T-ACC-06": 4,
         "T-ACC-08": 4,
-        "T-AFF-10": 8,
+        "T-AFF-10": 16,
         "T-NAV-01": 1,
-        "T-VIS-01": 16,
+        "T-VIS-01": 24,
         "T-VIS-02": 6
       }
     },
     "tests/bateau-ecran-v3.mjs": {
       "commande": "npm run -s test:bateau-ecran-v3",
       "code": 0,
-      "secondes": 41,
+      "secondes": 50,
       "controles": {
         "AC-P11-01": 1,
         "AC-P11-02": 1,
@@ -74,7 +74,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 2466,
+      "secondes": 2565,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -113,6 +113,7 @@
         "AC-UX-08": 4,
         "AC-UX-10": 12,
         "AC-UX-11": 8,
+        "T-ACC-03": 1,
         "T-ACC-04": 5,
         "T-ACC-08": 2,
         "T-AFF-04": 14,
@@ -151,7 +152,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 30,
+      "secondes": 41,
       "controles": {
         "T-KPI-01": 9
       }
@@ -159,7 +160,7 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 17,
+      "secondes": 55,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -181,7 +182,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -260,7 +261,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 7,
+      "secondes": 9,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -294,7 +295,7 @@
     "tests/navigateurs-v3.mjs": {
       "commande": "npm run -s test:navigateurs-v3",
       "code": 0,
-      "secondes": 19,
+      "secondes": 21,
       "controles": {
         "T-NAV-01": 1,
         "T-NAV-02": 3,
@@ -304,7 +305,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 188,
+      "secondes": 224,
       "controles": {
         "T-KPI-01": 0
       }
@@ -318,7 +319,7 @@
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 198,
+      "secondes": 200,
       "controles": {
         "T-PERF-01": 15,
         "T-PERF-02": 11,
@@ -339,7 +340,7 @@
     "tests/position-v3.mjs": {
       "commande": "npm run -s test:position-v3",
       "code": 0,
-      "secondes": 77,
+      "secondes": 81,
       "controles": {
         "AC-P2-03": 4,
         "AC-P2-04": 4,
@@ -353,7 +354,7 @@
     "tests/presentation-v3.mjs": {
       "commande": "npm run -s test:presentation-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P3-02": 1,
         "AC-P3-03": 1,
@@ -385,7 +386,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 51,
+      "secondes": 53,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -429,7 +430,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 16,
+      "secondes": 20,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
@@ -448,7 +449,7 @@
     "tests/upgrade.mjs": {
       "commande": "npm run -s test:upgrade",
       "code": 0,
-      "secondes": 5,
+      "secondes": 6,
       "controles": {}
     }
   }

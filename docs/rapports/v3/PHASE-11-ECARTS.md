@@ -2,9 +2,9 @@
 
 Généré par `node scripts/ecarts.mjs --phase 11` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-11.json`, `data/specifications-v3/ecarts-ecrans-phase-11.json`.
 
-**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 185 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 171 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2027-01-01 18:08 UTC sur l'arbre `2969a9567f6f32fd` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2027-01-01 23:03 UTC sur l'arbre `ef819b0dd3cf9d66` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -15,7 +15,7 @@ Résultats des suites : exécutées le 2027-01-01 18:08 UTC sur l'arbre `2969a95
 | … acceptées avec tests présents, lancés et verts | 1 |
 | Critères T- et AC- | 195 |
 | … nommés par aucun contrôle réussi | 10 |
-| … présents et verts | 185 |
+| … présents et verts | 171 |
 | … hors BORD (à présenter à Félix) | 27 |
 | Écarts d'écran ouverts | 0 |
 
@@ -87,24 +87,24 @@ Résultats des suites : exécutées le 2027-01-01 18:08 UTC sur l'arbre `2969a95
 | AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/position-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | AC-P14-02 | AC | Sans position : phrase d'aide, aucune recommandation, aucune position inventée |  | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-UX-01 | AC | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et des proches volontaires ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; **nombre de personnes (PT9-17, |  | HUMAIN | absent | reporté par Félix |
-| AC-UX-02 | AC | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) \| tests automatiques |  | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |
-| AC-UX-03 | AC | Cibles tactiles de 48 px au moins à l'intégration (MAP-03, D-11) ; 44 px tolérés dans le prototype \| test |  | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bateau-ecran-v3.mjs` (verte) | vert |
-| AC-UX-04 | AC | Texte de 12 px au moins ; chiffres tabulaires pour les scores \| test |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| AC-UX-02 | AC | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) \| tests automatiques |  | BORD | `tests/acces-v3.mjs` (rouge (code 1))<br>`tests/bord-v3.mjs` (verte) | présent, non vert |
+| AC-UX-03 | AC | Cibles tactiles de 48 px au moins à l'intégration (MAP-03, D-11) ; 44 px tolérés dans le prototype \| test |  | BORD | `tests/acces-v3.mjs` (rouge (code 1))<br>`tests/bateau-ecran-v3.mjs` (verte) | présent, non vert |
+| AC-UX-04 | AC | Texte de 12 px au moins ; chiffres tabulaires pour les scores \| test |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
 | AC-UX-05 | AC | Aucun « V2 », « phase », « /10 », « sur 10 », Pertinence, « Sans doute », « % de chances », ni aucun terme interdit de 04 § 7 (« sûr », « sans danger », « Sécurité OK »…) à l'écran (UX-03, REC-12) \| test de contenu |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
 | AC-UX-06 | AC | Un seul slogan, en tête de Home (UX-03) \| test de contenu |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| AC-UX-07 | AC | Chargement : squelettes sans statut provisoire (UX-07) \| test |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| AC-UX-07 | AC | Chargement : squelettes sans statut provisoire (UX-07) \| test |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
 | AC-UX-08 | AC | Toutes les photos marquées « Illustration » (CR-10) \| test |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | AC-UX-09 | AC | Critères CR-01 à CR-16 (REVUES § 13), pris tels quels (PF-40) \| recette |  | BORD | `tests/fixture-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-UX-10 | AC | Carte : à chaque niveau de zoom, chaque spot est atteignable en un toucher, ou en touchant son groupe : la carte zoome et sépare ses spots, trois touchers au plus depuis le cadrage de départ ; sa liste s'ouvre quand il n |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| AC-UX-11 | AC | **Accessibilité retenue (PT9-15, Félix, 5 déc. 2026, 10 h 29 : « OK sauf le point 1 »)** : mode plein soleil dans Profil, Affichage (texte de 16 px au moins, contraste de 7:1 au moins) ; application utilisable avec le te |  | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |
-| T-ACC-01 | A | axe sur toutes les routes, Journal compris, aux 4 largeurs et dans les 2 thèmes (le test du prototype ne tourne aujourd'hui qu'à 390 px, sans le Journal) |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
-| T-ACC-02 | E | tour de tabulation de chaque écran : ordre égal à l'ordre visuel, aucun piège, focus visible, aucun élément focalisé caché par la bande ou la barre fixes (`elementFromPoint` au centre) |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
-| T-ACC-03 | E | espacement du texte (feuille 1.4.12) et texte à 200 % : aucune perte de contenu ni de fonction |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| AC-UX-11 | AC | **Accessibilité retenue (PT9-15, Félix, 5 déc. 2026, 10 h 29 : « OK sauf le point 1 »)** : mode plein soleil dans Profil, Affichage (texte de 16 px au moins, contraste de 7:1 au moins) ; application utilisable avec le te |  | BORD | `tests/acces-v3.mjs` (rouge (code 1))<br>`tests/bord-v3.mjs` (verte) | présent, non vert |
+| T-ACC-01 | A | axe sur toutes les routes, Journal compris, aux 4 largeurs et dans les 2 thèmes (le test du prototype ne tourne aujourd'hui qu'à 390 px, sans le Journal) |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-ACC-02 | E | tour de tabulation de chaque écran : ordre égal à l'ordre visuel, aucun piège, focus visible, aucun élément focalisé caché par la bande ou la barre fixes (`elementFromPoint` au centre) |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-ACC-03 | E | espacement du texte (feuille 1.4.12) et texte à 200 % : aucune perte de contenu ni de fonction |  | BORD | `tests/acces-v3.mjs` (rouge (code 1))<br>`tests/bord-v3.mjs` (verte) | présent, non vert |
 | T-ACC-04 | E | « réduire les animations » : image du vent fixe sur 500 ms ; page cachée (`document.hidden`) : animation en pause |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-ACC-05 | E | nom accessible des pastilles et des jauges selon le cas : nombre, « non recommandé » (sans note ni palier), « à vérifier » (raison et borne basse), « sans note » (raison) ; aucun palier lu quand la note n'est pas affiché |  | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
-| T-ACC-06 | E | annonces `role=status` après un changement de position, de date ou de filtre ; texte anglais connu (slogan, noms de mode) balisé `lang="en"` |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| T-ACC-06 | E | annonces `role=status` après un changement de position, de date ou de filtre ; texte anglais connu (slogan, noms de mode) balisé `lang="en"` |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-ACC-07 | E | jauge en fourchette (C-10) : `aria-valuetext` annonce la fourchette entière (« de 60 à 75 ») ; `aria-valuenow` = borne basse |  | BORD | `tests/presentation-v3.mjs` (verte) | vert |
-| T-ACC-08 | E | mode plein soleil (Profil, Affichage) : texte de 16 px au moins, contraste de 7:1 au moins sur toutes les routes ; texte du téléphone agrandi (200 %) sans perte ; chaque action atteinte au clavier ; le bilan de fin de so |  | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |
+| T-ACC-08 | E | mode plein soleil (Profil, Affichage) : texte de 16 px au moins, contraste de 7:1 au moins sur toutes les routes ; texte du téléphone agrandi (200 %) sans perte ; chaque action atteinte au clavier ; le bilan de fin de so |  | BORD | `tests/acces-v3.mjs` (rouge (code 1))<br>`tests/bord-v3.mjs` (verte) | présent, non vert |
 | T-AFF-01 | C | pour une même entrée, carte, pastille, liste, comparaison, fiche, bande de 24 h et courbe de marée donnent le même texte et la même couleur |  | BORD | `tests/journee-v3.mjs` (verte) | vert |
 | T-AFF-02 | U | les 7 niveaux de publication × chaque composant : rendu du tableau 04 § 2.1 |  | BORD | `tests/fixture-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
 | T-AFF-03 | U | bornes 0, 19, 20, 39, 40, 59, 60, 74, 75, 89, 90, 100 ; 19,5 → 20 |  | BORD | `tests/fixture-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
@@ -114,7 +114,7 @@ Résultats des suites : exécutées le 2027-01-01 18:08 UTC sur l'arbre `2969a95
 | T-AFF-07 | E | Top vide : phrase, zone « À vérifier » ouverte, bande de 24 h neutre |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte) | vert |
 | T-AFF-08 | U | raisons « à vérifier » : libellés uniques du document 04 § 5 |  | BORD | `tests/journee-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
 | T-AFF-09 | E | carte, tous les spots, à plusieurs dates (au moins trois, dont un jour de recouvrement connu) et à chaque niveau de zoom de 9 à 15 : pour chaque spot, un point où `document.elementFromPoint` renvoie sa zone de toucher ou |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| T-AFF-10 | E | toute photo affichée (Home, fiche) porte « Illustration », sauf si le lieu et la provenance sont vérifiés |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| T-AFF-10 | E | toute photo affichée (Home, fiche) porte « Illustration », sauf si le lieu et la provenance sont vérifiés |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-AFF-11 | E | Home : sans position ou sans mode, les éléments de base sont demandés (position de l'appareil, dont la position réseau approximative du navigateur signalée, jamais par l'adresse IP ; saisie ; épingle ; BORD ou BATEAU), s |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-AJ-01 | U | 4 sorties, ou 5 dont 1 avec prise : aucun ajustement |  | BORD | `tests/journal-v3.mjs` (verte) | vert |
 | T-AJ-02 | U | multiplicateur borné de 0,8 à 1,25 (AE-03 (B), validé le 2 déc. 2026) ; note dans [0 ; 100] |  | BORD | `tests/journal-v3.mjs` (verte) | vert |
@@ -193,7 +193,7 @@ Résultats des suites : exécutées le 2027-01-01 18:08 UTC sur l'arbre `2969a95
 | T-MOT-19 | U | Confiance : chaque déclencheur de la table de 02 (AP-08) plafonne sa dimension à sa valeur ; deux déclencheurs sur une dimension → la plus basse ; la dimension limitante et la deuxième sont rendues ; invariance : aucun d |  | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-MOT-20 | C | épreuve V-10 : les trois répartitions (30/25, 35/20, 25/30) rejouées sur les journées archivées, résultat écrit (même premier spot, rang) ; cas d'épreuve : juillet, 13 h, plein soleil, poste roche → lumière 3 sur 15 et n |  | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-MOT-21 | U | concordance : le niveau de preuve des entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` est celui de `FACTEURS-ET-POIDS.md` ; `filtre-vent` porte les seuils V |  | BORD | `tests/specifications-v3.mjs` (verte) | vert |
-| T-NAV-01 | E | barre : 4 onglets visibles, glisser fait apparaître les autres, onglet actif toujours visible, ordre réglé dans Profil gardé |  | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/navigateurs-v3.mjs` (verte) | vert |
+| T-NAV-01 | E | barre : 4 onglets visibles, glisser fait apparaître les autres, onglet actif toujours visible, ordre réglé dans Profil gardé |  | BORD | `tests/acces-v3.mjs` (rouge (code 1))<br>`tests/navigateurs-v3.mjs` (verte) | présent, non vert |
 | T-NAV-02 | E | bascule BORD / BATEAU : position, date et cadrage gardés ; aucune donnée ni règle d'un mode dans l'autre |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/navigateurs-v3.mjs` (verte) | vert |
 | T-NAV-03 | E | anciennes adresses `<guide>.html#…` : chacune mène à l'écran V3 attendu, sans erreur ni perte de contexte (7 adresses, OPS-04) |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/navigateurs-v3.mjs` (verte) | vert |
 | T-OFF-01 | E | hors ligne : bandeau, âges, marée et lumière calculées |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
@@ -222,8 +222,8 @@ Résultats des suites : exécutées le 2027-01-01 18:08 UTC sur l'arbre `2969a95
 | T-SRV-02 | U | vigilance inconnue : jamais « aucune vigilance » |  | BORD | `tests/services-v3.mjs` (verte) | vert |
 | T-SYNC-01 | U | conflit : les deux versions gardées, aucune perte |  | STOCKAGE-13 | absent | reporté par Félix |
 | T-SYNC-02 | U | deux noms de pêcheur dans un dépôt : avertissement avant écriture |  | STOCKAGE-13 | absent | reporté par Félix |
-| T-VIS-01 | V | captures de la Carte à 320, 375, 390 et 1 280 px, dans les deux thèmes : carte, pastilles et boutons visibles, aucun défilement horizontal |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
-| T-VIS-02 | V | capture au chargement de chaque écran : squelettes sans chiffre ni statut ; aucun « à vérifier » provisoire |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
+| T-VIS-01 | V | captures de la Carte à 320, 375, 390 et 1 280 px, dans les deux thèmes : carte, pastilles et boutons visibles, aucun défilement horizontal |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
+| T-VIS-02 | V | capture au chargement de chaque écran : squelettes sans chiffre ni statut ; aucun « à vérifier » provisoire |  | BORD | `tests/acces-v3.mjs` (rouge (code 1)) | présent, non vert |
 
 ## Écrans
 
