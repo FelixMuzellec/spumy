@@ -86,6 +86,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 
 - V3-003 : acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite
 - 26 déc. 2026, 1 h 25 : jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite
+- 1er janv. 2027, 16 h 08 : questions de la file posées sans attendre la réponse aux précédentes (une par message) : organisation des échanges, rien à faire respecter dans l'application ; appliquée par la continuité (« Questions à Félix »)
 - 1er janv. 2027, 15 h 50 : danger du n° 1 regroupé sur les très petits écrans au-delà de quatre créneaux « non recommandé » (P12-Q9) : à construire en session 6 de la phase 12 ; tenu alors par tests/bord-v3.mjs (bloc « P12-B11, point 3 » : fin au-dessus de la barre d'onglets exigée) ; d'ici là, écart ouvert au périmètre, bloquant la clôture
 - 31 déc. 2026, 19 h 44 : précision d'une espèce demandée (dorade grise) : tenue par tests/knowledge.mjs (connaissance « dorade-grise », Spondyliosoma cantharus) et tests/bateau-v3.mjs (P12-Q2 : la dorade de Félix est la dorade grise, dans la connaissance et la spécification)
 - 31 déc. 2026, 18 h 47 : seuils BATEAU restants validés (P12-Q1) : tenus par tests/bateau-v3.mjs (T-BAT-01, T-BAT-02, T-BAT-05, B1 à B16 de sécurité, bornes exactes, sabotage de chaque règle ; AC-P11-02 : verdict publié seulement après cette ligne)

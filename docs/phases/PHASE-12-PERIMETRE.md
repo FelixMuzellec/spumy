@@ -132,6 +132,8 @@ Hors périmètre, par décision datée de Félix (16 déc. 2026, 12 h 07) : sync
 
 ## Questions à Félix (une à la fois, la bloquante d'abord)
 
+Depuis le 1er janv. 2027, 16 h 08 (Félix, journal) : une question restée sans réponse ne retient plus la suivante ; chaque session pose la suivante de la file, une par message. Prochaine à poser : P12-Q6.
+
 | N° | Question | Bloque | État |
 | --- | --- | --- | --- |
 | P12-Q0 | Nombre de sessions : « Ajouter quatre sessions » (recommandé, jusqu'au 3 janv. 2027, 17 h 31) ou « Garder douze sessions » | le calendrier ; pas la construction | **tranchée** : « OK pour les 16 sessions » (Félix, 31 déc. 2026, 18 h 32) |
