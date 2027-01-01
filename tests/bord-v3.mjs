@@ -136,7 +136,7 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   const tx = await texte(page);
   t("T-AFF-11 : sans position, la position est demandée et aucun spot n° 1 n'est montré", /Choisir une position/.test(tx) && !(await page.$("article.rc")));
   t("AC-UX-06 : un seul slogan, en tête de Home, balisé en anglais", (tx.match(/Read the sea\./g) || []).length === 1 && await page.$eval(".slogan6", (e) => e.getAttribute("lang")) === "en");
-  t("T-NAV-02, P12-N01 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU V3 (verdict publié)", await page.$eval('a.modecard6[href="#bateau"]', (e) => /Offshore/.test(e.textContent) && /En bateau · Toutes espèces/.test(e.textContent))); // libellé du prototype validé (MODES, src/prototype-v3/home.jsx)
+  t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU V3 (verdict publié, P12-N01)", await page.$eval('a.modecard6[href="#bateau"]', (e) => /Offshore/.test(e.textContent) && /En bateau · Toutes espèces/.test(e.textContent))); // libellé du prototype validé (MODES, src/prototype-v3/home.jsx)
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
 }
