@@ -249,13 +249,49 @@ jobs:
           path: tests/shots/
           if-no-files-found: ignore
 
+  navigateurs:
+    # PF-44, K-33 (phase 12, P12-X01) : parcours de bout en bout de l'application V3 dans WebKit (Safari, iPhone) et Firefox, en plus de Chromium
+    # (les autres parties). Mêmes réponses simulées et même heure fixée ; tests/navigateurs-v3.mjs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [webkit, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Version exacte de Playwright (clé du cache)
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-navigateur
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-${{ matrix.navigateur }}
+      - name: Navigateur et dépendances système (cache manqué)
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - name: Dépendances système seules (navigateur en cache)
+        if: steps.cache-navigateur.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.navigateur }}
+      - name: Parcours V3 dans ${{ matrix.navigateur }} (T-NAV-01 à T-NAV-03, écrans BORD et BATEAU, deux formats, deux thèmes)
+        run: NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:navigateurs-v3
+
   tests:
     if: always()
-    needs: [statique, parcours, ecrans]
+    needs: [statique, parcours, ecrans, navigateurs]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Les trois jobs sont au vert
+      - name: Les quatre jobs sont au vert
         env:
           RESULTATS: ${{ join(needs.*.result, ' ') }}
         run: |
