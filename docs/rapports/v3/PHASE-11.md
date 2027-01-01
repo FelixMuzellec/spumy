@@ -6,7 +6,7 @@ Branche `claude/v3-phase-11-stabilisation-bord`. Jeton : « Approved - proceed t
 
 **Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 185 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.** (Registre refait le 1er janv. 2027, session 3 de la phase 12 : toutes les suites vertes sauf le contrat IGN, jugé par la CI faute de réseau dans la session ; précédent, 31 déc. 2026, session 2 : 184 critères verts sur 195, 11 reportés.) (Registre refait le 31 déc. 2026, session 2 de la phase 12, toutes les suites vertes : seize critères du mode BATEAU, reportés à la validation, ont maintenant leur test vert. À la validation de Félix, le 31 déc. 2026 à 12 h 11 : 168 critères verts sur 195, 27 reportés.)
 
-Phase 10 (registre refait sur le même arbre, car la phase 11 touche les mêmes sources) : **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
+Phase 10 (registre refait sur le même arbre, car la phase 11 touche les mêmes sources) : **Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 185 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.** (1er janv. 2027, session 6 de la phase 12 ; à la validation : 168 critères verts sur 195, 27 reportés.)
 
 **Statut proposé : phase 11 soumise à Félix.** Rien n'est annoncé « clos » avant sa validation.
 
