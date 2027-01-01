@@ -11,6 +11,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { root, servir, TUILE } from "./simulation-v3.mjs";
 import { MAINTENANT, figer } from "./heure-v3.mjs";
+import * as PRES from "../src/app/presentation/index.js";
 
 const CAP = process.argv.includes("--captures") ? path.resolve(process.argv[process.argv.indexOf("--captures") + 1]) : null;
 if (CAP) fs.mkdirSync(CAP, { recursive: true });
@@ -305,6 +306,15 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     t(`P12-B08, T-LEU-02, T-LEU-04 BATEAU ${nom} : lieu jaune : leurre souple près du fond, source et niveau 2 écrits, taille, couleur et grammage « non documentés » ; les autres espèces sans conseil`,
       (lj.length > 0 || new Date(MAINTENANT).getUTCMonth() < 4) && lj.every((x) => /leurre souple/.test(x.texte) && /Source : peche\.com/.test(x.texte) && /niveau 2/.test(x.texte) && /Taille, couleur et grammage non documentés : la source ne les donne pas/.test(x.texte) && /Leurre : leurre souple ou lançon ; Couche : au fond/.test(x.texte))
       && toutes.filter((x) => x.id !== "lieu-jaune").every((x) => x.texte === ""), JSON.stringify(toutes.map((x) => [x.id, !!x.texte])));
+    // P12-J01 (lot 6) : pastilles des espèces aux paliers de la Favorabilité seulement : un nombre prend la couleur de son palier (§ 6.7.5.1), une
+    // fourchette ou une absence reste neutre (jamais colorée comme une valeur connue) ; la Confiance n'a jamais de couleur de palier (non-confusion).
+    const disques = await page.evaluate(() => { const sonde = (v) => { const e = document.createElement("span"); e.style.background = v; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
+      const tiers = Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [k, sonde(`var(--tier-${k})`)])), neutre = sonde("var(--surface-sunken)");
+      return { tiers, neutre, l: [...document.querySelectorAll("article[data-zone] [data-espece]")].map((e) => { const d = e.querySelector(".disc"); return { texte: d?.textContent ?? "", fond: d ? getComputedStyle(d).backgroundColor : "", aria: d?.getAttribute("aria-label") ?? "",
+        confiance: [...e.querySelectorAll("span")].filter((x) => /Confiance|\/100 —/.test(x.textContent ?? "")).map((x) => getComputedStyle(x).backgroundColor) }; }) }; });
+    const attendu = (x) => (/^\d+$/.test(x.texte) ? disques.tiers[PRES.favorabilite({ niveau: "nombre", valeur: Number(x.texte) }).palier.id] : disques.neutre);
+    t(`P12-J01, MAP-02, T-ACC-05 BATEAU ${nom} : pastilles des espèces : un nombre à la couleur de son palier, une fourchette neutre ; Favorabilité nommée ; Confiance sans couleur de palier`,
+      disques.l.length > 0 && disques.l.every((x) => x.fond === attendu(x) && /^Favorabilité : /.test(x.aria) && x.confiance.every((c) => !Object.values(disques.tiers).includes(c))), JSON.stringify(disques.l.slice(0, 3)));
     t(`T-LEU-03, § 9.1 BATEAU ${nom} : aucun appel à saisir sa boîte, aucun leurre du BORD transposé (poisson nageur, surface, métal, texan, grammes, centimètres)`,
       [...toutes.map((x) => x.texte), ...leu.map((z) => z.ndTexte)].every((x) => !/boîte de leurres à saisir|ajoute tes leurres|poisson nageur|surface|métal|texan|\d+\s*g\b|\d+\s*cm\b/i.test(x.replace(/sans ta boîte de leurres/, ""))), JSON.stringify(toutes.map((x) => x.texte).slice(0, 2)));
     await page.addScriptTag({ content: axe });
