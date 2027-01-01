@@ -47,12 +47,12 @@ Branche `claude/v3-phase-12-integration-ux` (depuis `394707c`, branche de la pha
 
 ## Prochaine action
 
-**D'abord (session 3)** : registre de la phase 10 à exécuter une fois, en fin de session, machine au repos : son passage du 31 déc. 2026 (session 2) a tout vert sauf `tests/spots-v3.mjs` (registre de sources non régénéré après les sources des espèces BATEAU, corrigé depuis, commit suivant le passage) ; non relancé dans la même session (une exécution par session) : la clôture de la phase 10 reste refusée par `tests/pare-feux.mjs`, donc la CI rouge sur ce seul point. AC-P13-04 (`tests/bord-v3.mjs`) et CT-109 (`tests/perf-v3.mjs`) verts aux deux registres. Registre de la phase 11 : toutes les suites vertes (184 critères sur 195). Publication de la phase 11 (proposition n° 39) : en attente de Félix, ne pas fusionner.
+**D'abord (session 4)** : rien d'urgent ; registres des phases 10 et 11 exécutés en fin de session 3 (voir leur commit) : si la CI les dit périmés, les relancer une fois en fin de session 4, machine au repos. Publication de la phase 11 (proposition n° 39) : en attente de Félix, ne pas fusionner.
 
-Puis construire, dans l'ordre : P12-D05 (Météo, Carte BATEAU et fiche de zone faites en session 3 ; obsolescence faite ; écarts au prototype consignés : photo d'en-tête, vignettes des espèces, formulaire pleine largeur sur ordinateur) ; revue croisée R2 complète du lot 2 (écrans compris) ; puis lot 1 (P12-B02 à B13, B15, B16 ; B01 et B14 faits ; B06 : BATEAU fait, PF-39 à poser au registre), lots 3 à 6.
+Puis construire, dans l'ordre : **lot 2 fini** (écrans BATEAU, revue R2 faite en session 3 ; reste P12-B15 côté BATEAU : budgets de vitesse des écrans BATEAU) ; puis lot 1 : P12-B04 (source et heure de chaque chiffre, contrôle à ajouter), P12-B05 (ordre carte → spot → justification → détail, contrôle à ajouter), P12-B06 (PF-39 au registre), P12-B07 (PF-40), P12-B08, P12-B09, P12-B11, P12-B13, P12-B15, P12-B16 (B01, B03, B12, B14 faits) ; revue R1 ; puis lots 3 à 6 et le transverse.
 Questions à Félix, une à la fois : P12-Q0, Q1, Q2 tranchées ; **P12-Q3 posée** (polices, 31 déc. 2026, session 2) ; puis P12-Q6 (lectures des critères BATEAU), P12-Q7 (critères des trois espèces nouvelles), P12-Q8 (B4 et B5 en V3), P12-Q4, P12-Q5 ; puis P11-Q1 à P11-Q3, non bloquantes.
 
-**Sessions restantes** : 14 planifiées (sessions 3 à 16, jusqu'au 3 janv. 2027, 17 h 31) ; construction : 9 sessions (3 à 11) pour environ 7 de travail compté (écrans BATEAU 1,5, lot 1 2, lots 3 à 6 1,5, transverse 1, revues 1) : la construction tient d'ici la session 11 (INFÉRÉ) ; pas une session de plus sans l'accord de Félix.
+**Sessions restantes** : 13 planifiées (sessions 4 à 16, jusqu'au 3 janv. 2027, 17 h 31) ; construction : 8 sessions (4 à 11) pour environ 5 de travail compté (lot 1 : 2, lots 3 à 6 : 1,5, transverse : 1, revues : 0,5) : la construction tient d'ici la session 11 (INFÉRÉ) ; pas une session de plus sans l'accord de Félix.
 
 - **Environnement** : `npm run -s environnement` en tête de session. Suites lourdes une à la fois (2 cœurs). `tests/contrat-ign.mjs` échoue ici (réseau) ; la CI le mesure.
 
