@@ -89,7 +89,7 @@ Revue croisée R2 après le lot 2. **Revue partielle du moteur BATEAU par espèc
 
 | Point | Dû | T- et AC- | Test | État |
 | --- | --- | --- | --- | --- |
-| P12-N01 | Bascule claire, réversible, persistante, sans mélange de données ni perte du contexte (position, date, cadrage) ; « Shore » / « Offshore » | T-NAV-02, BAT-08, UX-05 | `tests/bord-v3.mjs`, `tests/layers.mjs`, `tests/bateau-v3.mjs` | BORD existant ; vers BATEAU V3 à faire |
+| P12-N01 | Bascule claire, réversible, persistante, sans mélange de données ni perte du contexte (position, date, cadrage) ; « Shore » / « Offshore » | T-NAV-02, BAT-08, UX-05 | `tests/bord-v3.mjs`, `tests/layers.mjs`, `tests/bateau-v3.mjs` | **construit (session 5, 1er janv. 2027)** : verdict BATEAU publié dans le code (`VERDICT_PUBLIE = true` : seuils validés par Félix le 31 déc. 2026, 18 h 47, écran du verdict construit et contrôlé ; rien n'est en ligne avant la fusion, qui attend son accord) ; « Offshore » (Home, bande resserrée, en-tête) mène au BATEAU V3 dans la même page (`OFFSHORE_V3`, égal à `VERDICT_PUBLIE`, contrôlé) ; « Shore » ramène au BORD : position, jour et cadrage gardés, sans rechargement ; dernier mode gardé sur l'appareil (`spumy:v3:mode`), une ouverture sans adresse y revient, une adresse donnée l'emporte ; ajouter une marque et noter une sortie restent joignables dans le mode actuel (liens sous le verdict, sur la Carte et dans les écrans vides ; P12-Q8) ; aucune donnée d'un mode dans l'autre (`tests/layers.mjs`, 0 écart ; clés `bar:` inchangées) |
 
 Revue croisée R3.
 
