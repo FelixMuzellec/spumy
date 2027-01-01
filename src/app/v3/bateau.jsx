@@ -13,6 +13,7 @@ import { creneauDe, dateLocale, instantLocal, soleilDuCreneau, SOURCES } from ".
 import { lireMeteo } from "./mer-lecture.js";
 import { etatPrevision } from "../../bateau/v3/mer.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
+import { absentsTexte, conseilLeurresBateau } from "../../bateau/v3/leurres.js";
 import { bateauValide } from "../../bateau/v3/sortie.js";
 import { ARMEMENTS, garderProfil, lirePoint, lireProfil } from "./bateau-profil.js";
 import { sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
@@ -76,8 +77,22 @@ function Espece({ e }) {
         <span className="meta">Favorabilité {fav.texte}{fav.raison ? ` (${fav.raison})` : ""}</span>
         <span className="meta">{c.texte}{lim ? `, limitée par ${lim.nom}${lim.raisons.length ? ` : ${lim.raisons.join(", ")}` : ""}` : ""} · ne change pas le rang</span>
         <span className="rc-meta">{e.rappels.join(" · ")}</span>
+        <Leurres id={e.id} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Leurres conseillés de l'espèce (P12-B08, § 9 de 04-AFFICHAGE-LIBELLES-LEURRES) : la règle sourcée seule, sa source et son niveau ; le reste
+ * « non documenté ». Conseil générique : aucune boîte de leurres lue, aucune sélection personnelle (Matériel différé). @param {{ id: string }} p
+ */
+function Leurres({ id }) {
+  const c = conseilLeurresBateau(id);
+  if (!c.documente) return <span className="meta leurres-b6" data-leurres="non-documente">Leurres conseillés : non documentés (aucune source de technique retenue pour cette espèce)</span>;
+  return (
+    <span className="meta leurres-b6" data-leurres="source">Leurres conseillés : {c.champs.map((x) => x.texte).join(" ; ")}{c.absents.length ? ` ; ${absentsTexte(c.absents)}` : ""}.
+      <span className="src6"> Source : {c.source}, niveau {c.niveau} ({c.niveauTexte}) ; conseil générique, sans ta boîte de leurres.</span></span>
   );
 }
 

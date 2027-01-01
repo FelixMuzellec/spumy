@@ -19,6 +19,7 @@ import * as MER from "../src/bateau/v3/mer.js";
 import * as ZN from "../src/bateau/v3/zones.js";
 import { evaluerSortie } from "../src/bateau/v3/index.js";
 import * as MIG from "../src/bateau/v3/migration.js";
+import * as LEU from "../src/bateau/v3/leurres.js";
 import * as V2 from "../src/bateau/offshore.js";
 import * as CB from "../src/bord/v3/confiance.js";
 import { DIMENSIONS as DIM_BORD } from "../src/bord/v3/parametres.js";
@@ -408,6 +409,30 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   t("BAT-06 : bilan d'une zone : ses sorties seulement, prises sommées par espèce, sans prise comptées, dernière date", b.sorties === 3 && b.capots === 1 && JSON.stringify(b.prises) === JSON.stringify({ vieille: 3, lieu: 1 }) && b.derniere === "2026-08-03", JSON.stringify(b));
   t("BAT-06 : zone sans sortie : zéro, aucune date inventée", JSON.stringify(ZN.bilanZone({ id: "b-z" }, S)) === JSON.stringify({ sorties: 0, capots: 0, prises: {}, derniere: null }));
   t("PF-26 : le bilan ne rend ni note, ni Pertinence", !Object.keys(b).some((k) => /note|pertinence|score/i.test(k)));
+}
+
+// ——— P12-B08 : « Leurres conseillés » du BATEAU (src/bateau/v3/leurres.js ; 04 § 9 ; T-LEU-01 à T-LEU-04) : rien ne s'invente ———
+{
+  const K = JSON.parse(lire("data/knowledge/bateau.json")), tech = K.connaissances.filter((c) => c.domaine === "technique");
+  const regles = Object.entries(LEU.REGLES), src = lire("src/bateau/v3/leurres.js");
+  t("P12-B08, T-LEU-02 : chaque règle de leurre du BATEAU est une connaissance « technique » du fichier, même espèce, même niveau, même adresse de source",
+    regles.length > 0 && regles.every(([esp, r]) => { const c = tech.find((x) => x.id === r.connaissance); return !!c && c.espece === esp && c.niveau === r.niveau && c.sources.some((x) => x.url === r.url) && c.statut === "VÉRIFIÉ"; }),
+    JSON.stringify(regles.map(([e, r]) => [e, r.connaissance])));
+  t("P12-B08, T-LEU-04 : chaque connaissance « technique » de niveau 1 à 4 est reprise ; aucune règle fondée sur le niveau 5 seul",
+    tech.filter((c) => c.niveau <= 4).every((c) => LEU.REGLES[c.espece]?.connaissance === c.id) && regles.every(([, r]) => r.niveau >= 1 && r.niveau <= 4));
+  // Chaque mot du conseil vient de l'énoncé sourcé (lieu jaune : « leurre souple ou un lançon », « touchant le fond », « lentement », « mi-hauteur »).
+  const lj = tech.find((c) => c.id === "lj-technique"), motsDe = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]{4,}/g) ?? [];
+  const racines = new Set(motsDe(lj.enonce).map((m) => m.slice(0, 5))), champs = Object.values(LEU.REGLES["lieu-jaune"].champs).join(" ");
+  t("P12-B08 : lieu jaune : chaque mot du conseil vient de l'énoncé sourcé (aucun ajout)", motsDe(champs).every((m) => racines.has(m.slice(0, 5)) || ["puis", "pres", "jusqu"].includes(m.slice(0, 5))), motsDe(champs).filter((m) => !racines.has(m.slice(0, 5))).join(", "));
+  const c = LEU.conseilLeurresBateau("lieu-jaune");
+  t("P12-B08, T-LEU-02 : lieu jaune : leurre, couche et animation sourcés ; taille, couleurs et grammage absents, dits « non documentés », jamais une valeur par défaut",
+    c.documente && c.niveau === 2 && c.champs.map((x) => x.champ).join() === "familles,couche,animation" && c.absents.join() === "taille,couleurs,grammage" && LEU.absentsTexte(c.absents) === "taille, couleur et grammage non documentés", JSON.stringify(c));
+  const sans = E.ESPECES.filter((e) => !LEU.REGLES[e.id]).map((e) => [e.id, LEU.conseilLeurresBateau(e.id)]);
+  t("P12-B08 : espèce sans règle sourcée (lieu noir, maquereau, bar, vieille, saint-pierre, calmar, dorades) : rien de conseillé, tous les champs absents",
+    sans.length === E.ESPECES.length - 1 && sans.every(([, x]) => !x.documente && x.champs.length === 0 && x.absents.length === LEU.CHAMPS.length && x.source === null));
+  t("T-LEU-01, T-LEU-03 : conseil générique : il ne lit que l'espèce (aucune boîte, aucun stockage, aucun inventaire)",
+    LEU.conseilLeurresBateau.length === 1 && !/localStorage|inventaire|boite|\bbox\b|import /i.test(src.replace(/^\/\/.*$/gm, "").replace(/\/\*\*[\s\S]*?\*\//g, "")));
+  t("§ 9.1 : aucune règle du BORD transposée (familles du lancer absentes du conseil BATEAU)", !/poisson nageur|surface|métal|texan|jerk|shad/i.test(JSON.stringify(LEU.REGLES)));
 }
 
 // ——— T-BAT-04 : les seize scénarios de la spécification (§ 10), chacun rejoué et vert ———
