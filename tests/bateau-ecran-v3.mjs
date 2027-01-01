@@ -73,6 +73,7 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
 {
   const { ctx, page, tiers, erreurs, ign } = await ouvrir({ width: 390, height: 844 });
   const tx = await texte(page);
+  t("P12-N01 (revue R3) : sans profil, le mode Offshore actuel (marques, sorties, modèle, export) est joignable sans rien saisir", (await page.getAttribute('a.lien-v2-b6:has-text("Gérer tes marques et tes sorties")', "href")) === "../index.html");
   t("T-BAT-08, AC-P11-01 : sans profil, seule la saisie est proposée ; « Voir si je peux sortir » fermé sans catégorie ni armement", /Avec quel bateau \?/.test(tx) && !(await page.$('[role="radio"]:has-text("Mon bateau")')) && await page.isDisabled("text=Voir si je peux sortir"));
   // Verdict publié (seuils validés par Félix le 31 déc. 2026, P12-Q1 ; P12-S06) : l'onglet Offshore mène au BATEAU V3 (P12-N01), marqué comme mode ouvert.
   t("AC-P11-02, P12-N01 : verdict publié : l'onglet Offshore de l'écran BATEAU mène au BATEAU V3, marqué « page en cours »", (await page.$$eval('a[lang="en"]', (l) => l.filter((a) => a.textContent === "Offshore").map((a) => `${a.getAttribute("href")}|${a.getAttribute("aria-current")}`))).every((h) => h === "#bateau|page"));
@@ -94,7 +95,7 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("T-BAT-07 : lecture seule : spots et sorties de la V2 inchangés", avant === await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|")));
   t("T-RTE-03, P12-D06 : aucun appel à l'IGN (itinéraire, isochrone, géocodage) en BATEAU ; aucun seuil routier", ign.length === 0 && !/60 min/.test(tx2), ign.join(" | "));
   t("BATEAU : aucune requête vers un tiers autre qu'Open-Meteo ; aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
-  t("P12-N01, P12-Q8 : ajouter une marque et noter une sortie restent joignables : lien vers le mode Offshore actuel sous le verdict", (await page.getAttribute('a.lien-v2-b6:has-text("Ajouter une marque ou noter une sortie")', "href")) === "../index.html");
+  t("P12-N01, P12-Q8 : ajouter une marque et noter une sortie restent joignables : lien vers le mode Offshore actuel sous le verdict", (await page.getAttribute('a.lien-v2-b6:has-text("Gérer tes marques et tes sorties")', "href")) === "../index.html");
   t("P12-D05 : « Voir la mer heure par heure » mène à la Météo BATEAU (prototype validé, HomeBateau)", (await page.getAttribute('a:has-text("Voir la mer heure par heure")', "href")) === "#bateau-meteo");
   await page.click("text=Changer de bateau");
   t("T-BAT-08 : profil enregistré → proposé par défaut au retour", !!(await page.$('[role="radio"][aria-checked="true"]:has-text("Mon bateau")')));

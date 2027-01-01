@@ -439,7 +439,7 @@ li.lrow .btn.small { min-width: 48px; }
 /* Pointe au-dessus de la bulle, sous la marque touchée (revue R1 : sans --ay, elle tombait sur le titre). */
 .carte-bateau-v3 .bulle-b6::before { top: -7px; left: calc(var(--ax, 24px) - 6px); border-width: 1px 0 0 1px; }
 .carte-bateau-v3 .liste-b6 { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
-.carte-bateau-v3 .liste-b6 a { display: block; min-height: 48px; color: inherit; text-decoration: none; }
+.carte-bateau-v3 .liste-b6 a:not(.btn) { display: block; min-height: 48px; color: inherit; text-decoration: none; }
 .zone-bateau-v3 .tableau-b6 { overflow-x: auto; }
 .zone-bateau-v3 table { border-collapse: collapse; min-width: 560px; font-size: 0.875rem; }
 .zone-bateau-v3 :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--v6-line-2); text-align: left; vertical-align: top; }
@@ -451,3 +451,4 @@ li.lrow .btn.small { min-width: 48px; }
 .top6 > .retour-b6 { align-self: flex-start; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
 .leurres-b6 > summary { display: list-item; min-height: 48px; padding: 6px 0; box-sizing: border-box; cursor: pointer; }   /* « Leurres conseillés » BATEAU, replié (P12-B08, revue R1) : 48 px au doigt (AC-UX-03) */
 a.lien-v2-b6:not(.btn) { position: relative; } a.lien-v2-b6:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }   /* lien vers le mode Offshore actuel dans un texte : 48 px au doigt (AC-UX-03, P12-N01) */
+.lien-v2-choix-b6 { margin: 8px max(16px, env(safe-area-inset-left, 0px)) 24px; text-align: center; }

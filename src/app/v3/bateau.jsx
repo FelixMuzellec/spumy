@@ -139,7 +139,9 @@ export function Bateau({ maintenantMs }) {
     if (s.saisie?.enregistrer && bateauValide(s.saisie)) { const p = { categorie: s.saisie.categorie, armement: s.saisie.armement, port: s.saisie.port, vitesseNoeuds: s.saisie.vitesseNoeuds, tempsMaxMin: s.saisie.tempsMaxMin }; if (garderProfil(p)) setProfil(p); }
     setSortie(s); setMeteo(null);
   };
-  if (!sortie) return <div className="screen flush home-bateau-v3"><ChoixBateau profil={profil} valider={valider} /></div>;
+  // Revue R3 : sans bateau choisi aussi, le mode actuel (marques, sorties, modèle, export) reste à un toucher, jamais derrière la saisie.
+  if (!sortie) return <div className="screen flush home-bateau-v3"><ChoixBateau profil={profil} valider={valider} />
+    <p className="lien-v2-choix-b6"><a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></p></div>;
   if (!meteo) return <div className="screen" aria-busy="true"><p role="status">Lecture de la météo et de la mer…</p><div className="skel" style={{ height: 240 }} /></div>;
   const debutMs = instantLocal(dateISO, sortie.debutH), finMs = instantLocal(dateISO, sortie.finH);
   const prof = sortie.choix === "profil" ? profil : sortie.saisie;
@@ -172,7 +174,7 @@ export function Bateau({ maintenantMs }) {
         <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure</a>
         <a className="btn ghost" href="#bateau-carte">Tes marques sur la carte</a>
         {/* Ajouter une marque (B4) et noter une sortie (B5) restent dans le mode actuel jusqu'à la réponse de Félix (P12-Q8) : rien n'est perdu. */}
-        <a className="btn ghost lien-v2-b6" href="../index.html">Ajouter une marque ou noter une sortie (mode Offshore actuel)</a></section>
+        <a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></section>
     </div>
   );
 }

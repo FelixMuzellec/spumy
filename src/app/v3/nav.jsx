@@ -103,7 +103,7 @@ export function Barre({ ordre, page }) {
 export const OFFSHORE_V3 = true;
 export const LIEN_OFFSHORE = OFFSHORE_V3 ? "#bateau" : "../index.html";
 /** Mode ouvert en dernier (BORD ou BATEAU), gardé sur l'appareil : une ouverture sans adresse y revient (bascule persistante). */
-export const CLE_MODE_APP = "spumy:v3:mode";
+export const CLE_MODE_APP = "spumy:v3:mode-app";
 
 /** En-tête des onglets autres que Home : marque et bascule Shore / Offshore (V3-028). Offshore : l'application actuelle, intacte. */
 export function EnTete({ brandSrc, mode = "bord" }) {
