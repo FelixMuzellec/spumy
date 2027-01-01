@@ -497,7 +497,8 @@
       ],
       "tests": [
         "tests/bord-v3.mjs",
-        "tests/navigateurs-v3.mjs"
+        "tests/navigateurs-v3.mjs",
+        "tests/prototype-v3.mjs"
       ]
     },
     "P12-X02": {
@@ -522,7 +523,8 @@
         "T-VIS-02"
       ],
       "tests": [
-        "tests/bord-v3.mjs"
+        "tests/bord-v3.mjs",
+        "tests/bateau-ecran-v3.mjs"
       ]
     },
     "P12-X04": {
