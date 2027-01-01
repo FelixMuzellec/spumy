@@ -30,11 +30,7 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
   return (
     <>
       <div className={`htop6${pos ? " connu" : ""}`}>
-        <div className="hbrand6">
-          <img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" />
-          <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
-          <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
-        </div>
+        <Marque />
         <div className="modes6" role="group" aria-label="Mode">
           <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
           <a className="modecard6" href={LIEN_OFFSHORE}><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>{OFFSHORE_V3 ? "En bateau · Toutes espèces" : "En bateau · mode actuel"}</span></a>
@@ -79,6 +75,35 @@ function Semaine({ semaine, aller, choisirRang }) {
         );
       })}</ul>
     </section>
+  );
+}
+
+/** Marque BRAND de Home (médaillon, SPUMY et le seul slogan de l'application, PF-11), commune au haut de Home BORD et Offshore. */
+function Marque() {
+  return (
+    <div className="hbrand6">
+      <img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" />
+      <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
+      <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
+    </div>
+  );
+}
+
+/**
+ * Haut de Home en mode Offshore (prototype validé HomeBateau, qui reprend HomeTop ; P12-L01, matrice des usages de
+ * docs/design/BRAND-MANIFEST.md § 6) : marque BRAND (médaillon, SPUMY, slogan de Home), puis cartes Shore et Offshore avec leurs logos,
+ * Offshore choisi : le logo OFFSHORE marque l'entrée du mode BATEAU, comme INSHORE celle du BORD. Ni lieu ni jour : le BATEAU part du
+ * port du bateau et lit la journée en cours (écart au prototype consigné au périmètre).
+ */
+export function HautOffshore() {
+  return (
+    <div className="htop6 bateau6">
+      <Marque />
+      <div className="modes6" role="group" aria-label="Mode">
+        <a className="modecard6" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
+        <a className="modecard6" aria-current="page" href="#bateau"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · Toutes espèces</span></a>
+      </div>
+    </div>
   );
 }
 

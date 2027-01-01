@@ -4,8 +4,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { etatPosition } from "../../core/position/position.js";
 import { brandSrc } from "./base.jsx";
-import { Home } from "./home.jsx";
-import { Barre, EnTete, HautOffshore, ONGLETS } from "./nav.jsx";
+import { HautOffshore, Home } from "./home.jsx";
+import { Barre, EnTete, ONGLETS } from "./nav.jsx";
 export { OFFSHORE_V3 } from "./nav.jsx"; // lu par la construction : avant.js ne rouvre le BATEAU que si l'onglet Offshore y mène (revue R4)
 
 const rien = () => {};
@@ -23,7 +23,7 @@ export const coquilleAutre = () => renderToStaticMarkup(
 /** Home en mode Offshore (#bateau ; P12-L01, prototype HomeBateau) : le haut de Home avec Offshore choisi, comme l'application le montre. */
 export const coquilleOffshore = () => renderToStaticMarkup(
   <div className="app">
-    <HautOffshore brandSrc={brandSrc} />
+    <HautOffshore />
     <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
   </div>);
 /** Écrans du mode BATEAU (P12-B15) : la marque et la bascule sur Offshore, sans barre d'onglets du BORD ni photo de Home, comme l'application les montre. */
