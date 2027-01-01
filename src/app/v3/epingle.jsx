@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import * as A from "../presentation/index.js";
-import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
+import { attributionDe, poserFond } from "./fond.js";
 import { Icon } from "./icones.jsx";
 
 /** `aPlacer` : le départ n'est qu'une vue d'ensemble ; l'épingle se valide seulement une fois placée (aucune position inventée, POS-02). @param {{ depart: { lat: number, lon: number }, zoom?: number, enLigne: boolean, action: string, aPlacer?: boolean, valider: (p: { lat: number, lon: number }) => void }} p */
 export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer = false, compact = false, surBouge = null }) {
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   const bougee = useRef(surBouge); bougee.current = surBouge; // carte déplacée : une épingle déjà posée ne vaut plus (feuille de position)
-  const [c, setC] = useState(depart), [bouge, setBouge] = useState(false), pret = !aPlacer || (bouge && (carte.current?.getZoom() ?? 0) >= 11);
+  const [c, setC] = useState(depart), [bouge, setBouge] = useState(false), [fond, setFond] = useState(/** @type {"ign" | "osm"} */ ("ign")), pret = !aPlacer || (bouge && (carte.current?.getZoom() ?? 0) >= 11);
   useEffect(() => {
     if (!boite.current) return undefined;
     const m = L.map(boite.current, { zoomControl: false, attributionControl: false, keyboard: true, minZoom: Math.min(6, zoom), maxZoom: 17 }).setView([depart.lat, depart.lon], zoom, { animate: false });
@@ -25,8 +25,7 @@ export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer =
   }, [depart.lat, depart.lon, zoom]);
   useEffect(() => {
     const m = carte.current; if (!m || !enLigne) return undefined;
-    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 17, keepBuffer: 0, className: "tuiles-ign" }).addTo(m);
-    return () => { t.remove(); };
+    return poserFond(L, m, { maxZoom: 17, surEtat: (e) => setFond(e.source) });
   }, [enLigne, depart.lat, depart.lon, zoom]);
   return (
     <div className="epingle-v3">
@@ -34,7 +33,7 @@ export function Epingle({ depart, zoom = 13, enLigne, action, valider, aPlacer =
         <div className="ctlg epingle-ctl"><button type="button" aria-label="Zoomer sur l'épingle" onClick={() => carte.current?.zoomIn()}><Icon name="plus" size={24} /></button><button type="button" aria-label="Dézoomer" onClick={() => carte.current?.zoomOut()}><Icon name="minus" size={24} /></button></div>
         {/* Petite carte de la feuille de position (prototype validé) : le bouton est posé sur la carte. */}
         {compact && <button type="button" className="btn small pinbtn" disabled={!pret} onClick={() => valider({ lat: c.lat, lon: c.lon })}><Icon name="pin" size={18} />{action}</button>}</div>
-      <p className="meta num" aria-live="polite">{A.nombre(c.lat, 4)} ; {A.nombre(c.lon, 4)}. {enLigne ? ATTRIBUTION : "Fond de carte indisponible hors ligne"}</p>
+      <p className="meta num" aria-live="polite">{A.nombre(c.lat, 4)} ; {A.nombre(c.lon, 4)}. {enLigne ? attributionDe(fond) : "Fond de carte indisponible hors ligne"}</p>
       {!pret && <p className="meta">Zoome et place l'épingle à l'endroit exact.</p>}
       {!compact && <button type="button" className="btn primary" disabled={!pret} onClick={() => valider({ lat: c.lat, lon: c.lon })}>{action}</button>}
     </div>

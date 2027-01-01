@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
-import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
+import { attributionDe, poserFond } from "./fond.js";
 import { SOURCES } from "../../bateau/v3/donnees.js";
 import { courbes, etatPrevision, etiquette, grilleMer, heuresMer, kmEntre, valeursA } from "../../bateau/v3/mer.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
@@ -62,7 +62,7 @@ export function MeteoBateau({ maintenantMs }) {
   const heures = useMemo(() => heuresMer(maintenant), [maintenant]);
   const [couche, setCouche] = useState(/** @type {"vent" | "mer"} */ ("mer")), [i, setI] = useState(0);
   const [enLigne, setEnLigne] = useState(() => navigator.onLine), [meteo, setMeteo] = useState(/** @type {any} */ (null)), [essai, setEssai] = useState(0);
-  const [fondKo, setFondKo] = useState(false), [, setTic] = useState(0);
+  const [fondKo, setFondKo] = useState(false), [fond, setFond] = useState(/** @type {"ign" | "osm"} */ ("ign")), [, setTic] = useState(0);
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
 
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
@@ -82,11 +82,8 @@ export function MeteoBateau({ maintenantMs }) {
   }, [g]);
   useEffect(() => {
     const m = carte.current; if (!m || !enLigne) return undefined;
-    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 13, maxNativeZoom: 13, keepBuffer: 0, tileSize: 256, className: "tuiles-ign" });
-    t.on("tileerror", () => { if (!t.getContainer()?.querySelector(".leaflet-tile-loaded")) setFondKo(true); });
-    t.on("tileload", () => setFondKo(false));
-    t.addTo(m);
-    return () => { t.remove(); setFondKo(false); };
+    const enlever = poserFond(L, m, { maxZoom: 13, surEtat: (e) => { setFondKo(e.ko); setFond(e.source); } });
+    return () => { enlever(); setFondKo(false); setFond("ign"); };
   }, [enLigne, g]);
 
   const heureMs = heures[i], prev = etatPrevision(meteo?.recueMs ?? null, maintenant);
@@ -126,7 +123,7 @@ export function MeteoBateau({ maintenantMs }) {
             <button aria-label="Vue d'ensemble" onClick={() => carte.current?.fitBounds([[g.cadre.sud, g.cadre.ouest], [g.cadre.nord, g.cadre.est]], { paddingTopLeft: [24, 150], paddingBottomRight: [24, 72] })}><Icon name="fit" size={22} /></button>
           </div>
         </div>
-        <span className="attrib">{recue ? `${source}, reçue ${recueA(meteo.recueMs, maintenant)} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <span className="attrib">{recue ? `${source}, reçue ${recueA(meteo.recueMs, maintenant)} · ` : ""}{enLigne ? attributionDe(fond) : "Carte indisponible hors ligne"}</span>
         <div className="top6">
           <a className="chip6 retour-b6" href="#bateau">← Sortir aujourd'hui ?</a>
           <div className="mode6 couche6" role="radiogroup" aria-label="Couche">

@@ -14,6 +14,7 @@ import { TIERS } from "../../design/v3/tokens.js";
 import { km } from "../../core/routage/routage.js";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
+import { attributionDe, poserFond } from "./fond.js";
 import { estPerso } from "./mes-spots.js";
 import { caler, calerAuMieux, grouper, placerNoms, zoomDuGroupe } from "./disposition.js";
 import { DEGRADE } from "./meteo-donnees.js";
@@ -23,10 +24,7 @@ import { ligneDangerGroupe } from "./journee.js";
 
 export { Pastille, dangerAvere }; // sans Leaflet, pour la fiche (pastille.jsx ; CT-74)
 
-/** Plan IGN (WMTS de la Géoplateforme, licence ouverte) : seules les tuiles de la vue sont demandées (MAP-05, V3-012). */
-export const TUILES_PLAN_IGN = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"
-  + "&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png";
-export const ATTRIBUTION = "Fond : Plan IGN © IGN – Géoplateforme";
+export { TUILES_PLAN_IGN, ATTRIBUTION } from "./fond.js";
 const TOP_MIN = 120; // en-tête posé sur la carte (marque, champ de lieu, filtres), mesuré à l'écran : les pastilles restent dessous
 const BW = 196; // largeur de la bulle (maquette Carte)
 export const PW = 208; // largeur du panneau Météo (maquette vidéo ; 250 px au plus, C-28)
@@ -193,7 +191,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   const [filtre, setFiltre] = useState("tous");
   const [deplie, setDeplie] = useState(/** @type {string | null} */ (null));
   const [message, setMessage] = useState(""), [voix, setVoix] = useState(""); // `voix` : dit aux lecteurs d'écran seulement
-  const [fondKo, setFondKo] = useState(false);
+  const [fondKo, setFondKo] = useState(false), [fond, setFond] = useState(/** @type {"ign" | "osm"} */ ("ign"));
   /** @type {VueSpot[]} */
   const proches = useMemo(() => (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier, ...journee.nonRecommandes] : []), [journee]);
   // Tous les spots : les proches, puis ceux au-delà d'1 h (montrés seulement quand la vue les atteint, en dézoomant).
@@ -218,12 +216,9 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const m = carte.current; if (!m || !enLigne) return;
-    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 17, maxNativeZoom: 17, keepBuffer: 0, tileSize: 256, className: "tuiles-ign" });
-    // Fond indisponible (CR-04) : dit seulement si aucune tuile de la vue n'arrive ; une tuile reçue efface le message.
-    t.on("tileerror", () => { if (!t.getContainer()?.querySelector(".leaflet-tile-loaded")) setFondKo(true); });
-    t.on("tileload", () => setFondKo(false));
-    t.addTo(m);
-    return () => { t.remove(); setFondKo(false); };
+    // Fond indisponible (CR-04) : dit seulement si ni le Plan IGN ni OpenStreetMap, en secours, n'envoie une tuile de la vue (PF-24).
+    const enlever = poserFond(L, m, { maxZoom: 17, surEtat: (e) => { setFondKo(e.ko); setFond(e.source); } });
+    return () => { enlever(); setFondKo(false); setFond("ign"); };
   }, [enLigne]);
 
   // Cadrage (MAP-01) : position active et spots montrés, sous l'en-tête et au-dessus des boutons.
@@ -523,7 +518,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         </div>
         <Legende vent={!!meteo} cachee={!!vChoisi || !!gDeplie} surOuvrir={() => { setChoisi(null); setDeplie(null); }} hautMax={Math.max(120, Math.min(taille.h, innerHeight - 92) - TOP - basFerme(taille.w, !!meteo) - 8)} />
         {/* Carte : la source et l'âge de la météo des notes, au pied comme sur la Météo (CLAUDE.md : chaque chiffre a sa source et son heure ; CT-79). */}
-        <span className="attrib">{meteo?.attribution ? `${meteo.attribution} · ` : sourceNotes ? `Notes : météo ${sourceNotes} · ` : ""}{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <span className="attrib">{meteo?.attribution ? `${meteo.attribution} · ` : sourceNotes ? `Notes : météo ${sourceNotes} · ` : ""}{enLigne ? attributionDe(fond) : "Carte indisponible hors ligne"}</span>
         <div className="top6" ref={haut}>
           {Champ}
           {meteo ? meteo.entete : <div className="chips6" role="group" aria-label="Filtres">

@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import * as A from "../presentation/index.js";
 import { Icon } from "./icones.jsx";
-import { ATTRIBUTION, TUILES_PLAN_IGN } from "./carte.jsx";
+import { attributionDe, poserFond } from "./fond.js";
 import { SOURCES, dateLocale, instantLocal } from "../../bateau/v3/donnees.js";
 import { valeursA } from "../../bateau/v3/mer.js";
 import { bilanZone, HEURES_TABLEAU } from "../../bateau/v3/zones.js";
@@ -35,7 +35,7 @@ const decrire = (z) => `${fondDe(z)}${z.profondeurM != null ? ` · ${z.profondeu
 /** Carte BATEAU (#bateau-carte). */
 export function CarteBateau() {
   const v2 = useV2(), zones = v2.zones;
-  const [enLigne, setEnLigne] = useState(() => navigator.onLine), [choisi, setChoisi] = useState(/** @type {string | null} */ (null)), [fondKo, setFondKo] = useState(false), [, setTic] = useState(0);
+  const [enLigne, setEnLigne] = useState(() => navigator.onLine), [choisi, setChoisi] = useState(/** @type {string | null} */ (null)), [fondKo, setFondKo] = useState(false), [fond, setFond] = useState(/** @type {"ign" | "osm"} */ ("ign")), [, setTic] = useState(0);
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   const cadrer = (/** @type {L.Map} */ m) => { if (zones.length) m.fitBounds(zones.map((z) => /** @type {[number, number]} */ ([z.lat, z.lon])), { paddingTopLeft: [40, 150], paddingBottomRight: [200, 90], maxZoom: 12 }); };
@@ -50,10 +50,8 @@ export function CarteBateau() {
   }, [zones]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const m = carte.current; if (!m || !enLigne) return undefined;
-    const t = L.tileLayer(TUILES_PLAN_IGN, { maxZoom: 15, maxNativeZoom: 15, keepBuffer: 0, tileSize: 256, className: "tuiles-ign" });
-    t.on("tileerror", () => { if (!t.getContainer()?.querySelector(".leaflet-tile-loaded")) setFondKo(true); });
-    t.on("tileload", () => setFondKo(false)); t.addTo(m);
-    return () => { t.remove(); setFondKo(false); };
+    const enlever = poserFond(L, m, { maxZoom: 15, surEtat: (e) => { setFondKo(e.ko); setFond(e.source); } });
+    return () => { enlever(); setFondKo(false); setFond("ign"); };
   }, [enLigne, zones]);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") setChoisi(null); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
 
@@ -85,7 +83,7 @@ export function CarteBateau() {
           <button aria-label="Dézoomer" onClick={() => carte.current?.zoomOut()}><Icon name="minus" size={24} /></button>
           <button aria-label="Vue d'ensemble" onClick={() => { if (carte.current) cadrer(carte.current); }}><Icon name="fit" size={22} /></button>
         </div></div>
-        <span className="attrib">{enLigne ? ATTRIBUTION : "Carte indisponible hors ligne"}</span>
+        <span className="attrib">{enLigne ? attributionDe(fond) : "Carte indisponible hors ligne"}</span>
         <div className="top6">
           <a className="chip6 retour-b6" href="#bateau">← Sortir aujourd'hui ?</a>
           <p className="rule6">Tes marques ({zones.length}) : touche-en une pour sa fiche. Aucune note ici : la sortie se juge avec ton bateau, dans « Sortir aujourd'hui ? ».</p>

@@ -29,15 +29,17 @@ const prevision = (o) => ({ hourly: { time: HEURES, ...Object.fromEntries(["mete
 const marine = () => ({ hourly: { time: HEURES, ...Object.fromEntries(["meteofrance_wave", "ecmwf_wam025"].flatMap((m) => [[`wave_height_${m}`, col(0.3)], [`wave_period_${m}`, col(7)], [`wave_peak_period_${m}`, col(9)], [`wave_direction_${m}`, col(280)], [`sea_surface_temperature_${m}`, col(15)]])) } });
 const multi = (u, f) => { const q = new URL(u).searchParams, n = q.get("latitude").split(",").length, r = Array.from({ length: n }, () => f()); return n === 1 ? r[0] : r; };
 
-/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean, geo?: boolean, ancre?: string, attendre?: string }} o */
+/** @param {{ width: number, height: number }} vue @param {{ scheme?: string, profil?: any, sansSpots?: boolean, rafales?: number, panne?: boolean, csp?: boolean, geo?: boolean, ancre?: string, attendre?: string, fondKo?: boolean }} o */
 async function ouvrir(vue, o = {}) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: o.scheme ?? "light", bypassCSP: o.csp === false, ...(o.geo ? { geolocation: { latitude: 48.39, longitude: -4.49, accuracy: 25 }, permissions: ["geolocation"] } : {}) });
-  const tiers = [], erreurs = [], meteo = [], ign = [], tuiles = [];
+  const tiers = [], erreurs = [], meteo = [], ign = [], tuiles = [], osm = [];
   await ctx.route((u) => u.origin !== origine, (route) => {
     const u = route.request().url();
     if (/open-meteo\.com/.test(u)) { meteo.push(u); if (o.panne) return route.abort("failed"); }
     if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, () => prevision({ rafales: o.rafales })) });
     if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+    if (u.startsWith("https://tile.openstreetmap.org/")) { osm.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); }
+    if (u.startsWith("https://data.geopf.fr/wmts") && o.fondKo) { tuiles.push(u); return route.abort("failed"); }
     if (u.startsWith("https://data.geopf.fr/wmts")) { tuiles.push(u); return route.fulfill({ body: TUILE, contentType: "image/png" }); } // fond Plan IGN (PF-24), permis
     if (/data\.geopf\.fr/.test(u)) { ign.push(u); return route.abort(); } // aucun appel IGN en BATEAU (T-RTE-03), compté
     tiers.push(u); return route.abort();
@@ -54,7 +56,7 @@ async function ouvrir(vue, o = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
   await page.goto(`${BASE}${o.ancre ?? "#bateau"}`);
   await page.waitForSelector(o.attendre ?? ".home-bateau-v3", { timeout: 20000 });
-  return { ctx, page, tiers, erreurs, meteo, ign, tuiles };
+  return { ctx, page, tiers, erreurs, meteo, ign, tuiles, osm };
 }
 const texte = (page) => page.evaluate(() => document.querySelector("main")?.innerText ?? "");
 /** Saisie du bateau de la sortie. */
@@ -222,6 +224,18 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("BAT-06 : fiche de zone : « D'après tes sorties », prises par espèce, ce n'est pas une note", /D'après tes sorties/.test(z) && /vieille 2/.test(z) && /ce n'est pas une note/.test(z) && !/pertinence|\/\s*10\b/i.test(z));
   t("BAT-01 : fiche de zone : mer et vent sur 7 jours, valeurs lues comme la sécurité, source et heure", cellules === 7 && /0,3 m · 7 s/.test(z) && /6 nds, raf\. 10/.test(z) && /reçues à \d{2}:\d{2}/.test(z));
   t("Carte BATEAU et fiche : aucune requête tierce, aucune erreur", tiers.length === 0 && erreurs.length === 0 && ign.length === 0, [...tiers, ...erreurs, ...ign].join(" | "));
+  await ctx.close();
+}
+{
+  // PF-24, P12-B12 : Plan IGN indisponible → OpenStreetMap en secours, attribution changée, CSP respectée ; le Plan IGN d'abord sinon.
+  const a = await ouvrir({ width: 390, height: 844 }, { ancre: "#bateau-carte", attendre: ".marque-b6" });
+  await a.page.waitForTimeout(800);
+  t("PF-24 : fond Plan IGN d'abord, OpenStreetMap jamais demandé quand l'IGN répond", a.tuiles.length > 0 && a.osm.length === 0 && /Plan IGN/.test(await a.page.textContent(".attrib") ?? ""));
+  await a.ctx.close();
+  const { ctx, page, osm, erreurs } = await ouvrir({ width: 390, height: 844 }, { ancre: "#bateau-carte", attendre: ".marque-b6", fondKo: true });
+  await page.waitForFunction(() => /OpenStreetMap/.test(document.querySelector(".attrib")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => null);
+  const charge = await page.evaluate(() => document.querySelectorAll(".tuiles-osm .leaflet-tile-loaded").length);
+  t("PF-24, P12-B12 : Plan IGN en panne → OpenStreetMap en secours, tuiles affichées (CSP), attribution « contributeurs d'OpenStreetMap », aucune alerte de fond", osm.length > 0 && charge > 0 && /contributeurs d'OpenStreetMap/.test(await page.textContent(".attrib") ?? "") && !/Fond de carte indisponible/.test(await texte(page)) && !erreurs.some((e) => /Content Security Policy/i.test(e)), JSON.stringify({ osm: osm.length, charge, erreurs }));
   await ctx.close();
 }
 {

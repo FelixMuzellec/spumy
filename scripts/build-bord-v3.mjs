@@ -17,7 +17,7 @@ export const OUT = path.join(root, "bord-v3");
 import { CONNAISSANCES_UTILES } from "../src/app/v3/meteo-donnees.js";
 import { RELAIS } from "../src/core/meteo/vigilance.js";
 export const CONNECT = ["https://api.open-meteo.com", "https://marine-api.open-meteo.com", "https://historical-forecast-api.open-meteo.com", "https://data.geopf.fr", ...(RELAIS ? [new URL(RELAIS).origin] : [])];
-export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data: blob: https://data.geopf.fr",
+export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data: blob: https://data.geopf.fr https://tile.openstreetmap.org",
   `connect-src 'self' ${CONNECT.join(" ")}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join("; ");
 
 const photos = [...new Set(fs.readdirSync(path.join(root, "assets/photos")).filter((f) => /-720\.webp$/.test(f)).map((f) => f.replace(/-720\.webp$/, "")))]
