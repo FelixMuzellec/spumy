@@ -114,7 +114,7 @@ Revue croisée R5.
 
 | Point | Dû | T- et AC- | Test | État |
 | --- | --- | --- | --- | --- |
-| P12-J01 | Sur toutes les vues, BATEAU compris : jauge progressive, unicolore, tranches de § 6.7.5.1, valeur, remplissage et couleur cohérents ; pastilles aux paliers de la Favorabilité seulement, avec légende ; non-confusion avec la Confiance | MAP-02, T-ACC-05, T-ACC-07, AC-P5-03 | `tests/design-v3.mjs`, `tests/bord-v3.mjs` | BORD existant ; BATEAU à faire |
+| P12-J01 | Sur toutes les vues, BATEAU compris : jauge progressive, unicolore, tranches de § 6.7.5.1, valeur, remplissage et couleur cohérents ; pastilles aux paliers de la Favorabilité seulement, avec légende ; non-confusion avec la Confiance | MAP-02, T-ACC-05, T-ACC-07, AC-P5-03 | `tests/design-v3.mjs`, `tests/bord-v3.mjs`, `tests/bateau-ecran-v3.mjs` | BORD existant ; **BATEAU construit (session 5, 1er janv. 2027)** : pastilles des espèces par le même composant que le BORD (`Disque`) : un nombre à la couleur de son palier, une fourchette ou une absence neutre, Favorabilité nommée, Confiance sans couleur de palier ; contrôlé dans les deux thèmes, téléphone et ordinateur (`tests/bateau-ecran-v3.mjs`, 4 contrôles) ; aucune jauge ni pastille de palier sur la Carte et la Météo BATEAU (les marques n'ont pas de note : « D'après tes sorties ») ; le cas « nombre » n'apparaît pas dans les essais d'écran actuels (fourchettes seulement) : couvert par le composant commun et `tests/design-v3.mjs` |
 
 Revue croisée R6.
 
