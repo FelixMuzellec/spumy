@@ -166,6 +166,7 @@ const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fai
   const V = (id, x = {}) => ({ id, nom: id, fenetre: "06:00–09:00", fav: A.favorabilite({ niveau: "nombre", valeur: 70 }), etat: "SAFE", aVerifier: false, securite: A.securite("SAFE"), trajetMin: 20, trajet: "20 min", raisons: [], confiance: A.confiance({ score: 70, niveau: "haute" }), ...x });
   const ok = comparer(V("a"), V("b", { fav: A.favorabilite({ niveau: "nombre", valeur: 82 }), trajetMin: 35, trajet: "35 min" }));
   t("T-CMP-01, AC-P6-01 : même fenêtre, deux notes complètes, données comparables → « +15 min de route pour +12 points de Favorabilité »", ok.etabli && ok.texte === "+15 min de route pour +12 points de Favorabilité");
+  t("§ 6.7.5.3 (P12-B03) : supplément en kilomètres écrit à part, seulement quand les deux itinéraires sont connus", ok.km == null && comparer(V("a", { km: 12.4 }), V("b", { km: 21.4, fav: A.favorabilite({ niveau: "nombre", valeur: 82 }), trajetMin: 35, trajet: "35 min" })).km === "+9,0 km de route");
   const moins = comparer(V("a", { fav: A.favorabilite({ niveau: "nombre", valeur: 80 }) }), V("b", { trajetMin: 10, trajet: "10 min" }));
   t("T-CMP-01 : écart négatif écrit avec le signe « − »", moins.texte === "−10 min de route pour −10 points de Favorabilité");
   const fen = comparer(V("a"), V("b", { fenetre: "07:00–10:00" }));

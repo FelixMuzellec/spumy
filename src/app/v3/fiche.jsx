@@ -213,7 +213,7 @@ export function Comparaison({ a, b, autres, choisirAutre, retour, serieDe = () =
           <tbody>{lignes.map(([k, f]) => <tr key={k}><th scope="row">{k}</th><td className="num">{f(a)}</td><td className="num">{f(b)}</td></tr>)}</tbody>
         </table>
       </div>
-      {c.etabli ? <div className="card cmp-res"><b className="num">{c.texte}</b><span className="meta">Même fenêtre ({a.fenetre}), deux notes complètes, sécurité vérifiée des deux côtés.</span></div>
+      {c.etabli ? <div className="card cmp-res"><b className="num">{c.texte}</b><span className="meta">{c.km ? `Soit ${c.km} (itinéraires IGN). ` : "Kilomètres inconnus tant que les deux itinéraires ne sont pas reçus. "}Même fenêtre ({a.fenetre}), deux notes complètes, sécurité vérifiée des deux côtés.</span></div>
         : <div className="card zone-verify cmp-res"><b>{c.texte}</b><ul className="list">{c.raisons.map((r) => <li key={r} className={/^fenêtres différentes/.test(r) ? "fen-diff" : ""}>{r}</li>)}</ul></div>}
       <p className="meta">Aucun verdict automatique, aucun seuil de détour. La sécurité, la réglementation et l'accès ne se compensent pas.</p>
     </div>
