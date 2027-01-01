@@ -178,9 +178,9 @@ jobs:
       - name: Écran BATEAU V3 (phase 12, « Sortir aujourd'hui ? », bateau de la sortie, deux thèmes, axe)
         if: matrix.partie == 'ecrans-v3'
         run: npm run -s test:bateau-ecran-v3
-      - name: Source et heure de chaque chiffre (phase 12, P12-B04, PF-02, BORD et BATEAU, deux thèmes, téléphone et ordinateur)
+      - name: Intégration V3 (phase 12, source et heure de chaque chiffre, ordre de lecture, Matériel différé, échec des fiches ; BORD et BATEAU, deux thèmes)
         if: matrix.partie == 'ecrans-v3'
-        run: npm run -s test:sources-v3
+        run: npm run -s test:integration-v3
       - name: Recette de l'application BORD V3 (phase 10, CR-01 à CR-16, états de position, pannes de services)
         if: matrix.partie == 'ecrans-v3'
         run: npm run -s test:recette-v3

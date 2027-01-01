@@ -111,6 +111,24 @@ for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844
   t(`AC-UX-03 ${w} px ${scheme === "dark" ? "foncé" : "clair"} : zones de toucher de 48 px trouvées au doigt, en hauteur et en largeur, sur les 8 écrans, 3 éléments mesurés au moins par écran (CT-48, CT-68, CT-104)`, bas.length === 0 && vides.length === 0 && Object.keys(mesures).length >= 8, [...vides, ...bas].join(" || ").slice(0, 900)); await ctx.close();
 }
 
+// P12-B06, PF-39, AC-UX-03 (D-11) : mêmes zones de toucher de 48 px, trouvées au doigt, sur les écrans du mode BATEAU (« Sortir aujourd'hui ? »
+// sans bateau puis avec un bateau enregistré, Météo BATEAU, Carte BATEAU, fiche de zone), tels qu'ils s'ouvrent puis leurs `details` dépliés.
+const BAT_PROFIL = { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 };
+for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844, "light"], [1280, 800, "dark"]]) {
+  const bas = [], mesures = /** @type {Record<string, number>} */ ({});
+  for (const [nom, hash, pret, profil] of /** @type {[string, string, string, boolean][]} */ ([["Sortir aujourd'hui ?, sans bateau", "#bateau", ".home-bateau-v3", false], ["Sortir aujourd'hui ?, bateau enregistré", "#bateau", ".home-bateau-v3", true],
+    ["Météo BATEAU", "#bateau-meteo", ".meteo-bateau-v3", false], ["Carte BATEAU", "#bateau-carte", ".marque-b6", false], ["fiche de zone", "#zone=b-essai01", '.zone-bateau-v3[data-etat="recue"]', false]])) {
+    const x = await contexte(browser, origine, { vue: { width: w, height: h }, scheme, bateau: true });
+    if (profil) await x.ctx.addInitScript((b) => { if (!localStorage.getItem("spumy:v3:bateau:profil")) localStorage.setItem("spumy:v3:bateau:profil", JSON.stringify(b)); }, BAT_PROFIL);
+    await x.page.goto(`${BASE}${hash}`); const lu = await x.page.waitForSelector(pret, { timeout: 20000 }).then(() => true, () => false); await x.page.waitForTimeout(800);
+    if (!lu) { bas.push(`${nom} : écran non prêt`); await x.ctx.close(); continue; }
+    for (const deplie of [false, true]) { await x.page.evaluate(() => { /** @type {any} */ (window).__mesures = 0; }); const l = await x.page.evaluate(mesurerToucher, deplie); mesures[nom] = Math.max(mesures[nom] ?? 0, await x.page.evaluate(() => /** @type {any} */ (window).__mesures ?? 0)); if (l.length) bas.push(`${nom}${deplie ? " (déplié)" : ""} ${l.slice(0, 5).join(", ")}`); }
+    await x.ctx.close();
+  }
+  const vides = Object.entries(mesures).filter(([, n]) => n < 3).map(([e, n]) => `${e} : ${n} mesuré${n > 1 ? "s" : ""}`);
+  t(`P12-B06, AC-UX-03 ${w} px ${scheme === "dark" ? "foncé" : "clair"} : zones de toucher de 48 px trouvées au doigt, en hauteur et en largeur, sur les 5 vues du mode BATEAU, 3 éléments mesurés au moins par vue`, bas.length === 0 && vides.length === 0 && Object.keys(mesures).length === 5, [...vides, ...bas].join(" || ").slice(0, 900));
+}
+
 // CT-89 : texte doublé à 1 280 px, Carte : les trois filtres se lisent en entier, sans défilement de leur rangée, dans les deux thèmes.
 for (const scheme of ["light", "dark"]) {
   const { ctx, page } = await ouvrir({ vue: { width: 1280, height: 800 }, scheme, grand: true }); await aller(page, "#carte"); await page.waitForTimeout(500);

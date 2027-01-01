@@ -138,6 +138,7 @@ for (const [nom, hash, sel, lcpMax] of /** @type {[string, string, string, numbe
   console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
   const photo = /([\w-]+)-\d+\.avif/.exec(/data-photo='([^']*)'/.exec(fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"))?.[1] ?? "")?.[1] ?? "";
   t(`T-PERF-05 ${nom} : la photo de Home du BORD n'est pas demandée (P12-B15)`, photo.length > 3 && r.every((x) => !Object.keys(x.gros).some((k) => k.includes(photo))), r.map((x) => Object.keys(x.gros).filter((k) => k.includes(photo)).join(", ")).join(" | "));
+  t(`P12-B15, BAT-08 ${nom} : fiches et sources du BORD non lues au premier affichage (jamais avant que la page soit au repos)`, r.every((x) => !Object.keys(x.gros).some((k) => /fiches-moteur\.json|sources\.json|fiches\.json/.test(k))), r.map((x) => Object.keys(x.gros).filter((k) => /fiches|sources/.test(k)).join(", ")).join(" | "));
   t(`P12-B15 ${nom} : écran prêt (données reçues) à chaque passage, aucun tiers non simulé`, r.every((x) => x.pret && x.tiers === 0), r.map((x) => `${x.pret ? "prêt" : "pas prêt"}, ${x.tiers} tiers ; ${x.etat}`).join(" | "));
   t(`T-PERF-01 ${nom} : plus grand affichage (LCP) ≤ ${lcpMax / 1000} s`.replace(".", ","), v.lcp > 0 && v.lcp <= lcpMax, `${Math.round(v.lcp)} ms`);
   t(`T-PERF-02 ${nom} : premier affichage ≤ 1,5 s`, v.fcp <= 1500, `${Math.round(v.fcp)} ms`);

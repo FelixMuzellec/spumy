@@ -93,6 +93,7 @@ export function CarteBateau() {
       </div>
       <section className="sec6 liste-b6" aria-labelledby="h-marques"><h2 id="h-marques" className="sect-h">Tes marques en liste</h2>
         <ul className="list">{zones.map((x) => <li key={x.id} className="lrow"><a href={`#zone=${encodeURIComponent(x.id)}`}><b>{x.nom}</b><br /><span className="meta">{fondDe(x)}{x.profondeurM != null ? ` · ${x.profondeurM} m` : ""}</span></a></li>)}</ul>
+        <p className="meta src6">Fond et profondeur : saisis dans Offshore, gardés sur cet appareil.</p>
         <p className="meta">Ajouter une marque : dans le mode Offshore actuel pour l'instant.</p></section>
     </div>
   );

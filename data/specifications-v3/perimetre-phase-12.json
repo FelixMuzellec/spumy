@@ -117,7 +117,7 @@
         "AC-UX-09"
       ],
       "tests": [
-        "tests/sources-v3.mjs"
+        "tests/integration-v3.mjs"
       ]
     },
     "P12-B05": {
@@ -126,7 +126,7 @@
         "T-MAP-03"
       ],
       "tests": [
-        "tests/bord-v3.mjs"
+        "tests/integration-v3.mjs"
       ]
     },
     "P12-B06": {
@@ -166,7 +166,8 @@
         "MAT-01"
       ],
       "tests": [
-        "tests/bord-v3.mjs"
+        "tests/bord-v3.mjs",
+        "tests/integration-v3.mjs"
       ]
     },
     "P12-B10": {
@@ -186,7 +187,8 @@
         "T-AFF-09"
       ],
       "tests": [
-        "tests/bord-v3.mjs"
+        "tests/bord-v3.mjs",
+        "tests/integration-v3.mjs"
       ]
     },
     "P12-B12": {

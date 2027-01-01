@@ -99,6 +99,8 @@ function App() {
   const [enLigne, setEnLigne] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const [annonce, setAnnonce] = useState("");
+  // Fiches des spots ou calcul des notes non reçus (P12-B11) : dit à l'écran, pas seulement aux aides techniques ; la page se recharge d'un geste.
+  const [echecFiches, setEchecFiches] = useState(false);
   const cache = useRef(CACHE_METEO ?? cacheAppareil());
   const [majPrete, setMajPrete] = useState(/** @type {(() => void) | null} */ (null));
   useEffect(() => { installerHorsLigne((f) => setMajPrete(() => f)); }, []);
@@ -172,7 +174,9 @@ function App() {
   const [repos, setRepos] = useState(false), lues = useRef(false), 
     // Fiche d'une adresse partagée : sa fiche seule et les ports sont lus d'abord, pour l'ouvrir sans attendre les 123 autres (T-PERF-01).
     [avance, setAvance] = useState(/** @type {{ id: string, fini: boolean, spots: any[], registre: any, sources: null } | null} */ (() => (nav.page === "spot" && nav.arg ? { id: nav.arg, fini: false, spots: [], registre: null, sources: null } : null))),
-    besoin = !!pos || feuille || ((!avance || avance.fini) && (nav.page !== "home" || repos));
+    // Écrans BATEAU (P12-B15, BAT-08) : les fiches du BORD (62 Ko) et son calcul ne leur servent pas ; lus seulement une fois la page au repos,
+    // pour ne pas disputer le réseau à la carte et à la météo BATEAU (plus grand affichage de la Météo BATEAU à 2 524 ms en CI, 1er janv. 2027).
+    besoin = estBateau(nav.page) ? repos : !!pos || feuille || ((!avance || avance.fini) && (nav.page !== "home" || repos));
   useEffect(() => {
     if (!avance) return undefined;
     const finir = () => setAvance((x) => x && { ...x, fini: true }), lire = (/** @type {string} */ u) => fetch(u).then((x) => (x.ok ? x.json() : Promise.reject(new Error(u)))), i = setTimeout(finir, 4000); // météo lente : la suite part quand même
@@ -196,8 +200,8 @@ function App() {
     (nav.page === "home" ? apresPhotoTete() : Promise.resolve(null)).then(() => Promise.all([fetch("fiches-moteur.json").then((r) => r.text()).then((x) => lireTranches(x)), fetch("ports.json").then((r) => r.json()), chargerMoteur()])).then(async ([fiches, registre, m]) => {
       const spots = /** @type {{ spot: any, fiche: any, acces: any }[]} */ ([]); // par tranches : l'écran répond pendant la lecture (T-PERF-04)
       for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: m.lireFiche(f), fiche: null, acces: m.accesDe(f) }); }
-      setM(m); setCatalogue({ spots, registre, sources: null }); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
-    }).catch(() => { lues.current = false; setAnnonce("Fiches des spots indisponibles : recharge la page."); });
+      setM(m); setCatalogue({ spots, registre, sources: null }); setEchecFiches(false); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
+    }).catch(() => { lues.current = false; setEchecFiches(true); setAnnonce("Fiches des spots ou calcul des notes non reçus : recharge la page."); });
   }, [besoin]);
 
   // Fiches complètes (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : celle d'un spot montré est lue seule (fiches/<id>.json) ; toutes, une fois
@@ -215,7 +219,7 @@ function App() {
   // Textes des sources (fiche, terrain) : jamais cités par Home ; lus pour un autre écran, ou une fois la page au repos (P11-PERF-POS).
   const [sourcesLues, setSourcesLues] = useState(/** @type {Record<string, { texte: string, url: string | null }> | null} */ (null)), sourcesDemandees = useRef(false);
   useEffect(() => {
-    if (sourcesDemandees.current || (nav.page === "home" && !repos)) return;
+    if (sourcesDemandees.current || ((nav.page === "home" || estBateau(nav.page)) && !repos)) return;
     sourcesDemandees.current = true; fetch("sources.json").then((r) => r.json()).then(setSourcesLues).catch(() => { sourcesDemandees.current = false; });
   }, [nav.page, repos]);
   /** Fiche complète d'un spot : lue à part, ou celle d'un spot ajouté par la personne ; null tant qu'elle n'est pas là. @param {string | null | undefined} id */
@@ -550,7 +554,8 @@ function App() {
       {horsLigne}
       {page !== "home" && <EnTete brandSrc={brandSrc} mode={estBateau(page) ? "bateau" : "bord"} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
-      <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
+      <main id="contenu">{echecFiches && !estBateau(page) && <p className="rule6 alerte6 echec-fiches-v3" role="alert"><Icon name="warn" size={16} /> <span>Fiches des spots ou calcul des notes non reçus ({enLigne ? "réseau lent ou coupé pendant leur chargement" : "réseau coupé"}) : aucune note n'est montrée. <button className="btn small" onClick={() => location.reload()}>Recharger</button></span></p>}
+        <Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
       {page !== "spot" && page !== "comparer" && page !== "ajouter" && !estBateau(page) && <Barre ordre={ordre} page={page} />}
       {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>

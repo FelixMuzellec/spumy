@@ -1729,8 +1729,10 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
 // 320 px et la Météo (même pied) le rendent visible sur toute machine. La mention va en tête de la carte, sous les filtres, la source reste entière.
 // Relecture séparée : sur la carte, la mention laisse passer le toucher vers les pastilles (pointer-events) ; en plein soleil (thème clair imposé), 16 px au moins (AC-UX-11).
 for (const [scheme, ecran, largeur, grand, soleil = false] of /** @type {[string, string, number, boolean, boolean?][]} */ ([["light", "home", 390, false], ["dark", "home", 390, false], ["light", "carte", 390, false], ["dark", "carte", 390, false],
-  ["light", "carte", 320, true], ["dark", "carte", 320, true], ["light", "meteo", 320, true], ["dark", "meteo", 320, true], ["light", "home", 390, false, true], ["light", "carte", 390, false, true]])) {
-  const { ctx, page } = await ouvrir({ width: largeur, height: largeur === 320 ? 568 : 844 }, { geo: true, scheme, hash: `#${ecran}`, grand });
+  ["light", "carte", 320, true], ["dark", "carte", 320, true], ["light", "meteo", 320, true], ["dark", "meteo", 320, true], ["light", "home", 390, false, true], ["light", "carte", 390, false, true],
+  // P12-B11 (risque résiduel de la phase 11, « Mise à jour… » en paysage, texte doublé) : paysage 844 × 390, Carte et Météo, deux thèmes.
+  ["light", "carte", 844, true], ["dark", "carte", 844, true], ["light", "meteo", 844, true], ["dark", "meteo", 844, true]])) {
+  const { ctx, page } = await ouvrir({ width: largeur, height: largeur === 320 ? 568 : largeur === 844 ? 390 : 844 }, { geo: true, scheme, hash: `#${ecran}`, grand });
   if (soleil) { await page.evaluate(() => localStorage.setItem("spumy:v3:soleil", "1")); await page.reload(); await page.waitForFunction(() => document.documentElement.hasAttribute("data-soleil")); }
   await geolocaliser(page);
   const sel = ecran === "home" ? "article.rc" : ".mk6 .ring"; await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(2500);
