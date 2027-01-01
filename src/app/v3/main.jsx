@@ -14,7 +14,7 @@ import { PHOTOS, brandSrc, garderPhotoCoquille } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barriere } from "./barriere.jsx";
-import { Barre, CLE_MODE_APP, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
+import { Barre, CLE_MODE_APP, EnTete, HautOffshore, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
 import { garderPosition, lirePositionAppareil, lirePositions, nommer as nommerPosition, sansNom } from "./positions.js";
 import * as J from "./journal.js";
@@ -556,7 +556,7 @@ function App() {
   return (
     <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : page === "bateau-meteo" ? " page-carte page-mer" : page === "bateau-carte" ? " page-carte" : ""}`}>
       {horsLigne}
-      {page !== "home" && <EnTete brandSrc={brandSrc} mode={estBateau(page) ? "bateau" : "bord"} />}
+      {page === "bateau" ? <HautOffshore brandSrc={brandSrc} /> : page !== "home" && <EnTete brandSrc={brandSrc} mode={estBateau(page) ? "bateau" : "bord"} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
       <main id="contenu">{page !== "home" && bandeauEchec}
         <Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>

@@ -37,7 +37,7 @@ await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant
 // Coquilles du premier affichage, rendues par les mêmes composants que l'application (src/app/v3/coquille.jsx).
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "coquille-"));
 await build({ ...COMMUN, entryPoints: [path.join(root, "src/app/v3/coquille.jsx")], format: "cjs", platform: "node", outfile: path.join(tmp, "coquille.cjs"), loader: { ".json": "json" } });
-const { coquille, coquilleAutre, coquilleBateau } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre(), BATEAU = coquilleBateau();
+const { coquille, coquilleAutre, coquilleBateau, coquilleOffshore } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre(), BATEAU = coquilleBateau(), OFFSHORE = coquilleOffshore();
 fs.rmSync(tmp, { recursive: true, force: true });
 /** Coquille en texte JSON sans aucun « < » : la lecture anticipée du navigateur, qui peut commencer au milieu d'un bloc, n'y trouve aucune image à demander (CT-52). @param {string} x */
 const enTexte = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
@@ -123,6 +123,7 @@ ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low"
 <script type="application/json" id="coquille-home">${enTexte(COQUILLE)}</script>
 <script type="application/json" id="coquille-autre">${enTexte(AUTRE)}</script>
 <script type="application/json" id="coquille-bateau">${enTexte(BATEAU)}</script>
+<script type="application/json" id="coquille-offshore">${enTexte(OFFSHORE)}</script>
 <script src="avant-coquille.js"></script>
 <script type="module" src="app.js" fetchpriority="low"></script>
 </body>

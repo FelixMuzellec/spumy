@@ -4,7 +4,7 @@
 (() => {
   const h = document.documentElement, ecran = h.dataset.ecran, app = document.getElementById("app");
   const bateau = ecran === "bateau" || ecran === "bateau-meteo" || ecran === "bateau-carte" || ecran === "zone"; // mode BATEAU : sa propre coquille (P12-B15)
-  const t = document.getElementById(ecran === "home" ? "coquille-home" : bateau ? "coquille-bateau" : "coquille-autre");
+  const t = document.getElementById(ecran === "home" ? "coquille-home" : ecran === "bateau" ? "coquille-offshore" : bateau ? "coquille-bateau" : "coquille-autre"); // #bateau : haut de Home en mode Offshore (P12-L01)
   // La feuille de styles est là (elle bloquait ce script) : les fichiers de l'écran demandé et ses données partent maintenant, avec l'application.
   const [morceaux, donnees] = /** @type {string[][]} */ (JSON.parse(h.dataset.morceaux ?? "[[],[]]")); h.removeAttribute("data-morceaux");
   const lien = (/** @type {Record<string, string>} */ a) => { const l = document.createElement("link"); for (const k in a) l.setAttribute(k, a[k]); document.head.append(l); };

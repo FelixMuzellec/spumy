@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { etatPosition } from "../../core/position/position.js";
 import { brandSrc } from "./base.jsx";
 import { Home } from "./home.jsx";
-import { Barre, EnTete, ONGLETS } from "./nav.jsx";
+import { Barre, EnTete, HautOffshore, ONGLETS } from "./nav.jsx";
 
 const rien = () => {};
 export const coquille = () => renderToStaticMarkup(
@@ -18,6 +18,12 @@ export const coquilleAutre = () => renderToStaticMarkup(
     <EnTete brandSrc={brandSrc} />
     <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
     <Barre ordre={[...ONGLETS]} page={/** @type {any} */ ("")} />
+  </div>);
+/** Home en mode Offshore (#bateau ; P12-L01, prototype HomeBateau) : le haut de Home avec Offshore choisi, comme l'application le montre. */
+export const coquilleOffshore = () => renderToStaticMarkup(
+  <div className="app">
+    <HautOffshore brandSrc={brandSrc} />
+    <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
   </div>);
 /** Écrans du mode BATEAU (P12-B15) : la marque et la bascule sur Offshore, sans barre d'onglets du BORD ni photo de Home, comme l'application les montre. */
 export const coquilleBateau = () => renderToStaticMarkup(

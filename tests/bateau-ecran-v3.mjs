@@ -76,7 +76,10 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("P12-N01 (revue R3) : sans profil, le mode Offshore actuel (marques, sorties, modèle, export) est joignable sans rien saisir", (await page.getAttribute('a.lien-v2-b6:has-text("Gérer tes marques et tes sorties")', "href")) === "../index.html");
   t("T-BAT-08, AC-P11-01 : sans profil, seule la saisie est proposée ; « Voir si je peux sortir » fermé sans catégorie ni armement", /Avec quel bateau \?/.test(tx) && !(await page.$('[role="radio"]:has-text("Mon bateau")')) && await page.isDisabled("text=Voir si je peux sortir"));
   // Verdict publié (seuils validés par Félix le 31 déc. 2026, P12-Q1 ; P12-S06) : l'onglet Offshore mène au BATEAU V3 (P12-N01), marqué comme mode ouvert.
-  t("AC-P11-02, P12-N01 : verdict publié : l'onglet Offshore de l'écran BATEAU mène au BATEAU V3, marqué « page en cours »", (await page.$$eval('a[lang="en"]', (l) => l.filter((a) => a.textContent === "Offshore").map((a) => `${a.getAttribute("href")}|${a.getAttribute("aria-current")}`))).every((h) => h === "#bateau|page"));
+  const modes = await page.$$eval(".modes6 a.modecard6", (l) => l.map((a) => ({ mode: a.querySelector("b")?.textContent, href: a.getAttribute("href"), courant: a.getAttribute("aria-current"), logo: a.querySelector("img")?.getAttribute("src")?.replace(/^.*\//, "") })));
+  t("AC-P11-02, P12-N01, P12-L01 : écran BATEAU : haut de Home du prototype (HomeBateau) : Offshore choisi, avec le logo OFFSHORE ; Shore ramène au BORD, avec le logo INSHORE", modes.length === 2
+    && modes.some((m) => m.mode === "Offshore" && m.href === "#bateau" && m.courant === "page" && m.logo === "offshore-256.webp") && modes.some((m) => m.mode === "Shore" && m.href === "#home" && m.courant === null && m.logo === "inshore-256.webp")
+    && (await page.$$(".slogan6")).length === 1 && !!(await page.$('.hbrand6 img[src$="spumy-symbole-256.webp"]')), JSON.stringify(modes));
   await saisir(page, { categorie: "C", armement: "" });
   t("T-BAT-08 : saisie incomplète (sans armement) → aucun verdict possible", await page.isDisabled("text=Voir si je peux sortir"));
   await saisir(page, { enregistrer: true });
@@ -346,9 +349,19 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
       if (!u.startsWith(origine)) return route.abort(); if (u === `${origine}/bord-v3/app.js`) await new Promise((f) => setTimeout(f, 4000)); return route.continue(); });
     await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); await figer(ctx); // heure du passage fixée (CT-96)
     const page = await ctx.newPage(); await page.goto(`${BASE}${ancre}`, { waitUntil: "commit" }); await page.waitForSelector("#app .hdr6", { timeout: 3500 }).catch(() => null);
-    const c = await page.evaluate(() => ({ ecran: document.documentElement.dataset.ecran, pret: !!document.querySelector("#app [data-pret]"), offshore: document.querySelector('#app .mode6-l[aria-current="page"]')?.textContent ?? null,
+    const c = await page.evaluate(() => ({ ecran: document.documentElement.dataset.ecran, pret: !!document.querySelector("#app [data-pret]"), offshore: document.querySelector('#app :is(.mode6-l[aria-current="page"], .modecard6[aria-current="page"] b)')?.textContent ?? null, haut: !!document.querySelector("#app .htop6.bateau6 .modecard6 img[src$='offshore-256.webp']"),
       barre: !!document.querySelector("#app nav.nav, #app .navwrap"), prechargee: [...document.querySelectorAll('link[rel="preload"][as="image"]')].length }));
-    if (c.pret || c.offshore !== "Offshore" || c.barre || c.prechargee || avif.length || c.ecran !== ancre.slice(1).split("=")[0]) ko.push(`${ancre} : ${JSON.stringify({ ...c, avif })}`);
+    if (c.pret || c.offshore !== "Offshore" || c.haut !== (ancre === "#bateau") || c.barre || c.prechargee || avif.length || c.ecran !== ancre.slice(1).split("=")[0]) ko.push(`${ancre} : ${JSON.stringify({ ...c, avif })}`);
+    await ctx.close();
+  }
+  // P12-N01, P12-L01 : ouverture sans adresse, dernier mode BATEAU : coquille du haut de Home en mode Offshore, sans la photo de Home.
+  {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: scheme }), avif = [];
+    await ctx.route("**/*", async (route) => { const u = route.request().url(); if (/\.avif/.test(u)) avif.push(u.split("/").pop()); if (!u.startsWith(origine)) return route.abort(); if (u === `${origine}/bord-v3/app.js`) await new Promise((f) => setTimeout(f, 4000)); return route.continue(); });
+    await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; localStorage.setItem("spumy:v3:mode-app", "bateau"); }); await figer(ctx);
+    const page = await ctx.newPage(); await page.goto(BASE, { waitUntil: "commit" }); await page.waitForSelector("#app .htop6", { timeout: 3500 }).catch(() => null);
+    const c = await page.evaluate(() => ({ ecran: document.documentElement.dataset.ecran, pret: !!document.querySelector("#app [data-pret]"), offshore: !!document.querySelector("#app .htop6.bateau6 .modecard6[aria-current='page'] img[src$='offshore-256.webp']"), prechargee: [...document.querySelectorAll('link[rel="preload"][as="image"]')].length }));
+    if (c.ecran !== "bateau" || c.pret || !c.offshore || c.prechargee || avif.length) ko.push(`sans adresse, mode BATEAU gardé : ${JSON.stringify({ ...c, avif })}`);
     await ctx.close();
   }
   t(`P12-B15 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : avant l'application, les quatre écrans BATEAU montrent leur coquille (Offshore, sans barre du BORD) ; photo de Home ni préchargée ni demandée`, ko.length === 0, ko.join(" ; "));

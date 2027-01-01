@@ -166,5 +166,35 @@ for s_ in (256, 128):
 v2 = ROOT / "assets/brand/spumy-marque-sombre.png"
 t("export V2 sombre toujours présent (remplacement prévu en Phase 10–12, défaut A01)", v2.exists())
 
+# 5. P12-L01 : trois fichiers maîtres conservés (empreintes du manifeste), tailles réellement utilisées dans l'application V3, icônes.
+import hashlib, re, json  # noqa: E402
+man = (ROOT / "docs/design/BRAND-MANIFEST.md").read_text(encoding="utf8")
+for f_, role in (("spumy.jpg", "BRAND"), ("inshore.jpg", "INSHORE"), ("offshore.jpg", "OFFSHORE")):
+    h = hashlib.sha256((ROOT / "assets/brand/sources" / f_).read_bytes()).hexdigest()[:16]
+    t(f"P12-L01 : fichier maître {role} ({f_}) conservé, empreinte du manifeste", re.search(rf"\| `{re.escape(f_)}` \| \*\*{role}\*\*[^\n]*\| {h} \|", man) is not None, h)
+# Chaque logo affiché par l'application V3 : fichier présent et au moins deux fois plus grand que sa taille d'affichage (écrans à haute densité).
+usages = []
+for jsx in sorted((ROOT / "src/app/v3").glob("*.jsx")):
+    for m in re.finditer(r'<img src=\{brandSrc\("([^"]+)"\)\}(?:[^>]*?srcSet=\{`([^`]*)`\})?[^>]*?width="(\d+)"', jsx.read_text(encoding="utf8")):
+        fichiers = [m.group(1)] + re.findall(r'brandSrc\("([^"]+)"\)', m.group(2) or "")
+        usages.append((jsx.name, int(m.group(3)), fichiers))
+t("P12-L01 : logos affichés par l'application V3 relevés (BRAND, INSHORE, OFFSHORE)", len(usages) >= 6 and {"inshore-256.webp", "offshore-256.webp", "spumy-symbole-256.webp"} <= {f for _, _, l in usages for f in l}, str(len(usages)))
+# Logo complet (« À propos ») : ses attributs donnent la taille du fichier ; il est affiché à 260 px au plus (.about-logo img, styles du prototype).
+apropos = int(re.search(r"\.about-logo img \{ width: min\(100%, (\d+)px\)", (ROOT / "src/prototype-v3/styles.css").read_text(encoding="utf8")).group(1))
+for nom_, larg, fichiers in usages:
+    complet = fichiers[0].startswith("spumy-logo-")
+    larg = apropos if complet else larg
+    dims = [Image.open(L.OUT / f).size for f in fichiers if (L.OUT / f).exists()]
+    t(f"P12-L01 : {nom_}, logo affiché à {larg} px ({', '.join(fichiers)}) : fichier présent{'' if complet else ', carré'}, au moins {2 * larg} px de large", len(dims) == len(fichiers) and max(w for w, _ in dims) >= 2 * larg and (complet or all(w == h for w, h in dims)), str(dims))
+# Icônes : tailles déclarées = tailles réelles (onglet 32 px, iPhone 180, application 192 et 512, masque 512) ; toutes dérivées du symbole sur marine.
+page = (ROOT / "bord-v3/index.html").read_text(encoding="utf8")
+decl = [(int(a), b) for a, b in re.findall(r'<link rel="icon" type="image/png" sizes="(\d+)x\d+" href="\.\./assets/brand/v3/([^"]+)"', page)]
+decl += [(180, b) for b in re.findall(r'<link rel="apple-touch-icon" href="\.\./assets/brand/v3/([^"]+)"', page)]
+mf = json.loads((ROOT / "bord-v3/manifest.webmanifest").read_text(encoding="utf8"))
+decl += [(int(i["sizes"].split("x")[0]), i["src"].split("/")[-1]) for i in mf["icons"]]
+t("P12-L01 : icônes déclarées (onglet, iPhone, application, masque)", {32, 180, 192, 512} <= {n for n, _ in decl}, str(decl))
+for n_, f_ in decl:
+    t(f"P12-L01 : icône {f_} déclarée à {n_} px : fichier de {n_} × {n_} px", (L.OUT / f_).exists() and Image.open(L.OUT / f_).size == (n_, n_))
+
 print(f"[marque] zone protégée du logo BRAND : {ok}/{ok + fail}")
 sys.exit(1 if fail else 0)

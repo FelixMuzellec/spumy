@@ -61,6 +61,8 @@ t("AC-P11-01 : catégorie ou armement inconnus → aucun verdict", S.securite(ca
   t("AC-P11-02 : verdict BATEAU publié seulement après la validation des seuils par Félix (P12-Q1, journal)", P.VERDICT_PUBLIE === false || valide);
   // P12-N01 : l'onglet Offshore suit la publication du verdict (copie de la valeur dans nav.jsx, pour ne pas charger le moteur avec Home).
   const nav = lire("src/app/v3/nav.jsx"), copie = /export const OFFSHORE_V3 = (true|false);/.exec(nav)?.[1];
+  const cle = /export const CLE_MODE_APP = "([^"]+)";/.exec(nav)?.[1];
+  t("P12-N01 : la page lit la même clé du dernier mode que l'application (avant.js, avant le premier affichage) ; #bateau a sa coquille (haut de Home en mode Offshore)", !!cle && lire("src/app/v3/avant.js").includes(`localStorage.getItem("${cle}")`) && /ecran === "bateau" \? "coquille-offshore"/.test(lire("src/app/v3/avant-coquille.js")) && lire("scripts/build-bord-v3.mjs").includes('id="coquille-offshore"'), String(cle));
   t("P12-N01, AC-P11-02 : l'onglet Offshore mène au BATEAU V3 si et seulement si le verdict est publié (OFFSHORE_V3 = VERDICT_PUBLIE)", copie === String(P.VERDICT_PUBLIE) && /LIEN_OFFSHORE = OFFSHORE_V3 \? "#bateau" : "\.\.\/index\.html"/.test(nav), String(copie));
 }
 
