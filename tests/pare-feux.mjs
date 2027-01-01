@@ -38,7 +38,7 @@ const ETATS = new Set(["controle", "prevu", "sansObjet", "manuel"]);
 const index = [...JOURNAL.matchAll(/^\| (V3-\d{3}) \| ([^|]*) \| ([^|\n]*) \|$/gm)].map((m) => ({ id: m[1], statut: m[3] }));
 const valide = (s) => /VALIDÉE|APPLIQUÉE|EXÉCUTÉE|exécutée/.test(s);
 const lignesDatees = [...JOURNAL.matchAll(/^\| — \| (.*)$/gm)].map((m) => {
-  const d = /((?:\d{1,2}|1er) (?:nov|déc)\. 2026)[^0-9]{1,4}(\d{1,2}) h (\d{2})/.exec(m[1]); // novembre et décembre 2026
+  const d = /((?:\d{1,2}|1er) (?:(?:nov|déc)\. 2026|janv\. 2027))[^0-9]{1,4}(\d{1,2}) h (\d{2})/.exec(m[1]); // novembre et décembre 2026, janvier 2027
   return d ? `${d[1]}, ${d[2]} h ${d[3]}` : null;
 });
 const section = (txt, titre) => (txt.split(/^## /m).find((s) => s.startsWith(titre)) || "");
