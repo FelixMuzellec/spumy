@@ -42,7 +42,9 @@ async function ouvrir(vue, o) {
     const u = route.request().url();
     if (u.startsWith(ORIGINE)) return route.continue();
     if (/data\.geopf\.fr/.test(u) && !/\/wmts/.test(u)) ign.push(u);
-    if (!/open-meteo\.com|data\.geopf\.fr/.test(u)) tiers.push(u); // seuls la météo et l'IGN sont appelés ; ici, rien ne répond
+    // Seuls la météo et l'IGN sont appelés, et les tuiles d'OpenStreetMap, fond de secours quand aucune tuile du Plan IGN n'arrive (PF-24, P12-B12 :
+    // ici, rien ne répond, le secours est donc attendu) ; tout autre service est un tiers.
+    if (!/open-meteo\.com|data\.geopf\.fr/.test(u) && !/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(u)) tiers.push(u);
     return route.abort();
   });
   await figer(ctx);
