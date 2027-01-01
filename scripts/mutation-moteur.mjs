@@ -103,10 +103,10 @@ export const MUTATIONS = [
   { id: "M-BAT-34", regle: "saisie incomplète : jamais le profil à sa place", securite: true, fichier: "sortie.js", de: "if (saisie != null) { if (!bateauValide(saisie)) return null;", vers: "if (saisie != null) { if (!bateauValide(saisie)) return bateauValide(profil) ? { bateau: profil, origine: \"profil\", aEnregistrer: null } : null;" },
 ];
 
-/** Copie jetable du dépôt (sans .git ni node_modules, relié ; le journal des décisions, lu par tests/bateau-v3.mjs, AC-P11-02) : une mutation interrompue ne touche jamais le dépôt. */
+/** Copie jetable du dépôt (sans .git ni node_modules, relié ; le journal des décisions, la page BORD publiée et la spécification BATEAU, lus par tests/bateau-v3.mjs, AC-P11-02) : une mutation interrompue ne touche jamais le dépôt. */
 function copie() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "spumy-mutation-"));
-  for (const e of ["src", "tests", "data", "scripts", "package.json", "docs/DECISIONS_LOG.md"]) fs.cpSync(path.join(RACINE, e), path.join(d, e), { recursive: true });
+  for (const e of ["src", "tests", "data", "scripts", "package.json", "docs/DECISIONS_LOG.md", "docs/SPEC-MOTEUR-BATEAU.md", "bord-v3/index.html"]) fs.cpSync(path.join(RACINE, e), path.join(d, e), { recursive: true });
   fs.symlinkSync(path.join(RACINE, "node_modules"), path.join(d, "node_modules"));
   return d;
 }
