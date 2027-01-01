@@ -2028,11 +2028,20 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   const mesure = (id) => page.evaluate((x) => { const e = document.querySelector(`.carte-v3 .ring[data-spot="${x}"]`), b = e?.getBoundingClientRect(), n = e?.querySelector(".nm")?.getBoundingClientRect(),
     nav = [...document.querySelectorAll("nav")].map((q) => q.getBoundingClientRect()).filter((q) => q.top > innerHeight / 2).map((q) => q.top), pied = document.querySelector(".carte-v3 .attrib")?.getBoundingClientRect().top ?? innerHeight, carte = document.querySelector(".map6").getBoundingClientRect();
     return b ? { haut: b.top, bas: Math.max(b.bottom, n?.bottom ?? 0), nom: !!n, limite: Math.min(pied, carte.bottom, ...nav), x: b.left + b.width / 2 } : null; }, id);
-  const [id, y0] = await page.$$eval(".carte-v3 .ring[data-spot]", (l) => { const e = l.map((q) => [q.dataset.spot, q.getBoundingClientRect().top + 24]).sort((a, b) => a[1] - b[1])[0]; return e; });
-  const avant = await mesure(id), libre = await page.evaluate((y) => { for (let yy = y; yy < y + 160; yy += 8) for (let xx = 30; xx < innerWidth - 30; xx += 8) { const e = document.elementFromPoint(xx, yy); if (e?.closest(".leaflet-container") && !e.closest(".ring, .mk6, .ctl6, .legend6, .top6, button, a, .pop6")) return [xx, yy]; } return null; }, Math.max(150, y0 - 60));
-  const dy = avant && libre ? avant.limite - 18 - (avant.haut + 24) : 0; // centre de la pastille amené 18 px au-dessus de la limite : son bas et son nom sont coupés
-  if (libre) { await page.mouse.move(libre[0], libre[1]); await page.mouse.down(); await page.mouse.move(libre[0], libre[1] + dy, { steps: 40 }); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(900); }
-  const coupee = await mesure(id);
+  // Pastilles essayées de la plus haute à la plus basse, hors des colonnes de la légende (bas gauche, 172 px depuis le bord de la carte) et des commandes
+  // (bas droit, 76 px) : amenée en bas dans l'une d'elles, une pastille est masquée (zonesPrises, carte.jsx), pas coupée ; amenée près d'un voisin entré
+  // dans la vue, elle rejoint son groupe. Lequel des deux arrive dépend des notes, donc de la date du passage (CI « aujourdhui » du 1er janv. 2027 :
+  // kerlouan masquée à 390 px, groupée à 1 280 px) : la vue d'ensemble est alors remise et la pastille suivante essayée (trois au plus).
+  const candidates = await page.$$eval(".carte-v3 .ring[data-spot]", (l) => { const c = document.querySelector(".map6").getBoundingClientRect(); return l.map((q) => { const b = q.getBoundingClientRect(); return [q.dataset.spot, b.top + 24, b.left + b.width / 2 - c.left]; }).filter((e) => e[2] > 172 + 14 + 30 && e[2] < c.width - 76 - 14 - 30).sort((a, b) => a[1] - b[1]).slice(0, 3); });
+  let id = null, avant = null, libre = null, coupee = null;
+  for (const [k, [cand, y0]] of candidates.entries()) {
+    if (k) { await page.click('[aria-label="Vue d\'ensemble"]'); await page.waitForTimeout(1200); }
+    id = cand; avant = await mesure(id); if (!avant) continue;
+    libre = await page.evaluate((y) => { for (let yy = y; yy < y + 160; yy += 8) for (let xx = 30; xx < innerWidth - 30; xx += 8) { const e = document.elementFromPoint(xx, yy); if (e?.closest(".leaflet-container") && !e.closest(".ring, .mk6, .ctl6, .legend6, .top6, button, a, .pop6")) return [xx, yy]; } return null; }, Math.max(150, y0 - 60));
+    const dy = libre ? avant.limite - 18 - (avant.haut + 24) : 0; // centre de la pastille amené 18 px au-dessus de la limite : son bas et son nom sont coupés
+    if (libre) { await page.mouse.move(libre[0], libre[1]); await page.mouse.down(); await page.mouse.move(libre[0], libre[1] + dy, { steps: 40 }); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(900); }
+    coupee = await mesure(id); if (coupee) break;
+  }
   if (coupee) { await page.mouse.click(coupee.x, coupee.haut + 8); await page.waitForTimeout(900); }
   const vue2 = await mesure(id), bulle = await page.$(".pop6");
   t(`P11-R1, P11-R2, AC-UX-10 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : pastille amenée contre la barre, nom dessous, coupée ; touchée, elle est vue en entier, nom compris, sa bulle ouverte`,
