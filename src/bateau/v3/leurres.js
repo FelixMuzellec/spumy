@@ -19,7 +19,7 @@ export const REGLES = Object.freeze({
     connaissance: "lj-technique", niveau: 2,
     source: "peche.com, « Le lieu jaune, un poisson combatif présent sur la façade atlantique » (G. Fourrier, 7 déc. 2023)",
     url: "https://www.peche.com/article/32023/lieu-jaune-poisson-combatif-de-la-facade-atlantique",
-    champs: Object.freeze({ familles: "leurre souple (ou lançon)", couche: "près du fond, puis jusqu'à mi-hauteur", animation: "toucher le fond, puis remonter lentement" }),
+    champs: Object.freeze({ familles: "leurre souple ou lançon", couche: "au fond, puis jusqu'à mi-hauteur", animation: "toucher le fond, puis remonter lentement" }),
   }),
 });
 

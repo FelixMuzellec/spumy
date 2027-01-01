@@ -90,9 +90,11 @@ function Espece({ e }) {
 function Leurres({ id }) {
   const c = conseilLeurresBateau(id);
   if (!c.documente) return null; // dit une fois pour la zone, sous ses espèces (LeurresNonDocumentes)
+  // Revue R1 : replié (le prototype validé n'a pas cette ligne ; la carte reste courte), chaque champ nommé, les absents avec leur raison.
   return (
-    <span className="meta leurres-b6" data-leurres="source">Leurres conseillés : {c.champs.map((x) => x.texte).join(" ; ")}{c.absents.length ? ` ; ${absentsTexte(c.absents)}` : ""}.
-      <span className="src6"> Source : {c.source}, niveau {c.niveau} ({c.niveauTexte}) ; conseil générique, sans ta boîte de leurres.</span></span>
+    <details className="meta leurres-b6" data-leurres="source"><summary>Leurres conseillés : {c.champs[0]?.texte}</summary>
+      <span>{c.champs.map((x) => `${x.nom[0].toUpperCase()}${x.nom.slice(1)} : ${x.texte}`).join(" ; ")}.{c.absents.length ? ` ${absentsTexte(c.absents)[0].toUpperCase()}${absentsTexte(c.absents).slice(1)} : la source ne les donne pas.` : ""}</span>
+      <span className="src6"> Source : {c.source}, niveau {c.niveau} ({c.niveauTexte}) ; conseil générique, sans ta boîte de leurres.</span></details>
   );
 }
 

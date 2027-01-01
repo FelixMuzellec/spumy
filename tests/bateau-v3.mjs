@@ -420,10 +420,10 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
     JSON.stringify(regles.map(([e, r]) => [e, r.connaissance])));
   t("P12-B08, T-LEU-04 : chaque connaissance « technique » de niveau 1 à 4 est reprise ; aucune règle fondée sur le niveau 5 seul",
     tech.filter((c) => c.niveau <= 4).every((c) => LEU.REGLES[c.espece]?.connaissance === c.id) && regles.every(([, r]) => r.niveau >= 1 && r.niveau <= 4));
-  // Chaque mot du conseil vient de l'énoncé sourcé (lieu jaune : « leurre souple ou un lançon », « touchant le fond », « lentement », « mi-hauteur »).
+  // Chaque mot du conseil vient de l'énoncé sourcé (lieu jaune : « leurre souple ou un lançon », « touchant le fond », « lentement », « mi-hauteur » ; revue R1 : ni « près », ni parenthèses).
   const lj = tech.find((c) => c.id === "lj-technique"), motsDe = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]{4,}/g) ?? [];
   const racines = new Set(motsDe(lj.enonce).map((m) => m.slice(0, 5))), champs = Object.values(LEU.REGLES["lieu-jaune"].champs).join(" ");
-  t("P12-B08 : lieu jaune : chaque mot du conseil vient de l'énoncé sourcé (aucun ajout)", motsDe(champs).every((m) => racines.has(m.slice(0, 5)) || ["puis", "pres", "jusqu"].includes(m.slice(0, 5))), motsDe(champs).filter((m) => !racines.has(m.slice(0, 5))).join(", "));
+  t("P12-B08 : lieu jaune : chaque mot du conseil vient de l'énoncé sourcé (aucun ajout)", motsDe(champs).every((m) => racines.has(m.slice(0, 5)) || ["puis", "jusqu"].includes(m.slice(0, 5))), motsDe(champs).filter((m) => !racines.has(m.slice(0, 5))).join(", "));
   const c = LEU.conseilLeurresBateau("lieu-jaune");
   t("P12-B08, T-LEU-02 : lieu jaune : leurre, couche et animation sourcés ; taille, couleurs et grammage absents, dits « non documentés », jamais une valeur par défaut",
     c.documente && c.niveau === 2 && c.champs.map((x) => x.champ).join() === "familles,couche,animation" && c.absents.join() === "taille,couleurs,grammage" && LEU.absentsTexte(c.absents) === "taille, couleur et grammage non documentés", JSON.stringify(c));
