@@ -121,19 +121,31 @@ export function Champ({ pos, ouvrirPosition }) {
 
 /** Heure de l'application (`maintenant` de main.jsx), celle du calcul de la journée : jamais l'horloge lue à part (CT-84). */
 const Maintenant = createContext(0);
+/** Très petit écran (320 px de large) : la ligne du danger du n° 1 y est regroupée au-delà de quatre créneaux (P12-Q9, Félix, 1er janv. 2027, 15 h 50). */
+export const PETIT_ECRAN = "(max-width: 359px)", REGROUPER_AU_DELA = 4;
+function usePetitEcran() {
+  const [p, setP] = useState(() => { try { return matchMedia(PETIT_ECRAN).matches; } catch { return false; } });
+  useEffect(() => { let m; try { m = matchMedia(PETIT_ECRAN); } catch { return undefined; } const f = () => setP(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  return p;
+}
 /** Créneaux « Non recommandé » en cours ou à venir d'un spot qui ne l'est pas tout entier, sur une ligne : jamais tus sur Home quand la fiche les dit
- * (04 § 4, SEC-01, CT-59 ; même liste que la fiche, `dangersAVenir`). */
-export function DangerVenir({ v }) {
-  const l = dangersAVenir(v, useContext(Maintenant)); if (!l.length) return null;
-  const raisons = [...new Set(l.flatMap((c) => raisonsDanger(c).map((r) => r.replace(/ à \d\d:\d\d$/, ""))))];
-  return <p className="danger-venir dv-court"><Icon name="stop" size={18} /><span><b>Non recommandé</b> {l.map((c, i) => <span key={c.creneau}>{i ? ", " : ""}<span className="num nowrap">{c.creneau}</span></span>)}{raisons.length ? ` : ${raisons.map((r) => r[0].toLowerCase() + r.slice(1)).join(" ; ")}` : ""}.</span></p>;
+ * (04 § 4, SEC-01, CT-59 ; même liste que la fiche, `dangersAVenir`). Ligne du n° 1 (`un`) sur un très petit écran, au-delà de quatre créneaux :
+ * « Non recommandé sur N créneaux, de HH:MM à HH:MM : raison ; heures dans la fiche » (P12-Q9, « Regrouper ») ; la fiche garde chaque créneau. */
+export function DangerVenir({ v, un = false }) {
+  const l = dangersAVenir(v, useContext(Maintenant)), petit = usePetitEcran(); if (!l.length) return null;
+  const raisons = [...new Set(l.flatMap((c) => raisonsDanger(c).map((r) => r.replace(/ à \d\d:\d\d$/, ""))))], dites = raisons.length ? ` : ${raisons.map((r) => r[0].toLowerCase() + r.slice(1)).join(" ; ")}` : "";
+  if (un && petit && l.length > REGROUPER_AU_DELA) {
+    const de = l[0].creneau.split("–")[0], a = l[l.length - 1].creneau.split("–").pop();
+    return <p className="danger-venir dv-court dv-groupe" data-creneaux={l.length}><Icon name="stop" size={18} /><span><b>Non recommandé</b> sur {l.length} créneaux, de <span className="num nowrap">{de}</span> à <span className="num nowrap">{a}</span>{dites} ; heures dans la fiche.</span></p>;
+  }
+  return <p className="danger-venir dv-court"><Icon name="stop" size={18} /><span><b>Non recommandé</b> {l.map((c, i) => <span key={c.creneau}>{i ? ", " : ""}<span className="num nowrap">{c.creneau}</span></span>)}{dites}.</span></p>;
 }
 
 /** Premier spot au premier écran (AC-P1-08, CT-10) : son nom et son libellé de sécurité sous la phrase, sans défiler. Jamais d'heure pour un spot non vérifié (AP-09). */
 function Premier({ j, aller }) {
   const v = j.verifies[0] ?? j.candidats[0]; if (!v) return null;
   const nv = !j.verifies.length;
-  return <><a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span><EtatSpot v={v} nonVerifie={nv} /></a><DangerVenir v={v} /></>;
+  return <><a className="un6" href={`#spot=${encodeURIComponent(v.id)}`} onClick={() => aller("spot", v.id)}><span><b>{nv ? "Le mieux noté" : "N° 1"}</b> · {v.nom}</span><EtatSpot v={v} nonVerifie={nv} /></a><DangerVenir v={v} un /></>;
 }
 /** État de sécurité d'un spot proposé, le même partout à Home : son statut, ou « À vérifier » quand rien n'est connu contre lui (04 § 4 ; un seul mot partout, Félix, 25 déc. 2026, CT-100). */
 function EtatSpot({ v, nonVerifie }) {
@@ -149,7 +161,7 @@ export function photosDe(ids, hero) {
   return r;
 }
 
-function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
+function CarteReco({ v, photo, aller, autres, nonVerifie = false, un = false }) {
   const raison = raisonRang(v, autres), autre = autres.find((/** @type {any} */ x) => x.id !== v.id);
   const rang = nonVerifie ? (v.placeReservee ? "À vérifier · Le plus proche" : "À vérifier") : v.placeReservee ? `${v.rang} · Le plus proche` : v.exAequo ? `${v.rang} · ex æquo` : String(v.rang);
   return (
@@ -169,7 +181,7 @@ function CarteReco({ v, photo, aller, autres, nonVerifie = false }) {
         <div className="rc-facts num">{nonVerifie && !v.securite.alerte ? <span className="rc-nv">À vérifier</span> : <Statut s={v.securite} />}<span>{v.trajet}</span><span>Confiance {v.confiance.mot ? v.confiance.mot.toLowerCase() : "inconnue"}</span></div>
         {nonVerifie ? <span className="rc-meta">À vérifier : {v.raisons.length ? v.raisons.map((r, i) => (i ? r[0].toLowerCase() + r.slice(1) : r)).join(", ") : "sécurité du poste"}. Vérifie sur place avant de pêcher.</span>
           : v.securite.aide && <span className="rc-meta">{v.securite.aide[0].toUpperCase() + v.securite.aide.slice(1)}.</span>}
-        <DangerVenir v={v} />
+        <DangerVenir v={v} un={un} />
         {raison && <span className="rc-meta rc-raison">{raison}.</span>}
         <div className="rc-act"><a className="btn small" href={`#carte=${encodeURIComponent(v.id)}`} aria-label={`${v.nom} sur la carte`}><Icon name="map" size={18} />Sur la carte</a>
           {autre && <a className="btn small" href={`#comparer=${encodeURIComponent(`${v.id},${autre.id}`)}`} aria-label={`Comparer ${v.nom} à ${autre.nom}`}>Comparer</a>}</div>
@@ -198,13 +210,13 @@ function Ou({ j, quand, images, aller, titre = "Où pêcher" }) {
     <>
       <div><h2 className="sect-h" id="h-reco">{titre}</h2>
         <p className="sect-sub">{j.verifies.length === 0 ? `Aucun spot vérifié à moins d'1 h de route ${quand}` : `${j.verifies.length} spot${j.verifies.length > 1 ? "s" : ""} vérifié${j.verifies.length > 1 ? "s" : ""} à moins d'1 h de route, classés par Favorabilité ; l'un très proche s'il en existe`}</p></div>
-      {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v) => <CarteReco key={v.id} v={v} photo={images[v.id]} aller={aller} autres={cartes} />)}</div>}
+      {j.verifies.length > 0 && <div className="cards2">{j.verifies.map((v, i) => <CarteReco key={v.id} v={v} un={i === 0} photo={images[v.id]} aller={aller} autres={cartes} />)}</div>}
       {j.autresAEgalite.length > 0 && <p className="meta">+ {j.autresAEgalite.length} autres à égalité</p>}
       {j.candidats.length > 0 && (
         <>
           <div className="nv-tete"><h3 className="sect-h" id="h-nv">Sécurité à vérifier</h3>
             <p className="sect-sub">Les mieux notés, en attendant des spots vérifiés : vérifie sur place avant de pêcher. Les autres sont sur la Carte.</p></div>
-          <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v) => <CarteReco key={v.id} v={v} nonVerifie photo={images[v.id]} aller={aller} autres={cartes} />)}</div>
+          <div className="cards2" aria-labelledby="h-nv">{j.candidats.map((v, i) => <CarteReco key={v.id} v={v} nonVerifie un={!j.verifies.length && i === 0} photo={images[v.id]} aller={aller} autres={cartes} />)}</div>
         </>
       )}
     </>

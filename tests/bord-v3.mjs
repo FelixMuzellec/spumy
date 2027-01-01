@@ -1942,7 +1942,7 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
 
 // P12-B11, point 3 (risque résiduel de la phase 11, CT-59) : journée très chargée, plus de cinq créneaux « non recommandé » à venir pour le n° 1, qui
 // n'est pas « non recommandé » tout entier : à 320 × 568, sa ligne du danger reste entière au premier écran, au-dessus de la barre d'onglets, avec les
-// mêmes heures que sa fiche (fin au-dessus de la barre d'onglets : écart ouvert, P12-Q9). Journée d'essai fixée (23 déc. 2026, prévision simulée propre à cet essai, jamais le jour du passage) : un poste proche de
+// mêmes heures que sa fiche, regroupées au-delà de quatre créneaux (P12-Q9 tranchée le 1er janv. 2027). Journée d'essai fixée (23 déc. 2026, prévision simulée propre à cet essai, jamais le jour du passage) : un poste proche de
 // Brest à sept créneaux, dont le premier, venu de la veille, court encore à minuit ; ce poste seul vérifié (donc n° 1) ; heure : 5 min dans ce premier
 // créneau, calme ; coup de vent sur les six suivants.
 {
@@ -1964,16 +1964,24 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
     await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
     const h = await page.evaluate(() => { const un = document.querySelector(".heroc6 .un6"), dv = document.querySelector(".heroc6 .danger-venir"), r = dv?.getBoundingClientRect(), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight - 60;
       return { id: decodeURIComponent((un?.getAttribute("href") ?? "").replace("#spot=", "")), texte: dv?.textContent ?? "", haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), large: document.documentElement.scrollWidth <= innerWidth + 1,
-        entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1 && getComputedStyle(dv).overflow !== "hidden" };
+        entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1 && getComputedStyle(dv).overflow !== "hidden", carte: document.querySelector("article.rc .danger-venir")?.textContent ?? "" };
     });
     if (CAP) await page.screenshot({ path: path.join(CAP, `home-journee-chargee-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
     await aller(page, `spot=${h.id}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const f = await page.$$eval(".fiche-v3 .danger-venir", (l) => l.map((e) => e.textContent));
-    const heures = (x) => (Array.isArray(x) ? x : [x]).flatMap((y) => y.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []);
-    // Garanti et contrôlé : la ligne entière, qui commence au premier écran, avec les mêmes heures que la fiche. Fin au-dessus de la barre d'onglets :
-    // mesurée et écrite, écart ouvert (508 px pour une barre à 506 le 1er janv. 2027) : la place manque, la présentation est à trancher par Félix (P12-Q9).
-    t(`P12-B11, CT-59, SEC-01 Home 320 × 568, thème ${nomT} : plus de cinq créneaux « non recommandé » à venir pour le n° 1 : sa ligne du danger entière, commencée au premier écran, mêmes heures que la fiche`,
-      h.id === essai.id && heures(h.texte).length > 5 && JSON.stringify(heures(h.texte)) === JSON.stringify(heures(f)) && /force \d/i.test(h.texte) && h.bas != null && h.haut >= 0 && h.haut < h.nav - 40 && h.entier && h.large, JSON.stringify({ ...h, fiche: heures(f) }));
-    if (!(h.bas != null && h.bas <= h.nav - 12)) console.log(`[bord-v3] écart P12-B11 ouvert (P12-Q9), thème ${nomT} : ligne du danger du n° 1 finie à ${h.bas} px, barre d'onglets à ${h.nav} px (marge voulue : 12 px)`);
+    const heures = (x) => (Array.isArray(x) ? x : [x]).flatMap((y) => y.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []), hf = heures(f);
+    // P12-Q9 tranchée (Félix, 1er janv. 2027, 15 h 50, « Regrouper ») : au-delà de quatre créneaux, sur ce très petit écran, « Non recommandé sur N créneaux,
+    // de HH:MM à HH:MM : raison ; heures dans la fiche » ; N, la première et la dernière heure sont ceux de la fiche, qui garde chaque créneau ; la ligne finit
+    // au-dessus de la barre d'onglets, avec 12 px de marge. Même règle sur la carte du n° 1.
+    const g = /Non recommandé sur (\d+) créneaux, de (\d\d:\d\d) à (\d\d:\d\d)/.exec(h.texte), gc = /Non recommandé sur (\d+) créneaux, de (\d\d:\d\d) à (\d\d:\d\d)/.exec(h.carte);
+    const attendu = hf.length ? [String(hf.length), hf[0].split("–")[0], hf[hf.length - 1].split("–")[1]] : [];
+    t(`P12-B11, P12-Q9, CT-59, SEC-01 Home 320 × 568, thème ${nomT} : plus de quatre créneaux « non recommandé » à venir pour le n° 1 : ligne regroupée (nombre, première et dernière heure de la fiche, raison, renvoi à la fiche), entière, au premier écran, finie 12 px au-dessus de la barre d'onglets`,
+      h.id === essai.id && hf.length > 4 && !!g && JSON.stringify(g.slice(1)) === JSON.stringify(attendu) && /force \d/i.test(h.texte) && /heures dans la fiche/.test(h.texte) && h.bas != null && h.haut >= 0 && h.bas <= h.nav - 12 && h.entier && h.large, JSON.stringify({ ...h, fiche: hf }));
+    t(`P12-Q9 Home 320 × 568, thème ${nomT} : carte du n° 1, même ligne regroupée ; la fiche garde chaque créneau avec son heure`, !!gc && JSON.stringify(gc.slice(1)) === JSON.stringify(attendu) && hf.length === Number(attendu[0]), JSON.stringify({ carte: h.carte, fiche: hf }));
+    if (scheme === "light") { // ailleurs, rien ne change : dès 360 px, chaque créneau garde son heure sur Home
+      await page.setViewportSize({ width: 390, height: 844 }); await aller(page, "home", 900); await page.waitForSelector(".heroc6 .danger-venir");
+      const large = await page.$eval(".heroc6 .danger-venir", (e) => e.textContent ?? "");
+      t("P12-Q9 : à 390 px, la ligne du danger du n° 1 garde chaque créneau avec son heure (regroupement réservé aux très petits écrans)", !/créneaux, de/.test(large) && JSON.stringify(heures(large)) === JSON.stringify(hf), JSON.stringify({ large, fiche: hf }));
+    }
     t(`P12-B11, Home journée chargée 320 × 568, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
   }
 }
