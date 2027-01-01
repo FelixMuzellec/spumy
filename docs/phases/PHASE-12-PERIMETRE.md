@@ -132,7 +132,7 @@ Hors périmètre, par décision datée de Félix (16 déc. 2026, 12 h 07) : sync
 
 ## Questions à Félix (une à la fois, la bloquante d'abord)
 
-Depuis le 1er janv. 2027, 16 h 08 (Félix, journal) : une question restée sans réponse ne retient plus la suivante ; chaque session pose la suivante de la file, une par message. Prochaine à poser : P12-Q6.
+Depuis le 1er janv. 2027, 16 h 08 (Félix, journal) : une question restée sans réponse ne retient plus la suivante ; chaque session pose la suivante de la file, une par message. Prochaine à poser : P12-Q7 (P12-Q6 posée en session 6).
 
 | N° | Question | Bloque | État |
 | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ Depuis le 1er janv. 2027, 16 h 08 (Félix, journal) : une question restée sans 
 | P12-Q2 | « Dorade » : dorade grise (*Spondyliosoma cantharus*) ? | P12-E02 (fiche de l'espèce) | **tranchée** : « Oui dorade grise » (Félix, 31 déc. 2026, 19 h 44) |
 | P12-Q3 | Polices du Design System : les charger (environ 130 Ko de plus) ou garder celles de l'appareil | P12-B10 | **posée** le 31 déc. 2026 (session 2) |
 | P12-Q4 | Lieu noir proposé seulement si déjà pris, ou toujours (question 20) ; vieille : conseil de remise à l'eau des gros sujets (question 21) ; saint-pierre : saison (question 22) | P12-E01 (deux espèces) | à poser |
-| P12-Q6 | Lectures des critères BATEAU (bornes des fractions : courant, dérive, mer praticable, mer formée, vives-eaux ; `LECTURES` de `src/bateau/v3/especes.js`) et lectures propres de la Confiance BATEAU (`LECTURES_CONFIANCE`) : valider telles quelles ou les revoir | publication des notes BATEAU ; pas la construction | à poser (HYPOTHÈSES de la session 2) |
+| P12-Q6 | Lectures des critères BATEAU (bornes des fractions : courant, dérive, mer praticable, mer formée, vives-eaux ; `LECTURES` de `src/bateau/v3/especes.js`) et lectures propres de la Confiance BATEAU (`LECTURES_CONFIANCE`) : valider telles quelles ou les revoir | publication des notes BATEAU ; pas la construction | **posée** le 1er janv. 2027 (session 6), recommandation : garder telles quelles pour l'essai (HYPOTHÈSES de la session 2) |
 | P12-Q7 | Calamar, dorade grise, dorade royale : critères et poids de leur Favorabilité (aucun dans une source) ; d'ici là, connaissances et réglementation montrées, aucune note | P12-E02 (notes des trois espèces) | à poser |
 | P12-Q8 | Mode BATEAU V3 : ajouter une marque (B4) et noter une sortie (B5) dans la V3, ce qui écrirait dans les données BATEAU aujourd'hui lues sans écriture ; ou les laisser au mode Offshore actuel jusqu'à la publication du mode | P12-D03, P12-D05 | à poser, non bloquante (après P12-Q6 et P12-Q7) |
 | P12-Q5 | Zones de raz : marquées par l'utilisateur seulement, ou liste sourcée par défaut (question 23) ; BMS : rester à l'écran (question 24) | P12-S04 (si P12-Q1 ne les tranche pas) | à poser si nécessaire |
