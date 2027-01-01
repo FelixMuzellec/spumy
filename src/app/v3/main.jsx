@@ -391,6 +391,10 @@ function App() {
   // Pendant la préparation, l'ancienne journée ne reste que si la sécurité n'a pas pu changer (même vigilance, aucune prévision remplacée : CT-111).
   const journee = M ? M.journeeAffichable(preparee, entrees, pos) : null;
   useEffect(() => { setFinie(journee?.finie === true); }, [journee]);
+  // Ce que l'écran attend quand la journée manque (« calcul en cours ») : écrit sur la page, lu par la sonde des essais (AC-P13-04, instable en CI).
+  const manque = journee ? "" : [!pos && "position", !donnees && "fiches", !M && "moteur", !meteo && "meteo", !!pos && !!donnees && !marees[jourNote] && "marees",
+    !!entrees && !preparee && "preparation", !!entrees && !!preparee && "preparation-autre-entree", !!entrees && !prepEnCours.current && "preparation-arretee"].filter(Boolean).join(" ");
+  useEffect(() => { document.documentElement.setAttribute("data-attente", manque); }, [manque]);
   // À la fin d'un créneau, Home est refaite tout de suite, sans attendre le rafraîchissement des 5 minutes.
   useEffect(() => { const d = (journee?.finSuivanteMs ?? Infinity) - Date.now(); if (!(d < 5 * 6e4)) return undefined; const id = setTimeout(() => setMaintenant(Date.now()), Math.max(500, d + 500)); return () => clearTimeout(id); }, [journee]);
   const jourSuivant = jourPlus(aujourdhui, 1), suite = useMemo(() => {

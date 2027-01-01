@@ -113,7 +113,7 @@ const sonde = async (page) => {
   await page.waitForTimeout(1500);
   return page.evaluate((d) => { const w = /** @type {any} */ (window); w.__sondeObs.disconnect(); const r = performance.getEntriesByType("resource");
     return { ...w.__sonde, heurePage: new Date(Date.now()).toISOString(), avanceMs: Date.now() - d, enLigne: navigator.onLine, occupes: [...document.querySelectorAll("[aria-busy=true]")].map((e) => e.className).slice(0, 4),
-      cartes: document.querySelectorAll("article.rc").length, miseAJour: !!document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), ressources: r.length, dernieres: r.slice(-3).map((x) => x.name.replace(/^.*\//, "").slice(0, 40)) }; }, d0);
+      cartes: document.querySelectorAll("article.rc").length, attente: document.documentElement.getAttribute("data-attente"), miseAJour: !!document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), ressources: r.length, dernieres: r.slice(-3).map((x) => x.name.replace(/^.*\//, "").slice(0, 40)) }; }, d0);
 };
 /** Touche les groupes l'un après l'autre (zoom, puis liste au zoom maximal) jusqu'à voir la pastille du spot ; rend le nombre de touchers. */
 const atteindre = async (page, id) => {
@@ -650,6 +650,8 @@ async function geolocaliser(page) {
   const homePrete = await page.waitForFunction(() => document.querySelectorAll("article.rc").length > 0 && !document.querySelector("[aria-busy=true]") && !document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), null, { timeout: 30000 }).then(() => true, () => false);
   const tx = await texte(page);
   t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », des spots proposés, aucun vérifié", homePrete && /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc")).length > 0 && (await page.$$("article.rc:not(.nv)")).length === 0, `${homePrete ? "" : `Home sans cartes après 30 s (${JSON.stringify(await sonde(page).catch((e) => ({ erreur: String(e) })))}) ; `}${tx.match(/Hors ligne[^\n]*/)?.[0]}`);
+  // Ce que l'écran attend, écrit sur la page pour la sonde (session 6 de la phase 12) : vide quand la journée est là.
+  if (homePrete) t("AC-P13-04 : journée affichée, l'écran n'attend plus rien (attente écrite sur la page, lue par la sonde)", (await page.evaluate(() => document.documentElement.getAttribute("data-attente"))) === "");
   await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, ""));
   const pourquoi = await page.waitForFunction(() => !!document.querySelector(".fiche-v3:not([aria-busy])") && /Pourquoi \?/.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: 30000 }).then(() => true, () => false);
   // Sans « Pourquoi ? » : l'état de la page est écrit, et le contrôle échoue au lieu d'arrêter la suite (CI du 30 déc. 2026, arrêt intermittent).
