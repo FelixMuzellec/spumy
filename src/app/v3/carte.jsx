@@ -21,6 +21,7 @@ import { DEGRADE } from "./meteo-donnees.js";
 import { cleDeVue, garderVue, vueGardee } from "./visite.js";
 import { Nom, Pastille, dangerAvere } from "./pastille.jsx";
 import { ligneDangerGroupe } from "./journee.js";
+import { sourceTrajets } from "./journee-vue.js";
 
 export { Pastille, dangerAvere }; // sans Leaflet, pour la fiche (pastille.jsx ; CT-74)
 
@@ -543,6 +544,7 @@ export function Carte({ journee, pos, enLigne, choisi, setChoisi, aller, ouvrirP
         </div>
       </div>
       {journee && !meteo && <p className="meta carte-pied">{proches.length} spots à 1 h de route ou moins · {journee.exclus.length} plus loin (ou sans temps de route connu) : dézoome pour les voir.</p>}
+      {journee && !meteo && sourceTrajets(proches) && <p className="meta src6 src-trajets-v3">{sourceTrajets(proches)} Meilleurs moments : marée calculée sur l'appareil.</p>}
       {typeof dessous === "function" ? dessous(vChoisi ?? (proches.find((v) => v.groupe !== "nonRecommande") ?? proches[0] ?? null)) : dessous}
     </div>
   );

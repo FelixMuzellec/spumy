@@ -117,7 +117,7 @@
         "AC-UX-09"
       ],
       "tests": [
-        "tests/bord-v3.mjs"
+        "tests/sources-v3.mjs"
       ]
     },
     "P12-B05": {

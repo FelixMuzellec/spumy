@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { pickPhoto } from "../../design/ds/ambiance.js";
 import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
-import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger } from "./journee-vue.js";
+import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger, sourceTrajets } from "./journee-vue.js";
 import { Icon } from "./icones.jsx";
 
 // ——— Home ———
@@ -248,6 +248,8 @@ export function Home({ etat, pos, vigilance, posEtat, journee, suite = null, sem
               </section>
             )}
             <p className="meta maj-v3">Liste mise à jour à <span className="num">{majA}</span>, depuis {pos.label}.</p>
+            {/* Source et heure de chaque chiffre des cartes (PF-02, P12-B04) : la météo est dite sous la photo ; ici les temps de route et la marée. */}
+            <p className="meta src6 src-trajets-v3">{sourceTrajets(j) ?? "Temps de route : aucun reçu."} Marée et coefficients : calculés sur l'appareil.</p>
             <p className="meta">Plus de spots : la Carte montre tous ceux à 1 h de route ou moins ; dézoome pour voir plus loin.</p>
           </>
         )}
