@@ -1967,6 +1967,14 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
         entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1 && getComputedStyle(dv).overflow !== "hidden", carte: document.querySelector("article.rc .danger-venir")?.textContent ?? "" };
     });
     if (CAP) await page.screenshot({ path: path.join(CAP, `home-journee-chargee-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
+    // Appareil sans Roboto (polices du Design System non chargées tant que P12-Q3 n'est pas tranchée) : police de repli large (DejaVu Sans, celle de la CI,
+    // où la ligne passait sur quatre lignes et finissait à 518 px pour une barre à 506, 1er janv. 2027) ; la ligne reste entière, au-dessus de la barre.
+    const large = await page.evaluate(async () => { const racine = document.documentElement; racine.style.setProperty("--font-text", '"DejaVu Sans", sans-serif'); await new Promise((r) => setTimeout(r, 400));
+      const dv = document.querySelector(".heroc6 .danger-venir"), r = dv?.getBoundingClientRect(), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight - 60, ill = document.querySelector(".heroc6 .illus6, .heroc6 .rc-illus")?.getBoundingClientRect(), h1 = document.querySelector(".heroc6 h1")?.getBoundingClientRect();
+      const o = { police: document.fonts.check('14px "DejaVu Sans"'), haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1, chevauche: !!ill && !!h1 && ill.bottom > h1.top + 1 };
+      racine.style.removeProperty("--font-text"); await new Promise((r2) => setTimeout(r2, 300)); return o; });
+    t(`P12-Q9, SEC-01 Home 320 × 568, thème ${nomT}, appareil sans Roboto (police de repli large) : ligne regroupée entière, au premier écran, finie 12 px au-dessus de la barre d'onglets, titre sous l'étiquette « Illustration »`,
+      large.police && large.bas != null && large.haut >= 0 && large.bas <= large.nav - 12 && large.entier && !large.chevauche, JSON.stringify(large));
     await aller(page, `spot=${h.id}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const f = await page.$$eval(".fiche-v3 .danger-venir", (l) => l.map((e) => e.textContent));
     const heures = (x) => (Array.isArray(x) ? x : [x]).flatMap((y) => y.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []), hf = heures(f);
     // P12-Q9 tranchée (Félix, 1er janv. 2027, 15 h 50, « Regrouper ») : au-delà de quatre créneaux, sur ce très petit écran, « Non recommandé sur N créneaux,
