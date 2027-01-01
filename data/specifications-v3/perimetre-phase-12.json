@@ -472,7 +472,9 @@
       ],
       "tests": [
         "tests/visual.mjs",
-        "tests/perf-v3.mjs"
+        "tests/perf-v3.mjs",
+        "tests/photos-v3.mjs",
+        "tests/bord-v3.mjs"
       ]
     },
     "P12-J01": {
