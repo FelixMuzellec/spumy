@@ -37,7 +37,7 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
         </div>
         <div className="modes6" role="group" aria-label="Mode">
           <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
-          <a className="modecard6" href={LIEN_OFFSHORE}><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>{OFFSHORE_V3 ? "En bateau" : "En bateau · mode actuel"}</span></a>
+          <a className="modecard6" href={LIEN_OFFSHORE}><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>{OFFSHORE_V3 ? "En bateau · Toutes espèces" : "En bateau · mode actuel"}</span></a>
         </div>
         <div className="place6 home">
           <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? `${pos.label}, ${pos.source === "MANUAL" ? "manuelle" : "automatique"}` : "aucune"} ; modifier`}>
