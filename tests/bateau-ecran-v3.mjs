@@ -329,7 +329,7 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: scheme }), avif = [];
     await ctx.route("**/*", async (route) => { const u = route.request().url(); if (/\.avif/.test(u)) avif.push(u.split("/").pop());
       if (!u.startsWith(origine)) return route.abort(); if (u === `${origine}/bord-v3/app.js`) await new Promise((f) => setTimeout(f, 4000)); return route.continue(); });
-    await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; });
+    await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); await figer(ctx); // heure du passage fixée (CT-96)
     const page = await ctx.newPage(); await page.goto(`${BASE}${ancre}`, { waitUntil: "commit" }); await page.waitForSelector("#app .hdr6", { timeout: 3500 }).catch(() => null);
     const c = await page.evaluate(() => ({ ecran: document.documentElement.dataset.ecran, pret: !!document.querySelector("#app [data-pret]"), offshore: document.querySelector('#app .mode6-l[aria-current="page"]')?.textContent ?? null,
       barre: !!document.querySelector("#app nav.nav, #app .navwrap"), prechargee: [...document.querySelectorAll('link[rel="preload"][as="image"]')].length }));
