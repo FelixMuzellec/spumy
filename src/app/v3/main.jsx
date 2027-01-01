@@ -14,7 +14,7 @@ import { PHOTOS, brandSrc, garderPhotoCoquille } from "./base.jsx";
 import { Champ, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barriere } from "./barriere.jsx";
-import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
+import { Barre, CLE_MODE_APP, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
 import { garderPosition, lirePositionAppareil, lirePositions, nommer as nommerPosition, sansNom } from "./positions.js";
 import * as J from "./journal.js";
@@ -159,6 +159,8 @@ function App() {
     history.replaceState(null, "", `#${nav.page === "spot" ? `spot=${encodeURIComponent(String(nav.arg))}` : nav.page}`);
   }, [nav]);
   useEffect(() => { if (nav.page === "carte") setChoisiEtat(nav.arg); }, [nav]);
+  // Bascule persistante (P12-N01) : le mode de l'écran ouvert est gardé sur l'appareil ; une ouverture sans adresse y revient (nav.jsx).
+  useEffect(() => { try { localStorage.setItem(CLE_MODE_APP, estBateau(nav.page) ? "bateau" : "bord"); } catch { /* stockage fermé : rien de gardé */ } }, [nav.page]);
   const [reseau, setReseau] = useState(0), essai = useRef({ at: 0, reseau: 0 }); // retours du réseau comptés ; dernier essai de lecture de la météo
   useEffect(() => { const on = () => { setEnLigne(true); setReseau((n) => n + 1); }, off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   // L'heure avance toutes les 5 minutes, et tout de suite quand on revient sur l'application (un téléphone suspend les minuteries).

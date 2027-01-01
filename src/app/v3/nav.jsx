@@ -36,6 +36,8 @@ const ANCRES = { synthese: "home", spots: "carte", journal: "journal", leurres: 
  */
 export function lireAdresse(hash) {
   const h = String(hash || "").replace(/^#/, "");
+  // Ouverture sans adresse : le dernier mode ouvert (bascule persistante, P12-N01) ; une adresse donnée l'emporte toujours.
+  if (!h && OFFSHORE_V3) { let m = null; try { m = localStorage.getItem(CLE_MODE_APP); } catch { /* stockage fermé : Home */ } if (m === "bateau") return { page: /** @type {any} */ ("bateau"), arg: null, guide: null }; }
   if (h.startsWith("guide=")) {
     const q = new URLSearchParams(h), g = q.get("guide") ?? "", a = q.get("ancre") ?? "";
     const guide = Object.hasOwn(POLES, g) ? g : null;
@@ -45,7 +47,7 @@ export function lireAdresse(hash) {
   if (h.startsWith("spot=")) return { page: "spot", arg: decodeURIComponent(h.slice(5)), guide: null };
   if (h.startsWith("carte=")) return { page: "carte", arg: decodeURIComponent(h.slice(6)), guide: null };
   if (h === "ajouter") return { page: /** @type {any} */ ("ajouter"), arg: null, guide: null };
-  // Mode BATEAU V3 (P12-D05) : écran construit, relié à l'onglet Offshore seulement quand le verdict est publié (AC-P11-02).
+  // Mode BATEAU V3 (P12-D05) : écran construit, relié à l'onglet Offshore quand le verdict est publié (AC-P11-02, OFFSHORE_V3).
   if (h === "bateau") return { page: /** @type {any} */ ("bateau"), arg: null, guide: null };
   // Météo BATEAU, couches Vent et Mer (P12-D05, MET-02) : ouverte depuis « Sortir aujourd'hui ? », comme dans le prototype validé.
   if (h === "bateau-carte") return { page: /** @type {any} */ ("bateau-carte"), arg: null, guide: null };
@@ -93,6 +95,16 @@ export function Barre({ ordre, page }) {
   );
 }
 
+/**
+ * Bascule Shore / Offshore (P12-N01, T-NAV-02, BAT-08) : l'onglet Offshore mène au mode BATEAU V3 quand son verdict est publié
+ * (`VERDICT_PUBLIE` de src/bateau/v3/parametres.js, recopié ici pour ne pas charger le moteur BATEAU avec Home ; égalité contrôlée par
+ * tests/bateau-v3.mjs), sinon au mode actuel. Le mode actuel reste joignable depuis le BATEAU V3 pour ajouter une marque et noter une sortie.
+ */
+export const OFFSHORE_V3 = true;
+export const LIEN_OFFSHORE = OFFSHORE_V3 ? "#bateau" : "../index.html";
+/** Mode ouvert en dernier (BORD ou BATEAU), gardé sur l'appareil : une ouverture sans adresse y revient (bascule persistante). */
+export const CLE_MODE_APP = "spumy:v3:mode";
+
 /** En-tête des onglets autres que Home : marque et bascule Shore / Offshore (V3-028). Offshore : l'application actuelle, intacte. */
 export function EnTete({ brandSrc, mode = "bord" }) {
   return (
@@ -100,7 +112,7 @@ export function EnTete({ brandSrc, mode = "bord" }) {
       <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
       <nav className="mode6" aria-label="Mode">
         <a className="mode6-l" href="#home" aria-current={mode === "bord" ? "page" : undefined} lang="en">Shore</a>
-        <a className="mode6-l" href="../index.html" aria-current={mode === "bateau" ? "page" : undefined} lang="en">Offshore</a>
+        <a className="mode6-l" href={LIEN_OFFSHORE} aria-current={mode === "bateau" ? "page" : undefined} lang="en">Offshore</a>
       </nav>
     </header>
   );

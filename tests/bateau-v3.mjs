@@ -59,6 +59,9 @@ t("AC-P11-01 : catégorie ou armement inconnus → aucun verdict", S.securite(ca
   const journal = lire("docs/DECISIONS_LOG.md");
   const valide = journal.split("\n").some((l) => /^\| — \| Félix, .*seuils BATEAU/.test(l) && /\| VALIDÉE \|$/.test(l) && /P12-Q1/.test(l));
   t("AC-P11-02 : verdict BATEAU publié seulement après la validation des seuils par Félix (P12-Q1, journal)", P.VERDICT_PUBLIE === false || valide);
+  // P12-N01 : l'onglet Offshore suit la publication du verdict (copie de la valeur dans nav.jsx, pour ne pas charger le moteur avec Home).
+  const nav = lire("src/app/v3/nav.jsx"), copie = /export const OFFSHORE_V3 = (true|false);/.exec(nav)?.[1];
+  t("P12-N01, AC-P11-02 : l'onglet Offshore mène au BATEAU V3 si et seulement si le verdict est publié (OFFSHORE_V3 = VERDICT_PUBLIE)", copie === String(P.VERDICT_PUBLIE) && /LIEN_OFFSHORE = OFFSHORE_V3 \? "#bateau" : "\.\.\/index\.html"/.test(nav), String(copie));
 }
 
 // ——— P12-Q1 (Félix, 31 déc. 2026, 18 h 47) : chaque endroit où la validation s'applique la cite, aucun n'est plus « HYPOTHÈSE » ———

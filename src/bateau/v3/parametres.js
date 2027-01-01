@@ -6,8 +6,11 @@
  * Verdict BATEAU publié à l'écran (AC-P11-02, BAT-04, SEC-05) : faux tant que Félix n'a pas validé l'ensemble des seuils
  * BATEAU restants (question P12-Q1, docs/phases/PHASE-12-PERIMETRE.md). Tant qu'il est faux, l'onglet garde le
  * fonctionnement en ligne. tests/bateau-v3.mjs refuse « true » sans la ligne de validation datée de Félix au journal.
+ * Vrai depuis la phase 12, session 5 (1er janv. 2027) : seuils validés par Félix (31 déc. 2026, 18 h 47, « Je valide les cinq ») et écran
+ * du verdict construit et contrôlé (P12-S06, P12-D05, revue R2) ; l'onglet Offshore mène au mode BATEAU V3 (P12-N01). Rien n'est publié
+ * avant la fusion dans `main`, qui attend l'accord explicite de Félix.
  */
-export const VERDICT_PUBLIE = false;
+export const VERDICT_PUBLIE = true;
 
 /** Bornes basses des forces Beaufort 1 à 12, en m/s : même table que le BORD (src/bord/v3/parametres.js, contrôlé par tests/bateau-v3.mjs). */
 export const BEAUFORT_MS = Object.freeze([0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7]);

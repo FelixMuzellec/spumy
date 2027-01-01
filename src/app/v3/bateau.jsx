@@ -2,7 +2,8 @@
 // src/prototype-v3/home.jsx ; Design System : classes du prototype). Bateau de la sortie (profil enregistré ou saisie), puis verdict,
 // zones classées et espèces. Moteur : src/bateau/v3 (sécurité d'abord, jamais compensée ; deux scores). Tes spots bateau et tes
 // sorties viennent du mode Offshore actuel, lus sans rien y écrire (migration.js). Tant que le verdict n'est pas publié
-// (VERDICT_PUBLIE, AC-P11-02), cet écran n'est relié à aucun bouton : l'onglet Offshore garde le mode actuel.
+// (VERDICT_PUBLIE, AC-P11-02), cet écran n'était relié à aucun bouton ; publié (seuils validés par Félix, 31 déc. 2026), l'onglet
+// Offshore y mène (P12-N01) et le mode actuel reste joignable pour ajouter une marque et noter une sortie (P12-Q8).
 import { useEffect, useMemo, useState } from "react";
 import * as A from "../presentation/index.js";
 import { Disque, Statut } from "./base.jsx";
@@ -160,7 +161,7 @@ export function Bateau({ maintenantMs }) {
         {etatPrevision(meteo.recueMs, maintenant).etat === "ancienne" && <p className="rule6 alerte6 ancienne-v3" role="status"><Icon name="warn" size={16} /> Prévision ancienne (reçue à {A.heure(meteo.recueMs)}) : sécurité « à vérifier ». <button className="btn small" onClick={() => setMeteo(null)}>Actualiser</button></p>}
         <p className="meta">{meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible (${meteo.erreur ?? "aucune zone"}) : sécurité « à vérifier »`} · bateau {r.bateau?.origine === "saisie" ? "saisi pour cette sortie" : "de Profil"}</p>
       </section>
-      {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta">Ajoute tes marques dans le mode Offshore actuel : elles apparaîtront ici.</p></section>}
+      {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta">Ajoute tes marques dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a> : elles apparaîtront ici.</p></section>}
       {r.sures.length + r.aVerifier.length > 0 && <section className="sect" aria-labelledby="h-zones"><div><h2 className="sect-h" id="h-zones">Où aller</h2><p className="sect-sub">Tes marques, classées par la meilleure espèce ouverte</p></div>
         <div className="cards2">{r.sures.map((z, i) => <Zone key={z.id} z={z} rang={i + 1} />)}{r.aVerifier.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.plusLoin.length > 0 && <section className="sect" aria-labelledby="h-loin"><h2 className="sect-h" id="h-loin">Plus loin</h2><div className="cards2">{r.plusLoin.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
@@ -169,7 +170,9 @@ export function Bateau({ maintenantMs }) {
       <section className="sect" aria-labelledby="h-secu"><h2 className="sect-h" id="h-secu">Avant de larguer</h2><div className="card"><ul className="list">{r.rappels.map((x) => <li key={x} className="meta">{x[0].toUpperCase() + x.slice(1)}</li>)}</ul></div>
         <button className="btn" onClick={() => setSortie(null)}>Changer de bateau</button>
         <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure</a>
-        <a className="btn ghost" href="#bateau-carte">Tes marques sur la carte</a></section>
+        <a className="btn ghost" href="#bateau-carte">Tes marques sur la carte</a>
+        {/* Ajouter une marque (B4) et noter une sortie (B5) restent dans le mode actuel jusqu'à la réponse de Félix (P12-Q8) : rien n'est perdu. */}
+        <a className="btn ghost lien-v2-b6" href="../index.html">Ajouter une marque ou noter une sortie (mode Offshore actuel)</a></section>
     </div>
   );
 }

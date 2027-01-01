@@ -57,7 +57,7 @@ export function CarteBateau() {
 
   if (!zones.length) return (
     <div className="screen carte-bateau-v3" data-etat="sans-marque"><h1 className="sect-h">Tes marques</h1>
-      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">Ajoute tes marques dans le mode Offshore actuel : elles apparaîtront ici. Aucune position n'est inventée.</p></section></div>);
+      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">Ajoute tes marques dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a> : elles apparaîtront ici. Aucune position n'est inventée.</p></section></div>);
   const m = carte.current, z = zones.find((x) => x.id === choisi) ?? null, b = z ? bilanZone(z, v2.sorties) : null, q = z && m ? m.latLngToContainerPoint([z.lat, z.lon]) : null;
   return (
     <div className="screen6 carte-v3 carte-bateau-v3" data-etat={enLigne ? "en-ligne" : "hors-ligne"}>
@@ -94,7 +94,7 @@ export function CarteBateau() {
       <section className="sec6 liste-b6" aria-labelledby="h-marques"><h2 id="h-marques" className="sect-h">Tes marques en liste</h2>
         <ul className="list">{zones.map((x) => <li key={x.id} className="lrow"><a href={`#zone=${encodeURIComponent(x.id)}`}><b>{x.nom}</b><br /><span className="meta">{fondDe(x)}{x.profondeurM != null ? ` · ${x.profondeurM} m` : ""}</span></a></li>)}</ul>
         <p className="meta src6">Fond et profondeur : saisis dans Offshore, gardés sur cet appareil.</p>
-        <p className="meta">Ajouter une marque : dans le mode Offshore actuel pour l'instant.</p></section>
+        <a className="btn ghost lien-v2-b6" href="../index.html">Ajouter une marque (mode Offshore actuel)</a></section>
     </div>
   );
 }

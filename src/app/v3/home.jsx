@@ -6,6 +6,7 @@ import * as A from "../presentation/index.js";
 import { Bande, Disque, PHOTOS, Photo, Statut, TAILLES_CARTE, TAILLES_HERO, Vigilance, brandSrc } from "./base.jsx";
 import { dangersAVenir, prochainCreneau, raisonRang, raisonsDanger, sourceTrajets } from "./journee-vue.js";
 import { Icon } from "./icones.jsx";
+import { LIEN_OFFSHORE, OFFSHORE_V3 } from "./nav.jsx";
 
 // ——— Home ———
 
@@ -36,7 +37,7 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
         </div>
         <div className="modes6" role="group" aria-label="Mode">
           <a className="modecard6" aria-current="page" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
-          <a className="modecard6" href="../index.html"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · mode actuel</span></a>
+          <a className="modecard6" href={LIEN_OFFSHORE}><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>{OFFSHORE_V3 ? "En bateau" : "En bateau · mode actuel"}</span></a>
         </div>
         <div className="place6 home">
           <button className="place6-f" onClick={ouvrirPosition} aria-label={`Position de référence : ${pos ? `${pos.label}, ${pos.source === "MANUAL" ? "manuelle" : "automatique"}` : "aucune"} ; modifier`}>
@@ -51,7 +52,7 @@ function HomeTop({ pos, ouvrirPosition, jour, setJour }) {
       <div className={`hbar6${serre ? " on" : ""}`} aria-hidden={!serre} inert={serre ? undefined : ""}>
         <div className="mode6 sm" role="group" aria-label="Mode">
           <a className="mode6-l" aria-current="page" href="#home"><img src={brandSrc("inshore-128.webp")} alt="" width="22" height="22" /><span lang="en" className="mot-mode">Shore</span></a>
-          <a className="mode6-l" href="../index.html"><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en" className="mot-mode">Offshore</span></a>
+          <a className="mode6-l" href={LIEN_OFFSHORE}><img src={brandSrc("offshore-128.webp")} alt="" width="22" height="22" /><span lang="en" className="mot-mode">Offshore</span></a>
         </div>
         <button className="hbar6-place" onClick={ouvrirPosition}><Icon name="pin" size={18} /><span>{pos ? pos.label : "Position"}</span></button>
         <button className="hbar6-day" onClick={() => setJour(suivant)} aria-label={`Jour : ${JOURS_C04.find(([k]) => k === jour)?.[1]} ; passer à ${JOURS_C04.find(([k]) => k === suivant)?.[1]}`}>{JOURS_C04.find(([k]) => k === jour)?.[1]}</button>

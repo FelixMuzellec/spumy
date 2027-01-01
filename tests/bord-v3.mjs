@@ -136,7 +136,7 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   const tx = await texte(page);
   t("T-AFF-11 : sans position, la position est demandée et aucun spot n° 1 n'est montré", /Choisir une position/.test(tx) && !(await page.$("article.rc")));
   t("AC-UX-06 : un seul slogan, en tête de Home, balisé en anglais", (tx.match(/Read the sea\./g) || []).length === 1 && await page.$eval(".slogan6", (e) => e.getAttribute("lang")) === "en");
-  t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU actuel, intact", await page.$eval('a.modecard6[href="../index.html"]', (e) => /Offshore/.test(e.textContent)));
+  t("T-NAV-02, P12-N01 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU V3 (verdict publié)", await page.$eval('a.modecard6[href="#bateau"]', (e) => /Offshore/.test(e.textContent)));
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
 }
@@ -1493,11 +1493,19 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await page.click('[aria-label="Zoomer"]'); await page.waitForTimeout(700); const z = await page.getAttribute(".map6", "data-zoom"), tuilesV = await page.getAttribute(".map6", "data-tuiles");
   const cles = () => page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("bar:")).sort().map((k) => [k, localStorage.getItem(k)])))), c0 = await cles();
   const vu = await page.evaluate(() => /Épave/.test(document.body.innerText));
-  await page.click('a[href="../index.html"]'); await page.waitForLoadState("domcontentloaded"); const la = new URL(page.url()).pathname;
-  await page.goto(`${BASE}#carte`); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
-  t("T-NAV-02 : aller en Offshore puis revenir : position, jour et cadrage gardés", la === "/index.html" && /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV, `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
+  // P12-N01 : Offshore mène au BATEAU V3, dans la même page ; Shore y ramène : position, jour et cadrage gardés, sans recharger.
+  await page.click('.hdr6 a[lang="en"]:has-text("Offshore")'); await page.waitForSelector(".home-bateau-v3, :text('Avec quel bateau ?')", { timeout: 10000 }).catch(() => null);
+  const bat = await page.evaluate(() => ({ adresse: location.hash, courant: document.querySelector('.hdr6 a[lang="en"][aria-current="page"]')?.textContent ?? null, garde: localStorage.getItem("spumy:v3:mode"), v2: document.querySelector('a.lien-v2-b6')?.getAttribute("href") ?? null }));
+  t("P12-N01, T-NAV-02 : Offshore ouvre le BATEAU V3 (marqué « page en cours »), mode gardé sur l'appareil", bat.adresse === "#bateau" && bat.courant === "Offshore" && bat.garde === "bateau", JSON.stringify(bat));
+  await page.click('.hdr6 a[lang="en"]:has-text("Shore")'); await page.waitForSelector("article.rc", { timeout: 20000 }); await aller(page, "carte", 1200); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  t("T-NAV-02, P12-N01 : aller en Offshore puis revenir : position, jour et cadrage gardés, mode BORD gardé", /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV && await page.evaluate(() => localStorage.getItem("spumy:v3:mode")) === "bord", `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
   t("T-NAV-02 : le mode Shore n'affiche ni ne change aucune donnée du mode Offshore", !vu && (await cles()).includes("Épave") && JSON.parse(await cles())["bar:reglages"] === JSON.parse(c0)["bar:reglages"]);
   await page.reload(); await page.waitForSelector(".place6-f"); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite (la position du téléphone est reprise par la règle d'ouverture, P11-POS, jamais lue du stockage)", await page.evaluate(() => JSON.parse(sessionStorage.getItem("spumy:v3:visite") ?? "{}").position ?? null) === null);
+  // Bascule persistante (P12-N01) : une ouverture sans adresse revient au dernier mode ouvert ; une adresse donnée l'emporte.
+  await page.goto(`${BASE}#bateau`); await page.waitForTimeout(600); await page.goto(BASE); await page.waitForTimeout(900); const p1 = await page.evaluate(() => location.hash || document.documentElement.dataset.ecran || "");
+  const p1b = !!(await page.$(".home-bateau-v3")) || /Avec quel bateau \?/.test(await texte(page));
+  await page.goto(`${BASE}#carte`); await page.waitForTimeout(600); await page.goto(BASE); await page.waitForSelector(".place6-f", { timeout: 10000 }).catch(() => null); const p2 = !!(await page.$(".modes6"));
+  t("P12-N01 : ouverture sans adresse : le dernier mode ouvert (BATEAU, puis BORD) ; jamais forcé sur une adresse donnée", p1b && p2, JSON.stringify({ p1, p1b, p2 }));
   await ctx.close();
   const b = await ouvrir({ width: 1280, height: 800 }, { geo: true, hash: "#carte" }); await geolocaliser(b.page); await b.page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await b.page.waitForTimeout(900);
   const lu = () => b.page.evaluate(() => ({ n: Number(document.querySelector(".chip6 b").textContent), p: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied").textContent)?.[1]) })), depart = await lu(); await b.page.click('[aria-label="Dézoomer"]'); await b.page.waitForTimeout(700); const apres = await lu();

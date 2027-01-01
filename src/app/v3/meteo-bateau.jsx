@@ -104,7 +104,7 @@ export function MeteoBateau({ maintenantMs }) {
   if (!g) return (
     <div className="screen meteo-bateau-v3" data-etat="sans-marque">
       <h1 className="sect-h">Météo en mer</h1>
-      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">La mer se lit autour de tes marques : ajoute-les dans le mode Offshore actuel, elles apparaîtront ici. Aucune position n'est inventée.</p></section>
+      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">La mer se lit autour de tes marques : ajoute-les dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a>, elles apparaîtront ici. Aucune position n'est inventée.</p></section>
     </div>);
 
   return (
