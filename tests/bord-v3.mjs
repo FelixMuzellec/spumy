@@ -101,6 +101,19 @@ async function ouvrir(vue, o = {}) {
   return { ctx, page, tiers, erreurs, tuiles, geo, inverses, compte };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
+/**
+ * Sonde d'un écran resté « en calcul » (AC-P13-04, instable en CI les 1er janv. 2027 à d915a3b et 597dd28, jamais reproduit sur la machine de
+ * travail, même processeur ralenti six fois) : dit si les minuteurs de la page tournent encore (horloge simulée arrêtée, ou application en boucle),
+ * combien de changements l'écran subit en 1,5 s réelle, l'heure de la page et les dernières ressources lues. Ne change aucun contrôle.
+ */
+const sonde = async (page) => {
+  const d0 = await page.evaluate(() => { const w = /** @type {any} */ (window); w.__sonde = { minuteur: false, changements: 0 }; setTimeout(() => { w.__sonde.minuteur = true; }, 10);
+    w.__sondeObs?.disconnect(); w.__sondeObs = new MutationObserver((l) => { w.__sonde.changements += l.length; }); w.__sondeObs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); return Date.now(); });
+  await page.waitForTimeout(1500);
+  return page.evaluate((d) => { const w = /** @type {any} */ (window); w.__sondeObs.disconnect(); const r = performance.getEntriesByType("resource");
+    return { ...w.__sonde, heurePage: new Date(Date.now()).toISOString(), avanceMs: Date.now() - d, enLigne: navigator.onLine, occupes: [...document.querySelectorAll("[aria-busy=true]")].map((e) => e.className).slice(0, 4),
+      cartes: document.querySelectorAll("article.rc").length, miseAJour: !!document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), ressources: r.length, dernieres: r.slice(-3).map((x) => x.name.replace(/^.*\//, "").slice(0, 40)) }; }, d0);
+};
 /** Touche les groupes l'un après l'autre (zoom, puis liste au zoom maximal) jusqu'à voir la pastille du spot ; rend le nombre de touchers. */
 const atteindre = async (page, id) => {
   for (let k = 0; k < 10; k++) {
@@ -629,11 +642,11 @@ async function geolocaliser(page) {
   // montrer ses cartes, toutes « à vérifier » (preuve plus forte qu'avant : des spots proposés, aucun vérifié).
   const homePrete = await page.waitForFunction(() => document.querySelectorAll("article.rc").length > 0 && !document.querySelector("[aria-busy=true]") && !document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), null, { timeout: 30000 }).then(() => true, () => false);
   const tx = await texte(page);
-  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », des spots proposés, aucun vérifié", homePrete && /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc")).length > 0 && (await page.$$("article.rc:not(.nv)")).length === 0, `${homePrete ? "" : "Home sans cartes après 30 s ; "}${tx.match(/Hors ligne[^\n]*/)?.[0]}`);
+  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », des spots proposés, aucun vérifié", homePrete && /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc")).length > 0 && (await page.$$("article.rc:not(.nv)")).length === 0, `${homePrete ? "" : `Home sans cartes après 30 s (${JSON.stringify(await sonde(page))}) ; `}${tx.match(/Hors ligne[^\n]*/)?.[0]}`);
   await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, ""));
   const pourquoi = await page.waitForFunction(() => !!document.querySelector(".fiche-v3:not([aria-busy])") && /Pourquoi \?/.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: 30000 }).then(() => true, () => false);
   // Sans « Pourquoi ? » : l'état de la page est écrit, et le contrôle échoue au lieu d'arrêter la suite (CI du 30 déc. 2026, arrêt intermittent).
-  if (!pourquoi) { const etat = await page.evaluate(() => ({ adresse: location.hash, ecran: document.documentElement.dataset.ecran ?? null, fiche: !!document.querySelector(".fiche-v3"), occupee: document.querySelector(".fiche-v3")?.getAttribute("aria-busy") ?? null, texte: (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").slice(0, 400) })); t("AC-P13-04 : hors ligne depuis plus de 12 h, la fiche ouverte montre « Pourquoi ? »", false, JSON.stringify(etat)); }
+  if (!pourquoi) { const etat = await page.evaluate(() => ({ adresse: location.hash, ecran: document.documentElement.dataset.ecran ?? null, fiche: !!document.querySelector(".fiche-v3"), occupee: document.querySelector(".fiche-v3")?.getAttribute("aria-busy") ?? null, texte: (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").slice(0, 400) })); t("AC-P13-04 : hors ligne depuis plus de 12 h, la fiche ouverte montre « Pourquoi ? »", false, JSON.stringify({ ...etat, sonde: await sonde(page) })); }
   else await page.click("text=Pourquoi ?");
   if (pourquoi) t("AC-P13-04, T-MOT-17 : après 12 h sans réseau, la fiche dit « prévision trop ancienne » (à vérifier)", /prévision trop ancienne \(1[3-4] h\)/i.test(await texte(page)), (await texte(page)).match(/Sécurité[^\n]*/)?.[0]);
   await ctx.setOffline(false);
