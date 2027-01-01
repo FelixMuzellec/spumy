@@ -229,7 +229,8 @@
         "T-PERF-06"
       ],
       "tests": [
-        "tests/perf-v3.mjs"
+        "tests/perf-v3.mjs",
+        "tests/bateau-ecran-v3.mjs"
       ]
     },
     "P12-B16": {

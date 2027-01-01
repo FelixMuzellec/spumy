@@ -320,6 +320,25 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   }
 }
 
+// 9. Premier affichage des écrans BATEAU (P12-B15, T-PERF-01, T-PERF-05) : avant l'application, la coquille est celle du mode BATEAU (Offshore
+// marqué, aucune barre d'onglets du BORD) et la photo de Home du BORD n'est ni préchargée ni demandée ; l'adresse « #bateau-meteo » était lue « bateau »,
+// inconnu, donc Home. Application retenue 4 s pour voir la coquille. Deux thèmes, téléphone et ordinateur.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const ko = [];
+  for (const ancre of ["#bateau", "#bateau-meteo", "#bateau-carte", "#zone=b-essai01"]) {
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: vue, colorScheme: scheme }), avif = [];
+    await ctx.route("**/*", async (route) => { const u = route.request().url(); if (/\.avif/.test(u)) avif.push(u.split("/").pop());
+      if (!u.startsWith(origine)) return route.abort(); if (u === `${origine}/bord-v3/app.js`) await new Promise((f) => setTimeout(f, 4000)); return route.continue(); });
+    await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; });
+    const page = await ctx.newPage(); await page.goto(`${BASE}${ancre}`, { waitUntil: "commit" }); await page.waitForSelector("#app .hdr6", { timeout: 3500 }).catch(() => null);
+    const c = await page.evaluate(() => ({ ecran: document.documentElement.dataset.ecran, pret: !!document.querySelector("#app [data-pret]"), offshore: document.querySelector('#app .mode6-l[aria-current="page"]')?.textContent ?? null,
+      barre: !!document.querySelector("#app nav.nav, #app .navwrap"), prechargee: [...document.querySelectorAll('link[rel="preload"][as="image"]')].length }));
+    if (c.pret || c.offshore !== "Offshore" || c.barre || c.prechargee || avif.length || c.ecran !== ancre.slice(1).split("=")[0]) ko.push(`${ancre} : ${JSON.stringify({ ...c, avif })}`);
+    await ctx.close();
+  }
+  t(`P12-B15 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : avant l'application, les quatre écrans BATEAU montrent leur coquille (Offshore, sans barre du BORD) ; photo de Home ni préchargée ni demandée`, ko.length === 0, ko.join(" ; "));
+}
+
 await browser.close(); s.close();
 console.log(`[bateau-ecran-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

@@ -57,8 +57,11 @@ async function passage(hash, o = {}) {
   const page0 = fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"), l = JSON.parse(/data-ecrans='([^']*)'/.exec(page0)?.[1] ?? "{}");
   const premiers = ["app.js", ...[...page0.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1])], lire = (/** @type {string} */ f) => fs.readFileSync(new URL(`../bord-v3/${f}`, import.meta.url), "utf8");
   const regle = "ressac et rochers glissants"; // texte d'une règle de sécurité du moteur (src/bord/v3/securite.js)
-  const avec = premiers.filter((f) => lire(f).includes(regle)), sans = Object.entries(l).filter(([, fs0]) => !fs0.some((f) => /^ecrans\/moteur-/.test(f)) || !fs0.some((f) => lire(f).includes(regle))).map(([e]) => e);
+  const avec = premiers.filter((f) => lire(f).includes(regle)), BAT = new Set(["bateau", "bateau-meteo", "bateau-carte", "zone"]), sans = Object.entries(l).filter(([e]) => !BAT.has(e)).filter(([, fs0]) => !fs0.some((f) => /^ecrans\/moteur-/.test(f)) || !fs0.some((f) => lire(f).includes(regle))).map(([e]) => e);
   t("T-PERF-01 : le calcul des notes n'est pas lu au premier écran de Home, et il est lu d'avance avec chaque autre écran", premiers.length > 3 && avec.length === 0 && sans.length === 0, `premier écran : ${avec.join(", ")} ; écrans sans lui : ${sans.join(", ")}`);
+  // Écrans du mode BATEAU (P12-B15) : le calcul des notes du BORD n'est pas lu d'avance avec eux (ils ne l'attendent pas ; aucun mélange des règles, BAT-08).
+  const batAvec = [...BAT].filter((e) => !l[e] || l[e].some((f) => /^ecrans\/moteur-/.test(f) || lire(f).includes(regle)));
+  t("P12-B15, BAT-08 : les quatre écrans BATEAU ont leurs morceaux lus d'avance, sans le calcul des notes du BORD", batAvec.length === 0, batAvec.join(", "));
 }
 // Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
 // Carte et Météo ouvertes avec la position prise à l'ouverture (P11-POS) : leur fond de carte attend le calcul des spots, pour n'être chargé qu'une fois ;
@@ -122,6 +125,25 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
   const tete = vues.filter((f) => f.startsWith(r.fichier.replace(/-\d+\.\w+$/, "-")));
   t(`CT-109 (${scheme === "light" ? "clair" : "foncé"}, ${vue.width} px) : photo du haut de Home gardée de la coquille, demandée une seule fois, affichée et couvrant son cadre, sans nouvelle sélection quand le fichier reçu suffit`, r.pret && r.meme && r.n === 1 && r.vue && r.couvre && tete.length === 1 && r.mut.length === 0, `${JSON.stringify(r)} ; demandes : ${vues.join(", ")}`);
   await x.ctx.close();
+}
+// P12-B15 : écrans du mode BATEAU (« Sortir aujourd'hui ? », Météo BATEAU, Carte BATEAU, fiche de zone), ouverts à leur adresse, cache vide, marques
+// et sortie d'essai de la V2 posées (BATEAU_ESSAI) : mêmes seuils et même méthode que le BORD, médiane de 3, plus grand affichage à 2,5 s partout
+// (T-PERF-01 ; l'objectif de 4 s que Félix a donné le 28 déc. 2026 vaut pour la Carte et la Météo du BORD avec position, qui attendent le calcul des spots).
+// Premier passage (1er janv. 2027) : l'adresse « #bateau-meteo » était lue « bateau », inconnu, donc Home : photo de Home (167 Ko) et coquille du BORD.
+// Chaque mesure compte seulement si l'écran a reçu ses données (jamais un écran vide ou en panne mesuré à sa place).
+for (const [nom, hash, sel, lcpMax] of /** @type {[string, string, string, number][]} */ ([["BATEAU, Sortir aujourd'hui ?", "#bateau", ".home-bateau-v3", 2500], ["Météo BATEAU", "#bateau-meteo", ".meteo-bateau-v3", 2500],
+  ["Carte BATEAU", "#bateau-carte", ".marque-b6", 2500], ["BATEAU, fiche de zone", "#zone=b-essai01", '.zone-bateau-v3[data-etat="recue"]', 2500]])) {
+  const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash, { bateau: true }); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros, pret: !!(await p.page.$(sel)), tiers: p.tiers.length, etat: p.etat }); await p.ctx.close(); }
+  const v = Object.fromEntries(["fcp", "lcp", "cls", "tbt", "ko"].map((k) => [k, med(r.map((x) => x[k]))]));
+  console.log(`[perf-v3] ${nom} : FCP ${Math.round(v.fcp)} ms, LCP ${Math.round(v.lcp)} ms (${r[0].el}), CLS ${v.cls.toFixed(3)}, blocage ${Math.round(v.tbt)} ms, ${Math.round(v.ko)} Ko`);
+  const photo = /([\w-]+)-\d+\.avif/.exec(/data-photo='([^']*)'/.exec(fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8"))?.[1] ?? "")?.[1] ?? "";
+  t(`T-PERF-05 ${nom} : la photo de Home du BORD n'est pas demandée (P12-B15)`, photo.length > 3 && r.every((x) => !Object.keys(x.gros).some((k) => k.includes(photo))), r.map((x) => Object.keys(x.gros).filter((k) => k.includes(photo)).join(", ")).join(" | "));
+  t(`P12-B15 ${nom} : écran prêt (données reçues) à chaque passage, aucun tiers non simulé`, r.every((x) => x.pret && x.tiers === 0), r.map((x) => `${x.pret ? "prêt" : "pas prêt"}, ${x.tiers} tiers ; ${x.etat}`).join(" | "));
+  t(`T-PERF-01 ${nom} : plus grand affichage (LCP) ≤ ${lcpMax / 1000} s`.replace(".", ","), v.lcp > 0 && v.lcp <= lcpMax, `${Math.round(v.lcp)} ms`);
+  t(`T-PERF-02 ${nom} : premier affichage ≤ 1,5 s`, v.fcp <= 1500, `${Math.round(v.fcp)} ms`);
+  t(`T-PERF-03 ${nom} : décalage de mise en page ≤ 0,1`, v.cls <= 0.1, v.cls.toFixed(3));
+  t(`T-PERF-04 ${nom} : temps de blocage ≤ 200 ms`, v.tbt <= 200, `${Math.round(v.tbt)} ms`);
+  t(`T-PERF-05 ${nom} : ≤ 500 Ko compressés, polices comprises`, v.ko <= 500, `${Math.round(v.ko)} Ko : ${Object.entries(r.reduce((x, y) => (y.ko > x.ko ? y : x)).gros).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k.split("/").pop()} ${n}`).join(", ")}`);
 }
 await browser.close(); s.close();
 console.log(`[perf-v3] ${pass}/${pass + fail}`);

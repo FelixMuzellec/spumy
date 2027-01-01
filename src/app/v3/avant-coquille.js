@@ -3,7 +3,8 @@
 // lecture anticipée du navigateur parcourt parfois).
 (() => {
   const h = document.documentElement, ecran = h.dataset.ecran, app = document.getElementById("app");
-  const t = document.getElementById(ecran === "home" ? "coquille-home" : "coquille-autre");
+  const bateau = ecran === "bateau" || ecran === "bateau-meteo" || ecran === "bateau-carte" || ecran === "zone"; // mode BATEAU : sa propre coquille (P12-B15)
+  const t = document.getElementById(ecran === "home" ? "coquille-home" : bateau ? "coquille-bateau" : "coquille-autre");
   // La feuille de styles est là (elle bloquait ce script) : les fichiers de l'écran demandé et ses données partent maintenant, avec l'application.
   const [morceaux, donnees] = /** @type {string[][]} */ (JSON.parse(h.dataset.morceaux ?? "[[],[]]")); h.removeAttribute("data-morceaux");
   const lien = (/** @type {Record<string, string>} */ a) => { const l = document.createElement("link"); for (const k in a) l.setAttribute(k, a[k]); document.head.append(l); };
@@ -16,7 +17,7 @@
   app.innerHTML = JSON.parse(t.textContent ?? '""'); // écrite par la construction, jamais par une donnée reçue
   const racine = app.firstElementChild;
   if (racine && ecran !== "home") {
-    racine.className = `app page-v3-${ecran}${ecran === "carte" ? " page-carte" : ecran === "meteo" ? " page-carte page-meteo" : ""}`;
+    racine.className = `app page-v3-${ecran}${ecran === "carte" ? " page-carte" : ecran === "meteo" ? " page-carte page-meteo" : ecran === "bateau-meteo" ? " page-carte page-mer" : ecran === "bateau-carte" ? " page-carte" : ""}`;
     racine.querySelector(`.nav a[href="#${ecran}"]`)?.setAttribute("aria-current", "page");
     if (ecran === "spot" || ecran === "comparer" || ecran === "ajouter") racine.querySelector(".navwrap")?.remove();
   }

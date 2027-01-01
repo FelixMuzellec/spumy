@@ -37,7 +37,7 @@ await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant
 // Coquilles du premier affichage, rendues par les mêmes composants que l'application (src/app/v3/coquille.jsx).
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "coquille-"));
 await build({ ...COMMUN, entryPoints: [path.join(root, "src/app/v3/coquille.jsx")], format: "cjs", platform: "node", outfile: path.join(tmp, "coquille.cjs"), loader: { ".json": "json" } });
-const { coquille, coquilleAutre } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre();
+const { coquille, coquilleAutre, coquilleBateau } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre(), BATEAU = coquilleBateau();
 fs.rmSync(tmp, { recursive: true, force: true });
 /** Coquille en texte JSON sans aucun « < » : la lecture anticipée du navigateur, qui peut commencer au milieu d'un bloc, n'y trouve aucune image à demander (CT-52). @param {string} x */
 const enTexte = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
@@ -48,7 +48,8 @@ const PHOTO_TETE = source ? { rel: "preload", as: "image", type: "image/avif", i
 // Morceaux de chaque écran (import différé de main.jsx et ce qu'il importe) : lus en même temps que l'application quand l'adresse l'ouvre.
 // Calcul des notes (moteur.js) : chargé à part de l'application ; lu d'avance avec chaque écran qui l'attend pour s'afficher, jamais sur Home,
 // où il part après la photo d'en-tête (T-PERF-01, phase 11).
-const MODULE_DE = { carte: ["carte", "terrain", "moteur"], meteo: ["meteo", "moteur"], spot: ["fiche-ecran", "moteur"], comparer: ["fiche-ecran", "moteur"], journal: ["journal", "moteur"], profil: ["ecrans", "journal", "ajout-spot", "moteur"], grammage: ["ecrans", "moteur"], ajouter: ["ajout-spot", "moteur"] };
+// Écrans du mode BATEAU (P12-B15) : leurs morceaux partent avec l'application, sans la photo de Home ni le calcul des notes du BORD.
+const MODULE_DE = { carte: ["carte", "terrain", "moteur"], meteo: ["meteo", "moteur"], spot: ["fiche-ecran", "moteur"], comparer: ["fiche-ecran", "moteur"], journal: ["journal", "moteur"], profil: ["ecrans", "journal", "ajout-spot", "moteur"], grammage: ["ecrans", "moteur"], ajouter: ["ajout-spot", "moteur"], bateau: ["bateau"], "bateau-meteo": ["meteo-bateau"], "bateau-carte": ["carte-bateau"], zone: ["carte-bateau"] };
 const sorties = Object.entries(meta.outputs), enRelatif = (k) => path.relative(OUT, path.resolve(root, k)).split(path.sep).join("/");
 const avecImports = (k, vus = new Set()) => { if (!vus.has(k)) { vus.add(k); for (const i of meta.outputs[k].imports) if (i.kind === "import-statement") avecImports(i.path, vus); } return vus; };
 const MORCEAUX = Object.fromEntries(Object.entries(MODULE_DE).map(([ecran, mods]) => [ecran, [...new Set(mods.flatMap((m) => { const o = sorties.find(([, v]) => v.entryPoint === `src/app/v3/${m}.jsx` || v.entryPoint === `src/app/v3/${m}.js`); if (!o) throw new Error(`écran sans morceau : ${m}`); return [...avecImports(o[0])]; }))].map(enRelatif).filter((f) => f !== "app.js" && !PREMIERS.includes(f))]));
@@ -121,6 +122,7 @@ ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low"
 <div id="app"></div>
 <script type="application/json" id="coquille-home">${enTexte(COQUILLE)}</script>
 <script type="application/json" id="coquille-autre">${enTexte(AUTRE)}</script>
+<script type="application/json" id="coquille-bateau">${enTexte(BATEAU)}</script>
 <script src="avant-coquille.js"></script>
 <script type="module" src="app.js" fetchpriority="low"></script>
 </body>

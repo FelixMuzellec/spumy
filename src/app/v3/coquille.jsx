@@ -19,3 +19,9 @@ export const coquilleAutre = () => renderToStaticMarkup(
     <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
     <Barre ordre={[...ONGLETS]} page={/** @type {any} */ ("")} />
   </div>);
+/** Écrans du mode BATEAU (P12-B15) : la marque et la bascule sur Offshore, sans barre d'onglets du BORD ni photo de Home, comme l'application les montre. */
+export const coquilleBateau = () => renderToStaticMarkup(
+  <div className="app">
+    <EnTete brandSrc={brandSrc} mode="bateau" />
+    <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
+  </div>);
