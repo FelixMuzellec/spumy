@@ -80,6 +80,8 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   t("AC-P11-02, P12-N01, P12-L01 : écran BATEAU : haut de Home du prototype (HomeBateau) : Offshore choisi, avec le logo OFFSHORE ; Shore ramène au BORD, avec le logo INSHORE", modes.length === 2
     && modes.some((m) => m.mode === "Offshore" && m.href === "#bateau" && m.courant === "page" && m.logo === "offshore-256.webp") && modes.some((m) => m.mode === "Shore" && m.href === "#home" && m.courant === null && m.logo === "inshore-256.webp")
     && (await page.$$(".slogan6")).length === 1 && !!(await page.$('.hbrand6 img[src$="spumy-symbole-256.webp"]')), JSON.stringify(modes));
+  const rendus = await page.evaluate(() => [...document.querySelectorAll(".modes6 .modecard6 img, .hbrand6 img")].map((i) => ({ f: (i.currentSrc || i.src).replace(/^.*\//, ""), l: Math.round(i.getBoundingClientRect().width), n: Math.max(i.srcset ? 0 : i.naturalWidth, ...(i.srcset.match(/ (\d+)w/g) ?? []).map((x) => Number(x.trim().slice(0, -1)))) }))); // n : plus grand fichier proposé (srcset), sinon largeur du fichier
+  t("P12-L01 (revue R4) : Home Offshore : logos rendus : modes à 36 px au moins, BRAND à 40 px au moins, fichiers au moins deux fois plus grands", rendus.length === 3 && rendus.every((r) => r.l >= (/^spumy/.test(r.f) ? 40 : 36) && r.n >= 2 * r.l), JSON.stringify(rendus));
   await saisir(page, { categorie: "C", armement: "" });
   t("T-BAT-08 : saisie incomplète (sans armement) → aucun verdict possible", await page.isDisabled("text=Voir si je peux sortir"));
   await saisir(page, { enregistrer: true });

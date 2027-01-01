@@ -37,7 +37,7 @@ await build({ ...COMMUN, entryPoints: { avant: path.join(root, "src/app/v3/avant
 // Coquilles du premier affichage, rendues par les mêmes composants que l'application (src/app/v3/coquille.jsx).
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "coquille-"));
 await build({ ...COMMUN, entryPoints: [path.join(root, "src/app/v3/coquille.jsx")], format: "cjs", platform: "node", outfile: path.join(tmp, "coquille.cjs"), loader: { ".json": "json" } });
-const { coquille, coquilleAutre, coquilleBateau, coquilleOffshore } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre(), BATEAU = coquilleBateau(), OFFSHORE = coquilleOffshore();
+const { coquille, coquilleAutre, coquilleBateau, coquilleOffshore, OFFSHORE_V3 } = createRequire(import.meta.url)(path.join(tmp, "coquille.cjs")), COQUILLE = coquille(), AUTRE = coquilleAutre(), BATEAU = coquilleBateau(), OFFSHORE = coquilleOffshore();
 fs.rmSync(tmp, { recursive: true, force: true });
 /** Coquille en texte JSON sans aucun « < » : la lecture anticipée du navigateur, qui peut commencer au milieu d'un bloc, n'y trouve aucune image à demander (CT-52). @param {string} x */
 const enTexte = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
@@ -112,7 +112,7 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/v3/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/brand/v3/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="avant.js" data-ecrans='${JSON.stringify(MORCEAUX)}' data-photo='${JSON.stringify(PHOTO_TETE)}'></script>
+<script src="avant.js" data-ecrans='${JSON.stringify(MORCEAUX)}' data-photo='${JSON.stringify(PHOTO_TETE)}'${OFFSHORE_V3 ? " data-offshore" : ""}></script>
 <link rel="stylesheet" href="app.css">
 <link rel="modulepreload" href="app.js" fetchpriority="low">
 ${PREMIERS.map((f) => `<link rel="modulepreload" href="${f}" fetchpriority="low">`).join("\n")}

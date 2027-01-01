@@ -139,6 +139,10 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU V3 (verdict publié, P12-N01)", await page.$eval('a.modecard6[href="#bateau"]', (e) => /Offshore/.test(e.textContent) && /En bateau · Toutes espèces/.test(e.textContent))); // libellé du prototype validé (MODES, src/prototype-v3/home.jsx)
   t("P12-L01 : Home BORD : Shore choisi avec le logo INSHORE, Offshore avec le logo OFFSHORE ; marque BRAND en tête (matrice des usages, BRAND-MANIFEST § 6)", JSON.stringify(await page.$$eval(".modes6 a.modecard6", (l) => l.map((a) => [a.querySelector("b")?.textContent, a.getAttribute("aria-current"), a.querySelector("img")?.getAttribute("src")?.replace(/^.*\//, "")])))
     === JSON.stringify([["Shore", "page", "inshore-256.webp"], ["Offshore", null, "offshore-256.webp"]]) && !!(await page.$('.hbrand6 img[src$="spumy-symbole-256.webp"]')));
+  // Revue R4 : tailles rendues (pas seulement les attributs) : logos de mode des cartes à 36 px au moins (maquettes de Félix, V3-028 ; matrice mise à jour),
+  // médaillon BRAND à 40 px au moins (BRAND-MANIFEST § 6) ; chaque fichier au moins deux fois plus grand que son rendu.
+  const rendus = await page.evaluate(() => [...document.querySelectorAll(".modes6 .modecard6 img, .hbrand6 img")].map((i) => ({ f: (i.currentSrc || i.src).replace(/^.*\//, ""), l: Math.round(i.getBoundingClientRect().width), n: Math.max(i.srcset ? 0 : i.naturalWidth, ...(i.srcset.match(/ (\d+)w/g) ?? []).map((x) => Number(x.trim().slice(0, -1)))) }))); // n : plus grand fichier proposé (srcset), sinon largeur du fichier
+  t("P12-L01 (revue R4) : logos rendus : modes à 36 px au moins, BRAND à 40 px au moins, fichiers au moins deux fois plus grands", rendus.length === 3 && rendus.every((r) => r.l >= (/^spumy/.test(r.f) ? 40 : 36) && r.n >= 2 * r.l), JSON.stringify(rendus));
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
 }

@@ -63,6 +63,9 @@ t("AC-P11-01 : catégorie ou armement inconnus → aucun verdict", S.securite(ca
   const nav = lire("src/app/v3/nav.jsx"), copie = /export const OFFSHORE_V3 = (true|false);/.exec(nav)?.[1];
   const cle = /export const CLE_MODE_APP = "([^"]+)";/.exec(nav)?.[1];
   t("P12-N01 : la page lit la même clé du dernier mode que l'application (avant.js, avant le premier affichage) ; #bateau a sa coquille (haut de Home en mode Offshore)", !!cle && lire("src/app/v3/avant.js").includes(`localStorage.getItem("${cle}")`) && /ecran === "bateau" \? "coquille-offshore"/.test(lire("src/app/v3/avant-coquille.js")) && lire("scripts/build-bord-v3.mjs").includes('id="coquille-offshore"'), String(cle));
+  // Revue R4 : avant.js suit la même règle que lireAdresse : BATEAU rouvert seulement si OFFSHORE_V3 (attribut posé par la construction).
+  t("P12-N01 (revue R4) : avant le premier affichage, le BATEAU n'est rouvert que si l'onglet Offshore y mène (data-offshore ⇔ OFFSHORE_V3)", /hasAttribute\("data-offshore"\) \? localStorage\.getItem/.test(lire("src/app/v3/avant.js")) && /\$\{OFFSHORE_V3 \? " data-offshore" : ""\}/.test(lire("scripts/build-bord-v3.mjs")) && /export \{ OFFSHORE_V3 \} from "\.\/nav\.jsx"/.test(lire("src/app/v3/coquille.jsx"))
+    && (copie === "true") === / data-offshore>/.test(fs.existsSync(path.join(root, "bord-v3/index.html")) ? lire("bord-v3/index.html") : ""));
   t("P12-N01, AC-P11-02 : l'onglet Offshore mène au BATEAU V3 si et seulement si le verdict est publié (OFFSHORE_V3 = VERDICT_PUBLIE)", copie === String(P.VERDICT_PUBLIE) && /LIEN_OFFSHORE = OFFSHORE_V3 \? "#bateau" : "\.\.\/index\.html"/.test(nav), String(copie));
 }
 

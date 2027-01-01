@@ -19,7 +19,8 @@
   // Écran demandé : sa coquille (avant-coquille.js), ses morceaux et ses données partent avec l'application, pas après elle.
   const listes = /** @type {Record<string, string[]>} */ (JSON.parse(document.currentScript?.getAttribute("data-ecrans") ?? "{}")), m = /^#([a-z]+(?:-[a-z]+)*)(?:=([\w-]+))?/.exec(h); // « bateau-meteo », « bateau-carte » : écrans à part (P12-B15)
   // Ouverture sans adresse, dernier mode ouvert BATEAU (P12-N01 ; clé CLE_MODE_APP de nav.jsx, égalité contrôlée) : la coquille et les fichiers du BATEAU.
-  let dernier = null; try { dernier = !h || h === "#" ? localStorage.getItem("spumy:v3:mode-app") : null; } catch { /* Home */ }
+  // Seulement si l'onglet Offshore mène au BATEAU V3 (data-offshore, posé par la construction d'après OFFSHORE_V3 ; revue R4), comme lireAdresse.
+  let dernier = null; try { dernier = (!h || h === "#") && document.currentScript?.hasAttribute("data-offshore") ? localStorage.getItem("spumy:v3:mode-app") : null; } catch { /* Home */ }
   const ecran = m && m[1] !== "home" && (m[1] in listes) ? m[1] : dernier === "bateau" && "bateau" in listes ? "bateau" : "home", lien = (/** @type {Record<string, string>} */ a) => { const l = document.createElement("link"); for (const k in a) l.setAttribute(k, a[k]); document.head.append(l); };
   document.documentElement.setAttribute("data-ecran", ecran);
   // Les fichiers de l'écran sont demandés par avant-coquille.js, une fois la feuille de styles reçue : avant, ils retardaient le premier affichage (T-PERF-02).

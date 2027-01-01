@@ -6,6 +6,7 @@ import { etatPosition } from "../../core/position/position.js";
 import { brandSrc } from "./base.jsx";
 import { Home } from "./home.jsx";
 import { Barre, EnTete, HautOffshore, ONGLETS } from "./nav.jsx";
+export { OFFSHORE_V3 } from "./nav.jsx"; // lu par la construction : avant.js ne rouvre le BATEAU que si l'onglet Offshore y mène (revue R4)
 
 const rien = () => {};
 export const coquille = () => renderToStaticMarkup(
