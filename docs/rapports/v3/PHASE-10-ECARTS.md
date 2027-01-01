@@ -2,9 +2,9 @@
 
 Généré par `node scripts/ecarts.mjs --phase 10` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-10.json`, `data/specifications-v3/ecarts-ecrans-phase-10.json`.
 
-**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 179 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 183 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2027-01-01 01:41 UTC sur l'arbre `aa4b2b49c8738825` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2027-01-01 08:12 UTC sur l'arbre `0390668b6c450e14` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -18,7 +18,7 @@ Résultats des suites : exécutées le 2027-01-01 01:41 UTC sur l'arbre `aa4b2b4
 | … acceptées avec tests présents, lancés et verts | 76 |
 | Critères T- et AC- | 195 |
 | … nommés par aucun contrôle réussi | 10 |
-| … présents et verts | 179 |
+| … présents et verts | 183 |
 | … hors BORD (à présenter à Félix) | 27 |
 | Écarts d'écran ouverts | 0 |
 
@@ -123,8 +123,8 @@ Résultats des suites : exécutées le 2027-01-01 01:41 UTC sur l'arbre `aa4b2b4
 | AC-P1-08 | AC | **Éléments de base d'abord (PT9-14, version de Félix, 4 déc. 2026, 19 h 00)** : tant que la position ou le mode (BORD ou BATEAU) ne sont pas connus, Home les demande (service commun de position, 06 § 4 : appareil, dont l | POS-07 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-P2-01 | AC | Les 9 états du tableau UX-V3 § 5 sont rendus, chacun avec quoi, pourquoi, que faire (POS-07) | POS-01, POS-03, POS-05, POS-07 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-P2-02 | AC | Changer de position recalcule liste, carte, temps de route et recommandations, avec l'heure de mise à jour (POS-06) | POS-06 | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| AC-P2-03 | AC | Aucune position par l'adresse IP, aucune région par défaut (V3-010, PRV-03) | PRV-03 | BORD | `tests/position-v3.mjs` (rouge (code 1))<br>`tests/recette-v3.mjs` (verte) | présent, non vert |
-| AC-P2-04 | AC | Un refus de permission laisse la saisie manuelle disponible au même écran (POS-02) | POS-02 | BORD | `tests/position-v3.mjs` (rouge (code 1))<br>`tests/recette-v3.mjs` (verte) | présent, non vert |
+| AC-P2-03 | AC | Aucune position par l'adresse IP, aucune région par défaut (V3-010, PRV-03) | PRV-03 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
+| AC-P2-04 | AC | Un refus de permission laisse la saisie manuelle disponible au même écran (POS-02) | POS-02 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-P3-01 | AC | La sécurité et ses raisons sont au premier écran de la fiche, jamais repliées si elles changent la décision (SEC-04) | SEC-01, SEC-04, SPOT-02 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte) | vert |
 | AC-P3-02 | AC | Chaque valeur des indicateurs du jour porte sa source et son heure (PF-02) | DAT-01 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
 | AC-P3-03 | AC | La réglementation porte zone, espèce, taille, période, quota, source et date de vérification ; à défaut, « réglementation locale non lue » et l'état de sécurité qui en découle (SPOT-04, D6-15) | SPOT-04 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/presentation-v3.mjs` (verte) | vert |
@@ -168,7 +168,7 @@ Résultats des suites : exécutées le 2027-01-01 01:41 UTC sur l'arbre `aa4b2b4
 | AC-P13-02 | AC | Marée et lumière calculées sur place ; temps de route « estimation » ; carte et météo disent qu'elles ont besoin du réseau | MAP-05 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-P13-03 | AC | Une sortie notée hors ligne est enregistrée sur l'appareil et marquée « à sauvegarder » | OFF-02 | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | AC-P13-04 | AC | **Hors ligne signalé en permanence (PT9-14)** : un signal visible sur chaque écran tant que l'appareil est hors ligne, avec l'heure des dernières données ; au-delà de 12 h, la sécurité passe « à vérifier » (PT9-01) (test | OFF-03 | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) | POS-02 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/position-v3.mjs` (rouge (code 1))<br>`tests/recette-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | présent, non vert |
+| AC-P14-01 | AC | Demande d'autorisation du système une seule fois ; refus sans insistance (UX-V3 § 5) | POS-02 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/position-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | AC-P14-02 | AC | Sans position : phrase d'aide, aucune recommandation, aucune position inventée | POS-02 | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/recette-v3.mjs` (verte) | vert |
 | AC-UX-01 | AC | Test d'utilisabilité T1 à T8 (REVUES § 9) sur l'application intégrée, avec Félix et des proches volontaires ; réussite attendue écrite pour chaque tâche ; T7 obligatoire (fixture 53 / 69) ; **nombre de personnes (PT9-17, | UX-04 | HUMAIN | absent | reporté par Félix |
 | AC-UX-02 | AC | WCAG 2.2 AA mesuré (axe) dans les deux thèmes, à 320, 375, 390 px et sur bureau (UX-06) \| tests automatiques | MAP-07, UX-02, UX-06 | BORD | `tests/acces-v3.mjs` (verte)<br>`tests/bord-v3.mjs` (verte) | vert |
@@ -276,7 +276,7 @@ Résultats des suites : exécutées le 2027-01-01 01:41 UTC sur l'arbre `aa4b2b4
 | T-MOT-18 | U | présence : novembre 0,85 (roche et plage) ; eau 8,9 °C → 0,3, 9,0 °C → 0,5, 9,5 °C → 0,75 ; 19,1 °C et 23 °C → 1 ; jamais nulle ; les autres mois et paliers égaux aux tables V2 | REC-08 | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-MOT-19 | U | Confiance : chaque déclencheur de la table de 02 (AP-08) plafonne sa dimension à sa valeur ; deux déclencheurs sur une dimension → la plus basse ; la dimension limitante et la deuxième sont rendues ; invariance : aucun d | REC-03 | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-MOT-20 | C | épreuve V-10 : les trois répartitions (30/25, 35/20, 25/30) rejouées sur les journées archivées, résultat écrit (même premier spot, rang) ; cas d'épreuve : juillet, 13 h, plein soleil, poste roche → lumière 3 sur 15 et n | REC-08 | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
-| T-MOT-21 | U | concordance : le niveau de preuve des entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` est celui de `FACTEURS-ET-POIDS.md` ; `filtre-vent` porte les seuils V | MET-05 | BORD | `tests/specifications-v3.mjs` (verte) | vert |
+| T-MOT-21 | U | concordance : le niveau de preuve des entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` est celui de `FACTEURS-ET-POIDS.md` ; `filtre-vent` porte les seuils V | MET-05 | BORD | `tests/specifications-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-NAV-01 | E | barre : 4 onglets visibles, glisser fait apparaître les autres, onglet actif toujours visible, ordre réglé dans Profil gardé | UX-05, UX-08 | BORD | `tests/acces-v3.mjs` (verte) | vert |
 | T-NAV-02 | E | bascule BORD / BATEAU : position, date et cadrage gardés ; aucune donnée ni règle d'un mode dans l'autre | BAT-08 | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-NAV-03 | E | anciennes adresses `<guide>.html#…` : chacune mène à l'écran V3 attendu, sans erreur ni perte de contexte (7 adresses, OPS-04) |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
@@ -289,13 +289,13 @@ Résultats des suites : exécutées le 2027-01-01 01:41 UTC sur l'arbre `aa4b2b4
 | T-PERF-05 | P | transfert du premier écran ≤ 500 Ko compressés, polices comprises (CR-14) ; tuiles du fond de carte comptées à part, ≤ 16 tuiles et ≤ 800 Ko (PT9-20 ; relevé de 400 à 800 par Félix, 17 déc. 2026, 17 h 29) au premier affi | QA-01 | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/perf-v3.mjs` (verte) | vert |
 | T-PERF-06 | P | photo d'en-tête : taille servie choisie par `srcset` selon l'écran (au moins 2 fois la largeur affichée), dimensions écrites, priorité haute pour l'image principale seule | QA-01 | BORD | `tests/perf-v3.mjs` (verte) | vert |
 | T-PERF-07 | V | images : `srcset` 720, 1 200 et 1 600, AVIF avec repli ; définition servie ≥ 2 fois la largeur affichée ; comparaison d'images à la référence 1 600 px sans perte perceptible (écart mesuré sous le seuil écrit dans le test | QA-01 | BORD | `tests/bord-v3.mjs` (verte) | vert |
-| T-POS-01 | E | les 9 états de position, avec quoi, pourquoi, que faire | POS-01, POS-02, POS-03, POS-05, POS-06, POS-07 | BORD | `tests/position-v3.mjs` (rouge (code 1))<br>`tests/services-v3.mjs` (verte) | présent, non vert |
-| T-POS-02 | U | aucune requête vers un service de localisation par IP (liste des hôtes appelés) | PRV-03 | BORD | `tests/services-v3.mjs` (verte) | vert |
-| T-POS-03 | U | clé de cache = position arrondie à 100 m ; position précise jamais stockée | POS-04, PRV-01 | BORD | `tests/position-v3.mjs` (rouge (code 1))<br>`tests/services-v3.mjs` (verte) | présent, non vert |
-| T-PRO-01 | E | Profil : pêcheur, ordre des onglets, photo de fond, thème, mode terrain gardés après rechargement | PRO-01, PRO-03 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/specifications-v3.mjs` (verte) | vert |
+| T-POS-01 | E | les 9 états de position, avec quoi, pourquoi, que faire | POS-01, POS-02, POS-03, POS-05, POS-06, POS-07 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
+| T-POS-02 | U | aucune requête vers un service de localisation par IP (liste des hôtes appelés) | PRV-03 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
+| T-POS-03 | U | clé de cache = position arrondie à 100 m ; position précise jamais stockée | POS-04, PRV-01 | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
+| T-PRO-01 | E | Profil : pêcheur, ordre des onglets, photo de fond, thème, mode terrain gardés après rechargement | PRO-01, PRO-03 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/specifications-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-RTE-01 | C | marge de 3 km tranchée par l'itinéraire ; 60 gardé, 61 exclu | RTE-01 | BORD | `tests/services-v3.mjs` (verte) | vert |
 | T-RTE-02 | C | service en panne : « ~N min, estimation », jamais « vérifié » | RTE-02 | BORD | `tests/services-v3.mjs` (verte) | vert |
-| T-RTE-03 | U | aucun appel IGN en BATEAU | RTE-03, BAT-07 | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/position-v3.mjs` (rouge (code 1))<br>`tests/services-v3.mjs` (verte) | présent, non vert |
+| T-RTE-03 | U | aucun appel IGN en BATEAU | RTE-03, BAT-07 | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | T-RTE-04 | C | fiche sans point d'accès : temps calculé jusqu'à la position du poste, écrit « jusqu'au poste » sur la carte de Home, la bulle et la fiche ; fiche avec point d'accès : temps jusqu'à l'accès, sans cette mention | RTE-04 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | T-SEC-01 | C | signe « ! » : présent avec son mot quand « Non recommandé » ou « À vérifier » vient du vent, de la houle ou de la marée ; absent quand seule une donnée manque ; jamais seul ni couleur seule | SEC-02 | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/journee-v3.mjs` (verte)<br>`tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-SEC-02 | C | vigilance Météo-France, une fois le relais en place et si D6-20 (a) est retenue : orange ou rouge → DANGER, jaune → CAUTION ; avant le relais, rappel toujours affiché, jamais « aucune vigilance » | SEC-03 | BORD | `tests/moteur-bord-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |

@@ -2,9 +2,9 @@
 
 Généré par `node scripts/ecarts.mjs --phase 11` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-11.json`, `data/specifications-v3/ecarts-ecrans-phase-11.json`.
 
-**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 185 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 183 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
 
-Résultats des suites : exécutées le 2027-01-01 02:36 UTC sur l'arbre `22d2c84b2c3034f4` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
+Résultats des suites : exécutées le 2027-01-01 09:07 UTC sur l'arbre `0390668b6c450e14` (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
 ## Synthèse
 
@@ -15,7 +15,7 @@ Résultats des suites : exécutées le 2027-01-01 02:36 UTC sur l'arbre `22d2c84
 | … acceptées avec tests présents, lancés et verts | 1 |
 | Critères T- et AC- | 195 |
 | … nommés par aucun contrôle réussi | 10 |
-| … présents et verts | 185 |
+| … présents et verts | 183 |
 | … hors BORD (à présenter à Félix) | 27 |
 | Écarts d'écran ouverts | 0 |
 
@@ -192,7 +192,7 @@ Résultats des suites : exécutées le 2027-01-01 02:36 UTC sur l'arbre `22d2c84
 | T-MOT-18 | U | présence : novembre 0,85 (roche et plage) ; eau 8,9 °C → 0,3, 9,0 °C → 0,5, 9,5 °C → 0,75 ; 19,1 °C et 23 °C → 1 ; jamais nulle ; les autres mois et paliers égaux aux tables V2 |  | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-MOT-19 | U | Confiance : chaque déclencheur de la table de 02 (AP-08) plafonne sa dimension à sa valeur ; deux déclencheurs sur une dimension → la plus basse ; la dimension limitante et la deuxième sont rendues ; invariance : aucun d |  | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
 | T-MOT-20 | C | épreuve V-10 : les trois répartitions (30/25, 35/20, 25/30) rejouées sur les journées archivées, résultat écrit (même premier spot, rang) ; cas d'épreuve : juillet, 13 h, plein soleil, poste roche → lumière 3 sur 15 et n |  | BORD | `tests/moteur-bord-v3.mjs` (verte) | vert |
-| T-MOT-21 | U | concordance : le niveau de preuve des entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` est celui de `FACTEURS-ET-POIDS.md` ; `filtre-vent` porte les seuils V |  | BORD | `tests/specifications-v3.mjs` (verte) | vert |
+| T-MOT-21 | U | concordance : le niveau de preuve des entrées `maree-flot`, `lumiere-basse`, `courant-coefficient` et `filtre-vent` de `data/knowledge/bar-bord.json` est celui de `FACTEURS-ET-POIDS.md` ; `filtre-vent` porte les seuils V |  | BORD | `tests/specifications-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-NAV-01 | E | barre : 4 onglets visibles, glisser fait apparaître les autres, onglet actif toujours visible, ordre réglé dans Profil gardé |  | BORD | `tests/acces-v3.mjs` (verte) | vert |
 | T-NAV-02 | E | bascule BORD / BATEAU : position, date et cadrage gardés ; aucune donnée ni règle d'un mode dans l'autre |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
 | T-NAV-03 | E | anciennes adresses `<guide>.html#…` : chacune mène à l'écran V3 attendu, sans erreur ni perte de contexte (7 adresses, OPS-04) |  | BORD | `tests/bord-v3.mjs` (verte) | vert |
@@ -208,7 +208,7 @@ Résultats des suites : exécutées le 2027-01-01 02:36 UTC sur l'arbre `22d2c84
 | T-POS-01 | E | les 9 états de position, avec quoi, pourquoi, que faire |  | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | T-POS-02 | U | aucune requête vers un service de localisation par IP (liste des hôtes appelés) |  | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
 | T-POS-03 | U | clé de cache = position arrondie à 100 m ; position précise jamais stockée |  | BORD | `tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
-| T-PRO-01 | E | Profil : pêcheur, ordre des onglets, photo de fond, thème, mode terrain gardés après rechargement |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/specifications-v3.mjs` (verte) | vert |
+| T-PRO-01 | E | Profil : pêcheur, ordre des onglets, photo de fond, thème, mode terrain gardés après rechargement |  | BORD | `tests/bord-v3.mjs` (verte)<br>`tests/specifications-v3.mjs` (rouge (code 1)) | présent, non vert |
 | T-RTE-01 | C | marge de 3 km tranchée par l'itinéraire ; 60 gardé, 61 exclu |  | BORD | `tests/services-v3.mjs` (verte) | vert |
 | T-RTE-02 | C | service en panne : « ~N min, estimation », jamais « vérifié » |  | BORD | `tests/services-v3.mjs` (verte) | vert |
 | T-RTE-03 | U | aucun appel IGN en BATEAU |  | BORD | `tests/bateau-ecran-v3.mjs` (verte)<br>`tests/position-v3.mjs` (verte)<br>`tests/services-v3.mjs` (verte) | vert |
