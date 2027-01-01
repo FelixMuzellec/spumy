@@ -1566,6 +1566,11 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   }
   for (const [nom, vue, verifie, scheme] of /** @type {any} */ ([["390 × 844, spots vérifiés", { width: 390, height: 844 }, true, "light"], ["320 × 568, aucun vérifié, foncé", PETIT, false, "dark"]])) {
     const { ctx, page } = await ouvrir(vue, { geo: true, scheme, ...(verifie ? { fiches: toutes } : {}) }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+    // P12-J01 (revue R6) : pastille d'une Favorabilité chiffrée rendue au fond de son palier (--tier-N), nommée ; cas « nombre » vu à l'écran.
+    const pas = await page.evaluate(() => { const sonde = (v) => { const e = document.createElement("span"); e.style.background = v; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
+      return { tiers: [0, 1, 2, 3, 4, 5].map((k) => sonde(`var(--tier-${k})`)), l: [...document.querySelectorAll("article.rc .disc")].map((d) => ({ t: d.textContent ?? "", fond: getComputedStyle(d).backgroundColor, aria: d.getAttribute("aria-label") ?? "" })) }; });
+    const num = pas.l.filter((x) => /^\d+$/.test(x.t)), { favorabilite } = await import("../src/app/presentation/index.js");
+    if (verifie) t(`P12-J01, MAP-02 ${nom} : pastilles chiffrées de Home au fond de leur palier, Favorabilité nommée`, num.length > 0 && num.every((x) => x.fond === pas.tiers[favorabilite({ niveau: "nombre", valeur: Number(x.t) }).palier.id] && /^Favorabilité : /.test(x.aria)), JSON.stringify(pas.l.slice(0, 4)));
     await page.click(".days6 >> text=7 jours"); await page.waitForSelector(".semaine-v3 .jour-v3 a", { timeout: 20000 }); await page.waitForTimeout(300);
     const s = await page.evaluate(() => ({ un: document.querySelector(".un6 .badge")?.textContent ?? "", jours: [...document.querySelectorAll(".jour-v3")].filter((e) => e.querySelector("a")).map((e) => e.querySelector(".badge")?.textContent ?? ""), noms: [...document.querySelectorAll(".jour-t > b")].map((e) => [e.textContent, getComputedStyle(e).textTransform]), large: document.documentElement.scrollWidth <= innerWidth }));
     const bon = verifie ? /^(Prudence|Aucune alerte connue)/ : /^À vérifier/;

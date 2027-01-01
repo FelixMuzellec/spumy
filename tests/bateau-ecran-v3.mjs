@@ -311,10 +311,10 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     const disques = await page.evaluate(() => { const sonde = (v) => { const e = document.createElement("span"); e.style.background = v; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
       const tiers = Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [k, sonde(`var(--tier-${k})`)])), neutre = sonde("var(--surface-sunken)");
       return { tiers, neutre, l: [...document.querySelectorAll("article[data-zone] [data-espece]")].map((e) => { const d = e.querySelector(".disc"); return { texte: d?.textContent ?? "", fond: d ? getComputedStyle(d).backgroundColor : "", aria: d?.getAttribute("aria-label") ?? "",
-        confiance: [...e.querySelectorAll("span")].filter((x) => /Confiance|\/100 —/.test(x.textContent ?? "")).map((x) => getComputedStyle(x).backgroundColor) }; }) }; });
+        confiance: [...e.querySelectorAll("*")].filter((x) => !x.closest(".disc") && /Confiance|\/100 —/.test(x.textContent ?? "") && !x.querySelector(".disc")).flatMap((x) => { const c = getComputedStyle(x); return [c.backgroundColor, c.borderTopColor, c.color]; }) }; }) }; }); // revue R6 : fond, bordure et texte
     const attendu = (x) => (/^\d+$/.test(x.texte) ? disques.tiers[PRES.favorabilite({ niveau: "nombre", valeur: Number(x.texte) }).palier.id] : disques.neutre);
     t(`P12-J01, MAP-02, T-ACC-05 BATEAU ${nom} : pastilles des espèces : un nombre à la couleur de son palier, une fourchette neutre ; Favorabilité nommée ; Confiance sans couleur de palier`,
-      disques.l.length > 0 && disques.l.every((x) => x.fond === attendu(x) && /^Favorabilité : /.test(x.aria) && x.confiance.every((c) => !Object.values(disques.tiers).includes(c))), JSON.stringify(disques.l.slice(0, 3)));
+      disques.l.length > 0 && disques.l.every((x) => x.fond === attendu(x) && /^Favorabilité : /.test(x.aria) && x.confiance.length > 0 && x.confiance.every((c) => !Object.values(disques.tiers).includes(c))), JSON.stringify(disques.l.slice(0, 3)));
     t(`T-LEU-03, § 9.1 BATEAU ${nom} : aucun appel à saisir sa boîte, aucun leurre du BORD transposé (poisson nageur, surface, métal, texan, grammes, centimètres)`,
       [...toutes.map((x) => x.texte), ...leu.map((z) => z.ndTexte)].every((x) => !/boîte de leurres à saisir|ajoute tes leurres|poisson nageur|surface|métal|texan|\d+\s*g\b|\d+\s*cm\b/i.test(x.replace(/sans ta boîte de leurres/, ""))), JSON.stringify(toutes.map((x) => x.texte).slice(0, 2)));
     await page.addScriptTag({ content: axe });
