@@ -1893,6 +1893,44 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
   t(`Home, coup de vent ${nom}, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
 }
 
+// P12-B11, point 3 (risque résiduel de la phase 11, CT-59) : journée très chargée, plus de cinq créneaux « non recommandé » à venir pour le n° 1, qui
+// n'est pas « non recommandé » tout entier : à 320 × 568, sa ligne du danger reste entière au premier écran, au-dessus de la barre d'onglets, avec les
+// mêmes heures que sa fiche (fin au-dessus de la barre d'onglets : écart ouvert, P12-Q9). Journée d'essai fixée (23 déc. 2026, prévision simulée propre à cet essai, jamais le jour du passage) : un poste proche de
+// Brest à sept créneaux, dont le premier, venu de la veille, court encore à minuit ; ce poste seul vérifié (donc n° 1) ; heure : 5 min dans ce premier
+// créneau, calme ; coup de vent sur les six suivants.
+{
+  const { creneauxDuJour } = await import("../src/bord/v3/creneaux.js"), { lireFiche } = await import("../src/bord/v3/index.js"), reg = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/ports.json"), "utf8"));
+  const J = "2026-12-23", minuit = parisVersMs(J, 0), HJ = Array.from({ length: 96 }, (_, k) => minuit / 1000 - 24 * 3600 + k * 3600);
+  const proche = (f) => Math.abs(f.coordinates.lat - 48.3904) < 0.4 && Math.abs(f.coordinates.lon + 4.4861) < 0.4;
+  const essai = FICHES.filter(proche).map((f) => ({ id: f.id, l: [...creneauxDuJour(lireFiche(completer(() => true)([f])[0]), J, reg).creneaux].sort((a, b) => a.debutMs - b.debutMs) }))
+    .find(({ l }) => l.length >= 7 && l[0].debutMs < minuit && l[0].finMs > minuit + 15 * 6e4);
+  t("P12-B11 : journée d'essai trouvée (23 déc. 2026 : poste proche à sept créneaux, le premier courant à minuit)", !!essai, String(essai?.id));
+  if (essai) for (const scheme of /** @type {const} */ (["light", "dark"])) {
+    const nomT = scheme === "light" ? "clair" : "foncé", premier = essai.l[0], apres = essai.l.slice(1);
+    const fort = (ms) => ms > premier.finMs && apres.some((c) => ms >= c.debutMs - 36e5 && ms <= c.finMs + 36e5);
+    const { ctx, page, erreurs } = await ouvrir(PETIT, { geo: true, scheme, fiches: completer((f) => f.id === essai.id), heure: minuit + 5 * 6e4 });
+    // Prévision de la journée d'essai (les réponses simulées communes suivent l'heure du passage) : mêmes valeurs, heures du 22 au 25 déc. 2026.
+    const caler = (r, vent) => { const h = { ...r.hourly, time: HJ }; if (vent) for (const m of ["meteofrance_seamless", "ecmwf_ifs025"]) { h[`wind_speed_10m_${m}`] = HJ.map((x, k) => (fort(x * 1000) ? 16 : r.hourly[`wind_speed_10m_${m}`][k])); h[`wind_gusts_10m_${m}`] = HJ.map((x, k) => (fort(x * 1000) ? 24 : r.hourly[`wind_gusts_10m_${m}`][k])); } return { ...r, hourly: h }; };
+    await ctx.route("https://api.open-meteo.com/**", (r) => r.fulfill({ json: multi(r.request().url(), (la, lo) => caler(prevision(la, lo), true)) }));
+    await ctx.route("https://marine-api.open-meteo.com/**", (r) => r.fulfill({ json: multi(r.request().url(), (la, lo) => caler(marine(la, lo), false)) }));
+    await page.reload();
+    await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
+    const h = await page.evaluate(() => { const un = document.querySelector(".heroc6 .un6"), dv = document.querySelector(".heroc6 .danger-venir"), r = dv?.getBoundingClientRect(), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight - 60;
+      return { id: decodeURIComponent((un?.getAttribute("href") ?? "").replace("#spot=", "")), texte: dv?.textContent ?? "", haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), large: document.documentElement.scrollWidth <= innerWidth + 1,
+        entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1 && getComputedStyle(dv).overflow !== "hidden" };
+    });
+    if (CAP) await page.screenshot({ path: path.join(CAP, `home-journee-chargee-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
+    await aller(page, `spot=${h.id}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const f = await page.$$eval(".fiche-v3 .danger-venir", (l) => l.map((e) => e.textContent));
+    const heures = (x) => (Array.isArray(x) ? x : [x]).flatMap((y) => y.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []);
+    // Garanti et contrôlé : la ligne entière, qui commence au premier écran, avec les mêmes heures que la fiche. Fin au-dessus de la barre d'onglets :
+    // mesurée et écrite, écart ouvert (508 px pour une barre à 506 le 1er janv. 2027) : la place manque, la présentation est à trancher par Félix (P12-Q9).
+    t(`P12-B11, CT-59, SEC-01 Home 320 × 568, thème ${nomT} : plus de cinq créneaux « non recommandé » à venir pour le n° 1 : sa ligne du danger entière, commencée au premier écran, mêmes heures que la fiche`,
+      h.id === essai.id && heures(h.texte).length > 5 && JSON.stringify(heures(h.texte)) === JSON.stringify(heures(f)) && /force \d/i.test(h.texte) && h.bas != null && h.haut >= 0 && h.haut < h.nav - 40 && h.entier && h.large, JSON.stringify({ ...h, fiche: heures(f) }));
+    if (!(h.bas != null && h.bas <= h.nav - 12)) console.log(`[bord-v3] écart P12-B11 ouvert (P12-Q9), thème ${nomT} : ligne du danger du n° 1 finie à ${h.bas} px, barre d'onglets à ${h.nav} px (marge voulue : 12 px)`);
+    t(`P12-B11, Home journée chargée 320 × 568, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  }
+}
+
 // Météo à 390 px, coup de vent l'après-midi, 15 h : un « ! » que le panneau couvre est dit dans le panneau, avec son nom (CT-78 ; sécurité jamais cachée).
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const auj = PARIS(MAINTENANT), d = Date.parse(`${auj}T00:00:00Z`), { ctx, page } = await ouvrir({ width: 390, height: 844 }, { geo: true, scheme, hash: "#meteo", tempete: (ms) => ms >= d + 13 * 36e5 && ms <= d + 23 * 36e5 });
