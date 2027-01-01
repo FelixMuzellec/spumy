@@ -126,9 +126,9 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     await x.page.goto(`${BASE}${hash}`); await positionner(x.page).catch(() => null);
     const a = await x.page.waitForSelector(".echec-fiches-v3", { timeout: 20000 }).then(() => x.page.evaluate(() => { const e = document.querySelector(".echec-fiches-v3"), b = e.getBoundingClientRect(), c = getComputedStyle(e);
       const bt = e.querySelector("button"), bb = bt?.getBoundingClientRect(), dessus = bb ? document.elementFromPoint(bb.left + bb.width / 2, bb.top + bb.height / 2) : null;
-      return { role: e.getAttribute("role"), vu: b.height > 0 && b.top < innerHeight && c.visibility !== "hidden" && !e.closest(".vh"), texte: e.textContent, bouton: !!bt && (dessus === bt || bt.contains(dessus)), notes: document.querySelectorAll("article.rc, .mk6 .ring[data-spot]").length }; }), () => null);
+      return { role: e.getAttribute("role"), vu: b.height > 0 && b.top < innerHeight && c.visibility !== "hidden" && !e.closest(".vh"), texte: e.textContent, bouton: !!bt && (dessus === bt || bt.contains(dessus)), notes: document.querySelectorAll("article.rc, .mk6 .ring[data-spot]").length, titre: document.querySelector(".heroc6 h1")?.textContent ?? null }; }), () => null);
     t(`P12-B11 ${hash || "Home"}, ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : fiches non reçues : l'échec est dit à l'écran avec sa cause, « Recharger » touchable, aucune note inventée`,
-      !!a && a.role === "alert" && a.vu && /non reçus/.test(a.texte) && /réseau/.test(a.texte) && a.bouton && a.notes === 0, JSON.stringify(a));
+      !!a && a.role === "alert" && a.vu && /non reçus/.test(a.texte) && /réseau/.test(a.texte) && a.bouton && a.notes === 0 && (hash !== "" || a.titre === "Spots non calculés pour l'instant"), JSON.stringify(a)); // Home ne dit plus « Calcul des spots… » sans fin
     await x.ctx.close();
   }
 }
