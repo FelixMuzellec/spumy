@@ -52,12 +52,9 @@ for (const [w, h] of LARGEURS) for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// T-ACC-02 : tour de tabulation : ordre visuel, aucun piège, focus visible, jamais caché par la bande ou la barre fixes.
-for (const [w, h] of [[390, 844], [1280, 800]]) {
-  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h }, reduit: true });
-  for (const e of ecrans(fiche)) {
-    await aller(page, e); await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
-    const vus = [], caches = [], ternes = [], retours = []; let avant = null, boucle = false;
+/** T-ACC-02 : un tour de tabulation de l'écran affiché, depuis le haut de la page. @param {import("playwright").Page} page */
+async function tourTab(page) {
+  const vus = [], caches = [], ternes = [], retours = []; let avant = null, boucle = false;
     for (let k = 0; k < 160; k++) {
       await page.keyboard.press("Tab");
       const r = await page.evaluate(() => { const x = document.activeElement; if (!x || x === document.body) return null; x.dataset.tour ??= String(document.querySelectorAll("[data-tour]").length + 1);
@@ -71,6 +68,15 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       if (avant && avant.zone === "page" && r.zone === "page" && r.y < avant.y - 60 && r.x <= avant.x) retours.push(`${avant.nom} → ${r.nom}`);
       avant = r;
     }
+  return { vus, caches, ternes, retours, boucle };
+}
+
+// T-ACC-02 : tour de tabulation : ordre visuel, aucun piège, focus visible, jamais caché par la bande ou la barre fixes.
+for (const [w, h] of [[390, 844], [1280, 800]]) {
+  const { ctx, page, fiche } = await ouvrir({ vue: { width: w, height: h }, reduit: true });
+  for (const e of ecrans(fiche)) {
+    await aller(page, e); await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
+    const { vus, caches, ternes, retours, boucle } = await tourTab(page);
     t(`T-ACC-02 ${w} px ${e.slice(0, 12)} : tour de tabulation complet, sans piège, dans l'ordre visuel`, vus.length > 3 && (boucle || vus.length === 160) && retours.length === 0, `${vus.length} ; ${retours.slice(0, 3).join(" ; ")}`);
     t(`T-ACC-02 ${w} px ${e.slice(0, 12)} : focus visible, jamais caché par la bande ou la barre`, caches.length === 0 && ternes.length === 0, `cachés : ${caches.slice(0, 4).join(", ")} ; sans focus : ${ternes.slice(0, 4).join(", ")}`);
   }
@@ -129,6 +135,63 @@ for (const [w, h, scheme] of [[320, 568, "light"], [320, 568, "dark"], [390, 844
   t(`P12-B06, AC-UX-03 ${w} px ${scheme === "dark" ? "foncé" : "clair"} : zones de toucher de 48 px trouvées au doigt, en hauteur et en largeur, sur les 5 vues du mode BATEAU, 3 éléments mesurés au moins par vue`, bas.length === 0 && vides.length === 0 && Object.keys(mesures).length === 5, [...vides, ...bas].join(" || ").slice(0, 900));
 }
 
+// P12-X02 (T-ACC-01, T-ACC-02, T-ACC-03, T-VIS-01, AC-UX-02, AC-UX-04, T-AFF-10) : le mode BATEAU aux mêmes formats que BORD. Ses 5 vues, aux 4 largeurs
+// et dans les 2 thèmes : axe sans violation grave, aucun défilement horizontal, texte de 12 px au moins, chaque photo « Illustration » ; tour de
+// tabulation ; espacement du texte et texte à 200 % sans rien couper (les écrans BATEAU n'étaient éprouvés qu'à 390 et 1 280 px, tests/bateau-ecran-v3.mjs).
+const VUES_BATEAU = /** @type {[string, string, string, boolean][]} */ ([["Sortir aujourd'hui ?, sans bateau", "#bateau", ".home-bateau-v3", false], ["Sortir aujourd'hui ?, bateau enregistré", "#bateau", ".home-bateau-v3", true],
+  ["Météo BATEAU", "#bateau-meteo", ".meteo-bateau-v3", false], ["Carte BATEAU", "#bateau-carte", ".marque-b6", false], ["fiche de zone", "#zone=b-essai01", '.zone-bateau-v3[data-etat="recue"]', false]]);
+/** Ouvre une vue BATEAU ; null si elle n'est pas prête. @param {[string, string, string, boolean]} v @param {any} o */
+async function ouvrirBateau([, hash, pret, profil], o) {
+  const x = await contexte(browser, origine, { ...o, bateau: true });
+  if (profil) await x.ctx.addInitScript((b) => { if (!localStorage.getItem("spumy:v3:bateau:profil")) localStorage.setItem("spumy:v3:bateau:profil", JSON.stringify(b)); }, BAT_PROFIL);
+  await x.page.goto(`${BASE}${hash}`); const lu = await x.page.waitForSelector(pret, { timeout: 20000 }).then(() => true, () => false); await x.page.waitForTimeout(800);
+  if (!lu) { await x.ctx.close(); return null; }
+  return x;
+}
+for (const [w, h] of LARGEURS) for (const scheme of ["light", "dark"]) {
+  const graves = [], debord = [], petits = [], illus = [], autres = [], nomT = scheme === "dark" ? "foncé" : "clair";
+  for (const v of VUES_BATEAU) {
+    const x = await ouvrirBateau(v, { vue: { width: w, height: h }, scheme, csp: false }); if (!x) { graves.push(`${v[0]} : vue non prête`); continue; }
+    await x.page.addScriptTag({ content: AXE });
+    const g = await x.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.filter((y) => y.impact === "serious" || y.impact === "critical").map((y) => `${y.id} ${y.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
+    if (g.length) graves.push(`${v[0]} ${g.join(" | ")}`);
+    const m = await x.page.evaluate(() => {
+      const vis = (y) => { const b = y.getBoundingClientRect(), c = getComputedStyle(y); return b.width > 0 && b.height > 0 && c.visibility !== "hidden" && !y.closest("[inert], .vh, .vh-focus"); };
+      const txt = []; const W = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = W.nextNode(); n; n = W.nextNode()) { const y = n.parentElement; if (y && n.textContent.trim() && vis(y) && !y.closest("svg, .leaflet-control-attribution") && parseFloat(getComputedStyle(y).fontSize) < 12) txt.push(`${n.textContent.trim().slice(0, 20)} ${getComputedStyle(y).fontSize}`); }
+      const sans = [...document.querySelectorAll("picture")].filter((q) => vis(q) && !/Illustration/.test((q.closest("section, article, figure, .photo-fiche") ?? q).textContent)).length;
+      return { d: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, txt, sans };
+    });
+    if (m.d) debord.push(v[0]); if (m.txt.length) petits.push(`${v[0]} ${[...new Set(m.txt)].slice(0, 4).join(", ")}`); if (m.sans) illus.push(v[0]);
+    if (x.tiers.length || x.erreurs.length) autres.push(`${v[0]} ${[...x.tiers, ...x.erreurs].join(" | ")}`);
+    await x.ctx.close();
+  }
+  t(`P12-X02, T-ACC-01, AC-UX-02 BATEAU ${w} px ${nomT} : aucune violation grave sur les 5 vues (WCAG 2.2 AA)`, graves.length === 0, graves.join(" || ").slice(0, 900));
+  t(`P12-X02, T-VIS-01 BATEAU ${w} px ${nomT} : aucun défilement horizontal, sur aucune vue`, debord.length === 0, debord.join());
+  t(`P12-X02, AC-UX-04 BATEAU ${w} px ${nomT} : texte de 12 px au moins`, petits.length === 0, petits.join(" || ").slice(0, 500));
+  t(`P12-X02, T-AFF-10 BATEAU ${w} px ${nomT} : chaque photo porte « Illustration »`, illus.length === 0, illus.join());
+  t(`P12-X02 BATEAU ${w} px ${nomT} : aucun tiers, aucune erreur`, autres.length === 0, autres.join(" || ").slice(0, 400));
+}
+for (const [w, h] of [[390, 844], [1280, 800]]) for (const v of VUES_BATEAU.filter((q) => !q[3])) {
+  const x = await ouvrirBateau(v, { vue: { width: w, height: h }, reduit: true }); if (!x) { t(`P12-X02, T-ACC-02 BATEAU ${w} px ${v[0]} : vue prête`, false); continue; }
+  await x.page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
+  const { vus, caches, ternes, retours, boucle } = await tourTab(x.page);
+  t(`P12-X02, T-ACC-02 BATEAU ${w} px ${v[0]} : tour de tabulation complet, sans piège, dans l'ordre visuel`, vus.length > 3 && (boucle || vus.length === 160) && retours.length === 0, `${vus.length} ; ${retours.slice(0, 3).join(" ; ")}`);
+  t(`P12-X02, T-ACC-02 BATEAU ${w} px ${v[0]} : focus visible, jamais caché par la bande ou la barre`, caches.length === 0 && ternes.length === 0, `cachés : ${caches.slice(0, 4).join(", ")} ; sans focus : ${ternes.slice(0, 4).join(", ")}`);
+  await x.ctx.close();
+}
+for (const [nom, vue, grand, scheme] of /** @type {[string, {width: number, height: number}, boolean, string?][]} */ ([["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true], ["texte à 200 %, 390 px, foncé", { width: 390, height: 844 }, true, "dark"], ["texte à 200 %, 1 280 px", { width: 1280, height: 800 }, true]])) {
+  const ko = [], tailles = [];
+  for (const v of VUES_BATEAU) {
+    const x = await ouvrirBateau(v, { vue, csp: false, grand, scheme }); if (!x) { ko.push(`${v[0]} : vue non prête`); continue; }
+    if (!grand) await x.page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }" });
+    await x.page.evaluate(() => { for (const d of document.querySelectorAll("main details")) d.setAttribute("open", ""); }); await x.page.waitForTimeout(200);
+    const r = await x.page.evaluate(mesurerTexte); tailles.push(r.corps); if (r.l.length || r.w > 1) ko.push(`${v[0]} (+${r.w}) ${r.l.slice(0, 3).join(", ")}`);
+    await x.ctx.close();
+  }
+  t(`P12-X02, T-ACC-03 BATEAU ${nom} : aucun texte coupé, hors de l'écran ou hors de son cadre sur les 5 vues`, ko.length === 0 && tailles.length === 5 && (!grand || tailles.every((q) => q >= 32)), `${tailles.join()} ${ko.join(" || ")}`.slice(0, 700));
+}
+
 // CT-89 : texte doublé à 1 280 px, Carte : les trois filtres se lisent en entier, sans défilement de leur rangée, dans les deux thèmes.
 for (const scheme of ["light", "dark"]) {
   const { ctx, page } = await ouvrir({ vue: { width: 1280, height: 800 }, scheme, grand: true }); await aller(page, "#carte"); await page.waitForTimeout(500);
@@ -151,6 +214,26 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+/** T-ACC-03 : textes coupés, hors de l'écran ou hors de leur cadre sur l'écran affiché ; débord de la page ; taille du corps. */
+function mesurerTexte() { const W = innerWidth, l = [];
+  // Une région qui défile à l'horizontale (tableau large de la fiche de zone BATEAU, WCAG 1.4.10 : un tableau peut défiler) : son texte hors de l'écran s'atteint en la faisant défiler.
+  const dansUnDefilement = (/** @type {Element} */ x) => { for (let a = x.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if ((o === "auto" || o === "scroll") && a.scrollWidth > a.clientWidth + 1 && a.getBoundingClientRect().right <= W + 2) return true; } return false; };
+      const lus = document.createTreeWalker(document.querySelector("#app"), NodeFilter.SHOW_TEXT);
+      for (let n = lus.nextNode(); n; n = lus.nextNode()) { const x = n.parentElement, dit = n.textContent.trim().slice(0, 30); if (!x || !dit || x.closest(".vh, .leaflet-v3, [inert], .mk6, svg, .cmp, select, .navwrap") || getComputedStyle(x).visibility === "hidden") continue;
+        const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); if (b.width < 2) continue;
+        const c = x.closest(".pop6, .panel6, .badge, .card, .btn, .chip, .rule6, .legend6, .heroc6, .rc-body, .res6 li")?.getBoundingClientRect(); if (c && (b.right > c.right + 2 || b.left < c.left - 2)) l.push(`sort de son cadre : ${dit}`);
+        const q = x.closest(".pop6, .panel6"), y = q && x.closest(".btn"); if (y && y.getBoundingClientRect().bottom > document.querySelector(".mapwrap6").getBoundingClientRect().bottom) l.push(`hors de la carte : ${dit}`); }
+      const at = document.querySelector(".page-carte .attrib")?.getBoundingClientRect(); if (W >= 1024 && at && at.width > 0 && (at.bottom > innerHeight + 1 || at.top < 0)) l.push("attribution du fond hors de l'écran"); // ordinateur : la carte tient à l'écran (CT-56)
+      const nom = document.querySelector(".hdr6 .word6"), mode = document.querySelector(".hdr6 .mode6"); if (nom && mode && nom.getBoundingClientRect().width > 0 && nom.getBoundingClientRect().right > mode.getBoundingClientRect().left) l.push("SPUMY caché sous la bascule");
+      for (const x of document.querySelectorAll("main :is(p, li, h1, h2, h3, b, span, a, button, label, summary, th, td), .hdr6 a")) {
+        const c = getComputedStyle(x), b = x.getBoundingClientRect(), dit = x.textContent.trim().slice(0, 30);
+        if (b.width < 2 || c.visibility === "hidden" || !dit || x.closest(".vh, .leaflet-v3, [aria-hidden='true'], [inert], .mk6, .vh-focus, svg")) continue;
+        if (!x.matches(".brand6") && (c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || !x.matches(".brand6") && (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4) l.push(`coupé : ${dit}`);
+        if (!x.closest(".chips6, [style*='overflow'], .cmp") && !dansUnDefilement(x) && (b.right > W + 2 || b.left < -2)) l.push(`hors de l'écran : ${dit}`);
+      }
+      return { l, w: document.documentElement.scrollWidth - W, corps: parseFloat(getComputedStyle(document.body).fontSize) };
+}
+
 // T-ACC-03 : espacement du texte (WCAG 1.4.12) et texte à 200 % (1.4.4) : aucun texte coupé, aucune fonction perdue. Le texte est réellement
 // doublé par le réglage de taille du navigateur (Page.setFontSizes), comme le fait la personne (CT-19) : rétrécir l'écran n'agrandit rien.
 for (const [nom, vue, grand, scheme] of [["espacement 1.4.12", { width: 390, height: 844 }, false], ["texte à 200 %, 390 px", { width: 390, height: 844 }, true], ["texte à 200 %, 320 px", { width: 320, height: 568 }, true], ["texte à 200 %, 1 280 px", { width: 1280, height: 800 }, true], ["texte à 200 %, 1 280 px, foncé", { width: 1280, height: 800 }, true, "dark"]]) { // 1 280 px : la page défilait de 628 px (CT-56)
@@ -163,21 +246,7 @@ for (const [nom, vue, grand, scheme] of [["espacement 1.4.12", { width: 390, hei
     await aller(page, e.split(" ")[0]); if (/=/.test(e) && /carte/.test(e)) await page.waitForSelector(".pop6 .btn", { timeout: 8000 });
     if (/panneau/.test(e)) { for (let k = 0; k < 4 && !(await page.$(".panel6")); k++) { await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector(".liste-v3 .ring, .mk6 .ring[data-spot]") ?? document.querySelector(".mk6 .ring")).click()); await page.waitForTimeout(700); } await page.waitForSelector(".panel6", { timeout: 8000 }); }
     await page.evaluate(() => { for (const d of document.querySelectorAll("main details")) d.setAttribute("open", ""); }); await page.waitForTimeout(150);
-    const r = await page.evaluate(() => { const W = innerWidth, l = [];
-      const lus = document.createTreeWalker(document.querySelector("#app"), NodeFilter.SHOW_TEXT);
-      for (let n = lus.nextNode(); n; n = lus.nextNode()) { const x = n.parentElement, dit = n.textContent.trim().slice(0, 30); if (!x || !dit || x.closest(".vh, .leaflet-v3, [inert], .mk6, svg, .cmp, select, .navwrap") || getComputedStyle(x).visibility === "hidden") continue;
-        const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); if (b.width < 2) continue;
-        const c = x.closest(".pop6, .panel6, .badge, .card, .btn, .chip, .rule6, .legend6, .heroc6, .rc-body, .res6 li")?.getBoundingClientRect(); if (c && (b.right > c.right + 2 || b.left < c.left - 2)) l.push(`sort de son cadre : ${dit}`);
-        const q = x.closest(".pop6, .panel6"), y = q && x.closest(".btn"); if (y && y.getBoundingClientRect().bottom > document.querySelector(".mapwrap6").getBoundingClientRect().bottom) l.push(`hors de la carte : ${dit}`); }
-      const at = document.querySelector(".page-carte .attrib")?.getBoundingClientRect(); if (W >= 1024 && at && at.width > 0 && (at.bottom > innerHeight + 1 || at.top < 0)) l.push("attribution du fond hors de l'écran"); // ordinateur : la carte tient à l'écran (CT-56)
-      const nom = document.querySelector(".hdr6 .word6"), mode = document.querySelector(".hdr6 .mode6"); if (nom && mode && nom.getBoundingClientRect().width > 0 && nom.getBoundingClientRect().right > mode.getBoundingClientRect().left) l.push("SPUMY caché sous la bascule");
-      for (const x of document.querySelectorAll("main :is(p, li, h1, h2, h3, b, span, a, button, label, summary, th, td), .hdr6 a")) {
-        const c = getComputedStyle(x), b = x.getBoundingClientRect(), dit = x.textContent.trim().slice(0, 30);
-        if (b.width < 2 || c.visibility === "hidden" || !dit || x.closest(".vh, .leaflet-v3, [aria-hidden='true'], [inert], .mk6, .vh-focus, svg")) continue;
-        if (!x.matches(".brand6") && (c.overflowY === "hidden" || c.overflowY === "clip") && x.scrollHeight > x.clientHeight + 4 || !x.matches(".brand6") && (c.overflowX === "hidden" || c.overflowX === "clip") && x.scrollWidth > x.clientWidth + 4) l.push(`coupé : ${dit}`);
-        if (!x.closest(".chips6, [style*='overflow'], .cmp") && (b.right > W + 2 || b.left < -2)) l.push(`hors de l'écran : ${dit}`);
-      }
-      return { l, w: document.documentElement.scrollWidth - W, corps: parseFloat(getComputedStyle(document.body).fontSize) }; });
+    const r = await page.evaluate(mesurerTexte);
     tailles.push(r.corps); if (r.l.length || r.w > 1) ko.push(`${e} (+${r.w}) ${r.l.slice(0, 3).join(", ")}`);
   }
   t(`T-ACC-03, AC-UX-11 ${nom} : aucun texte coupé, hors de l'écran ou hors de son cadre sur les ${tailles.length} écrans, bulle et panneau ouverts compris`, ko.length === 0 && (!grand || tailles.every((x) => x >= 32)), `${tailles.join()} ${ko.join(" || ")}`.slice(0, 700));

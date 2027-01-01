@@ -449,6 +449,7 @@ li.lrow .btn.small { min-width: 48px; }
 .mes-bateaux-v3 :is(.btn, .field input, .field select) { min-height: 48px; }
 .mes-bateaux-form { display: flex; flex-direction: column; gap: 8px; }
 .top6 > .retour-b6 { align-self: flex-start; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.top6 > .retour-b6 { max-width: 100%; white-space: normal; }   /* texte à 200 % à 320 px : le lien de retour passe à la ligne au lieu de sortir de l'écran (P12-X02, T-ACC-03, 1er janv. 2027) */
 .leurres-b6 > summary { display: list-item; min-height: 48px; padding: 6px 0; box-sizing: border-box; cursor: pointer; }   /* « Leurres conseillés » BATEAU, replié (P12-B08, revue R1) : 48 px au doigt (AC-UX-03) */
 a.lien-v2-b6:not(.btn) { position: relative; } a.lien-v2-b6:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }   /* lien vers le mode Offshore actuel dans un texte : 48 px au doigt (AC-UX-03, P12-N01) */
 .lien-v2-choix-b6 { margin: 8px max(16px, env(safe-area-inset-left, 0px)) 24px; text-align: center; }
