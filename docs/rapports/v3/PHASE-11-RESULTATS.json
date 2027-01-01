@@ -1,11 +1,11 @@
 {
-  "arbre": "0390668b6c450e14",
-  "date": "2027-01-01 09:07 UTC",
+  "arbre": "c131c1505d818a18",
+  "date": "2027-01-01 13:22 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 153,
+      "secondes": 169,
       "controles": {
         "AC-UX-02": 8,
         "AC-UX-03": 17,
@@ -26,14 +26,18 @@
     "tests/bateau-ecran-v3.mjs": {
       "commande": "npm run -s test:bateau-ecran-v3",
       "code": 0,
-      "secondes": 29,
+      "secondes": 47,
       "controles": {
         "AC-P11-01": 1,
         "AC-P11-02": 1,
         "AC-P14-02": 1,
         "AC-UX-03": 20,
+        "T-ACC-05": 4,
         "T-BAT-07": 2,
         "T-BAT-08": 7,
+        "T-LEU-02": 8,
+        "T-LEU-03": 4,
+        "T-LEU-04": 4,
         "T-MET-01": 3,
         "T-RTE-03": 3
       }
@@ -44,7 +48,7 @@
       "secondes": 0,
       "controles": {
         "AC-P11-01": 5,
-        "AC-P11-02": 1,
+        "AC-P11-02": 2,
         "AC-P11-03": 2,
         "AC-P11-04": 1,
         "T-BAT-01": 5,
@@ -58,6 +62,10 @@
         "T-BAT-10": 7,
         "T-BAT-11": 5,
         "T-BAT-12": 8,
+        "T-LEU-01": 1,
+        "T-LEU-02": 2,
+        "T-LEU-03": 1,
+        "T-LEU-04": 1,
         "T-MET-01": 14,
         "T-MIG-01": 6,
         "T-SEC-03": 21
@@ -66,7 +74,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 2474,
+      "secondes": 2513,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -127,7 +135,7 @@
         "T-MAP-03": 1,
         "T-MET-03": 3,
         "T-MOT-17": 1,
-        "T-NAV-02": 4,
+        "T-NAV-02": 5,
         "T-NAV-03": 1,
         "T-OFF-01": 2,
         "T-OFF-02": 2,
@@ -143,7 +151,7 @@
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 33,
+      "secondes": 36,
       "controles": {
         "T-KPI-01": 9
       }
@@ -151,7 +159,13 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 16,
+      "secondes": 14,
+      "controles": {}
+    },
+    "tests/design-v3.mjs": {
+      "commande": "npm run -s test:design-v3",
+      "code": 0,
+      "secondes": 0,
       "controles": {}
     },
     "tests/fixture-v3.mjs": {
@@ -167,7 +181,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -234,7 +248,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 7,
+      "secondes": 9,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -268,7 +282,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 203,
+      "secondes": 231,
       "controles": {
         "T-KPI-01": 0
       }
@@ -281,13 +295,13 @@
     },
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
-      "code": 0,
-      "secondes": 198,
+      "code": 1,
+      "secondes": 201,
       "controles": {
-        "T-PERF-01": 14,
+        "T-PERF-01": 0,
         "T-PERF-02": 11,
         "T-PERF-03": 14,
-        "T-PERF-04": 15,
+        "T-PERF-04": 0,
         "T-PERF-05": 17,
         "T-PERF-06": 6
       }
@@ -295,7 +309,7 @@
     "tests/position-v3.mjs": {
       "commande": "npm run -s test:position-v3",
       "code": 0,
-      "secondes": 79,
+      "secondes": 81,
       "controles": {
         "AC-P2-03": 4,
         "AC-P2-04": 4,
@@ -341,7 +355,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 52,
+      "secondes": 55,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -378,8 +392,8 @@
     },
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
-      "code": 1,
-      "secondes": 18,
+      "code": 0,
+      "secondes": 19,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
