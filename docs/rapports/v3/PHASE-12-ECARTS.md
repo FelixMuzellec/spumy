@@ -2,7 +2,7 @@
 
 Généré par `node scripts/ecarts.mjs --phase 12` ; ne pas modifier à la main (contrôlé par `tests/pare-feux.mjs`). Méthode : `docs/phases/PHASE-10-CONFORMITE.md`. Sources : `data/specifications-v3/tracabilite.json`, `docs/REQUIREMENTS.md`, `tests/pare-feux/exigences.mjs`, `07-ACCEPTATION-ET-TESTS.md`, `01-PRODUIT-PARCOURS-ECRANS.md`, `data/specifications-v3/perimetre-phase-12.json`, `data/specifications-v3/ecarts-ecrans-phase-12.json`.
 
-**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 0 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 1 exigences acceptées sur 1, 0 reportées par Félix ; 0 critères verts sur 195, 10 reportés par Félix ; 8 écarts d'écran ouverts.**
 
 Résultats des suites : jamais exécutées (« verte » = la suite entière sort avec le code 0 ; un critère ne compte que si un contrôle réussi de cette suite le nomme). Un état « accepte » ne compte que si chaque test cité existe, est lancé par la CI et passe. Hors BORD, un élément reste bloquant jusqu'au report décidé par Félix lui-même (ligne datée du journal qui le cite).
 
@@ -17,7 +17,7 @@ Résultats des suites : jamais exécutées (« verte » = la suite entière sort
 | … nommés par aucun contrôle réussi | 195 |
 | … présents et verts | 0 |
 | … hors BORD (à présenter à Félix) | 27 |
-| Écarts d'écran ouverts | 0 |
+| Écarts d'écran ouverts | 8 |
 
 ## Exigences
 
@@ -227,8 +227,18 @@ Résultats des suites : jamais exécutées (« verte » = la suite entière sort
 
 ## Écrans
 
-Captures : `undefined`.
+Captures : `docs/rapports/v3/captures-phase-12`.
 
 | Écran | Largeur | Référence | Écart observé | Captures | État |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | comparaison à faire | — | — |
+| Fiche de zone BATEAU | 390, 1 280 | Design System (hiérarchie des titres) ; fiche BORD (« Retour » à gauche) | titres de section plus grands que le nom de la marque ; « ← Tes marques » centré | `docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-clair.jpg` `docs/rapports/v3/captures-phase-12/v3-bateau-zone-1280-fonce.jpg` | corrige (`tests/bateau-ecran-v3.mjs`) |
+| Carte et Météo BATEAU | 320 (texte à 200 %) | WCAG 1.4.4, T-ACC-03 | lien « ← Sortir aujourd'hui ? » hors de l'écran en texte doublé | `docs/rapports/v3/captures-phase-12/v3-bateau-carte-390-clair.jpg` | corrige (`tests/acces-v3.mjs`) |
+| Home | 320 | P12-Q9, SEC-01 | ligne regroupée du danger du n° 1 sous la barre d'onglets avec une police de repli large (appareil sans Roboto) | `docs/rapports/v3/captures-phase-12/v3-home-390-clair.jpg` | corrige (`tests/bord-v3.mjs`) |
+| Home Offshore | 390, 1 280 | prototype HomeBateau ; maquette 15 | ni lieu ni jour choisis sur l'écran (à montrer à Félix) | `docs/rapports/v3/captures-phase-12/v3-bateau-390-clair.jpg` `docs/rapports/v3/captures-phase-12/v3-bateau-1280-fonce.jpg` | ouvert |
+| Écrans BATEAU | 390, 1 280 | prototype (barre d'onglets) ; P12-D05 | pas de barre d'onglets en BATEAU : écrans non reliés tant que le verdict n'est pas publié (VERDICT_PUBLIE faux) ; à montrer à Félix | `docs/rapports/v3/captures-phase-12/v3-bateau-meteo-390-fonce.jpg` `docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-fonce.jpg` | ouvert |
+| « Sortir aujourd'hui ? », bateau enregistré | 390, 1 280 | application en français | heures de départ et de retour au format de la langue du navigateur (« 07:00 AM » dans le navigateur de capture, en anglais) ; formulaire pleine largeur sur ordinateur | `docs/rapports/v3/captures-phase-12/v3-bateau-avec-bateau-390-fonce.jpg` `docs/rapports/v3/captures-phase-12/v3-bateau-avec-bateau-1280-clair.jpg` | ouvert |
+| Fiche de zone BATEAU | 390 | Design System (défilement visible) | tableau « Mer et vent sur 7 jours » qui défile à l'horizontale sans indice visuel | `docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-clair.jpg` | ouvert |
+| Météo et Carte BATEAU | 390, 1 280 | Design System (pictogramme avec libellé) | marques en petits carrés, lisibles comme des cases à cocher ; sans libellé sur Météo BATEAU à 1 280 px | `docs/rapports/v3/captures-phase-12/v3-bateau-meteo-1280-clair.jpg` `docs/rapports/v3/captures-phase-12/v3-bateau-carte-390-clair.jpg` | ouvert |
+| Home | 390, 1 280 | P12-P01, lot 5 (photos) | photo reconnaissable sous un nom de spot (Pointe de l'Armorique) ; photos du bord faibles en cadre large sur ordinateur ; photos supplémentaires à demander à Félix | `docs/rapports/v3/captures-phase-12/v3-home-390-clair.jpg` `docs/rapports/v3/captures-phase-12/v3-home-1280-clair.jpg` | ouvert |
+| Fiche BORD | 390, 1 280 | prototype 04-fiche-spot ; règle du général au spécifique | au téléphone, « À vérifier », les manques, la vigilance et « Non évalués » précèdent la note, repoussée en bas du premier écran (la sécurité reste visible) ; photo de fiche sans le type de lieu, changée sur ordinateur ; « Fenêtre » sans source à côté (la source est sur la ligne « Route » et dans « Pourquoi ? ») : à montrer à Félix | `docs/rapports/v3/captures-phase-12/v3-fiche-390-clair.jpg` `docs/rapports/v3/captures-phase-12/v3-fiche-1280-clair.jpg` | ouvert |
+| Profil | 390, 1 280 | prototype profil | ordre des blocs différent du prototype (Pêcheur, Bateaux, Journal, Sorties du bord, Spots) ; « Affichage » hors du premier écran : à montrer à Félix | `docs/rapports/v3/captures-phase-12/v3-profil-390-fonce.jpg` `docs/rapports/v3/captures-phase-12/proto-profil-390-fonce.jpg` | ouvert |

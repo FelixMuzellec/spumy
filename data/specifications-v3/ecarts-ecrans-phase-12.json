@@ -1,0 +1,136 @@
+{
+ "//": "Comparaison écran par écran de la V3 (BORD et BATEAU) pendant la phase 12 (P12-X03), même méthode que les phases 10 et 11 (docs/phases/PHASE-10-CONFORMITE.md, point 4). Captures faites le 1er janv. 2027 (session 7) à l'heure fixée (tests/heure-v3.mjs) par scripts/captures-phase-12.mjs : téléphone (390) et ordinateur (1 280), clair et foncé, avec celles du prototype validé (proto-*). Comparées par un relecteur qui n'a pas construit les écrans, puis par Claude. Fond de carte uni : tuile d'essai de l'environnement simulé, pas un défaut. Écarts « ouvert » : à montrer à Félix avec les captures ; ils bloquent la clôture tant qu'il n'a pas décidé ou qu'ils ne sont pas corrigés avec leur test.",
+ "captures": "docs/rapports/v3/captures-phase-12",
+ "ecarts": [
+  {
+   "ecran": "Fiche de zone BATEAU",
+   "largeur": "390, 1 280",
+   "reference": "Design System (hiérarchie des titres) ; fiche BORD (« Retour » à gauche)",
+   "ecart": "titres de section plus grands que le nom de la marque ; « ← Tes marques » centré",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-clair.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-bateau-zone-1280-fonce.jpg"
+   ],
+   "etat": "corrige",
+   "test": [
+    "tests/bateau-ecran-v3.mjs",
+    "P12-X03 Fiche de zone"
+   ]
+  },
+  {
+   "ecran": "Carte et Météo BATEAU",
+   "largeur": "320 (texte à 200 %)",
+   "reference": "WCAG 1.4.4, T-ACC-03",
+   "ecart": "lien « ← Sortir aujourd'hui ? » hors de l'écran en texte doublé",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-carte-390-clair.jpg"
+   ],
+   "etat": "corrige",
+   "test": [
+    "tests/acces-v3.mjs",
+    "P12-X02, T-ACC-03 BATEAU"
+   ]
+  },
+  {
+   "ecran": "Home",
+   "largeur": "320",
+   "reference": "P12-Q9, SEC-01",
+   "ecart": "ligne regroupée du danger du n° 1 sous la barre d'onglets avec une police de repli large (appareil sans Roboto)",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-home-390-clair.jpg"
+   ],
+   "etat": "corrige",
+   "test": [
+    "tests/bord-v3.mjs",
+    "appareil sans Roboto"
+   ]
+  },
+  {
+   "ecran": "Home Offshore",
+   "largeur": "390, 1 280",
+   "reference": "prototype HomeBateau ; maquette 15",
+   "ecart": "ni lieu ni jour choisis sur l'écran (à montrer à Félix)",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-390-clair.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-bateau-1280-fonce.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "Écrans BATEAU",
+   "largeur": "390, 1 280",
+   "reference": "prototype (barre d'onglets) ; P12-D05",
+   "ecart": "pas de barre d'onglets en BATEAU : écrans non reliés tant que le verdict n'est pas publié (VERDICT_PUBLIE faux) ; à montrer à Félix",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-meteo-390-fonce.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-fonce.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "« Sortir aujourd'hui ? », bateau enregistré",
+   "largeur": "390, 1 280",
+   "reference": "application en français",
+   "ecart": "heures de départ et de retour au format de la langue du navigateur (« 07:00 AM » dans le navigateur de capture, en anglais) ; formulaire pleine largeur sur ordinateur",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-avec-bateau-390-fonce.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-bateau-avec-bateau-1280-clair.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "Fiche de zone BATEAU",
+   "largeur": "390",
+   "reference": "Design System (défilement visible)",
+   "ecart": "tableau « Mer et vent sur 7 jours » qui défile à l'horizontale sans indice visuel",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-clair.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "Météo et Carte BATEAU",
+   "largeur": "390, 1 280",
+   "reference": "Design System (pictogramme avec libellé)",
+   "ecart": "marques en petits carrés, lisibles comme des cases à cocher ; sans libellé sur Météo BATEAU à 1 280 px",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-bateau-meteo-1280-clair.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-bateau-carte-390-clair.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "Home",
+   "largeur": "390, 1 280",
+   "reference": "P12-P01, lot 5 (photos)",
+   "ecart": "photo reconnaissable sous un nom de spot (Pointe de l'Armorique) ; photos du bord faibles en cadre large sur ordinateur ; photos supplémentaires à demander à Félix",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-home-390-clair.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-home-1280-clair.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "Fiche BORD",
+   "largeur": "390, 1 280",
+   "reference": "prototype 04-fiche-spot ; règle du général au spécifique",
+   "ecart": "au téléphone, « À vérifier », les manques, la vigilance et « Non évalués » précèdent la note, repoussée en bas du premier écran (la sécurité reste visible) ; photo de fiche sans le type de lieu, changée sur ordinateur ; « Fenêtre » sans source à côté (la source est sur la ligne « Route » et dans « Pourquoi ? ») : à montrer à Félix",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-fiche-390-clair.jpg",
+    "docs/rapports/v3/captures-phase-12/v3-fiche-1280-clair.jpg"
+   ],
+   "etat": "ouvert"
+  },
+  {
+   "ecran": "Profil",
+   "largeur": "390, 1 280",
+   "reference": "prototype profil",
+   "ecart": "ordre des blocs différent du prototype (Pêcheur, Bateaux, Journal, Sorties du bord, Spots) ; « Affichage » hors du premier écran : à montrer à Félix",
+   "captures": [
+    "docs/rapports/v3/captures-phase-12/v3-profil-390-fonce.jpg",
+    "docs/rapports/v3/captures-phase-12/proto-profil-390-fonce.jpg"
+   ],
+   "etat": "ouvert"
+  }
+ ]
+}

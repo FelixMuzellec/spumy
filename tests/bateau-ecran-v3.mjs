@@ -340,6 +340,11 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
       await e.page.waitForTimeout(300);
       if (CAP) await e.page.screenshot({ path: path.join(CAP, `bateau-${ancre === "#bateau-carte" ? "carte" : "zone"}-${vue.width}-${scheme}.png`), fullPage: true });
       t(`${nomE} ${nom} : aucun défilement horizontal de la page`, await e.page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+      if (ancre === "#zone=b-essai01") { // P12-X03 (revue des captures, session 7) : titre de la page plus grand que ses sections ; retour à gauche, comme « Retour » de la fiche BORD
+        const hz = await e.page.evaluate(() => { const h1 = document.querySelector(".zone-bateau-v3 > h1"), r = document.querySelector(".zone-bateau-v3 > a.btn"), px = (x) => parseFloat(getComputedStyle(x).fontSize);
+          return { h1: h1 ? px(h1) : 0, h2: [...document.querySelectorAll(".zone-bateau-v3 h2")].map(px), retour: r ? (() => { const g = document.createRange(); g.selectNodeContents(r); return Math.round(g.getBoundingClientRect().left); })() : null, titre: h1 ? Math.round(h1.getBoundingClientRect().left) : null }; });
+        t(`P12-X03 Fiche de zone ${nom} : titre de la page plus grand que chaque titre de section ; « ← Tes marques » à gauche, aligné sur le titre`, hz.h1 > 0 && hz.h2.length > 0 && hz.h2.every((x) => x < hz.h1) && hz.retour != null && hz.titre != null && Math.abs(hz.retour - hz.titre) <= 16, JSON.stringify(hz));
+      }
       const pt = await e.page.evaluate(() => [...document.querySelectorAll("main :is(button, a, summary)")].filter((x) => /** @type {HTMLElement} */ (x).offsetParent).map((x) => ({ n: (x.textContent ?? x.getAttribute("aria-label") ?? "").trim().slice(0, 24), h: Math.round(x.getBoundingClientRect().height) })).filter((x) => x.h < 48 && !/^(Zoomer|Dézoomer|Vue)/.test(x.n)));
       t(`AC-UX-03, PF-39 ${nomE} ${nom} : cibles de toucher de 48 px au moins`, pt.length === 0, JSON.stringify(pt));
       await e.page.addScriptTag({ content: axe });

@@ -444,6 +444,10 @@ li.lrow .btn.small { min-width: 48px; }
 .zone-bateau-v3 table { border-collapse: collapse; min-width: 560px; font-size: 0.875rem; }
 .zone-bateau-v3 :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--v6-line-2); text-align: left; vertical-align: top; }
 .zone-bateau-v3 > .btn, .zone-bateau-v3 .sec6 > .btn { min-height: 48px; display: inline-flex; align-items: center; }
+/* Hiérarchie de la fiche de zone (revue des captures, P12-X03, 1er janv. 2027) : le nom de la marque est le plus grand titre ; le retour part à gauche, comme « Retour » de la fiche BORD. */
+.zone-bateau-v3 > h1.sect-h { font-size: 28px; line-height: 1.2; }
+.zone-bateau-v3 .sec6 h2 { font-size: 22px; }
+.zone-bateau-v3 > a.btn:first-child { align-self: flex-start; }
 .carte-bateau-v3 .bulle-b6 .btn { min-height: 48px; display: inline-flex; align-items: center; }
 /* Mes bateaux (Profil, P12-D01) : champs et boutons de 48 px (D-11). */
 .mes-bateaux-v3 :is(.btn, .field input, .field select) { min-height: 48px; }
