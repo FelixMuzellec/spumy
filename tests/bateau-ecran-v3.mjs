@@ -289,15 +289,16 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     t(`BATEAU ${nom} : aucun défilement horizontal`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     // P12-B08, T-LEU-02, T-LEU-03, T-LEU-04 : « Leurres conseillés » sous chaque espèce proposée ; la règle sourcée seule (lieu jaune, niveau 2,
     // source écrite), le reste « non documenté » ; aucune boîte demandée, aucune règle du BORD reprise ; lisible dans les deux thèmes.
-    const leu = await page.evaluate(() => { const l = [...document.querySelectorAll("article[data-zone] [data-espece]")].map((e) => { const x = e.querySelector(".leurres-b6"), r = x?.getBoundingClientRect(), c = x ? getComputedStyle(x) : null;
-      return { id: e.getAttribute("data-espece"), etat: x?.getAttribute("data-leurres") ?? null, texte: x?.textContent ?? "", visible: !!r && r.width > 0 && r.height > 0, couleur: c?.color ?? "", fond: c?.backgroundColor ?? "" }; }); return l; });
-    const lj = leu.filter((x) => x.id === "lieu-jaune"), autres = leu.filter((x) => x.id !== "lieu-jaune");
-    t(`P12-B08, T-LEU-02 BATEAU ${nom} : « Leurres conseillés » sous chaque espèce proposée, visible`, leu.length > 0 && leu.every((x) => x.etat && x.visible && /^Leurres conseillés : /.test(x.texte)), JSON.stringify(leu.filter((x) => !x.etat || !x.visible).slice(0, 3)));
-    t(`P12-B08, T-LEU-02, T-LEU-04 BATEAU ${nom} : lieu jaune : leurre souple près du fond, source et niveau 2 écrits, taille, couleur et grammage « non documentés » ; autres espèces : « non documentés »`,
-      (lj.length > 0 || new Date(MAINTENANT).getUTCMonth() < 4) && lj.every((x) => x.etat === "source" && /leurre souple/.test(x.texte) && /Source : peche\.com/.test(x.texte) && /niveau 2/.test(x.texte) && /taille, couleur et grammage non documentés/.test(x.texte))
-      && autres.every((x) => x.etat === "non-documente" && /non documentés/.test(x.texte)), JSON.stringify(leu.map((x) => [x.id, x.etat])));
-    t(`T-LEU-03, § 9.1 BATEAU ${nom} : aucun appel à saisir sa boîte, aucun leurre du BORD transposé (poisson nageur, surface, métal, texan, grammes)`,
-      leu.every((x) => !/boîte de leurres à saisir|ajoute tes leurres|poisson nageur|surface|métal|texan|\d+\s*g\b|\d+\s*cm\b/i.test(x.texte.replace(/sans ta boîte de leurres/, ""))), JSON.stringify(leu.map((x) => x.texte).slice(0, 2)));
+    const leu = await page.evaluate(() => [...document.querySelectorAll("article[data-zone]")].map((z) => ({ nd: (z.querySelector(".leurres-nd-b6")?.getAttribute("data-especes") ?? "").split(" ").filter(Boolean), ndTexte: z.querySelector(".leurres-nd-b6")?.textContent ?? "",
+      especes: [...z.querySelectorAll("[data-espece]")].map((e) => { const x = e.querySelector(".leurres-b6"), r = x?.getBoundingClientRect(); return { id: e.getAttribute("data-espece"), texte: x?.textContent ?? "", visible: !!r && r.width > 0 && r.height > 0 }; }) })));
+    const toutes = leu.flatMap((z) => z.especes), lj = toutes.filter((x) => x.id === "lieu-jaune");
+    t(`P12-B08, T-LEU-02 BATEAU ${nom} : chaque espèce proposée a son conseil de leurres sourcé sous elle, ou est nommée une seule fois dans « Leurres conseillés non documentés » de sa zone`,
+      toutes.length > 0 && leu.every((z) => z.especes.every((e) => (e.texte ? e.visible && /^Leurres conseillés : /.test(e.texte) && !z.nd.includes(e.id) : z.nd.includes(e.id))) && z.nd.length === new Set(z.nd).size && z.nd.every((id) => z.especes.some((e) => e.id === id))), JSON.stringify(leu.slice(0, 2)));
+    t(`P12-B08, T-LEU-02, T-LEU-04 BATEAU ${nom} : lieu jaune : leurre souple près du fond, source et niveau 2 écrits, taille, couleur et grammage « non documentés » ; les autres espèces sans conseil`,
+      (lj.length > 0 || new Date(MAINTENANT).getUTCMonth() < 4) && lj.every((x) => /leurre souple/.test(x.texte) && /Source : peche\.com/.test(x.texte) && /niveau 2/.test(x.texte) && /taille, couleur et grammage non documentés/.test(x.texte))
+      && toutes.filter((x) => x.id !== "lieu-jaune").every((x) => x.texte === ""), JSON.stringify(toutes.map((x) => [x.id, !!x.texte])));
+    t(`T-LEU-03, § 9.1 BATEAU ${nom} : aucun appel à saisir sa boîte, aucun leurre du BORD transposé (poisson nageur, surface, métal, texan, grammes, centimètres)`,
+      [...toutes.map((x) => x.texte), ...leu.map((z) => z.ndTexte)].every((x) => !/boîte de leurres à saisir|ajoute tes leurres|poisson nageur|surface|métal|texan|\d+\s*g\b|\d+\s*cm\b/i.test(x.replace(/sans ta boîte de leurres/, ""))), JSON.stringify(toutes.map((x) => x.texte).slice(0, 2)));
     await page.addScriptTag({ content: axe });
     const v = await page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
     t(`BATEAU ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v.length === 0, v.join(" | "));

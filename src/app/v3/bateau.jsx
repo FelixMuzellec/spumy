@@ -89,11 +89,17 @@ function Espece({ e }) {
  */
 function Leurres({ id }) {
   const c = conseilLeurresBateau(id);
-  if (!c.documente) return <span className="meta leurres-b6" data-leurres="non-documente">Leurres conseillés : non documentés (aucune source de technique retenue pour cette espèce)</span>;
+  if (!c.documente) return null; // dit une fois pour la zone, sous ses espèces (LeurresNonDocumentes)
   return (
     <span className="meta leurres-b6" data-leurres="source">Leurres conseillés : {c.champs.map((x) => x.texte).join(" ; ")}{c.absents.length ? ` ; ${absentsTexte(c.absents)}` : ""}.
       <span className="src6"> Source : {c.source}, niveau {c.niveau} ({c.niveauTexte}) ; conseil générique, sans ta boîte de leurres.</span></span>
   );
+}
+
+/** Espèces de la zone sans règle de leurre sourcée, nommées une seule fois (aucune valeur inventée, aucune ligne répétée par espèce). @param {{ especes: any[] }} p */
+function LeurresNonDocumentes({ especes }) {
+  const l = especes.filter((e) => !conseilLeurresBateau(e.id).documente);
+  return l.length ? <p className="meta leurres-nd-b6" data-especes={l.map((e) => e.id).join(" ")}>Leurres conseillés non documentés pour {l.map((e) => e.nom).join(", ")} : aucune source de technique retenue.</p> : null;
 }
 
 /** Raisons de sécurité d'une zone, la plus grave d'abord. @param {{ z: any }} p */
@@ -109,6 +115,7 @@ function Zone({ z, rang }) {
         {z.tempsMin != null && <span className="rc-meta num">au moins {z.tempsMin} min de route à ta vitesse</span>}
         <Raisons z={z} />
         {z.especes.map((/** @type {any} */ e) => <Espece key={e.id} e={e} />)}
+        <LeurresNonDocumentes especes={z.especes} />
         {z.nonProposees.length > 0 && <p className="meta">Non proposées : {z.nonProposees.map((/** @type {any} */ x) => `${x.nom} (${x.raison})`).join(" ; ")}</p>}
       </div>
     </article>
