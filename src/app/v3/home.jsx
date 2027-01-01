@@ -82,7 +82,7 @@ function Semaine({ semaine, aller, choisirRang }) {
 function Marque() {
   return (
     <div className="hbrand6">
-      <img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" alt="" width="60" height="60" />
+      <img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" fetchpriority="low" alt="" width="60" height="60" />
       <span className="word6">SPUMY</span><span className="sep6" aria-hidden="true" />
       <p className="slogan6" lang="en"><span>Read the sea.</span><span className="o">Fish the moment.</span></p>
     </div>

@@ -66,6 +66,10 @@ async function passage(hash, o = {}) {
 // Les autres écrans du BORD (07 § 4 ter : Home, Carte, Météo, Fiche, Journal ; CT-23), ouverts à leur adresse, cache vide : mêmes seuils, médiane de 3.
 // Carte et Météo ouvertes avec la position prise à l'ouverture (P11-POS) : leur fond de carte attend le calcul des spots, pour n'être chargé qu'une fois ;
 // objectif de 4 s pour leur plus grand affichage (Félix, 28 déc. 2026, 21 h 47 : « Objectif à 4 s »). Sans position (permission jamais donnée), 2,5 s.
+// Logo d'en-tête (15 Ko) : jamais le plus grand affichage ; il cède la bande passante aux fichiers de l'écran (Météo sans position à 2 524 ms en CI
+// le 1er janv. 2027, phase 12, session 6 ; environ 80 ms gagnés ici), sans baisser sa définition (PF-43 : 128 et 256 px gardés).
+{ const h = fs.readFileSync(new URL("../bord-v3/index.html", import.meta.url), "utf8").replace(/\\"/g, '"').replace(/\\u003c/g, "<"), logos = h.match(/<img[^>]*spumy-symbole-[^>]*>/g) ?? [];
+  t("T-PERF-01 : le logo d'en-tête des coquilles est demandé en priorité basse, à sa définition (128 et 256 px)", logos.length >= 3 && logos.every((x) => /fetchpriority="low"/.test(x) && /symbole-128\.webp 128w/.test(x) && /symbole-256\.webp 256w/.test(x)), `${logos.length} logos`); }
 const LCP_MAX = (/** @type {string} */ nom) => (/^(Carte|Météo)$/.test(nom) ? 4000 : 2500);
 for (const [nom, hash, o] of /** @type {[string, string, any][]} */ ([["Carte", "#carte", {}], ["Météo", "#meteo", {}], ["Carte sans position", "#carte", { sansPermission: true }], ["Météo sans position", "#meteo", { sansPermission: true }], ["Fiche", "#spot=goury", {}], ["Journal", "#journal", {}]])) {
   const r = []; for (let i = 0; i < 3; i++) { const p = await passage(hash, o); r.push({ ...p.m, ko: p.octets() / 1024, gros: p.gros, qui: p.qui, etat: p.etat }); await p.ctx.close(); }
