@@ -1,11 +1,11 @@
 {
-  "arbre": "16be79d7d1752236",
-  "date": "2027-01-02 09:16 UTC",
+  "arbre": "012e55d17bb916b8",
+  "date": "2027-01-02 13:30 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
       "code": 0,
-      "secondes": 245,
+      "secondes": 264,
       "controles": {
         "AC-UX-02": 16,
         "AC-UX-03": 17,
@@ -26,7 +26,7 @@
     "tests/bateau-ecran-v3.mjs": {
       "commande": "npm run -s test:bateau-ecran-v3",
       "code": 0,
-      "secondes": 57,
+      "secondes": 75,
       "controles": {
         "AC-P11-01": 1,
         "AC-P11-02": 1,
@@ -73,8 +73,8 @@
     },
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
-      "code": 1,
-      "secondes": 2504,
+      "code": 0,
+      "secondes": 2523,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -111,14 +111,14 @@
         "AC-UX-05": 14,
         "AC-UX-06": 1,
         "AC-UX-08": 4,
-        "AC-UX-10": 0,
+        "AC-UX-10": 12,
         "AC-UX-11": 8,
         "T-ACC-03": 1,
         "T-ACC-04": 5,
         "T-ACC-08": 2,
         "T-AFF-04": 14,
         "T-AFF-07": 3,
-        "T-AFF-09": 0,
+        "T-AFF-09": 5,
         "T-AFF-11": 8,
         "T-AJ-03": 1,
         "T-CMP-01": 4,
@@ -147,15 +147,12 @@
         "T-SEC-01": 9,
         "T-SPOT-01": 2,
         "T-SRV-01": 16
-      },
-      "sortie": [
-        "✗ T-AFF-09, AC-UX-10 : chaque spot visible sous le doigt, seul ou par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot — 3+40/44 (second toucher : 0) aberildut@9 → null (aucune bulle, choisi aucun)"
-      ]
+      }
     },
     "tests/calibration.mjs": {
       "commande": "npm run -s test:calibration",
       "code": 0,
-      "secondes": 34,
+      "secondes": 40,
       "controles": {
         "T-KPI-01": 9
       }
@@ -163,7 +160,7 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 22,
+      "secondes": 31,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -185,7 +182,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -252,7 +249,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 8,
+      "secondes": 9,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -286,7 +283,7 @@
     "tests/navigateurs-v3.mjs": {
       "commande": "npm run -s test:navigateurs-v3",
       "code": 0,
-      "secondes": 19,
+      "secondes": 20,
       "controles": {
         "T-NAV-01": 1,
         "T-NAV-02": 3,
@@ -296,7 +293,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 207,
+      "secondes": 215,
       "controles": {
         "T-KPI-01": 0
       }
@@ -345,7 +342,7 @@
     "tests/presentation-v3.mjs": {
       "commande": "npm run -s test:presentation-v3",
       "code": 0,
-      "secondes": 0,
+      "secondes": 1,
       "controles": {
         "AC-P3-02": 1,
         "AC-P3-03": 1,
@@ -377,7 +374,7 @@
     "tests/recette-v3.mjs": {
       "commande": "npm run -s test:recette-v3",
       "code": 0,
-      "secondes": 52,
+      "secondes": 54,
       "controles": {
         "AC-P1-07": 2,
         "AC-P1-08": 2,
@@ -415,7 +412,7 @@
     "tests/specifications-v3.mjs": {
       "commande": "npm run -s test:specifications-v3",
       "code": 0,
-      "secondes": 18,
+      "secondes": 21,
       "controles": {
         "AC-P3-05": 3,
         "AC-P4-03": 3,
