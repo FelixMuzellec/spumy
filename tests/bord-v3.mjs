@@ -767,10 +767,15 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         // Machine chargée (registre 10 de la session 8, 2 janv. 2027 : « aberildut@9 → null », vert en CI et au passage seul) : la carte finissait
         // de se poser après le zoom et le toucher tombait pendant son rendu. Aucune bulle : le même spot est touché une seconde fois, au centre
         // relu de sa pastille ; la bulle doit alors être la sienne, d'aucun autre. Une bulle d'un autre spot reste un échec, sans second essai.
+        // Session 10 (2 janv. 2027) : un spot déjà choisi par le premier toucher n'est plus touché une seconde fois (ce second toucher le
+        // déchoisissait : « aucune bulle, choisi aucun » des registres 9 et 10 ne distinguait pas un toucher perdu d'une bulle lente, INFÉRÉ) ;
+        // sa bulle est attendue. Le détail dit l'état relu avant le second essai.
+        let avantReessai = "";
         if (titre === null) { await page.waitForTimeout(400);
-          const q = await page.evaluate((id) => { const e = document.querySelector(`.mk6 .ring[data-spot="${CSS.escape(id)}"]`); if (!e) return null; const b = e.getBoundingClientRect(); return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }; }, id);
-          if (q) { await page.mouse.click(q.x, q.y); titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 5000 }).then((e) => e.textContent()).catch(() => null); if (titre === NOMS[id]) reessais++; } }
-        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre} (${await page.evaluate(() => { const b = document.querySelector(".pop6"); return b ? `${b.className} : ${b.textContent?.slice(0, 60)}` : `aucune bulle, choisi ${document.querySelector(".mk6 .ring[aria-pressed='true'], .mk6 .ring.sel")?.getAttribute("data-spot") ?? "aucun"}`; })})`);
+          const q = await page.evaluate((id) => { const e = document.querySelector(`.mk6 .ring[data-spot="${CSS.escape(id)}"]`); if (!e) return null; const b = e.getBoundingClientRect(); return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, choisi: e.getAttribute("aria-pressed") === "true", zoom: document.querySelector(".map6")?.getAttribute("data-zoom") }; }, id);
+          avantReessai = q ? `relu : ${q.choisi ? "choisi" : "non choisi"}, zoom ${q.zoom}, centre ${Math.round(q.x)},${Math.round(q.y)}` : "relu : pastille non dessinée";
+          if (q) { if (!q.choisi) await page.mouse.click(q.x, q.y); titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 5000 }).then((e) => e.textContent()).catch(() => null); if (titre === NOMS[id]) reessais++; } }
+        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre} (${await page.evaluate(() => { const b = document.querySelector(".pop6"); return b ? `${b.className} : ${b.textContent?.slice(0, 60)}` : `aucune bulle, choisi ${document.querySelector(".mk6 .ring[aria-pressed='true'], .mk6 .ring.sel")?.getAttribute("data-spot") ?? "aucun"}`; })}${avantReessai ? ` ; ${avantReessai}` : ""})`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(30);
       }
