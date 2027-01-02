@@ -49,3 +49,5 @@ Ce sont des pistes à décider ; aucun poids n'est donné par une source, et SPU
 4. **Nature du fond** (dorades) : roche et sable, herbiers (S2, S4, à relire).
 
 **Reste à faire** (phase 12) : relire mot pour mot les fiches calmar et griset de S2 et les chapitres de S4 ; chercher une seconde source pour la dorade grise (Ifremer « Fiches espèces », MarLIN déjà cité dans `data/knowledge/bateau.json`) ; puis poser la question à Félix avec ces pistes. Jusqu'à sa décision, `tests/bateau-v3.mjs` (P12-E02) garantit qu'aucune des trois espèces n'est notée.
+
+**Seconde passe, session 9 (2 janv. 2027)** : S2 et S4 de nouveau non ouverts (accord de lecture des deux sites demandé en session planifiée, sans réponse) ; dit à Félix le 2 janv. 2027 (session 9), avec deux voies : les PDF transmis en session, ou les deux sites autorisés. Aucune espèce notée d'ici là.
