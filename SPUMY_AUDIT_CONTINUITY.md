@@ -49,7 +49,7 @@ Branche `claude/v3-phase-12-integration-ux` (depuis `394707c`, branche de la pha
 **D'abord (session 10)** : lire la CI du dernier commit. T-AFF-09 : comprendre pourquoi le toucher au centre de la pastille d'« aberildut » au zoom 9 ne choisit rien quand la carte part avec 6 groupes (reproduire avec ce cadrage ; corriger la carte si le toucher est perdu, jamais le test). Registre 11 à refaire sur l'arbre final (session 16, avec 10 et 12). Publication de la phase 11 (proposition n° 39) : en attente de Félix, ne pas fusionner.
 
 Puis construire : recherche P12-Q7 seulement si Félix transmet les PDF ou autorise les sites (dit le 2 janv., session 9) ; écarts restants à montrer (n° 5, 8, 9 ; logo 16/24/48 ; photos) : `docs/rapports/v3/PHASE-12-A-MONTRER.md`, envoi en session 16.
-Questions à Félix, une par message, sans attendre la réponse aux précédentes (Félix, 1er janv. 2027, 16 h 08) : P12-Q0, Q1, Q2, Q9, Q7 tranchées ; **P12-Q3, Q6, Q8 et Q4 (questions 20, 21 et 22) posées** ; prochaine : P12-Q5 ; puis P11-Q1 à P11-Q3, non bloquantes.
+Questions à Félix, une par message, sans attendre la réponse aux précédentes (Félix, 1er janv. 2027, 16 h 08) : P12-Q0, Q1, Q2, Q9, Q7 tranchées ; **P12-Q3, Q6, Q8, Q4 (questions 20, 21 et 22) et Q5 question 23 (raz) posées** ; prochaine : P12-Q5 question 24 (BMS) ; puis P11-Q1 à P11-Q3, non bloquantes.
 
 **Sessions restantes** : 7 planifiées (sessions 10 à 16, jusqu'au 3 janv. 2027, 17 h 31) ; construction : 2 sessions (10 et 11) pour environ 0,5 de travail compté (T-AFF-09 : 0,2 ; recherche P12-Q7 si les documents arrivent : 0,2 ; reste à montrer : 0,1) : la construction tient d'ici la session 11 (INFÉRÉ) ; pas une session de plus sans l'accord de Félix.
 
