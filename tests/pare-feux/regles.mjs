@@ -347,6 +347,10 @@ export const RAPPORTS_DEPUIS = 7;
 
 // Sources sans règle propre, avec la raison.
 export const SANS_REGLE = {
+  "2 janv. 2027, 10 h 24": "questions à Félix une à la fois, avec des choix à cliquer (outil de questions), sinon choix nommés en mots : organisation des échanges, rien à faire respecter dans l'application",
+  "2 janv. 2027, 10 h 50": "zones de raz par une liste sourcée et les marques de l'utilisateur (P12-Q5, question 23) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q5) ; la règle SEC_RAZ elle-même est tenue par tests/bateau-v3.mjs (B1 à B16, raz doublé)",
+  "2 janv. 2027, 10 h 51": "saison du saint-pierre gardée inconnue (P12-Q4, question 22) : état actuel, tenu par tests/bateau-v3.mjs (présence inconnue : fourchette entière, Confiance de 30 au plus) et tests/knowledge.mjs (sp-saison-cote, INCONNU)",
+  "2 janv. 2027, 10 h 52": "lecture d'archimer.ifremer.fr et de borea.mnhn.fr autorisée (P12-Q7) : recherche à refaire (docs/halieutique/RECHERCHE-P12-Q7.md) ; aucune note tant que Félix n'a pas décidé, tenu par tests/bateau-v3.mjs (P12-E02)",
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
   "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
   "1er janv. 2027, 16 h 08": "questions de la file posées sans attendre la réponse aux précédentes (une par message) : organisation des échanges, rien à faire respecter dans l'application ; appliquée par la continuité (« Questions à Félix »)",
