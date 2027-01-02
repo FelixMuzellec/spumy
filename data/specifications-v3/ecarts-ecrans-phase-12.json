@@ -82,22 +82,30 @@
    "ecran": "Fiche de zone BATEAU",
    "largeur": "390",
    "reference": "Design System (défilement visible)",
-   "ecart": "tableau « Mer et vent sur 7 jours » qui défile à l'horizontale sans indice visuel",
+   "ecart": "tableau « Mer et vent sur 7 jours » qui défile à l'horizontale sans indice visuel ; corrigé en session 8 (2 janv. 2027) : phrase « Le tableau défile de côté… » au-dessus du tableau, reliée à lui, et ombre du côté caché, seulement quand il dépasse",
    "captures": [
     "docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-clair.jpg"
    ],
-   "etat": "ouvert"
+   "etat": "corrige",
+   "test": [
+    "tests/bateau-ecran-v3.mjs",
+    "tableau des 7 jours qui défile de côté"
+   ]
   },
   {
    "ecran": "Météo et Carte BATEAU",
    "largeur": "390, 1 280",
    "reference": "Design System (pictogramme avec libellé)",
-   "ecart": "marques en petits carrés, lisibles comme des cases à cocher ; sans libellé sur Météo BATEAU à 1 280 px",
+   "ecart": "marques en petits carrés, lisibles comme des cases à cocher ; sans libellé sur Météo BATEAU à 1 280 px ; corrigé en session 8 (2 janv. 2027) : marques en losange (encre, sans couleur de note) avec leur nom sur la Carte et sur la Météo BATEAU, à toutes les largeurs ; les valeurs de la mer passent devant un nom qu'elles croisent",
    "captures": [
     "docs/rapports/v3/captures-phase-12/v3-bateau-meteo-1280-clair.jpg",
     "docs/rapports/v3/captures-phase-12/v3-bateau-carte-390-clair.jpg"
    ],
-   "etat": "ouvert"
+   "etat": "corrige",
+   "test": [
+    "tests/bateau-ecran-v3.mjs",
+    "marques en losange"
+   ]
   },
   {
    "ecran": "Home",

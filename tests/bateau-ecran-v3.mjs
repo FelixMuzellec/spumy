@@ -330,6 +330,15 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     t(`AC-UX-03, PF-39 Météo BATEAU ${nom} : cibles de toucher de 48 px au moins`, petits.length === 0, JSON.stringify(petits));
     const lisible = await mb.page.evaluate(() => { const b = document.querySelector(".pt-mer b"); if (!b) return null; const c = getComputedStyle(b); return { color: c.color, bg: c.backgroundColor }; });
     t(`Météo BATEAU ${nom} : étiquettes des points sur fond propre au thème`, !!lisible && lisible.color !== lisible.bg, JSON.stringify(lisible));
+    { // Écart d'écran n° 7 (P12-X03) : chaque marque sur la Météo BATEAU porte son nom, à toutes les largeurs, et se dessine en losange (pas en case à cocher)
+      const mq = await mb.page.evaluate(() => [...document.querySelectorAll(".mer6 .marque-mer")].map((x) => ({ nm: x.querySelector(".nm")?.textContent?.trim() ?? "", vu: !!x.querySelector(".nm")?.getClientRects().length, rot: getComputedStyle(/** @type {Element} */ (x.querySelector(".carre") ?? x)).rotate })));
+      // Le calque ne reçoit pas le pointeur (elementFromPoint l'ignore) : ordre d'empilement comparé, et croisements comptés pour le détail.
+      const devant = await mb.page.evaluate(() => { const z = (/** @type {Element} */ e) => Number(getComputedStyle(e).zIndex) || 0, pts = [...document.querySelectorAll(".mer6 .pt-mer")], mqs = [...document.querySelectorAll(".mer6 .marque-mer")];
+        const croise = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return { ok: pts.length > 0 && mqs.length > 0 && pts.every((p) => mqs.every((m) => z(p) > z(m))), croisements: pts.filter((p) => mqs.some((m) => croise(p.getBoundingClientRect(), m.getBoundingClientRect()))).length }; });
+      t(`P12-X03 Météo BATEAU ${nom} : aucune valeur de la mer cachée par le nom d'une marque (valeurs devant)`, devant.ok, JSON.stringify(devant));
+      t(`P12-X03 Météo BATEAU ${nom} : chaque marque porte son nom, visible, et se dessine en losange`, mq.length > 0 && mq.every((x) => x.nm.length > 0 && x.vu && x.rot === "45deg"), JSON.stringify(mq.slice(0, 3)));
+    }
     await mb.page.addScriptTag({ content: axe });
     const v2 = await mb.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
     t(`Météo BATEAU ${nom} : axe-core, aucune violation grave (WCAG 2.2 AA)`, v2.length === 0, v2.join(" | "));
@@ -337,12 +346,22 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     for (const [ancre, attendre, nomE] of [["#bateau-carte", ".marque-b6", "Carte BATEAU"], ["#zone=b-essai01", '.zone-bateau-v3[data-etat="recue"] table', "Fiche de zone"]]) {
       const e = await ouvrir(vue, { scheme, csp: false, ancre, attendre });
       if (ancre === "#bateau-carte") await e.page.click('.marque-b6[data-zone="b-essai01"]');
+      if (ancre === "#bateau-carte") { const r = await e.page.evaluate(() => [...document.querySelectorAll(".marque-b6 .carre")].map((x) => getComputedStyle(x).rotate));
+        t(`P12-X03 Carte BATEAU ${nom} : marques en losange (écart n° 7 : un carré droit se lisait comme une case à cocher)`, r.length > 0 && r.every((x) => x === "45deg"), r.join()); }
       await e.page.waitForTimeout(300);
       if (CAP) await e.page.screenshot({ path: path.join(CAP, `bateau-${ancre === "#bateau-carte" ? "carte" : "zone"}-${vue.width}-${scheme}.png`), fullPage: true });
       t(`${nomE} ${nom} : aucun défilement horizontal de la page`, await e.page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
       if (ancre === "#zone=b-essai01") { // P12-X03 (revue des captures, session 7) : titre de la page plus grand que ses sections ; retour à gauche, comme « Retour » de la fiche BORD
         const hz = await e.page.evaluate(() => { const h1 = document.querySelector(".zone-bateau-v3 > h1"), r = document.querySelector(".zone-bateau-v3 > a.btn"), px = (x) => parseFloat(getComputedStyle(x).fontSize);
           return { h1: h1 ? px(h1) : 0, h2: [...document.querySelectorAll(".zone-bateau-v3 h2")].map(px), retour: r ? (() => { const g = document.createRange(); g.selectNodeContents(r); return Math.round(g.getBoundingClientRect().left); })() : null, titre: h1 ? Math.round(h1.getBoundingClientRect().left) : null }; });
+        // Écart d'écran n° 6 (P12-X03) : le tableau des 7 jours qui dépasse le dit (phrase au-dessus, reliée au tableau) et l'ombre marque le côté caché ;
+        // quand il tient en entier (ordinateur), ni phrase ni ombre.
+        const dz = await e.page.evaluate(() => { const b = /** @type {HTMLElement} */ (document.querySelector(".tableau-b6")), i = document.querySelector(".indice-b6");
+          return { deborde: b.scrollWidth > b.clientWidth + 1, classe: b.classList.contains("defile"), indice: i?.textContent ?? null, vu: !!i?.getClientRects().length, lie: b.getAttribute("aria-describedby") === i?.id && !!i?.id, fond: getComputedStyle(b).backgroundImage, avant: i ? i.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1 : null }; });
+        t(`P12-X03 Fiche de zone ${nom} : tableau des 7 jours qui défile de côté annoncé en mots et par une ombre ; rien quand il tient`, dz.deborde
+          ? dz.classe && dz.vu && dz.lie && dz.avant && /défile de côté/.test(dz.indice ?? "") && /gradient/.test(dz.fond)
+          : !dz.classe && dz.indice === null && !/gradient/.test(dz.fond), JSON.stringify(dz));
+        if (vue.width < 600) t(`P12-X03 Fiche de zone ${nom} : au téléphone, le tableau des 7 jours dépasse et l'indice est là`, dz.deborde && dz.vu, JSON.stringify(dz));
         t(`P12-X03 Fiche de zone ${nom} : titre de la page plus grand que chaque titre de section ; « ← Tes marques » à gauche, aligné sur le titre`, hz.h1 > 0 && hz.h2.length > 0 && hz.h2.every((x) => x < hz.h1) && hz.retour != null && hz.titre != null && Math.abs(hz.retour - hz.titre) <= 16, JSON.stringify(hz));
       }
       const pt = await e.page.evaluate(() => [...document.querySelectorAll("main :is(button, a, summary)")].filter((x) => /** @type {HTMLElement} */ (x).offsetParent).map((x) => ({ n: (x.textContent ?? x.getAttribute("aria-label") ?? "").trim().slice(0, 24), h: Math.round(x.getBoundingClientRect().height) })).filter((x) => x.h < 48 && !/^(Zoomer|Dézoomer|Vue)/.test(x.n)));

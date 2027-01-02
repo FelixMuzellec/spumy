@@ -104,6 +104,10 @@ export function ZoneBateau({ id, maintenantMs }) {
   const v2 = useV2(), z = v2.zones.find((x) => x.id === id) ?? null;
   const [maintenant, setMaintenant] = useState(() => maintenantMs ?? Date.now()), [meteo, setMeteo] = useState(/** @type {any} */ (null)), [essai, setEssai] = useState(0);
   const [enLigne, setEnLigne] = useState(() => navigator.onLine);
+  // Indice de défilement (écart d'écran n° 6, P12-X03) : écrit et visible seulement quand le tableau dépasse de l'écran ; bord estompé du côté caché.
+  const tableau = useRef(/** @type {HTMLDivElement | null} */ (null)), [defile, setDefile] = useState(false);
+  useLayoutEffect(() => { const el = tableau.current; if (!el) return undefined; const f = () => setDefile(el.scrollWidth > el.clientWidth + 1); f();
+    const o = typeof ResizeObserver === "function" ? new ResizeObserver(f) : null; o?.observe(el); addEventListener("resize", f); return () => { o?.disconnect(); removeEventListener("resize", f); }; });
   useEffect(() => { if (maintenantMs != null) return undefined; const f = () => setMaintenant(Date.now()), t = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, [maintenantMs]);
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   useEffect(() => { if (!z || !enLigne) return undefined; let vivant = true; lireMeteo([z]).then((r) => { if (vivant) { setMeteo(r); if (maintenantMs == null) setMaintenant(Date.now()); } }); return () => { vivant = false; }; }, [z?.id, enLigne, essai]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -132,7 +136,8 @@ export function ZoneBateau({ id, maintenantMs }) {
         {enLigne && !meteo && <p className="meta" role="status" aria-busy="true">Lecture de la prévision…</p>}
         {enLigne && meteo?.erreur && <p className="meta" role="status">Prévision indisponible ({meteo.erreur}) : aucune valeur. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Réessayer</button></p>}
         {recue && etatPrevision(meteo.recueMs, maintenant).etat === "ancienne" && <p className="rule6 alerte6" role="status">Prévision ancienne (reçue {recueA(meteo.recueMs, maintenant)}) : à vérifier. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Actualiser</button></p>}
-        {recue && <div className="tableau-b6" tabIndex={0} role="region" aria-label="Tableau des 7 jours, défilable">
+        {recue && defile && <p className="meta indice-b6" id="indice-b6">Le tableau défile de côté : fais-le glisser pour voir les autres heures <span aria-hidden="true">→</span></p>}
+        {recue && <div className={`tableau-b6${defile ? " defile" : ""}`} ref={tableau} tabIndex={0} role="region" aria-label="Tableau des 7 jours, défilable" aria-describedby={defile ? "indice-b6" : undefined}>
           <table className="num"><caption className="vh">Vagues (hauteur, période) et vent (moyen, rafales) aux heures du jour</caption>
             <thead><tr><th scope="col">Jour</th>{HEURES_TABLEAU.map((h) => <th key={h} scope="col">{String(h).padStart(2, "0")}:00</th>)}</tr></thead>
             <tbody>{jours.map((d) => <tr key={d}><th scope="row">{JOUR.format(instantLocal(d, 12))}</th>{HEURES_TABLEAU.map((h) => { const c = cellule(d, h); return (

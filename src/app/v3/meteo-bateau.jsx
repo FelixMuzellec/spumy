@@ -1,6 +1,6 @@
 // V3, phase 12 — Météo BATEAU, couches Vent et Mer (P12-D05, P12-D02 ; UX-V3 § 8 points 2 à 7 ; maquette 15-meteo-bateau ; T-MET-01,
 // MET-02). Du général au spécifique (V3-029) : la carte au premier écran, bascule « Vent | Mer » (BATEAU seulement) et curseur horaire
-// sur 48 h ; tes marques en petits carrés pour situer la mer ; puis, sous la carte, les valeurs au point le plus proche de ta première
+// sur 48 h ; tes marques en losanges, avec leur nom, pour situer la mer ; puis, sous la carte, les valeurs au point le plus proche de ta première
 // marque et les courbes de la journée, chacune avec sa source et son heure. Mêmes points pour le vent et la mer (src/bateau/v3/mer.js),
 // lus comme la sécurité les lit. Aucune valeur inventée : un point sans donnée n'a ni flèche ni étiquette ; panne, hors ligne et
 // prévision ancienne sont dits. Les seuils de sortie restent ceux du moteur BATEAU, à valider (BAT-04) : cet écran ne juge rien.
@@ -113,7 +113,7 @@ export function MeteoBateau({ maintenantMs }) {
         <h1 className="vh">Météo en mer : vent et vagues autour de tes marques</h1>
         <div className="map6 leaflet-v3" ref={boite} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
         <div className="mk6 mer6" aria-hidden="true">
-          {m && v2.zones.map((z) => { const q = ici(z); return q && <span key={z.id} className="marque-mer" style={{ left: q.x, top: q.y }} />; })}
+          {m && v2.zones.map((z) => { const q = ici(z); return q && <span key={z.id} className="marque-mer" data-zone={z.id} style={{ left: q.x, top: q.y }}><span className="carre" /><span className="nm">{z.nom}</span></span>; })}
           {m && montres.map(({ p, e, q }) => <span key={p.id} className="pt-mer" data-point={p.id} style={{ left: q.x, top: q.y }}><Fleche sens={e.sens} /><b className="num">{e.texte}</b></span>)}
         </div>
         <div className="ctl6">

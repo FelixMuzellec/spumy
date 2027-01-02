@@ -422,17 +422,22 @@ li.lrow .btn.small { min-width: 48px; }
 .meteo-bateau-v3 .couche6 { align-self: flex-start; }
 .meteo-bateau-v3 .couche6 button { min-width: 88px; min-height: 40px; }
 .meteo-bateau-v3 .couche6 button::after { top: -4px; bottom: -4px; }
-.mer6 .pt-mer { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; translate: -50% -50%; color: var(--v6-ink); white-space: nowrap; }
+.mer6 .pt-mer { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; translate: -50% -50%; color: var(--v6-ink); white-space: nowrap; }
 .mer6 .pt-mer b { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 700 0.8125rem/1.3 var(--font-text); }
 .mer6 .fl-mer { filter: drop-shadow(0 0 1.5px var(--v6-bg)); }
-.mer6 .marque-mer { position: absolute; width: 10px; height: 10px; translate: -50% -50%; border: 2px solid var(--v6-ink); background: var(--v6-bg); border-radius: 2px; }
+/* Les valeurs de la mer passent devant le nom d'une marque qu'elles croisent : un chiffre n'est jamais caché (revue des captures, session 8). */
+.mer6 .marque-mer { position: absolute; z-index: 1; display: flex; align-items: center; gap: 6px; translate: -6px -50%; color: var(--v6-ink); }
+.mer6 .marque-mer .carre { flex: none; width: 10px; height: 10px; border: 2px solid var(--v6-ink); background: var(--v6-bg); border-radius: 2px; rotate: 45deg; }
+.mer6 .marque-mer .nm { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 600 0.75rem/1.3 var(--font-text); white-space: nowrap; }
 .meteo-bateau-v3 .valeurs-mer summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
 .meteo-bateau-v3 .resume-mer, .meteo-bateau-v3 .valeurs-mer { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .meteo-bateau-v3 .resume-mer .fig6 { max-width: 560px; }   /* courbes à la taille du téléphone sur ordinateur : textes d'axe lisibles, jamais agrandis */
 
 /* Carte BATEAU et fiche de zone (phase 12, P12-D05) : marque en carré, cible de 48 px (D-11), nom lisible sur le fond ; tableau de 7 jours défilable. */
 .carte-bateau-v3 .marque-b6 { position: absolute; display: flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 4px; translate: -24px -50%; border: 0; background: none; color: var(--v6-ink); pointer-events: auto; cursor: pointer; }
-.carte-bateau-v3 .marque-b6 .carre { flex: none; width: 16px; height: 16px; margin-left: 12px; border: 2.5px solid var(--v6-ink); background: var(--v6-bg); border-radius: 3px; }
+/* Marque BATEAU en losange (écart d'écran n° 7, P12-X03) : un carré droit se lisait comme une case à cocher ; le losange, encre sur fond, sans
+   couleur de note (aucune confusion avec les pastilles de Favorabilité du BORD), garde son nom écrit à côté, sur la Carte et sur la Météo. */
+.carte-bateau-v3 .marque-b6 .carre { flex: none; width: 14px; height: 14px; margin-left: 13px; margin-right: 2px; border: 2.5px solid var(--v6-ink); background: var(--v6-bg); border-radius: 2px; rotate: 45deg; }
 .carte-bateau-v3 .marque-b6.sel .carre { background: var(--v6-orange); }
 .carte-bateau-v3 .marque-b6 .nm { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 600 0.875rem/1.3 var(--font-text); white-space: nowrap; }
 .carte-bateau-v3 .bulle-b6 { position: absolute; width: 220px; z-index: 7; }
@@ -441,6 +446,10 @@ li.lrow .btn.small { min-width: 48px; }
 .carte-bateau-v3 .liste-b6 { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .carte-bateau-v3 .liste-b6 a:not(.btn) { display: block; min-height: 48px; color: inherit; text-decoration: none; }
 .zone-bateau-v3 .tableau-b6 { overflow-x: auto; }
+/* Indice de défilement (écart n° 6, P12-X03) : phrase au-dessus du tableau et ombre du côté où il reste des colonnes ; les ombres suivent le
+   défilement (fonds « local » et « scroll ») et prennent la couleur du thème. */
+.zone-bateau-v3 .tableau-b6.defile { background: linear-gradient(to right, var(--v6-bg) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--v6-bg) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, var(--v6-line-2), transparent) left / 12px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, var(--v6-line-2), transparent) right / 12px 100% no-repeat scroll; }
+.zone-bateau-v3 .indice-b6 { margin: 0 0 4px; }
 .zone-bateau-v3 table { border-collapse: collapse; min-width: 560px; font-size: 0.875rem; }
 .zone-bateau-v3 :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--v6-line-2); text-align: left; vertical-align: top; }
 .zone-bateau-v3 > .btn, .zone-bateau-v3 .sec6 > .btn { min-height: 48px; display: inline-flex; align-items: center; }
