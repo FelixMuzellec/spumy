@@ -111,7 +111,7 @@ export const ESPECES = Object.freeze([
     // Côtier du printemps à l'automne, au large en hiver (FishBase) ; en Finistère, limite sud de l'aire : présence faible (INFÉRÉ).
     presence: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ([11, 12, 1, 2].includes(mois(c.dateISO)) ? LECTURES.presence.lieuNoirHiver : LECTURES.presence.lieuNoirSaison),
     reglementation: (/** @type {Zone} */ _z, /** @type {Conditions} */ c) => ({ ouverte: true, raison: null, rappels: delAnnee(c.dateISO, ["taille minimale 35 cm", "marquage"]), source: "data/knowledge/bateau.json : ln-reglementation (niveau 1)" }),
-    // Proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes (spécification § 4 ; À DÉCIDER par Félix, question P12-Q4).
+    // Proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes (spécification § 4 ; décidé par Félix, 2 janv. 2027, 11 h 01, P12-Q4 n° 20).
     propose: (/** @type {Contexte} */ ctx) => !!(ctx.especesPrises?.includes("lieu-noir") || ctx.especesAjoutees?.includes("lieu-noir")),
   }),
   Object.freeze({

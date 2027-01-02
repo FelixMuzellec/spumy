@@ -3,7 +3,7 @@
 // fiche : fond, profondeur, ce qu'en disent tes sorties (indicateurs agrégés, jamais une note : PF-26), et la mer et le vent sur 7 jours,
 // chaque valeur avec sa source et son heure. Aucune note ni verdict ici : la sortie se juge dans « Sortir aujourd'hui ? », avec un
 // bateau (AC-P11-01). Tes marques et tes sorties viennent du mode Offshore actuel, lues sans rien y écrire (migration.js).
-// Écart consigné : l'ajout d'une marque (B4) reste dans le mode Offshore actuel tant que ses données sont lues sans écriture.
+// Ajouter une marque (B4) et noter une sortie (B5) : dans la V3 (Félix, 2 janv. 2027, 11 h 00, P12-Q8), au format V2 (bateau-saisie.jsx).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import * as A from "../presentation/index.js";
@@ -17,6 +17,8 @@ import { BOAT_TYPES, sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshor
 import { lireMeteo, recueA } from "./mer-lecture.js";
 import { etatPrevision } from "../../bateau/v3/mer.js";
 import { placerNoms } from "./noms-marques.js";
+import { CLE_RAZ, ecrireMarquesRaz, lireMarquesRaz } from "../../bateau/v3/raz.js";
+import { AjoutMarque, SaisieSortie } from "./bateau-saisie.jsx";
 
 /** @param {string} k */
 const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -27,15 +29,15 @@ const kn = (/** @type {number | null} */ ms) => (ms == null ? null : Math.round(
 /** Jour ISO + n jours. @param {string} d @param {number} n */
 const plus = (d, n) => { const [y, m, j] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, j + n)).toISOString().slice(0, 10); };
 /** Données BATEAU de la V2, lues une fois par écran. */
-const useV2 = () => useMemo(() => reprendreV2(lire, { sanitizeBoatSpot, sanitizeTrip }), []);
+const useV2 = (/** @type {number} */ version = 0) => useMemo(() => reprendreV2(lire, { sanitizeBoatSpot, sanitizeTrip }), [version]); // relues après un ajout
 /** Fond de la marque, en mots : le type gardé par la V2. @param {any} z */
 const fondDe = (z) => BOAT_TYPES[/** @type {keyof typeof BOAT_TYPES} */ (z.v2?.type)] ?? "fond non renseigné";
 /** Fond et profondeur, avec leur source : ce que tu as saisi dans le mode Offshore (revue R2). @param {any} z */
-const decrire = (z) => `${fondDe(z)}${z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"} (saisis dans Offshore)`;
+const decrire = (z) => `${fondDe(z)}${z.profondeurM != null ? ` · ${z.profondeurM} m` : " · profondeur non renseignée"} (saisis par toi)`;
 
 /** Carte BATEAU (#bateau-carte). */
 export function CarteBateau() {
-  const v2 = useV2(), zones = v2.zones;
+  const [version, setVersion] = useState(0), v2 = useV2(version), zones = v2.zones;
   const [enLigne, setEnLigne] = useState(() => navigator.onLine), [choisi, setChoisi] = useState(/** @type {string | null} */ (null)), [fondKo, setFondKo] = useState(false), [fond, setFond] = useState(/** @type {"ign" | "osm"} */ ("ign")), [, setTic] = useState(0);
   const boite = useRef(/** @type {HTMLDivElement | null} */ (null)), carte = useRef(/** @type {L.Map | null} */ (null));
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
@@ -61,7 +63,8 @@ export function CarteBateau() {
   useLayoutEffect(() => { placerNoms(calque.current, { marque: ".marque-b6" }); });
   if (!zones.length) return (
     <div className="screen carte-bateau-v3" data-etat="sans-marque"><h1 className="sect-h">Tes marques</h1>
-      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">Ajoute tes marques dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a> : elles apparaîtront ici. Aucune position n'est inventée.</p></section></div>);
+      <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">Ajoute ta première marque ci-dessous : elle apparaîtra ici. Aucune position n'est inventée.</p></section>
+      <section className="sec6" aria-labelledby="h-ajout"><h2 id="h-ajout" className="sect-h">Ajouter une marque</h2><AjoutMarque surAjout={() => setVersion((n) => n + 1)} /></section></div>);
   const m = carte.current, z = zones.find((x) => x.id === choisi) ?? null, b = z ? bilanZone(z, v2.sorties) : null, q = z && m ? m.latLngToContainerPoint([z.lat, z.lon]) : null;
   return (
     <div className="screen6 carte-v3 carte-bateau-v3" data-etat={enLigne ? "en-ligne" : "hors-ligne"}>
@@ -97,7 +100,8 @@ export function CarteBateau() {
       </div>
       <section className="sec6 liste-b6" aria-labelledby="h-marques"><h2 id="h-marques" className="sect-h">Tes marques en liste</h2>
         <ul className="list">{zones.map((x) => <li key={x.id} className="lrow"><a href={`#zone=${encodeURIComponent(x.id)}`}><b>{x.nom}</b><br /><span className="meta">{fondDe(x)}{x.profondeurM != null ? ` · ${x.profondeurM} m` : ""}</span></a></li>)}</ul>
-        <p className="meta src6">Fond et profondeur : saisis dans Offshore, gardés sur cet appareil.</p>
+        <p className="meta src6">Fond et profondeur : saisis par toi, gardés sur cet appareil.</p>
+        <details className="ajout-b6"><summary className="btn ghost">Ajouter une marque</summary><AjoutMarque surAjout={(x) => { setVersion((n) => n + 1); setChoisi(x.id); }} /></details>
         <a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></section>
     </div>
   );
@@ -105,9 +109,12 @@ export function CarteBateau() {
 
 /** Fiche de zone (#zone=<id>). @param {{ id: string, maintenantMs?: number }} p */
 export function ZoneBateau({ id, maintenantMs }) {
-  const v2 = useV2(), z = v2.zones.find((x) => x.id === id) ?? null;
+  const [version, setVersion] = useState(0), v2 = useV2(version), z = v2.zones.find((x) => x.id === id) ?? null;
   const [maintenant, setMaintenant] = useState(() => maintenantMs ?? Date.now()), [meteo, setMeteo] = useState(/** @type {any} */ (null)), [essai, setEssai] = useState(0);
   const [enLigne, setEnLigne] = useState(() => navigator.onLine);
+  // Zone de raz (Félix, 2 janv. 2027, 10 h 50) : ton marquage, gardé à part sur cet appareil (CLE_RAZ) ; « Sortir aujourd'hui ? » le lit (SEC_RAZ).
+  const [raz, setRaz] = useState(() => lireMarquesRaz(lire(CLE_RAZ))), [razKo, setRazKo] = useState(false);
+  const marquer = (/** @type {boolean} */ oui) => { if (!z) return; const t = ecrireMarquesRaz(raz, z.id, oui); try { localStorage.setItem(CLE_RAZ, t); setRaz(lireMarquesRaz(t)); setRazKo(false); } catch { setRazKo(true); } };
   // Indice de défilement (écart d'écran n° 6, P12-X03) : écrit et visible seulement quand le tableau dépasse de l'écran ; bord estompé du côté caché.
   const tableau = useRef(/** @type {HTMLDivElement | null} */ (null)), [defile, setDefile] = useState(false);
   useLayoutEffect(() => { const el = tableau.current; if (!el) return undefined; const f = () => setDefile(el.scrollWidth > el.clientWidth + 1); f();
@@ -128,13 +135,19 @@ export function ZoneBateau({ id, maintenantMs }) {
       <a className="btn ghost small" href="#bateau-carte">← Tes marques</a>
       <h1 className="sect-h">{z.nom}</h1>
       <p className="meta">{decrire(z)} · marque privée, gardée sur cet appareil</p>
+      <section className="sec6 raz-b6" aria-labelledby="h-z-raz"><h2 id="h-z-raz" className="sect-h">Raz</h2>
+        <p className="meta">Dans un raz, le courant forme une mer dangereuse quand le vent ou la houle s'y opposent : on passe à l'étale (règle de sécurité SEC_RAZ).</p>
+        <button className="btn" aria-pressed={raz.has(z.id)} onClick={() => marquer(!raz.has(z.id))}>{raz.has(z.id) ? "Marquée dans un raz : retirer" : "Cette marque est dans un raz"}</button>
+        <p className="meta" role="status">{razKo ? "Marquage non gardé : le stockage de cet appareil est indisponible." : raz.has(z.id) ? "Marquée dans un raz : « Sortir aujourd'hui ? » la dit « à vérifier » tant que le courant et les heures de renverse ne sont pas connus ; passe à l'étale." : "Non marquée dans un raz : si elle l'est, marque-la, la sécurité en tiendra compte."}</p>
+        <p className="src6">Règle : bateaux.com (passage d'un raz), validée par Félix le 31 déc. 2026. Marquage gardé sur cet appareil.</p></section>
       <section className="sec6" aria-labelledby="h-z-sorties"><h2 id="h-z-sorties" className="sect-h">D'après tes sorties</h2>
         {b.sorties ? <ul className="res6 num">
           <li><b>Sorties</b>{b.sorties}{b.capots ? `, dont ${b.capots} sans prise` : ""}</li>
           <li><b>Prises</b>{total ? Object.entries(b.prises).sort((x, y) => y[1] - x[1]).map(([sp, n]) => `${sp} ${n}`).join(", ") : "aucune"}</li>
           <li><b>Dernière</b>{b.derniere ? DATE.format(new Date(`${b.derniere}T00:00:00Z`)) : "date inconnue"}</li>
         </ul> : <p className="meta">Aucune sortie notée sur cette marque.</p>}
-        <p className="src6">Indicateurs tirés de ton journal Offshore, sur cet appareil ; ce n'est pas une note.</p></section>
+        <p className="src6">Indicateurs tirés de tes sorties, sur cet appareil ; ce n'est pas une note.</p>
+        <details className="ajout-b6"><summary className="btn ghost">Noter une sortie ici</summary><SaisieSortie zoneId={z.id} aujourdhui={j0} surAjout={() => setVersion((n) => n + 1)} /></details></section>
       <section className="sec6" aria-labelledby="h-z-mer"><h2 id="h-z-mer" className="sect-h">Mer et vent sur 7 jours</h2>
         {!enLigne && <p className="meta" role="status">Hors ligne : la prévision a besoin du réseau.</p>}
         {enLigne && !meteo && <p className="meta" role="status" aria-busy="true">Lecture de la prévision…</p>}

@@ -31,7 +31,7 @@ const SORTES = /** @type {[string, RegExp, RegExp][]} */ ([
   ["marée et coefficients", /coefficient \d+|coef\. \d+|pleine mer à \d|basse mer à \d/i, /[Mm]arée[^\n]{0,40}calculée?s? sur l'appareil|calculée?s? sur l'appareil[^\n]{0,60}marée|Port de référence : [^\n]*calculé sur l'appareil/],
   ["notes sur 100", /\b\d{1,3}\/100\b/, new RegExp(String.raw`mise à jour à ${H}|Notes : météo Open-Meteo[^\n]*${RECU}|Open-Meteo \(AROME\), ${RECU}`)],
   ["chiffres du journal", /\b\d+ sorties?\b[^\n]{0,20}\d+ poissons?|\bsorties? · \d+ poissons?/, /D'après tes sorties|ton journal/i],
-  ["profondeur d'une marque", /(?:roche|plateau|épave|sable|vase|gravier)[^\n]{0,24}· \d+ m\b/i, /saisis dans Offshore/],
+  ["profondeur d'une marque", /(?:roche|plateau|épave|sable|vase|gravier)[^\n]{0,24}· \d+ m\b/i, /saisis (?:dans Offshore|par toi)/],
 ]);
 
 const clic = (sel) => async (/** @type {import("playwright").Page} */ p) => { await p.evaluate((q) => /** @type {HTMLElement | null} */ (document.querySelector(q))?.click(), sel); await p.waitForTimeout(900); };

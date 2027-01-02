@@ -3,7 +3,7 @@
 // zones classées et espèces. Moteur : src/bateau/v3 (sécurité d'abord, jamais compensée ; deux scores). Tes spots bateau et tes
 // sorties viennent du mode Offshore actuel, lus sans rien y écrire (migration.js). Tant que le verdict n'est pas publié
 // (VERDICT_PUBLIE, AC-P11-02), cet écran n'était relié à aucun bouton ; publié (seuils validés par Félix, 31 déc. 2026), l'onglet
-// Offshore y mène (P12-N01) et le mode actuel reste joignable pour ajouter une marque et noter une sortie (P12-Q8).
+// Offshore y mène (P12-N01) et le mode actuel reste joignable (modèle, export) ; marques et sorties s'ajoutent aussi ici (P12-Q8, Félix, 2 janv. 2027, 11 h 00).
 import { useEffect, useMemo, useState } from "react";
 import * as A from "../presentation/index.js";
 import { Disque, Statut } from "./base.jsx";
@@ -14,6 +14,7 @@ import { creneauDe, dateLocale, instantLocal, soleilDuCreneau, SOURCES } from ".
 import { lireMeteo } from "./mer-lecture.js";
 import { etatPrevision } from "../../bateau/v3/mer.js";
 import { reprendreV2 } from "../../bateau/v3/migration.js";
+import { CLE_RAZ, avecRaz, lireMarquesRaz } from "../../bateau/v3/raz.js";
 import { absentsTexte, conseilLeurresBateau } from "../../bateau/v3/leurres.js";
 import { bateauValide } from "../../bateau/v3/sortie.js";
 import { ARMEMENTS, garderProfil, lirePoint, lireProfil } from "./bateau-profil.js";
@@ -112,7 +113,13 @@ const Raisons = ({ z }) => { const l = [...z.securite.raisons].sort((a, b) => ["
   return l.length ? <ul className="list">{l.slice(0, 4).map((r, i) => <li key={i} className="meta"><Icon name={r.etat === "DANGER" ? "stop" : "warn"} size={14} /> {r.texte}</li>)}</ul> : null; };
 
 /** Carte d'une zone (prototype HomeBateau). @param {{ z: any, rang?: number }} p */
-function Zone({ z, rang }) {
+/** Espèces que tu ajoutes (lieu noir, P12-Q4 n° 20, Félix, 2 janv. 2027, 11 h 01), gardées sur cet appareil. */
+export const CLE_ESPECES = "spumy:v3:bateau:especes-ajoutees";
+/** @returns {string[]} */
+const lireAjoutees = () => { try { const x = JSON.parse(lire(CLE_ESPECES) ?? "[]"); return Array.isArray(x) ? x.filter((v) => typeof v === "string" && /^[a-z-]{2,30}$/.test(v)) : []; } catch { return []; } };
+
+/** @param {{ z: any, rang?: number, ajouter?: (id: string) => void }} p */
+function Zone({ z, rang, ajouter }) {
   return (
     <article className="rc rc-bateau" data-zone={z.id}>
       <div className="rc-body" style={{ paddingTop: 14 }}>
@@ -122,6 +129,7 @@ function Zone({ z, rang }) {
         {z.especes.map((/** @type {any} */ e) => <Espece key={e.id} e={e} />)}
         <LeurresNonDocumentes especes={z.especes} />
         {z.nonProposees.length > 0 && <p className="meta">Non proposées : {z.nonProposees.map((/** @type {any} */ x) => `${x.nom} (${x.raison})`).join(" ; ")}</p>}
+        {ajouter && z.nonProposees.filter((/** @type {any} */ x) => /si tu l'ajoutes/.test(x.raison)).map((/** @type {any} */ x) => <button key={x.id} className="btn ghost small ajout-espece-v3" data-ajout={x.id} onClick={() => ajouter(x.id)}>Ajouter le {x.nom}</button>)}
       </div>
     </article>
   );
@@ -131,6 +139,10 @@ function Zone({ z, rang }) {
 export function Bateau({ maintenantMs }) {
   const [profil, setProfil] = useState(lireProfil), [sortie, setSortie] = useState(/** @type {any} */ (null)), [meteo, setMeteo] = useState(/** @type {any} */ (null));
   const v2 = useMemo(() => reprendreV2(lire, { sanitizeBoatSpot, sanitizeTrip }), []);
+  // Zones de raz (Félix, 2 janv. 2027, 10 h 50) : tes marques marquées « raz » dans leur fiche ; la sécurité (SEC_RAZ) et les espèces les lisent.
+  const zones = useMemo(() => avecRaz(v2.zones, lireMarquesRaz(lire(CLE_RAZ))), [v2.zones]);
+  const [ajoutees, setAjoutees] = useState(lireAjoutees);
+  const ajouter = (/** @type {string} */ id) => { const l = [...new Set([...ajoutees, id])].sort(); try { localStorage.setItem(CLE_ESPECES, JSON.stringify(l)); } catch { /* gardé pour cet écran seulement */ } setAjoutees(l); };
   // Écran laissé ouvert : relu toutes les cinq minutes et au retour sur l'onglet ; au-delà de 12 h, la prévision est dite ancienne et la
   // sécurité passe « à vérifier » (le moteur lit l'âge, PT9-01).
   const [, setTic] = useState(0);
@@ -139,7 +151,7 @@ export function Bateau({ maintenantMs }) {
   // les 7 jours (un verdict par jour, même créneau). La prévision lue couvre 8 jours (PERIODE) ; au-delà, rien n'est inventé.
   const [jour, setJour] = useState("aujourdhui");
   const maintenant = maintenantMs ?? Date.now(), aujourdhui = /** @type {string} */ (dateLocale(maintenant)), dateISO = jour === "demain" ? jourPlus(aujourdhui, 1) : aujourdhui;
-  useEffect(() => { if (sortie && !meteo) lireMeteo(v2.zones).then(setMeteo); }, [sortie, meteo, v2.zones]);
+  useEffect(() => { if (sortie && !meteo) lireMeteo(zones).then(setMeteo); }, [sortie, meteo, zones]);
   const valider = (/** @type {any} */ s) => {
     if (s.saisie?.enregistrer && bateauValide(s.saisie)) { const p = { categorie: s.saisie.categorie, armement: s.saisie.armement, port: s.saisie.port, vitesseNoeuds: s.saisie.vitesseNoeuds, tempsMaxMin: s.saisie.tempsMaxMin }; if (garderProfil(p)) setProfil(p); }
     setSortie(s); setMeteo(null);
@@ -152,11 +164,12 @@ export function Bateau({ maintenantMs }) {
   if (!meteo) return <div className="screen flush home-bateau-v3">{haut}<div className="screen" aria-busy="true"><p role="status">Lecture de la météo et de la mer…</p><div className="skel" style={{ height: 240 }} /></div></div>;
   /** Verdict d'un jour (n jours après aujourd'hui), même créneau, même bateau. @param {string} d @param {number} n */
   const evaluer = (d, n) => { const debutMs = instantLocal(d, sortie.debutH), finMs = instantLocal(d, sortie.finH);
-    return evaluerSortie({ profil: prof, saisie: sortie.choix === "saisie" ? sortie.saisie : null, zones: v2.zones, joursAvant: n, contexte: { especesPrises: v2.especesPrises },
-      creneauDe: (z) => { const i = v2.zones.indexOf(z), c = creneauDe({ prevision: meteo.prevision[i] ?? null, marine: meteo.marine[i] ?? null, debutMs, finMs, recueMs: meteo.recueMs, maintenantMs: maintenant, profondeurM: z.profondeurM });
+    return evaluerSortie({ profil: prof, saisie: sortie.choix === "saisie" ? sortie.saisie : null, zones, joursAvant: n, contexte: { especesPrises: v2.especesPrises, especesAjoutees: ajoutees },
+      creneauDe: (z) => { const i = zones.findIndex((x) => x.id === z.id), c = creneauDe({ prevision: meteo.prevision[i] ?? null, marine: meteo.marine[i] ?? null, debutMs, finMs, recueMs: meteo.recueMs, maintenantMs: maintenant, profondeurM: z.profondeurM });
         const sol = soleilDuCreneau(d, z.lat, z.lon, sortie.debutH, sortie.finH);
-        // Courant, coefficient, raz et BMS : non lus par l'application (aucune source sûre) : inconnus, jamais supposés favorables.
-        return { ...c, lumiere: sol.lumiere, retourApresCoucher: sol.retourApresCoucher, courant: null, coefficient: null, raz: false, bmsEnCours: null }; } }); };
+        // Courant, coefficient et BMS : non lus par l'application (aucune source sûre) : inconnus, jamais supposés favorables. Raz : celui de la zone
+        // (ton marquage) ; dans un raz, courant et renverse inconnus → SEC_RAZ « à vérifier, passer à l'étale ».
+        return { ...c, lumiere: sol.lumiere, retourApresCoucher: sol.retourApresCoucher, courant: null, coefficient: null, raz: /** @type {any} */ (z).raz === true, bmsEnCours: null }; } }); };
   const r = evaluer(dateISO, jour === "demain" ? 1 : 0);
   const titre = r.verdict ? `${VERDICTS[/** @type {keyof typeof VERDICTS} */ (r.verdict)]} : ${hhmm(sortie.debutH)}–${hhmm(sortie.finH)}` : "Aucun verdict sans bateau";
   // Raison du verdict, du même niveau que lui (jamais celle d'une zone écartée sous « Sortie possible ») : « à vérifier » → la première raison
@@ -173,9 +186,9 @@ export function Bateau({ maintenantMs }) {
         <p className="meta">{meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible (${meteo.erreur ?? "aucune zone"}) : sécurité « à vérifier »`} · bateau {r.bateau?.origine === "saisie" ? "saisi pour cette sortie" : "de Profil"}</p>
       </section>
       {semaine && <SemaineBateau semaine={semaine} creneau={`${hhmm(sortie.debutH)}–${hhmm(sortie.finH)}`} source={meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible : sécurité « à vérifier »`} />}
-      {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta">Ajoute tes marques dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a> : elles apparaîtront ici.</p></section>}
+      {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta"><a href="#bateau-carte">Ajoute ta première marque</a> : elle apparaîtra ici.</p></section>}
       {r.sures.length + r.aVerifier.length > 0 && <section className="sect" aria-labelledby="h-zones"><div><h2 className="sect-h" id="h-zones">{semaine ? "Aujourd'hui : où aller" : "Où aller"}</h2><p className="sect-sub">Tes marques, classées par la meilleure espèce ouverte</p></div>
-        <div className="cards2">{r.sures.map((z, i) => <Zone key={z.id} z={z} rang={i + 1} />)}{r.aVerifier.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
+        <div className="cards2">{r.sures.map((z, i) => <Zone key={z.id} z={z} rang={i + 1} ajouter={ajouter} />)}{r.aVerifier.map((z) => <Zone key={z.id} z={z} ajouter={ajouter} />)}</div></section>}
       {r.plusLoin.length > 0 && <section className="sect" aria-labelledby="h-loin"><h2 className="sect-h" id="h-loin">Plus loin</h2><div className="cards2">{r.plusLoin.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.tempsInconnu.length + r.sansNote.length > 0 && <section className="sect" aria-labelledby="h-autres"><h2 className="sect-h" id="h-autres">Sans note ou sans temps de route</h2><div className="cards2">{[...r.tempsInconnu, ...r.sansNote].map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.nonRecommandees.length > 0 && <section className="sect" aria-labelledby="h-nr"><h2 className="sect-h" id="h-nr">Non recommandées</h2><ul className="list">{r.nonRecommandees.map((z) => <li key={z.id} className="lrow" data-zone={z.id}><span><b>{z.nom}</b><br /><span className="meta">{z.securite.raisons.filter((/** @type {any} */ x) => x.etat === "DANGER").map((/** @type {any} */ x) => x.texte).join(" ; ")}</span></span></li>)}</ul></section>}
@@ -183,7 +196,7 @@ export function Bateau({ maintenantMs }) {
         <button className="btn" onClick={() => setSortie(null)}>Changer de bateau</button>
         <a className="btn ghost" href="#bateau-meteo">Voir la mer heure par heure</a>
         <a className="btn ghost" href="#bateau-carte">Tes marques sur la carte</a>
-        {/* Ajouter une marque (B4) et noter une sortie (B5) restent dans le mode actuel jusqu'à la réponse de Félix (P12-Q8) : rien n'est perdu. */}
+        {/* Ajouter une marque (B4) et noter une sortie (B5) : dans la V3 (Carte et fiche de zone, P12-Q8, Félix, 2 janv. 2027) ; le mode actuel garde son modèle et son export. */}
         <a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></section>
     </div></div>
   );

@@ -20,6 +20,8 @@ import * as ZN from "../src/bateau/v3/zones.js";
 import { evaluerSortie } from "../src/bateau/v3/index.js";
 import * as MIG from "../src/bateau/v3/migration.js";
 import * as LEU from "../src/bateau/v3/leurres.js";
+import * as RAZ from "../src/bateau/v3/raz.js";
+import * as ECR from "../src/bateau/v3/ecriture.js";
 import * as V2 from "../src/bateau/offshore.js";
 import * as CB from "../src/bord/v3/confiance.js";
 import { DIMENSIONS as DIM_BORD } from "../src/bord/v3/parametres.js";
@@ -448,6 +450,47 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   const de = (n) => resultats.filter(([nom]) => new RegExp(`^B${n}( bis)? : `).test(nom));
   const manquent = Array.from({ length: 16 }, (_, i) => i + 1).filter((n) => !de(n).length || de(n).some(([, ok]) => !ok));
   t("T-BAT-04 : scénarios B1 à B16 rejoués un à un, chacun avec son verdict attendu", manquent.length === 0, `manquent ou échouent : ${manquent.map((n) => `B${n}`).join(", ")}`);
+}
+
+// Zones de raz (Félix, 2 janv. 2027, 10 h 50, P12-Q5 n° 23 : liste sourcée et tes marques) : ton marquage rend la zone « raz » ; la liste
+// n'agit qu'avec deux sources ; un texte gardé illisible ne marque rien ; le marquage est gardé à part des fiches V2 (jamais réécrites).
+{
+  const z = { id: "b-essai-1", lat: 48.3, lon: -4.6 }, m = RAZ.lireMarquesRaz(RAZ.ecrireMarquesRaz(new Set(), z.id, true));
+  t("RAZ-1 : marque marquée « raz » → zone dans un raz, par ton marquage", RAZ.razDeZone(z, m).raz === true && RAZ.razDeZone(z, m).par === "marque");
+  t("RAZ-2 : démarquée → plus dans un raz", RAZ.razDeZone(z, RAZ.lireMarquesRaz(RAZ.ecrireMarquesRaz(m, z.id, false))).raz === false);
+  t("RAZ-3 : texte gardé illisible ou étranger → aucun marquage (jamais deviné)", RAZ.lireMarquesRaz("{oups").size === 0 && RAZ.lireMarquesRaz('["<script>", 3]').size === 0 && RAZ.lireMarquesRaz(null).size === 0);
+  const une = [{ id: "r", nom: "Raz d'essai", sources: ["s1"], contient: () => true }], deux = [{ ...une[0], sources: ["s1", "s2"] }];
+  t("RAZ-4 : liste sourcée : un raz d'une seule source n'agit pas ; de deux sources, oui", RAZ.razDeZone(z, new Set(), une).raz === false && RAZ.razDeZone(z, new Set(), deux).par === "liste");
+  t("RAZ-5 : clé du marquage distincte des clés V2 (fiches jamais réécrites)", RAZ.CLE_RAZ !== MIG.OFF_SPOTS_KEY && RAZ.CLE_RAZ !== MIG.OFF_TRIPS_KEY && /^spumy:v3:/.test(RAZ.CLE_RAZ));
+  // Bout à bout : la zone marquée passe par le moteur ; jamais « possible » sans courant connu (SEC_RAZ).
+  const [zr] = RAZ.avecRaz([{ ...z, nom: "Marque d'essai", fond: "roche", profondeurM: 12 }], m);
+  t("RAZ-6 : zone marquée « raz », entrée du moteur : jamais au vert (SEC_RAZ, courant inconnu)", zr.raz === true && !S.regleRaz({ raz: zr.raz, ventContreCourant: null, renverseConnue: null }).every((r) => r.etat === "SAFE") && S.regleRaz({ raz: zr.raz }).length > 0);
+  // L'écran lit le marquage : sans lui, « raz : false » codé en dur ferait échouer ce contrôle (sabotage lu dans le code).
+  const ecran = lire("src/app/v3/bateau.jsx");
+  t("RAZ-7 : « Sortir aujourd'hui ? » lit le raz de la zone (jamais « raz : false » en dur)", /avecRaz\(v2\.zones, lireMarquesRaz\(lire\(CLE_RAZ\)\)\)/.test(ecran) && !/raz: false/.test(ecran));
+}
+
+// Ajout d'une marque (B4) et saisie d'une sortie (B5) dans la V3 (Félix, 2 janv. 2027, 11 h 00, P12-Q8) : fiches au format V2, relues par la
+// V2 et par la reprise V3 ; fiches déjà gardées inchangées ; liste gardée illisible → rien d'écrit ; saisies invalides refusées avec leur raison.
+{
+  const v2 = { sanitizeBoatSpot: V2.sanitizeBoatSpot, sanitizeTrip: V2.sanitizeTrip, newId: (p, n) => V2.newId(p, n, () => 0.5) }, N = 1767000000000;
+  const avant = [{ id: "b-essai00", name: "Marque d'essai", lat: 48.2, lon: -4.6, type: "roche", depth: 12, notes: "", createdAt: 1, updatedAt: 1, champInconnu: "gardé" }];
+  const a = ECR.ajouterMarque(JSON.stringify(avant), { nom: "Marque d'essai ajoutée", ...ECR.lireCoordonnees("48,31 ; -4,72"), type: "epave", profondeur: "35" }, v2, N);
+  const l = "texte" in a ? JSON.parse(a.texte) : [];
+  t("ECR-1 : marque ajoutée au format V2 : nettoyée par la V2 sans perte, reprise par la V3 (nom, position, fond, profondeur)", l.length === 2 && JSON.stringify(V2.sanitizeBoatSpot(l[1])) === JSON.stringify(l[1])
+    && MIG.reprendreV2((k) => (k === MIG.OFF_SPOTS_KEY ? a.texte : null), v2).zones.some((z) => z.nom === "Marque d'essai ajoutée" && z.lat === 48.31 && z.lon === -4.72 && z.fond === "epave" && z.profondeurM === 35), JSON.stringify(l[1]));
+  t("ECR-2 : fiches déjà gardées inchangées, champ inconnu compris (rien perdu)", JSON.stringify(l[0]) === JSON.stringify(avant[0]));
+  t("ECR-3 : liste gardée illisible → rien d'écrit", "erreur" in ECR.ajouterMarque("{oups", { nom: "xx", lat: 48, lon: -4, type: "roche", profondeur: null }, v2, N) && "erreur" in ECR.ajouterSortie('{"pas":"une liste"}', { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "09:00", prises: [] }, v2, N, "2027-01-02"));
+  t("ECR-4 : saisies invalides refusées (nom court, sans position, profondeur hors bornes, coordonnées illisibles)", "erreur" in ECR.ajouterMarque(null, { nom: "x", lat: 48, lon: -4, type: "roche", profondeur: null }, v2, N) && "erreur" in ECR.ajouterMarque(null, { nom: "Marque", lat: null, lon: null, type: "roche", profondeur: null }, v2, N)
+    && "erreur" in ECR.ajouterMarque(null, { nom: "Marque", lat: 48, lon: -4, type: "roche", profondeur: 900 }, v2, N) && ECR.lireCoordonnees("48.3") === null && ECR.lireCoordonnees("148, 3") === null);
+  const s = ECR.ajouterSortie(null, { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "10:30", prises: [{ sp: "bar", n: "2" }, { sp: "lieu-jaune", n: 1 }] }, v2, N, "2027-01-02");
+  const rep = "texte" in s ? MIG.reprendreV2((k) => (k === MIG.OFF_SPOTS_KEY ? JSON.stringify(avant) : k === MIG.OFF_TRIPS_KEY ? s.texte : null), v2) : null;
+  t("ECR-5 : sortie notée au format V2 : reprise par la V3 sur sa marque, prises par espèce, conditions laissées à relever (cond nulle, comme la V2)", !!rep && rep.sorties.length === 1 && rep.sorties[0].zoneConnue && rep.sorties[0].prises.bar === 2 && rep.sorties[0].prises["lieu-jaune"] === 1 && rep.sorties[0].v2.cond === null
+    && ZN.bilanZone({ id: "b-essai00" }, rep.sorties).sorties === 1);
+  t("ECR-6 : sortie refusée : date à venir, heures manquantes ou égales, prise sans nombre", ["2027-01-03"].every((d) => "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: d, debut: "07:00", fin: "08:00", prises: [] }, v2, N, "2027-01-02"))
+    && "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "07:00", prises: [] }, v2, N, "2027-01-02") && "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "08:00", prises: [{ sp: "bar", n: "" }] }, v2, N, "2027-01-02"));
+  // Sauvegarde GitHub de la V2 : la fusion par identifiant garde la fiche écrite par la V3.
+  t("ECR-7 : fusion GitHub de la V2 : marque et sortie écrites par la V3 gardées", V2.mergeById([], l, V2.sanitizeBoatSpot).some((x) => x.name === "Marque d'essai ajoutée") && V2.mergeById([], JSON.parse("texte" in s ? s.texte : "[]"), V2.sanitizeTrip).length === 1);
 }
 
 console.log(`[bateau-v3] ${pass}/${pass + fail}`);

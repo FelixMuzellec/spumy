@@ -519,6 +519,96 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   await ctx.close();
 }
 
+// Zones de raz (Félix, 2 janv. 2027, 10 h 50, P12-Q5 n° 23) : marquée « raz » dans sa fiche, la marque est jugée par SEC_RAZ dans « Sortir
+// aujourd'hui ? » (courant et renverse inconnus → « à vérifier, passer à l'étale », jamais parmi les zones sûres) ; démarquée, plus de raz.
+// Marquage gardé à part : fiches V2 inchangées. Téléphone et ordinateur, clair et foncé.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const nom = `${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"}`, ko = [];
+  const { ctx, page, erreurs } = await ouvrir(vue, { scheme, profil: BATEAU_PROFIL, ancre: "#zone=b-essai01", attendre: ".zone-bateau-v3" });
+  const v2avant = await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|"));
+  const zoneRaz = async () => page.evaluate(() => { const e = document.querySelector('[data-zone="b-essai01"]'); return { txt: e?.textContent ?? "", sure: !!document.querySelector('.cards2 article[data-zone="b-essai01"] .rank') }; });
+  const b0 = await page.getAttribute(".raz-b6 button", "aria-pressed").catch(() => null);
+  if (b0 !== "false") ko.push(`bouton du raz absent ou déjà pressé (${b0})`);
+  await voir(await (async () => { await page.goto(`${BASE}#bateau`); await page.waitForSelector(".home-bateau-v3"); return page; })());
+  const sans = await zoneRaz(); if (/raz/.test(sans.txt)) ko.push(`sans marquage, raz écrit : ${sans.txt.slice(0, 120)}`);
+  await page.goto(`${BASE}#zone=b-essai01`); await page.waitForSelector(".raz-b6 button");
+  await page.click(".raz-b6 button"); await page.waitForSelector('.raz-b6 button[aria-pressed="true"]');
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-zone-raz-${vue.width}-${scheme}.png`), fullPage: true });
+  const garde = await page.evaluate(() => localStorage.getItem("spumy:v3:bateau:raz"));
+  if (garde !== '["b-essai01"]') ko.push(`marquage gardé : ${garde}`);
+  await page.goto(`${BASE}#bateau`); await page.waitForSelector(".home-bateau-v3"); await voir(page);
+  const avec = await zoneRaz();
+  if (!/raz : courant ou heures de renverse inconnus ; passer à l'étale/.test(avec.txt) || avec.sure) ko.push(`marquée : ${JSON.stringify({ ...avec, txt: avec.txt.slice(0, 160) })}`);
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-verdict-raz-${vue.width}-${scheme}.png`), fullPage: true });
+  await page.goto(`${BASE}#zone=b-essai01`); await page.waitForSelector('.raz-b6 button[aria-pressed="true"]'); await page.click(".raz-b6 button"); await page.waitForSelector('.raz-b6 button[aria-pressed="false"]');
+  await page.goto(`${BASE}#bateau`); await page.waitForSelector(".home-bateau-v3"); await voir(page);
+  const apres = await zoneRaz(); if (/raz/.test(apres.txt)) ko.push(`démarquée, raz encore écrit`);
+  if (v2avant !== await page.evaluate(() => [localStorage.getItem("bar:offshore:spots"), localStorage.getItem("bar:offshore:trips")].join("|"))) ko.push("fiches V2 modifiées");
+  t(`Raz ${nom} : marque marquée « raz » dans sa fiche → « à vérifier, passer à l'étale » dans « Sortir aujourd'hui ? », jamais parmi les zones sûres ; démarquée, plus de raz ; fiches V2 inchangées`, ko.length === 0 && erreurs.length === 0, [...ko, ...erreurs].join(" ; "));
+  await ctx.close();
+}
+
+// Ajouter une marque (B4) et noter une sortie (B5) dans la V3 (Félix, 2 janv. 2027, 11 h 00, P12-Q8) : fiches au format V2 sous les clés du
+// mode Offshore actuel, anciennes fiches inchangées ; la marque apparaît sur la carte et dans la liste, la sortie dans « D'après tes sorties » ;
+// saisie invalide refusée avec sa raison, rien d'écrit. Téléphone et ordinateur, clair et foncé.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const nom = `${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"}`, ko = [];
+  const { ctx, page, erreurs } = await ouvrir(vue, { scheme, ancre: "#bateau-carte", attendre: ".marque-b6" });
+  const lireV2 = () => page.evaluate(() => ({ spots: JSON.parse(localStorage.getItem("bar:offshore:spots") ?? "[]"), trips: JSON.parse(localStorage.getItem("bar:offshore:trips") ?? "[]") }));
+  const avant = await lireV2();
+  await page.click(".ajout-b6 summary");
+  await page.click('.ajout-marque-v3 button[type="submit"]');
+  const refus = await page.textContent('.ajout-marque-v3 [role="alert"]').catch(() => null);
+  if (!/nom/.test(refus ?? "") || (await lireV2()).spots.length !== avant.spots.length) ko.push(`saisie vide : ${refus}`);
+  await page.fill('.ajout-marque-v3 label:has-text("Nom") input', "Marque d'essai ajoutée");
+  await page.fill('.ajout-marque-v3 label:has-text("Position") input', "48,36 ; -4,60");
+  await page.selectOption('.ajout-marque-v3 select', "epave"); await page.fill('.ajout-marque-v3 label:has-text("Profondeur") input', "25");
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-ajout-marque-${vue.width}-${scheme}.png`), fullPage: true });
+  await page.click('.ajout-marque-v3 button[type="submit"]');
+  await page.waitForFunction(() => document.querySelectorAll(".marque-b6").length === 3, null, { timeout: 5000 }).catch(() => null);
+  const apres = await lireV2(), neuve = apres.spots.find((x) => x.name === "Marque d'essai ajoutée");
+  if (!neuve || neuve.lat !== 48.36 || neuve.lon !== -4.6 || neuve.type !== "epave" || neuve.depth !== 25 || !/^b-[a-z0-9]{4,24}$/.test(neuve.id)) ko.push(`fiche V2 : ${JSON.stringify(neuve)}`);
+  if (JSON.stringify(apres.spots.slice(0, avant.spots.length)) !== JSON.stringify(avant.spots)) ko.push("anciennes marques modifiées");
+  if ((await page.$$(".marque-b6")).length !== 3 || !/Marque d'essai ajoutée/.test(await page.textContent(".liste-b6") ?? "")) ko.push("marque absente de la carte ou de la liste");
+  if (neuve) {
+    await page.goto(`${BASE}#zone=${neuve.id}`); await page.waitForSelector(".zone-bateau-v3 .ajout-b6 summary");
+    await page.click(".zone-bateau-v3 .ajout-b6 summary");
+    await page.fill('.saisie-sortie-v3 label:has-text("Début") input', "07:00"); await page.fill('.saisie-sortie-v3 label:has-text("Fin") input', "07:00");
+    await page.click('.saisie-sortie-v3 button[type="submit"]');
+    if (!/même heure/.test(await page.textContent('.saisie-sortie-v3 [role="alert"]').catch(() => "") ?? "") || (await lireV2()).trips.length !== avant.trips.length) ko.push("heures égales acceptées");
+    await page.fill('.saisie-sortie-v3 label:has-text("Fin") input', "10:30");
+    await page.click('.saisie-sortie-v3 button:has-text("Ajouter une prise")'); await page.selectOption(".saisie-sortie-v3 .prise-v3 select", "bar"); await page.fill('.saisie-sortie-v3 .prise-v3 label:has-text("Nombre") input', "2");
+    await page.click('.saisie-sortie-v3 button[type="submit"]');
+    await page.waitForFunction(() => /Sorties\s*1/.test(document.querySelector(".zone-bateau-v3")?.textContent ?? ""), null, { timeout: 5000 }).catch(() => null);
+    const tx = await page.textContent(".zone-bateau-v3"), tr = (await lireV2()).trips.find((x) => x.spotId === neuve.id);
+    if (!/Sorties\s*1/.test(tx ?? "") || !/bar 2/.test(tx ?? "") || !/relevées à la prochaine ouverture du mode Offshore/.test(tx ?? "")) ko.push(`bilan : ${(tx ?? "").slice(0, 200)}`);
+    if (!tr || tr.start !== "07:00" || tr.end !== "10:30" || tr.catches?.[0]?.sp !== "bar" || tr.catches?.[0]?.n !== 2 || tr.cond !== null) ko.push(`sortie V2 : ${JSON.stringify(tr)}`);
+    if (JSON.stringify((await lireV2()).trips.slice(0, avant.trips.length)) !== JSON.stringify(avant.trips)) ko.push("anciennes sorties modifiées");
+    if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-sortie-notee-${vue.width}-${scheme}.png`), fullPage: true });
+  }
+  t(`B4, B5 ${nom} : marque ajoutée et sortie notée dans la V3, au format V2 (anciennes fiches inchangées), montrées sur la carte, la liste et la fiche ; saisie invalide refusée, rien d'écrit`, ko.length === 0 && erreurs.length === 0, [...ko, ...erreurs].join(" ; "));
+  await ctx.close();
+}
+
+// Lieu noir proposé seulement si déjà pris ou ajouté (Félix, 2 janv. 2027, 11 h 01, P12-Q4 n° 20) : non proposé sans prise (raison écrite),
+// « Ajouter le lieu noir » le propose, choix gardé après un rechargement ; jamais de bouton d'ajout pour une espèce fermée par la réglementation.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const nom = `${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"}`, ko = [];
+  const { ctx, page, erreurs } = await ouvrir(vue, { scheme, profil: BATEAU_PROFIL });
+  await voir(page);
+  const etat = () => page.evaluate(() => { const a = document.querySelector('article[data-zone="b-essai01"]'); return { propose: !!a?.querySelector('[data-espece="lieu-noir"].sp-v3, .sp-v3[data-espece="lieu-noir"]'), bouton: !!a?.querySelector('.ajout-espece-v3[data-ajout="lieu-noir"]'), txt: a?.textContent ?? "", autres: [...(a?.querySelectorAll(".ajout-espece-v3") ?? [])].map((b) => b.getAttribute("data-ajout")) }; });
+  const e0 = await etat();
+  if (e0.propose || !e0.bouton || !/lieu noir \(proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes\)/.test(e0.txt) || e0.autres.some((x) => x !== "lieu-noir")) ko.push(`sans prise : ${JSON.stringify({ ...e0, txt: e0.txt.slice(0, 80) })}`);
+  await page.click('article[data-zone="b-essai01"] .ajout-espece-v3[data-ajout="lieu-noir"]');
+  await page.waitForFunction(() => !document.querySelector('article[data-zone="b-essai01"] .ajout-espece-v3[data-ajout="lieu-noir"]'), null, { timeout: 5000 }).catch(() => null);
+  const e1 = await etat(); if (!e1.propose || e1.bouton) ko.push(`ajouté : ${JSON.stringify({ propose: e1.propose, bouton: e1.bouton })}`);
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-lieu-noir-${vue.width}-${scheme}.png`), fullPage: true });
+  await page.reload(); await page.waitForSelector(".home-bateau-v3"); await voir(page);
+  const e2 = await etat(); if (!e2.propose) ko.push("choix non gardé après rechargement");
+  t(`P12-Q4 n° 20 ${nom} : lieu noir non proposé sans prise (raison écrite), proposé une fois ajouté, choix gardé`, ko.length === 0 && erreurs.length === 0, [...ko, ...erreurs].join(" ; "));
+  await ctx.close();
+}
+
 await browser.close(); s.close();
 console.log(`[bateau-ecran-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
