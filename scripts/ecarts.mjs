@@ -207,8 +207,8 @@ export function sortieRouge(r) {
     .replace(/\b(Bearer|Basic)\s+[^\s,;]+/gi, "$1 [masqué]")
     .replace(/\b(token|access_token|apikey|api_key|key|secret|password|passwd|pwd)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s&,;]+)/gi, "$1$2[masqué]")
     .slice(0, 400);
-  const echecs = [...new Set(`${r.stdout ?? ""}\n${r.stderr ?? ""}`.split("\n").filter((l) => l.startsWith("✗")))].slice(0, 15);
-  const fin = (r.stderr ?? "").split("\n").filter((l) => l.trim() && !echecs.includes(l)).slice(-20);
+  const echecs = [...new Set(`${r.stdout ?? ""}\n${r.stderr ?? ""}`.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("✗")))].slice(0, 15);
+  const fin = (r.stderr ?? "").split("\n").filter((l) => l.trim() && !echecs.includes(l.trim())).slice(-20);
   return [...echecs, ...(fin.length ? ["— fin de la sortie d'erreur :", ...fin] : []), ...(r.error ? [`— lancement en échec : ${r.error.message}`] : []), ...(r.signal ? [`— arrêtée par le signal ${r.signal}`] : [])].map(net);
 }
 
