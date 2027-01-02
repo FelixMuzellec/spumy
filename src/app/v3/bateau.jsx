@@ -18,6 +18,8 @@ import { absentsTexte, conseilLeurresBateau } from "../../bateau/v3/leurres.js";
 import { bateauValide } from "../../bateau/v3/sortie.js";
 import { ARMEMENTS, garderProfil, lirePoint, lireProfil } from "./bateau-profil.js";
 import { sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
+import { HautOffshore } from "./home.jsx";
+import { dateLongue, jourPlus } from "./jours.js";
 
 export { CLE_PROFIL, lirePoint } from "./bateau-profil.js";
 
@@ -133,38 +135,46 @@ export function Bateau({ maintenantMs }) {
   // sécurité passe « à vérifier » (le moteur lit l'âge, PT9-01).
   const [, setTic] = useState(0);
   useEffect(() => { const f = () => setTic((n) => n + 1), t = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
-  const maintenant = maintenantMs ?? Date.now(), dateISO = /** @type {string} */ (dateLocale(maintenant));
+  // Jour de la sortie (écart d'écran n° 3, prototype validé) : aujourd'hui, demain (échéance d'un jour : Confiance abaissée par le moteur) ou
+  // les 7 jours (un verdict par jour, même créneau). La prévision lue couvre 8 jours (PERIODE) ; au-delà, rien n'est inventé.
+  const [jour, setJour] = useState("aujourdhui");
+  const maintenant = maintenantMs ?? Date.now(), aujourdhui = /** @type {string} */ (dateLocale(maintenant)), dateISO = jour === "demain" ? jourPlus(aujourdhui, 1) : aujourdhui;
   useEffect(() => { if (sortie && !meteo) lireMeteo(v2.zones).then(setMeteo); }, [sortie, meteo, v2.zones]);
   const valider = (/** @type {any} */ s) => {
     if (s.saisie?.enregistrer && bateauValide(s.saisie)) { const p = { categorie: s.saisie.categorie, armement: s.saisie.armement, port: s.saisie.port, vitesseNoeuds: s.saisie.vitesseNoeuds, tempsMaxMin: s.saisie.tempsMaxMin }; if (garderProfil(p)) setProfil(p); }
     setSortie(s); setMeteo(null);
   };
   // Revue R3 : sans bateau choisi aussi, le mode actuel (marques, sorties, modèle, export) reste à un toucher, jamais derrière la saisie.
-  if (!sortie) return <div className="screen flush home-bateau-v3"><ChoixBateau profil={profil} valider={valider} />
+  const prof = sortie ? (sortie.choix === "profil" ? profil : sortie.saisie) : null;
+  const haut = <HautOffshore depart={prof?.port ? portTexte(prof.port) : null} changerDepart={sortie ? () => setSortie(null) : null} jour={jour} setJour={setJour} />;
+  if (!sortie) return <div className="screen flush home-bateau-v3">{haut}<ChoixBateau profil={profil} valider={valider} />
     <p className="lien-v2-choix-b6"><a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></p></div>;
-  if (!meteo) return <div className="screen" aria-busy="true"><p role="status">Lecture de la météo et de la mer…</p><div className="skel" style={{ height: 240 }} /></div>;
-  const debutMs = instantLocal(dateISO, sortie.debutH), finMs = instantLocal(dateISO, sortie.finH);
-  const prof = sortie.choix === "profil" ? profil : sortie.saisie;
-  const r = evaluerSortie({ profil: prof, saisie: sortie.choix === "saisie" ? sortie.saisie : null, zones: v2.zones, joursAvant: 0, contexte: { especesPrises: v2.especesPrises },
-    creneauDe: (z) => { const i = v2.zones.indexOf(z), c = creneauDe({ prevision: meteo.prevision[i] ?? null, marine: meteo.marine[i] ?? null, debutMs, finMs, recueMs: meteo.recueMs, maintenantMs: maintenant, profondeurM: z.profondeurM });
-      const sol = soleilDuCreneau(dateISO, z.lat, z.lon, sortie.debutH, sortie.finH);
-      // Courant, coefficient, raz et BMS : non lus par l'application (aucune source sûre) : inconnus, jamais supposés favorables.
-      return { ...c, lumiere: sol.lumiere, retourApresCoucher: sol.retourApresCoucher, courant: null, coefficient: null, raz: false, bmsEnCours: null }; } });
+  if (!meteo) return <div className="screen flush home-bateau-v3">{haut}<div className="screen" aria-busy="true"><p role="status">Lecture de la météo et de la mer…</p><div className="skel" style={{ height: 240 }} /></div></div>;
+  /** Verdict d'un jour (n jours après aujourd'hui), même créneau, même bateau. @param {string} d @param {number} n */
+  const evaluer = (d, n) => { const debutMs = instantLocal(d, sortie.debutH), finMs = instantLocal(d, sortie.finH);
+    return evaluerSortie({ profil: prof, saisie: sortie.choix === "saisie" ? sortie.saisie : null, zones: v2.zones, joursAvant: n, contexte: { especesPrises: v2.especesPrises },
+      creneauDe: (z) => { const i = v2.zones.indexOf(z), c = creneauDe({ prevision: meteo.prevision[i] ?? null, marine: meteo.marine[i] ?? null, debutMs, finMs, recueMs: meteo.recueMs, maintenantMs: maintenant, profondeurM: z.profondeurM });
+        const sol = soleilDuCreneau(d, z.lat, z.lon, sortie.debutH, sortie.finH);
+        // Courant, coefficient, raz et BMS : non lus par l'application (aucune source sûre) : inconnus, jamais supposés favorables.
+        return { ...c, lumiere: sol.lumiere, retourApresCoucher: sol.retourApresCoucher, courant: null, coefficient: null, raz: false, bmsEnCours: null }; } }); };
+  const r = evaluer(dateISO, jour === "demain" ? 1 : 0);
   const titre = r.verdict ? `${VERDICTS[/** @type {keyof typeof VERDICTS} */ (r.verdict)]} : ${hhmm(sortie.debutH)}–${hhmm(sortie.finH)}` : "Aucun verdict sans bateau";
   // Raison du verdict, du même niveau que lui (jamais celle d'une zone écartée sous « Sortie possible ») : « à vérifier » → la première raison
   // des zones à vérifier ; « non recommandée » → la première raison de danger ; « possible » → aucune alerte connue sur la zone n° 1.
   const pire = r.verdict === "a-verifier" ? r.aVerifier.flatMap((z) => z.securite.raisons).find((x) => x.etat !== "SAFE")
     : r.verdict === "non-recommandee" ? r.nonRecommandees.flatMap((z) => z.securite.raisons).find((x) => x.etat === "DANGER")
       : r.verdict === "possible" ? { texte: `aucune alerte connue sur « ${r.sures[0]?.nom} » ; vérifie sur place` } : null;
+  const semaine = jour === "semaine" ? Array.from({ length: 7 }, (_, n) => { const d = jourPlus(aujourdhui, n); return { d, n, r: evaluer(d, n) }; }) : null;
   return (
-    <div className="screen home-bateau-v3" data-verdict={r.verdict ?? ""}>
-      <section className="card verdict-bateau-v3" aria-labelledby="t-verdict"><h1 id="t-verdict">{titre}</h1>
+    <div className="screen flush home-bateau-v3" data-verdict={r.verdict ?? ""} data-jour={jour}>{haut}<div className="screen">
+      <section className="card verdict-bateau-v3" aria-labelledby="t-verdict"><h1 id="t-verdict">{semaine ? `Aujourd'hui · ${titre}` : jour === "demain" ? `Demain · ${titre}` : titre}</h1>
         {pire && <p className="meta raison-verdict-v3">{pire.texte[0].toUpperCase() + pire.texte.slice(1)}</p>}
         {etatPrevision(meteo.recueMs, maintenant).etat === "ancienne" && <p className="rule6 alerte6 ancienne-v3" role="status"><Icon name="warn" size={16} /> Prévision ancienne (reçue à {A.heure(meteo.recueMs)}) : sécurité « à vérifier ». <button className="btn small" onClick={() => setMeteo(null)}>Actualiser</button></p>}
         <p className="meta">{meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible (${meteo.erreur ?? "aucune zone"}) : sécurité « à vérifier »`} · bateau {r.bateau?.origine === "saisie" ? "saisi pour cette sortie" : "de Profil"}</p>
       </section>
+      {semaine && <SemaineBateau semaine={semaine} creneau={`${hhmm(sortie.debutH)}–${hhmm(sortie.finH)}`} source={meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible : sécurité « à vérifier »`} />}
       {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta">Ajoute tes marques dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a> : elles apparaîtront ici.</p></section>}
-      {r.sures.length + r.aVerifier.length > 0 && <section className="sect" aria-labelledby="h-zones"><div><h2 className="sect-h" id="h-zones">Où aller</h2><p className="sect-sub">Tes marques, classées par la meilleure espèce ouverte</p></div>
+      {r.sures.length + r.aVerifier.length > 0 && <section className="sect" aria-labelledby="h-zones"><div><h2 className="sect-h" id="h-zones">{semaine ? "Aujourd'hui : où aller" : "Où aller"}</h2><p className="sect-sub">Tes marques, classées par la meilleure espèce ouverte</p></div>
         <div className="cards2">{r.sures.map((z, i) => <Zone key={z.id} z={z} rang={i + 1} />)}{r.aVerifier.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.plusLoin.length > 0 && <section className="sect" aria-labelledby="h-loin"><h2 className="sect-h" id="h-loin">Plus loin</h2><div className="cards2">{r.plusLoin.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.tempsInconnu.length + r.sansNote.length > 0 && <section className="sect" aria-labelledby="h-autres"><h2 className="sect-h" id="h-autres">Sans note ou sans temps de route</h2><div className="cards2">{[...r.tempsInconnu, ...r.sansNote].map((z) => <Zone key={z.id} z={z} />)}</div></section>}
@@ -175,6 +185,37 @@ export function Bateau({ maintenantMs }) {
         <a className="btn ghost" href="#bateau-carte">Tes marques sur la carte</a>
         {/* Ajouter une marque (B4) et noter une sortie (B5) restent dans le mode actuel jusqu'à la réponse de Félix (P12-Q8) : rien n'est perdu. */}
         <a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></section>
-    </div>
+    </div></div>
+  );
+}
+
+/** « Confiance 62/100 — moyenne » (le mot nommé : le nombre seul se confondrait avec la Favorabilité). @param {any} c */
+const confianceTexte = (c) => { const t = A.confiance(c).texte; return t.startsWith("Confiance") ? t : `Confiance ${t}`; };
+/** Port du bateau, lisible : « 48,38° N, 4,49° O ». @param {{ lat: number, lon: number }} p */
+const portTexte = (p) => `${A.nombre(Math.abs(p.lat), 2)}° ${p.lat >= 0 ? "N" : "S"}, ${A.nombre(Math.abs(p.lon), 2)}° ${p.lon >= 0 ? "E" : "O"}`;
+
+/**
+ * Vue « 7 jours » du BATEAU (écart d'écran n° 3 ; comme la vue 7 jours du BORD, C-04) : pour chaque jour, le verdict de sécurité du même
+ * créneau, sa raison quand il n'est pas « possible », et, s'il existe, la meilleure zone sûre avec sa Favorabilité et sa Confiance (qui baisse
+ * avec l'échéance) ; la sécurité d'abord, jamais compensée ; sources et heure de réception en tête (PF-02). Revue croisée de la session 9.
+ * @param {{ semaine: { d: string, n: number, r: any }[], creneau: string, source: string }} p
+ */
+function SemaineBateau({ semaine, creneau, source }) {
+  return (
+    <section className="sect semaine-b6" aria-labelledby="h-sem-b"><div><h2 className="sect-h" id="h-sem-b">7 jours</h2>
+      <p className="sect-sub">Le verdict de chaque jour pour le créneau {creneau}, avec ce bateau ; la prévision s'affine en approchant du jour.</p>
+      <p className="meta">{source}</p></div>
+      <ul className="list semaine-v3">{semaine.map(({ d, n, r }) => {
+        const z = r.sures[0] ?? null, best = z ? z.especes.find((/** @type {any} */ e) => e.min != null) ?? null : null;
+        const raison = r.verdict === "a-verifier" ? r.aVerifier.flatMap((/** @type {any} */ x) => x.securite.raisons).find((/** @type {any} */ x) => x.etat !== "SAFE")
+          : r.verdict === "non-recommandee" ? r.nonRecommandees.flatMap((/** @type {any} */ x) => x.securite.raisons).find((/** @type {any} */ x) => x.etat === "DANGER") : null;
+        const fav = best ? A.favorabilite(best.nombre != null ? { niveau: "nombre", valeur: best.nombre } : { niveau: "fourchette", bas: best.min, haut: best.max }) : null;
+        return (
+          <li key={d} className="card jour-v3" data-jour-b={d} data-verdict={r.verdict ?? ""}><span className="jour-t"><b>{n === 0 ? "Aujourd'hui" : n === 1 ? "Demain" : dateLongue(d)[0].toUpperCase() + dateLongue(d).slice(1)}</b></span>
+            <span>{r.verdict ? VERDICTS[/** @type {keyof typeof VERDICTS} */ (r.verdict)] : "Aucun verdict"}{raison ? ` : ${raison.texte}` : ""}{z ? <> · {z.nom}{best && fav ? ` · ${best.nom}, Favorabilité ${fav.texte}, ${confianceTexte(best.confiance)}` : ""}</> : ""}</span>
+          </li>
+        );
+      })}</ul>
+    </section>
   );
 }

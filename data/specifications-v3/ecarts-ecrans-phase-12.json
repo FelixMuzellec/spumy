@@ -49,23 +49,31 @@
    "ecran": "Home Offshore",
    "largeur": "390, 1 280",
    "reference": "prototype HomeBateau ; maquette 15",
-   "ecart": "ni lieu ni jour choisis sur l'écran (à montrer à Félix)",
+   "ecart": "ni lieu ni jour choisis sur l'écran (le prototype les montre) ; corrigé en session 9 (2 janv. 2027) : le départ de la sortie (port du bateau choisi, jamais la position du BORD ; sans bateau, « port du bateau choisi ci-dessous » ; un toucher ramène au choix du bateau) et les jours Aujourd'hui, Demain, 7 jours (un verdict de sécurité par jour, même créneau ; Demain : échéance d'un jour, Confiance abaissée par le moteur), comme le prototype validé",
    "captures": [
     "docs/rapports/v3/captures-phase-12/v3-bateau-390-clair.jpg",
     "docs/rapports/v3/captures-phase-12/v3-bateau-1280-fonce.jpg"
    ],
-   "etat": "ouvert"
+   "etat": "corrige",
+   "test": [
+    "tests/bateau-ecran-v3.mjs",
+    "Écart d'écran n° 3"
+   ]
   },
   {
    "ecran": "Écrans BATEAU",
    "largeur": "390, 1 280",
    "reference": "prototype (barre d'onglets) ; P12-D05",
-   "ecart": "pas de barre d'onglets en BATEAU : écrans non reliés tant que le verdict n'est pas publié (VERDICT_PUBLIE faux) ; à montrer à Félix",
+   "ecart": "pas de barre d'onglets en BATEAU : écrans non reliés tant que le verdict n'est pas publié (VERDICT_PUBLIE faux) ; corrigé en session 9 (2 janv. 2027), le verdict étant publié : barre du prototype validé en BATEAU (Home, Carte, Météo, Profil ; onglet de l'écran marqué ; fiche de zone sans barre, comme la fiche BORD ; Profil, commun, garde le mode), dès la coquille du premier affichage ; Journal et Grammage du BORD n'y sont pas (aucune donnée du bord en BATEAU, BAT-08) : à montrer à Félix",
    "captures": [
     "docs/rapports/v3/captures-phase-12/v3-bateau-meteo-390-fonce.jpg",
     "docs/rapports/v3/captures-phase-12/v3-bateau-zone-390-fonce.jpg"
    ],
-   "etat": "ouvert"
+   "etat": "corrige",
+   "test": [
+    "tests/bateau-ecran-v3.mjs",
+    "Écart d'écran n° 4"
+   ]
   },
   {
    "ecran": "« Sortir aujourd'hui ? », bateau enregistré",
@@ -133,12 +141,16 @@
    "ecran": "Profil",
    "largeur": "390, 1 280",
    "reference": "prototype profil",
-   "ecart": "ordre des blocs différent du prototype (Pêcheur, Bateaux, Journal, Sorties du bord, Spots) ; « Affichage » hors du premier écran : à montrer à Félix",
+   "ecart": "ordre des blocs différent du prototype (Pêcheur, Bateaux, Journal, Sorties du bord, Spots) ; « Affichage » hors du premier écran ; corrigé en session 9 (2 janv. 2027) : ordre du prototype validé (Journal, statistiques, spots, bateaux, Affichage), « Pêcheur » (ajout de la V3) après Affichage, avec les données ; « Affichage » au premier écran",
    "captures": [
     "docs/rapports/v3/captures-phase-12/v3-profil-390-fonce.jpg",
     "docs/rapports/v3/captures-phase-12/proto-profil-390-fonce.jpg"
    ],
-   "etat": "ouvert"
+   "etat": "corrige",
+   "test": [
+    "tests/bateau-ecran-v3.mjs",
+    "Écart d'écran n° 10"
+   ]
   }
  ]
 }

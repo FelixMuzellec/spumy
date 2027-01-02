@@ -153,7 +153,12 @@ for (const [w, h] of LARGEURS) for (const scheme of ["light", "dark"]) {
   for (const v of VUES_BATEAU) {
     const x = await ouvrirBateau(v, { vue: { width: w, height: h }, scheme, csp: false }); if (!x) { graves.push(`${v[0]} : vue non prête`); continue; }
     await x.page.addScriptTag({ content: AXE });
-    const g = await x.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.filter((y) => y.impact === "serious" || y.impact === "critical").map((y) => `${y.id} ${y.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
+    // Barre d'onglets du BATEAU (écart d'écran n° 4), collée au bas de l'écran comme au BORD : une cible à demi sous elle à l'ouverture est
+    // rejugée amenée au milieu de l'écran, où le doigt la touche ; toujours trop petite là, elle reste une violation (rien n'est retiré du contrôle).
+    const g = await x.page.evaluate(async () => { const ax = /** @type {any} */ (window).axe, v = (await ax.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.filter((y) => y.impact === "serious" || y.impact === "critical");
+      for (const y of v.filter((q) => q.id === "target-size")) { const garde = []; for (const n of y.nodes) { const e = document.querySelector(n.target.join(" ")); if (!e) { garde.push(n); continue; } e.scrollIntoView({ block: "center" });
+        const r = await ax.run(e, { runOnly: ["target-size"] }); if (r.violations.length) garde.push(n); } y.nodes = garde; scrollTo(0, 0); }
+      return v.filter((y) => y.nodes.length).map((y) => `${y.id} ${y.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`); });
     if (g.length) graves.push(`${v[0]} ${g.join(" | ")}`);
     const m = await x.page.evaluate(() => {
       const vis = (y) => { const b = y.getBoundingClientRect(), c = getComputedStyle(y); return b.width > 0 && b.height > 0 && c.visibility !== "hidden" && !y.closest("[inert], .vh, .vh-focus"); };

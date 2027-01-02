@@ -486,3 +486,6 @@ a.lien-v2-b6:not(.btn) { position: relative; } a.lien-v2-b6:not(.btn)::after { c
   .htop6.connu ~ .heroc6 .heroc6-in:has(.dv-groupe) h1 { line-height: 1.06; }
   .htop6.connu ~ .heroc6 .danger-venir.dv-groupe { padding: 6px 8px; margin-top: 0; line-height: 1.2; }
 }
+/* Départ de la sortie sur Home Offshore (écart d'écran n° 3) : le texte passe à la ligne, jamais coupé (WCAG 1.4.12, T-ACC-03). */
+.depart-b6 .place6-f span { white-space: normal; line-height: 1.25; padding: 6px 0; }
+p.place6-f { margin: 0; }

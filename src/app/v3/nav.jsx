@@ -13,6 +13,15 @@ export const ONGLETS = /** @type {const} */ (["home", "carte", "meteo", "profil"
 export const LIBELLE = { home: "Home", carte: "Carte", meteo: "Météo", profil: "Profil", journal: "Journal", grammage: "Grammage" };
 const ICONE = /** @type {const} */ ({ home: "home", carte: "map", meteo: "wind", profil: "user", journal: "book", grammage: "gauge" });
 const CLE_ORDRE = "spumy:v3:onglets";
+/**
+ * Barre du mode BATEAU (écart d'écran n° 4, phase 12 ; prototype validé : la même barre dans les deux modes). Home, Carte et Météo mènent
+ * aux écrans BATEAU ; Profil est commun aux deux modes. Journal et Grammage sont du BORD (sorties et leurres du bord) : absents en BATEAU,
+ * pour qu'aucune donnée du bord n'y apparaisse (BAT-08) ; les sorties bateau restent dans le mode Offshore actuel. Ordre : celui de Profil.
+ */
+export const ONGLETS_BATEAU = /** @type {const} */ (["home", "carte", "meteo", "profil"]);
+const ADRESSE_BATEAU = { home: "bateau", carte: "bateau-carte", meteo: "bateau-meteo", profil: "profil" };
+/** Onglet marqué d'un écran BATEAU ; la fiche de zone relève de la Carte. @param {string} page @returns {string | null} */
+export const ongletBateau = (page) => page === "bateau" ? "home" : page === "bateau-carte" || page === "zone" ? "carte" : page === "bateau-meteo" ? "meteo" : page === "profil" ? "profil" : null;
 
 /** Ordre enregistré (préférence légère, sur l'appareil) ; inconnu ou abîmé : ordre par défaut, onglets nouveaux ajoutés à la fin. */
 export function lireOrdre() {
@@ -60,17 +69,19 @@ export function lireAdresse(hash) {
 /** Amène un onglet dans la barre en ne faisant défiler qu'elle : `scrollIntoView` faisait aussi défiler la page, et Home s'ouvrait sans sa marque ni son slogan (CT-10). @param {HTMLElement} n @param {HTMLElement} a */
 const amener = (n, a) => { const g = a.offsetLeft, d = g + a.offsetWidth; if (g < n.scrollLeft) n.scrollLeft = g; else if (d > n.scrollLeft + n.clientWidth) n.scrollLeft = d - n.clientWidth; };
 
-/** Barre d'onglets (UX-05, UX-08) : 4 visibles, défilement par onglet entier, repère de suite, onglet actif toujours visible. */
-export function Barre({ ordre, page }) {
+/** Barre d'onglets (UX-05, UX-08) : 4 visibles, défilement par onglet entier, repère de suite, onglet actif toujours visible. En BATEAU, ses onglets à lui. */
+export function Barre({ ordre, page, mode = "bord" }) {
+  const bateau = mode === "bateau", onglets = bateau ? ordre.filter((t) => /** @type {readonly string[]} */ (ONGLETS_BATEAU).includes(t)) : ordre;
+  const actif = bateau ? ongletBateau(page) : page;
   const ref = useRef(/** @type {HTMLElement | null} */ (null)), wrap = useRef(/** @type {HTMLDivElement | null} */ (null));
   const drag = useRef(/** @type {{ x: number, left: number, moved: boolean } | null} */ (null));
-  const [bord, setBord] = useState({ l: false, r: true });
+  const [bord, setBord] = useState({ l: false, r: onglets.length > 4 }); // 4 onglets au plus : rien à faire défiler, pas de repère
   const mesurer = useCallback(() => { const n = ref.current; if (n) setBord({ l: n.scrollLeft > 2, r: n.scrollLeft + n.clientWidth < n.scrollWidth - 2 }); }, []);
   useLayoutEffect(() => {
     const a = ref.current?.querySelector('[aria-current="page"]');
     if (a && ref.current && ref.current.scrollWidth > ref.current.clientWidth) amener(ref.current, /** @type {HTMLElement} */ (a));
     mesurer();
-  }, [page, ordre, mesurer]);
+  }, [page, ordre, mode, mesurer]);
   const down = (/** @type {React.PointerEvent} */ e) => { if (e.pointerType === "mouse" && ref.current) drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false }; };
   const move = (/** @type {React.PointerEvent} */ e) => { const d = drag.current, n = ref.current; if (!d || !n) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) { d.moved = true; n.classList.add("dragging"); } n.scrollLeft = d.left - dx; };
   const up = () => {
@@ -82,8 +93,8 @@ export function Barre({ ordre, page }) {
   return (
     <div className="navwrap" ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onWheel={molette}>
       <nav className="nav" ref={ref} onScroll={mesurer} aria-label="Onglets (faire glisser la barre pour voir les autres)">
-        {ordre.map((t) => (
-          <a key={t} href={`#${t}`} draggable="false" aria-current={page === t ? "page" : undefined} onFocus={(e) => { if (ref.current) amener(ref.current, e.currentTarget); mesurer(); }}>
+        {onglets.map((t) => (
+          <a key={t} href={`#${bateau ? ADRESSE_BATEAU[/** @type {keyof typeof ADRESSE_BATEAU} */ (t)] : t}`} draggable="false" aria-current={actif === t ? "page" : undefined} onFocus={(e) => { if (ref.current) amener(ref.current, e.currentTarget); mesurer(); }}>
             <Icon name={ICONE[/** @type {Onglet} */ (t)]} size={22} />{LIBELLE[/** @type {Onglet} */ (t)]}</a>
         ))}
       </nav>
@@ -109,7 +120,7 @@ export const CLE_MODE_APP = "spumy:v3:mode-app";
 export function EnTete({ brandSrc, mode = "bord" }) {
   return (
     <header className="hdr6">
-      <a className="brand6" href="#home" aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" fetchpriority="low" alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
+      <a className="brand6" href={mode === "bateau" ? "#bateau" : "#home"} aria-label="SPUMY, accueil"><img src={brandSrc("spumy-symbole-256.webp")} srcSet={`${brandSrc("spumy-symbole-128.webp")} 128w, ${brandSrc("spumy-symbole-256.webp")} 256w`} sizes="60px" fetchpriority="low" alt="" width="60" height="60" /><span className="word6">SPUMY</span></a>
       <nav className="mode6" aria-label="Mode">
         <a className="mode6-l" href="#home" aria-current={mode === "bord" ? "page" : undefined} lang="en">Shore</a>
         <a className="mode6-l" href={LIEN_OFFSHORE} aria-current={mode === "bateau" ? "page" : undefined} lang="en">Offshore</a>

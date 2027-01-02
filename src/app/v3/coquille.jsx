@@ -20,15 +20,16 @@ export const coquilleAutre = () => renderToStaticMarkup(
     <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
     <Barre ordre={[...ONGLETS]} page={/** @type {any} */ ("")} />
   </div>);
-/** Home en mode Offshore (#bateau ; P12-L01, prototype HomeBateau) : le haut de Home avec Offshore choisi, comme l'application le montre. */
+/** Home en mode Offshore (#bateau ; P12-L01, prototype HomeBateau) : le haut de Home avec Offshore choisi, le départ et les jours (écart n° 3), comme l'application le montre. */
 export const coquilleOffshore = () => renderToStaticMarkup(
   <div className="app">
-    <HautOffshore />
-    <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
+    <main id="contenu"><HautOffshore jour="aujourdhui" setJour={rien} /><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
+    <Barre ordre={[...ONGLETS]} page="bateau" mode="bateau" />
   </div>);
-/** Écrans du mode BATEAU (P12-B15) : la marque et la bascule sur Offshore, sans barre d'onglets du BORD ni photo de Home, comme l'application les montre. */
+/** Écrans du mode BATEAU (P12-B15) : la marque, la bascule sur Offshore et la barre du BATEAU (écart n° 4), sans barre du BORD ni photo de Home, comme l'application les montre. */
 export const coquilleBateau = () => renderToStaticMarkup(
   <div className="app">
     <EnTete brandSrc={brandSrc} mode="bateau" />
     <main id="contenu"><div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel skel-ecran" /></div></main>
+    <Barre ordre={[...ONGLETS]} page={/** @type {any} */ ("")} mode="bateau" />
   </div>);

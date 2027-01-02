@@ -286,7 +286,8 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     const nom = `${vue.width === 390 ? "téléphone" : "ordinateur"}, ${scheme === "light" ? "clair" : "foncé"}`;
     const { ctx, page } = await ouvrir(vue, { scheme, csp: false, profil: { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 } });
     if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-choix-${vue.width}-${scheme}.png`), fullPage: true });
-    const petitsChoix = await page.evaluate(() => [...document.querySelectorAll("button, [role=radio], main a")].filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { n: (e.textContent ?? "").trim().slice(0, 30), h: Math.round(r.height) }; }).filter((x) => x.h < 48));
+    const petitsChoix = await page.evaluate(() => [...document.querySelectorAll("button, [role=radio], main a")].filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, "::after"), zone = a.content !== "none" && a.position === "absolute" ? Math.max(0, -parseFloat(a.top) || 0) + Math.max(0, -parseFloat(a.bottom) || 0) : 0; // zone tactile invisible (PF-39)
+      return { n: (e.textContent ?? "").trim().slice(0, 30), h: Math.round(r.height + zone) }; }).filter((x) => x.h < 48));
     t(`AC-UX-03, PF-39 BATEAU ${nom} (choix du bateau) : cibles de toucher de 48 px au moins`, petitsChoix.length === 0, JSON.stringify(petitsChoix));
     await page.click('[role="radio"]:has-text("Saisir pour cette sortie")');
     const champs = await page.evaluate(() => [...document.querySelectorAll("main input, main select")].filter((e) => /** @type {HTMLElement} */ (e).offsetParent && /** @type {HTMLInputElement} */ (e).type !== "checkbox").map((e) => Math.round(e.getBoundingClientRect().height)).filter((h) => h < 48));
@@ -371,7 +372,8 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
         if (vue.width < 600) t(`P12-X03 Fiche de zone ${nom} : au téléphone, le tableau des 7 jours dépasse et l'indice est là`, dz.deborde && dz.vu, JSON.stringify(dz));
         t(`P12-X03 Fiche de zone ${nom} : titre de la page plus grand que chaque titre de section ; « ← Tes marques » à gauche, aligné sur le titre`, hz.h1 > 0 && hz.h2.length > 0 && hz.h2.every((x) => x < hz.h1) && hz.retour != null && hz.titre != null && Math.abs(hz.retour - hz.titre) <= 16, JSON.stringify(hz));
       }
-      const pt = await e.page.evaluate(() => [...document.querySelectorAll("main :is(button, a, summary)")].filter((x) => /** @type {HTMLElement} */ (x).offsetParent).map((x) => ({ n: (x.textContent ?? x.getAttribute("aria-label") ?? "").trim().slice(0, 24), h: Math.round(x.getBoundingClientRect().height) })).filter((x) => x.h < 48 && !/^(Zoomer|Dézoomer|Vue)/.test(x.n)));
+      const pt = await e.page.evaluate(() => [...document.querySelectorAll("main :is(button, a, summary)")].filter((x) => /** @type {HTMLElement} */ (x).offsetParent).map((x) => { const a = getComputedStyle(x, "::after"), zone = a.content !== "none" && a.position === "absolute" ? Math.max(0, -parseFloat(a.top) || 0) + Math.max(0, -parseFloat(a.bottom) || 0) : 0; // zone tactile invisible (PF-39, D-11), comme les puces du BORD
+        return { n: (x.textContent ?? x.getAttribute("aria-label") ?? "").trim().slice(0, 24), h: Math.round(x.getBoundingClientRect().height + zone) }; }).filter((x) => x.h < 48 && !/^(Zoomer|Dézoomer|Vue)/.test(x.n)));
       t(`AC-UX-03, PF-39 ${nomE} ${nom} : cibles de toucher de 48 px au moins`, pt.length === 0, JSON.stringify(pt));
       await e.page.addScriptTag({ content: axe });
       const v3 = await e.page.evaluate(async () => (await /** @type {any} */ (window).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} : ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
@@ -381,6 +383,8 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
   }
 }
 
+/** Onglets du BATEAU dans l'ordre par défaut (écart d'écran n° 4 ; prototype validé : Home, Carte, Météo, Profil ; Journal et Grammage du BORD absents). */
+const BARRE_BATEAU = ["#bateau", "#bateau-carte", "#bateau-meteo", "#profil"];
 // 9. Premier affichage des écrans BATEAU (P12-B15, T-PERF-01, T-PERF-05) : avant l'application, la coquille est celle du mode BATEAU (Offshore
 // marqué, aucune barre d'onglets du BORD) et la photo de Home du BORD n'est ni préchargée ni demandée ; l'adresse « #bateau-meteo » était lue « bateau »,
 // inconnu, donc Home. Application retenue 4 s pour voir la coquille. Deux thèmes, téléphone et ordinateur.
@@ -393,8 +397,10 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); await figer(ctx); // heure du passage fixée (CT-96)
     const page = await ctx.newPage(); await page.goto(`${BASE}${ancre}`, { waitUntil: "commit" }); await page.waitForSelector("#app .hdr6", { timeout: 3500 }).catch(() => null);
     const c = await page.evaluate(() => ({ ecran: document.documentElement.dataset.ecran, pret: !!document.querySelector("#app [data-pret]"), offshore: document.querySelector('#app :is(.mode6-l[aria-current="page"], .modecard6[aria-current="page"] b)')?.textContent ?? null, haut: !!document.querySelector("#app .htop6.bateau6 .modecard6 img[src$='offshore-256.webp']"),
-      barre: !!document.querySelector("#app nav.nav, #app .navwrap"), prechargee: [...document.querySelectorAll('link[rel="preload"][as="image"]')].length }));
-    if (c.pret || c.offshore !== "Offshore" || c.haut !== (ancre === "#bateau") || c.barre || c.prechargee || avif.length || c.ecran !== ancre.slice(1).split("=")[0]) ko.push(`${ancre} : ${JSON.stringify({ ...c, avif })}`);
+      barre: [...document.querySelectorAll("#app nav.nav a")].map((a) => `${a.getAttribute("href")}${a.getAttribute("aria-current") ? "*" : ""}`).join(" "), prechargee: [...document.querySelectorAll('link[rel="preload"][as="image"]')].length }));
+    // Barre du BATEAU (écart d'écran n° 4) : ses quatre onglets, celui de l'écran marqué ; jamais celle du BORD ; la fiche de zone, sans barre.
+    const barre = ancre.startsWith("#zone") ? "" : BARRE_BATEAU.map((h) => (h === (ancre === "#bateau" ? "#bateau" : ancre) ? `${h}*` : h)).join(" ");
+    if (c.pret || c.offshore !== "Offshore" || c.haut !== (ancre === "#bateau") || c.barre !== barre || c.prechargee || avif.length || c.ecran !== ancre.slice(1).split("=")[0]) ko.push(`${ancre} : ${JSON.stringify({ ...c, avif })}`);
     await ctx.close();
   }
   // P12-N01, P12-L01 : ouverture sans adresse, dernier mode BATEAU : coquille du haut de Home en mode Offshore, sans la photo de Home.
@@ -407,7 +413,7 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     if (c.ecran !== "bateau" || c.pret || !c.offshore || c.prechargee || avif.length) ko.push(`sans adresse, mode BATEAU gardé : ${JSON.stringify({ ...c, avif })}`);
     await ctx.close();
   }
-  t(`P12-B15 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : avant l'application, les quatre écrans BATEAU montrent leur coquille (Offshore, sans barre du BORD) ; photo de Home ni préchargée ni demandée`, ko.length === 0, ko.join(" ; "));
+  t(`P12-B15 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : avant l'application, les quatre écrans BATEAU montrent leur coquille (Offshore, barre du BATEAU, jamais celle du BORD) ; photo de Home ni préchargée ni demandée`, ko.length === 0, ko.join(" ; "));
 }
 
 // 10. Revue R1 : la pointe de la bulle d'une marque est au-dessus de la bulle, sous la marque touchée, jamais sur le titre. Deux thèmes, téléphone et ordinateur.
@@ -418,6 +424,98 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
     const x = bb.left + parseFloat(c.left) + 6, y = bb.top + parseFloat(c.top) + 6; const o = /** @type {HTMLElement} */ (m).offsetParent?.getBoundingClientRect() ?? { left: 0 }; return { x: Math.round(x), marque: Math.round(o.left + parseFloat(/** @type {HTMLElement} */ (m).style.left)), bouton: Math.round(mb.left), // point de la marque (style.left), pas le centre du bouton, qui porte aussi le nom
       y: Math.round(y), haut: Math.round(bb.top), titre: Math.round(t.getBoundingClientRect().top) }; });
   t(`Revue R1 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : pointe de la bulle d'une marque sous la marque (à 10 px près), au-dessus de la bulle, hors du titre`, Math.abs(r.x - r.marque) <= 10 && r.y <= r.haut + 1 && r.y < r.titre, JSON.stringify(r));
+  await ctx.close();
+}
+
+// 11. Barre d'onglets du BATEAU (écart d'écran n° 4 ; prototype validé src/prototype-v3/app.jsx `Nav` : la même barre dans les deux modes ;
+// P12-N01, BAT-08). Home, Carte et Météo mènent aux écrans BATEAU, l'onglet de l'écran est marqué ; la fiche de zone est sans barre, comme la
+// fiche BORD ; Profil, commun, garde le mode BATEAU (en-tête Offshore, barre du BATEAU) ; Journal et Grammage du BORD n'y sont jamais ;
+// « Shore » ramène la barre du BORD, et Profil suit. Deux thèmes, téléphone et ordinateur ; cibles de 48 px.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const { ctx, page, erreurs } = await ouvrir(vue, { scheme }), ko = [];
+  const lire = () => page.evaluate(() => ({ barre: [...document.querySelectorAll("#app nav.nav a")].map((a) => `${a.getAttribute("href")}${a.getAttribute("aria-current") ? "*" : ""}`).join(" "),
+    mode: document.querySelector('#app :is(.mode6-l[aria-current="page"], .modecard6[aria-current="page"] b)')?.textContent ?? null,
+    petites: [...document.querySelectorAll("#app nav.nav a")].filter((a) => { const r = a.getBoundingClientRect(); return r.height < 48 || r.width < 48; }).length }));
+  const attendu = (/** @type {string} */ h) => BARRE_BATEAU.map((x) => (x === h ? `${x}*` : x)).join(" ");
+  const verifier = async (/** @type {string} */ etape, /** @type {string} */ barre, /** @type {string} */ mode) => { const r = await lire(); if (r.barre !== barre || r.mode !== mode || r.petites) ko.push(`${etape} : ${JSON.stringify(r)}`); };
+  await verifier("Home Offshore", attendu("#bateau"), "Offshore");
+  await page.click('#app nav.nav a[href="#bateau-carte"]'); await page.waitForSelector(".marque-b6", { timeout: 20000 }); await verifier("Carte BATEAU", attendu("#bateau-carte"), "Offshore");
+  await page.click('.marque-b6[data-zone="b-essai01"]'); await page.click('.bulle-b6 a[href^="#zone="]'); await page.waitForSelector(".zone-bateau-v3", { timeout: 20000 }); await verifier("fiche de zone", "", "Offshore");
+  await page.goBack(); await page.waitForSelector(".marque-b6", { timeout: 20000 });
+  await page.click('#app nav.nav a[href="#bateau-meteo"]'); await page.waitForFunction(() => location.hash === "#bateau-meteo" && !!document.querySelector(".page-mer main .screen, .page-mer main section"), null, { timeout: 20000 }); await verifier("Météo BATEAU", attendu("#bateau-meteo"), "Offshore");
+  await page.click('#app nav.nav a[href="#profil"]'); await page.waitForFunction(() => location.hash === "#profil" && document.querySelector("main h1")?.textContent === "Profil", null, { timeout: 20000 }); await verifier("Profil depuis le BATEAU", attendu("#profil"), "Offshore");
+  // Revue croisée de la session 9 : Profil en mode BATEAU sans rien du bord (sorties, spots, données ; BAT-08), dit en mots ; capture.
+  const duBord = await page.evaluate(() => ({ bord: ["#stt", "#msp", "#don", "#ajn", 'main a.card[href="#journal"]'].filter((q) => document.querySelector(q)), dit: !!document.querySelector(".profil-bateau-v3") }));
+  if (duBord.bord.length || !duBord.dit) ko.push(`Profil en BATEAU : ${JSON.stringify(duBord)}`);
+  if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-profil-${vue.width}-${scheme}.png`), fullPage: true });
+  await page.reload(); await page.waitForFunction(() => document.querySelector("#app [data-pret] main h1")?.textContent === "Profil", null, { timeout: 20000 }); await verifier("Profil rouvert en BATEAU", attendu("#profil"), "Offshore");
+  await page.click('#app .mode6-l[href="#home"]'); await page.waitForFunction(() => location.hash === "#home", null, { timeout: 20000 });
+  await page.click('#app nav.nav a[href="#profil"]'); await page.waitForFunction(() => location.hash === "#profil" && document.querySelector("main h1")?.textContent === "Profil", null, { timeout: 20000 });
+  const bord = await lire(); if (bord.mode !== "Shore" || !bord.barre.includes("#journal") || bord.barre.includes("#bateau")) ko.push(`Profil après Shore : ${JSON.stringify(bord)}`);
+  if (await page.$(".profil-bateau-v3") || !(await page.$('main a.card[href="#journal"]'))) ko.push("Profil après Shore : blocs du bord absents");
+  t(`Écart d'écran n° 4 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : barre d'onglets du BATEAU (Home, Carte, Météo, Profil ; onglet de l'écran marqué ; fiche de zone sans barre ; Profil garde le mode ; ni Journal ni Grammage du BORD), Shore ramène la barre du BORD`, ko.length === 0 && erreurs.length === 0, [...ko, ...erreurs].join(" ; "));
+  await ctx.close();
+}
+
+// 12. Lieu et jour sur Home Offshore (écart d'écran n° 3 ; prototype validé HomeTop repris par HomeBateau). Lieu : le départ de la sortie,
+// port du bateau choisi, jamais la position du BORD (BAT-08) ; sans bateau, dit à choisir ci-dessous ; un toucher ramène au choix du bateau.
+// Jour : Aujourd'hui, Demain (titre « Demain · … », Confiance jamais plus haute qu'aujourd'hui : échéance d'un jour), 7 jours (un verdict par
+// jour). Sécurité jamais compensée : force 7 sur toute la prévision → « non recommandée » les 7 jours, aucune zone nommée. Deux thèmes, deux largeurs.
+const BATEAU_PROFIL = { categorie: "C", armement: "cotier", port: { lat: 48.38, lon: -4.49 }, vitesseNoeuds: 15, tempsMaxMin: 30 };
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const ko = [];
+  {
+    const { ctx, page, erreurs } = await ouvrir(vue, { scheme, profil: BATEAU_PROFIL });
+    const haut = () => page.evaluate(() => ({ lieu: document.querySelector("main .htop6.bateau6 .depart-b6")?.textContent ?? null, bouton: !!document.querySelector("main .htop6.bateau6 .depart-b6 button"),
+      jours: [...document.querySelectorAll('main .htop6.bateau6 .days6 button')].map((b) => `${b.textContent}${b.getAttribute("aria-pressed") === "true" ? "*" : ""}`).join(" "),
+      petites: [...document.querySelectorAll("main .htop6.bateau6 :is(.days6 button, .depart-b6 button)")].filter((b) => { const a = getComputedStyle(b, "::after"), zone = a.content !== "none" && a.position === "absolute" ? Math.max(0, -parseFloat(a.top) || 0) + Math.max(0, -parseFloat(a.bottom) || 0) : 0; return b.getBoundingClientRect().height + zone < 48; }).length })); // zone tactile invisible comprise (PF-39)
+    const h0 = await haut();
+    if (h0.lieu !== "Départ : port du bateau choisi ci-dessous" || h0.bouton || h0.jours !== "Aujourd'hui* Demain 7 jours" || h0.petites) ko.push(`sans bateau : ${JSON.stringify(h0)}`);
+    await voir(page);
+    const h1 = await haut();
+    if (h1.lieu !== "Départ : 48,38° N, 4,49° O" || !h1.bouton || h1.petites) ko.push(`bateau de Profil : ${JSON.stringify(h1)}`);
+    // Confiance par zone et par espèce (revue croisée de la session 9 : jamais par rang, qui peut changer d'un jour à l'autre).
+    const conf = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("article[data-zone] .sp-v3[data-confiance]")].map((e) => [`${e.closest("article")?.getAttribute("data-zone")}:${e.getAttribute("data-espece")}`, Number(e.getAttribute("data-confiance") || NaN)]).filter(([, x]) => Number.isFinite(x))));
+    const c0 = await conf(), t0 = await page.textContent("#t-verdict");
+    await page.click('main .htop6.bateau6 .days6 button:has-text("Demain")'); await page.waitForSelector('[data-jour="demain"]');
+    const c1 = await conf(), t1 = await page.textContent("#t-verdict");
+    const communs = Object.keys(c0).filter((k) => k in c1);
+    if (!t1?.startsWith("Demain · ") || t0?.startsWith("Demain") || !communs.length || communs.some((k) => c1[k] > c0[k])) ko.push(`Demain : ${JSON.stringify({ t0, t1, c0, c1 })}`);
+    if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-demain-${vue.width}-${scheme}.png`), fullPage: true });
+    await page.click('main .htop6.bateau6 .days6 button:has-text("7 jours")'); await page.waitForSelector('[data-jour="semaine"]');
+    const sem = await page.evaluate(() => [...document.querySelectorAll(".semaine-b6 li[data-jour-b]")].map((l) => [l.getAttribute("data-jour-b"), l.getAttribute("data-verdict")]));
+    if (sem.length !== 7 || sem.some(([, v]) => !v) || new Set(sem.map(([d]) => d)).size !== 7) ko.push(`7 jours : ${JSON.stringify(sem)}`);
+    // PF-02 : sources et heure de réception en tête de la vue ; chaque Favorabilité de jour suivie de sa Confiance.
+    const sp = await page.evaluate(() => ({ src: document.querySelector(".semaine-b6 .meta")?.textContent ?? "", notes: [...document.querySelectorAll(".semaine-b6 li")].map((l) => /** @type {HTMLElement} */ (l).innerText).filter((x) => /Favorabilité/.test(x)) }));
+    if (!/Open-Meteo.*reçues à \d\d:\d\d/.test(sp.src) || !sp.notes.length || sp.notes.some((x) => !/Favorabilité [^,]+, Confiance /.test(x))) ko.push(`7 jours, sources et Confiance : ${JSON.stringify(sp)}`);
+    if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-semaine-${vue.width}-${scheme}.png`), fullPage: true });
+    await page.click("main .htop6.bateau6 .depart-b6 button"); await page.waitForSelector(".choix-bateau-v3");
+    if (erreurs.length) ko.push(erreurs.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvrir(vue, { scheme, rafales: 16, profil: BATEAU_PROFIL });
+    await voir(page); await page.click('main .htop6.bateau6 .days6 button:has-text("7 jours")'); await page.waitForSelector('[data-jour="semaine"]');
+    const sem = await page.evaluate(() => [...document.querySelectorAll(".semaine-b6 li[data-jour-b]")].map((l) => [l.getAttribute("data-verdict"), /** @type {HTMLElement} */ (l).innerText]));
+    if (sem.length !== 7 || sem.some(([v, tx]) => v !== "non-recommandee" || /Marque d'essai|Favorabilité/.test(tx))) ko.push(`force 7, 7 jours : ${JSON.stringify(sem)}`);
+    await ctx.close();
+  }
+  t(`Écart d'écran n° 3 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : lieu (départ, port du bateau) et jour (Aujourd'hui, Demain, 7 jours) sur Home Offshore ; Demain sans Confiance plus haute ; 7 verdicts ; force 7 : non recommandée chaque jour, aucune zone ni note`, ko.length === 0, ko.join(" ; "));
+}
+
+// 13. Ordre des blocs de Profil (écart d'écran n° 10 ; prototype validé src/prototype-v3/misc.jsx `Profil` : Journal, statistiques, spots,
+// bateaux, Affichage, puis les données). « Pêcheur », ajout de la V3, vient après Affichage ; le titre « Affichage » est au premier écran
+// au téléphone comme sur ordinateur (le prototype l'y montre). Deux thèmes, deux largeurs.
+for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 }, "light"], [{ width: 390, height: 844 }, "dark"], [{ width: 1280, height: 800 }, "light"], [{ width: 1280, height: 800 }, "dark"]])) {
+  const { ctx, page } = await ouvrir(vue, { scheme, ancre: "#profil", attendre: "#aff", profil: BATEAU_PROFIL });
+  await page.waitForSelector("#stt, #msp", { timeout: 20000 }).catch(() => null);
+  const r = await page.evaluate(() => {
+    const blocs = [["Journal", 'main a.card[href="#journal"]'], ["statistiques", "#stt"], ["spots", "#msp"], ["bateaux", "#h-bateaux"], ["Affichage", "#aff"], ["Pêcheur", "#pch"], ["données", "#don"]];
+    const y = blocs.map(([n, q]) => [n, document.querySelector(q)?.getBoundingClientRect().top ?? null]);
+    const aff = document.querySelector("#aff")?.getBoundingClientRect(), barre = document.querySelector("#app .navwrap")?.getBoundingClientRect();
+    return { y, ordre: y.every(([, v], i) => v != null && (i === 0 || v > /** @type {number} */ (y[i - 1][1]))), premier: !!aff && aff.bottom <= Math.min(innerHeight, barre && barre.top > innerHeight / 2 ? barre.top : innerHeight) };
+  });
+  t(`Écart d'écran n° 10 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : Profil dans l'ordre du prototype (Journal, statistiques, spots, bateaux, Affichage, Pêcheur, données) ; « Affichage » au premier écran`, r.ordre && r.premier, JSON.stringify(r));
   await ctx.close();
 }
 

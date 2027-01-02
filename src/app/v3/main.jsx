@@ -44,6 +44,7 @@ const signer = (e, nom) => ({ ...e, nomDemande: true, ...(nom ? { pecheur: { ...
 
 /** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
 const lireAncre = () => lireAdresse(location.hash);
+const rien = () => {}; // repli du chargement de Home Offshore : jours montrés, inactifs le temps du chargement
 /** Écrans du mode BATEAU V3 : aucun appel IGN ni temps de route depuis eux (P12-D06, T-RTE-03). @param {string} p */
 const estBateau = (p) => p === "bateau" || p === "bateau-meteo" || p === "bateau-carte" || p === "zone";
 
@@ -166,7 +167,10 @@ function App() {
   }, [nav]);
   useEffect(() => { if (nav.page === "carte") setChoisiEtat(nav.arg); }, [nav]);
   // Bascule persistante (P12-N01) : le mode de l'écran ouvert est gardé sur l'appareil ; une ouverture sans adresse y revient (nav.jsx).
-  useEffect(() => { try { localStorage.setItem(CLE_MODE_APP, estBateau(nav.page) ? "bateau" : "bord"); } catch { /* stockage fermé : rien de gardé */ } }, [nav.page]);
+  // Profil est commun aux deux modes (écart d'écran n° 4, prototype validé) : ouvert depuis le BATEAU, il garde le mode, son en-tête et sa barre.
+  const [modeApp, setModeApp] = useState(() => { try { return localStorage.getItem(CLE_MODE_APP) === "bateau" ? "bateau" : "bord"; } catch { return "bord"; } });
+  useEffect(() => { setModeApp((m) => (estBateau(nav.page) ? "bateau" : nav.page === "profil" ? m : "bord")); }, [nav.page]);
+  useEffect(() => { try { localStorage.setItem(CLE_MODE_APP, modeApp); } catch { /* stockage fermé : rien de gardé */ } }, [modeApp]);
   const [reseau, setReseau] = useState(0), essai = useRef({ at: 0, reseau: 0 }); // retours du réseau comptés ; dernier essai de lecture de la météo
   useEffect(() => { const on = () => { setEnLigne(true); setReseau((n) => n + 1); }, off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   // L'heure avance toutes les 5 minutes, et tout de suite quand on revient sur l'application (un téléphone suspend les minuteries).
@@ -559,18 +563,20 @@ function App() {
   else if (page === "grammage") corps = (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []).some((v) => !ficheComplete(v.id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement du grammage…</p><div className="skel" style={{ height: 320 }} /></div> : <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, ficheComplete(x.spot.id)]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
-    apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
+    apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} mode={estBateau(page) || modeApp === "bateau" ? "bateau" : "bord"} />;
   else corps = <Home echec={echecFiches} bandeau={bandeauEchec} etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
 
   if (echecMoteur) throw echecMoteur.e; // barrière d'erreur de l'application (CT-112)
+  // Mode de l'écran : BATEAU pour ses écrans, celui du moment pour Profil (commun), BORD pour les autres (BAT-08 : aucun mélange).
+  const modeEcran = estBateau(page) || (page === "profil" && modeApp === "bateau") ? "bateau" : "bord";
   return (
     <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : page === "bateau-meteo" ? " page-carte page-mer" : page === "bateau-carte" ? " page-carte" : ""}`}>
       {horsLigne}
-      {page === "bateau" ? <HautOffshore /> : page !== "home" && <EnTete brandSrc={brandSrc} mode={estBateau(page) ? "bateau" : "bord"} />}
+      {page !== "home" && page !== "bateau" && <EnTete brandSrc={brandSrc} mode={modeEcran} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
       <main id="contenu">{page !== "home" && bandeauEchec}
-        <Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
-      {page !== "spot" && page !== "comparer" && page !== "ajouter" && !estBateau(page) && <Barre ordre={ordre} page={page} />}
+        <Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = modeEcran === "bateau" ? "bateau" : "home"; }}><Suspense fallback={<>{page === "bateau" && <HautOffshore jour="aujourdhui" setJour={rien} />}<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div></>}>{corps}</Suspense></Barriere></main>
+      {page !== "spot" && page !== "comparer" && page !== "ajouter" && page !== "zone" && <Barre ordre={ordre} page={page} mode={modeEcran} />}
       {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>

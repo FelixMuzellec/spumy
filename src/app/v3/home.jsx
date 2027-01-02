@@ -11,7 +11,7 @@ import { LIEN_OFFSHORE, OFFSHORE_V3 } from "./nav.jsx";
 // ——— Home ———
 
 /** Jours (C-04) : Aujourd'hui, Demain, 7 jours ; le choix est gardé entre les onglets. */
-const JOURS_C04 = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
+export const JOURS_C04 = /** @type {const} */ ([["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["semaine", "7 jours"]]);
 
 /**
  * Haut de Home (maquette de Félix, V3-028 ; prototype validé HomeTop) : logo, SPUMY et slogan, cartes Shore et Offshore,
@@ -92,10 +92,13 @@ function Marque() {
 /**
  * Haut de Home en mode Offshore (prototype validé HomeBateau, qui reprend HomeTop ; P12-L01, matrice des usages de
  * docs/design/BRAND-MANIFEST.md § 6) : marque BRAND (médaillon, SPUMY, slogan de Home), puis cartes Shore et Offshore avec leurs logos,
- * Offshore choisi : le logo OFFSHORE marque l'entrée du mode BATEAU, comme INSHORE celle du BORD. Ni lieu ni jour : le BATEAU part du
- * port du bateau et lit la journée en cours (écart au prototype consigné au périmètre).
+ * Offshore choisi : le logo OFFSHORE marque l'entrée du mode BATEAU, comme INSHORE celle du BORD. Lieu et jour (écart d'écran n° 3,
+ * prototype validé) : posés par l'écran « Sortir aujourd'hui ? » (bateau.jsx) ; le lieu est le départ de la sortie, le port du bateau
+ * choisi (jamais la position du BORD : aucun mélange, BAT-08) ; le jour, aujourd'hui, demain ou les 7 jours. Sans eux (coquille), la marque
+ * et les modes seulement.
+ * @param {{ depart?: string | null, changerDepart?: (() => void) | null, jour?: string, setJour?: (j: string) => void }} p
  */
-export function HautOffshore() {
+export function HautOffshore({ depart = null, changerDepart = null, jour, setJour } = {}) {
   return (
     <div className="htop6 bateau6">
       <Marque />
@@ -103,6 +106,16 @@ export function HautOffshore() {
         <a className="modecard6" href="#home"><img src={brandSrc("inshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Shore</b><span>Du bord · Bar</span></a>
         <a className="modecard6" aria-current="page" href="#bateau"><img src={brandSrc("offshore-256.webp")} alt="" width="96" height="96" /><b lang="en">Offshore</b><span>En bateau · Toutes espèces</span></a>
       </div>
+      {setJour && <>
+        <div className="place6 home depart-b6">
+          {changerDepart
+            ? <button className="place6-f" onClick={changerDepart} aria-label={`Départ de la sortie : ${depart ?? "inconnu"}, port du bateau ; changer de bateau ou de port`}><Icon name="pinTarget" size={24} /><span>{depart ? `Départ : ${depart}` : "Départ inconnu"}</span></button>
+            : <p className="place6-f"><Icon name="pinTarget" size={24} /><span className="ph">Départ : port du bateau choisi ci-dessous</span></p>}
+        </div>
+        <div className="chips6 days6" role="group" aria-label="Jour">
+          {JOURS_C04.map(([k, l]) => <button key={k} className="chip6 day" aria-pressed={jour === k} onClick={() => setJour(k)}>{l}</button>)}
+        </div>
+      </>}
     </div>
   );
 }
