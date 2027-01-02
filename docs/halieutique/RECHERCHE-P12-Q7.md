@@ -55,3 +55,26 @@ Ce sont des pistes à décider ; aucun poids n'est donné par une source, et SPU
 **Félix, 2 janv. 2027, 10 h 52** (journal) : lecture d'archimer.ifremer.fr et de borea.mnhn.fr autorisée ; seconde passe à refaire dans une prochaine session.
 
 **Seconde passe, session 10 (2 janv. 2027, 11 h 31)** : S2 et S4 de nouveau non lus : malgré l’accord de Félix (10 h 52), la lecture de ces deux sites demande une approbation en direct que la session planifiée ne peut pas donner ; à faire avec Félix présent, ou avec les PDF transmis. Aucune note, aucune espèce changée.
+
+## Seconde passe, lue mot pour mot (session 10, 2 janv. 2027, vers 15 h 10, Félix présent)
+
+S2 et S4 lus (réponse HTTP 200). Citations mot pour mot ; pages d'après les repères imprimés de l'extrait (à une page près, `INFÉRÉ`).
+
+**S2 (Ifremer, Mahé, Delpech, Carpentier 2006)**
+- Calmar commun : « L’encornet commun vit entre 0 et 500 m de profondeur avec de plus fortes abondances entre 20 et 50 m » (p. 31) — `VÉRIFIÉ`.
+- « Le recrutement intervient en Manche à la fin de l’été, début de l'automne (septembre-octobre) » (p. 32) — `VÉRIFIÉ` ; rejoint S1 (recrues « from September onwards ») : **deux éditeurs indépendants** (Frontiers, Ifremer) pour la saison du recrutement.
+- Ponte de décembre à avril : « dans les eaux galiciennes » (p. 32) — hors de la zone, non repris.
+- Encornet veiné : « présent sur des fonds de 50m et moins en Manche » (p. 33) ; « dans le golfe de Gascogne, […] surtout au delà de l’isobathe des 50 m » (p. 33) — `VÉRIFIÉ`.
+- Nature du fond des calmars : non écrite — `INCONNU`.
+- Dorade grise : « Il vit au dessus des fonds rocheux ou sableux de la surface à 100 m de profondeur » (p. 37) — `VÉRIFIÉ` (un seul éditeur).
+- Migration liée à l'isotherme de 9 °C (p. 36) : présentée par la source comme une hypothèse (Soletchnik 1981) — `HYPOTHÈSE` ; présence seulement (PT9-10), jamais un critère.
+- Ponte « essentiellement au printemps » ; « mai-juin dans le golfe de Gascogne » ; nids sur « des fonds de graviers fins dans les eaux côtières entre 20 et 30 m de profondeur en Manche » (p. 38) — `VÉRIFIÉ`.
+
+**S4 (thèse S. Avignon, MNHN, 2017)**
+- « Les juvéniles fréquentent communément des profondeurs d’environ 30 m et les adultes peuvent descendre jusqu’à 150 m » ; « dans les herbiers, les fonds sableux et rocheux » (p. 23) — `VÉRIFIÉ` (accents de l'extrait corrigés).
+- Juvéniles en étangs littoraux et estuaires au printemps, retour en mer en hiver (p. 24) — `VÉRIFIÉ`.
+- Golfe de Gascogne : reproduction de l'automne à la fin de l'hiver, « peu de données » (p. 25) — `INFÉRÉ` par la source elle-même (conditionnel).
+- Seuils de température : seulement méditerranéens ou d'expérience (p. 31, p. 45), non repris — `INCONNU` pour la Bretagne.
+- Marée, lumière, heure des repas : rien dans les pages lues — `INCONNU`. Chapitres après la p. 35 non lus mot pour mot.
+
+**Bilan** : aucune source ne donne un poids ; l'heure, la marée et la lumière restent `INCONNU` pour les trois espèces. Seuls la profondeur et le fond sont écrits. Deux éditeurs indépendants : calmar (S1, S2) pour la profondeur et la saison ; dorade grise et dorade royale, un seul éditeur chacune. Aucune note n'est donnée avant la décision de Félix.
