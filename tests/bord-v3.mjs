@@ -33,7 +33,11 @@ let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 /** Réponses simulées : temps calme et complet ; IGN : isochrone large, itinéraire de 20 min, géocodage de Brest. */
-const H0 = Math.floor(MAINTENANT / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+// Début comme Open-Meteo (`past_days=1`) : minuit UTC de la veille, quelle que soit l'heure du passage ; fin inchangée (72 h après l'heure du passage).
+// Avant : 24 h seulement avant l'heure du passage ; le soir (CI « aujourdhui », 21 h 40), la fenêtre de la fiche tombait dans les 3 premières
+// heures de la série et la tendance de la pression (écart sur 3 h) manquait : SPOT-09 rouge selon l'heure (CI du 2 janv. 2027, d7bf5c3).
+const H0 = Math.floor(MAINTENANT / 864e5) * 86400 - 86400, FIN = Math.floor(MAINTENANT / 3.6e6) * 3600 + 72 * 3600;
+const heures = Array.from({ length: (FIN - H0) / 3600 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
 /** Prévision d'essai : vent fort aux heures que `tempete` désigne ; AROME absent au-delà de `arome` heures (ECMWF prend le relais). */
 const previsionDe = (o) => (lat, lon) => { const r = prevision(lat, lon), h = r.hourly, v = (k, fort) => { h[k] = h[k].map((x, i) => (o.tempete?.(heures[i] * 1000) ? fort : x)); };
   for (const m of ["meteofrance_seamless", "ecmwf_ifs025"]) { v(`wind_speed_10m_${m}`, 16); v(`wind_gusts_10m_${m}`, 24); }
