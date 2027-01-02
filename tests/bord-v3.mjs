@@ -735,7 +735,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     // T-AFF-09, AC-UX-10 : à chaque zoom de 9 à 13, chaque spot est atteint par sa pastille (sous le doigt) ou en un toucher
     // de plus (groupe déplié) ; le toucher ouvre la bulle de ce spot, d'aucun autre.
     const tous = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].flatMap((e) => e.dataset.spot ? [e.dataset.spot] : e.dataset.groupe.split("+")));
-    let zOk = 0, zTot = 0, parGroupe = 0; const manque = [];
+    let zOk = 0, zTot = 0, parGroupe = 0, reessais = 0; const manque = [];
     for (const z of [9, 10, 11, 12, 13]) {
       for (let k = 0; k < 8 && Number(await page.getAttribute(".map6", "data-zoom")) !== z; k++) {
         await page.click(Number(await page.getAttribute(".map6", "data-zoom")) < z ? '[aria-label="Zoomer"]' : '[aria-label="Dézoomer"]', { force: true });
@@ -763,13 +763,19 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         if (!p || p.cache) { manque.push(`${id}@${z} caché`); continue; }
         if (r.groupe) { parGroupe++; continue; } // groupe sous le doigt : son ouverture est éprouvée plus bas, depuis le cadrage de départ
         await page.mouse.click(p.x, p.y);
-        const titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
+        let titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
+        // Machine chargée (registre 10 de la session 8, 2 janv. 2027 : « aberildut@9 → null », vert en CI et au passage seul) : la carte finissait
+        // de se poser après le zoom et le toucher tombait pendant son rendu. Aucune bulle : le même spot est touché une seconde fois, au centre
+        // relu de sa pastille ; la bulle doit alors être la sienne, d'aucun autre. Une bulle d'un autre spot reste un échec, sans second essai.
+        if (titre === null) { await page.waitForTimeout(400);
+          const q = await page.evaluate((id) => { const e = document.querySelector(`.mk6 .ring[data-spot="${CSS.escape(id)}"]`); if (!e) return null; const b = e.getBoundingClientRect(); return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }; }, id);
+          if (q) { await page.mouse.click(q.x, q.y); titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 5000 }).then((e) => e.textContent()).catch(() => null); if (titre === NOMS[id]) reessais++; } }
         if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre}`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(30);
       }
     }
-    t("T-AFF-09, AC-UX-10 : chaque spot visible sous le doigt, seul ou par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk + parGroupe === zTot, `${zOk}+${parGroupe}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
+    t("T-AFF-09, AC-UX-10 : chaque spot visible sous le doigt, seul ou par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk + parGroupe === zTot, `${zOk}+${parGroupe}/${zTot} (second toucher : ${reessais}) ${manque.slice(0, 6).join(" ; ")}`);
     // Groupes (C-22 ; Félix, 17 déc. 2026, 10 h 02) : depuis le cadrage de départ, chaque spot groupé est atteint en touchant son groupe : la carte zoome et le détache.
     const vue0 = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(500); };
     await vue0(); const z0 = Number(await page.getAttribute(".map6", "data-zoom")), G = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].map((e) => e.dataset.groupe.split("+"))), touchers = [], rates = [];
