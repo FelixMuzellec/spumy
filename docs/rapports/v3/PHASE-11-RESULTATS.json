@@ -1,11 +1,11 @@
 {
-  "arbre": "ef819b0dd3cf9d66",
-  "date": "2027-01-01 23:03 UTC",
+  "arbre": "b63584c76d35c968",
+  "date": "2027-01-02 04:35 UTC",
   "suites": {
     "tests/acces-v3.mjs": {
       "commande": "npm run -s test:acces-v3",
-      "code": 1,
-      "secondes": 287,
+      "code": 0,
+      "secondes": 240,
       "controles": {
         "AC-UX-02": 16,
         "AC-UX-03": 17,
@@ -26,7 +26,7 @@
     "tests/bateau-ecran-v3.mjs": {
       "commande": "npm run -s test:bateau-ecran-v3",
       "code": 0,
-      "secondes": 49,
+      "secondes": 43,
       "controles": {
         "AC-P11-01": 1,
         "AC-P11-02": 1,
@@ -74,7 +74,7 @@
     "tests/bord-v3.mjs": {
       "commande": "npm run -s test:bord-v3",
       "code": 0,
-      "secondes": 2553,
+      "secondes": 2480,
       "controles": {
         "AC-P1-01": 8,
         "AC-P1-08": 10,
@@ -160,7 +160,7 @@
     "tests/contrat-ign.mjs": {
       "commande": "npm run -s test:contrat-ign",
       "code": 0,
-      "secondes": 19,
+      "secondes": 13,
       "controles": {}
     },
     "tests/design-v3.mjs": {
@@ -182,7 +182,7 @@
     "tests/journal-v3.mjs": {
       "commande": "npm run -s test:journal-v3",
       "code": 0,
-      "secondes": 1,
+      "secondes": 0,
       "controles": {
         "AC-P4-03": 1,
         "AC-P7-01": 1,
@@ -249,7 +249,7 @@
     "tests/moteur-bord-v3.mjs": {
       "commande": "npm run -s test:moteur-v3",
       "code": 0,
-      "secondes": 9,
+      "secondes": 8,
       "controles": {
         "AC-P5-01": 3,
         "AC-P5-02": 1,
@@ -283,7 +283,7 @@
     "tests/navigateurs-v3.mjs": {
       "commande": "npm run -s test:navigateurs-v3",
       "code": 0,
-      "secondes": 20,
+      "secondes": 19,
       "controles": {
         "T-NAV-01": 1,
         "T-NAV-02": 3,
@@ -293,7 +293,7 @@
     "tests/pare-feux-sabotage.mjs": {
       "commande": "npm run -s test:pare-feux-sabotage",
       "code": 0,
-      "secondes": 212,
+      "secondes": 196,
       "controles": {
         "T-KPI-01": 0
       }
@@ -301,13 +301,13 @@
     "tests/pare-feux.mjs": {
       "commande": "npm run -s test:pare-feux",
       "code": 0,
-      "secondes": 2,
+      "secondes": 1,
       "controles": {}
     },
     "tests/perf-v3.mjs": {
       "commande": "npm run -s test:perf-v3",
       "code": 0,
-      "secondes": 199,
+      "secondes": 198,
       "controles": {
         "T-PERF-01": 15,
         "T-PERF-02": 11,
@@ -328,7 +328,7 @@
     "tests/position-v3.mjs": {
       "commande": "npm run -s test:position-v3",
       "code": 0,
-      "secondes": 79,
+      "secondes": 78,
       "controles": {
         "AC-P2-03": 4,
         "AC-P2-04": 4,
@@ -342,7 +342,7 @@
     "tests/presentation-v3.mjs": {
       "commande": "npm run -s test:presentation-v3",
       "code": 0,
-      "secondes": 1,
+      "secondes": 0,
       "controles": {
         "AC-P3-02": 1,
         "AC-P3-03": 1,
