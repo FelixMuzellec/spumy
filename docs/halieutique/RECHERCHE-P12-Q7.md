@@ -53,3 +53,5 @@ Ce sont des pistes à décider ; aucun poids n'est donné par une source, et SPU
 **Seconde passe, session 9 (2 janv. 2027)** : S2 et S4 de nouveau non ouverts (accord de lecture des deux sites demandé en session planifiée, sans réponse) ; dit à Félix le 2 janv. 2027 (session 9), avec deux voies : les PDF transmis en session, ou les deux sites autorisés. Aucune espèce notée d'ici là.
 
 **Félix, 2 janv. 2027, 10 h 52** (journal) : lecture d'archimer.ifremer.fr et de borea.mnhn.fr autorisée ; seconde passe à refaire dans une prochaine session.
+
+**Seconde passe, session 10 (2 janv. 2027, 11 h 31)** : S2 et S4 de nouveau non lus : malgré l’accord de Félix (10 h 52), la lecture de ces deux sites demande une approbation en direct que la session planifiée ne peut pas donner ; à faire avec Félix présent, ou avec les PDF transmis. Aucune note, aucune espèce changée.
