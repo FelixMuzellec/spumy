@@ -1,6 +1,6 @@
 # Phase 12 — écarts à montrer à Félix (préparé en session 8, 2 janv. 2027)
 
-Préparation de l'envoi de la session 16 (calendrier du 31 déc. 2026). Rien n'est décidé ici : chaque point est un écart constaté entre les écrans
+Préparation de l'envoi de la session 18 (calendrier du 31 déc. 2026). Rien n'est décidé ici : chaque point est un écart constaté entre les écrans
 réels et le prototype validé ou le Design System, avec ses captures (heure fixée, services simulés, fond de carte uni de l'environnement d'essai),
 une recommandation et ses risques. Source des écarts d'écran : `data/specifications-v3/ecarts-ecrans-phase-12.json` (numéros de ce registre).
 Captures : `docs/rapports/v3/captures-phase-12/` (téléphone 390 px et ordinateur 1 280 px, clair et foncé ; `proto-*` : prototype validé).

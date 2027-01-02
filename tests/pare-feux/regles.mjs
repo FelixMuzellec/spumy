@@ -347,6 +347,7 @@ export const RAPPORTS_DEPUIS = 7;
 
 // Sources sans règle propre, avec la raison.
 export const SANS_REGLE = {
+  "2 janv. 2027, 11 h 08": "phase 12 en dix-huit sessions (calendrier) : organisation, rien à faire respecter dans l'application",
   "2 janv. 2027, 11 h 00": "marques et sorties BATEAU dans la V3 (P12-Q8) : à construire en phase 12 (périmètre P12-Q8), tests/bateau-ecran-v3.mjs et tests/bateau-v3.mjs (BAT-01) à poser avec",
   "2 janv. 2027, 11 h 01": "lieu noir seulement si déjà pris ou ajouté (P12-Q4 n° 20) : à construire en phase 12, test tests/bateau-v3.mjs à poser avec",
   "2 janv. 2027, 11 h 02": "vieille sans conseil de remise à l'eau (P12-Q4 n° 21) : état actuel, tenu par tests/bateau-v3.mjs (réglementation de la vieille)",
