@@ -19,7 +19,7 @@ import { rendreDoc as rendreKpi, atteint as kpiAtteint } from "../scripts/kpi/me
 import { fichiersSansUsage, gardesAuRegistre } from "../scripts/pare-feux/inutiles.mjs";
 import { verifierBranche, phaseAutorisee } from "../scripts/pare-feux/branche.mjs";
 import { verifierMessage, verifierPlage } from "../scripts/pare-feux/commits.mjs";
-import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester, lireTrace } from "../scripts/ecarts.mjs";
+import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester, lireTrace, sortieRouge } from "../scripts/ecarts.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), "utf8");
@@ -310,6 +310,10 @@ for (const n of [10, 11, 12, 13, 14, 15].filter((k) => !enCours && existe(`data/
 // Un critère ne se compte que par un contrôle exécuté et réussi qui porte son identifiant en tête (CT-22).
 { const x = lireTrace("1\tT-AA-01, AC-P1-01 : bon\n1\tC-59 : test T-BB-01 défini (07)\n1\tBAT-01 ne cite plus T-CC-01\n1\tT-DD-01 : bon\n0\tT-DD-01 : cassé\n");
   t("registre des écarts : seul un contrôle réussi qui porte l'identifiant en tête compte", x["T-AA-01"] === 1 && x["AC-P1-01"] === 1 && !("T-BB-01" in x) && !("T-CC-01" in x) && x["T-DD-01"] === 0, JSON.stringify(x)); }
+// Une suite rouge garde au registre ses contrôles en échec et la fin de sa sortie d'erreur, sans chemin de la machine (phase 12, session 8 :
+// acces-v3 rouge une fois sans contrôle nommé en échec, sortie perdue).
+{ const x = sortieRouge({ stdout: "ok\n✗ T-ACC-06 : annonce — vide\n", stderr: "page.waitForSelector: Timeout 8000ms exceeded.\n    at /home/claude/spumy/tests/acces-v3.mjs:247:5\n", signal: null });
+  t("registre des écarts : sortie d'une suite rouge gardée (échecs, exception), sans chemin de la machine", x[0] === "✗ T-ACC-06 : annonce — vide" && x.some((l) => /Timeout 8000ms/.test(l)) && x.some((l) => /acces-v3\.mjs:247/.test(l)) && !x.some((l) => /\/home\//.test(l)), JSON.stringify(x)); }
 for (const d of decisionsATester(RACINE)) {
   t(`décision de Félix « ${d.decision.slice(0, 50)} » : datée au journal`, lire("docs/DECISIONS_LOG.md").split("\n").some((l) => l.includes(d.journal) && /Félix/.test(l)));
   for (const [f, marque] of d.gardes) t(`décision de Félix « ${d.decision.slice(0, 50)} » testée : ${f}`, existe(f) && lire(f).includes(marque) && (lancesCI(f) || lanceParUnTest(f)));
