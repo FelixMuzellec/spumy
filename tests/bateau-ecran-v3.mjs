@@ -332,11 +332,12 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     t(`Météo BATEAU ${nom} : étiquettes des points sur fond propre au thème`, !!lisible && lisible.color !== lisible.bg, JSON.stringify(lisible));
     { // Écart d'écran n° 7 (P12-X03) : chaque marque sur la Météo BATEAU porte son nom, à toutes les largeurs, et se dessine en losange (pas en case à cocher)
       const mq = await mb.page.evaluate(() => [...document.querySelectorAll(".mer6 .marque-mer")].map((x) => ({ nm: x.querySelector(".nm")?.textContent?.trim() ?? "", vu: !!x.querySelector(".nm")?.getClientRects().length, rot: getComputedStyle(/** @type {Element} */ (x.querySelector(".carre") ?? x)).rotate })));
-      // Le calque ne reçoit pas le pointeur (elementFromPoint l'ignore) : ordre d'empilement comparé, et croisements comptés pour le détail.
-      const devant = await mb.page.evaluate(() => { const z = (/** @type {Element} */ e) => Number(getComputedStyle(e).zIndex) || 0, pts = [...document.querySelectorAll(".mer6 .pt-mer")], mqs = [...document.querySelectorAll(".mer6 .marque-mer")];
-        const croise = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        return { ok: pts.length > 0 && mqs.length > 0 && pts.every((p) => mqs.every((m) => z(p) > z(m))), croisements: pts.filter((p) => mqs.some((m) => croise(p.getBoundingClientRect(), m.getBoundingClientRect()))).length }; });
-      t(`P12-X03 Météo BATEAU ${nom} : aucune valeur de la mer cachée par le nom d'une marque (valeurs devant)`, devant.ok, JSON.stringify(devant));
+      // Revue croisée de la session 8 : un nom croisé par une valeur, ou coupé au bord de la carte, n'est pas lisible ; il se pose du côté libre.
+      const place = await mb.page.evaluate(() => { const croise = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const cadre = /** @type {HTMLElement} */ (document.querySelector(".mer6")).getBoundingClientRect(), tous = [...document.querySelectorAll(".mer6 .pt-mer")], pts = tous.filter((x) => getComputedStyle(x).visibility === "visible").map((x) => x.getBoundingClientRect()), cedes = tous.length - pts.length;
+        return [...document.querySelectorAll(".mer6 .marque-mer")].map((m) => { const r = /** @type {Element} */ (m.querySelector(".nm")).getBoundingClientRect();
+          return { nm: m.querySelector(".nm")?.textContent, cote: /** @type {HTMLElement} */ (m).dataset.cote, dedans: r.left >= cadre.left && r.right <= cadre.right && r.top >= cadre.top && r.bottom <= cadre.bottom, croise: pts.filter((p) => croise(r, p)).length, cedes }; }); });
+      t(`P12-X03 Météo BATEAU ${nom} : nom de chaque marque entier dans la carte, croisé par aucune valeur dessinée ; la grille ne s'éclaircit que sous un nom (une valeur au plus par marque)`, place.length > 0 && place.every((x) => x.dedans && x.croise === 0 && !!x.cote) && (place[0]?.cedes ?? 0) <= place.length, JSON.stringify(place));
       t(`P12-X03 Météo BATEAU ${nom} : chaque marque porte son nom, visible, et se dessine en losange`, mq.length > 0 && mq.every((x) => x.nm.length > 0 && x.vu && x.rot === "45deg"), JSON.stringify(mq.slice(0, 3)));
     }
     await mb.page.addScriptTag({ content: axe });
@@ -346,6 +347,9 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     for (const [ancre, attendre, nomE] of [["#bateau-carte", ".marque-b6", "Carte BATEAU"], ["#zone=b-essai01", '.zone-bateau-v3[data-etat="recue"] table', "Fiche de zone"]]) {
       const e = await ouvrir(vue, { scheme, csp: false, ancre, attendre });
       if (ancre === "#bateau-carte") await e.page.click('.marque-b6[data-zone="b-essai01"]');
+      if (ancre === "#bateau-carte") { const c = await e.page.evaluate(() => { const k = /** @type {HTMLElement} */ (document.querySelector(".carte-bateau-v3 .mk6")).getBoundingClientRect();
+          return [...document.querySelectorAll(".marque-b6 .nm")].map((x) => { const r = x.getBoundingClientRect(); return { nm: x.textContent, dedans: r.left >= k.left && r.right <= k.right && r.top >= k.top && r.bottom <= k.bottom }; }); });
+        t(`P12-X03 Carte BATEAU ${nom} : nom de chaque marque entier dans la carte`, c.length > 0 && c.every((x) => x.dedans), JSON.stringify(c)); }
       if (ancre === "#bateau-carte") { const r = await e.page.evaluate(() => [...document.querySelectorAll(".marque-b6 .carre")].map((x) => getComputedStyle(x).rotate));
         t(`P12-X03 Carte BATEAU ${nom} : marques en losange (écart n° 7 : un carré droit se lisait comme une case à cocher)`, r.length > 0 && r.every((x) => x === "45deg"), r.join()); }
       await e.page.waitForTimeout(300);

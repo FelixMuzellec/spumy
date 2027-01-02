@@ -15,6 +15,7 @@ import { courbes, etatPrevision, etiquette, grilleMer, heuresMer, kmEntre, valeu
 import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
 import { lireMeteo, recueA } from "./mer-lecture.js";
+import { placerNoms } from "./noms-marques.js";
 
 /** Écart d'écran minimal entre deux étiquettes (points CSS), pour qu'elles ne se chevauchent jamais. */
 const ECART = Object.freeze({ x: 104, y: 56 });
@@ -100,6 +101,9 @@ export function MeteoBateau({ maintenantMs }) {
   const source = couche === "mer" ? SOURCES.vagues : SOURCES.vent;
   const vr = ref >= 0 ? valeurs[ref]?.v ?? null : null;
   const kn = (/** @type {number | null} */ ms) => (ms == null ? null : Math.round(ms * 1.943844));
+  // Nom de chaque marque posé du côté libre : dans la carte, sans croiser une valeur de la mer (revue croisée, session 8). Après chaque rendu du calque.
+  const calque = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useLayoutEffect(() => { placerNoms(calque.current, { marque: ".marque-mer", obstacles: ".pt-mer" }); });
 
   if (!g) return (
     <div className="screen meteo-bateau-v3" data-etat="sans-marque">
@@ -112,7 +116,7 @@ export function MeteoBateau({ maintenantMs }) {
       <div className="mapwrap6">
         <h1 className="vh">Météo en mer : vent et vagues autour de tes marques</h1>
         <div className="map6 leaflet-v3" ref={boite} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
-        <div className="mk6 mer6" aria-hidden="true">
+        <div className="mk6 mer6" aria-hidden="true" ref={calque}>
           {m && v2.zones.map((z) => { const q = ici(z); return q && <span key={z.id} className="marque-mer" data-zone={z.id} style={{ left: q.x, top: q.y }}><span className="carre" /><span className="nm">{z.nom}</span></span>; })}
           {m && montres.map(({ p, e, q }) => <span key={p.id} className="pt-mer" data-point={p.id} style={{ left: q.x, top: q.y }}><Fleche sens={e.sens} /><b className="num">{e.texte}</b></span>)}
         </div>

@@ -16,6 +16,7 @@ import { reprendreV2 } from "../../bateau/v3/migration.js";
 import { BOAT_TYPES, sanitizeBoatSpot, sanitizeTrip } from "../../bateau/offshore.js";
 import { lireMeteo, recueA } from "./mer-lecture.js";
 import { etatPrevision } from "../../bateau/v3/mer.js";
+import { placerNoms } from "./noms-marques.js";
 
 /** @param {string} k */
 const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -55,6 +56,9 @@ export function CarteBateau() {
   }, [enLigne, zones]);
   useEffect(() => { const f = (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") setChoisi(null); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
 
+  // Nom de chaque marque posé du côté libre, dans la carte, sans croiser une autre marque (revue croisée, session 8). Après chaque rendu du calque.
+  const calque = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useLayoutEffect(() => { placerNoms(calque.current, { marque: ".marque-b6" }); });
   if (!zones.length) return (
     <div className="screen carte-bateau-v3" data-etat="sans-marque"><h1 className="sect-h">Tes marques</h1>
       <section className="card" role="status"><b>Aucune marque bateau</b><p className="meta">Ajoute tes marques dans le <a className="lien-v2-b6" href="../index.html">mode Offshore actuel</a> : elles apparaîtront ici. Aucune position n'est inventée.</p></section></div>);
@@ -64,7 +68,7 @@ export function CarteBateau() {
       <div className="mapwrap6">
         <h1 className="vh">Carte de tes marques bateau</h1>
         <div className="map6 leaflet-v3" ref={boite} role="application" aria-label="Carte : flèches pour déplacer, + et − pour zoomer" />
-        <div className="mk6">
+        <div className="mk6" ref={calque}>
           {m && zones.map((x) => { const p = m.latLngToContainerPoint([x.lat, x.lon]); return (
             <button key={x.id} className={`marque-b6${choisi === x.id ? " sel" : ""}`} data-zone={x.id} style={{ left: p.x, top: p.y }} aria-label={`Marque ${x.nom}`} aria-expanded={choisi === x.id} onClick={(e) => { e.stopPropagation(); setChoisi(choisi === x.id ? null : x.id); }}>
               <span className="carre" aria-hidden="true" /><span className="nm">{x.nom}</span></button>); })}
@@ -107,7 +111,7 @@ export function ZoneBateau({ id, maintenantMs }) {
   // Indice de défilement (écart d'écran n° 6, P12-X03) : écrit et visible seulement quand le tableau dépasse de l'écran ; bord estompé du côté caché.
   const tableau = useRef(/** @type {HTMLDivElement | null} */ (null)), [defile, setDefile] = useState(false);
   useLayoutEffect(() => { const el = tableau.current; if (!el) return undefined; const f = () => setDefile(el.scrollWidth > el.clientWidth + 1); f();
-    const o = typeof ResizeObserver === "function" ? new ResizeObserver(f) : null; o?.observe(el); addEventListener("resize", f); return () => { o?.disconnect(); removeEventListener("resize", f); }; });
+    const o = typeof ResizeObserver === "function" ? new ResizeObserver(f) : null; o?.observe(el); addEventListener("resize", f); return () => { o?.disconnect(); removeEventListener("resize", f); }; }, [meteo]); // le tableau n'existe qu'une fois la prévision reçue
   useEffect(() => { if (maintenantMs != null) return undefined; const f = () => setMaintenant(Date.now()), t = setInterval(f, 5 * 6e4); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, [maintenantMs]);
   useEffect(() => { const on = () => setEnLigne(true), off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   useEffect(() => { if (!z || !enLigne) return undefined; let vivant = true; lireMeteo([z]).then((r) => { if (vivant) { setMeteo(r); if (maintenantMs == null) setMaintenant(Date.now()); } }); return () => { vivant = false; }; }, [z?.id, enLigne, essai]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -136,7 +140,7 @@ export function ZoneBateau({ id, maintenantMs }) {
         {enLigne && !meteo && <p className="meta" role="status" aria-busy="true">Lecture de la prévision…</p>}
         {enLigne && meteo?.erreur && <p className="meta" role="status">Prévision indisponible ({meteo.erreur}) : aucune valeur. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Réessayer</button></p>}
         {recue && etatPrevision(meteo.recueMs, maintenant).etat === "ancienne" && <p className="rule6 alerte6" role="status">Prévision ancienne (reçue {recueA(meteo.recueMs, maintenant)}) : à vérifier. <button className="btn small" onClick={() => setEssai((n) => n + 1)}>Actualiser</button></p>}
-        {recue && defile && <p className="meta indice-b6" id="indice-b6">Le tableau défile de côté : fais-le glisser pour voir les autres heures <span aria-hidden="true">→</span></p>}
+        {recue && defile && <p className="meta indice-b6" id="indice-b6">Le tableau défile de côté : fais-le glisser, ou utilise les flèches du clavier, pour voir les autres heures <span aria-hidden="true">→</span></p>}
         {recue && <div className={`tableau-b6${defile ? " defile" : ""}`} ref={tableau} tabIndex={0} role="region" aria-label="Tableau des 7 jours, défilable" aria-describedby={defile ? "indice-b6" : undefined}>
           <table className="num"><caption className="vh">Vagues (hauteur, période) et vent (moyen, rafales) aux heures du jour</caption>
             <thead><tr><th scope="col">Jour</th>{HEURES_TABLEAU.map((h) => <th key={h} scope="col">{String(h).padStart(2, "0")}:00</th>)}</tr></thead>
