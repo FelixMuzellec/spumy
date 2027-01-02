@@ -84,6 +84,14 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 
 ## Sources sans règle propre
 
+- 2 janv. 2027, 11 h 00 : marques et sorties BATEAU dans la V3 (P12-Q8) : à construire en phase 12 (périmètre P12-Q8), tests/bateau-ecran-v3.mjs et tests/bateau-v3.mjs (BAT-01) à poser avec
+- 2 janv. 2027, 11 h 01 : lieu noir seulement si déjà pris ou ajouté (P12-Q4 n° 20) : à construire en phase 12, test tests/bateau-v3.mjs à poser avec
+- 2 janv. 2027, 11 h 02 : vieille sans conseil de remise à l'eau (P12-Q4 n° 21) : état actuel, tenu par tests/bateau-v3.mjs (réglementation de la vieille)
+- 2 janv. 2027, 11 h 03 : polices de l'appareil gardées (P12-Q3) : état actuel, tenu par tests/bord-v3.mjs (appareil sans Roboto) et tests/perf-v3.mjs
+- 2 janv. 2027, 11 h 04 : bornes de notation BATEAU gardées pour l'essai (P12-Q6) : état actuel, tenu par tests/bateau-v3.mjs
+- 2 janv. 2027, 11 h 05 : rappel du BMS gardé (P12-Q5 n° 24) : état actuel, tenu par tests/bateau-v3.mjs (SEC_BMS, force 7 vaut BMS)
+- 2 janv. 2027, 11 h 06 : Carte BORD laissée telle quelle avant un coup de vent (P11-Q1) : état actuel, tenu par tests/bord-v3.mjs
+- 2 janv. 2027, 11 h 07 : relais de la vigilance reporté après la phase 12 (P11-Q3) : vigilance non lue jamais au vert, tenu par tests/services-v3.mjs
 - 2 janv. 2027, 10 h 24 : questions à Félix une à la fois, avec des choix à cliquer (outil de questions), sinon choix nommés en mots : organisation des échanges, rien à faire respecter dans l'application
 - 2 janv. 2027, 10 h 50 : zones de raz par une liste sourcée et les marques de l'utilisateur (P12-Q5, question 23) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q5) ; la règle SEC_RAZ elle-même est tenue par tests/bateau-v3.mjs (B1 à B16, raz doublé)
 - 2 janv. 2027, 10 h 51 : saison du saint-pierre gardée inconnue (P12-Q4, question 22) : état actuel, tenu par tests/bateau-v3.mjs (présence inconnue : fourchette entière, Confiance de 30 au plus) et tests/knowledge.mjs (sp-saison-cote, INCONNU)
