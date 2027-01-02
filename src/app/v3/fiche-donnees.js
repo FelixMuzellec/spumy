@@ -95,7 +95,10 @@ export function mareeDuJour(o) {
  * de route de même nature) ; sinon « Avantage non établi » et la raison. Aucun verdict, aucun seuil de détour, aucun score
  * composite : la phrase dit l'écart, le pêcheur décide.
  * @param {any} a spot de référence (vue) @param {any} b alternative (vue)
- * @returns {{ etabli: boolean, texte: string, raisons: string[], fenetresDifferentes: boolean }}
+ * Supplément en kilomètres (§ 6.7.5.3 : « supplément en kilomètres/minutes ») : écrit à part quand les deux itinéraires sont connus, jamais
+ * inventé ; la phrase validée reste « +X min de route pour +Y points ». Fraîcheur : une prévision de plus de 12 h rend la sécurité « à
+ * vérifier » (PT9-01), donc « Avantage non établi ».
+ * @returns {{ etabli: boolean, texte: string, raisons: string[], fenetresDifferentes: boolean, km?: string | null }}
  */
 export function comparer(a, b) {
   const raisons = [];
@@ -109,5 +112,7 @@ export function comparer(a, b) {
   if (/estimation/.test(a.trajet) !== /estimation/.test(b.trajet)) raisons.push("temps de route de nature différente (un vérifié, un estimé)");
   if (raisons.length) return { etabli: false, texte: "Avantage non établi", raisons, fenetresDifferentes };
   const dm = b.trajetMin - a.trajetMin, dp = b.fav.nombre - a.fav.nombre, sg = (/** @type {number} */ x) => (x >= 0 ? "+" : "−");
-  return { etabli: true, texte: `${sg(dm)}${Math.abs(dm)} min de route pour ${sg(dp)}${Math.abs(dp)} points de Favorabilité`, raisons: [], fenetresDifferentes: false };
+  const dk = typeof a.km === "number" && typeof b.km === "number" ? b.km - a.km : null;
+  return { etabli: true, texte: `${sg(dm)}${Math.abs(dm)} min de route pour ${sg(dp)}${Math.abs(dp)} points de Favorabilité`, raisons: [], fenetresDifferentes: false,
+    km: dk == null ? null : `${sg(dk)}${A.nombre(Math.abs(dk), 1)} km de route` };
 }

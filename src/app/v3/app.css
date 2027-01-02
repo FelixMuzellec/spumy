@@ -411,3 +411,81 @@ li.lrow .btn.small { min-width: 48px; }
 .mapwrap6 .top6 > .maj-pill-v3 { pointer-events: none; }   /* le toucher passe aux pastilles de spots dessous (relecture séparée) */
 .top6 > .maj-pill-v3 { position: absolute; top: calc(100% + 6px); left: max(16px, env(safe-area-inset-left, 0px)); margin: 0; padding: 4px 10px; border-radius: 8px; background: var(--v6-glass-2); color: var(--v6-ink); font: 600 0.875rem/1.3 var(--font-text); }   /* Carte et Météo : sous l'en-tête, hors de son flux (sa hauteur, que la carte lit, ne bouge pas ; fin de phase 11) */
 [data-soleil] :is(.heroc6, .top6) > .maj-pill-v3 { font-size: max(16px, 1em); }   /* plein soleil : 16 px au moins (AC-UX-11 ; relecture séparée) */
+
+/* Écran BATEAU (phase 12, P12-D05) : champs et case à cocher de 48 px au doigt (D-11, PF-39 ; le prototype 6.2 reste à 44 px). */
+.home-bateau-v3 .field input, .home-bateau-v3 .field select { min-height: 48px; }
+/* Écart d'écran n° 5 (P12-X03) : sur ordinateur, le formulaire « Avec quel bateau ? » garde la largeur d'un formulaire (560 px), pas celle de l'écran. */
+.choix-bateau-v3 > * { max-width: 560px; }
+.home-bateau-v3 label.row:has(> input[type="checkbox"]) { min-height: 48px; align-items: center; }
+.home-bateau-v3 label.row > input[type="checkbox"] { width: 22px; height: 22px; }
+
+/* Météo BATEAU (phase 12, P12-D05, maquette 15-meteo-bateau) : bascule Vent | Mer (Design System .mode6), zones tactiles de 48 px (D-11) ;
+   flèche et étiquette de chaque point lisibles sur le fond de carte, dans les deux thèmes ; marques en petits carrés. */
+.meteo-bateau-v3 .couche6 { align-self: flex-start; }
+.meteo-bateau-v3 .couche6 button { min-width: 88px; min-height: 40px; }
+.meteo-bateau-v3 .couche6 button::after { top: -4px; bottom: -4px; }
+.mer6 .pt-mer[data-cede="1"] { visibility: hidden; }   /* grille éclaircie sous le nom d'une marque (src/app/v3/noms-marques.js) */
+.mer6 .pt-mer { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; translate: -50% -50%; color: var(--v6-ink); white-space: nowrap; }
+.mer6 .pt-mer b { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 700 0.8125rem/1.3 var(--font-text); }
+.mer6 .fl-mer { filter: drop-shadow(0 0 1.5px var(--v6-bg)); }
+/* Les valeurs de la mer passent devant le nom d'une marque qu'elles croisent : un chiffre n'est jamais caché (revue des captures, session 8). */
+.mer6 .marque-mer { position: absolute; z-index: 1; display: flex; align-items: center; gap: 6px; translate: -6px -50%; color: var(--v6-ink); }
+.mer6 .marque-mer .carre { flex: none; width: 10px; height: 10px; border: 2px solid var(--v6-ink); background: var(--v6-bg); border-radius: 2px; rotate: 45deg; }
+/* Côté du nom choisi par src/app/v3/noms-marques.js : à droite par défaut, sinon à gauche, au-dessus ou au-dessous du losange. */
+.mer6 .marque-mer[data-cote="gauche"] { flex-direction: row-reverse; translate: calc(-100% + 7px) -50%; }
+.mer6 .marque-mer:is([data-cote="dessus"], [data-cote="dessous"]) { flex-direction: column; gap: 3px; translate: -50% -7px; }
+.mer6 .marque-mer[data-cote="dessus"] { flex-direction: column-reverse; translate: -50% calc(-100% + 7px); }
+.carte-bateau-v3 .marque-b6[data-cote="gauche"] { flex-direction: row-reverse; translate: calc(-100% + 24px) -50%; }
+.carte-bateau-v3 .marque-b6[data-cote="gauche"] .carre { margin-left: 2px; margin-right: 13px; }
+.carte-bateau-v3 .marque-b6:is([data-cote="dessus"], [data-cote="dessous"]) { flex-direction: column; gap: 2px; translate: -50% -20px; }
+.carte-bateau-v3 .marque-b6[data-cote="dessus"] { flex-direction: column-reverse; translate: -50% calc(-100% + 20px); }
+.carte-bateau-v3 .marque-b6:is([data-cote="dessus"], [data-cote="dessous"]) .carre { margin: 13px 0; }
+.mer6 .marque-mer .nm { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 600 0.75rem/1.3 var(--font-text); white-space: nowrap; }
+.meteo-bateau-v3 .valeurs-mer summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.meteo-bateau-v3 .resume-mer, .meteo-bateau-v3 .valeurs-mer { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.meteo-bateau-v3 .resume-mer .fig6 { max-width: 560px; }   /* courbes à la taille du téléphone sur ordinateur : textes d'axe lisibles, jamais agrandis */
+
+/* Carte BATEAU et fiche de zone (phase 12, P12-D05) : marque en carré, cible de 48 px (D-11), nom lisible sur le fond ; tableau de 7 jours défilable. */
+.carte-bateau-v3 .marque-b6 { position: absolute; display: flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 4px; translate: -24px -50%; border: 0; background: none; color: var(--v6-ink); pointer-events: auto; cursor: pointer; }
+/* Marque BATEAU en losange (écart d'écran n° 7, P12-X03) : un carré droit se lisait comme une case à cocher ; le losange, encre sur fond, sans
+   couleur de note (aucune confusion avec les pastilles de Favorabilité du BORD), garde son nom écrit à côté, sur la Carte et sur la Météo. */
+.carte-bateau-v3 .marque-b6 .carre { flex: none; width: 14px; height: 14px; margin-left: 13px; margin-right: 2px; border: 2.5px solid var(--v6-ink); background: var(--v6-bg); border-radius: 2px; rotate: 45deg; }
+.carte-bateau-v3 .marque-b6.sel .carre { background: var(--v6-orange); }
+.carte-bateau-v3 .marque-b6 .nm { padding: 1px 6px; border-radius: 6px; background: var(--v6-glass-2); font: 600 0.875rem/1.3 var(--font-text); white-space: nowrap; }
+.carte-bateau-v3 .bulle-b6 { position: absolute; width: 220px; z-index: 7; }
+/* Pointe au-dessus de la bulle, sous la marque touchée (revue R1 : sans --ay, elle tombait sur le titre). */
+.carte-bateau-v3 .bulle-b6::before { top: -7px; left: calc(var(--ax, 24px) - 6px); border-width: 1px 0 0 1px; }
+.carte-bateau-v3 .liste-b6 { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.carte-bateau-v3 .liste-b6 a:not(.btn) { display: block; min-height: 48px; color: inherit; text-decoration: none; }
+.zone-bateau-v3 .tableau-b6 { overflow-x: auto; }
+/* Indice de défilement (écart n° 6, P12-X03) : phrase au-dessus du tableau et ombre du côté où il reste des colonnes ; les ombres suivent le
+   défilement (fonds « local » et « scroll ») et prennent la couleur du thème. */
+.zone-bateau-v3 .tableau-b6.defile { background: linear-gradient(to right, var(--v6-bg) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--v6-bg) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--v6-ink) 30%, transparent), transparent) left / 12px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--v6-ink) 30%, transparent), transparent) right / 12px 100% no-repeat scroll; }
+.zone-bateau-v3 .indice-b6 { margin: 0 0 4px; }
+.zone-bateau-v3 table { border-collapse: collapse; min-width: 560px; font-size: 0.875rem; }
+.zone-bateau-v3 :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--v6-line-2); text-align: left; vertical-align: top; }
+.zone-bateau-v3 > .btn, .zone-bateau-v3 .sec6 > .btn { min-height: 48px; display: inline-flex; align-items: center; }
+/* Hiérarchie de la fiche de zone (revue des captures, P12-X03, 1er janv. 2027) : le nom de la marque est le plus grand titre ; le retour part à gauche, comme « Retour » de la fiche BORD. */
+.zone-bateau-v3 > h1.sect-h { font-size: 28px; line-height: 1.2; }
+.zone-bateau-v3 .sec6 h2 { font-size: 22px; }
+.zone-bateau-v3 > a.btn:first-child { align-self: flex-start; }
+.carte-bateau-v3 .bulle-b6 .btn { min-height: 48px; display: inline-flex; align-items: center; }
+/* Mes bateaux (Profil, P12-D01) : champs et boutons de 48 px (D-11). */
+.mes-bateaux-v3 :is(.btn, .field input, .field select) { min-height: 48px; }
+.mes-bateaux-form { display: flex; flex-direction: column; gap: 8px; }
+.top6 > .retour-b6 { align-self: flex-start; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.top6 > .retour-b6 { max-width: 100%; white-space: normal; }   /* texte à 200 % à 320 px : le lien de retour passe à la ligne au lieu de sortir de l'écran (P12-X02, T-ACC-03, 1er janv. 2027) */
+.leurres-b6 > summary { display: list-item; min-height: 48px; padding: 6px 0; box-sizing: border-box; cursor: pointer; }   /* « Leurres conseillés » BATEAU, replié (P12-B08, revue R1) : 48 px au doigt (AC-UX-03) */
+a.lien-v2-b6:not(.btn) { position: relative; } a.lien-v2-b6:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }   /* lien vers le mode Offshore actuel dans un texte : 48 px au doigt (AC-UX-03, P12-N01) */
+.lien-v2-choix-b6 { margin: 8px max(16px, env(safe-area-inset-left, 0px)) 24px; text-align: center; }
+/* Ligne regroupée du n° 1 sur un très petit écran (P12-Q9) : entière au premier écran même quand l'appareil n'a pas Roboto et prend une police plus large
+   (polices du Design System non chargées tant que P12-Q3 n’est pas tranchée ; en CI, police DejaVu Sans, elle tenait sur quatre lignes et finissait à 518 px pour une barre à 506, 1er janv. 2027) :
+   interlignes et marges resserrés, aucun texte ni aucune taille de police changés. */
+@media (max-width: 359px) and (max-height: 700px) {
+  :root:not([data-grand-texte]) .htop6.connu ~ .heroc6 .heroc6-in:has(.dv-groupe) { padding-top: 38px; gap: 2px; }   /* texte agrandi : la marge de 72 px est gardée */
+  .htop6.connu ~ .heroc6 .heroc6-in:has(.dv-groupe) h1 { line-height: 1.06; }
+  .htop6.connu ~ .heroc6 .danger-venir.dv-groupe { padding: 6px 8px; margin-top: 0; line-height: 1.2; }
+}
+/* Départ de la sortie sur Home Offshore (écart d'écran n° 3) : le texte passe à la ligne, jamais coupé (WCAG 1.4.12, T-ACC-03). */
+.depart-b6 .place6-f span { white-space: normal; line-height: 1.25; padding: 6px 0; }
+p.place6-f { margin: 0; }

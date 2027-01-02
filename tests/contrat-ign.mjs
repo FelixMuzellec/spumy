@@ -124,7 +124,8 @@ try {
 // demande ici les 16 tuiles qui entourent des villes de la côte, aux zooms du cadrage de départ ; le plus lourd des carrés doit tenir.
 console.log("[ign] poids des tuiles du Plan IGN");
 {
-  const carte = fs.readFileSync(path.join(root, "src/app/v3/carte.jsx"), "utf8"), modele = [.../** @type {RegExpExecArray} */ (/TUILES_PLAN_IGN = "([^"]+)"\s*\+ "([^"]+)"/.exec(carte))].slice(1).join("");
+  // Adresse des tuiles lue là où elle est écrite : src/app/v3/fond.js (fond de carte commun, P12-B12 ; carte.jsx la réexporte).
+  const carte = fs.readFileSync(path.join(root, "src/app/v3/fond.js"), "utf8"), modele = [.../** @type {RegExpExecArray} */ (/TUILES_PLAN_IGN = "([^"]+)"\s*\+ "([^"]+)"/.exec(carte))].slice(1).join("");
   const tuile = (lat, lon, z) => { const n = 2 ** z, r = (lat * Math.PI) / 180; return [Math.floor(((lon + 180) / 360) * n), Math.floor(((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2) * n)]; };
   compte.tuiles = [];
   for (const [nom, lat, lon] of [["Brest", 48.39, -4.486], ["Granville", 48.838, -1.597]]) for (const z of [9, 10, 11]) {

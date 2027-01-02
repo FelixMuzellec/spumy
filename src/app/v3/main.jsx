@@ -11,10 +11,10 @@ import { lireVigilance, vigilanceCreneau, vigilanceDe } from "../../core/meteo/v
 import { cleCache, etatPosition, positionAppareil, positionManuelle } from "../../core/position/position.js";
 import * as A from "../presentation/index.js";
 import { PHOTOS, brandSrc, garderPhotoCoquille } from "./base.jsx";
-import { Champ, Home } from "./home.jsx";
+import { Champ, HautOffshore, Home } from "./home.jsx";
 import { Icon } from "./icones.jsx";
 import { Barriere } from "./barriere.jsx";
-import { Barre, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
+import { Barre, CLE_MODE_APP, EnTete, POLES, ecrireOrdre, lireAdresse, lireOrdre } from "./nav.jsx";
 import { ficheDe } from "./mes-spots.js";
 import { garderPosition, lirePositionAppareil, lirePositions, nommer as nommerPosition, sansNom } from "./positions.js";
 import * as J from "./journal.js";
@@ -27,10 +27,10 @@ import { communeDe } from "./commune.js";
 
 // Écrans chargés à part : le premier écran (Home) ne les attend pas (T-PERF-05). Ils sont lus d'avance une fois la page au
 // repos, ou dès le premier geste : ils sont donc là si le réseau tombe ensuite (P13).
-const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), feuille: () => import("./feuille.jsx") };
+const MODULES = { carte: () => import("./carte.jsx"), terrain: () => import("./terrain.jsx"), meteo: () => import("./meteo.jsx"), fiche: () => import("./fiche-ecran.jsx"), journal: () => import("./journal.jsx"), ecrans: () => import("./ecrans.jsx"), spot: () => import("./ajout-spot.jsx"), bateau: () => import("./bateau.jsx"), mer: () => import("./meteo-bateau.jsx"), marques: () => import("./carte-bateau.jsx"), feuille: () => import("./feuille.jsx") };
 /** Écran nommé d'un module, chargé à la demande. @param {keyof typeof MODULES} m @param {string} nom @returns {any} */
 const ecran = (m, nom) => lazy(() => /** @type {Promise<any>} */ (MODULES[m]()).then((x) => ({ default: x[nom] })));
-const Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
+const Bateau = ecran("bateau", "Bateau"), MeteoBateau = ecran("mer", "MeteoBateau"), CarteBateau = ecran("marques", "CarteBateau"), ZoneBateau = ecran("marques", "ZoneBateau"), Carte = ecran("carte", "Carte"), Terrain6 = ecran("terrain", "Terrain6"), Meteo = ecran("meteo", "Meteo"), Fiche = ecran("fiche", "Fiche"), Comparaison = ecran("fiche", "Comparaison"), ApresSorties = ecran("journal", "ApresSorties"), Journal = ecran("journal", "Journal"),
   Ajustements = ecran("journal", "Ajustements"), MesDonnees = ecran("journal", "MesDonnees"), Statistiques = ecran("journal", "Statistiques"), Grammage = ecran("ecrans", "Grammage"), Profil = ecran("ecrans", "Profil"), AjoutSpot = ecran("spot", "AjoutSpot"), MesSpots = ecran("spot", "MesSpots"), FeuillePosition = ecran("feuille", "FeuillePosition");
 /** @typedef {typeof import("./moteur.js")} Moteur */
 /** Calcul des notes et ce qui le sert (moteur.js) : demandé une seule fois, après la photo d'en-tête sur Home, avec l'écran ailleurs (T-PERF-01). */
@@ -44,6 +44,9 @@ const signer = (e, nom) => ({ ...e, nomDemande: true, ...(nom ? { pecheur: { ...
 
 /** Adresse (nav.jsx) : une ancre inconnue ramène à Home (01 § 3) ; ancienne adresse d'un guide : OPS-04. */
 const lireAncre = () => lireAdresse(location.hash);
+const rien = () => {}; // repli du chargement de Home Offshore : jours montrés, inactifs le temps du chargement
+/** Écrans du mode BATEAU V3 : aucun appel IGN ni temps de route depuis eux (P12-D06, T-RTE-03). @param {string} p */
+const estBateau = (p) => p === "bateau" || p === "bateau-meteo" || p === "bateau-carte" || p === "zone";
 
 /** Photo du haut de Home reçue, ou 1,2 s au plus (P11-PERF-POS). @returns {Promise<null>} */
 const apresPhotoTete = () => new Promise((f) => {
@@ -78,7 +81,13 @@ const ecrireModePosition = (/** @type {"auto" | "manuel"} */ m) => { try { local
 
 // ——— Application ———
 
+/** Largeur d'écran du cadre large (même seuil que TAILLES_FICHE). */
+const LARGE_MEDIA = "(min-width: 1024px)";
 function App() {
+  // Photo de la fiche (P12-P02, revue R5) : sur ordinateur (1 024 px et plus), cadre large de 1 248 px : jamais une photo étroite agrandie ;
+  // au téléphone, le choix ordinaire reste (893 px y suffisent) et la diversité des photos n'est pas réduite.
+  const [ordinateur, setOrdinateur] = useState(() => { try { return matchMedia(LARGE_MEDIA).matches; } catch { return false; } });
+  useEffect(() => { let m; try { m = matchMedia(LARGE_MEDIA); } catch { return undefined; } const f = () => setOrdinateur(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [nav, setNav] = useState(lireAncre);
   const [catalogue, setCatalogue] = useState(/** @type {{ spots: { spot: any, fiche: any, acces: any }[], registre: any, sources: Record<string, { texte: string, url: string | null }> | null } | null} */ (null));
   const [visite] = useState(lireVisite); // état de cet onglet : jour et cadrage ; position au retour du mode Offshore seulement (01 § 3)
@@ -97,6 +106,8 @@ function App() {
   const [enLigne, setEnLigne] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const [annonce, setAnnonce] = useState("");
+  // Fiches des spots ou calcul des notes non reçus (P12-B11) : dit à l'écran, pas seulement aux aides techniques ; la page se recharge d'un geste.
+  const [echecFiches, setEchecFiches] = useState(false);
   const cache = useRef(CACHE_METEO ?? cacheAppareil());
   const [majPrete, setMajPrete] = useState(/** @type {(() => void) | null} */ (null));
   useEffect(() => { installerHorsLigne((f) => setMajPrete(() => f)); }, []);
@@ -155,6 +166,11 @@ function App() {
     history.replaceState(null, "", `#${nav.page === "spot" ? `spot=${encodeURIComponent(String(nav.arg))}` : nav.page}`);
   }, [nav]);
   useEffect(() => { if (nav.page === "carte") setChoisiEtat(nav.arg); }, [nav]);
+  // Bascule persistante (P12-N01) : le mode de l'écran ouvert est gardé sur l'appareil ; une ouverture sans adresse y revient (nav.jsx).
+  // Profil est commun aux deux modes (écart d'écran n° 4, prototype validé) : ouvert depuis le BATEAU, il garde le mode, son en-tête et sa barre.
+  const [modeApp, setModeApp] = useState(() => { try { return localStorage.getItem(CLE_MODE_APP) === "bateau" ? "bateau" : "bord"; } catch { return "bord"; } });
+  useEffect(() => { setModeApp((m) => (estBateau(nav.page) ? "bateau" : nav.page === "profil" ? m : "bord")); }, [nav.page]);
+  useEffect(() => { try { localStorage.setItem(CLE_MODE_APP, modeApp); } catch { /* stockage fermé : rien de gardé */ } }, [modeApp]);
   const [reseau, setReseau] = useState(0), essai = useRef({ at: 0, reseau: 0 }); // retours du réseau comptés ; dernier essai de lecture de la météo
   useEffect(() => { const on = () => { setEnLigne(true); setReseau((n) => n + 1); }, off = () => setEnLigne(false); addEventListener("online", on); addEventListener("offline", off); return () => { removeEventListener("online", on); removeEventListener("offline", off); }; }, []);
   // L'heure avance toutes les 5 minutes, et tout de suite quand on revient sur l'application (un téléphone suspend les minuteries).
@@ -170,7 +186,9 @@ function App() {
   const [repos, setRepos] = useState(false), lues = useRef(false), 
     // Fiche d'une adresse partagée : sa fiche seule et les ports sont lus d'abord, pour l'ouvrir sans attendre les 123 autres (T-PERF-01).
     [avance, setAvance] = useState(/** @type {{ id: string, fini: boolean, spots: any[], registre: any, sources: null } | null} */ (() => (nav.page === "spot" && nav.arg ? { id: nav.arg, fini: false, spots: [], registre: null, sources: null } : null))),
-    besoin = !!pos || feuille || ((!avance || avance.fini) && (nav.page !== "home" || repos));
+    // Écrans BATEAU (P12-B15, BAT-08) : les fiches du BORD (62 Ko) et son calcul ne leur servent pas ; lus seulement une fois la page au repos,
+    // pour ne pas disputer le réseau à la carte et à la météo BATEAU (plus grand affichage de la Météo BATEAU à 2 524 ms en CI, 1er janv. 2027).
+    besoin = estBateau(nav.page) ? repos : !!pos || feuille || ((!avance || avance.fini) && (nav.page !== "home" || repos));
   useEffect(() => {
     if (!avance) return undefined;
     const finir = () => setAvance((x) => x && { ...x, fini: true }), lire = (/** @type {string} */ u) => fetch(u).then((x) => (x.ok ? x.json() : Promise.reject(new Error(u)))), i = setTimeout(finir, 4000); // météo lente : la suite part quand même
@@ -194,8 +212,8 @@ function App() {
     (nav.page === "home" ? apresPhotoTete() : Promise.resolve(null)).then(() => Promise.all([fetch("fiches-moteur.json").then((r) => r.text()).then((x) => lireTranches(x)), fetch("ports.json").then((r) => r.json()), chargerMoteur()])).then(async ([fiches, registre, m]) => {
       const spots = /** @type {{ spot: any, fiche: any, acces: any }[]} */ ([]); // par tranches : l'écran répond pendant la lecture (T-PERF-04)
       for (let i = 0; i < fiches.length; i += 20) { await souffle(); for (const f of fiches.slice(i, i + 20)) spots.push({ spot: m.lireFiche(f), fiche: null, acces: m.accesDe(f) }); }
-      setM(m); setCatalogue({ spots, registre, sources: null }); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
-    }).catch(() => { lues.current = false; setAnnonce("Fiches des spots indisponibles : recharge la page."); });
+      setM(m); setCatalogue({ spots, registre, sources: null }); setEchecFiches(false); // sources : lues à part (`sourcesLues`), pour les écrans qui les citent
+    }).catch(() => { lues.current = false; setEchecFiches(true); setAnnonce("Fiches des spots ou calcul des notes non lus : recharge la page."); });
   }, [besoin]);
 
   // Fiches complètes (P11-PERF-POS ; Félix, 28 déc. 2026, 21 h 28) : celle d'un spot montré est lue seule (fiches/<id>.json) ; toutes, une fois
@@ -213,7 +231,7 @@ function App() {
   // Textes des sources (fiche, terrain) : jamais cités par Home ; lus pour un autre écran, ou une fois la page au repos (P11-PERF-POS).
   const [sourcesLues, setSourcesLues] = useState(/** @type {Record<string, { texte: string, url: string | null }> | null} */ (null)), sourcesDemandees = useRef(false);
   useEffect(() => {
-    if (sourcesDemandees.current || (nav.page === "home" && !repos)) return;
+    if (sourcesDemandees.current || ((nav.page === "home" || estBateau(nav.page)) && !repos)) return;
     sourcesDemandees.current = true; fetch("sources.json").then((r) => r.json()).then(setSourcesLues).catch(() => { sourcesDemandees.current = false; });
   }, [nav.page, repos]);
   /** Fiche complète d'un spot : lue à part, ou celle d'un spot ajouté par la personne ; null tant qu'elle n'est pas là. @param {string | null | undefined} id */
@@ -242,14 +260,15 @@ function App() {
   useEffect(() => {
     const r = routes.current, meme = !!r && r.pos === pos && r.donnees === donnees;
     if (r && !meme) { r.ctrl.abort(); routes.current = null; }
-    if (!pos || !donnees || !M || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
+    // Écran BATEAU (P12-D06, T-RTE-03) : aucun appel à l'IGN, ni seuil routier ; les temps de route du BORD attendent le retour au BORD.
+    if (estBateau(nav.page) || !pos || !donnees || !M || !enLigne || (meme && (r.fini || (r.reseau === reseau && (r.essais >= 3 || Date.now() - r.at < 5 * 6e4 - 5000))))) return;
     if (meme) r.ctrl.abort();
     const n = { pos, donnees, ctrl: new AbortController(), at: Date.now(), reseau, essais: meme && r.reseau === reseau ? r.essais + 1 : 1, fini: false, restent: meme ? r.restent : null, paquet: /** @type {Record<string, any>} */ ({}), minuteur: /** @type {any} */ (0) }; routes.current = n; // `paquet` : temps reçus pas encore affichés, propres à cette demande
     M.trajetsIgn(n.restent ? donnees.spots.filter((x) => n.restent?.has(x.spot.id)) : donnees.spots, pos, { fetch: (u, i) => fetch(u, i), signal: n.ctrl.signal, maintenantMs: Date.now(),
       // Réponses reçues à quelques millisecondes d'écart : regroupées, l'écran est refait une fois par paquet (T-PERF-04) ; aucune n'est perdue.
       surTrajet: (id, t) => { if (n.ctrl.signal.aborted) return; n.paquet[id] = t; if (!n.minuteur) n.minuteur = setTimeout(() => { n.minuteur = 0; const l = n.paquet; n.paquet = {}; if (!n.ctrl.signal.aborted) startTransition(() => setTrajets((x) => ({ ...x, ...l }))); }, PAQUET_MS); } })
       .then((x) => { if (x.ok && !n.ctrl.signal.aborted) { n.restent = new Set(x.manquants); n.fini = n.restent.size === 0; } });
-  }, [pos, donnees, M, enLigne, maintenant, reseau]);
+  }, [pos, donnees, M, enLigne, maintenant, reseau, nav.page]);
   useEffect(() => () => { routes.current?.ctrl.abort(); routes.current = null; }, []);
   // Météo relue dès qu'un spot n'en a pas ou que la sienne a plus d'une heure, et au retour du réseau (OFF-03, AC-P13-01, CT-07, CT-08) : l'écran
   // garde les valeurs d'avant, avec leur âge, jusqu'à la réponse. Un essai toutes les 5 minutes au plus ; quota atteint : une heure (06 § 3).
@@ -281,14 +300,14 @@ function App() {
   // Un nom déjà trouvé pour la même position arrondie à 100 m est repris sans redemander (position prise à l'ouverture, puis « Me géolocaliser »).
   const nomsConnus = useRef(/** @type {Map<string, string>} */ (new Map()));
   useEffect(() => {
-    if (!pos || !sansNom(pos)) return undefined;
+    if (!pos || !sansNom(pos) || estBateau(nav.page)) return undefined; // aucun géocodage IGN depuis l'écran BATEAU (P12-D06)
     const k = `${pos.source}:${cleCache(pos)}`, connu = nomsConnus.current.get(k);
     if (connu) { setCommune({ pos, nom: connu }); return undefined; }
     if (!enLigne) return undefined;
     const ctrl = new AbortController();
     communeDe(pos, { fetch: (u, i) => fetch(u, i), signal: ctrl.signal }).then((nom) => { if (nom && !ctrl.signal.aborted) { nomsConnus.current.set(k, nom); setCommune({ pos, nom }); garderPosition({ ...pos, label: nommerPosition(pos, nom) }); } });
     return () => ctrl.abort();
-  }, [pos, enLigne]);
+  }, [pos, enLigne, nav.page]);
   // Nom déjà connu pour la même position arrondie : montré tout de suite, sans repasser par « Ma position » (aucun clignement).
   const posVue = useMemo(() => {
     const nom = pos && commune?.pos === pos ? commune.nom : pos && sansNom(pos) ? nomsConnus.current.get(`${pos.source}:${cleCache(pos)}`) : null;
@@ -376,6 +395,10 @@ function App() {
   // Pendant la préparation, l'ancienne journée ne reste que si la sécurité n'a pas pu changer (même vigilance, aucune prévision remplacée : CT-111).
   const journee = M ? M.journeeAffichable(preparee, entrees, pos) : null;
   useEffect(() => { setFinie(journee?.finie === true); }, [journee]);
+  // Ce que l'écran attend quand la journée manque (« calcul en cours ») : écrit sur la page, lu par la sonde des essais (AC-P13-04, instable en CI).
+  const manque = journee ? "" : [!pos && "position", !donnees && "fiches", !M && "moteur", !meteo && "meteo", !!pos && !!donnees && !marees[jourNote] && "marees",
+    !!entrees && !preparee && "preparation", !!entrees && !!preparee && "preparation-autre-entree", !!entrees && !prepEnCours.current && "preparation-arretee"].filter(Boolean).join(" ");
+  useEffect(() => { document.documentElement.setAttribute("data-attente", manque); }, [manque]);
   // À la fin d'un créneau, Home est refaite tout de suite, sans attendre le rafraîchissement des 5 minutes.
   useEffect(() => { const d = (journee?.finSuivanteMs ?? Infinity) - Date.now(); if (!(d < 5 * 6e4)) return undefined; const id = setTimeout(() => setMaintenant(Date.now()), Math.max(500, d + 500)); return () => clearTimeout(id); }, [journee]);
   const jourSuivant = jourPlus(aujourdhui, 1), suite = useMemo(() => {
@@ -413,6 +436,8 @@ function App() {
     observe.current?.disconnect(); const h = document.documentElement.style; if (!el) { h.removeProperty("--hl"); return; }
     observe.current = new ResizeObserver(() => h.setProperty("--hl", `${el.offsetHeight}px`)); observe.current.observe(el);
   }, []);
+  // Échec des fiches (P12-B11) : sous l'en-tête sur chaque écran du BORD ; sur Home, sous la marque et la bascule (revue R1).
+  const bandeauEchec = echecFiches && !estBateau(page) ? (<p className="rule6 alerte6 echec-fiches-v3" role="alert"><Icon name="warn" size={16} /> <span>Fiches des spots ou calcul des notes non lus ({enLigne ? "réseau interrompu, ou nouvelle version publiée entre-temps" : "réseau coupé"}) : aucune note n'est montrée ; recharge la page. <button className="btn small" onClick={() => location.reload()}>Recharger</button></span></p>) : null;
   const horsLigne = !enLigne && (
     <p className="horsligne6" role="status" ref={mesurerBandeau}><Icon name="offline" size={16} /> <span>Hors ligne : {derniereDonnee != null
       ? <>données de <span className="num">{A.heure(derniereDonnee)}</span>{maintenant - derniereDonnee > 12 * 3.6e6 ? " (plus de 12 h : sécurité « à vérifier »)" : ""}</>
@@ -519,32 +544,39 @@ function App() {
   const lieux = page !== "journal" ? [] : [...proposes.map((v) => ({ id: v.id, nom: v.nom })), ...(donnees?.spots ?? []).map((x) => ({ id: x.spot.id, nom: x.spot.nom })).filter((x) => !dedans.has(x.id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"))];
   const nommer = (/** @type {string} */ nom) => { if (nom) setReglage("pecheur", nom); agir((e) => signer(e, nom), nom ? "Nom enregistré." : ""); };
   let corps;
-  if (page === "spot") corps = <Fiche v={fiche ? vue : null} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", cle: String(nav.arg) })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={sourcesLues} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
+  if (page === "spot") corps = <Fiche v={fiche ? vue : null} introuvable={inconnuSpot} fiche={fiche} spot={deFiche?.spots.find((x) => x.spot.id === nav.arg)?.spot ?? null} registre={deFiche?.registre ?? null} maintenant={maintenant} aujourdhui={aujourdhui} sansPosition={!pos} ouvrirPosition={() => setFeuille(true)} serie={meteoVue?.series?.[nav.arg] ?? null} info={meteoVue?.infos?.[nav.arg] ?? null} detail={meteoVue?.details?.[nav.arg] ?? null} photo={pickPhoto(PHOTOS, { usage: "hero", mode: "bord", ...(ordinateur ? { cadre: "large" } : {}), cle: String(nav.arg), spotNomme: true })?.id ?? null} jour={jourNote} vigilance={vue ? vigilanceDe(vigilance, vue, maintenant, jourNote) : null} sources={sourcesLues} alternatives={alternatives} apres={<ApresSorties etat={journal} v={vue} demarrer={demarrerSortie} enCours={journal ? J.enCours(journal) : null} />} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   else if (page === "comparer") {
     const [ia, ib] = String(nav.arg ?? "").split(",");
     const proches = journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : [];
     // Réglementation et accès lus dans les fiches complètes : rien n'est montré avant elles (jamais « inconnue » le temps du chargement).
-    corps = ![ia, ib].filter(Boolean).every((id) => ficheComplete(id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de la comparaison…</p><div className="skel" style={{ height: 320 }} /></div> : <Comparaison quand={quand} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={ficheComplete} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
+    corps = ![ia, ib].filter(Boolean).every((id) => ficheComplete(id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de la comparaison…</p><div className="skel" style={{ height: 320 }} /></div> : <Comparaison quand={quand} sourceNotes={infoMeteo} majA={majA} serieDe={(/** @type {string} */ id) => meteo?.series?.[id] ?? null} ficheDe={ficheComplete} a={tous.find((x) => x.id === ia) ?? null} b={tous.find((x) => x.id === ib) ?? null} autres={proches.filter((x) => x.id !== ia)}
       choisirAutre={(id) => history.replaceState(null, "", `#comparer=${encodeURIComponent(`${ia},${id}`)}`) || setNav(lireAncre())} retour={() => (history.length > 1 ? history.back() : aller("home", null))} />;
   }
   else if (page === "carte") corps = <Carte journee={journee} pos={pos} enLigne={enLigne} sourceNotes={infoMeteo} vise={nav.arg} choisi={choisi} setChoisi={setChoisi} aller={aller} ouvrirPosition={() => setFeuille(true)} cibleDe={cibleDe} Champ={champ} surVue={surVue} journal={(/** @type {string} */ id) => J.auSpot(journal, id)} dessous={(/** @type {any} */ v) => v && ficheComplete(v.id) && <Terrain6 v={v} fiche={ficheComplete(v.id)} K={connaissances} sources={sourcesLues} serie={meteo?.series?.[v.id] ?? null} info={meteo?.infos?.[v.id] ?? null} jour={jourNote} />} jourDit={decal ? `Notes pour ${quand}${decal === 1 ? `, ${dateLongue(jourNote)}` : ""}.` : null} />;
   else if (page === "meteo") corps = ecranMeteo;
   else if (page === "journal") corps = <Journal etat={journal} erreur={journalErreur} dit={journalDit} agir={agir} spots={lieux} demarrer={demarrerSortie} passee={sortiePassee} enLigne={enLigne} nommer={nommer} reprises={reprise.reprises} illisibles={reprise.illisibles} ecartees={reprise.ecartees} recharger={rechargerJournal} />;
   else if (page === "ajouter") corps = <AjoutSpot pos={pos} enLigne={enLigne} garder={(/** @type {any} */ s) => agir((e) => ({ ...e, spots: [...e.spots, s] }), "").then((ok) => { if (ok) { setAnnonce(`${s.nom} : spot enregistré sur cet appareil.`); location.hash = pos ? `carte=${encodeURIComponent(s.id)}` : "profil"; } return ok; })} retour={() => (history.length > 1 ? history.back() : aller("profil", null))} />;
+  else if (page === "bateau") corps = <Bateau />;
+  else if (page === "bateau-meteo") corps = <MeteoBateau />;
+  else if (page === "bateau-carte") corps = <CarteBateau />;
+  else if (page === "zone") corps = <ZoneBateau key={String(nav.arg ?? "")} id={String(nav.arg ?? "")} />;
   else if (page === "grammage") corps = (journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []).some((v) => !ficheComplete(v.id)) ? <div className="screen" aria-busy="true"><p className="vh" role="status">Chargement du grammage…</p><div className="skel" style={{ height: 320 }} /></div> : <Grammage vues={journee ? [...journee.top, ...journee.documentes, ...journee.aVerifier] : []} fiches={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, ficheComplete(x.spot.id)]))} />;
   else if (page === "profil") corps = <Profil ordre={ordre} setOrdre={setOrdre} soleil={soleil} setSoleil={setSoleil} reglages={reglages} setReglage={setReglage} photos={PHOTOS.filter((p) => p.mode === "bord")}
     statistiques={<><Statistiques etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} /><MesSpots spots={journal?.spots ?? []} retirer={(/** @type {string} */ id) => agir((e) => J.retirerSpot(e, id), "")} /></>}
-    apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} />;
-  else corps = <Home etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
+    apres={<><Ajustements etat={journal} noms={Object.fromEntries((donnees?.spots ?? []).map((x) => [x.spot.id, x.spot.nom]))} agir={agir} /><MesDonnees etat={journal} agir={agir} recharger={rechargerJournal} /></>} mode={estBateau(page) || modeApp === "bateau" ? "bateau" : "bord"} />;
+  else corps = <Home echec={echecFiches} bandeau={bandeauEchec} etat={annonce} pos={posVue} vigilance={pos ? vigilanceDe(vigilance, pos, maintenant, jourNote) : null} posEtat={posEtat} journee={journee} suite={suite} semaine={semaine} choisirRang={setRang} jour={jour} setJour={setJour} chargement={!!pos && !meteo} infoMeteo={infoMeteo} ouvrirPosition={() => setFeuille(true)} aller={aller} photoChoisie={reglages.photo === "auto" ? null : reglages.photo} sortie={journal ? J.enCours(journal) : null} majA={majA} maintenant={maintenant} />;
 
   if (echecMoteur) throw echecMoteur.e; // barrière d'erreur de l'application (CT-112)
+  // Mode de l'écran : BATEAU pour ses écrans, celui du moment pour Profil (commun), BORD pour les autres (BAT-08 : aucun mélange).
+  const modeEcran = estBateau(page) || (page === "profil" && modeApp === "bateau") ? "bateau" : "bord";
   return (
-    <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : ""}`}>
+    <div data-pret="" data-hors-ligne={enLigne ? undefined : ""} data-mise-a-jour={journee?.miseAJour ? "" : undefined} className={`app page-v3-${page}${page === "carte" ? " page-carte" : page === "meteo" ? " page-carte page-meteo" : page === "bateau-meteo" ? " page-carte page-mer" : page === "bateau-carte" ? " page-carte" : ""}`}>
       {horsLigne}
-      {page !== "home" && <EnTete brandSrc={brandSrc} />}
+      {page !== "home" && page !== "bateau" && <EnTete brandSrc={brandSrc} mode={modeEcran} />}
       {majPrete && <p className="maj6" role="status">Nouvelle version prête. <button className="btn small" onClick={majPrete}>Recharger</button></p>}
-      <main id="contenu"><Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = "home"; }}><Suspense fallback={<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div>}>{corps}</Suspense></Barriere></main>
-      {page !== "spot" && page !== "comparer" && page !== "ajouter" && <Barre ordre={ordre} page={page} />}
+      <main id="contenu">{page !== "home" && bandeauEchec}
+        <Barriere cle={`${page}:${nav.arg ?? ""}`} revenir={() => { if (page === "home") location.reload(); else location.hash = modeEcran === "bateau" ? "bateau" : "home"; }}><Suspense fallback={<>{page === "bateau" && <HautOffshore jour="aujourdhui" setJour={rien} />}<div className="screen" aria-busy="true"><p className="vh" role="status">Chargement de l'écran…</p><div className="skel" style={{ height: 320 }} /></div></>}>{corps}</Suspense></Barriere></main>
+      {page !== "spot" && page !== "comparer" && page !== "ajouter" && page !== "zone" && <Barre ordre={ordre} page={page} mode={modeEcran} />}
       {feuille && <Suspense fallback={null}><FeuillePosition fermer={() => setFeuille(false)} choisir={choisir} demanderAppareil={demanderAppareil} mode={modePos ?? (pos ? (pos.source === "DEVICE" ? "auto" : "manuel") : null)} enLigne={enLigne} pos={posVue} permission={permission} attente={attente} /></Suspense>}
       <p className="vh" role="status">{annonce}</p>
     </div>

@@ -193,6 +193,25 @@ export function rendre(reg) {
   return L.join("\n");
 }
 
+/** Lignes utiles d'une suite rouge : ses contrôles en échec (« ✗ », 15 au plus), la fin de sa sortie d'erreur (exception, délai dépassé ; 20 lignes
+ * au plus, sans redite), l'erreur de lancement et le signal. Écrites dans un fichier versionné : aucun chemin de machine (Linux, macOS, Windows,
+ * CI) ni rien qui ressemble à un secret (jeton, clé, mot de passe, en-tête d'autorisation) n'y reste (revue croisée, session 8).
+ * @param {{ stdout: string | null, stderr: string | null, signal?: string | null, error?: Error }} r @returns {string[]} */
+export function sortieRouge(r) {
+  const net = (/** @type {string} */ l) => l
+    .replace(/[A-Za-z]:\\(?:[^\\\n]+\\)*?((?:tests|scripts|src|node_modules)\\[^\s:()"'`]*)/g, "$1")
+    .replace(/\/(?:[^/\n]+\/)*?((?:tests|scripts|src|node_modules)\/[^\s:()"'`]*)/g, (x, y) => (/^\/\//.test(x) ? x : y))
+    .replace(/[A-Za-z]:\\(?:Users\\[^\\\n]+)?[^\s"'`]*/g, "…")
+    .replace(/\/(?:home|Users)\/[^/\n]+[^\s"'`]*|\/(?:root|tmp|private|var|opt|github|__w|mnt|srv|workspace)\b[^\s"'`]*/g, "…")
+    .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,}|xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{12,})/g, "[masqué]")
+    .replace(/\b(Bearer|Basic)\s+[^\s,;]+/gi, "$1 [masqué]")
+    .replace(/\b(token|access_token|apikey|api_key|key|secret|password|passwd|pwd)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s&,;]+)/gi, "$1$2[masqué]")
+    .slice(0, 400);
+  const echecs = [...new Set(`${r.stdout ?? ""}\n${r.stderr ?? ""}`.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("✗")))].slice(0, 15);
+  const fin = (r.stderr ?? "").split("\n").filter((l) => l.trim() && !echecs.includes(l.trim())).slice(-20);
+  return [...echecs, ...(fin.length ? ["— fin de la sortie d'erreur :", ...fin] : []), ...(r.error ? [`— lancement en échec : ${r.error.message}`] : []), ...(r.signal ? [`— arrêtée par le signal ${r.signal}`] : [])].map(net);
+}
+
 /** Lance chaque suite citée et garde son code de sortie. `SPUMY_REGISTRE_EN_COURS` : tests/pare-feux.mjs ne juge pas, pendant ce passage, les registres
  * et les clôtures qu'il est en train de refaire (sinon une exigence qu'il garde, UX-03, restait rouge en boucle : session 6 de la phase 11). */
 function executer(reg, racine) {
@@ -207,7 +226,9 @@ function executer(reg, racine) {
     suites[f] = { commande: cmd, code: r.status, secondes: Math.round((Date.now() - t0) / 1000), controles: lireTrace(fs.readFileSync(trace, "utf8")) };
     fs.rmSync(trace, { force: true });
     console.log(`${r.status === 0 ? "✓" : "✗"} ${f} (${cmd}, ${suites[f].secondes} s, code ${r.status})`);
-    if (r.status !== 0) console.log(`${r.stdout}\n${r.stderr}`.split("\n").filter((l) => l.startsWith("✗")).slice(0, 15).join("\n"));
+    // Sortie d'une suite rouge gardée dans le registre (phase 12, session 8) : au registre 11 de la session 7, acces-v3 était rouge sans aucun
+    // contrôle nommé en échec (tous ses identifiants comptés réussis), donc arrêté par une exception, et sa sortie était perdue avec la machine.
+    if (r.status !== 0) { suites[f].sortie = sortieRouge(r); console.log(suites[f].sortie.join("\n")); }
   }
   return { arbre: arbreSources(racine), date: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC", suites };
 }

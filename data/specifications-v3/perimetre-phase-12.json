@@ -1,0 +1,541 @@
+{
+  "//": "Périmètre de la phase 12 pour le registre des écarts (scripts/ecarts.mjs --phase 12 ; docs/phases/PHASE-12-PERIMETRE.md). Mêmes règles que les phases 10 et 11 : un élément sans report daté de Félix lui-même bloque la clôture. Le mode BATEAU, reporté en phase 12 par Félix (11 déc. 2026, 20 h 34), est dans le périmètre : ses critères n'ont plus de report. Reports gardés tels quels : synchronisation, essai d’utilisation et hébergeur (16 déc. 2026, 12 h 07). points : chaque point du périmètre écrit, ses identifiants (T-, AC-, exigences) et ses tests, comparés au document par tests/specifications-v3.mjs.",
+  "regles": [
+    {
+      "motif": "^T-BAT-",
+      "perimetre": "BATEAU",
+      "raison": "moteur BATEAU (SPEC-MOTEUR-BATEAU.md) : mode bateau ; dans le périmètre de la phase 12 (aucun report : bloquant à la clôture)"
+    },
+    {
+      "motif": "^AC-P11-",
+      "perimetre": "BATEAU",
+      "raison": "parcours P11 « Sortir en bateau ? » ; dans le périmètre de la phase 12 (aucun report : bloquant à la clôture)"
+    },
+    {
+      "motif": "^T-MET-01$",
+      "perimetre": "BATEAU",
+      "raison": "couche Mer en BATEAU seulement ; dans le périmètre de la phase 12 (aucun report : bloquant à la clôture)"
+    },
+    {
+      "motif": "^BAT-0[6-9]$",
+      "perimetre": "BATEAU",
+      "raison": "exigence du mode BATEAU ; dans le périmètre de la phase 12 (aucun report : bloquant à la clôture)"
+    },
+    {
+      "motif": "^MET-02$",
+      "perimetre": "BATEAU",
+      "raison": "couche Mer (C-27) en BATEAU seulement ; dans le périmètre de la phase 12 (aucun report : bloquant à la clôture)"
+    },
+    {
+      "motif": "^T-SYNC-",
+      "perimetre": "STOCKAGE-13",
+      "raison": "synchronisation entre appareils : stockage de la phase 13 (PF-25)"
+    },
+    {
+      "motif": "^AC-P9-03$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "dépôt partagé entre pêcheurs : synchronisation de la phase 13"
+    },
+    {
+      "motif": "^AC-P12-02$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "sauvegarde distante : stockage de la phase 13"
+    },
+    {
+      "motif": "^OFF-05$",
+      "perimetre": "STOCKAGE-13",
+      "raison": "synchronisation : stockage de la phase 13"
+    },
+    {
+      "motif": "^T-H-",
+      "perimetre": "HUMAIN",
+      "raison": "essai humain (recette), pas un test automatique"
+    },
+    {
+      "motif": "^AC-UX-01$",
+      "perimetre": "HUMAIN",
+      "raison": "test d'utilisabilité T1 à T8 (T-H-01)"
+    },
+    {
+      "motif": "^T-SEC-04$",
+      "perimetre": "HEBERGEMENT",
+      "raison": "en-têtes de l'hébergeur en fin de projet (PT9-04)"
+    }
+  ],
+  "reports": {
+    "OFF-05": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-P9-03": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-P12-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SYNC-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SYNC-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "AC-UX-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-01": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-02": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-03": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-H-04": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)",
+    "T-SEC-04": "Report de la synchronisation en phase 13, de l'essai d'utilisation après la phase 10 et des réglages de l'hébergeur en fin de projet (Félix, 16 déc. 2026, 12 h 07)"
+  },
+  "points": {
+    "P12-B01": {
+      "ids": [
+        "T-MET-02",
+        "AC-P5-03"
+      ],
+      "tests": [
+        "tests/pare-feux.mjs",
+        "tests/presentation-v3.mjs"
+      ]
+    },
+    "P12-B02": {
+      "ids": [
+        "T-AFF-01",
+        "T-AFF-06",
+        "AC-P1-01",
+        "AC-P4-01",
+        "AC-P4-02"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs"
+      ]
+    },
+    "P12-B03": {
+      "ids": [
+        "T-CMP-01",
+        "AC-P6-01",
+        "AC-P6-02",
+        "AC-P6-03"
+      ],
+      "tests": [
+        "tests/presentation-v3.mjs",
+        "tests/bord-v3.mjs"
+      ]
+    },
+    "P12-B04": {
+      "ids": [
+        "T-AFF-02",
+        "T-AFF-03",
+        "AC-UX-09"
+      ],
+      "tests": [
+        "tests/integration-v3.mjs"
+      ]
+    },
+    "P12-B05": {
+      "ids": [
+        "T-MAP-02",
+        "T-MAP-03"
+      ],
+      "tests": [
+        "tests/integration-v3.mjs"
+      ]
+    },
+    "P12-B06": {
+      "ids": [
+        "AC-UX-03"
+      ],
+      "tests": [
+        "tests/acces-v3.mjs"
+      ]
+    },
+    "P12-B07": {
+      "ids": [
+        "AC-UX-09"
+      ],
+      "tests": [
+        "tests/recette-v3.mjs"
+      ]
+    },
+    "P12-B08": {
+      "ids": [
+        "T-LEU-01",
+        "T-LEU-02",
+        "T-LEU-03",
+        "T-LEU-04",
+        "SPOT-05",
+        "REC-10"
+      ],
+      "tests": [
+        "tests/journee-v3.mjs",
+        "tests/bord-v3.mjs",
+        "tests/bateau-v3.mjs",
+        "tests/bateau-ecran-v3.mjs"
+      ]
+    },
+    "P12-B09": {
+      "ids": [
+        "T-LEU-03",
+        "MAT-01"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/integration-v3.mjs"
+      ]
+    },
+    "P12-B10": {
+      "ids": [
+        "T-PERF-05",
+        "CR-14"
+      ],
+      "tests": [
+        "tests/perf-v3.mjs",
+        "tests/design-v3.mjs"
+      ]
+    },
+    "P12-B11": {
+      "ids": [
+        "T-VIS-01",
+        "AC-UX-10",
+        "T-AFF-09"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/integration-v3.mjs"
+      ]
+    },
+    "P12-B12": {
+      "ids": [
+        "T-MAP-01"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/services-v3.mjs"
+      ]
+    },
+    "P12-B13": {
+      "ids": [
+        "T-PRO-01",
+        "AC-P12-01",
+        "AC-P12-03"
+      ],
+      "tests": [
+        "tests/journal-v3.mjs",
+        "tests/bord-v3.mjs"
+      ]
+    },
+    "P12-B14": {
+      "ids": [
+        "T-MAP-02"
+      ],
+      "tests": [
+        "tests/pare-feux/complexite.mjs",
+        "tests/pare-feux.mjs"
+      ]
+    },
+    "P12-B15": {
+      "ids": [
+        "T-PERF-01",
+        "T-PERF-07",
+        "T-PERF-02",
+        "T-PERF-03",
+        "T-PERF-04",
+        "T-PERF-05",
+        "T-PERF-06"
+      ],
+      "tests": [
+        "tests/perf-v3.mjs",
+        "tests/bateau-ecran-v3.mjs"
+      ]
+    },
+    "P12-B16": {
+      "ids": [
+        "T-AFF-09",
+        "AC-UX-10",
+        "T-SEC-02"
+      ],
+      "tests": []
+    },
+    "P12-S01": {
+      "ids": [
+        "T-BAT-01",
+        "SEC-01",
+        "SEC-02"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-S02": {
+      "ids": [
+        "T-BAT-02",
+        "T-BAT-09"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-S03": {
+      "ids": [
+        "T-BAT-05",
+        "T-BAT-06"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-S04": {
+      "ids": [
+        "T-BAT-04"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-S05": {
+      "ids": [
+        "T-SEC-03"
+      ],
+      "tests": [
+        "scripts/mutation-moteur.mjs",
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-S06": {
+      "ids": [
+        "AC-P11-02",
+        "BAT-04",
+        "SEC-05"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-E01": {
+      "ids": [
+        "T-BAT-10",
+        "T-BAT-11",
+        "BAT-05"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs",
+        "tests/knowledge.mjs"
+      ]
+    },
+    "P12-E02": {
+      "ids": [
+        "T-BAT-11",
+        "BAT-05"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs",
+        "tests/knowledge.mjs"
+      ]
+    },
+    "P12-E03": {
+      "ids": [
+        "T-BAT-12"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-E04": {
+      "ids": [
+        "T-BAT-03",
+        "AC-P11-04",
+        "BAT-07"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-E05": {
+      "ids": [
+        "AC-P11-03",
+        "BAT-06",
+        "REC-12",
+        "AC-UX-05"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs",
+        "tests/bord-v3.mjs"
+      ]
+    },
+    "P12-D01": {
+      "ids": [
+        "T-BAT-08",
+        "AC-P11-01",
+        "BAT-09"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-D02": {
+      "ids": [
+        "T-MET-01",
+        "MET-02"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs",
+        "tests/presentation-v3.mjs"
+      ]
+    },
+    "P12-D03": {
+      "ids": [
+        "T-BAT-07",
+        "T-MIG-01",
+        "BAT-01",
+        "BAT-02",
+        "JRN-03"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs",
+        "tests/upgrade.mjs",
+        "tests/e2e.mjs"
+      ]
+    },
+    "P12-D04": {
+      "ids": [
+        "T-BAT-07",
+        "T-POS-01",
+        "AC-P14-01",
+        "AC-P14-02"
+      ],
+      "tests": [
+        "tests/position-v3.mjs"
+      ]
+    },
+    "P12-D05": {
+      "ids": [
+        "T-VIS-01",
+        "T-VIS-02",
+        "AC-UX-02",
+        "BAT-03"
+      ],
+      "tests": [
+        "tests/bateau-v3.mjs",
+        "tests/acces-v3.mjs"
+      ]
+    },
+    "P12-D06": {
+      "ids": [
+        "T-RTE-03",
+        "RTE-03"
+      ],
+      "tests": [
+        "tests/services-v3.mjs"
+      ]
+    },
+    "P12-D07": {
+      "ids": [
+        "PF-16",
+        "PF-17"
+      ],
+      "tests": [
+        "tests/secrets.mjs"
+      ]
+    },
+    "P12-D08": {
+      "ids": [
+        "BAT-10"
+      ],
+      "tests": []
+    },
+    "P12-N01": {
+      "ids": [
+        "T-NAV-02",
+        "BAT-08",
+        "UX-05"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/layers.mjs",
+        "tests/bateau-v3.mjs"
+      ]
+    },
+    "P12-L01": {
+      "ids": [
+        "UX-01",
+        "UX-02",
+        "AC-UX-06"
+      ],
+      "tests": [
+        "tests/brand.py",
+        "tests/design-v3.mjs"
+      ]
+    },
+    "P12-P01": {
+      "ids": [
+        "T-AFF-10",
+        "AC-UX-08",
+        "SPOT-08"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/data.mjs"
+      ]
+    },
+    "P12-P02": {
+      "ids": [
+        "T-PERF-06",
+        "T-PERF-07"
+      ],
+      "tests": [
+        "tests/visual.mjs",
+        "tests/perf-v3.mjs",
+        "tests/photos-v3.mjs",
+        "tests/bord-v3.mjs"
+      ]
+    },
+    "P12-J01": {
+      "ids": [
+        "MAP-02",
+        "T-ACC-05",
+        "T-ACC-07",
+        "AC-P5-03"
+      ],
+      "tests": [
+        "tests/design-v3.mjs",
+        "tests/bord-v3.mjs"
+      ]
+    },
+    "P12-X01": {
+      "ids": [
+        "T-NAV-01",
+        "T-NAV-02",
+        "T-NAV-03"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/navigateurs-v3.mjs",
+        "tests/prototype-v3.mjs"
+      ]
+    },
+    "P12-X02": {
+      "ids": [
+        "AC-UX-02",
+        "T-ACC-01",
+        "T-ACC-08",
+        "T-ACC-02",
+        "T-ACC-03",
+        "T-ACC-04",
+        "T-ACC-05",
+        "T-ACC-06",
+        "T-ACC-07"
+      ],
+      "tests": [
+        "tests/acces-v3.mjs"
+      ]
+    },
+    "P12-X03": {
+      "ids": [
+        "T-VIS-01",
+        "T-VIS-02"
+      ],
+      "tests": [
+        "tests/bord-v3.mjs",
+        "tests/bateau-ecran-v3.mjs"
+      ]
+    },
+    "P12-X04": {
+      "ids": [],
+      "tests": []
+    },
+    "P12-X05": {
+      "ids": [],
+      "tests": [
+        "tests/pare-feux.mjs"
+      ]
+    }
+  }
+}

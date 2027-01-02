@@ -19,7 +19,7 @@ import { rendreDoc as rendreKpi, atteint as kpiAtteint } from "../scripts/kpi/me
 import { fichiersSansUsage, gardesAuRegistre } from "../scripts/pare-feux/inutiles.mjs";
 import { verifierBranche, phaseAutorisee } from "../scripts/pare-feux/branche.mjs";
 import { verifierMessage, verifierPlage } from "../scripts/pare-feux/commits.mjs";
-import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester, lireTrace } from "../scripts/ecarts.mjs";
+import { calculer as calculerEcarts, rendre as rendreEcarts, cloture as clotureEcarts, decisionsATester, lireTrace, sortieRouge } from "../scripts/ecarts.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), "utf8");
@@ -38,7 +38,7 @@ const ETATS = new Set(["controle", "prevu", "sansObjet", "manuel"]);
 const index = [...JOURNAL.matchAll(/^\| (V3-\d{3}) \| ([^|]*) \| ([^|\n]*) \|$/gm)].map((m) => ({ id: m[1], statut: m[3] }));
 const valide = (s) => /VALIDÉE|APPLIQUÉE|EXÉCUTÉE|exécutée/.test(s);
 const lignesDatees = [...JOURNAL.matchAll(/^\| — \| (.*)$/gm)].map((m) => {
-  const d = /((?:\d{1,2}|1er) (?:nov|déc)\. 2026)[^0-9]{1,4}(\d{1,2}) h (\d{2})/.exec(m[1]); // novembre et décembre 2026
+  const d = /((?:\d{1,2}|1er) (?:(?:nov|déc)\. 2026|janv\. 2027))[^0-9]{1,4}(\d{1,2}) h (\d{2})/.exec(m[1]); // novembre et décembre 2026, janvier 2027
   return d ? `${d[1]}, ${d[2]} h ${d[3]}` : null;
 });
 const section = (txt, titre) => (txt.split(/^## /m).find((s) => s.startsWith(titre)) || "");
@@ -152,12 +152,19 @@ t("interface V3 : fichiers trouvés", fichiersV3.length > 5, String(fichiersV3.l
 // PF-02 : pas de courbe de profondeur sans données réelles.
 for (const [f, x] of texteV3) t(`courbe de profondeur dans l'interface V3 : ${f}`, !/isobath|bathym|courbes? (de|des) (niveau|profondeur)|depth[-_ ]?(curve|contour|line)/i.test(x));
 // PF-09 : aucun découpage géographique. Exceptions : noms d'institutions, pas des découpages.
-const EXCEPTIONS_GEO = [/Région \(inventaire du patrimoine/g];
+// Phase 12 (P12-B01) : interface intégrée comprise ; une négation (« aucune région privilégiée », « ni région par défaut », « jamais une région
+// par défaut », POS-02) et la vigilance de Météo-France, publiée par département (donnée lue, jamais un découpage du produit), ne découpent rien.
+const EXCEPTIONS_GEO = [/Région \(inventaire du patrimoine/g, /\b(aucune|ni|jamais une) région (privilégiée|par défaut)/gi, /vigilance du département de chaque spot/g];
 for (const [f, x] of texteV3) { const y = EXCEPTIONS_GEO.reduce((s, re) => s.replace(re, ""), x);
   t(`découpage géographique dans l'interface V3 : ${f}`, !/\b(secteurs?|régions?|départements?)\b/i.test(y), (/\b(secteurs?|régions?|départements?)\b.{0,40}/i.exec(y) || [""])[0]); }
 // PF-11 : le slogan, une seule fois, en tête de Home.
-{ const occ = texteV3.filter(([, x]) => x.includes("Read the sea")).map(([f]) => f);
-  t("slogan écrit ailleurs qu'en tête de Home : une seule occurrence, dans home.jsx", occ.length === 1 && occ[0].endsWith("home.jsx"), occ.join(", ")); }
+for (const racine of INTERFACE_V3) { const occ = texteV3.filter(([f, x]) => f.startsWith(`${racine}/`) && x.includes("Read the sea")).map(([f]) => f);
+  t(`slogan écrit ailleurs qu'en tête de Home (${racine}) : une seule occurrence, dans home.jsx`, occ.length === 1 && occ[0].endsWith("home.jsx"), occ.join(", ")); }
+
+// K-29, P12-B14 : les cinq fonctions du prototype à réécrire (effets.js#terrain, app.jsx#App, geomap.jsx#GeoMap, geomap.jsx#Ring, modele.js#favorability)
+// ne sont jamais reprises par l'application intégrée : aucun fichier de src/app/v3 ni de src/bateau/v3 n'importe le prototype.
+{ const integ = fichiers("src/app/v3", "src/bateau/v3").filter((f) => /\.(jsx?|mjs)$/.test(f)), avec = integ.filter((f) => /from\s+["'][^"']*prototype-v3\//.test(lire(f)));
+  t("K-29, P12-B14 : l'application intégrée n'importe rien du prototype", integ.length > 10 && avec.length === 0, avec.join(", ")); }
 
 // PF-10 : chaque icône de guide V2 est l'icône SPUMY (logo de Félix), à l'octet près.
 { const ref = fs.readFileSync(path.join(RACINE, "icon-192.png"));
@@ -303,6 +310,13 @@ for (const n of [10, 11, 12, 13, 14, 15].filter((k) => !enCours && existe(`data/
 // Un critère ne se compte que par un contrôle exécuté et réussi qui porte son identifiant en tête (CT-22).
 { const x = lireTrace("1\tT-AA-01, AC-P1-01 : bon\n1\tC-59 : test T-BB-01 défini (07)\n1\tBAT-01 ne cite plus T-CC-01\n1\tT-DD-01 : bon\n0\tT-DD-01 : cassé\n");
   t("registre des écarts : seul un contrôle réussi qui porte l'identifiant en tête compte", x["T-AA-01"] === 1 && x["AC-P1-01"] === 1 && !("T-BB-01" in x) && !("T-CC-01" in x) && x["T-DD-01"] === 0, JSON.stringify(x)); }
+// Une suite rouge garde au registre ses contrôles en échec et la fin de sa sortie d'erreur, sans chemin de la machine (phase 12, session 8 :
+// acces-v3 rouge une fois sans contrôle nommé en échec, sortie perdue).
+{ const x = sortieRouge({ stdout: "ok\n   ✗ T-ACC-06 : annonce — vide\n", stderr: "✗ T-ACC-06 : annonce — vide\npage.waitForSelector: Timeout 8000ms exceeded.\n    at /home/claude/spumy/tests/acces-v3.mjs:247:5\n    at /__w/spumy/spumy/node_modules/playwright/lib/x.js:1:2\n    at C:\\Users\\Jean Dupont\\spumy\\tests\\a.mjs:3:4\n    at /Users/jd/.npm/_npx/y.js:9\n    at /Users/Jean Dupont/.npm/y.js\n    at /private/var/folders/ab/T/z.js:1\nGET https://x.test/?token=abc123&b=1 Authorization: Bearer eyJhbGciOi.zzz ghp_ABCDEFGHIJKLMNOP1234 password=hunter2\n", signal: "SIGTERM", error: new Error("spawnSync bash ENOBUFS") });
+  const j = x.join("\n");
+  t("registre des écarts : sortie d'une suite rouge gardée (échecs, exception, lancement, signal), sans redite, sans chemin de machine ni secret", x[0] === "✗ T-ACC-06 : annonce — vide" && x.filter((l) => l.startsWith("✗")).length === 1
+    && /Timeout 8000ms/.test(j) && /tests\/acces-v3\.mjs:247/.test(j) && /node_modules\/playwright/.test(j) && /tests\\a\.mjs:3/.test(j) && /ENOBUFS/.test(j) && /SIGTERM/.test(j)
+    && !/\/home\/|\/__w\/|Users|Dupont|\/private|\/var\/|abc123|eyJhbGciOi|ghp_ABC|hunter2/.test(j), j); }
 for (const d of decisionsATester(RACINE)) {
   t(`décision de Félix « ${d.decision.slice(0, 50)} » : datée au journal`, lire("docs/DECISIONS_LOG.md").split("\n").some((l) => l.includes(d.journal) && /Félix/.test(l)));
   for (const [f, marque] of d.gardes) t(`décision de Félix « ${d.decision.slice(0, 50)} » testée : ${f}`, existe(f) && lire(f).includes(marque) && (lancesCI(f) || lanceParUnTest(f)));

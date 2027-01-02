@@ -33,7 +33,7 @@ export const VERSIONS = {
 
 // Chemins de l'interface V3 visés par les contrôles de texte à l'écran (à étendre quand l'interface V3 entre dans src/,
 // phase 12 : PF-11 et PF-09 le rappellent par leur `aCompleter`).
-export const INTERFACE_V3 = ["src/prototype-v3"];
+export const INTERFACE_V3 = ["src/prototype-v3", "src/app/v3"];
 
 const PF = "tests/pare-feux.mjs";
 const fige = "s'appliquera quand la V3 remplacera ce code (phases 10 à 12) ; d'ici là, ce code est gelé";
@@ -49,15 +49,14 @@ export const REGLES = [
     sources: ["CLAUDE.md « À l'écran, chaque chiffre »", "V3-028"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
-      v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "Météo : vent en nœuds, source et heure écrites"], [PF, "courbe de profondeur dans l'interface V3"]],
-        aCompleter: { phase: 12, quoi: "chaque chiffre de l'application intégrée porte sa source et son heure" } },
+      v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "Météo : vent en nœuds, source et heure écrites"], [PF, "courbe de profondeur dans l'interface V3"],
+        ["tests/integration-v3.mjs", "P12-B04, PF-02"], ["tests/integration-v3.mjs", "P12-B04 : sabotage"]] },
     } },
   { id: "PF-03", titre: "Du général au spécifique : la carte au premier écran, puis le spot et sa note, puis la justification, puis le détail sourcé",
     sources: ["CLAUDE.md « L'information va toujours du général au spécifique »", "V3-029", "24 déc. 2026, 14 h 45"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
-      v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "Carte : vue d'ensemble en colonne le long de la côte"]],
-        aCompleter: { phase: 12, quoi: "ordre carte → spot → justification → détail sourcé dans chaque onglet intégré" } },
+      v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "Carte : vue d'ensemble en colonne le long de la côte"], ["tests/integration-v3.mjs", "P12-B05, PF-03"]] },
     } },
   { id: "PF-04", titre: "Ne jamais revenir sur ce qui a été validé : une décision validée n'est ni retirée ni rétrogradée",
     sources: ["CLAUDE.md « Ne pas revenir sur ce qui a été validé »"], portee: "depot",
@@ -89,7 +88,7 @@ export const REGLES = [
     versions: {
       v2: { etat: "sansObjet", raison: "ce code est encore découpé en sept guides par ville ; ils disparaissent avec lui (V3-007)" },
       v3: { etat: "controle", gardes: [[PF, "découpage géographique dans l'interface V3"], ["tests/etude-moteur-bord.mjs", "min ou accès fermé : exclus, avec la raison"]],
-        aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
+      },
     } },
   { id: "PF-10", titre: "Logo BRAND : le dessin du poisson et l'orange #C76A31 ne changent jamais (ni recoloration, ni filtre, ni transparence)",
     sources: ["CLAUDE.md « Logo BRAND »", "V3-002", "11 déc. 2026, 10 h 21"], portee: "produit",
@@ -102,7 +101,7 @@ export const REGLES = [
     versions: {
       v2: { etat: "sansObjet", raison: fige },
       v3: { etat: "controle", gardes: [["tests/prototype-v3.mjs", "slogan de V3-028, et aucun autre"], [PF, "slogan écrit ailleurs qu'en tête de Home"], ["tests/prototype-v3.mjs", "ni « V2 » ni « phase » à l'écran"]],
-        aCompleter: { phase: 12, quoi: "étendre INTERFACE_V3 à l'interface intégrée dans src/" } },
+      },
     } },
   { id: "PF-12", titre: "Poser tout de suite une question qui bloque, une à la fois",
     sources: ["CLAUDE.md « Poser tout de suite une question »", "2 déc. 2026, 9 h 24", "2 déc. 2026, 9 h 50", "2 déc. 2026, 9 h 52", "2 déc. 2026, 9 h 57", "2 déc. 2026, 10 h 01", "2 déc. 2026, 10 h 23", "2 déc. 2026, 10 h 53", "2 déc. 2026, 11 h 38", "3 déc. 2026, 14 h 22", "3 déc. 2026, 17 h 43", "3 déc. 2026, 17 h 46", "3 déc. 2026, 17 h 53", "3 déc. 2026, 17 h 58", "3 déc. 2026, 17 h 59", "3 déc. 2026, 18 h 25"], portee: "depot",
@@ -256,13 +255,15 @@ export const REGLES = [
     sources: ["23 nov. 2026, 19 h 07", "24 déc. 2026, 14 h 02"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
-      v3: { etat: "prevu", phase: 12, raison: "appliqué à l'intégration ; le prototype 6.2 reste à 44 px" },
+      v3: { etat: "controle", gardes: [["tests/acces-v3.mjs", "zones de toucher de 48 px trouvées au doigt, en hauteur et en largeur, sur les 8 écrans"], ["tests/acces-v3.mjs", "sur les 5 vues du mode BATEAU"], ["tests/acces-v3.mjs", "CT-76, AC-UX-03 : témoin"]],
+        note: "appliqué à l'application intégrée, BORD et BATEAU (P12-B06) ; le prototype 6.2 reste à 44 px" },
     } },
   { id: "PF-40", titre: "Critères de recette CR-01 à CR-16 du prototype pris comme critères de l'intégration",
     sources: ["23 nov. 2026, 13 h 50"], portee: "produit",
     versions: {
       v2: { etat: "sansObjet", raison: fige },
-      v3: { etat: "prevu", phase: 12, raison: "critères de l'intégration des phases 10 à 12" },
+      v3: { etat: "controle", gardes: [["tests/recette-v3.mjs", "CR-01"], ["tests/recette-v3.mjs", "CR-16"]],
+        note: "les seize critères de recette sont les critères de l'intégration (tests/recette-v3.mjs) ; CR-05, CR-06 et CR-08, humains ou reportés par Félix le 16 déc. 2026, y sont vérifiés comme reportés, jamais comme faits (P12-B07)" },
     } },
   { id: "PF-41", titre: "Usage : Félix et quelques proches, gratuit, non commercial (ni publicité, ni mesure d'audience, ni paiement)",
     sources: ["V3-005"], portee: "depot",
@@ -278,7 +279,7 @@ export const REGLES = [
     sources: ["25 nov. 2026, 7 h 25"], portee: "produit",
     versions: {
       v2: { etat: "manuel", raison: "ce code, gelé, n'est éprouvé que dans Chromium ; Safari et Firefox arrivent avec la V3" },
-      v3: { etat: "prevu", phase: 12, raison: "parcours de bout en bout et prototype rejoués dans WebKit et Firefox, en plus de Chromium, à l'intégration" },
+      v3: { etat: "controle", gardes: [["tests/navigateurs-v3.mjs", "T-NAV-03"], ["tests/prototype-v3.mjs", "playwright[NAV].launch()"], [".github/workflows/tests.yml", "NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:navigateurs-v3"], [".github/workflows/tests.yml", "NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:prototype-v3"]] },
     } },
   { id: "PF-45", titre: "Moteur éprouvé en profondeur : part du code exercée par les tests mesurée, essais de sabotage (chaque règle cassée volontairement fait échouer un test)",
     sources: ["25 nov. 2026, 7 h 25"], portee: "produit",
@@ -313,9 +314,8 @@ export const REGLES = [
         note: "registre data/spots/couverture-v3.json ; « a_rechercher » refusé par node tests/couverture-v3.mjs --cloture ; règle des deux éditeurs inchangée (PF-18)" } } },
   { id: "PF-52", titre: "Qualité de chaque phase : construction, contrôle par une session séparée, correction ; critères de fin tirés du cahier des charges, chacun avec un test qui existe et passe ; écart seulement sur décision datée de Félix ; écrans comparés au prototype ; aucun reste à faire ouvert ; chaque décision de Félix testée partout où elle s'applique",
     sources: ["CLAUDE.md « Qualité de chaque phase »", "11 déc. 2026, 11 h 21", "11 déc. 2026, 20 h 34", "11 déc. 2026, 20 h 40", "11 déc. 2026, 20 h 58", "16 déc. 2026, 12 h 02", "16 déc. 2026, 12 h 07", "16 déc. 2026, 23 h 46", "17 déc. 2026, 10 h 02", "17 déc. 2026, 10 h 10", "17 déc. 2026, 10 h 14", "17 déc. 2026, 10 h 30", "17 déc. 2026, 10 h 34", "17 déc. 2026, 11 h 06", "17 déc. 2026, 13 h 47", "17 déc. 2026, 13 h 50", "17 déc. 2026, 17 h 05", "17 déc. 2026, 17 h 29", "17 déc. 2026, 18 h 58", "17 déc. 2026, 21 h 05", "17 déc. 2026, 21 h 13", "17 déc. 2026, 21 h 14", "18 déc. 2026, 9 h 38", "18 déc. 2026, 23 h 01", "18 déc. 2026, 23 h 14", "21 déc. 2026, 17 h 55"], portee: "depot",
-    versions: { toutes: { etat: "controle", gardes: [["tests/couverture-v3.mjs", "à la clôture"]],
-      aCompleter: { phase: 11, quoi: "contrôle de clôture tiré du cahier des charges (identifiants T- et AC- présents dans les tests, tests cités existants et verts), refus de tout écart sans décision datée de Félix, rapport de contrôle indépendant PHASE-NN-CONTROLE.md exigé, captures d'écran comparées jointes, propagation de chaque décision de Félix testée ; avec un test de sabotage par point" },
-      note: "dû dès la phase 10 : critère 13 de la barre de sortie de docs/phases/PHASE-10-CONFORMITE.md ; l'échéance écrite ici est la phase 11 parce que ce registre lit une phase comme close dès que son rapport existe (docs/rapports/v3/PHASE-10.md existe depuis la clôture annoncée à tort le 10 déc.), défaut à corriger dans le même contrôle de clôture ; s'applique aux phases 10 à 15" } } },
+    versions: { toutes: { etat: "controle", gardes: [["tests/couverture-v3.mjs", "à la clôture"], ["tests/pare-feux.mjs", "clôture de la phase ${n} possible"], ["tests/pare-feux-sabotage.mjs", "écart reporté sans décision de Félix au journal"]],
+      note: "complément de la phase 11 fait et validé avec elle (Félix, 31 déc. 2026, 12 h 11) : contrôle de clôture tiré du cahier des charges (scripts/ecarts.mjs --cloture : identifiants T- et AC- nommés par un contrôle réussi, tests cités existants et verts, écart refusé sans décision datée de Félix, rapport PHASE-NN-CONTROLE.md et captures exigés, décisions de Félix testées partout), lancé par tests/pare-feux.mjs pour chaque phase qui se dit terminée ou validée, et éprouvé par le sabotage ; s'applique aux phases 10 à 15" } } },
   { id: "PF-42", titre: "Chaque consigne a son pare-feu, et les pare-feux s'adaptent à chaque version de l'application (ce registre)",
     sources: ["25 nov. 2026, 6 h 32"], portee: "depot",
     versions: { toutes: { etat: "controle", gardes: [[PF, "situé pour"], [PF, "une règle la fait respecter, ou SANS_REGLE dit pourquoi"], ["tests/pare-feux-sabotage.mjs", "violations arrêtées"]] } } },
@@ -347,8 +347,32 @@ export const RAPPORTS_DEPUIS = 7;
 
 // Sources sans règle propre, avec la raison.
 export const SANS_REGLE = {
+  "2 janv. 2027, 11 h 08": "phase 12 en dix-huit sessions (calendrier) : organisation, rien à faire respecter dans l'application",
+  "2 janv. 2027, 11 h 00": "marques et sorties BATEAU dans la V3 (P12-Q8) : construites en session 10 (src/app/v3/bateau-saisie.jsx, src/bateau/v3/ecriture.js), tenues par tests/bateau-v3.mjs (ECR-1 à ECR-8) et tests/bateau-ecran-v3.mjs (« B4, B5 »)",
+  "2 janv. 2027, 11 h 01": "lieu noir seulement si déjà pris ou ajouté (P12-Q4 n° 20) : construit en session 10 (src/bateau/v3/especes.js, « Espèces à ajouter » de src/app/v3/bateau.jsx), tenu par tests/bateau-ecran-v3.mjs (« P12-Q4 n° 20 »)",
+  "2 janv. 2027, 11 h 02": "vieille sans conseil de remise à l'eau (P12-Q4 n° 21) : état actuel, tenu par tests/bateau-v3.mjs (réglementation de la vieille)",
+  "2 janv. 2027, 11 h 03": "polices de l'appareil gardées (P12-Q3) : état actuel, tenu par tests/bord-v3.mjs (appareil sans Roboto) et tests/perf-v3.mjs",
+  "2 janv. 2027, 11 h 04": "bornes de notation BATEAU gardées pour l'essai (P12-Q6) : état actuel, tenu par tests/bateau-v3.mjs",
+  "2 janv. 2027, 11 h 05": "rappel du BMS gardé (P12-Q5 n° 24) : état actuel, tenu par tests/bateau-v3.mjs (SEC_BMS, force 7 vaut BMS)",
+  "2 janv. 2027, 11 h 06": "Carte BORD laissée telle quelle avant un coup de vent (P11-Q1) : état actuel, tenu par tests/bord-v3.mjs",
+  "2 janv. 2027, 11 h 07": "relais de la vigilance reporté après la phase 12 (P11-Q3) : vigilance non lue jamais au vert, tenu par tests/services-v3.mjs",
+  "2 janv. 2027, 10 h 24": "questions à Félix une à la fois, avec des choix à cliquer (outil de questions), sinon choix nommés en mots : organisation des échanges, rien à faire respecter dans l'application",
+  "2 janv. 2027, 15 h 17": "poids des critères des trois espèces, parts égales (P12-Q7) : à construire en phase 12 avec la décision de 15 h 14 ; les poids seront contrôlés par tests/bateau-v3.mjs",
+  "2 janv. 2027, 15 h 14": "calamar, dorade grise et dorade royale notés par les critères sourcés (P12-Q7) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q7), avec ses tests dans tests/bateau-v3.mjs et tests/bateau-ecran-v3.mjs",
+  "2 janv. 2027, 15 h 06": "liste sourcée des raz par les zones de l'arrêté n° 2011/92 du préfet maritime (session 10) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q5), avec ses tests dans tests/bateau-v3.mjs et tests/bateau-ecran-v3.mjs ; le marquage des marques est déjà tenu (RAZ-1 à RAZ-7, « Raz »)",
+  "2 janv. 2027, 10 h 50": "zones de raz par une liste sourcée et les marques de l'utilisateur (P12-Q5, question 23) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q5) ; la règle SEC_RAZ elle-même est tenue par tests/bateau-v3.mjs (B1 à B16, raz doublé)",
+  "2 janv. 2027, 10 h 51": "saison du saint-pierre gardée inconnue (P12-Q4, question 22) : état actuel, tenu par tests/bateau-v3.mjs (présence inconnue : fourchette entière, Confiance de 30 au plus) et tests/knowledge.mjs (sp-saison-cote, INCONNU)",
+  "2 janv. 2027, 10 h 52": "lecture d'archimer.ifremer.fr et de borea.mnhn.fr autorisée (P12-Q7) : recherche à refaire (docs/halieutique/RECHERCHE-P12-Q7.md) ; aucune note tant que Félix n'a pas décidé, tenu par tests/bateau-v3.mjs (P12-E02)",
   "V3-003": "acceptation ponctuelle de la réserve P1-14 de la phase 1 : rien à faire respecter ensuite",
   "26 déc. 2026, 1 h 25": "jeton de la phase 11 : tenu par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; la session planifiée le cite",
+  "1er janv. 2027, 16 h 08": "questions de la file posées sans attendre la réponse aux précédentes (une par message) : organisation des échanges, rien à faire respecter dans l'application ; appliquée par la continuité (« Questions à Félix »)",
+  "1er janv. 2027, 17 h 29": "calamar, dorade grise et dorade royale sans note (P12-Q7) : tenu par tests/bateau-v3.mjs (P12-E02 : jamais notées tant que leurs critères ne sont pas décidés) ; la recherche Ifremer et sources crédibles est un point du périmètre (docs/phases/PHASE-12-PERIMETRE.md), critères proposés à Félix avant toute note",
+  "1er janv. 2027, 15 h 50": "danger du n° 1 regroupé sur les très petits écrans au-delà de quatre créneaux « non recommandé » (P12-Q9) : construit en session 6 de la phase 12 (src/app/v3/home.jsx, DangerVenir) ; tenu par tests/bord-v3.mjs (P12-B11, P12-Q9 : ligne regroupée, entière, finie 12 px au-dessus de la barre d'onglets ; carte du n° 1 ; 390 px inchangé) ; appareil sans Roboto : police de repli large, dans les deux thèmes)",
+  "31 déc. 2026, 19 h 44": "précision d'une espèce demandée (dorade grise) : tenue par tests/knowledge.mjs (connaissance « dorade-grise », Spondyliosoma cantharus) et tests/bateau-v3.mjs (P12-Q2 : la dorade de Félix est la dorade grise, dans la connaissance et la spécification)",
+  "31 déc. 2026, 18 h 47": "seuils BATEAU restants validés (P12-Q1) : tenus par tests/bateau-v3.mjs (T-BAT-01, T-BAT-02, T-BAT-05, B1 à B16 de sécurité, bornes exactes, sabotage de chaque règle ; AC-P11-02 : verdict publié seulement après cette ligne)",
+  "31 déc. 2026, 18 h 32": "phase 12 en seize sessions (P12-Q0) : organisation, rien à faire respecter dans l'application",
+  "31 déc. 2026, 12 h 45": "jeton de la phase 12 et calendrier de douze sessions : tenus par la règle de démarrage des phases (CLAUDE.md, entrée de session) ; organisation, rien à faire respecter dans l'application",
+  "31 déc. 2026, 12 h 11": "validation de la phase 11 par Félix : état de la phase, contrôlé par le contrôle de clôture (scripts/ecarts.mjs --cloture, tests/pare-feux.mjs) ; la publication (proposition n° 39) reste une décision à part",
   "28 déc. 2026, 21 h 47": "objectif de 4 s pour la Carte et la Météo ouvertes avec la position prise : tenu par tests/perf-v3.mjs (LCP_MAX), 2,5 s sans position",
   "28 déc. 2026, 21 h 28": "objectifs de vitesse gardés avec la position prise à l'ouverture : tenus par tests/perf-v3.mjs (T-PERF-01 à T-PERF-05, seuils inchangés)",
   "28 déc. 2026, 18 h 34": "calendrier de la phase 11 (quatre sessions dans la nuit du 28 au 29 déc.) : organisation, rien à faire respecter dans l'application",

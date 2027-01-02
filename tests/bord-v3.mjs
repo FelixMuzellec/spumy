@@ -33,7 +33,11 @@ let pass = 0, fail = 0;
 const t = (nom, ok, detail = "") => { noter(nom, ok); if (ok) pass++; else { fail++; console.log(`✗ ${nom}${detail ? ` — ${detail}` : ""}`); } };
 
 /** Réponses simulées : temps calme et complet ; IGN : isochrone large, itinéraire de 20 min, géocodage de Brest. */
-const H0 = Math.floor(MAINTENANT / 3.6e6) * 3600 - 24 * 3600, heures = Array.from({ length: 96 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
+// Début comme Open-Meteo (`past_days=1`) : minuit UTC de la veille, quelle que soit l'heure du passage ; fin inchangée (72 h après l'heure du passage).
+// Avant : 24 h seulement avant l'heure du passage ; le soir (CI « aujourdhui », 21 h 40), la fenêtre de la fiche tombait dans les 3 premières
+// heures de la série et la tendance de la pression (écart sur 3 h) manquait : SPOT-09 rouge selon l'heure (CI du 2 janv. 2027, d7bf5c3).
+const H0 = Math.floor(MAINTENANT / 864e5) * 86400 - 86400, FIN = Math.floor(MAINTENANT / 3.6e6) * 3600 + 72 * 3600;
+const heures = Array.from({ length: (FIN - H0) / 3600 }, (_, i) => H0 + i * 3600), plat = (v) => heures.map(() => v);
 /** Prévision d'essai : vent fort aux heures que `tempete` désigne ; AROME absent au-delà de `arome` heures (ECMWF prend le relais). */
 const previsionDe = (o) => (lat, lon) => { const r = prevision(lat, lon), h = r.hourly, v = (k, fort) => { h[k] = h[k].map((x, i) => (o.tempete?.(heures[i] * 1000) ? fort : x)); };
   for (const m of ["meteofrance_seamless", "ecmwf_ifs025"]) { v(`wind_speed_10m_${m}`, 16); v(`wind_gusts_10m_${m}`, 24); }
@@ -101,6 +105,20 @@ async function ouvrir(vue, o = {}) {
   return { ctx, page, tiers, erreurs, tuiles, geo, inverses, compte };
 }
 const texte = (page) => page.evaluate(() => document.body.innerText);
+/**
+ * Sonde d'un écran resté « en calcul » (AC-P13-04, instable en CI les 1er janv. 2027 à d915a3b et 597dd28, jamais reproduit sur la machine de
+ * travail, même processeur ralenti six fois) : dit si les minuteurs de la page tournent encore (horloge simulée arrêtée, ou application en boucle),
+ * combien de changements l'écran subit en 1,5 s réelle, l'heure de la page et les dernières ressources lues. Appelée seulement après un échec (jamais
+ * avant un contrôle vert) ; ses 1,5 s d'attente peuvent laisser finir un chargement avant le contrôle suivant (revue R1) ; une page plantée rend l'erreur, la suite continue.
+ */
+const sonde = async (page) => {
+  const d0 = await page.evaluate(() => { const w = /** @type {any} */ (window); w.__sonde = { minuteur: false, changements: 0 }; setTimeout(() => { w.__sonde.minuteur = true; }, 10);
+    w.__sondeObs?.disconnect(); w.__sondeObs = new MutationObserver((l) => { w.__sonde.changements += l.length; }); w.__sondeObs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); return Date.now(); });
+  await page.waitForTimeout(1500);
+  return page.evaluate((d) => { const w = /** @type {any} */ (window); w.__sondeObs.disconnect(); const r = performance.getEntriesByType("resource");
+    return { ...w.__sonde, heurePage: new Date(Date.now()).toISOString(), avanceMs: Date.now() - d, enLigne: navigator.onLine, occupes: [...document.querySelectorAll("[aria-busy=true]")].map((e) => e.className).slice(0, 4),
+      cartes: document.querySelectorAll("article.rc").length, attente: document.documentElement.getAttribute("data-attente"), miseAJour: !!document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), ressources: r.length, dernieres: r.slice(-3).map((x) => x.name.replace(/^.*\//, "").slice(0, 40)) }; }, d0);
+};
 /** Touche les groupes l'un après l'autre (zoom, puis liste au zoom maximal) jusqu'à voir la pastille du spot ; rend le nombre de touchers. */
 const atteindre = async (page, id) => {
   for (let k = 0; k < 10; k++) {
@@ -122,7 +140,13 @@ const sansDefilementHorizontal = (page) => page.evaluate(() => document.document
   const tx = await texte(page);
   t("T-AFF-11 : sans position, la position est demandée et aucun spot n° 1 n'est montré", /Choisir une position/.test(tx) && !(await page.$("article.rc")));
   t("AC-UX-06 : un seul slogan, en tête de Home, balisé en anglais", (tx.match(/Read the sea\./g) || []).length === 1 && await page.$eval(".slogan6", (e) => e.getAttribute("lang")) === "en");
-  t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU actuel, intact", await page.$eval('a.modecard6[href="../index.html"]', (e) => /Offshore/.test(e.textContent)));
+  t("T-NAV-02 : bascule Shore / Offshore présente ; Offshore mène au mode BATEAU V3 (verdict publié, P12-N01)", await page.$eval('a.modecard6[href="#bateau"]', (e) => /Offshore/.test(e.textContent) && /En bateau · Toutes espèces/.test(e.textContent))); // libellé du prototype validé (MODES, src/prototype-v3/home.jsx)
+  t("P12-L01 : Home BORD : Shore choisi avec le logo INSHORE, Offshore avec le logo OFFSHORE ; marque BRAND en tête (matrice des usages, BRAND-MANIFEST § 6)", JSON.stringify(await page.$$eval(".modes6 a.modecard6", (l) => l.map((a) => [a.querySelector("b")?.textContent, a.getAttribute("aria-current"), a.querySelector("img")?.getAttribute("src")?.replace(/^.*\//, "")])))
+    === JSON.stringify([["Shore", "page", "inshore-256.webp"], ["Offshore", null, "offshore-256.webp"]]) && !!(await page.$('.hbrand6 img[src$="spumy-symbole-256.webp"]')));
+  // Revue R4 : tailles rendues (pas seulement les attributs) : logos de mode des cartes à 36 px au moins (maquettes de Félix, V3-028 ; matrice mise à jour),
+  // médaillon BRAND à 40 px au moins (BRAND-MANIFEST § 6) ; chaque fichier au moins deux fois plus grand que son rendu.
+  const rendus = await page.evaluate(() => [...document.querySelectorAll(".modes6 .modecard6 img, .hbrand6 img")].map((i) => ({ f: (i.currentSrc || i.src).replace(/^.*\//, ""), l: Math.round(i.getBoundingClientRect().width), n: Math.max(i.srcset ? 0 : i.naturalWidth, ...(i.srcset.match(/ (\d+)w/g) ?? []).map((x) => Number(x.trim().slice(0, -1)))) }))); // n : plus grand fichier proposé (srcset), sinon largeur du fichier
+  t("P12-L01 (revue R4) : logos rendus : modes à 36 px au moins, BRAND à 40 px au moins, fichiers au moins deux fois plus grands", rendus.length === 3 && rendus.every((r) => r.l >= (/^spumy/.test(r.f) ? 40 : 36) && r.n >= 2 * r.l), JSON.stringify(rendus));
   t("aucune requête vers un tiers, aucune erreur", tiers.length === 0 && erreurs.length === 0, [...tiers, ...erreurs].join(" | "));
   await ctx.close();
 }
@@ -624,13 +648,18 @@ async function geolocaliser(page) {
   t("AC-P13-01, AC-P13-04, T-OFF-01 : hors ligne, « Hors ligne : données de HH:MM » visible sur chaque écran (fiche, Home, Carte, Météo, Journal, Profil)", Object.values(ecrans).every(Boolean), JSON.stringify(ecrans));
   await page.evaluate(() => { location.hash = "home"; });
   await page.clock.fastForward("13:00:00");
-  await page.waitForTimeout(400);
+  // P12-B11 (contrôle instable du 31 déc. 2026) : la journée d'après les 13 h est attendue sur Home avant d'ouvrir la fiche. Sans cela, « aucun spot
+  // vérifié proposé » pouvait être vrai d'une Home encore vide (rien de montré), et la fiche était ouverte pendant le calcul de Home. Home doit
+  // montrer ses cartes, toutes « à vérifier » (preuve plus forte qu'avant : des spots proposés, aucun vérifié).
+  const homePrete = await page.waitForFunction(() => document.querySelectorAll("article.rc").length > 0 && !document.querySelector("[aria-busy=true]") && !document.querySelector("[data-pret]")?.hasAttribute("data-mise-a-jour"), null, { timeout: 30000 }).then(() => true, () => false);
   const tx = await texte(page);
-  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », aucun spot vérifié proposé", /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc:not(.nv)")).length === 0, tx.match(/Hors ligne[^\n]*/)?.[0]);
+  t("AC-P13-04, PT9-01 : hors ligne depuis plus de 12 h : sécurité « à vérifier », des spots proposés, aucun vérifié", homePrete && /plus de 12 h : sécurité « à vérifier »/.test(tx) && (await page.$$("article.rc")).length > 0 && (await page.$$("article.rc:not(.nv)")).length === 0, `${homePrete ? "" : `Home sans cartes après 30 s (${JSON.stringify(await sonde(page).catch((e) => ({ erreur: String(e) })))}) ; `}${tx.match(/Hors ligne[^\n]*/)?.[0]}`);
+  // Ce que l'écran attend, écrit sur la page pour la sonde (session 6 de la phase 12) : vide quand la journée est là.
+  if (homePrete) t("AC-P13-04 : journée affichée, l'écran n'attend plus rien (attente écrite sur la page, lue par la sonde)", (await page.evaluate(() => document.documentElement.getAttribute("data-attente"))) === "");
   await page.evaluate((h) => { location.hash = h; }, href.replace(/^.*#/, ""));
-  const pourquoi = await page.waitForSelector("text=Pourquoi ?", { timeout: 30000 }).then(() => true, () => false);
+  const pourquoi = await page.waitForFunction(() => !!document.querySelector(".fiche-v3:not([aria-busy])") && /Pourquoi \?/.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: 30000 }).then(() => true, () => false);
   // Sans « Pourquoi ? » : l'état de la page est écrit, et le contrôle échoue au lieu d'arrêter la suite (CI du 30 déc. 2026, arrêt intermittent).
-  if (!pourquoi) { const etat = await page.evaluate(() => ({ adresse: location.hash, ecran: document.documentElement.dataset.ecran ?? null, fiche: !!document.querySelector(".fiche-v3"), occupee: document.querySelector(".fiche-v3")?.getAttribute("aria-busy") ?? null, texte: (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").slice(0, 400) })); t("AC-P13-04 : hors ligne depuis plus de 12 h, la fiche ouverte montre « Pourquoi ? »", false, JSON.stringify(etat)); }
+  if (!pourquoi) { const etat = await page.evaluate(() => ({ adresse: location.hash, ecran: document.documentElement.dataset.ecran ?? null, fiche: !!document.querySelector(".fiche-v3"), occupee: document.querySelector(".fiche-v3")?.getAttribute("aria-busy") ?? null, texte: (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").slice(0, 400) })); t("AC-P13-04 : hors ligne depuis plus de 12 h, la fiche ouverte montre « Pourquoi ? »", false, JSON.stringify({ ...etat, sonde: await sonde(page).catch((e) => ({ erreur: String(e) })) })); }
   else await page.click("text=Pourquoi ?");
   if (pourquoi) t("AC-P13-04, T-MOT-17 : après 12 h sans réseau, la fiche dit « prévision trop ancienne » (à vérifier)", /prévision trop ancienne \(1[3-4] h\)/i.test(await texte(page)), (await texte(page)).match(/Sécurité[^\n]*/)?.[0]);
   await ctx.setOffline(false);
@@ -706,7 +735,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
     // T-AFF-09, AC-UX-10 : à chaque zoom de 9 à 13, chaque spot est atteint par sa pastille (sous le doigt) ou en un toucher
     // de plus (groupe déplié) ; le toucher ouvre la bulle de ce spot, d'aucun autre.
     const tous = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring")].flatMap((e) => e.dataset.spot ? [e.dataset.spot] : e.dataset.groupe.split("+")));
-    let zOk = 0, zTot = 0, parGroupe = 0; const manque = [];
+    let zOk = 0, zTot = 0, parGroupe = 0, reessais = 0; const manque = [];
     for (const z of [9, 10, 11, 12, 13]) {
       for (let k = 0; k < 8 && Number(await page.getAttribute(".map6", "data-zoom")) !== z; k++) {
         await page.click(Number(await page.getAttribute(".map6", "data-zoom")) < z ? '[aria-label="Zoomer"]' : '[aria-label="Dézoomer"]', { force: true });
@@ -734,13 +763,24 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         if (!p || p.cache) { manque.push(`${id}@${z} caché`); continue; }
         if (r.groupe) { parGroupe++; continue; } // groupe sous le doigt : son ouverture est éprouvée plus bas, depuis le cadrage de départ
         await page.mouse.click(p.x, p.y);
-        const titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
-        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre}`);
+        let titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 2000 }).then((e) => e.textContent()).catch(() => null);
+        // Machine chargée (registre 10 de la session 8, 2 janv. 2027 : « aberildut@9 → null », vert en CI et au passage seul) : la carte finissait
+        // de se poser après le zoom et le toucher tombait pendant son rendu. Aucune bulle : le même spot est touché une seconde fois, au centre
+        // relu de sa pastille ; la bulle doit alors être la sienne, d'aucun autre. Une bulle d'un autre spot reste un échec, sans second essai.
+        // Session 10 (2 janv. 2027) : un spot déjà choisi par le premier toucher n'est plus touché une seconde fois (ce second toucher le
+        // déchoisissait : « aucune bulle, choisi aucun » des registres 9 et 10 ne distinguait pas un toucher perdu d'une bulle lente, INFÉRÉ) ;
+        // sa bulle est attendue. Le détail dit l'état relu avant le second essai.
+        let avantReessai = "";
+        if (titre === null) { await page.waitForTimeout(400);
+          const q = await page.evaluate((id) => { const e = document.querySelector(`.mk6 .ring[data-spot="${CSS.escape(id)}"]`); if (!e) return null; const b = e.getBoundingClientRect(); return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, choisi: e.getAttribute("aria-pressed") === "true", zoom: document.querySelector(".map6")?.getAttribute("data-zoom") }; }, id);
+          avantReessai = q ? `relu : ${q.choisi ? "choisi" : "non choisi"}, zoom ${q.zoom}, centre ${Math.round(q.x)},${Math.round(q.y)}` : "relu : pastille non dessinée";
+          if (q) { if (!q.choisi) await page.mouse.click(q.x, q.y); titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 5000 }).then((e) => e.textContent()).catch(() => null); if (titre === NOMS[id]) reessais++; } }
+        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre} (${await page.evaluate(() => { const b = document.querySelector(".pop6"); return b ? `${b.className} : ${b.textContent?.slice(0, 60)}` : `aucune bulle, choisi ${document.querySelector(".mk6 .ring[aria-pressed='true'], .mk6 .ring.sel")?.getAttribute("data-spot") ?? "aucun"}`; })}${avantReessai ? ` ; ${avantReessai}` : ""})`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(30);
       }
     }
-    t("T-AFF-09, AC-UX-10 : chaque spot visible sous le doigt, seul ou par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk + parGroupe === zTot, `${zOk}+${parGroupe}/${zTot} ${manque.slice(0, 6).join(" ; ")}`);
+    t("T-AFF-09, AC-UX-10 : chaque spot visible sous le doigt, seul ou par son groupe, aux zooms 9 à 13 ; le toucher ouvre ce spot", zTot > 0 && zOk + parGroupe === zTot, `${zOk}+${parGroupe}/${zTot} (second toucher : ${reessais}) ${manque.slice(0, 6).join(" ; ")}`);
     // Groupes (C-22 ; Félix, 17 déc. 2026, 10 h 02) : depuis le cadrage de départ, chaque spot groupé est atteint en touchant son groupe : la carte zoome et le détache.
     const vue0 = async () => { await page.keyboard.press("Escape"); await page.click('[aria-label="Vue d\'ensemble"]', { force: true }); await page.waitForTimeout(500); };
     await vue0(); const z0 = Number(await page.getAttribute(".map6", "data-zoom")), G = await page.evaluate(() => [...document.querySelectorAll(".mk6 .ring.cluster")].map((e) => e.dataset.groupe.split("+"))), touchers = [], rates = [];
@@ -1172,6 +1212,28 @@ for (const [nom, vue, scheme] of /** @type {any} */ ([["390 × 844", { width: 39
   const defaut = imgs.filter((i) => i.nat < Math.min(i.need, i.max) * 0.98 || i.tailles < 2);
   t("T-PERF-07 : définition servie ≥ 2 fois la largeur affichée (ou le plus grand fichier) ; plusieurs tailles proposées", imgs.length > 0 && defaut.length === 0, JSON.stringify(defaut.slice(0, 3)));
   await ctx.close();
+  // Ordinateur (P12-P02, 1er janv. 2027) : haut de Home et photo de la fiche à 1 248 px de large ; « le plus grand fichier » ne couvre pas
+  // une photo en hauteur (893 px de large) agrandie dans ce cadre : le fichier servi doit atteindre la largeur affichée, jusqu'à 1 600 px.
+  for (const [nom, adresse] of [["Home", ""], ["fiche", "#spot=goury"]]) {
+    const c2 = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, permissions: ["geolocation"], geolocation: { latitude: 48.3904, longitude: -4.4861, accuracy: 25 } });
+    await c2.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; });
+    await c2.route("**/*", async (route) => { const u = route.request().url(); if (u.startsWith(ORIGINE)) return route.continue();
+      if (u.startsWith("https://api.open-meteo.com/")) return route.fulfill({ json: multi(u, prevision) });
+      if (u.startsWith("https://marine-api.open-meteo.com/")) return route.fulfill({ json: multi(u, marine) });
+      if (u.startsWith("https://data.geopf.fr/navigation/isochrone")) { const [lon, lat] = new URL(u).searchParams.get("point").split(",").map(Number); return route.fulfill({ json: { point: `${lon},${lat}`, geometry: carre(lat, lon, 0.5) } }); }
+      if (u.startsWith("https://data.geopf.fr/navigation/itineraire")) return route.fulfill({ json: { duration: 20, distance: 15 } });
+      return route.abort(); });
+    await figer(c2, MAINTENANT);
+    const p2 = await c2.newPage(); await p2.goto(BASE + adresse); if (!adresse) { await geolocaliser(p2); await p2.waitForSelector("article.rc", { timeout: 20000 }); }
+    const sel = adresse ? ".photo-fiche img" : "picture img"; await p2.waitForSelector(sel, { timeout: 20000 }); await p2.$eval(sel, (i) => i.scrollIntoView()); await p2.waitForFunction((s) => [...document.querySelectorAll(s)].every((i) => i.complete && i.naturalWidth), sel, { timeout: 20000 });
+    const larges = await p2.$$eval(sel, (l) => l.filter((i) => i.getBoundingClientRect().width > 900).map((i) => {
+      const b = i.getBoundingClientRect(), web = i.getAttribute("srcset") ?? "", src = i.parentElement?.querySelector("source[type='image/avif']")?.getAttribute("srcset") ?? "", cur = i.currentSrc.split("/").pop();
+      const w = Number(`${src}, ${web}`.split(",").map((x) => x.trim().split(" ")).find(([u]) => u && u.split("/").pop() === cur)?.[1]?.slice(0, -1) ?? i.naturalWidth);
+      return { cur, w, affiche: Math.round(b.width) }; }));
+    const flous = larges.filter((x) => x.w < Math.min(x.affiche, 1600) * 0.98);
+    t(`T-PERF-07, P12-P02 : ${nom} sur ordinateur, photo du cadre large servie à sa largeur affichée (jusqu'à 1 600 px), jamais agrandie`, larges.length > 0 && flous.length === 0, JSON.stringify(flous.length ? flous : larges));
+    await c2.close();
+  }
 }
 
 // 4. Accessibilité (axe-core), deux thèmes, Home avec la journée réelle.
@@ -1476,11 +1538,22 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   await page.click('[aria-label="Zoomer"]'); await page.waitForTimeout(700); const z = await page.getAttribute(".map6", "data-zoom"), tuilesV = await page.getAttribute(".map6", "data-tuiles");
   const cles = () => page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("bar:")).sort().map((k) => [k, localStorage.getItem(k)])))), c0 = await cles();
   const vu = await page.evaluate(() => /Épave/.test(document.body.innerText));
-  await page.click('a[href="../index.html"]'); await page.waitForLoadState("domcontentloaded"); const la = new URL(page.url()).pathname;
-  await page.goto(`${BASE}#carte`); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
-  t("T-NAV-02 : aller en Offshore puis revenir : position, jour et cadrage gardés", la === "/index.html" && /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV, `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
+  // P12-N01 : Offshore mène au BATEAU V3, dans la même page ; Shore y ramène : position, jour et cadrage gardés, sans recharger.
+  await page.click('.hdr6 a[lang="en"]:has-text("Offshore")'); await page.waitForSelector(".home-bateau-v3, :text('Avec quel bateau ?')", { timeout: 10000 }).catch(() => null);
+  const bat = await page.evaluate(() => ({ adresse: location.hash, courant: document.querySelector('.modes6 a[aria-current="page"] b')?.textContent ?? null, garde: localStorage.getItem("spumy:v3:mode-app"), v2: document.querySelector('a.lien-v2-b6')?.getAttribute("href") ?? null }));
+  t("P12-N01, T-NAV-02 : Offshore ouvre le BATEAU V3 (marqué « page en cours »), mode gardé sur l'appareil", bat.adresse === "#bateau" && bat.courant === "Offshore" && bat.garde === "bateau", JSON.stringify(bat));
+  await page.click('.modes6 a.modecard6:has-text("Shore")'); await page.waitForSelector("article.rc", { timeout: 20000 }); await aller(page, "carte", 1200); await page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await page.waitForTimeout(900);
+  t("T-NAV-02, P12-N01 : aller en Offshore puis revenir : position, jour et cadrage gardés, mode BORD gardé", /Brest/.test(await page.textContent(".place6-f")) && /demain/.test(await page.textContent(".jour6")) && await page.getAttribute(".map6", "data-zoom") === z && await page.getAttribute(".map6", "data-tuiles") === tuilesV && await page.evaluate(() => localStorage.getItem("spumy:v3:mode-app")) === "bord", `${z} ${await page.getAttribute(".map6", "data-zoom")}`);
   t("T-NAV-02 : le mode Shore n'affiche ni ne change aucune donnée du mode Offshore", !vu && (await cles()).includes("Épave") && JSON.parse(await cles())["bar:reglages"] === JSON.parse(c0)["bar:reglages"]);
   await page.reload(); await page.waitForSelector(".place6-f"); t("PRV-01, T-NAV-02 : la position gardée pour l'aller-retour est oubliée ensuite (la position du téléphone est reprise par la règle d'ouverture, P11-POS, jamais lue du stockage)", await page.evaluate(() => JSON.parse(sessionStorage.getItem("spumy:v3:visite") ?? "{}").position ?? null) === null);
+  // Bascule persistante (P12-N01) : une ouverture sans adresse revient au dernier mode ouvert ; une adresse donnée l'emporte.
+  await page.goto(`${BASE}#bateau`); await page.waitForTimeout(600); await page.goto(BASE); await page.waitForTimeout(900); const p1 = await page.evaluate(() => location.hash || document.documentElement.dataset.ecran || "");
+  const p1b = !!(await page.$(".home-bateau-v3")) || /Avec quel bateau \?/.test(await texte(page));
+  await page.goto(`${BASE}#carte`); await page.waitForTimeout(600); await page.goto(BASE); await page.waitForSelector(".place6-f", { timeout: 10000 }).catch(() => null); const p2 = !!(await page.$(".modes6"));
+  // Revue R3 : mode BATEAU gardé, puis adresse donnée (fiche partagée, spot choisi sur la carte, ancienne adresse de guide) : l'adresse l'emporte.
+  const gagnent = [];
+  for (const h of ["#spot=armorique", "#carte=armorique", "#guide=brest&ancre=spots"]) { await page.goto(`${BASE}#bateau`); await page.waitForTimeout(500); await page.goto(`${BASE}${h}`); await page.waitForTimeout(700); gagnent.push([h, !(await page.$(".home-bateau-v3")) && !/Avec quel bateau \?/.test(await texte(page))]); }
+  t("P12-N01 : ouverture sans adresse : le dernier mode ouvert (BATEAU, puis BORD) ; jamais forcé sur une adresse donnée (fiche, carte, guide)", p1b && p2 && gagnent.every(([, ok]) => ok), JSON.stringify({ p1, p1b, p2, gagnent }));
   await ctx.close();
   const b = await ouvrir({ width: 1280, height: 800 }, { geo: true, hash: "#carte" }); await geolocaliser(b.page); await b.page.waitForSelector(".carte-v3 .ring", { timeout: 20000 }); await b.page.waitForTimeout(900);
   const lu = () => b.page.evaluate(() => ({ n: Number(document.querySelector(".chip6 b").textContent), p: Number(/^(\d+) spots à 1 h/.exec(document.querySelector(".carte-pied").textContent)?.[1]) })), depart = await lu(); await b.page.click('[aria-label="Dézoomer"]'); await b.page.waitForTimeout(700); const apres = await lu();
@@ -1532,6 +1605,11 @@ for (const [scheme, btn, encre, encreBtn] of [["light", "rgb(23, 43, 58)", "rgb(
   }
   for (const [nom, vue, verifie, scheme] of /** @type {any} */ ([["390 × 844, spots vérifiés", { width: 390, height: 844 }, true, "light"], ["320 × 568, aucun vérifié, foncé", PETIT, false, "dark"]])) {
     const { ctx, page } = await ouvrir(vue, { geo: true, scheme, ...(verifie ? { fiches: toutes } : {}) }); await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 });
+    // P12-J01 (revue R6) : pastille d'une Favorabilité chiffrée rendue au fond de son palier (--tier-N), nommée ; cas « nombre » vu à l'écran.
+    const pas = await page.evaluate(() => { const sonde = (v) => { const e = document.createElement("span"); e.style.background = v; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
+      return { tiers: [0, 1, 2, 3, 4, 5].map((k) => sonde(`var(--tier-${k})`)), l: [...document.querySelectorAll("article.rc .disc")].map((d) => ({ t: d.textContent ?? "", fond: getComputedStyle(d).backgroundColor, aria: d.getAttribute("aria-label") ?? "" })) }; });
+    const num = pas.l.filter((x) => /^\d+$/.test(x.t)), { favorabilite } = await import("../src/app/presentation/index.js");
+    if (verifie) t(`P12-J01, MAP-02 ${nom} : pastilles chiffrées de Home au fond de leur palier, Favorabilité nommée`, num.length > 0 && num.every((x) => x.fond === pas.tiers[favorabilite({ niveau: "nombre", valeur: Number(x.t) }).palier.id] && /^Favorabilité : /.test(x.aria)), JSON.stringify(pas.l.slice(0, 4)));
     await page.click(".days6 >> text=7 jours"); await page.waitForSelector(".semaine-v3 .jour-v3 a", { timeout: 20000 }); await page.waitForTimeout(300);
     const s = await page.evaluate(() => ({ un: document.querySelector(".un6 .badge")?.textContent ?? "", jours: [...document.querySelectorAll(".jour-v3")].filter((e) => e.querySelector("a")).map((e) => e.querySelector(".badge")?.textContent ?? ""), noms: [...document.querySelectorAll(".jour-t > b")].map((e) => [e.textContent, getComputedStyle(e).textTransform]), large: document.documentElement.scrollWidth <= innerWidth }));
     const bon = verifie ? /^(Prudence|Aucune alerte connue)/ : /^À vérifier/;
@@ -1683,9 +1761,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
   const { ctx, page } = await ouvrir({ width: 320, height: 568 }, { geo: true, scheme, hash: "#carte" }); await geolocaliser(page); await page.waitForSelector(".mk6 .ring", { timeout: 20000 }); await page.waitForTimeout(600);
   // Au cadrage automatique d'un 320 px, tous les spots peuvent être groupés (date du jour en CI, 29 déc. 2026 : deux groupes de 21 et 19, aucune
   // pastille seule ; contrôle de la phase 11) : on zoome alors sur un groupe jusqu'à une pastille seule, sans dépendre de la date du passage.
-  if (!await page.$(".mk6 .ring[data-spot]")) for (const g of await page.$$eval(".mk6 .ring.cluster", (l) => l.map((e) => e.dataset.groupe.split("+")[0]))) {
-    if (await atteindre(page, g) >= 0 && !await page.$(".liste-v3") && await page.$(".mk6 .ring[data-spot]")) break;
-    await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  // Le premier spot d'un groupe peut n'apparaître que dans la liste du zoom maximal (date du jour en CI, 1er janv. 2027 : groupes de 33 et 3, puis
+  // encore groupés au zoom 9) : chaque spot de chaque groupe est essayé, jusqu'à une pastille seule sur la carte, liste fermée.
+  const membres = [...new Set(await page.$$eval(".mk6 .ring.cluster", (l) => l.flatMap((e) => e.dataset.groupe.split("+"))))];
+  for (const g of membres.slice(0, 60)) {
+    if (await page.$(".mk6 .ring[data-spot]") && !await page.$(".liste-v3")) break;
+    await atteindre(page, g);
+    if (await page.$(".liste-v3")) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   }
   await page.waitForSelector(".mk6 .ring[data-spot]", { timeout: 20000 }); await page.waitForTimeout(600);
   const ids = await page.$$eval(".mk6 .ring[data-spot]", (l) => l.map((e) => e.dataset.spot).slice(0, 6)), coupes = [];
@@ -1722,8 +1804,10 @@ for (const [scheme, vue] of /** @type {[string, { width: number, height: number 
 // 320 px et la Météo (même pied) le rendent visible sur toute machine. La mention va en tête de la carte, sous les filtres, la source reste entière.
 // Relecture séparée : sur la carte, la mention laisse passer le toucher vers les pastilles (pointer-events) ; en plein soleil (thème clair imposé), 16 px au moins (AC-UX-11).
 for (const [scheme, ecran, largeur, grand, soleil = false] of /** @type {[string, string, number, boolean, boolean?][]} */ ([["light", "home", 390, false], ["dark", "home", 390, false], ["light", "carte", 390, false], ["dark", "carte", 390, false],
-  ["light", "carte", 320, true], ["dark", "carte", 320, true], ["light", "meteo", 320, true], ["dark", "meteo", 320, true], ["light", "home", 390, false, true], ["light", "carte", 390, false, true]])) {
-  const { ctx, page } = await ouvrir({ width: largeur, height: largeur === 320 ? 568 : 844 }, { geo: true, scheme, hash: `#${ecran}`, grand });
+  ["light", "carte", 320, true], ["dark", "carte", 320, true], ["light", "meteo", 320, true], ["dark", "meteo", 320, true], ["light", "home", 390, false, true], ["light", "carte", 390, false, true],
+  // P12-B11 (risque résiduel de la phase 11, « Mise à jour… » en paysage, texte doublé) : paysage 844 × 390, Carte et Météo, deux thèmes.
+  ["light", "carte", 844, true], ["dark", "carte", 844, true], ["light", "meteo", 844, true], ["dark", "meteo", 844, true]])) {
+  const { ctx, page } = await ouvrir({ width: largeur, height: largeur === 320 ? 568 : largeur === 844 ? 390 : 844 }, { geo: true, scheme, hash: `#${ecran}`, grand });
   if (soleil) { await page.evaluate(() => localStorage.setItem("spumy:v3:soleil", "1")); await page.reload(); await page.waitForFunction(() => document.documentElement.hasAttribute("data-soleil")); }
   await geolocaliser(page);
   const sel = ecran === "home" ? "article.rc" : ".mk6 .ring"; await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(2500);
@@ -1869,6 +1953,63 @@ for (const [nom, vue] of /** @type {any} */ ([["390 × 844", { width: 390, heigh
     f.length > 0 && JSON.stringify(heures(h.hero)) === JSON.stringify(heures(f)) && h.hero.every((x) => /non recommandé/i.test(x) && /force \d/i.test(x)) && h.vu && (h.carte === null || JSON.stringify(heures(h.carte)) === JSON.stringify(heures(f))), JSON.stringify({ ...h, f }));
   if (CAP && nom === "390 × 844") { await aller(page, "home", 700); await page.screenshot({ path: path.join(CAP, `home-coup-de-vent-${scheme === "light" ? "clair" : "sombre"}-390.png`) }); }
   t(`Home, coup de vent ${nom}, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+}
+
+// P12-B11, point 3 (risque résiduel de la phase 11, CT-59) : journée très chargée, plus de cinq créneaux « non recommandé » à venir pour le n° 1, qui
+// n'est pas « non recommandé » tout entier : à 320 × 568, sa ligne du danger reste entière au premier écran, au-dessus de la barre d'onglets, avec les
+// mêmes heures que sa fiche, regroupées au-delà de quatre créneaux (P12-Q9 tranchée le 1er janv. 2027). Journée d'essai fixée (23 déc. 2026, prévision simulée propre à cet essai, jamais le jour du passage) : un poste proche de
+// Brest à sept créneaux, dont le premier, venu de la veille, court encore à minuit ; ce poste seul vérifié (donc n° 1) ; heure : 5 min dans ce premier
+// créneau, calme ; coup de vent sur les six suivants.
+{
+  const { creneauxDuJour } = await import("../src/bord/v3/creneaux.js"), { lireFiche } = await import("../src/bord/v3/index.js"), reg = JSON.parse(fs.readFileSync(path.join(root, "bord-v3/ports.json"), "utf8"));
+  const J = "2026-12-23", minuit = parisVersMs(J, 0), HJ = Array.from({ length: 96 }, (_, k) => minuit / 1000 - 24 * 3600 + k * 3600);
+  const proche = (f) => Math.abs(f.coordinates.lat - 48.3904) < 0.4 && Math.abs(f.coordinates.lon + 4.4861) < 0.4;
+  const essai = FICHES.filter(proche).map((f) => ({ id: f.id, l: [...creneauxDuJour(lireFiche(completer(() => true)([f])[0]), J, reg).creneaux].sort((a, b) => a.debutMs - b.debutMs) }))
+    .find(({ l }) => l.length >= 7 && l[0].debutMs < minuit && l[0].finMs > minuit + 15 * 6e4);
+  { const css = fs.readFileSync(path.join(root, "src/app/v3/app.css"), "utf8"), regles = css.split("\n").filter((l) => /:has\(\.dv-groupe\)\s*\{[^}]*padding-top/.test(l));
+    t("P12-Q9, T-ACC-03 : le resserrement de la ligne regroupée ne touche jamais le texte agrandi (marge de 72 px gardée sous l'en-tête agrandi)", regles.length > 0 && regles.every((l) => /:root:not\(\[data-grand-texte\]\)/.test(l)), regles.join(" | ")); }
+  t("P12-B11 : journée d'essai trouvée (23 déc. 2026 : poste proche à sept créneaux, le premier courant à minuit)", !!essai, String(essai?.id));
+  if (essai) for (const scheme of /** @type {const} */ (["light", "dark"])) {
+    const nomT = scheme === "light" ? "clair" : "foncé", premier = essai.l[0], apres = essai.l.slice(1);
+    const fort = (ms) => ms > premier.finMs && apres.some((c) => ms >= c.debutMs - 36e5 && ms <= c.finMs + 36e5);
+    const { ctx, page, erreurs } = await ouvrir(PETIT, { geo: true, scheme, fiches: completer((f) => f.id === essai.id), heure: minuit + 5 * 6e4 });
+    // Prévision de la journée d'essai (les réponses simulées communes suivent l'heure du passage) : mêmes valeurs, heures du 22 au 25 déc. 2026.
+    const caler = (r, vent) => { const h = { ...r.hourly, time: HJ }; if (vent) for (const m of ["meteofrance_seamless", "ecmwf_ifs025"]) { h[`wind_speed_10m_${m}`] = HJ.map((x, k) => (fort(x * 1000) ? 16 : r.hourly[`wind_speed_10m_${m}`][k])); h[`wind_gusts_10m_${m}`] = HJ.map((x, k) => (fort(x * 1000) ? 24 : r.hourly[`wind_gusts_10m_${m}`][k])); } return { ...r, hourly: h }; };
+    await ctx.route("https://api.open-meteo.com/**", (r) => r.fulfill({ json: multi(r.request().url(), (la, lo) => caler(prevision(la, lo), true)) }));
+    await ctx.route("https://marine-api.open-meteo.com/**", (r) => r.fulfill({ json: multi(r.request().url(), (la, lo) => caler(marine(la, lo), false)) }));
+    await page.reload();
+    await geolocaliser(page); await page.waitForSelector("article.rc", { timeout: 20000 }); await page.waitForTimeout(800);
+    const h = await page.evaluate(() => { const un = document.querySelector(".heroc6 .un6"), dv = document.querySelector(".heroc6 .danger-venir"), r = dv?.getBoundingClientRect(), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight - 60;
+      return { id: decodeURIComponent((un?.getAttribute("href") ?? "").replace("#spot=", "")), texte: dv?.textContent ?? "", haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), large: document.documentElement.scrollWidth <= innerWidth + 1,
+        entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1 && getComputedStyle(dv).overflow !== "hidden", carte: document.querySelector("article.rc .danger-venir")?.textContent ?? "" };
+    });
+    if (CAP) await page.screenshot({ path: path.join(CAP, `home-journee-chargee-${scheme === "light" ? "clair" : "sombre"}-320.png`) });
+    // Appareil sans Roboto (polices du Design System non chargées tant que P12-Q3 n'est pas tranchée) : police de repli large (DejaVu Sans, celle de la CI,
+    // où la ligne passait sur quatre lignes et finissait à 518 px pour une barre à 506, 1er janv. 2027) ; la ligne reste entière, au-dessus de la barre.
+    const large = await page.evaluate(async () => { const racine = document.documentElement; racine.style.setProperty("--font-text", '"DejaVu Sans", sans-serif'); await new Promise((r) => setTimeout(r, 400));
+      const dv = document.querySelector(".heroc6 .danger-venir"), r = dv?.getBoundingClientRect(), nav = document.querySelector(".nav")?.getBoundingClientRect().top ?? innerHeight - 60, ill = document.querySelector(".heroc6 .illus6, .heroc6 .rc-illus")?.getBoundingClientRect(), h1 = document.querySelector(".heroc6 h1")?.getBoundingClientRect();
+      const largeur = (f) => { const c = document.createElement("canvas").getContext("2d"); c.font = `14px ${f}`; return c.measureText("Non recommandé sur 6 créneaux").width; };
+      const o = { police: largeur('"DejaVu Sans", monospace') !== largeur("monospace") && largeur('"DejaVu Sans", serif') !== largeur("serif") /* DejaVu Sans réellement installée, sinon l'essai passerait à vide */, haut: r ? Math.round(r.top) : null, bas: r ? Math.round(r.bottom) : null, nav: Math.round(nav), entier: !!dv && dv.scrollHeight <= dv.clientHeight + 1, chevauche: !!ill && !!h1 && ill.bottom > h1.top + 1 };
+      racine.style.removeProperty("--font-text"); await new Promise((r2) => setTimeout(r2, 300)); return o; });
+    t(`P12-Q9, SEC-01 Home 320 × 568, thème ${nomT}, appareil sans Roboto (police de repli large) : ligne regroupée entière, au premier écran, finie 12 px au-dessus de la barre d'onglets, titre sous l'étiquette « Illustration »`,
+      large.police && large.bas != null && large.haut >= 0 && large.bas <= large.nav - 12 && large.entier && !large.chevauche, JSON.stringify(large));
+    await aller(page, `spot=${h.id}`, 900); await page.waitForSelector(".fiche-v3:not([aria-busy])"); const f = await page.$$eval(".fiche-v3 .danger-venir", (l) => l.map((e) => e.textContent));
+    const heures = (x) => (Array.isArray(x) ? x : [x]).flatMap((y) => y.match(/\d\d:\d\d–\d\d:\d\d/g) ?? []), hf = heures(f);
+    // P12-Q9 tranchée (Félix, 1er janv. 2027, 15 h 50, « Regrouper ») : au-delà de quatre créneaux, sur ce très petit écran, « Non recommandé sur N créneaux,
+    // de HH:MM à HH:MM : raison ; heures dans la fiche » ; N, la première et la dernière heure sont ceux de la fiche, qui garde chaque créneau ; la ligne finit
+    // au-dessus de la barre d'onglets, avec 12 px de marge. Même règle sur la carte du n° 1.
+    const g = /Non recommandé sur (\d+) créneaux, de (\d\d:\d\d) à (\d\d:\d\d)/.exec(h.texte), gc = /Non recommandé sur (\d+) créneaux, de (\d\d:\d\d) à (\d\d:\d\d)/.exec(h.carte);
+    const attendu = hf.length ? [String(hf.length), hf[0].split("–")[0], hf[hf.length - 1].split("–")[1]] : [];
+    t(`P12-B11, P12-Q9, CT-59, SEC-01 Home 320 × 568, thème ${nomT} : plus de quatre créneaux « non recommandé » à venir pour le n° 1 : ligne regroupée (nombre, première et dernière heure de la fiche, raison, renvoi à la fiche), entière, au premier écran, finie 12 px au-dessus de la barre d'onglets`,
+      h.id === essai.id && hf.length > 4 && !!g && JSON.stringify(g.slice(1)) === JSON.stringify(attendu) && /force \d/i.test(h.texte) && /heures dans la fiche/.test(h.texte) && h.bas != null && h.haut >= 0 && h.bas <= h.nav - 12 && h.entier && h.large, JSON.stringify({ ...h, fiche: hf }));
+    t(`P12-Q9 Home 320 × 568, thème ${nomT} : carte du n° 1, même ligne regroupée ; la fiche garde chaque créneau avec son heure`, !!gc && JSON.stringify(gc.slice(1)) === JSON.stringify(attendu) && hf.length === Number(attendu[0]), JSON.stringify({ carte: h.carte, fiche: hf }));
+    if (scheme === "light") { // ailleurs, rien ne change : dès 360 px, chaque créneau garde son heure sur Home
+      await page.setViewportSize({ width: 390, height: 844 }); await aller(page, "home", 900); await page.waitForSelector(".heroc6 .danger-venir");
+      const large = await page.$eval(".heroc6 .danger-venir", (e) => e.textContent ?? "");
+      t("P12-Q9 : à 390 px, la ligne du danger du n° 1 garde chaque créneau avec son heure (regroupement réservé aux très petits écrans)", !/créneaux, de/.test(large) && JSON.stringify(heures(large)) === JSON.stringify(hf), JSON.stringify({ large, fiche: hf }));
+    }
+    t(`P12-B11, Home journée chargée 320 × 568, thème ${nomT} : aucune erreur`, erreurs.length === 0, erreurs.join(" | ")); await ctx.close();
+  }
 }
 
 // Météo à 390 px, coup de vent l'après-midi, 15 h : un « ! » que le panneau couvre est dit dans le panneau, avec son nom (CT-78 ; sécurité jamais cachée).
@@ -2021,11 +2162,20 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   const mesure = (id) => page.evaluate((x) => { const e = document.querySelector(`.carte-v3 .ring[data-spot="${x}"]`), b = e?.getBoundingClientRect(), n = e?.querySelector(".nm")?.getBoundingClientRect(),
     nav = [...document.querySelectorAll("nav")].map((q) => q.getBoundingClientRect()).filter((q) => q.top > innerHeight / 2).map((q) => q.top), pied = document.querySelector(".carte-v3 .attrib")?.getBoundingClientRect().top ?? innerHeight, carte = document.querySelector(".map6").getBoundingClientRect();
     return b ? { haut: b.top, bas: Math.max(b.bottom, n?.bottom ?? 0), nom: !!n, limite: Math.min(pied, carte.bottom, ...nav), x: b.left + b.width / 2 } : null; }, id);
-  const [id, y0] = await page.$$eval(".carte-v3 .ring[data-spot]", (l) => { const e = l.map((q) => [q.dataset.spot, q.getBoundingClientRect().top + 24]).sort((a, b) => a[1] - b[1])[0]; return e; });
-  const avant = await mesure(id), libre = await page.evaluate((y) => { for (let yy = y; yy < y + 160; yy += 8) for (let xx = 30; xx < innerWidth - 30; xx += 8) { const e = document.elementFromPoint(xx, yy); if (e?.closest(".leaflet-container") && !e.closest(".ring, .mk6, .ctl6, .legend6, .top6, button, a, .pop6")) return [xx, yy]; } return null; }, Math.max(150, y0 - 60));
-  const dy = avant && libre ? avant.limite - 18 - (avant.haut + 24) : 0; // centre de la pastille amené 18 px au-dessus de la limite : son bas et son nom sont coupés
-  if (libre) { await page.mouse.move(libre[0], libre[1]); await page.mouse.down(); await page.mouse.move(libre[0], libre[1] + dy, { steps: 40 }); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(900); }
-  const coupee = await mesure(id);
+  // Pastilles essayées de la plus haute à la plus basse, hors des colonnes de la légende (bas gauche, 172 px depuis le bord de la carte) et des commandes
+  // (bas droit, 76 px) : amenée en bas dans l'une d'elles, une pastille est masquée (zonesPrises, carte.jsx), pas coupée ; amenée près d'un voisin entré
+  // dans la vue, elle rejoint son groupe. Lequel des deux arrive dépend des notes, donc de la date du passage (CI « aujourdhui » du 1er janv. 2027 :
+  // kerlouan masquée à 390 px, groupée à 1 280 px) : la vue d'ensemble est alors remise et la pastille suivante essayée (trois au plus).
+  const candidates = await page.$$eval(".carte-v3 .ring[data-spot]", (l) => { const c = document.querySelector(".map6").getBoundingClientRect(); return l.map((q) => { const b = q.getBoundingClientRect(); return [q.dataset.spot, b.top + 24, b.left + b.width / 2 - c.left]; }).filter((e) => e[2] > 172 + 14 + 30 && e[2] < c.width - 76 - 14 - 30).sort((a, b) => a[1] - b[1]).slice(0, 3); });
+  let id = null, avant = null, libre = null, coupee = null;
+  for (const [k, [cand, y0]] of candidates.entries()) {
+    if (k) { await page.click('[aria-label="Vue d\'ensemble"]'); await page.waitForTimeout(1200); }
+    id = cand; avant = await mesure(id); if (!avant) continue;
+    libre = await page.evaluate((y) => { for (let yy = y; yy < y + 160; yy += 8) for (let xx = 30; xx < innerWidth - 30; xx += 8) { const e = document.elementFromPoint(xx, yy); if (e?.closest(".leaflet-container") && !e.closest(".ring, .mk6, .ctl6, .legend6, .top6, button, a, .pop6")) return [xx, yy]; } return null; }, Math.max(150, y0 - 60));
+    const dy = libre ? avant.limite - 18 - (avant.haut + 24) : 0; // centre de la pastille amené 18 px au-dessus de la limite : son bas et son nom sont coupés
+    if (libre) { await page.mouse.move(libre[0], libre[1]); await page.mouse.down(); await page.mouse.move(libre[0], libre[1] + dy, { steps: 40 }); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(900); }
+    coupee = await mesure(id); if (coupee) break;
+  }
   if (coupee) { await page.mouse.click(coupee.x, coupee.haut + 8); await page.waitForTimeout(900); }
   const vue2 = await mesure(id), bulle = await page.$(".pop6");
   t(`P11-R1, P11-R2, AC-UX-10 ${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"} : pastille amenée contre la barre, nom dessous, coupée ; touchée, elle est vue en entier, nom compris, sa bulle ouverte`,

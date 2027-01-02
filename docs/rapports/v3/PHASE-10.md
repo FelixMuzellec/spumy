@@ -4,7 +4,7 @@ Ce rapport de clôture est en 14 parties (PF-48), refait le 25 déc. 2026 d'apr�
 
 Branche `claude/v3-phase-10-implementation-bord`. Jeton : « APPROVED — PROCEED TO PHASE 10 » (Félix, 4 déc. 2026, 12 h 03). Méthode et barre de sortie en 13 critères : `docs/phases/PHASE-10-CONFORMITE.md`. Rien n'est fusionné dans `main` ; la V2 publiée reste en ligne.
 
-**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 168 critères verts sur 195, 27 reportés par Félix ; 0 écarts d'écran ouverts.**
+**Registre : 76 exigences acceptées sur 82, 6 reportées par Félix ; 185 critères verts sur 195, 10 reportés par Félix ; 0 écarts d'écran ouverts.** (Registre refait le 1er janv. 2027, session 6 de la phase 12, machine au repos : 26 suites vertes, contrat IGN compris ; les critères du mode BATEAU, reportés à la validation, ont maintenant leur test vert. À la validation de Félix, le 26 déc. 2026 : 168 critères verts sur 195, 27 reportés.)
 
 **Statut : VALIDATED par Félix** (26 déc. 2026, 0 h 40 : « Je valide la phase 10 mais j'espère que l'audit final sera rigoureux »). La publication de la V3 (proposition n° 35) reste sa décision, à part.
 

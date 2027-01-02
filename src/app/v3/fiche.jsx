@@ -10,6 +10,7 @@ import { lune } from "../../core/lune.js";
 import { conditions, heuresDuJour, jourHeure, mareeA, ventPendant } from "./meteo-donnees.js";
 import { Icon } from "./icones.jsx";
 import { enDanger, raisonRang } from "./journee.js";
+import { sourceTrajets } from "./journee-vue.js";
 import { dateLongue } from "./jours.js";
 import { conditionsHeure } from "./ecrans.jsx";
 import { NIVEAUX, PHASES, champsRegle, comparer, debutCreneau, decalage, fenetresFiche, garderNiveau, mareeDuJour, niveauDe, reglementationCourte, statutInfo } from "./fiche-donnees.js";
@@ -195,7 +196,8 @@ export function Terrain({ fiche, sources = null }) {
 }
 
 /** Comparaison de deux spots (P6, prototype validé Comparaison) : tableau, puis l'écart ou « Avantage non établi » et sa raison. */
-export function Comparaison({ a, b, autres, choisirAutre, retour, serieDe = () => null, ficheDe = () => null, quand = "aujourd'hui" }) {
+/** `sourceNotes` : source et heure de la météo des notes ; `majA` : heure du calcul des notes (PF-02, P12-B04). */
+export function Comparaison({ a, b, autres, choisirAutre, retour, serieDe = () => null, ficheDe = () => null, quand = "aujourd'hui", sourceNotes = /** @type {string | null} */ (null), majA = /** @type {string | null} */ (null) }) {
   if (!a || !b) return <div className="screen"><p role="alert">Comparaison impossible : spot introuvable.</p><button className="btn" onClick={retour}>Retour</button></div>;
   const c = comparer(a, b);
   const lignes = /** @type {[string, (v: any) => any][]} */ ([["Sécurité", (v) => v.securite.libelle], ["Favorabilité", (v) => v.fav.texte], ["Confiance", (v) => v.confiance.texte],
@@ -213,9 +215,10 @@ export function Comparaison({ a, b, autres, choisirAutre, retour, serieDe = () =
           <tbody>{lignes.map(([k, f]) => <tr key={k}><th scope="row">{k}</th><td className="num">{f(a)}</td><td className="num">{f(b)}</td></tr>)}</tbody>
         </table>
       </div>
-      {c.etabli ? <div className="card cmp-res"><b className="num">{c.texte}</b><span className="meta">Même fenêtre ({a.fenetre}), deux notes complètes, sécurité vérifiée des deux côtés.</span></div>
+      {c.etabli ? <div className="card cmp-res"><b className="num">{c.texte}</b><span className="meta">{c.km ? `Soit ${c.km} (itinéraires IGN). ` : "Kilomètres inconnus tant que les deux itinéraires ne sont pas reçus. "}Même fenêtre ({a.fenetre}), deux notes complètes, sécurité vérifiée des deux côtés.</span></div>
         : <div className="card zone-verify cmp-res"><b>{c.texte}</b><ul className="list">{c.raisons.map((r) => <li key={r} className={/^fenêtres différentes/.test(r) ? "fen-diff" : ""}>{r}</li>)}</ul></div>}
       <p className="meta">Aucun verdict automatique, aucun seuil de détour. La sécurité, la réglementation et l'accès ne se compensent pas.</p>
+      <p className="meta src6 src-cmp-v3">{sourceNotes ? `Vent et notes (météo ${sourceNotes})` : "Vent et notes (aucune prévision reçue)"}{majA ? ` ; notes calculées sur l'appareil à ${majA}` : ""} ; horaires : marée calculée sur l'appareil. {sourceTrajets([a, b]) ?? ""}</p>
     </div>
   );
 }

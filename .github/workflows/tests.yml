@@ -84,9 +84,11 @@ jobs:
         run: npm run -s test:etude-moteur
       - name: Moteur BORD V3 (phase 10, src/bord/v3, Favorabilité, sécurité, Confiance, classement, sabotage des règles)
         run: npm run -s test:moteur-v3
+      - name: Moteur BATEAU V3 (phase 12, sécurité en mer, espèces, Confiance, route, reprise de la V2)
+        run: npm run -s test:bateau-v3
       - name: Sensibilité et Monte Carlo du moteur BORD V3 (phase 11, P11-MC, graines fixes)
         run: npm run -s test:monte-carlo-v3
-      - name: Essais de mutation du moteur BORD V3 (phase 11, PF-45, K-06, T-SEC-03 ; chaque règle cassée doit être repérée)
+      - name: Essais de mutation des moteurs BORD et BATEAU V3 (phases 11 et 12, PF-45, K-06, T-SEC-03 ; chaque règle cassée doit être repérée)
         run: npm run -s test:mutation-moteur
       - name: Services communs V3 (phase 10, position et routage IGN, sans réseau)
         run: npm run -s test:services-v3
@@ -123,6 +125,8 @@ jobs:
           python3 -m venv .venv-marque
           .venv-marque/bin/pip install --quiet -r tests/requirements-marque.txt
           .venv-marque/bin/python tests/brand.py
+      - name: Photos d'interface V3 (phase 12, P12-P02, diversité, définition, rapport, remplacement ; mesures par le Python de la marque)
+        run: PYTHON=.venv-marque/bin/python npm run -s test:photos-v3
 
   parcours:
     runs-on: ubuntu-24.04   # Playwright 1.56 ne prend pas en charge Ubuntu 26.04
@@ -173,6 +177,12 @@ jobs:
       - name: Position à l'ouverture (phase 11, P11-POS, accordée, une fois, refusée, indisponible, manuelle, deux thèmes)
         if: matrix.partie == 'ecrans-v3'
         run: npm run -s test:position-v3
+      - name: Écran BATEAU V3 (phase 12, « Sortir aujourd'hui ? », bateau de la sortie, deux thèmes, axe)
+        if: matrix.partie == 'ecrans-v3'
+        run: npm run -s test:bateau-ecran-v3
+      - name: Intégration V3 (phase 12, source et heure de chaque chiffre, ordre de lecture, Matériel différé, échec des fiches ; BORD et BATEAU, deux thèmes)
+        if: matrix.partie == 'ecrans-v3'
+        run: npm run -s test:integration-v3
       - name: Recette de l'application BORD V3 (phase 10, CR-01 à CR-16, états de position, pannes de services)
         if: matrix.partie == 'ecrans-v3'
         run: npm run -s test:recette-v3
@@ -239,13 +249,52 @@ jobs:
           path: tests/shots/
           if-no-files-found: ignore
 
+  navigateurs:
+    # PF-44, K-33 (phase 12, P12-X01) : parcours de bout en bout de l'application V3 dans WebKit (Safari, iPhone) et Firefox, en plus de Chromium
+    # (les autres parties). Mêmes réponses simulées et même heure fixée ; tests/navigateurs-v3.mjs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [webkit, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Version exacte de Playwright (clé du cache)
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-navigateur
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-${{ matrix.navigateur }}
+      - name: Navigateur et dépendances système (cache manqué)
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - name: Dépendances système seules (navigateur en cache)
+        if: steps.cache-navigateur.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.navigateur }}
+      - name: Parcours V3 dans ${{ matrix.navigateur }} (T-NAV-01 à T-NAV-03, écrans BORD et BATEAU, deux formats, deux thèmes)
+        run: NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:navigateurs-v3
+      - name: Prototype V3 validé rejoué dans ${{ matrix.navigateur }} (P12-X01, PF-44 ; écrans, largeurs, thèmes, axe)
+        if: always()
+        run: NAVIGATEUR=${{ matrix.navigateur }} npm run -s test:prototype-v3
+
   tests:
     if: always()
-    needs: [statique, parcours, ecrans]
+    needs: [statique, parcours, ecrans, navigateurs]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Les trois jobs sont au vert
+      - name: Les quatre jobs sont au vert
         env:
           RESULTATS: ${{ join(needs.*.result, ' ') }}
         run: |

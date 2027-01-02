@@ -1,10 +1,11 @@
 // V3, phase 10 — écran de la fiche d'un spot (P3) : assemble les rubriques de fiche.jsx, les leurres et « D'après tes sorties ».
 import * as A from "../presentation/index.js";
-import { Jauge, JaugeConfiance, Photo, Statut, TAILLES_CARTE, Vigilance } from "./base.jsx";
+import { Jauge, JaugeConfiance, Photo, Statut, TAILLES_FICHE, Vigilance } from "./base.jsx";
 import { CourbeMaree, Indicateurs, MareeFiche, Pourquoi, Reglementation, Sources, Terrain } from "./fiche.jsx";
 import { Icon } from "./icones.jsx";
 import { NON_EVALUES } from "../../bord/v3/securite.js";
 import { dangersAVenir, enDanger, favorabiliteAffichee, raisonsDanger } from "./journee.js";
+import { sourceTrajets } from "./journee-vue.js";
 import { dateLongue, quandDe } from "./jours.js";
 import { Leurres } from "./terrain.jsx";
 export { Comparaison } from "./fiche.jsx";
@@ -51,9 +52,9 @@ export function Fiche({ v, introuvable, fiche, spot, registre, maintenant, aujou
         <JaugeConfiance c={v.confiance} />
         <p><b>Fenêtre</b> : <span className="num">{v.fenetre.replace(/^Fenêtre (?=non)/, "")}</span></p>
         {v.creneaux.some((c) => c.raccourci) && <p className="meta raccourci-v3">Créneaux raccourcis à la mi-marée : l'accès au poste ne se fait qu'autour de la basse mer.</p>}
-        <p><b>Route</b> : {sansPosition ? <>inconnue : <button className="lien-v3" onClick={ouvrirPosition}>choisis une position</button></> : v.trajet}</p>
+        <p><b>Route</b> : {sansPosition ? <>inconnue : <button className="lien-v3" onClick={ouvrirPosition}>choisis une position</button></> : <>{v.trajet}{sourceTrajets([v]) ? <span className="meta src-trajets-v3"> — {sourceTrajets([v]).replace(/^Temps de route : /, "")}</span> : null}</>}</p>
       </div>
-      {photo && <figure className="photo-fiche"><Photo id={photo} sizes={TAILLES_CARTE} lazy /><figcaption className="rc-illus">Illustration</figcaption></figure>}
+      {photo && <figure className="photo-fiche"><Photo id={photo} sizes={TAILLES_FICHE} lazy /><figcaption className="rc-illus">Illustration</figcaption></figure>}
       <CourbeMaree v={v} spot={spot} registre={registre} jour={jour} maintenant={maintenant} aujourdhui={aujourdhui} serie={serie} info={info} />
       <Indicateurs v={v} serie={serie} info={info} jour={jour} detail={detail} aujourdhui={aujourdhui} />
       <MareeFiche fiche={fiche} />

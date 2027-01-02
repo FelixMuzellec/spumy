@@ -5,6 +5,20 @@ import * as A from "../presentation/index.js";
 /** @typedef {import("./journee.js").VueSpot} VueSpot */
 /** @typedef {import("../../bord/v3/types.js").CreneauEvalue} CreneauEvalue */
 
+/**
+ * Source et heure des temps de route affichés (PF-02, P12-B04) : itinéraires de la Géoplateforme IGN et heure du plus récent ; « estimation » :
+ * calculée sur l'appareil depuis la distance à vol d'oiseau (RTE-02). Rien quand aucun temps n'est affiché.
+ * @param {any} vues vues de spots (ou objets qui en contiennent, comme une journée) @returns {string | null}
+ */
+export function sourceTrajets(vues) {
+  const l = (Array.isArray(vues) ? vues : Object.values(vues ?? {}).filter(Array.isArray).flat()).map((v) => v?.trajetInfo).filter(Boolean);
+  const ign = l.filter((t) => t.statut === "verifie" && t.at).map((t) => t.at).sort().at(-1), est = l.some((t) => t.statut === "estimation"), p = [];
+  if (ign) p.push(`itinéraires de la Géoplateforme IGN, reçus à ${A.heure(ign)}`);
+  if (l.some((t) => t.statut === "verifie" && t.approximatif)) p.push("« approximatif » : itinéraire depuis une position connue à plus de 1 km près");
+  if (est) p.push("« estimation » : calculée sur l'appareil, vol d'oiseau majoré d'un détour, à vitesse prudente");
+  return p.length ? `Temps de route : ${p.join(" ; ")}.` : null;
+}
+
 /** Danger avéré (« ! ») : non recommandé, ou alerte due à une condition dangereuse (AP-09) ; jamais pour une donnée inconnue seule. @param {VueSpot} v */
 export const dangerAvere = (v) => v.fav.pastille.barre === true || v.securite.alerte === true;
 /**

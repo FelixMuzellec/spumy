@@ -8,6 +8,7 @@ import { Aide } from "./aide.jsx";
 import { SOURCE, TECHNIQUES, grammage } from "./grammage.js";
 import { LIBELLE } from "./nav.jsx";
 import { Icon } from "./icones.jsx";
+import { MesBateaux } from "./mes-bateaux.jsx";
 
 /** Indice de l'heure en cours dans une série (t en secondes). @param {{ t: number[] }} s @param {number} ms */
 export const indiceHeure = (s, ms) => { const t = Math.floor(ms / 1000); let k = -1; for (let i = 0; i < s.t.length; i++) if (s.t[i] <= t) k = i; return k; };
@@ -28,17 +29,21 @@ export function conditionsHeure(s, ms) {
  * Profil (PRO-01, PRO-03, T-PRO-01) : pêcheur (facultatif), Affichage (ordre des onglets, photo de fond de Home, thème,
  * mode plein soleil) ; chaque réglage est gardé sur l'appareil et rétabli au rechargement.
  */
-export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglage, photos, statistiques = null, apres = null }) {
+export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglage, photos, statistiques = null, apres = null, mode = "bord" }) {
+  // Ouvert en mode BATEAU (Profil commun, écart n° 4) : ni sorties, ni spots, ni données du bord (BAT-08 ; revue croisée de la session 9) ;
+  // ils restent à un toucher, en mode Shore.
+  const bateau = mode === "bateau";
   const bouger = (/** @type {number} */ i, /** @type {number} */ d) => { const o = [...ordre], j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; setOrdre(o); };
   return (
     <div className="screen">
       <h1>Profil</h1>
-      <section className="card" aria-labelledby="pch"><b id="pch">Pêcheur</b>
-        <label className="lrow"><span>Ton nom, facultatif (il signe tes sorties)</span>
-          <input className="champ-v3" value={reglages.pecheur} maxLength={40} autoComplete="nickname" onChange={(e) => setReglage("pecheur", e.target.value)} /></label>
-      </section>
-      <a className="card lrow" href="#journal"><b>Journal</b><span className="meta">Sorties et prises <Icon name="right" size={16} /></span></a>
-      {statistiques}
+      {/* Ordre du prototype validé (écart d'écran n° 10, src/prototype-v3/misc.jsx Profil) : Journal, statistiques, spots, bateaux, Affichage,
+          puis les données ; « Pêcheur » (ajout de la V3, il signe les sorties) rejoint les données, après Affichage. */}
+      {bateau ? <section className="card profil-bateau-v3" aria-labelledby="pbt"><b id="pbt">Tes sorties</b><span className="meta">Celles du bord, tes spots et tes données sont dans Profil en mode Shore ; tes marques et tes sorties en bateau, dans le mode Offshore actuel.</span>
+        <a className="btn ghost" href="#home">Passer en mode <span lang="en">Shore</span></a><a className="btn ghost lien-v2-b6" href="../index.html">Tes marques et tes sorties en bateau</a></section>
+        : <><a className="card lrow" href="#journal"><b>Journal</b><span className="meta">Sorties et prises <Icon name="right" size={16} /></span></a>
+          {statistiques}</>}
+      <MesBateaux />
       <section className="card" aria-labelledby="aff"><b id="aff">Affichage</b>
         <span className="sec">Ordre des onglets : les 4 premiers sont visibles sans faire défiler la barre.</span>
         <ol className="list" aria-label="Ordre des onglets">{ordre.map((t, i) => (
@@ -55,7 +60,11 @@ export function Profil({ ordre, setOrdre, soleil, setSoleil, reglages, setReglag
         <label className="lrow soleil"><span><b>Mode plein soleil</b><br /><span className="meta">Texte plus grand et contraste renforcé, pour lire dehors.</span></span>
           <input type="checkbox" role="switch" checked={soleil} onChange={(e) => setSoleil(e.target.checked)} /></label>
       </section>
-      {apres}
+      <section className="card" aria-labelledby="pch"><b id="pch">Pêcheur</b>
+        <label className="lrow"><span>Ton nom, facultatif (il signe tes sorties)</span>
+          <input className="champ-v3" value={reglages.pecheur} maxLength={40} autoComplete="nickname" onChange={(e) => setReglage("pecheur", e.target.value)} /></label>
+      </section>
+      {!bateau && apres}
       <Aide />
     </div>
   );

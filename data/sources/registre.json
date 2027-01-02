@@ -1,23 +1,23 @@
 {
  "//": "Registre des sources (phase 5, 5.4 ; § 7.1). Généré par scripts/sources-registre.mjs ; les champs « evaluation » se complètent à la main et ne sont jamais écrasés.",
  "totaux": {
-  "sources": 400,
-  "aEvaluer": 258,
-  "avecUrl": 157,
-  "editeurs": 128,
-  "editeurClasse": 385,
-  "groupes": 110,
+  "sources": 407,
+  "aEvaluer": 265,
+  "avecUrl": 164,
+  "editeurs": 131,
+  "editeurClasse": 389,
+  "groupes": 113,
   "parFamille": {
-   "1": 26,
-   "2": 53,
+   "1": 28,
+   "2": 56,
    "3": 10,
    "4": 280,
    "6": 19,
-   "non fixée": 12
+   "non fixée": 14
   },
   "parType": {
-   "site, guide ou presse spécialisée": 296,
-   "institutionnel ou scientifique": 42,
+   "site, guide ou presse spécialisée": 300,
+   "institutionnel ou scientifique": 45,
    "texte réglementaire": 3,
    "administration": 5,
    "collectivité ou tourisme": 23,
@@ -3679,6 +3679,32 @@
    }
   },
   {
+   "id": "src-dirm-nord-atlantique-manche-oues-574fc9",
+   "texte": "DIRM Nord Atlantique-Manche Ouest — Pêche maritime de loisir, taille minimale de capture (mer du Nord, Manche, Atlantique ; arrêté du 26 octobre 2012 modifié)",
+   "editeur": "DIRM Nord Atlantique-Manche Ouest",
+   "url": "https://www.lorientbretagnesudtourisme.fr/uploads/2019/04/taille-minimale-de-capture-des-crustaces-poissons-direction-regionale-mer.pdf",
+   "type": "site, guide ou presse spécialisée",
+   "famille": null,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:cal-reglementation",
+    "connaissance:bateau:dg-reglementation",
+    "connaissance:bateau:dr-reglementation"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:dirm-nord-atlantique-manche-oues"
+  },
+  {
    "id": "src-doi-org-077314",
    "texte": "de Pontual H. et al. (2023). Seasonal migration, site fidelity, and population structure of European seabass (Dicentrarchus labrax). ICES Journal of Marine Science 80 : 1606-1618 (programme Bargip, Ifremer)",
    "editeur": "doi.org",
@@ -4183,6 +4209,39 @@
    }
   },
   {
+   "id": "src-fishbase-02a20d",
+   "texte": "FishBase — Sparus aurata, Gilthead seabream (fiche espèce)",
+   "editeur": "FishBase",
+   "url": "https://www.fishbase.se/summary/1164",
+   "type": "institutionnel ou scientifique",
+   "famille": 2,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:dr-milieu"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "fishbase",
+   "editeur_classe": {
+    "nature": "base scientifique mondiale sur les poissons",
+    "domaines": [
+     "biologie"
+    ],
+    "limites": "valeurs générales de l'espèce, pas locales",
+    "droits": "CC BY-NC (HYPOTHÈSE, à confirmer sur le site)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
    "id": "src-fishbase-3bd863",
    "texte": "FishBase — Pollachius virens, Saithe (fiche espèce)",
    "editeur": "FishBase",
@@ -4328,6 +4387,39 @@
    "niveau_v2": 1,
    "utilise_par": [
     "connaissance:bateau:sp-habitat"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "fishbase",
+   "editeur_classe": {
+    "nature": "base scientifique mondiale sur les poissons",
+    "domaines": [
+     "biologie"
+    ],
+    "limites": "valeurs générales de l'espèce, pas locales",
+    "droits": "CC BY-NC (HYPOTHÈSE, à confirmer sur le site)",
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-fishbase-d458c4",
+   "texte": "FishBase — Spondyliosoma cantharus, Black seabream (fiche espèce)",
+   "editeur": "FishBase",
+   "url": "https://www.fishbase.se/summary/1356",
+   "type": "institutionnel ou scientifique",
+   "famille": 2,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:dg-milieu"
    ],
    "evaluation": {
     "statut": "à évaluer",
@@ -8385,6 +8477,41 @@
    }
   },
   {
+   "id": "src-marlin-marine-biological-associa-b52f82",
+   "texte": "MarLIN (Marine Biological Association) — Common squid (Loligo vulgaris), mise à jour 2008",
+   "editeur": "MarLIN (Marine Biological Association)",
+   "url": "https://marlin.ac.uk/species/detail/1111",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 1,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:cal-milieu"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "marlin-mba",
+   "editeur_classe": {
+    "nature": "Marine Biological Association (Royaume-Uni), synthèses d'espèces et d'habitats",
+    "domaines": [
+     "biologie",
+     "habitats"
+    ],
+    "limites": "synthèses britanniques ; transfert à la Manche française à justifier",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "famille_inferee": 1,
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
    "id": "src-marlin-marine-biological-associa-bf825a",
    "texte": "MarLIN (Marine Biological Association) — Pollack (Pollachius pollachius)",
    "editeur": "MarLIN (Marine Biological Association)",
@@ -8430,6 +8557,41 @@
    "niveau_v2": 1,
    "utilise_par": [
     "connaissance:bateau:maq-comportement"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "marlin-mba",
+   "editeur_classe": {
+    "nature": "Marine Biological Association (Royaume-Uni), synthèses d'espèces et d'habitats",
+    "domaines": [
+     "biologie",
+     "habitats"
+    ],
+    "limites": "synthèses britanniques ; transfert à la Manche française à justifier",
+    "droits": "droit de citation : référence, courte citation et faits tirés ; pas de copie (contenu sous droits de l'éditeur)",
+    "famille_inferee": 1,
+    "classe_le": "2026-11-23"
+   }
+  },
+  {
+   "id": "src-marlin-marine-biological-associa-d68f5a",
+   "texte": "MarLIN (Marine Biological Association) — Black sea bream (Spondyliosoma cantharus), mise à jour 2008",
+   "editeur": "MarLIN (Marine Biological Association)",
+   "url": "https://www.marlin.ac.uk/species/detail/2175",
+   "type": "site, guide ou presse spécialisée",
+   "famille": 1,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:dg-milieu"
    ],
    "evaluation": {
     "statut": "à évaluer",
@@ -12765,6 +12927,32 @@
    }
   },
   {
+   "id": "src-prefecture-de-la-gironde-d0b0de",
+   "texte": "Préfecture de la Gironde — Guide plaisance, fiche 18 « Tailles légales » (mai 2023 ; arrêté du 15 janvier 2018 modifiant l'arrêté du 26 octobre 2012)",
+   "editeur": "Préfecture de la Gironde",
+   "url": "https://www.gironde.gouv.fr/contenu/telechargement/68064/507453/file/Fiche%2018%20-%20Tailles%20l%C3%A9gales.pdf",
+   "type": "institutionnel ou scientifique",
+   "famille": 2,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:cal-reglementation",
+    "connaissance:bateau:dg-reglementation",
+    "connaissance:bateau:dr-reglementation"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:prefecture-de-la-gironde"
+  },
+  {
    "id": "src-rebent-ifremer-fr-465f02",
    "texte": "rebent.ifremer.fr — FL05 lieux des herbiers de Zostera marina (Roscanvel)",
    "editeur": "rebent.ifremer.fr",
@@ -13041,6 +13229,30 @@
     "famille_inferee": 4,
     "classe_le": "2026-11-23"
    }
+  },
+  {
+   "id": "src-sealifebase-7b4f03",
+   "texte": "SeaLifeBase — Loligo vulgaris, European squid (fiche espèce)",
+   "editeur": "SeaLifeBase",
+   "url": "https://sealifebase.ca/summary/57480",
+   "type": "site, guide ou presse spécialisée",
+   "famille": null,
+   "niveau_v2": 1,
+   "utilise_par": [
+    "connaissance:bateau:cal-milieu"
+   ],
+   "evaluation": {
+    "statut": "à évaluer",
+    "auteur": null,
+    "date": null,
+    "methode": null,
+    "precision": null,
+    "independance": null,
+    "limites": null,
+    "droits": null,
+    "consulte_le": null
+   },
+   "groupe": "editeur:sealifebase"
   },
   {
    "id": "src-service-public-fr-afbe78",

@@ -155,6 +155,19 @@ for (let g = 0; g <= 255; g += 15) {
   if (best < 3) t(`pastilles : anneau visible sur ${bg}`, false, best.toFixed(2));
 }
 
+// P12-P01 (lot 5) : photos des spots. Toutes sont des illustrations générées (catalogue : provenance écrite, « Illustration » à l'écran, AC-UX-08) ;
+// une image reconnaissable (phare, port, granit) ne va jamais sur un écran qui nomme un spot : haut de Home (nom du n° 1), cartes, fiche.
+{
+  const cat = JSON.parse(fs.readFileSync(path.join(root, "data/photos/catalogue.json"), "utf8")), { pickPhoto } = await import("../src/design/ds/ambiance.js");
+  const actives = cat.photos.filter((p) => !p.remplacee_par), src = (f) => fs.readFileSync(path.join(root, f), "utf8");
+  t("P12-P01 : provenance de chaque photo écrite (fichier source, origine du catalogue : images générées, fournies par Félix)", !!cat.origine && /générées/.test(cat.origine) && actives.every((p) => !!p.source && !!p.alt));
+  t("P12-P01 : règle du catalogue : illustration seulement, jamais une image reconnaissable sur un spot", /jamais présentées comme la photo réelle/.test(cat.regle) && /reconnaissable/.test(cat.regle));
+  const ids = JSON.parse(src("bord-v3/fiches.json")).map((f) => f.id), vues = ids.map((id) => pickPhoto(actives, { usage: "hero", mode: "bord", cle: id, spotNomme: true }));
+  t("P12-P01 : pour chaque spot, la photo de sa fiche n'est jamais reconnaissable", vues.every((p) => p && !p.reconnaissable), vues.filter((p) => !p || p.reconnaissable).map((p) => p?.id).join());
+  // Haut de Home et cartes : photo reconnaissable possible sous un nom de spot, écart ouvert à montrer à Félix (photo validée le 28 déc. 2026 ; budget du premier écran).
+  t("P12-P01 : la fiche d'un spot demande une photo « spot nommé » (cartes de Home : écart ouvert, premier écran au-delà de 500 Ko sinon)", /cle: String\(nav\.arg\), spotNomme: true/.test(src("src/app/v3/main.jsx")) && !/pickPhoto\(PHOTOS, \{ usage: "hero", mode: "bord", cle: [^}]*\}\)/.test(src("src/app/v3/main.jsx").replace(/spotNomme: true \}\)/g, "")));
+}
+
 fs.writeFileSync(path.join(root, "docs/design/contrastes-v3.json"), JSON.stringify(report, null, 1) + "\n");
 console.log(`[design v3] jetons, paliers et contrastes : ${ok}/${ok + fail}`);
 process.exit(fail ? 1 : 0);

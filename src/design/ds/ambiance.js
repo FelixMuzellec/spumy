@@ -49,10 +49,18 @@ const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCode
 /**
  * Meilleure photo pour un contexte.
  * ctx = { usage: "hero"|"spot"|"espece"|"materiel"|"journal"|"etat", mode: "bord"|"bateau", lumiere, ciel, mer, lieu,
- *         espece, spotNomme: bool, cle: chaîne de départage, exclure: ids déjà affichés sur l'écran }
+ *         espece, spotNomme: bool, cle: chaîne de départage, exclure: ids déjà affichés sur l'écran,
+ *         cadre: "large" pour un cadre affiché sur toute la largeur d'un ordinateur (haut de Home, photo de la fiche, jusqu'à 1 248 px) }
+ * Cadre large (phase 12, P12-P02, T-PERF-07, PF-43) : une photo publiée à moins de 1 600 px de large (en hauteur : 893 px) y serait
+ * agrandie, donc floue ; elle est remplacée par la meilleure photo large du même contexte, s'il y en a une.
  */
+export const LARGEUR_PUBLIEE = (/** @type {{ w: number, h: number }} */ p) => (p.w >= p.h ? Math.min(p.w, 1600) : Math.round((p.w * Math.min(p.h, 1600)) / p.h));
 export function pickPhoto(photos, ctx = {}) {
-  const { usage = "hero", mode = "bord", lumiere, ciel, mer, lieu, espece, spotNomme = false, cle = "", exclure = [] } = ctx;
+  const { usage = "hero", mode = "bord", lumiere, ciel, mer, lieu, espece, spotNomme = false, cle = "", exclure = [], cadre } = ctx;
+  if (cadre === "large") { // le choix ordinaire est gardé s'il est net ; sinon, le meilleur parmi les photos larges (aucun choix net n'est changé)
+    const d = pickPhoto(photos, { ...ctx, cadre: undefined }), large = (/** @type {any} */ p) => !!p && !!p.w && !!p.h && LARGEUR_PUBLIEE(p) >= 1600;
+    return large(d) ? d : pickPhoto(photos.filter(large), { ...ctx, cadre: undefined }) ?? d;
+  }
   const ok = photos.filter((p) => {
     if (exclure.includes(p.id)) return false;
     if (spotNomme && p.reconnaissable) return false;

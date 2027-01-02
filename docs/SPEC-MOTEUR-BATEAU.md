@@ -1,6 +1,6 @@
 # Moteur BATEAU — spécification (phase 9)
 
-Statut : **en partie validé par Félix** (vent : 2 déc. 2026, 10 h 23 et 10 h 53 ; SEC_HOULE : 3 déc., 17 h 43 ; filtres de faisabilité : 3 déc., 17 h 46 ; note sur 100 sans libellé : AE-06, 2 déc.) ; le reste **À VALIDER par Félix** (validation d'ensemble). Il n'y a aucun code ici. Le moteur par espèce se code en phase 10, l'interface en phase 13, puis il sera éprouvé comme le BORD (journées archivées, tirages).
+Statut : **en partie validé par Félix** (vent : 2 déc. 2026, 10 h 23 et 10 h 53 ; SEC_HOULE : 3 déc., 17 h 43 ; filtres de faisabilité : 3 déc., 17 h 46 ; note sur 100 sans libellé : AE-06, 2 déc. ; seuils de sécurité restants — marge de catégorie, mer courte, orage, raz, BMS : 31 déc. 2026, 18 h 47, P12-Q1) ; le reste (favorabilité par espèce, lieu noir, vieille, saint-pierre) **À VALIDER par Félix**. Il n'y a aucun code ici. Le moteur par espèce se code en phase 10, l'interface en phase 13, puis il sera éprouvé comme le BORD (journées archivées, tirages).
 
 Espèces, dans l'ordre de priorité fixé par Félix : lieu jaune, lieu noir là où il est pertinent, maquereau, bar, vieille, saint-pierre.
 
@@ -275,6 +275,14 @@ Favorabilité = conditions (0 à 100) × présence (0,3 à 1), comme au BORD. Ch
 
 - Présence : solitaire ; frai en fin d'hiver et au début du printemps (FishBase).
 - La confiance reste faible tant que la saison en côte n'est pas sourcée.
+
+### Espèces nouvelles (Félix, 26 déc. 2026, 1 h 26 : « Rajoute le calamar en espèce bateau, la dorade et la dorade royale »)
+
+Connaissances sourcées dans `data/knowledge/bateau.json` (phase 12, P12-E02) : milieu, biologie et réglementation de chacune. Leurs critères et leurs poids ne sont écrits dans aucune source : **À DÉCIDER par Félix** ; tant qu'ils ne le sont pas, ces espèces ne sont pas notées (aucune note inventée).
+
+- ESP_CALAMAR — calmar commun (encornet, *Loligo vulgaris*, INFÉRÉ) : 0 à 500 m, habituellement 20 à 250 m ; chasse en pleine eau, pond près du fond (SeaLifeBase, MarLIN). Réglementation : aucune taille ni quota trouvés (INCONNU).
+- ESP_DORADE_GRISE — dorade grise (griset, *Spondyliosoma cantharus* ; « dorade » = dorade grise : Félix, 31 déc. 2026, 19 h 44, P12-Q2) : 5 à 300 m, herbiers, roche et sable ; frai en avril et mai (FishBase, MarLIN). Taille minimale 23 cm, marquage (arrêté du 26 octobre 2012 modifié).
+- ESP_DORADE_ROYALE — dorade royale (*Sparus aurata*) : 1 à 150 m, habituellement 1 à 30 m, herbiers et sable ; frai d'octobre à décembre (FishBase). Taille minimale 23 cm, marquage (même arrêté).
 
 ## 5. Faisabilité : ton bateau, ton matériel, la route (filtres, pas un score)
 

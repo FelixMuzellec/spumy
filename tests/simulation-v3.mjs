@@ -23,10 +23,16 @@ export function servir(cache = "no-store") {
 }
 /** Heures simulées : 24 h avant l'instant donné, puis 72 h après. @param {number} ms */
 const heuresDe = (ms) => { const H0 = Math.floor(ms / 3.6e6) * 3600 - 24 * 3600; return Array.from({ length: 96 }, (_, i) => H0 + i * 3600); };
-const prevision = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 4], ["wind_gusts_10m", 6], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10.4], ["pressure_msl", 1018], ["precipitation", 0]].map(([k, v]) => [`${k}_${m}`, heures.map(() => v)]))) } });
-const marine = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: heures.map(() => 0.5), sea_surface_temperature: heures.map(() => 11) } });
+const prevision = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, ...Object.fromEntries(["meteofrance_seamless", "ecmwf_ifs025"].flatMap((m) => [["wind_speed_10m", 4], ["wind_gusts_10m", 6], ["wind_direction_10m", 315], ["cloud_cover", 30], ["temperature_2m", 10.4], ["pressure_msl", 1018], ["precipitation", 0], ["visibility", 20000], ["weather_code", 2], ["cape", 0]].map(([k, v]) => [`${k}_${m}`, heures.map(() => v)]))) } });
+// Champs par modèle (Météo-France vagues, ECMWF WAM) lus par le mode BATEAU (src/bateau/v3), comme dans tests/bateau-ecran-v3.mjs.
+const marine = (heures) => (lat, lon) => ({ latitude: lat, longitude: lon, hourly: { time: heures, wave_height: heures.map(() => 0.5), sea_surface_temperature: heures.map(() => 11),
+  ...Object.fromEntries(["meteofrance_wave", "ecmwf_wam025"].flatMap((m) => [["wave_height", 0.3], ["wave_period", 7], ["wave_peak_period", 9], ["wave_direction", 280], ["sea_surface_temperature", 15]].map(([k, v]) => [`${k}_${m}`, heures.map(() => v)]))) } });
 const multi = (u, f) => { const q = new URL(u).searchParams, la = q.get("latitude").split(",").map(Number), lo = q.get("longitude").split(",").map(Number), r = la.map((x, i) => f(x, lo[i])); return r.length === 1 ? r[0] : r; };
 const carre = (lat, lon, d) => ({ type: "Polygon", coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] });
+/** Marques et sortie d'essai du mode BATEAU (fictives), les mêmes que tests/bateau-ecran-v3.mjs. */
+export const BATEAU_ESSAI = { spots: [{ id: "b-essai01", name: "Marque d'essai proche", lat: 48.34, lon: -4.52, type: "roche", depth: 18, updatedAt: 1 },
+  { id: "b-essai02", name: "Marque d'essai au large", lat: 48.1, lon: -4.95, type: "epave", depth: 60, updatedAt: 2 }],
+  trips: [{ id: "t-essai01", spotId: "b-essai01", date: "2026-07-01", start: "07:00", end: "10:00", catches: [{ sp: "vieille", n: 2 }], updatedAt: 3 }] };
 export const TUILE = fs.readFileSync(path.join(root, "tests/ref/tuile-test.png"));
 /** Contexte simulé ; `panne` : services coupés (expressions des adresses) ; `sansPermission`, `position` : géolocalisation ; `retardMs` retarde la météo (écrans de chargement) ; `horloge: "date"` : heure fixée par `Date` seul (mesures de vitesse, CT-110). `vu(url)` reçoit chaque demande vers un tiers connu. */
 export async function contexte(browser, origine, o = {}) {
@@ -47,6 +53,8 @@ export async function contexte(browser, origine, o = {}) {
     if (u.startsWith("https://data.geopf.fr/geocodage/")) return route.fulfill({ json: { features: [{ geometry: { coordinates: [-4.4861, 48.3904] }, properties: { label: "Brest", type: "municipality" } }] } });
     tiers.push(u); return route.abort();
   });
+  // `bateau` : spots bateau et sorties de la V2 posés comme la V2 les garde (marques fictives, aucune marque réelle), pour les écrans BATEAU.
+  if (o.bateau) await ctx.addInitScript((b) => { if (localStorage.getItem("bar:offshore:spots")) return; localStorage.setItem("bar:offshore:spots", JSON.stringify(b.spots)); localStorage.setItem("bar:offshore:trips", JSON.stringify(b.trips)); }, BATEAU_ESSAI);
   if (!o.lancement) await ctx.addInitScript(() => { /** @type {any} */ (window).__NO_LAUNCH__ = true; }); // écran de lancement (C-05) sauté, sauf essais qui le regardent
   if (o.horloge === "date") await decalerDate(ctx); else await figer(ctx);
   const page = await ctx.newPage(); if (o.grand) await (await ctx.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // texte doublé par le réglage du navigateur

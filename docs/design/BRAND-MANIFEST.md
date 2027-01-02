@@ -78,6 +78,7 @@ Félix les rend facultatifs (ADR-V3-002). Proposition de la Phase 3, à valider 
 | Médaillon et mot SPUMY | marque | en-tête de tous les écrans : médaillon de 44 px, mot SPUMY en Montserrat 800, interlettrage 0,16 em | 44 px | marine, ardoise | le mot est du texte, jamais une image recolorée |
 | Icônes V3 | application installée | icône d'écran d'accueil, favicon | — | marine #172B3A (Félix, 11 déc. 2026) | produites par `scripts/logos-v3.py` seulement ; contrôlées par `tests/brand.py` (contrôles négatifs compris) |
 | INSHORE, OFFSHORE | modes (facultatif) | écran d'entrée de mode, au choix | 96 px | leur fond d'origine | jamais dans la navigation ni sur les cartes |
+| INSHORE, OFFSHORE (maquettes de Félix, V3-028, 23 nov. 2026, postérieures à la ligne précédente) | modes | cartes Shore et Offshore du haut de Home, BORD et Offshore (66 px ; 36 px quand le haut se resserre) ; petits logos de la bande resserrée (22 px) | 22 px | leur fond d'origine | mise à jour de la phase 12 (revue R4, 1er janv. 2027) : la matrice suit le prototype validé ; ailleurs, jamais dans la navigation ; tailles rendues contrôlées (`tests/bord-v3.mjs`, `tests/bateau-ecran-v3.mjs`) |
 
 ## Symbole détouré (prototype V6, 23 nov. 2026)
 

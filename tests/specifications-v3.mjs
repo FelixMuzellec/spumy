@@ -234,5 +234,23 @@ for (const k of ["01", "03", "04", "05", "07"]) t(`${k} : aucun libellé théori
   t("CT-96 : chaque contexte de navigateur des suites d'écran V3 (hors perf-v3) a son horloge posée avant sa page", sans.length === 0, sans.join(", "));
 }
 
+// Périmètre écrit de la phase 12 (31 déc. 2026, session 1) : chaque point du document a ses identifiants et ses tests,
+// les mêmes que dans data/specifications-v3/perimetre-phase-12.json ; chaque identifiant existe au cahier des charges ;
+// chaque test cité existe, ou il est annoncé « (à écrire) » dans le document.
+{
+  const doc = lire("docs/phases/PHASE-12-PERIMETRE.md"), P = JSON.parse(lire("data/specifications-v3/perimetre-phase-12.json")).points;
+  const lignes = Object.fromEntries([...doc.matchAll(/^\| (P12-[A-Z]\d\d) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|$/gm)].map((m) => [m[1], m]));
+  t("P12 : périmètre écrit et registre portent les mêmes points", JSON.stringify(Object.keys(lignes).sort()) === JSON.stringify(Object.keys(P).sort()), `${Object.keys(lignes).length} / ${Object.keys(P).length}`);
+  const exigences = new Set(registre), aEcrire = new Set([...doc.matchAll(/`(tests\/[\w./-]+)` \(à écrire\)/g)].map((m) => m[1]));
+  const processus = new Set(["P12-D07", "P12-D08", "P12-X04", "P12-X05"]);
+  for (const [id, x] of Object.entries(P)) {
+    const l = lignes[id]; if (!l) continue;
+    t(`P12 : ${id}, identifiants du document repris au registre`, x.ids.every((i) => l[3].includes(i.replace(/\d+$/, "")) ) && x.ids.length > 0 || processus.has(id));
+    t(`P12 : ${id}, au moins un identifiant T- ou AC-, ou point de processus`, x.ids.some((i) => /^(T|AC)-/.test(i)) || processus.has(id));
+    for (const i of x.ids) t(`P12 : ${id}, ${i} existe au cahier des charges`, TESTS.has(i) || AC.has(i) || exigences.has(i) || /^(PF|CR)-/.test(i));
+    for (const f of x.tests) t(`P12 : ${id}, test ${f} présent ou annoncé à écrire`, fs.existsSync(path.join(root, f)) || aEcrire.has(f));
+  }
+}
+
 console.log(`[specifications-v3] ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
