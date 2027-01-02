@@ -770,7 +770,7 @@ for (const [nom, vue] of [["390 × 844", { width: 390, height: 844 }], ["320 × 
         if (titre === null) { await page.waitForTimeout(400);
           const q = await page.evaluate((id) => { const e = document.querySelector(`.mk6 .ring[data-spot="${CSS.escape(id)}"]`); if (!e) return null; const b = e.getBoundingClientRect(); return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }; }, id);
           if (q) { await page.mouse.click(q.x, q.y); titre = await page.waitForSelector(".pop6:not(.liste-v3) .pop6-t", { timeout: 5000 }).then((e) => e.textContent()).catch(() => null); if (titre === NOMS[id]) reessais++; } }
-        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre}`);
+        if (titre === NOMS[id]) zOk++; else manque.push(`${id}@${z} → ${titre} (${await page.evaluate(() => { const b = document.querySelector(".pop6"); return b ? `${b.className} : ${b.textContent?.slice(0, 60)}` : `aucune bulle, choisi ${document.querySelector(".mk6 .ring[aria-pressed='true'], .mk6 .ring.sel")?.getAttribute("data-spot") ?? "aucun"}`; })})`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(30);
       }
