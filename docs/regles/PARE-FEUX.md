@@ -85,8 +85,8 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 ## Sources sans règle propre
 
 - 2 janv. 2027, 11 h 08 : phase 12 en dix-huit sessions (calendrier) : organisation, rien à faire respecter dans l'application
-- 2 janv. 2027, 11 h 00 : marques et sorties BATEAU dans la V3 (P12-Q8) : à construire en phase 12 (périmètre P12-Q8), tests/bateau-ecran-v3.mjs et tests/bateau-v3.mjs (BAT-01) à poser avec
-- 2 janv. 2027, 11 h 01 : lieu noir seulement si déjà pris ou ajouté (P12-Q4 n° 20) : à construire en phase 12, test tests/bateau-v3.mjs à poser avec
+- 2 janv. 2027, 11 h 00 : marques et sorties BATEAU dans la V3 (P12-Q8) : construites en session 10 (src/app/v3/bateau-saisie.jsx, src/bateau/v3/ecriture.js), tenues par tests/bateau-v3.mjs (ECR-1 à ECR-8) et tests/bateau-ecran-v3.mjs (« B4, B5 »)
+- 2 janv. 2027, 11 h 01 : lieu noir seulement si déjà pris ou ajouté (P12-Q4 n° 20) : construit en session 10 (src/bateau/v3/especes.js, « Espèces à ajouter » de src/app/v3/bateau.jsx), tenu par tests/bateau-ecran-v3.mjs (« P12-Q4 n° 20 »)
 - 2 janv. 2027, 11 h 02 : vieille sans conseil de remise à l'eau (P12-Q4 n° 21) : état actuel, tenu par tests/bateau-v3.mjs (réglementation de la vieille)
 - 2 janv. 2027, 11 h 03 : polices de l'appareil gardées (P12-Q3) : état actuel, tenu par tests/bord-v3.mjs (appareil sans Roboto) et tests/perf-v3.mjs
 - 2 janv. 2027, 11 h 04 : bornes de notation BATEAU gardées pour l'essai (P12-Q6) : état actuel, tenu par tests/bateau-v3.mjs
@@ -94,6 +94,7 @@ Les règles sont celles de la V3, en vigueur (V3-001). La colonne « Ancien code
 - 2 janv. 2027, 11 h 06 : Carte BORD laissée telle quelle avant un coup de vent (P11-Q1) : état actuel, tenu par tests/bord-v3.mjs
 - 2 janv. 2027, 11 h 07 : relais de la vigilance reporté après la phase 12 (P11-Q3) : vigilance non lue jamais au vert, tenu par tests/services-v3.mjs
 - 2 janv. 2027, 10 h 24 : questions à Félix une à la fois, avec des choix à cliquer (outil de questions), sinon choix nommés en mots : organisation des échanges, rien à faire respecter dans l'application
+- 2 janv. 2027, 15 h 06 : liste sourcée des raz par les zones de l'arrêté n° 2011/92 du préfet maritime (session 10) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q5), avec ses tests dans tests/bateau-v3.mjs et tests/bateau-ecran-v3.mjs ; le marquage des marques est déjà tenu (RAZ-1 à RAZ-7, « Raz »)
 - 2 janv. 2027, 10 h 50 : zones de raz par une liste sourcée et les marques de l'utilisateur (P12-Q5, question 23) : à construire en phase 12 (docs/phases/PHASE-12-PERIMETRE.md, P12-Q5) ; la règle SEC_RAZ elle-même est tenue par tests/bateau-v3.mjs (B1 à B16, raz doublé)
 - 2 janv. 2027, 10 h 51 : saison du saint-pierre gardée inconnue (P12-Q4, question 22) : état actuel, tenu par tests/bateau-v3.mjs (présence inconnue : fourchette entière, Confiance de 30 au plus) et tests/knowledge.mjs (sp-saison-cote, INCONNU)
 - 2 janv. 2027, 10 h 52 : lecture d'archimer.ifremer.fr et de borea.mnhn.fr autorisée (P12-Q7) : recherche à refaire (docs/halieutique/RECHERCHE-P12-Q7.md) ; aucune note tant que Félix n'a pas décidé, tenu par tests/bateau-v3.mjs (P12-E02)
