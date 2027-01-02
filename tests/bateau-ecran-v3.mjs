@@ -292,6 +292,9 @@ const voir = async (page) => { await page.click("text=Voir si je peux sortir"); 
     const champs = await page.evaluate(() => [...document.querySelectorAll("main input, main select")].filter((e) => /** @type {HTMLElement} */ (e).offsetParent && /** @type {HTMLInputElement} */ (e).type !== "checkbox").map((e) => Math.round(e.getBoundingClientRect().height)).filter((h) => h < 48));
     const coche = await page.evaluate(() => { const l = document.querySelector('main label:has(input[type="checkbox"])'); return l ? Math.round(l.getBoundingClientRect().height) : 0; });
     t(`AC-UX-03, PF-39 BATEAU ${nom} (saisie) : champs et case « Enregistrer » de 48 px au moins`, champs.length === 0 && coche >= 48, JSON.stringify({ champs, coche }));
+    // Écart d'écran n° 5 (P12-X03) : sur ordinateur, le formulaire « Avec quel bateau ? » a la largeur d'un formulaire (560 px au plus), pas celle de l'écran.
+    const larg = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".choix-bateau-v3 > *")].map((e) => Math.round(e.getBoundingClientRect().width))));
+    t(`P12-X03 BATEAU ${nom} : formulaire « Avec quel bateau ? » large de 560 px au plus`, larg > 0 && larg <= 560, String(larg));
     await page.click('[role="radio"]:has-text("Mon bateau")');
     await voir(page);
     if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-verdict-${vue.width}-${scheme}.png`), fullPage: true });

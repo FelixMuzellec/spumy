@@ -414,6 +414,8 @@ li.lrow .btn.small { min-width: 48px; }
 
 /* Écran BATEAU (phase 12, P12-D05) : champs et case à cocher de 48 px au doigt (D-11, PF-39 ; le prototype 6.2 reste à 44 px). */
 .home-bateau-v3 .field input, .home-bateau-v3 .field select { min-height: 48px; }
+/* Écart d'écran n° 5 (P12-X03) : sur ordinateur, le formulaire « Avec quel bateau ? » garde la largeur d'un formulaire (560 px), pas celle de l'écran. */
+.choix-bateau-v3 > * { max-width: 560px; }
 .home-bateau-v3 label.row:has(> input[type="checkbox"]) { min-height: 48px; align-items: center; }
 .home-bateau-v3 label.row > input[type="checkbox"] { width: 22px; height: 22px; }
 

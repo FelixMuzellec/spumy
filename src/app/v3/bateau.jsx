@@ -35,7 +35,7 @@ function ChoixBateau({ profil, valider }) {
   const saisie = { categorie: f.categorie, armement: f.armement, port: lirePoint(f.port), vitesseNoeuds: Number(f.vitesse.replace(",", ".")) || null, tempsMaxMin: Number(f.tempsMax) || null };
   const pret = choix === "profil" ? !!profil : bateauValide(saisie), creneau = heureDe(f.depart) != null && heureDe(f.retour) != null && /** @type {number} */ (heureDe(f.retour)) > /** @type {number} */ (heureDe(f.depart));
   return (
-    <div className="screen">
+    <div className="screen choix-bateau-v3">
       <h1 className="sect-h">Avec quel bateau ?</h1>
       <p className="meta">Aucun verdict de sortie sans bateau.</p>
       <div role="radiogroup" aria-label="Bateau de la sortie" style={{ display: "flex", flexDirection: "column", gap: 8 }}>

@@ -71,7 +71,7 @@
    "ecran": "« Sortir aujourd'hui ? », bateau enregistré",
    "largeur": "390, 1 280",
    "reference": "application en français",
-   "ecart": "heures de départ et de retour au format de la langue du navigateur (« 07:00 AM » dans le navigateur de capture, en anglais) ; formulaire pleine largeur sur ordinateur",
+   "ecart": "heures de départ et de retour au format de la langue du navigateur (« 07:00 AM » dans le navigateur de capture, en anglais) ; formulaire pleine largeur sur ordinateur ; session 8 (2 janv. 2027) : formulaire ramené à 560 px sur ordinateur (contrôle « formulaire « Avec quel bateau ? » large de 560 px au plus », tests/bateau-ecran-v3.mjs) ; reste ouvert : le champ natif suit la langue du navigateur (essai en fr-FR : inchangé dans le navigateur de capture), à montrer à Félix avec une piste (liste d'heures en 24 h)",
    "captures": [
     "docs/rapports/v3/captures-phase-12/v3-bateau-avec-bateau-390-fonce.jpg",
     "docs/rapports/v3/captures-phase-12/v3-bateau-avec-bateau-1280-clair.jpg"
