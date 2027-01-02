@@ -490,6 +490,7 @@ const cond = (x = {}) => calme({ dateISO: "2026-07-15", lumiere: ["aube", "jour"
   t("ECR-6 : sortie refusée : date à venir, heures manquantes ou égales, prise sans nombre", ["2027-01-03"].every((d) => "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: d, debut: "07:00", fin: "08:00", prises: [] }, v2, N, "2027-01-02"))
     && "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "07:00", prises: [] }, v2, N, "2027-01-02") && "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "08:00", prises: [{ sp: "bar", n: "" }] }, v2, N, "2027-01-02"));
   // Sauvegarde GitHub de la V2 : la fusion par identifiant garde la fiche écrite par la V3.
+  t("ECR-8 (revue de la session 10) : profondeur ou nombre de prises non entiers refusés (jamais arrondis en silence)", "erreur" in ECR.ajouterMarque(null, { nom: "Marque", lat: 48, lon: -4, type: "roche", profondeur: "0.4" }, v2, N) && "erreur" in ECR.ajouterSortie(null, { zoneId: "b-essai00", date: "2026-12-01", debut: "07:00", fin: "08:00", prises: [{ sp: "bar", n: "2.6" }] }, v2, N, "2027-01-02"));
   t("ECR-7 : fusion GitHub de la V2 : marque et sortie écrites par la V3 gardées", V2.mergeById([], l, V2.sanitizeBoatSpot).some((x) => x.name === "Marque d'essai ajoutée") && V2.mergeById([], JSON.parse("texte" in s ? s.texte : "[]"), V2.sanitizeTrip).length === 1);
 }
 

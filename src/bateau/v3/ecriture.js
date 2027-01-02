@@ -26,8 +26,8 @@ export function ajouterMarque(texte, s, { sanitizeBoatSpot, newId }, now) {
   const l = liste(texte); if (!l) return { erreur: "Tes marques gardées sont illisibles : rien n'est écrit, pour ne rien perdre. Ouvre le mode Offshore actuel." };
   if (String(s.nom ?? "").trim().length < 2) return { erreur: "Donne un nom à la marque (2 caractères au moins)." };
   if (s.lat == null || s.lon == null) return { erreur: "Place la marque : ta position, ou des coordonnées comme « 48.30, -4.80 »." };
-  const p = s.profondeur === "" || s.profondeur == null ? null : Number(s.profondeur);
-  if (p != null && !(p > 0 && p <= 500)) return { erreur: "Profondeur : de 1 à 500 m, ou laisse vide." };
+  const p = s.profondeur === "" || s.profondeur == null ? null : Number(String(s.profondeur).replace(",", "."));
+  if (p != null && !(Number.isInteger(p) && p >= 1 && p <= 500)) return { erreur: "Profondeur : un nombre entier de 1 à 500 m, ou laisse vide." };
   const fiche = sanitizeBoatSpot({ id: newId("b", now), name: s.nom, lat: s.lat, lon: s.lon, type: s.type, depth: p, notes: s.notes ?? "", createdAt: now, updatedAt: now });
   if (!fiche) return { erreur: "Fiche incomplète : vérifie le nom et la position." };
   return { texte: JSON.stringify([...l, fiche]), fiche };
@@ -44,7 +44,7 @@ export function ajouterSortie(texte, s, { sanitizeTrip, newId }, now, aujourdhui
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date) || s.date > aujourdhui) return { erreur: "Date invalide : une sortie se note une fois faite (aujourd'hui ou avant)." };
   if (!s.debut || !s.fin) return { erreur: "Indique l'heure de début et de fin de pêche." };
   if (s.debut === s.fin) return { erreur: "Le début et la fin sont à la même heure." };
-  if (s.prises.some((c) => !c.sp || !(Number(c.n) >= 1))) return { erreur: "Chaque prise doit avoir une espèce et un nombre (1 ou plus)." };
+  if (s.prises.some((c) => !c.sp || !Number.isInteger(Number(c.n)) || Number(c.n) < 1)) return { erreur: "Chaque prise doit avoir une espèce et un nombre entier (1 ou plus)." };
   const fiche = sanitizeTrip({ id: newId("t", now), spotId: s.zoneId, date: s.date, start: s.debut, end: s.fin, catches: s.prises.map((c) => ({ sp: c.sp, n: Number(c.n), size: null, kept: false })), tech: [], notes: "", cond: null, createdAt: now, updatedAt: now });
   if (!fiche) return { erreur: "Sortie incomplète : vérifie les champs." };
   if (fiche.catches.length !== s.prises.length) return { erreur: "Une prise n'a pas été reconnue : vérifie l'espèce et le nombre (500 au plus)." };

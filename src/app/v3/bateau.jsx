@@ -1,7 +1,7 @@
 // V3, phase 12 — écran BATEAU « Sortir aujourd'hui ? » (P12-D05, P12-D01 ; prototype validé HomeBateau et BoatChooser,
 // src/prototype-v3/home.jsx ; Design System : classes du prototype). Bateau de la sortie (profil enregistré ou saisie), puis verdict,
 // zones classées et espèces. Moteur : src/bateau/v3 (sécurité d'abord, jamais compensée ; deux scores). Tes spots bateau et tes
-// sorties viennent du mode Offshore actuel, lus sans rien y écrire (migration.js). Tant que le verdict n'est pas publié
+// sorties viennent du mode Offshore actuel (migration.js) ; ajoutés ici, au même format (bateau-saisie.jsx). Tant que le verdict n'est pas publié
 // (VERDICT_PUBLIE, AC-P11-02), cet écran n'était relié à aucun bouton ; publié (seuils validés par Félix, 31 déc. 2026), l'onglet
 // Offshore y mène (P12-N01) et le mode actuel reste joignable (modèle, export) ; marques et sorties s'ajoutent aussi ici (P12-Q8, Félix, 2 janv. 2027, 11 h 00).
 import { useEffect, useMemo, useState } from "react";
@@ -118,8 +118,8 @@ export const CLE_ESPECES = "spumy:v3:bateau:especes-ajoutees";
 /** @returns {string[]} */
 const lireAjoutees = () => { try { const x = JSON.parse(lire(CLE_ESPECES) ?? "[]"); return Array.isArray(x) ? x.filter((v) => typeof v === "string" && /^[a-z-]{2,30}$/.test(v)) : []; } catch { return []; } };
 
-/** @param {{ z: any, rang?: number, ajouter?: (id: string) => void }} p */
-function Zone({ z, rang, ajouter }) {
+/** @param {{ z: any, rang?: number }} p */
+function Zone({ z, rang }) {
   return (
     <article className="rc rc-bateau" data-zone={z.id}>
       <div className="rc-body" style={{ paddingTop: 14 }}>
@@ -129,7 +129,6 @@ function Zone({ z, rang, ajouter }) {
         {z.especes.map((/** @type {any} */ e) => <Espece key={e.id} e={e} />)}
         <LeurresNonDocumentes especes={z.especes} />
         {z.nonProposees.length > 0 && <p className="meta">Non proposées : {z.nonProposees.map((/** @type {any} */ x) => `${x.nom} (${x.raison})`).join(" ; ")}</p>}
-        {ajouter && z.nonProposees.filter((/** @type {any} */ x) => /si tu l'ajoutes/.test(x.raison)).map((/** @type {any} */ x) => <button key={x.id} className="btn ghost small ajout-espece-v3" data-ajout={x.id} onClick={() => ajouter(x.id)}>Ajouter le {x.nom}</button>)}
       </div>
     </article>
   );
@@ -142,7 +141,7 @@ export function Bateau({ maintenantMs }) {
   // Zones de raz (Félix, 2 janv. 2027, 10 h 50) : tes marques marquées « raz » dans leur fiche ; la sécurité (SEC_RAZ) et les espèces les lisent.
   const zones = useMemo(() => avecRaz(v2.zones, lireMarquesRaz(lire(CLE_RAZ))), [v2.zones]);
   const [ajoutees, setAjoutees] = useState(lireAjoutees);
-  const ajouter = (/** @type {string} */ id) => { const l = [...new Set([...ajoutees, id])].sort(); try { localStorage.setItem(CLE_ESPECES, JSON.stringify(l)); } catch { /* gardé pour cet écran seulement */ } setAjoutees(l); };
+  const ajouter = (/** @type {string} */ id, /** @type {boolean} */ oui = true) => { const l = [...new Set([...ajoutees, id])].filter((x) => oui || x !== id).sort(); try { localStorage.setItem(CLE_ESPECES, JSON.stringify(l)); } catch { /* gardé pour cet écran seulement */ } setAjoutees(l); };
   // Écran laissé ouvert : relu toutes les cinq minutes et au retour sur l'onglet ; au-delà de 12 h, la prévision est dite ancienne et la
   // sécurité passe « à vérifier » (le moteur lit l'âge, PT9-01).
   const [, setTic] = useState(0);
@@ -188,7 +187,8 @@ export function Bateau({ maintenantMs }) {
       {semaine && <SemaineBateau semaine={semaine} creneau={`${hhmm(sortie.debutH)}–${hhmm(sortie.finH)}`} source={meteo.recueMs ? `${SOURCES.vent} ; ${SOURCES.vagues}, reçues à ${A.heure(meteo.recueMs)}` : `Météo indisponible : sécurité « à vérifier »`} />}
       {v2.zones.length === 0 && <section className="card" role="status"><b>Aucun spot bateau</b><p className="meta"><a href="#bateau-carte">Ajoute ta première marque</a> : elle apparaîtra ici.</p></section>}
       {r.sures.length + r.aVerifier.length > 0 && <section className="sect" aria-labelledby="h-zones"><div><h2 className="sect-h" id="h-zones">{semaine ? "Aujourd'hui : où aller" : "Où aller"}</h2><p className="sect-sub">Tes marques, classées par la meilleure espèce ouverte</p></div>
-        <div className="cards2">{r.sures.map((z, i) => <Zone key={z.id} z={z} rang={i + 1} ajouter={ajouter} />)}{r.aVerifier.map((z) => <Zone key={z.id} z={z} ajouter={ajouter} />)}</div></section>}
+        <div className="cards2">{r.sures.map((z, i) => <Zone key={z.id} z={z} rang={i + 1} />)}{r.aVerifier.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
+      <EspecesAjoutees zones={[...r.sures, ...r.aVerifier, ...r.plusLoin, ...r.tempsInconnu, ...r.sansNote]} ajoutees={ajoutees} ajouter={ajouter} />
       {r.plusLoin.length > 0 && <section className="sect" aria-labelledby="h-loin"><h2 className="sect-h" id="h-loin">Plus loin</h2><div className="cards2">{r.plusLoin.map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.tempsInconnu.length + r.sansNote.length > 0 && <section className="sect" aria-labelledby="h-autres"><h2 className="sect-h" id="h-autres">Sans note ou sans temps de route</h2><div className="cards2">{[...r.tempsInconnu, ...r.sansNote].map((z) => <Zone key={z.id} z={z} />)}</div></section>}
       {r.nonRecommandees.length > 0 && <section className="sect" aria-labelledby="h-nr"><h2 className="sect-h" id="h-nr">Non recommandées</h2><ul className="list">{r.nonRecommandees.map((z) => <li key={z.id} className="lrow" data-zone={z.id}><span><b>{z.nom}</b><br /><span className="meta">{z.securite.raisons.filter((/** @type {any} */ x) => x.etat === "DANGER").map((/** @type {any} */ x) => x.texte).join(" ; ")}</span></span></li>)}</ul></section>}
@@ -199,6 +199,24 @@ export function Bateau({ maintenantMs }) {
         {/* Ajouter une marque (B4) et noter une sortie (B5) : dans la V3 (Carte et fiche de zone, P12-Q8, Félix, 2 janv. 2027) ; le mode actuel garde son modèle et son export. */}
         <a className="btn ghost lien-v2-b6" href="../index.html">Gérer tes marques et tes sorties, ton modèle, l'export (mode Offshore actuel)</a></section>
     </div></div>
+  );
+}
+
+/**
+ * Espèces proposées seulement si tu les ajoutes (lieu noir, P12-Q4 n° 20) : un seul choix pour toutes tes marques, réversible. Bouton seulement pour
+ * une espèce retenue pour ce motif (`motif: "a-ajouter"`), jamais pour une espèce fermée par la réglementation (revue de la session 10).
+ * @param {{ zones: any[], ajoutees: string[], ajouter: (id: string, oui?: boolean) => void }} p
+ */
+function EspecesAjoutees({ zones, ajoutees, ajouter }) {
+  const aAjouter = [...new Map(zones.flatMap((z) => z.nonProposees).filter((/** @type {any} */ x) => x.motif === "a-ajouter").map((/** @type {any} */ x) => [x.id, x.nom])).entries()];
+  const noms = /** @type {Record<string, string>} */ ({ "lieu-noir": "lieu noir" });
+  if (!aAjouter.length && !ajoutees.length) return null;
+  return (
+    <section className="sect especes-ajout-v3" aria-labelledby="h-esp-aj"><h2 className="sect-h" id="h-esp-aj">Espèces à ajouter</h2>
+      <p className="meta">Proposées seulement si tes sorties en ont pris, ou si tu les ajoutes ; le choix vaut pour toutes tes marques.</p>
+      {aAjouter.map(([id, nom]) => <button key={id} className="btn ghost ajout-espece-v3" data-ajout={id} onClick={() => ajouter(id)}>Ajouter : {nom}</button>)}
+      {ajoutees.map((id) => <button key={id} className="btn ghost retrait-espece-v3" data-retrait={id} onClick={() => ajouter(id, false)}>Retirer : {noms[id] ?? id} (ajouté par toi)</button>)}
+    </section>
   );
 }
 

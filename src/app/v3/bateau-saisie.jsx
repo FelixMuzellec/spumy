@@ -40,6 +40,7 @@ export function AjoutMarque({ surAjout }) {
       <label className="field">Profondeur en mètres (facultatif)<input value={f.profondeur} onChange={maj("profondeur")} inputMode="numeric" /></label>
       {err && <p className="meta erreur-v3" role="alert">{err}</p>}
       <button type="submit" className="btn primary">Ajouter cette marque</button>
+      <p className="meta onglet-v2-v3">Le mode Offshore actuel est ouvert dans un autre onglet ? Recharge-le avant d'y changer quoi que ce soit : sinon il réécrirait sa liste sans ce que tu viens d'ajouter ici.</p>
       <p className="src6">Gardée sur cet appareil, avec tes marques du mode Offshore actuel (même format : sa sauvegarde GitHub et son export la reprennent).</p>
     </form>
   );
@@ -73,6 +74,7 @@ export function SaisieSortie({ zoneId, aujourdhui, surAjout }) {
       {err && <p className="meta erreur-v3" role="alert">{err}</p>}
       {ok && <p className="meta" role="status">{ok}</p>}
       <button type="submit" className="btn primary">Noter cette sortie</button>
+      <p className="meta onglet-v2-v3">Le mode Offshore actuel est ouvert dans un autre onglet ? Recharge-le avant d'y changer quoi que ce soit : sinon il réécrirait sa liste sans ce que tu viens d'ajouter ici.</p>
     </form>
   );
 }

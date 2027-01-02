@@ -2,7 +2,7 @@
 // spécifique (V3-029) : la carte de tes marques au premier écran (fond Plan IGN, PF-24), puis la bulle de la marque touchée, puis sa
 // fiche : fond, profondeur, ce qu'en disent tes sorties (indicateurs agrégés, jamais une note : PF-26), et la mer et le vent sur 7 jours,
 // chaque valeur avec sa source et son heure. Aucune note ni verdict ici : la sortie se juge dans « Sortir aujourd'hui ? », avec un
-// bateau (AC-P11-01). Tes marques et tes sorties viennent du mode Offshore actuel, lues sans rien y écrire (migration.js).
+// bateau (AC-P11-01). Tes marques et tes sorties viennent du mode Offshore actuel (migration.js) ; ajoutées ici au même format (bateau-saisie.jsx).
 // Ajouter une marque (B4) et noter une sortie (B5) : dans la V3 (Félix, 2 janv. 2027, 11 h 00, P12-Q8), au format V2 (bateau-saisie.jsx).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";

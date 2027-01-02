@@ -569,6 +569,7 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   const apres = await lireV2(), neuve = apres.spots.find((x) => x.name === "Marque d'essai ajoutée");
   if (!neuve || neuve.lat !== 48.36 || neuve.lon !== -4.6 || neuve.type !== "epave" || neuve.depth !== 25 || !/^b-[a-z0-9]{4,24}$/.test(neuve.id)) ko.push(`fiche V2 : ${JSON.stringify(neuve)}`);
   if (JSON.stringify(apres.spots.slice(0, avant.spots.length)) !== JSON.stringify(avant.spots)) ko.push("anciennes marques modifiées");
+  if (!/Recharge-le avant d'y changer quoi que ce soit/.test(await page.textContent(".ajout-marque-v3") ?? "")) ko.push("avertissement de l'onglet du mode actuel absent");
   if ((await page.$$(".marque-b6")).length !== 3 || !/Marque d'essai ajoutée/.test(await page.textContent(".liste-b6") ?? "")) ko.push("marque absente de la carte ou de la liste");
   if (neuve) {
     await page.goto(`${BASE}#zone=${neuve.id}`); await page.waitForSelector(".zone-bateau-v3 .ajout-b6 summary");
@@ -596,16 +597,18 @@ for (const [vue, scheme] of /** @type {const} */ ([[{ width: 390, height: 844 },
   const nom = `${vue.width} px, thème ${scheme === "dark" ? "foncé" : "clair"}`, ko = [];
   const { ctx, page, erreurs } = await ouvrir(vue, { scheme, profil: BATEAU_PROFIL });
   await voir(page);
-  const etat = () => page.evaluate(() => { const a = document.querySelector('article[data-zone="b-essai01"]'); return { propose: !!a?.querySelector('[data-espece="lieu-noir"].sp-v3, .sp-v3[data-espece="lieu-noir"]'), bouton: !!a?.querySelector('.ajout-espece-v3[data-ajout="lieu-noir"]'), txt: a?.textContent ?? "", autres: [...(a?.querySelectorAll(".ajout-espece-v3") ?? [])].map((b) => b.getAttribute("data-ajout")) }; });
+  const etat = () => page.evaluate(() => { const a = document.querySelector('article[data-zone="b-essai01"]'); return { propose: !!a?.querySelector('[data-espece="lieu-noir"].sp-v3, .sp-v3[data-espece="lieu-noir"]'), bouton: document.querySelectorAll('.ajout-espece-v3[data-ajout="lieu-noir"]').length === 1, retrait: !!document.querySelector('.retrait-espece-v3[data-retrait="lieu-noir"]'), txt: a?.textContent ?? "", autres: [...document.querySelectorAll(".ajout-espece-v3")].map((b) => b.getAttribute("data-ajout")) }; });
   const e0 = await etat();
   if (e0.propose || !e0.bouton || !/lieu noir \(proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes\)/.test(e0.txt) || e0.autres.some((x) => x !== "lieu-noir")) ko.push(`sans prise : ${JSON.stringify({ ...e0, txt: e0.txt.slice(0, 80) })}`);
-  await page.click('article[data-zone="b-essai01"] .ajout-espece-v3[data-ajout="lieu-noir"]');
-  await page.waitForFunction(() => !document.querySelector('article[data-zone="b-essai01"] .ajout-espece-v3[data-ajout="lieu-noir"]'), null, { timeout: 5000 }).catch(() => null);
-  const e1 = await etat(); if (!e1.propose || e1.bouton) ko.push(`ajouté : ${JSON.stringify({ propose: e1.propose, bouton: e1.bouton })}`);
+  await page.click('.ajout-espece-v3[data-ajout="lieu-noir"]');
+  await page.waitForFunction(() => !document.querySelector('.ajout-espece-v3[data-ajout="lieu-noir"]'), null, { timeout: 5000 }).catch(() => null);
+  const e1 = await etat(); if (!e1.propose || e1.bouton || !e1.retrait) ko.push(`ajouté : ${JSON.stringify({ propose: e1.propose, bouton: e1.bouton })}`);
   if (CAP) await page.screenshot({ path: path.join(CAP, `bateau-lieu-noir-${vue.width}-${scheme}.png`), fullPage: true });
   await page.reload(); await page.waitForSelector(".home-bateau-v3"); await voir(page);
   const e2 = await etat(); if (!e2.propose) ko.push("choix non gardé après rechargement");
-  t(`P12-Q4 n° 20 ${nom} : lieu noir non proposé sans prise (raison écrite), proposé une fois ajouté, choix gardé`, ko.length === 0 && erreurs.length === 0, [...ko, ...erreurs].join(" ; "));
+  await page.click('.retrait-espece-v3[data-retrait="lieu-noir"]'); await page.waitForSelector('.ajout-espece-v3[data-ajout="lieu-noir"]', { timeout: 5000 }).catch(() => null);
+  const e3 = await etat(); if (e3.propose || !e3.bouton) ko.push("retrait sans effet");
+  t(`P12-Q4 n° 20 ${nom} : lieu noir non proposé sans prise (raison écrite), proposé une fois ajouté (un seul bouton pour toutes les marques), choix gardé, réversible`, ko.length === 0 && erreurs.length === 0, [...ko, ...erreurs].join(" ; "));
   await ctx.close();
 }
 

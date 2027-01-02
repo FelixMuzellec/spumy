@@ -24,7 +24,7 @@ export function evaluerSortie(o) {
   const profil = o.profil ?? null;
   const zones = o.zones.map((z) => {
     // Ce que la zone dit d'elle-même (raz, profondeur, côte) l'emporte : la sécurité et les espèces lisent la même zone (revue R2, bloquant 1).
-    const brut = o.creneauDe(z), c = { ...brut, raz: z.raz ?? brut.raz, profondeurM: z.profondeurM ?? brut.profondeurM, cotiere: z.cotiere ?? brut.cotiere, distanceAbriMilles: distanceAbri(z, profil) };
+    const brut = o.creneauDe(z), c = { ...brut, raz: z.raz === true || brut.raz === true, /* raz dit par la zone ou par le créneau : l'un suffit (revue de la session 10) */ profondeurM: z.profondeurM ?? brut.profondeurM, cotiere: z.cotiere ?? brut.cotiere, distanceAbriMilles: distanceAbri(z, profil) };
     const s = securite(c, choisi?.bateau ?? null), esp = especesDeLaZone(z, c, { contexte: o.contexte });
     const proposees = esp.proposees.map((f) => ({ ...f, confiance: confianceEspece(f, ESPECE[f.id], z, { ageMin: c.ageMin, joursAvant: o.joursAvant, ventAccord: { ecartBeaufort: c.accord?.ecartBeaufort, ecartSecteurs: c.accord?.ecartSecteurs, force: c.accord?.force }, ecartVaguesM: c.accord?.ecartVaguesM, eauC: c.eauC }) }));
     // Zone « non recommandée » : aucune note rendue (la sécurité ne se compense pas, rien à côté de « non recommandé »).

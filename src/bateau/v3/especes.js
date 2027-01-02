@@ -202,7 +202,7 @@ export function especesDeLaZone(z, c, o = {}) {
   for (const e of liste) {
     const r = e.reglementation(z, c);
     if (!r.ouverte) { nonProposees.push({ id: e.id, nom: e.nom, raison: r.raison, source: r.source }); continue; }
-    if ("propose" in e && typeof e.propose === "function" && !e.propose(ctx)) { nonProposees.push({ id: e.id, nom: e.nom, raison: "proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes", source: "SPEC-MOTEUR-BATEAU.md § 4 (À DÉCIDER)" }); continue; }
+    if ("propose" in e && typeof e.propose === "function" && !e.propose(ctx)) { nonProposees.push({ id: e.id, nom: e.nom, raison: "proposé seulement si tes sorties en ont pris, ou si tu l'ajoutes", motif: "a-ajouter", source: "SPEC-MOTEUR-BATEAU.md § 4 ; Félix, 2 janv. 2027, 11 h 01 (P12-Q4 n° 20)" }); continue; }
     proposees.push({ ...favorabiliteEspece(e, z, c, ctx), rappels: r.rappels, sourceReglementation: r.source });
   }
   const cleTri = (/** @type {{ min: number | null }} */ x) => x.min ?? -1;
